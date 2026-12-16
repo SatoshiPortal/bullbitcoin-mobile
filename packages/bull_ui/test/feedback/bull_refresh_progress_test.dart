@@ -41,6 +41,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(calls, 1);
     expect(trigger(), isTrue);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.descendant(of: line, matching: find.byType(LinearProgressIndicator)),
+    );
+    expect(bar.value, isNull);
+    expect(bar.color, isNull);
+    expect(bar.backgroundColor, isNull);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(opacity(), inExclusiveRange(0, 1));
@@ -57,5 +63,53 @@ void main() {
     await tester.pump();
     expect(opacity(), 0);
     expect(tester.binding.transientCallbackCount, 0);
+  });
+
+  testWidgets('reduced motion uses the SDK bar and keeps its fade', (
+    tester,
+  ) async {
+    final refresh = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: Scaffold(
+              body: BullRefreshIndicator(
+                onRefresh: () => refresh.future,
+                child: ListView(children: const [Text('Content')]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final state = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    final shown = state.show();
+    await tester.pump();
+    final line = find.byType(LinearProgressIndicator);
+    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    expect(line, findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(line).value, isNull);
+    expect(mark, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 150));
+
+    refresh.complete();
+    await shown;
+    await tester.pump();
+    expect(mark, findsNothing);
+    expect(line, findsOneWidget);
+    final fade = find
+        .ancestor(of: line, matching: find.byType(FadeTransition))
+        .first;
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      tester.widget<FadeTransition>(fade).opacity.value,
+      inExclusiveRange(0, 1),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<FadeTransition>(fade).opacity.value, 0);
   });
 }

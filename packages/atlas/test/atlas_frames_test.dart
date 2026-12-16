@@ -100,7 +100,10 @@ void main() {
         closeTo(8, .1),
       );
       expect(tester.getSize(line), const Size(390, 1.5));
-      expect(tester.widget<LinearProgressIndicator>(line).value, 1);
+      final bar = tester.widget<LinearProgressIndicator>(line);
+      expect(bar.value, isNull);
+      expect(bar.color, isNull);
+      expect(bar.backgroundColor, isNull);
 
       await tester.pumpAndSettle();
       await shown;
