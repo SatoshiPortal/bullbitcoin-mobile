@@ -1954,6 +1954,27 @@ void main() {
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
   });
 
+  testWidgets('retrying auth configuration failure shows loading', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-auth');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    await tester.tap(find.text('Unavailable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Failure').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Oops! Something went wrong'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
+  });
+
   testWidgets('auth previews the login failure dialog inside the phone', (
     tester,
   ) async {
