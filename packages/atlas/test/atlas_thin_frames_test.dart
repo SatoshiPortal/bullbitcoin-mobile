@@ -73,7 +73,6 @@ const Set<_Violation> _allowedViolations = {
     '_AddressesFixture',
     'private-visual-class',
   ),
-  ('activity_exchange_frame.dart', '_ExchangeFixture', 'private-visual-class'),
   ('activity_pending_frame.dart', '_PendingFixture', 'private-visual-class'),
   (
     'activity_transaction_details_frame.dart',
@@ -236,11 +235,6 @@ const Set<_Violation> _allowedViolations = {
   (
     'tools_price_history_frame.dart',
     '_PriceHistoryFixture',
-    'private-visual-class',
-  ),
-  (
-    'transaction_history_frame.dart',
-    '_TransactionHistoryFixture',
     'private-visual-class',
   ),
   ('wallet_detail_frame.dart', 'Padding', 'direct-layout-widget'),

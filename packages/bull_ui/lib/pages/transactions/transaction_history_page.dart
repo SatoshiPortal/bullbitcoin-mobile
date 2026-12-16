@@ -19,7 +19,9 @@ class TransactionHistoryRowData {
   final bool isOngoing;
   final Color networkColor;
   final String networkLabel;
-  final Widget amount;
+  final Widget? amount;
+  final int? signedSats;
+  final String? amountLabel;
   final List<Widget> labels;
   final TransactionHistoryStatusData status;
   final VoidCallback onTap;
@@ -29,12 +31,14 @@ class TransactionHistoryRowData {
     required this.direction,
     required this.networkColor,
     required this.networkLabel,
-    required this.amount,
+    this.amount,
+    this.signedSats,
+    this.amountLabel,
     required this.status,
     required this.onTap,
     this.labels = const [],
     this.isOngoing = false,
-  });
+  }) : assert(amount != null || signedSats != null || amountLabel != null);
 }
 
 class TransactionHistoryStatusData {
@@ -92,7 +96,18 @@ class TransactionHistoryRow extends StatelessWidget {
         iconBorderColor: data.isOngoing
             ? context.bull.border.withValues(alpha: 0.5)
             : context.bull.border,
-        amount: data.amount,
+        amount: switch ((data.amount, data.signedSats, data.amountLabel)) {
+          (final widget?, _, _) => widget,
+          (_, final sats?, _) => BullAmount.signedSats(
+            sats,
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          ),
+          (_, _, final label?) => BullText(
+            label,
+            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+          ),
+          _ => const SizedBox.shrink(),
+        },
         labels: data.labels,
         networkLabel: data.networkLabel,
         networkColor: data.networkColor,
