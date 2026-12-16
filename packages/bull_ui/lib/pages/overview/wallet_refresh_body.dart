@@ -10,6 +10,9 @@ class WalletRefreshBody extends StatefulWidget {
   final bool pinSlowPlane;
   final double bottomInset;
 
+  /// Whether the pull draws a global line instead of the page's progress bars.
+  final bool showProgress;
+
   const WalletRefreshBody({
     super.key,
     required this.isRefreshing,
@@ -19,6 +22,7 @@ class WalletRefreshBody extends StatefulWidget {
     this.slowPlane,
     this.pinSlowPlane = false,
     this.bottomInset = 0,
+    this.showProgress = true,
   });
 
   /// Runs only the requested pull, without joining a foreground refresh.
@@ -30,6 +34,7 @@ class WalletRefreshBody extends StatefulWidget {
   }) : isRefreshing = false,
        waitForRefresh = onRefresh,
        pinSlowPlane = false,
+       showProgress = true,
        bottomInset = 0;
 
   @override
@@ -76,6 +81,7 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
     bottomInset: widget.bottomInset,
     slowPlane: widget.slowPlane,
     pinSlowPlane: widget.pinSlowPlane,
+    showProgress: widget.showProgress,
     slivers: widget.slivers,
   );
 }
