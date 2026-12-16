@@ -23,12 +23,11 @@ import 'package:transactions/routes.dart';
 import 'package:settings/generated/l10n/settings_localizations.dart';
 import 'package:settings/generated/l10n/settings_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
+import 'package:bull_ui/pages.dart'
+    show SettingsListRow, SettingsSourceCodeIcon;
 
 import 'settings_menu.dart';
 
@@ -103,8 +102,6 @@ class SettingsItem {
   /// Optional secondary line under [title].
   final String? subtitle;
 
-  /// SVG asset drawn instead of [icon], for a glyph no icon font has.
-  final String? iconAsset;
   final OpenSettingsItem _open;
 
   const SettingsItem({
@@ -118,7 +115,6 @@ class SettingsItem {
     this.isSuperuser = false,
     this.isInlineControl = false,
     this.subtitle,
-    this.iconAsset,
   }) : _open = open; // ignore: prefer_initializing_formals
 
   void open(BuildContext context) => _open(context);
@@ -136,20 +132,9 @@ class SettingsItem {
     homeIcon: homeIcon,
   );
 
-  Widget? assetIcon(BuildContext context, {Color? iconColor}) {
-    final asset = iconAsset;
-    if (asset == null) return null;
-    return SvgPicture.asset(
-      asset,
-      package: 'settings',
-      width: 24,
-      height: 24,
-      colorFilter: ColorFilter.mode(
-        iconColor ?? context.appColors.onSurface,
-        BlendMode.srcIn,
-      ),
-    );
-  }
+  Widget? assetIcon({Color? iconColor}) => id == SettingsItemId.sourceCode
+      ? SettingsSourceCodeIcon(color: iconColor)
+      : null;
 
   Widget buildTile(
     BuildContext context, {
@@ -157,9 +142,9 @@ class SettingsItem {
     Color? iconColor,
     Color? textColor,
   }) {
-    return BullSettingsEntryItem(
+    return SettingsListRow(
       icon: icon,
-      leading: assetIcon(context, iconColor: iconColor),
+      leading: assetIcon(iconColor: iconColor),
       iconColor: iconColor,
       textColor: textColor,
       title: title,
@@ -421,7 +406,6 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsSourceCodeTitle,
       ),
       icon: Icons.code,
-      iconAsset: 'assets/icons/github.svg',
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.githubSupportLink),
         mode: LaunchMode.externalApplication,

@@ -23,6 +23,24 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('App Settings changes the viewer and phone theme together', (
+    tester,
+  ) async {
+    await pumpViewer(tester, initialEntryId: 'settings-app');
+    await tester.pumpAndSettle();
+    final row = find.widgetWithText(SettingsListRow, 'Dark Mode');
+    final toggle = find.descendant(of: row, matching: find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(Theme.of(tester.element(row)).brightness, Brightness.light);
+    expect(find.byTooltip('Switch to the dark theme'), findsOneWidget);
+    await tester.tap(find.byTooltip('Switch to the dark theme'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+  });
+
   testWidgets('wide layout leaves room for the phone and selects flows', (
     tester,
   ) async {

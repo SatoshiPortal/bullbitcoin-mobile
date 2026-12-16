@@ -1,5 +1,4 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,18 +11,19 @@ class SpReceiveFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => const _SpReceiveFixture(),
+    initialParentEntryId: 'tools-sp-wallet-detail',
+    builder: (_) => const SpReceiveFixture(),
   );
 }
 
-class _SpReceiveFixture extends StatefulWidget {
-  const _SpReceiveFixture();
+class SpReceiveFixture extends StatefulWidget {
+  const SpReceiveFixture({super.key});
 
   @override
-  State<_SpReceiveFixture> createState() => _SpReceiveFixtureState();
+  State<SpReceiveFixture> createState() => _SpReceiveFixtureState();
 }
 
-class _SpReceiveFixtureState extends State<_SpReceiveFixture> {
+class _SpReceiveFixtureState extends State<SpReceiveFixture> {
   int _demoAddress = 0;
 
   @override
@@ -46,14 +46,15 @@ class _SpReceiveFixtureState extends State<_SpReceiveFixture> {
       copyLabel: 'Copy',
       copiedMessage: 'Copied to clipboard',
     ),
-    // Deliberately not valid payment destinations.
-    reusableAddress: 'sp1qdemo-atlas-not-a-real-address',
-    taprootAddress: _demoAddress == 0
-        ? ''
-        : 'bc1pdemo-atlas-invalid-$_demoAddress',
+    // Correctly shaped, with deliberately invalid checksums.
+    reusableAddress: 'sp1qqdpels3srq45dlezqvk20t3dlueftry6p5thc7msjm0s6jm3g84jzq5rxzzunfck6d45va2jcqxk429agt3e4klf3vzmcgp3zqthryhhqgnz4k3q',
+    taprootAddress: switch (_demoAddress) {
+      0 => '',
+      final n when n.isOdd =>
+        'bc1p0e9sutev5p0whwkdqdzy6gw03m6g66zuullc4erh80u7qezneskq9pj5nq',
+      _ => 'bc1p0e9sutev5p0whwkdqdzy6gw03m6g66zuullc4erh80u7qezneskq9pj5np',
+    },
     isLoading: false,
     onGenerate: () => setState(() => _demoAddress++),
-    onBack: () =>
-        AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
   );
 }

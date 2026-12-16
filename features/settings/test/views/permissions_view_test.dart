@@ -1,5 +1,6 @@
 import 'package:background_tasks/background_tasks.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:settings/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show BullInfoBar, BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -84,7 +85,15 @@ void main() {
           create: (_) => BackgroundPreferencesCubit(
             BackgroundPreferencesUsecase(preferences),
           )..load(),
-          child: const PermissionsView(),
+          child: PermissionsView(
+            consents: [
+              ErrorReportingConsentTile(
+                value: false,
+                contentPadding: null,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -95,6 +104,21 @@ void main() {
     );
     expect(tester.widget<BullSwitch>(_switchOf('Notifications')).value, false);
     expect(find.byType(BullInfoBar), findsNothing);
+    final consent = tester.widget<PermissionConsentRow>(
+      find.byType(PermissionConsentRow),
+    );
+    expect(
+      (consent.title, consent.subtitle, consent.value),
+      (
+        'Send error reports',
+        'Send anonymized error reports and diagnostic logs to help fix issues.',
+        false,
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byType(PermissionConsentRow)).dy,
+      lessThan(tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy),
+    );
 
     await tester.tap(_switchOf('Notifications'));
     await tester.pumpAndSettle();

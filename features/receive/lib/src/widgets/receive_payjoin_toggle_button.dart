@@ -4,6 +4,7 @@ import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// The global Payjoin setting, preserving eligibility and the enable disclaimer.
@@ -42,37 +43,25 @@ class ReceivePayjoinToggleTile extends StatelessWidget {
           BullSnackBar.show(context, message: failure.toTranslated(context));
         }
       },
-      child: Padding(
-        padding: EdgeInsets.only(top: topGap),
-        child: Semantics(
-          onLongPressHint: onLongPress == null
-              ? null
-              : context.loc.receivePayjoinSettings,
-          child: BullSettingsEntryItem(
-            icon: BullIcons.privacy,
-            contentPadding: EdgeInsets.zero,
-            title: context.loc.receivePayjoinQrBadge,
-            subtitle: subtitle,
-            onLongPress: onLongPress,
-            trailing: SizedBox(
-              width: 52,
-              height: 48,
-              child: BullSwitch(
-                value: state.payjoinGloballyEnabled ?? false,
-                onChanged: !state.isPayjoinToggleable
-                    ? null
-                    : (value) {
-                        context.read<ReceiveBloc>().add(
-                          ReceivePayjoinToggled(value, () async {
-                            if (!context.mounted) return false;
-                            return PayjoinDisclaimerDialog.show(context);
-                          }),
-                        );
-                      },
-              ),
-            ),
-          ),
-        ),
+      child: ReceivePayjoinTile(
+        topGap: topGap,
+        title: context.loc.receivePayjoinQrBadge,
+        subtitle: subtitle,
+        longPressHint: onLongPress == null
+            ? null
+            : context.loc.receivePayjoinSettings,
+        onLongPress: onLongPress,
+        enabled: state.payjoinGloballyEnabled ?? false,
+        onChanged: !state.isPayjoinToggleable
+            ? null
+            : (value) {
+                context.read<ReceiveBloc>().add(
+                  ReceivePayjoinToggled(value, () async {
+                    if (!context.mounted) return false;
+                    return PayjoinDisclaimerDialog.show(context);
+                  }),
+                );
+              },
       ),
     );
   }

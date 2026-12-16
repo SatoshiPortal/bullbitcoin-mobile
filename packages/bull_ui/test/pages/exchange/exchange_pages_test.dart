@@ -188,8 +188,8 @@ void main() {
         onCurrency: (_) {},
         onEmail: (value) => email = value,
         onSave: () => fail('The incomplete form must not save'),
-        languages: const [BullPickerItem(value: 'en', label: 'English')],
-        currencies: const [BullPickerItem(value: 'CAD', label: 'CAD')],
+        languages: const [(value: 'en', label: 'English')],
+        currencies: const [(value: 'CAD', label: 'CAD')],
       ),
     );
     expect(

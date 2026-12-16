@@ -8,7 +8,7 @@ import '../theme/bull_typography.dart';
 import 'bull_bottom_sheet.dart';
 import 'bull_sheet_content.dart';
 
-/// Full identifier and its available actions. Open with [BullBottomSheet.show].
+/// Full identifier and its available actions.
 final class BullIdentifierSheet extends StatelessWidget {
   final String title;
   final String value;
@@ -33,6 +33,32 @@ final class BullIdentifierSheet extends StatelessWidget {
     this.splitTransactionId = false,
   }) : assert((explorerLabel == null) == (onExplorer == null)),
        assert((shareLabel == null) == (onShare == null));
+
+  static Future<void> show(
+    BuildContext context, {
+    required String title,
+    required String value,
+    required String copyLabel,
+    required String copiedMessage,
+    bool splitTransactionId = false,
+    String? shareLabel,
+    VoidCallback? onShare,
+    String? explorerLabel,
+    VoidCallback? onExplorer,
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: BullIdentifierSheet(
+      title: title,
+      value: value,
+      copyLabel: copyLabel,
+      copiedMessage: copiedMessage,
+      splitTransactionId: splitTransactionId,
+      shareLabel: shareLabel,
+      onShare: onShare,
+      explorerLabel: explorerLabel,
+      onExplorer: onExplorer,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

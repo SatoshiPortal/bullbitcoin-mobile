@@ -57,4 +57,13 @@ class ElectrumUrlParser {
       return null;
     }
   }
+
+  /// Whether a complete custom server input names an onion host.
+  static bool isOnionInput(String input) {
+    final parsed = tryParse(input);
+    if (parsed == null) return false;
+    final host = Uri.tryParse('ssl://${parsed.cleanUrl}')?.host;
+    return host != null &&
+        (host.endsWith('.onion') || host.endsWith('.onion.'));
+  }
 }

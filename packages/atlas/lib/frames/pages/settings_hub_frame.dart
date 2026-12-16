@@ -1,62 +1,56 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/settings_catalogue_fixture.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The settings hub (`settings-hub`, route `/settings`), as a real frame.
 ///
-/// The rows are a slice of the app's catalogue: their titles are its English
-/// labels, one row carries a failing service status, and each opens the
-/// manifest entry the app's own row opens. The version footer shows the same
-/// `App version: ` line, without a clipboard to copy to.
+/// The signed-out mainnet fixture uses the same rows as Settings search.
 class SettingsHubFrame extends StatelessWidget {
   const SettingsHubFrame({required this.entry, super.key});
+
+  static const _appVersion = '27.01.0';
 
   final AtlasEntry entry;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => SettingsHubPage(
-      title: 'Settings',
-      searchHint: 'Search settings',
-      onSearch: () => AtlasLink.open(context, 'settings-search'),
-      entries: [
-        SettingsHubEntry(
-          title: 'Security PIN',
-          icon: Icons.pin_outlined,
-          onTap: () => AtlasLink.open(context, 'start-pin-settings'),
+    builder: (context) {
+      final accountReady = settingsAccountReady(context);
+      return SettingsHubPage(
+        title: 'Settings',
+        searchHint: 'Search settings',
+        onSearch: () => AtlasLink.open(
+          context,
+          'settings-search',
+          queryParameters: {if (accountReady) 'accountReady': 'true'},
         ),
-        SettingsHubEntry(
-          title: 'Backup',
-          icon: Icons.cloud_upload_outlined,
-          onTap: () => AtlasLink.open(context, 'backup-settings'),
-        ),
-        SettingsHubEntry(
-          title: 'Bitcoin',
-          icon: Icons.currency_bitcoin,
-          onTap: () => AtlasLink.open(context, 'settings-wallet'),
-        ),
-        SettingsHubEntry(
-          title: 'Exchange',
-          icon: Icons.currency_exchange,
-          onTap: () => AtlasLink.open(context, 'exchange-access'),
-        ),
-        SettingsHubEntry(
-          title: 'App Settings',
-          icon: Icons.app_settings_alt_outlined,
-          onTap: () => AtlasLink.open(context, 'settings-app'),
-        ),
-        SettingsHubEntry(
-          title: 'Service Status',
-          icon: Icons.monitor_heart_outlined,
-          health: SettingsEntryHealth.unhealthy,
-          onTap: () => AtlasLink.open(context, 'settings-service-status'),
-        ),
-      ],
-      appVersion: '1.2.3',
-      appVersionLabel: 'App version: ',
-    ),
+        entries: [
+          for (final item in settingsCatalogue)
+            if (item.home)
+              SettingsHubEntry(
+                title: item.title,
+                icon: item.icon,
+                leading: switch (item.id) {
+                  'settings-service-status' => SettingsHealthIcon(
+                    icon: item.icon,
+                    health: SettingsEntryHealth.unhealthy,
+                  ),
+                  'source-code' => const SettingsSourceCodeIcon(),
+                  _ => null,
+                },
+                onTap: () => item.open(context, accountReady: accountReady),
+              ),
+        ],
+        appVersion: _appVersion,
+        appVersionLabel: 'App version: ',
+        onCopyVersion: () =>
+            Clipboard.setData(const ClipboardData(text: _appVersion)),
+      );
+    },
   );
 }

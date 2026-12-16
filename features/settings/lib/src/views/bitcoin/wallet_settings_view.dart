@@ -26,6 +26,9 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
     final items = settingsItemsOf(context);
 
     return SettingsListPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       title: context.loc.settingsWalletSettingsTitle,
       rows: [
         for (final id in walletSettingsItemOrder)

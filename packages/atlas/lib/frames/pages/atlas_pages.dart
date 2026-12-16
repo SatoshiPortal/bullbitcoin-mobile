@@ -6,6 +6,7 @@ import 'package:atlas/frames/pages/activity_export_frame.dart';
 import 'package:atlas/frames/pages/activity_pending_frame.dart';
 import 'package:atlas/frames/pages/activity_transaction_details_frame.dart';
 import 'package:atlas/frames/pages/ark_frame.dart';
+import 'package:atlas/frames/pages/ark_receive_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_data_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
@@ -38,7 +39,6 @@ import 'package:atlas/frames/pages/onboarding_start_frame.dart';
 import 'package:atlas/frames/pages/pin_settings_frame.dart';
 import 'package:atlas/frames/pages/pin_unlock_frame.dart';
 import 'package:atlas/frames/pages/receive_bitcoin_frame.dart';
-import 'package:atlas/frames/pages/receive_lightning_amount_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart';
 import 'package:atlas/frames/pages/receive_liquid_frame.dart';
@@ -108,7 +108,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-exits': (entry) => ArkFrame(entry: entry),
   'ark-info': (entry) => ArkFrame(entry: entry),
   'ark-pay': (entry) => ArkFrame(entry: entry),
-  'ark-receive': (entry) => ArkFrame(entry: entry),
+  'ark-receive': (entry) => ArkReceiveFrame(entry: entry),
   'ark-review': (entry) => ArkFrame(entry: entry),
   'ark-unavailable': (entry) => ArkFrame(entry: entry),
   'ark-vtxos': (entry) => ArkFrame(entry: entry),
@@ -121,8 +121,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'backup-options': (entry) => BackupOptionsFrame(entry: entry),
   'receive-bitcoin': (entry) => ReceiveBitcoinFrame(entry: entry),
   'receive-lightning': (entry) => ReceiveLightningFrame(entry: entry),
-  'receive-lightning-amount': (entry) =>
-      ReceiveLightningAmountFrame(entry: entry),
   'receive-lightning-qr': (entry) => ReceiveLightningQrFrame(entry: entry),
   'receive-liquid': (entry) => ReceiveLiquidFrame(entry: entry),
   'send-broadcast': (entry) => SendBroadcastFrame(entry: entry),
@@ -169,7 +167,10 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'settings-service-status': (entry) =>
       SettingsServiceStatusFrame(entry: entry),
   'settings-tor': (entry) => SettingsTorFrame(entry: entry),
-  'settings-wallet': (entry) => SettingsWalletFrame(entry: entry),
+  'settings-wallet': (entry) => SettingsWalletFrame(
+    entry: entry,
+    network: SettingsWalletFrame.networkFromUri(Uri.base),
+  ),
   'tools-sp-coins': (entry) => SpCoinsFrame(entry: entry),
   'tools-sp-header-validation': (entry) =>
       SpHeaderValidationFrame(entry: entry),

@@ -1,4 +1,5 @@
 import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/pages.dart' show SpReceivePage;
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -60,6 +61,7 @@ void main() {
   testWidgets('renders Receive title', (tester) async {
     await tester.pumpWidget(_buildPage(cubit));
 
+    expect(find.byType(SpReceivePage), findsOneWidget);
     expect(find.text('Receive'), findsOneWidget);
   });
 

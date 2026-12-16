@@ -1,30 +1,25 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
 import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Preview { signedIn, signedOut, disabled, unreadable }
+enum _Preview { signedIn, signedOut, disabled, unreadable, incomplete }
 
 class ExchangeSettingsFrame extends StatefulWidget {
   final AtlasEntry entry;
-  final bool unreadable;
-
-  const ExchangeSettingsFrame({
-    required this.entry,
-    this.unreadable = false,
-    super.key,
-  });
+  const ExchangeSettingsFrame({required this.entry, super.key});
 
   @override
   State<ExchangeSettingsFrame> createState() => _ExchangeSettingsFrameState();
 }
 
 class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
-  late final _preview = ValueNotifier(
-    widget.unreadable ? _Preview.unreadable : _Preview.signedIn,
-  );
+  final _preview = ValueNotifier<(String, _Preview)?>(null);
 
   @override
   void dispose() {
@@ -35,52 +30,115 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: widget.entry,
-    builder: (context) => ValueListenableBuilder(
-      valueListenable: _preview,
-      builder: (context, preview, _) => ExchangeSettingsPage(
-        title: 'Exchange',
-        switchTitle: 'Exchange features',
-        switchSubtitle: 'Turning this off signs you out',
-        enabled: preview == _Preview.signedIn || preview == _Preview.signedOut,
-        onChanged: preview == _Preview.unreadable
-            ? null
-            : (enabled) async {
-                if (enabled) {
-                  _preview.value = _Preview.signedOut;
-                  return;
-                }
-                final confirmed = await _confirmTurnOff(context);
-                if (context.mounted && confirmed == true) {
-                  _preview.value = _Preview.disabled;
-                }
-              },
-        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        notices: [
-          if (preview == _Preview.unreadable)
-            (
-              message: 'Exchange access could not be read. Retry or reset it.',
-              tone: BullInfoTone.warning,
-              primary: (label: 'Retry', onPressed: () {}),
-              secondary: (
-                label: 'Reset exchange access',
-                onPressed: () async {
-                  final confirmed = await _confirmTurnOff(context);
-                  if (context.mounted && confirmed == true) {
-                    _preview.value = _Preview.disabled;
-                  }
-                },
-              ),
-            ),
-        ],
-        signIn: preview == _Preview.signedOut
-            ? (
-                label: 'Sign in or create an account',
-                onPressed: () => AtlasLink.open(context, 'exchange-auth'),
-              )
-            : null,
-        sections: preview == _Preview.signedIn ? _sections(context) : const [],
-      ),
-    ),
+    builder: (context) {
+      final entry = widget.entry;
+      final ready =
+          GoRouterState.of(context).uri.queryParameters['accountReady'] ==
+          'true';
+      final variant = AtlasFixtureVariants.of(
+        context,
+        entry.id,
+        fallback: ready || entry.id == 'exchange-settings'
+            ? 'signed-in'
+            : 'signed-out',
+      );
+      return ValueListenableBuilder(
+        valueListenable: _preview,
+        builder: (context, change, _) {
+          final websiteOnly = variant == 'website-only';
+          final preview = switch (change) {
+            (final source, final preview) when source == variant => preview,
+            _ => switch (variant) {
+              'website-only' || 'signed-in' => _Preview.signedIn,
+              'unreadable' => _Preview.unreadable,
+              'sign-out-incomplete' => _Preview.incomplete,
+              'disabled' => _Preview.disabled,
+              _ => _Preview.signedOut,
+            },
+          };
+          void update(_Preview next) => _preview.value = (variant, next);
+          return ExchangeSettingsPage(
+            title: 'Exchange',
+            switchTitle: 'Exchange features',
+            switchSubtitle: 'Turning this off signs you out',
+            enabled:
+                preview == _Preview.signedIn || preview == _Preview.signedOut,
+            onChanged:
+                preview == _Preview.unreadable ||
+                    preview == _Preview.incomplete ||
+                    (websiteOnly && preview == _Preview.disabled)
+                ? null
+                : (enabled) async {
+                    if (enabled) {
+                      update(_Preview.signedOut);
+                      return;
+                    }
+                    final confirmed = await _confirmTurnOff(context);
+                    if (context.mounted && confirmed == true) {
+                      update(_Preview.disabled);
+                    }
+                  },
+            onBack: () =>
+                AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+            notices: [
+              if (preview == _Preview.incomplete)
+                (
+                  message: 'Sign out is incomplete. Finish signing out before enabling exchange.',
+                  tone: BullInfoTone.warning,
+                  primary: (
+                    label: 'Finish signing out',
+                    onPressed: () => update(_Preview.disabled),
+                  ),
+                  secondary: null,
+                ),
+              if (preview == _Preview.unreadable)
+                (
+                  message:
+                      'Exchange access could not be read. Retry or reset it.',
+                  tone: BullInfoTone.warning,
+                  primary: (label: 'Retry', onPressed: () {}),
+                  secondary: (
+                    label: 'Reset exchange access',
+                    onPressed: () async {
+                      final confirmed = await _confirmTurnOff(context);
+                      if (context.mounted && confirmed == true) {
+                        update(_Preview.disabled);
+                      }
+                    },
+                  ),
+                ),
+              if (websiteOnly)
+                (
+                  message: 'Cryptocurrency exchange services are not available in the Bull Bitcoin mobile application.',
+                  tone: BullInfoTone.info,
+                  primary: null,
+                  secondary: null,
+                ),
+            ],
+            signIn: preview == _Preview.signedOut && !websiteOnly
+                ? (
+                    label: 'Sign in or create an account',
+                    onPressed: () => AtlasLink.open(
+                      context,
+                      'exchange-auth',
+                      queryParameters: const {'from': 'settings'},
+                    ),
+                  )
+                : null,
+            sections: preview == _Preview.signedIn && !websiteOnly
+                ? _sections(context)
+                : const [],
+            accountActions: preview == _Preview.signedIn && websiteOnly
+                ? ExchangeDeleteAccountEntry(
+                    label: 'Delete Account',
+                    onTap: () =>
+                        AtlasExchangeAccountOverlays.requestDeletion(context),
+                  )
+                : null,
+          );
+        },
+      );
+    },
   );
 }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,6 +159,41 @@ void main() {
         failure: const ReceiveAddressUnavailableFailure(),
         tx: _tx(txId),
       );
+
+  testWidgets('Bitcoin Receive mounts the shared QR layout', (tester) async {
+    await pump(
+      tester,
+      reduced: false,
+      location: '/receive/bitcoin',
+      type: ReceiveType.bitcoin,
+    );
+    expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    expect(find.byType(ReceiveAmountField), findsOneWidget);
+    expect(
+      tester
+          .widget<ReceiveAmountField>(find.byType(ReceiveAmountField))
+          .emptyEquivalent,
+      'Optional',
+    );
+  });
+
+  testWidgets('Lightning entry mounts the same amount layout as its frame', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      reduced: false,
+      location: '/receive/lightning',
+      type: ReceiveType.lightning,
+    );
+    expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
+    expect(find.byType(ReceiveAmountPage), findsOneWidget);
+    expect(find.byType(ReceiveAmountField), findsOneWidget);
+    expect(find.byType(ReceiveAdvancedSettingsTile), findsOneWidget);
+    expect(find.text('Create invoice'), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsNothing);
+  });
 
   ReceiveState lightning(SwapStatus status, {bool? animations = true}) =>
       ReceiveState(

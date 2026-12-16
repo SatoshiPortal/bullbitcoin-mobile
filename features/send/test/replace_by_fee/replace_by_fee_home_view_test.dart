@@ -1,0 +1,163 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:fees/fees.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:primitives/primitives.dart';
+import 'package:send/setup.dart' show SendLocalizations;
+import 'package:send/src/replace_by_fee/domain/bump_fee_usecase.dart';
+import 'package:send/src/replace_by_fee/domain/fee_entity.dart';
+import 'package:send/src/replace_by_fee/domain/replace_by_fee_failure.dart';
+import 'package:send/src/replace_by_fee/home_view.dart';
+import 'package:send/src/replace_by_fee/presentation/cubit.dart';
+import 'package:send/src/replace_by_fee/presentation/state.dart';
+
+class _MockReplaceByFeeCubit extends Mock implements ReplaceByFeeCubit {}
+
+class _MockBumpFeeUsecase extends Mock implements BumpFeeUsecase {}
+
+class _SeededReplaceByFeeCubit extends ReplaceByFeeCubit {
+  _SeededReplaceByFeeCubit({
+    required super.originalTransaction,
+    required super.bumpFeeUsecase,
+  });
+
+  @override
+  Future<void> init() async {}
+}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(const RelativeFee(250));
+    registerFallbackValue(BitcoinNetwork.mainnet);
+  });
+
+  testWidgets('ReplaceByFeeHomeView mounts shared ReplaceByFeePage', (
+    tester,
+  ) async {
+    final cubit = _MockReplaceByFeeCubit();
+    final fastest = FeeEntity(
+      type: FeeType.fastest,
+      feeRate: NetworkFee.relativeFromSatPerVbyte(12),
+    );
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => cubit.state).thenReturn(
+      ReplaceByFeeState(
+        fastestFeeRate: fastest,
+        newFeeRate: fastest,
+        minRelay: NetworkFee.relativeFromSatPerVbyte(1),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: [
+          bullUiLocalizationsDelegate,
+          ...SendLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: SendLocalizations.supportedLocales,
+        home: BlocProvider<ReplaceByFeeCubit>.value(
+          value: cubit,
+          child: const ReplaceByFeeHomeView(
+            tx: (
+              walletId: 'w1',
+              txId: 'tx1',
+              network: BitcoinNetwork.mainnet,
+              feeSat: 1000,
+              vsize: 200,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(ReplaceByFeePage), findsOneWidget);
+    expect(find.text('12.0 sat/vB'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    're-tapping custom fee card after invalid input keeps Broadcast refused',
+    (tester) async {
+      final bump = _MockBumpFeeUsecase();
+      when(
+        () => bump.execute(
+          walletId: any(named: 'walletId'),
+          txid: any(named: 'txid'),
+          newFeeRate: any(named: 'newFeeRate'),
+          network: any(named: 'network'),
+        ),
+      ).thenAnswer((_) async => const Ok('replacement'));
+      const tx = (
+        walletId: 'w1',
+        txId: 'tx1',
+        network: BitcoinNetwork.mainnet,
+        feeSat: 1000,
+        vsize: 200,
+      );
+      final fastest = FeeEntity(
+        type: FeeType.fastest,
+        feeRate: NetworkFee.relativeFromSatPerVbyte(12),
+      );
+      final cubit =
+          _SeededReplaceByFeeCubit(
+            originalTransaction: tx,
+            bumpFeeUsecase: bump,
+          )..emit(
+            ReplaceByFeeState(
+              fastestFeeRate: fastest,
+              newFeeRate: fastest,
+              minRelay: NetworkFee.relativeFromSatPerVbyte(1),
+            ),
+          );
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: [
+            bullUiLocalizationsDelegate,
+            ...SendLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: SendLocalizations.supportedLocales,
+          home: BlocProvider<ReplaceByFeeCubit>.value(
+            value: cubit,
+            child: const ReplaceByFeeHomeView(tx: tx),
+          ),
+        ),
+      );
+
+      // Valid custom input.
+      await tester.enterText(find.byType(TextField), '15');
+      await tester.pump();
+      expect(cubit.state.customFeeBelowFloor, isFalse);
+
+      // Invalid custom input (below minRelay 1 sat/vB).
+      await tester.enterText(find.byType(TextField), '0.05');
+      await tester.pump();
+      expect(cubit.state.customFeeBelowFloor, isTrue);
+
+      // Re-tapping the custom fee field must NOT clear the invalid flag.
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(cubit.state.customFeeBelowFloor, isTrue);
+
+      await tester.tap(find.text('Broadcast'));
+      await tester.pump();
+
+      expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());
+      verifyNever(
+        () => bump.execute(
+          walletId: any(named: 'walletId'),
+          txid: any(named: 'txid'),
+          newFeeRate: any(named: 'newFeeRate'),
+          network: any(named: 'network'),
+        ),
+      );
+    },
+  );
+}

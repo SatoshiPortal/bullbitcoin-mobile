@@ -21,8 +21,7 @@ abstract final class SettingsHubBindings {
     );
     return (
       entries: [
-        for (final item in items)
-          item.hubEntry(homeIcon: item.assetIcon(context)),
+        for (final item in items) item.hubEntry(homeIcon: item.assetIcon()),
         ...exchangeSectionEntries(
           context.loc,
           access: access,

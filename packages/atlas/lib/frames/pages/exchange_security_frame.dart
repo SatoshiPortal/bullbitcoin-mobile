@@ -1,8 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExchangeSecurityFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -16,11 +17,12 @@ class ExchangeSecurityFrame extends StatelessWidget {
       title: 'Security',
       description: 'Manage 2FA and password',
       accessSettingsLabel: 'Access Settings',
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
-      onAccessSettings: () => BullSnackBar.show(
-        context,
-        message: 'Account security requires a platform webview.',
-      ),
+      onBack: () =>
+          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onAccessSettings:
+          AtlasFixtureVariants.of(context, entry.id) == 'unavailable'
+          ? null
+          : () {},
     ),
   );
 }

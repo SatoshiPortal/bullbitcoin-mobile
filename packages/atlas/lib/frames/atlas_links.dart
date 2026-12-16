@@ -29,9 +29,14 @@ abstract final class AtlasLink {
     BuildContext context,
     String entryId, {
     Map<String, String> pathParameters = const {},
-  }) =>
-      GoRouter.of(context)
-          .push(locationOf(entryId, pathParameters: pathParameters));
+    Map<String, String> queryParameters = const {},
+  }) => GoRouter.of(context).push(
+    Uri.parse(locationOf(entryId, pathParameters: pathParameters))
+        .replace(
+          queryParameters: queryParameters.isEmpty ? null : queryParameters,
+        )
+        .toString(),
+  );
 
   /// Expands a manifest route's parameters for links and initial locations.
   static String locationOf(

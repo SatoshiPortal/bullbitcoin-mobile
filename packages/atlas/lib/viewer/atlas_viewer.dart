@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_location.dart';
+import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
   final _searchFocusNode = FocusNode();
   final _narrowBackFocusNode = FocusNode();
   final _detailPaneKey = GlobalKey();
+  final _payjoinDemo = AtlasPayjoinDemo();
   late String _flow;
   late String? _selectedId;
   late _NarrowPane _narrowPane;
@@ -89,6 +91,7 @@ class _AtlasViewerState extends State<AtlasViewer> {
     _search.dispose();
     _searchFocusNode.dispose();
     _narrowBackFocusNode.dispose();
+    _payjoinDemo.dispose();
     super.dispose();
   }
 
@@ -272,10 +275,13 @@ class _AtlasViewerState extends State<AtlasViewer> {
           final detailPane = AtlasPhoneLocation(
             key: _detailPaneKey,
             onLocation: _followLocation,
-            child: AtlasFramePane(
-              entry: _selected,
-              shown: _shown,
-              fitWidth: isNarrow,
+            child: AtlasPayjoinScope(
+              demo: _payjoinDemo,
+              child: AtlasFramePane(
+                entry: _selected,
+                shown: _shown,
+                fitWidth: isNarrow,
+              ),
             ),
           );
 

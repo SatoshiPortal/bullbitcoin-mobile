@@ -13,19 +13,21 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: refreshFrameTheme(),
-        home: PendingTransactionPage(
-          data: const PendingTransactionData(title: 'Pending', working: true),
+        home: TransactionDetailsViewPage(
+          title: 'Pending',
+          fromHistory: false,
+          busy: true,
           onRefresh: simulateAtlasRefresh,
           onClose: () {},
-          status: const Text('Working'),
-          amount: const Text('100 sats'),
-          details: const Text('Details'),
+          rows: const [
+            TransactionDetailsTextRow(label: 'Status', value: 'Working'),
+          ],
         ),
       ),
     );
     await expectFrameRefresh(
       tester,
-      first: find.byType(BullTransactionDirectionBadge),
+      first: find.text('Working'),
       stationary: find.byType(AppBar),
       settle: false,
     );
@@ -35,12 +37,12 @@ void main() {
     ('accounts-coins', find.text('Savings'), find.byType(BullTopBar).first),
     (
       'activity-transaction',
-      find.byType(BullTransactionDirectionBadge).first,
+      find.byType(BullAmountHero).first,
       find.byType(AppBar),
     ),
     (
       'activity-pending',
-      find.byType(BullTransactionDirectionBadge).first,
+      find.byType(BullAmountHero).first,
       find.byType(AppBar),
     ),
     (
@@ -60,7 +62,7 @@ void main() {
     ),
     (
       'settings-logs',
-      find.byKey(const ValueKey('09:42:14')),
+      find.byKey(const ValueKey('2026-12-09T09:42:14Z')),
       find.text('Logs'),
     ),
   ]) {

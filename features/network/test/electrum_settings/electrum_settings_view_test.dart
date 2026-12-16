@@ -2,10 +2,13 @@ import 'dart:async';
 
 import '../fixtures.dart';
 
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:electrum/electrum.dart';
-import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
+import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
+import 'package:network/src/electrum_settings/widgets/server_list_item.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,8 +22,9 @@ class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 
 Future<ElectrumSettingsBloc> _pumpScreen(
   WidgetTester tester, {
-  Stream<ElectrumSettingsState>? updates,
   ElectrumSettingsState state = const ElectrumSettingsState(),
+  ThemeData? theme,
+  Stream<ElectrumSettingsState>? updates,
 }) async {
   final electrumBloc = _MockElectrumSettingsBloc();
   when(() => electrumBloc.state).thenReturn(state);
@@ -39,7 +43,7 @@ Future<ElectrumSettingsBloc> _pumpScreen(
         BlocProvider<TorSettingsCubit>.value(value: torCubit),
       ],
       child: MaterialApp(
-        theme: networkTestTheme(),
+        theme: theme ?? networkTestTheme(),
         localizationsDelegates: networkTestLocalizationsDelegates,
         supportedLocales: NetworkLocalizations.supportedLocales,
         home: const ElectrumSettingsView(),
@@ -62,6 +66,52 @@ void main() {
     expect(find.text('Bitcoin'), findsOneWidget);
     expect(find.text('Liquid'), findsOneWidget);
     expect(find.text('Tor'), findsNothing);
+  });
+
+  testWidgets('Electrum has the atlas default server layout', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpScreen(
+      tester,
+      theme: AppTheme.themeData(AppThemeType.light),
+      state: const ElectrumSettingsState(
+        defaultServers: [
+          ElectrumServerViewModel(
+            url: 'ssl://fulcrum.bullbitcoin.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 0,
+          ),
+          ElectrumServerViewModel(
+            url: 'ssl://wes.bullbitcoin.com:50002',
+            network: ElectrumServerNetwork.bitcoinMainnet,
+            status: ElectrumServerStatus.online,
+            priority: 1,
+          ),
+        ],
+      ),
+    );
+    final tiles = find.byType(NetworkServerTile);
+    final tile = tiles.first;
+    final button = find.byType(NetworkAddServerButton);
+    final data = tester.widget<NetworkServerTile>(tile).server;
+    expect(
+      (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
+      ('fulcrum.bullbitcoin.com:50002', 'Online', 'Encrypted', false),
+    );
+    expect(
+      tester.widget<NetworkServerTile>(tiles.last).server.title,
+      'wes.bullbitcoin.com:50002',
+    );
+    expect(tester.getRect(tile).left, 16);
+    expect(tester.getSize(tile).width, 358);
+    expect(
+      tester.getBottomLeft(find.text('Default Servers')).dy + 8,
+      tester.getTopLeft(tile).dy,
+    );
+    expect(tester.getRect(button).left, 16);
+    expect(tester.getSize(button).width, 358);
   });
 
   testWidgets('reloads the selected chain from a named action', (tester) async {
@@ -118,8 +168,11 @@ void main() {
         ],
       ),
     );
-    final first = find.byKey(const ValueKey('ssl://one.example.com:50002'));
-    final last = find.byKey(const ValueKey('ssl://two.example.com:50002'));
+    Finder server(String url) => find.byWidgetPredicate(
+      (widget) => widget is ServerListItem && widget.key == ValueKey(url),
+    );
+    final first = server('ssl://one.example.com:50002');
+    final last = server('ssl://two.example.com:50002');
     final start = tester.getCenter(first);
     final travel = tester.getBottomLeft(last).dy - start.dy + 10;
     final touch = await tester.startGesture(start);

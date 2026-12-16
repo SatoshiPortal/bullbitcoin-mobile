@@ -14,6 +14,7 @@ dependencies:
   bs58check: ^1.0.2
   intl: any
   meta: ^1.17.0
+  unorm_dart: ^0.3.2
 
 dev_dependencies:
   test: ^1.26.3

@@ -1,11 +1,37 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
+import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullUiLocalizations, bullUiLocalizationsDelegates, BullTypographyX;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullUiLocalizations,
+        bullUiLocalizationsDelegates,
+        BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Provides the amount preferences that the real app installs above routes.
+/// Overlay content is mounted on a sibling route and needs its own scope.
+class AtlasAmountPreferences extends StatelessWidget {
+  const AtlasAmountPreferences({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: .sats,
+      hideAmounts: false,
+      isReady: true,
+      defaultCurrencyCode: 'USD',
+    ),
+    writeUnit: (_) async => true,
+    child: child,
+  );
+}
 
 /// Mounts a `bull_ui` page the way the app mounts its real route.
 ///
@@ -30,6 +56,7 @@ class AtlasNavigableFrame extends StatefulWidget {
     required this.entry,
     required this.builder,
     this.initialPathParameters = const {},
+    this.initialParentEntryId,
     super.key,
   });
 
@@ -45,28 +72,74 @@ class AtlasNavigableFrame extends StatefulWidget {
   /// Fixture parameters for the entry point when this is not a linked frame.
   final Map<String, String> initialPathParameters;
 
+  /// The real page beneath a directly previewed route that the app pushes.
+  final String? initialParentEntryId;
+
   @override
   State<AtlasNavigableFrame> createState() => _AtlasNavigableFrameState();
 }
 
 class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   bool _ownsRouter = false;
+  final _payjoinDemo = AtlasPayjoinDemo();
   String? _reportedLocation;
   late final String _path = _pathOf(widget.entry);
+  String get _initialTarget => widget.initialPathParameters.isEmpty
+      ? _path
+      : AtlasLink.locationOf(
+          widget.entry.id,
+          pathParameters: widget.initialPathParameters,
+        );
+
   late final GoRouter _router = GoRouter(
-    initialLocation: widget.initialPathParameters.isEmpty
-        ? _path
-        : AtlasLink.locationOf(
-            widget.entry.id,
-            pathParameters: widget.initialPathParameters,
-          ),
-    routes: [
-      GoRoute(path: _path, builder: (context, _) => widget.builder(context)),
-      ..._linkedRoutes(_path),
-    ],
+    initialLocation: switch (widget.initialParentEntryId) {
+      final parent? => AtlasLink.locationOf(parent),
+      null => _initialTarget,
+    },
+    routes: _routes(),
     errorBuilder: (context, state) =>
         _UnframedLocation(location: state.uri.path),
   );
+
+  List<RouteBase> _routes() {
+    final parent = atlasEntryById('settings-hub');
+    final settings = atlasEntryById('exchange-settings');
+    final buildParent = atlasPageFrames['settings-hub'];
+    final buildSettings = atlasPageFrames['exchange-settings'];
+    if (parent == null ||
+        settings == null ||
+        buildParent == null ||
+        buildSettings == null) {
+      throw StateError('The exchange settings route is not framed.');
+    }
+    return [
+      GoRoute(
+        path: _pathOf(parent),
+        builder: (context, _) => widget.entry.id == parent.id
+            ? widget.builder(context)
+            : _LinkedPage(child: buildParent(parent)),
+        routes: [
+          GoRoute(
+            path: 'exchange-settings',
+            builder: (context, _) => widget.entry.id == settings.id
+                ? widget.builder(context)
+                : _LinkedPage(child: buildSettings(settings)),
+          ),
+        ],
+      ),
+      if (widget.entry.id != parent.id && widget.entry.id != settings.id)
+        GoRoute(
+          path: _path,
+          builder: (context, _) =>
+              _exchangeShell(widget.entry.id, widget.builder(context)),
+        ),
+      ..._linkedRoutes(_path, excluded: {_pathOf(parent), _pathOf(settings)}),
+    ];
+  }
+
+  static Widget _exchangeShell(String id, Widget child) => id == 'exchange-kyc'
+      ? Scaffold(extendBodyBehindAppBar: true, body: child)
+      : child;
 
   /// The other framed pages, so a link inside the phone can reach them.
   ///
@@ -74,16 +147,25 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   /// entry's path. Mounting every page frame here keeps the phone on one
   /// router while the reviewer walks the flow, and a target that has no frame
   /// still lands on [_UnframedLocation] with its path.
-  static List<RouteBase> _linkedRoutes(String current) {
+  static List<RouteBase> _linkedRoutes(
+    String current, {
+    Set<String> excluded = const {},
+  }) {
     final routes = <RouteBase>[];
     for (final MapEntry(key: id, value: build) in atlasPageFrames.entries) {
       final entry = atlasEntryById(id);
       final path = entry?.path;
-      if (entry == null || path == null || path == current) continue;
+      if (entry == null ||
+          path == null ||
+          path == current ||
+          excluded.contains(path)) {
+        continue;
+      }
       routes.add(
         GoRoute(
           path: path,
-          builder: (context, _) => _LinkedPage(child: build(entry)),
+          builder: (context, _) =>
+              _exchangeShell(id, _LinkedPage(child: build(entry))),
         ),
       );
     }
@@ -105,6 +187,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   void dispose() {
     // A linked frame never creates a router of its own.
     if (_ownsRouter) _router.dispose();
+    _payjoinDemo.dispose();
     super.dispose();
   }
 
@@ -118,14 +201,30 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
       // The router is built lazily, so this is the first place it exists;
       // subscribing here keeps a linked page from creating one of its own.
       _router.routerDelegate.addListener(_reportLocation);
+      if (widget.initialParentEntryId != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _router.push<void>(_initialTarget);
+        });
+      }
     }
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: Theme.of(context),
-      locale: const Locale('en'),
-      localizationsDelegates: bullUiLocalizationsDelegates,
-      supportedLocales: BullUiLocalizations.supportedLocales,
-      routerConfig: _router,
+    return AtlasPayjoinScope(
+      demo: AtlasPayjoinScope.maybeOf(context) ?? _payjoinDemo,
+      child: BullAmountScope(
+        snapshot: const BullAmountSnapshot(
+          unit: .sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+        writeUnit: (_) async => false,
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: Theme.of(context),
+          locale: const Locale('en'),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          routerConfig: _router,
+        ),
+      ),
     );
   }
 
