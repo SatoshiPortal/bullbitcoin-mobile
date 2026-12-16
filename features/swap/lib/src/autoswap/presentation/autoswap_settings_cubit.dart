@@ -19,6 +19,7 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
   StreamSubscription<bool>? _environmentSubscription;
   bool _environmentChanging;
   bool _leaving = false;
+  bool _backInProgress = false;
   Timer? _debounce;
   Future<void>? _writes;
   int _formGeneration = 0;
@@ -162,13 +163,30 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     _invalidateForm();
   }
 
-  /// Revoke queued writes and let any transaction already finalizing settle
-  /// before an explicit Back leaves the editor.
+  bool get hasPendingSave => _writes != null || (_debounce?.isActive ?? false);
+
+  /// Flush only this form's edits before Back. Invalidation during a network
+  /// transition or disposal still revokes the writes that have not committed.
   Future<bool> leaveAfterCurrentWrite() async {
-    if (_leaving) return false;
-    leave();
-    await _writes;
-    return !isClosed;
+    if (_leaving || _backInProgress) return false;
+    _backInProgress = true;
+    final generation = _formGeneration;
+    try {
+      while (!_leaving && generation == _formGeneration) {
+        if (_debounce?.isActive == true) {
+          await updateSettings();
+        } else if (_writes case final write?) {
+          await write;
+        } else {
+          break;
+        }
+      }
+      if (_leaving) return false;
+      leave();
+      return true;
+    } finally {
+      _backInProgress = false;
+    }
   }
 
   @override

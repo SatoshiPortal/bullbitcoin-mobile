@@ -9,8 +9,21 @@ import '../swap_l10n.dart';
 import 'presentation/autoswap_failure_l10n.dart';
 import 'presentation/autoswap_settings_cubit.dart';
 
-class AutoSwapSettingsView extends StatelessWidget {
+class AutoSwapSettingsView extends StatefulWidget {
   const AutoSwapSettingsView({super.key});
+
+  @override
+  State<AutoSwapSettingsView> createState() => _AutoSwapSettingsViewState();
+}
+
+class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
+  bool _finishing = false;
+
+  Future<void> _goBack(AutoSwapSettingsCubit cubit) async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    if (await cubit.leaveAfterCurrentWrite() && mounted) context.pop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,76 +37,77 @@ class AutoSwapSettingsView extends StatelessWidget {
     }
 
     return PopScope<void>(
-      canPop: !state.saving,
+      canPop: !_finishing && !cubit.hasPendingSave,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) {
           cubit.leave();
-        } else if (state.saving &&
-            await cubit.leaveAfterCurrentWrite() &&
-            context.mounted) {
-          context.pop();
+        } else {
+          await _goBack(cubit);
         }
       },
-      child: AutoSwapSettingsPage(
-        title: copy.swapSettingsAutoSwap,
-        doneLabel: copy.doneButton,
-        onBack: () => Navigator.of(context).maybePop(),
-        loading: state.loading,
-        ready: state.settings != null,
-        error: state.failure?.toTranslated(context),
-        targetBalance: (
-          label: copy.autoswapTargetBalanceLabel,
-          description: copy.autoswapBaseBalanceInfoText,
-          value: state.amountThresholdInput,
-          unit: unit,
-          onToggleUnit: toggleUnit,
-          error: state.amountThresholdFailure?.toTranslated(
-            context,
-            unit: state.unit,
+      child: AbsorbPointer(
+        absorbing: _finishing,
+        child: AutoSwapSettingsPage(
+          title: copy.swapSettingsAutoSwap,
+          doneLabel: copy.doneButton,
+          onBack: () => _goBack(cubit),
+          loading: state.loading,
+          ready: state.settings != null,
+          error: state.failure?.toTranslated(context),
+          targetBalance: (
+            label: copy.autoswapTargetBalanceLabel,
+            description: copy.autoswapBaseBalanceInfoText,
+            value: state.amountThresholdInput,
+            unit: unit,
+            onToggleUnit: toggleUnit,
+            error: state.amountThresholdFailure?.toTranslated(
+              context,
+              unit: state.unit,
+            ),
+            onChanged: (value) {
+              cubit.onAmountThresholdChanged(value);
+              cubit.scheduleSave();
+            },
           ),
-          onChanged: (value) {
-            cubit.onAmountThresholdChanged(value);
-            cubit.scheduleSave();
-          },
-        ),
-        triggerBalance: (
-          label: copy.autoswapMaximumBalanceLabel,
-          description: copy.autoswapTriggerAtBalanceInfoText,
-          value: state.triggerBalanceSatsInput,
-          unit: unit,
-          onToggleUnit: toggleUnit,
-          error: state.triggerBalanceFailure?.toTranslated(
-            context,
-            unit: state.unit,
+          triggerBalance: (
+            label: copy.autoswapMaximumBalanceLabel,
+            description: copy.autoswapTriggerAtBalanceInfoText,
+            value: state.triggerBalanceSatsInput,
+            unit: unit,
+            onToggleUnit: toggleUnit,
+            error: state.triggerBalanceFailure?.toTranslated(
+              context,
+              unit: state.unit,
+            ),
+            onChanged: (value) {
+              cubit.onTriggerBalanceChanged(value);
+              cubit.scheduleSave();
+            },
           ),
-          onChanged: (value) {
-            cubit.onTriggerBalanceChanged(value);
-            cubit.scheduleSave();
-          },
-        ),
-        maximumFee: (
-          label: copy.autoswapMaxFeeLabel,
-          description: copy.autoswapMaxFeeInfoText,
-          value: state.feeThresholdInput,
-          unit: '%',
-          onToggleUnit: null,
-          error: state.feeThresholdFailure?.toTranslated(context),
-          onChanged: (value) {
-            cubit.onFeeThresholdChanged(value);
-            cubit.scheduleSave();
-          },
-        ),
-        wallet: (
-          label: copy.autoswapRecipientWalletLabel,
-          hint: copy.autoswapRecipientWalletPlaceholderRequired,
-          description: copy.autoswapRecipientWalletInfoText,
-          wallets: [
-            for (final wallet in state.availableBitcoinWallets)
-              (id: wallet.id, label: wallet.swapWalletLabel(context)),
-          ],
-          selectedId: state.selectedBitcoinWalletId,
-          icon: const AssetImage('assets/logos/bitcoin.png'),
-          onChanged: cubit.walletPickerCallback(),
+          maximumFee: (
+            label: copy.autoswapMaxFeeLabel,
+            description: copy.autoswapMaxFeeInfoText,
+            value: state.feeThresholdInput,
+            unit: '%',
+            onToggleUnit: null,
+            error: state.feeThresholdFailure?.toTranslated(context),
+            onChanged: (value) {
+              cubit.onFeeThresholdChanged(value);
+              cubit.scheduleSave();
+            },
+          ),
+          wallet: (
+            label: copy.autoswapRecipientWalletLabel,
+            hint: copy.autoswapRecipientWalletPlaceholderRequired,
+            description: copy.autoswapRecipientWalletInfoText,
+            wallets: [
+              for (final wallet in state.availableBitcoinWallets)
+                (id: wallet.id, label: wallet.swapWalletLabel(context)),
+            ],
+            selectedId: state.selectedBitcoinWalletId,
+            icon: const AssetImage('assets/logos/bitcoin.png'),
+            onChanged: cubit.walletPickerCallback(),
+          ),
         ),
       ),
     );
