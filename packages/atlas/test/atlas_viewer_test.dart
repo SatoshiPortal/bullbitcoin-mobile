@@ -479,6 +479,42 @@ void main() {
   );
 
   testWidgets(
+    'selected flow label and indicator use primaryText in dark mode',
+    (tester) async {
+      await pumpViewer(tester);
+
+      final startText = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(AtlasFlowRail),
+          matching: find.text('Start'),
+        ),
+      );
+      expect(startText.style?.color, AppColors.dark.primaryText);
+
+      final selectedTile = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.descendant(
+                of: find.byType(AtlasFlowRail),
+                matching: find.text('Start'),
+              ),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final border = (selectedTile.decoration as BoxDecoration?)?.border;
+      expect(
+        border,
+        isA<Border>().having(
+          (b) => b.left.color,
+          'left.color',
+          AppColors.dark.primaryText,
+        ),
+      );
+    },
+  );
+
+  testWidgets(
     'narrow viewport opens ?entry= directly on detail and drills back',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);

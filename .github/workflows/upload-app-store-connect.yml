@@ -149,11 +149,15 @@ jobs:
           echo "PROTOC=$protoc_dir/bin/protoc" >> "$GITHUB_ENV"
 
       - name: Install pinned Rust toolchains
+        timeout-minutes: 10
         run: |
+          set -x
           # The makefile is the single source of the pinned compilers.
           make -s rust-versions >> "$GITHUB_ENV"
           eval "$(make -s rust-versions)"
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+          type -a rustup
+          rustup --version
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
           rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
@@ -408,7 +412,7 @@ jobs:
       # This Developer API key only uploads the processed build. TestFlight
       # distribution and App Store submission remain manual Apple-side gates.
       - name: Upload build to App Store Connect
-        uses: apple-actions/upload-testflight-build@5e75ff58276689011512ba87a381d93dc67dbcf8 # v5.3.0
+        uses: apple-actions/upload-testflight-build@14df18fee5a4ff3b76971dd382f033494a0194e9 # v5.5.0
         with:
           app-path: ${{ steps.ipa.outputs.path }}
           issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
