@@ -91,6 +91,18 @@ void main() {
       },
     );
 
+    testWidgets('auth failure keeps the same chrome in $theme at $scale', (
+      tester,
+    ) async {
+      const message = 'Could not load sign-in. Tap to retry.';
+      await pump(
+        tester,
+        ExchangeAuthPage.failure(error: message, onExit: () {}, onRetry: () {}),
+      );
+      _expectFailureChrome(tester, message, closeExtent: 40);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('verification keeps close before retry in $theme at $scale', (
       tester,
     ) async {
@@ -109,6 +121,8 @@ void main() {
         );
         final close = find.byTooltip('Close');
         final retry = find.bySemanticsLabel('Verification failed');
+        _expectFailureChrome(tester, 'Verification failed', closeExtent: 48);
+        final previewChrome = _failureChrome(tester, 'Verification failed');
         expect(
           tester.getBottomLeft(close).dy,
           lessThanOrEqualTo(tester.getTopLeft(find.byType(BullInfoCard)).dy),
@@ -123,6 +137,23 @@ void main() {
         await tester.tap(close);
         await tester.tap(retry);
         expect((exits, retries), (1, 1));
+        expect(tester.takeException(), isNull);
+        await pump(
+          tester,
+          Scaffold(
+            extendBodyBehindAppBar: true,
+            body: ExchangeKycPage.failure(
+              message: 'Verification failed',
+              onClose: () {},
+              onRetry: () {},
+            ),
+          ),
+        );
+        final nativeChrome = _failureChrome(tester, 'Verification failed');
+        expect(nativeChrome.types, previewChrome.types);
+        expect(nativeChrome.close, previewChrome.close);
+        expect(nativeChrome.retry, previewChrome.retry);
+        expect(nativeChrome.style, previewChrome.style);
         expect(tester.takeException(), isNull);
       } finally {
         semantics.dispose();
@@ -164,6 +195,36 @@ void main() {
           final account = find.bySemanticsLabel('Account Information');
           final security = find.bySemanticsLabel('Security Settings');
           final logout = find.bySemanticsLabel('Log Out');
+          final rows = find.byType(BullSettingsEntryItem);
+          expect(
+            tester
+                .widgetList<BullSettingsEntryItem>(rows)
+                .map((row) => row.title),
+            ['Account Information', 'Security Settings', 'Log Out'],
+          );
+          for (var index = 0; index < 3; index++) {
+            final row = rows.at(index);
+            final context = tester.element(row);
+            final bounds = tester.getRect(row);
+            expect(bounds.left, 16);
+            expect(bounds.width, 358);
+            expect(bounds.height, greaterThanOrEqualTo(48));
+            final label = tester.widget<Text>(
+              find.descendant(
+                of: row,
+                matching: find.text(
+                  tester.widget<BullSettingsEntryItem>(row).title,
+                ),
+              ),
+            );
+            expect(
+              label.style,
+              context.bullType.body.copyWith(
+                color: context.bull.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            );
+          }
           expect(tester.getSemantics(title).flagsCollection.isHeader, isTrue);
           expect(
             tester
@@ -228,4 +289,46 @@ void main() {
       },
     );
   }
+}
+
+({List<Type> types, Rect close, Rect retry, TextStyle? style}) _failureChrome(
+  WidgetTester tester,
+  String message,
+) => (
+  types: tester
+      .widgetList(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullFadingLinearProgress ||
+              widget is CloseButton ||
+              widget is BullInfoCard,
+        ),
+      )
+      .map((widget) => widget.runtimeType)
+      .toList(),
+  close: tester.getRect(find.byTooltip('Close')),
+  retry: tester.getRect(find.byType(BullInfoCard)),
+  style: tester.widget<Text>(find.text(message)).style,
+);
+
+void _expectFailureChrome(
+  WidgetTester tester,
+  String message, {
+  required double closeExtent,
+}) {
+  final chrome = _failureChrome(tester, message);
+  final context = tester.element(find.byType(BullInfoCard));
+  expect(chrome.types, [BullFadingLinearProgress, CloseButton, BullInfoCard]);
+  expect(chrome.close.size, Size.square(closeExtent));
+  expect(chrome.retry.width, 390);
+  expect(chrome.retry.height, greaterThanOrEqualTo(48));
+  expect(chrome.retry.top - chrome.close.bottom, (48 - closeExtent) / 2);
+  final style = context.bullType.body.copyWith(
+    color: context.bull.onSurfaceVariant,
+    fontWeight: FontWeight.normal,
+  );
+  expect(chrome.style?.fontSize, style.fontSize);
+  expect(chrome.style?.fontFamily, style.fontFamily);
+  expect(chrome.style?.color, style.color);
+  expect(chrome.style?.fontWeight, style.fontWeight);
 }

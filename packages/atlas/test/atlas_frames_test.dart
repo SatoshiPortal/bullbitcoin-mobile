@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
@@ -16,8 +17,12 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullFadingLinearProgress,
+        BullInfoCard,
         BullPaymentViewSwitch,
-        BullReceiveSendButtons;
+        BullReceiveSendButtons,
+        BullSettingsEntryItem,
+        BullThemeX,
+        BullTypographyX;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1643,6 +1648,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-pay').path);
   });
+
+  testWidgets('settings frame preserves the app row order and style', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final rows = find.byType(BullSettingsEntryItem);
+    final titles = tester
+        .widgetList<BullSettingsEntryItem>(rows)
+        .map((row) => row.title);
+    expect(titles, [
+      'Account Information',
+      'Security Settings',
+      'Recipients',
+      'Transactions',
+      'Default Bitcoin Wallets',
+      'App Settings',
+      'Secure File Upload',
+      'Statistics',
+      'Referrals',
+      'Log Out',
+    ]);
+    for (final label in ['Account Information', 'Log Out']) {
+      final row = find.widgetWithText(BullSettingsEntryItem, label);
+      await tester.ensureVisible(row);
+      final context = tester.element(row);
+      expect(tester.getTopLeft(row).dx, 16);
+      expect(tester.getSize(row).width, 358);
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+      expect(
+        tester.widget<Text>(find.text(label)).style,
+        context.bullType.body.copyWith(
+          color: context.bull.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+      );
+    }
+  });
+
+  for (final (id, copy) in [
+    ('exchange-auth', 'Could not load sign-in. Tap to retry.'),
+    ('exchange-kyc', 'Could not load verification. Tap to retry.'),
+  ]) {
+    testWidgets('$id frame preserves native failure chrome', (tester) async {
+      final entry = entryOf(id);
+      await pumpFrame(
+        tester,
+        AtlasFixtureSelection(
+          values: {id: 'failure'},
+          onSelected: (_, _) {},
+          child: frameOf(id)(entry),
+        ),
+      );
+      final card = find.byType(BullInfoCard);
+      final close = tester.getRect(find.byTooltip('Close'));
+      final bounds = tester.getRect(card);
+      expect(close.size, Size.square(id == 'exchange-auth' ? 40 : 48));
+      expect(bounds.top - close.bottom, id == 'exchange-auth' ? 4 : 0);
+      expect(bounds.width, 390);
+      expect(bounds.height, greaterThanOrEqualTo(48));
+      final context = tester.element(card);
+      final style = tester.widget<Text>(find.text(copy)).style;
+      final expectedStyle = context.bullType.body.copyWith(
+        color: context.bull.onSurfaceVariant,
+        fontWeight: FontWeight.normal,
+      );
+      expect(style?.fontSize, expectedStyle.fontSize);
+      expect(style?.fontFamily, expectedStyle.fontFamily);
+      expect(style?.color, expectedStyle.color);
+      expect(style?.fontWeight, expectedStyle.fontWeight);
+    });
+  }
 
   testWidgets('exchange sign-out feedback stays in the simulated phone', (
     tester,
