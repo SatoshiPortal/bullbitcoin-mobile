@@ -286,7 +286,15 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     emit(state.copyWith(alwaysBlock: value));
   }
 
-  void onWalletSelected(String? walletId) {
+  bool onWalletSelected(String? walletId) {
+    if (_leaving ||
+        _network == null ||
+        (walletId != null &&
+            !state.availableBitcoinWallets.any(
+              (wallet) => wallet.id == walletId,
+            ))) {
+      return false;
+    }
     emit(
       state.copyWith(
         selectedBitcoinWalletId: walletId,
@@ -294,6 +302,17 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
         failure: null,
       ),
     );
+    return true;
+  }
+
+  /// Binds the picker callback to the form that supplied its choices.
+  Future<void> Function(String) walletPickerCallback() {
+    final generation = _formGeneration;
+    return (walletId) async {
+      if (generation == _formGeneration && onWalletSelected(walletId)) {
+        await updateSettings();
+      }
+    };
   }
 
   void toggleBitcoinUnit() {

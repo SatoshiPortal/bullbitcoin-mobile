@@ -93,11 +93,7 @@ class AutoSwapSettingsView extends StatelessWidget {
           ],
           selectedId: state.selectedBitcoinWalletId,
           icon: const AssetImage('assets/logos/bitcoin.png'),
-          onChanged: (id) {
-            cubit.onWalletSelected(id);
-            // Recipient selection is committed immediately, as before.
-            cubit.updateSettings();
-          },
+          onChanged: cubit.walletPickerCallback(),
         ),
       ),
     );
