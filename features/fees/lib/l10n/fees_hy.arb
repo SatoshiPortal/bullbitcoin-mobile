@@ -18,5 +18,7 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Ընտրեք ցանցի վճարը",
-  "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։"
+  "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։",
+  "electrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
+  "mempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։"
 }

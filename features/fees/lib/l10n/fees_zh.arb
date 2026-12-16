@@ -18,5 +18,7 @@
   "sendSats": "ats",
   "sendSatsPerVB": "注",
   "sendSelectNetworkFee": "选择网络收费",
-  "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。"
+  "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。",
+  "electrumDescription": "来自你的 Electrum 服务器的费用估算。",
+  "mempoolDescription": "来自你的 Mempool 服务器的实时费率。"
 }

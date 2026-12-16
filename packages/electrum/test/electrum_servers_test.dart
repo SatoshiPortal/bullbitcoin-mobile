@@ -1,8 +1,10 @@
 import 'package:electrum/testing.dart';
 import 'package:drift/native.dart';
 import 'package:electrum/electrum.dart';
+import 'package:electrum/setup.dart' show ElectrumSetup;
 import 'package:electrum/src/domain/electrum_default_endpoints.dart';
-import 'package:electrum/storage.dart' show ElectrumServerRow;
+import 'package:electrum/storage.dart'
+    show ElectrumServerRow, ElectrumSettingsRow;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -22,6 +24,78 @@ void main() {
       tor: () => throw StateError('Unexpected Tor access'),
     ).servers;
   });
+
+  test(
+    'direct fee admission reads local proxy and active onion settings',
+    () async {
+      var externalProxy = false;
+      final electrum = createElectrumForTesting(
+        database: database,
+        readPreferences: () async => Ok((
+          isSuperuser: false,
+          isDevModeEnabled: false,
+          useTorProxy: externalProxy,
+          torProxyPort: 9050,
+        )),
+        tor: () => fail('A local admission check must not open Tor'),
+      );
+      const bitcoin = BitcoinNetwork.mainnet;
+      Future<void> storeOptions({String? socks5}) async {
+        expect(
+          await electrum.servers.options.store(
+            ElectrumOptions(
+              stopGap: 20,
+              timeout: 5,
+              retry: 5,
+              validateDomain: true,
+              network: network,
+              socks5: socks5,
+            ),
+          ),
+          isA<Ok>(),
+        );
+      }
+
+      expect(await electrum.allowsDirectFees(bitcoin), isFalse);
+      await database
+          .into(database.electrumSettings)
+          .insert(
+            const ElectrumSettingsRow(
+              network: network,
+              validateDomain: true,
+              stopGap: 20,
+              timeout: 5,
+              retry: 5,
+            ),
+          );
+      await database
+          .into(database.electrumServers)
+          .insert(
+            ElectrumServerRow(
+              url: 'ssl://electrum.example:50002',
+              network: network.storageName,
+              priority: 0,
+              isCustom: false,
+            ),
+          );
+      expect(await electrum.allowsDirectFees(bitcoin), isTrue);
+      externalProxy = true;
+      expect(await electrum.allowsDirectFees(bitcoin), isFalse);
+      externalProxy = false;
+      await storeOptions(socks5: '127.0.0.1:9050');
+      expect(await electrum.allowsDirectFees(bitcoin), isFalse);
+      await storeOptions();
+      expect(
+        await electrum.servers.stageOnion(
+          'private.onion:50001',
+          network: network,
+          enableSsl: false,
+        ),
+        isA<Ok>(),
+      );
+      expect(await electrum.allowsDirectFees(bitcoin), isFalse);
+    },
+  );
 
   test(
     'staging an onion excludes the default before Tor or a probe runs',

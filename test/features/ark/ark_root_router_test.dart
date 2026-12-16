@@ -342,7 +342,11 @@ void main() {
         ),
       );
       locator.registerSingleton(
-        FeesFeature.mount(fees: () => throw StateError('Unexpected fees read')),
+        FeesFeature.mount(
+          fees: () => throw StateError('Unexpected fees read'),
+          readBitcoinNetwork: () async =>
+              throw StateError('Unexpected fee network read'),
+        ),
       );
       locator.registerSingleton<SwapFeature>(_SwapRoutes());
       locator.registerSingleton(
