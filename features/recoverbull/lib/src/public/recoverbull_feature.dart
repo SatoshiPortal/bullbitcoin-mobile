@@ -51,6 +51,7 @@ final class RecoverBullFeature {
     required RecoverBullWalletBackups backups,
     BackupMetadata? dataBackup,
     bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) async {
     final runtime = await RecoverBullRuntime.open(
       secrets: secrets,
@@ -63,6 +64,7 @@ final class RecoverBullFeature {
       inventory: inventory,
       dataBackup: dataBackup,
       dataBackupAvailable: dataBackupAvailable,
+      dataBackupReady: dataBackupReady,
     );
     final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
@@ -180,3 +182,5 @@ final class RecoverBullFlowRequest {
 }
 
 bool _always() => true;
+
+Future<void> _ready() async {}
