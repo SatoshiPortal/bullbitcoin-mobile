@@ -18,7 +18,7 @@ class ExchangeKycFrame extends StatelessWidget {
         'loading' => const ExchangeKycPage.loading(),
         'ready' => const ExchangeKycPage.ready(body: Offstage()),
         _ => ExchangeKycPage.failure(
-          message: 'Could not load verification. Tap to retry.',
+          message: 'Oops! Something went wrong',
           onClose: () =>
               AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard'),
           onRetry: () =>

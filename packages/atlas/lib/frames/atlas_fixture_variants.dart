@@ -20,6 +20,14 @@ abstract final class AtlasFixtureVariants {
       'signed-out': 'Signed out',
       'website-only': 'Website-only account',
     },
+    'exchange-security': {
+      'available': 'Available',
+      'unavailable': 'Unavailable',
+    },
+    'exchange-access': {
+      'enabled': 'Enabled',
+      'sign-out-incomplete': 'Sign-out incomplete',
+    },
   };
 
   static String of(BuildContext context, String entryId) {

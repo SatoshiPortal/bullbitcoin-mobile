@@ -26,16 +26,23 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
 
-      language: 'en',
+      language: 'EN',
       currency: 'CAD',
       emailEnabled: true,
       languages: const [
-        (value: 'en', label: 'English'),
-        (value: 'fr', label: 'French'),
+        (value: 'EN', label: 'English'),
+        (value: 'FR', label: 'French'),
+        (value: 'ES', label: 'Spanish'),
+        (value: 'IT', label: 'Italian'),
       ],
       currencies: const [
+        (value: 'USD', label: 'USD'),
         (value: 'CAD', label: 'CAD'),
+        (value: 'CRC', label: 'CRC'),
         (value: 'EUR', label: 'EUR'),
+        (value: 'MXN', label: 'MXN'),
+        (value: 'ARS', label: 'ARS'),
+        (value: 'COP', label: 'COP'),
       ],
       onLanguage: (_) {},
       onCurrency: (_) {},

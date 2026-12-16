@@ -53,13 +53,17 @@ void main() {
       atlasPageFrames[id] ??
       (throw StateError('$id has no page frame in this build'));
 
-  Future<void> pumpFrame(WidgetTester tester, Widget frame) async {
+  Future<void> pumpFrame(
+    WidgetTester tester,
+    Widget frame, {
+    AppThemeType theme = AppThemeType.light,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: AppTheme.themeData(theme),
         home: Scaffold(
           body: Directory.current.absolute.path == atlasRepositoryRoot
               ? DefaultAssetBundle(bundle: _AtlasFrameAssets(), child: frame)
@@ -69,6 +73,125 @@ void main() {
     );
     await tester.pump();
   }
+
+  for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+    testWidgets('KYC has the exchange scaffold in $theme', (tester) async {
+      await pumpFrame(
+        tester,
+        frameOf('exchange-kyc')(entryOf('exchange-kyc')),
+        theme: theme,
+      );
+      final kyc = tester.element(find.byType(ExchangeKycPage));
+      final scaffold = Scaffold.maybeOf(kyc);
+      expect(scaffold, isNotNull);
+      expect(scaffold?.widget.extendBodyBehindAppBar, isTrue);
+      final material = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.byType(ExchangeKycPage),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(material.color, Theme.of(kyc).scaffoldBackgroundColor);
+    });
+  }
+
+  testWidgets('direct exchange settings Back returns to settings', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('exchange-settings')(entryOf('exchange-settings')),
+    );
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('settings-hub').path);
+  });
+
+  testWidgets('exchange settings Back returns to the hub when opened there', (
+    tester,
+  ) async {
+    await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
+    await tester.tap(find.text('Exchange Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('settings-hub').path);
+  });
+
+  testWidgets('exchange security supports available and unavailable states', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-security');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    expect(
+      tester
+          .widget<ExchangeSecurityPage>(find.byType(ExchangeSecurityPage))
+          .onAccessSettings,
+      isNotNull,
+    );
+    expect(
+      tester
+          .widget<BullButton>(
+            find.widgetWithText(BullButton, 'Access Settings'),
+          )
+          .disabled,
+      isFalse,
+    );
+    await tester.tap(find.text('Available'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unavailable').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ExchangeSecurityPage>(find.byType(ExchangeSecurityPage))
+          .onAccessSettings,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<BullButton>(
+            find.widgetWithText(BullButton, 'Access Settings'),
+          )
+          .disabled,
+      isTrue,
+    );
+  });
+
+  testWidgets('exchange preferences offers the app options in order', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-app-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final page = tester.widget<ExchangeAppSettingsPage>(
+      find.byType(ExchangeAppSettingsPage),
+    );
+    expect(page.languages.map((item) => item.value), ['EN', 'FR', 'ES', 'IT']);
+    expect(page.currencies.map((item) => item.value), [
+      'USD',
+      'CAD',
+      'CRC',
+      'EUR',
+      'MXN',
+      'ARS',
+      'COP',
+    ]);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    for (final label in ['English', 'French', 'Spanish', 'Italian']) {
+      expect(find.text(label, skipOffstage: false), findsWidgets);
+    }
+    await tester.tap(find.text('French').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    for (final label in ['USD', 'CAD', 'CRC', 'EUR', 'MXN', 'ARS', 'COP']) {
+      expect(find.text(label, skipOffstage: false), findsWidgets);
+    }
+  });
 
   test('every page frame is keyed by a manifest route with a path', () {
     expect(
@@ -1623,7 +1746,7 @@ void main() {
   ) async {
     final entry = entryOf('exchange-kyc');
     await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
-    final failure = find.text('Could not load verification. Tap to retry.');
+    final failure = find.text('Oops! Something went wrong');
     expect(failure, findsOneWidget);
     final progress = find.byType(BullFadingLinearProgress);
     await tester.tap(failure);
@@ -1702,8 +1825,8 @@ void main() {
   });
 
   for (final (id, copy) in [
-    ('exchange-auth', 'Could not load sign-in. Tap to retry.'),
-    ('exchange-kyc', 'Could not load verification. Tap to retry.'),
+    ('exchange-auth', 'Oops! Something went wrong'),
+    ('exchange-kyc', 'Oops! Something went wrong'),
   ]) {
     testWidgets('$id frame preserves native failure chrome', (tester) async {
       final entry = entryOf(id);
@@ -1754,6 +1877,13 @@ void main() {
     await tester.tap(toastAction);
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-access').path);
+    expect(
+      find.text(
+        'Sign out is incomplete. Finish signing out before enabling exchange.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Finish signing out'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -1790,6 +1920,22 @@ void main() {
     expect(
       tester.widget<ExchangeAuthPage>(find.byType(ExchangeAuthPage)).content,
       isA<Offstage>(),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ExchangeAuthPage),
+        matching: find.byType(Offstage, skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isFalse,
     );
     expect(_location(tester), entry.path);
   });
@@ -1831,6 +1977,55 @@ void main() {
     expect(
       tester.widget<ExchangeAuthPage>(find.byType(ExchangeAuthPage)).content,
       isA<Offstage>(),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ExchangeAuthPage),
+        matching: find.byType(Offstage, skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isFalse,
+    );
+  });
+
+  testWidgets('retry on login failure keeps the browsing content', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-auth');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    await tester.tap(find.text('Unavailable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Login failure dialog').last);
+    await tester.pumpAndSettle();
+    final dialog = find.descendant(
+      of: find.byType(AtlasPhoneFrame),
+      matching: find.byType(AlertDialog),
+    );
+    await tester.tap(find.descendant(of: dialog, matching: find.text('Retry')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(ExchangeAuthPage),
+        matching: find.byType(Offstage, skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isFalse,
     );
   });
 
@@ -1875,15 +2070,7 @@ void main() {
     await tester.tap(find.text('Finish signing out'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/exchange-access');
-    await tester.tap(find.text('Sign in or create an account'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/exchange/auth');
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/settings/exchange-access');
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
+    expect(find.text('Finish signing out'), findsOneWidget);
   });
 
   testWidgets('exchange dashboard links to limit order creation', (
@@ -1917,7 +2104,7 @@ void main() {
     expect(_location(tester), '/exchange');
   });
 
-  testWidgets('exchange landing links to auth and returns on Back', (
+  testWidgets('exchange landing links to auth which exits to wallet', (
     tester,
   ) async {
     final entry = entryOf('exchange-landing');
@@ -1929,8 +2116,19 @@ void main() {
     expect(_location(tester), entryOf('exchange-auth').path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
+    expect(_location(tester), entryOf('home-wallet').path);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings auth exits back to exchange access', (tester) async {
+    final entry = entryOf('exchange-access');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.text('Sign in or create an account'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-auth').path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
   });
 
   testWidgets('exchange statistics shows the demo amounts and section names', (
