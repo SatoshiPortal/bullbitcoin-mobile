@@ -11,11 +11,7 @@ import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullFadingLinearProgress,
-        BullPaymentViewSwitch,
-        BullReceiveSendButtons;
+    show BullButton, BullFadingLinearProgress, BullReceiveSendButtons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -368,11 +364,11 @@ void main() {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(find.text('Secure Bitcoin'), findsOneWidget);
 
-      await tester.tap(find.text('Status').last);
+      await tester.tap(find.text('VIEW STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
 
-      await tester.tap(find.text('Details'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pump();
       expect(find.text('Secure Bitcoin'), findsOneWidget);
       expect(_location(tester), entry.path);
@@ -940,13 +936,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text('Payjoin aborted'), findsWidgets);
 
-      Finder tab(String label) => find.descendant(
-        of: find.byType(BullPaymentViewSwitch),
-        matching: find.text(label),
-      );
-      await tester.tap(tab('Status'));
+      await tester.tap(find.text('VIEW STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
       expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
@@ -956,9 +948,9 @@ void main() {
         greaterThanOrEqualTo(48),
       );
 
-      await tester.tap(tab('Details'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pump();
-      expect(find.text('Aborted'), findsOneWidget);
+      expect(find.text('Payjoin aborted'), findsWidgets);
       expect(tester.takeException(), isNull);
     } finally {
       semantics.dispose();
@@ -990,7 +982,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-pending');
-    expect(find.text('Pending in the mempool'), findsOneWidget);
+    expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
@@ -1008,8 +1000,8 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.path,
       '/transaction/sample-receive',
     );
-    expect(find.byType(TransactionDetailsContent), findsOneWidget);
-    expect(find.text('Amount received'), findsOneWidget);
+    expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
+    expect(find.text('Receive'), findsWidgets);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -1049,8 +1041,7 @@ void main() {
     await tester.tap(find.text('Savings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-savings');
-    expect(find.byType(TransactionDetailsContent), findsOneWidget);
-    expect(find.text('Savings'), findsOneWidget);
+    expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
