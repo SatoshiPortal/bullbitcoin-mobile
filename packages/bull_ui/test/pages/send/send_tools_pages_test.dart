@@ -308,8 +308,17 @@ void main() {
             fastestRate: 'Fee Rate: 8.5 sat/vbyte',
             fastestSelected: selected,
             onSelectFastest: () => fastest++,
-            customFee: const Text('Custom fee editor'),
-            customFeeData: null,
+            customFee: (
+              title: 'Custom fee',
+              label: 'Fee rate',
+              hint: 'Enter relative fee in sats/vB',
+              suffix: 'sat/vB',
+              initialValue: '3',
+              selected: !selected,
+              focusNode: null,
+              onTap: () {},
+              onChanged: (_) {},
+            ),
           ),
           onBroadcast: broadcast,
         );
@@ -317,7 +326,7 @@ void main() {
     await tester.pumpWidget(wrapWithTheme(page(selected: false)));
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-    expect(find.text('Custom fee editor'), findsOneWidget);
+    expect(find.text('Custom fee'), findsOneWidget);
     _expectEnabled(tester, 'Broadcast', false);
     await tester.tap(find.text('Fastest'));
     expect(fastest, 1);

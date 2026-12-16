@@ -9,6 +9,7 @@ typedef ReplaceByFeeCustomFeeData = ({
   String suffix,
   String initialValue,
   bool selected,
+  FocusNode? focusNode,
   VoidCallback onTap,
   ValueChanged<String> onChanged,
 });
@@ -19,8 +20,7 @@ typedef ReplaceByFeeOptionsData = ({
   String fastestRate,
   bool fastestSelected,
   VoidCallback onSelectFastest,
-  Widget? customFee,
-  ReplaceByFeeCustomFeeData? customFeeData,
+  ReplaceByFeeCustomFeeData customFee,
 });
 
 /// Review the original fee and choose a replacement. The custom editor is
@@ -113,10 +113,7 @@ class ReplaceByFeePage extends StatelessWidget {
                       const Gap(16),
                       _FastestTile(data: data),
                       const Gap(16),
-                      if (data.customFee case final custom?)
-                        custom
-                      else if (data.customFeeData case final customData?)
-                        _CustomFeeTile(data: customData),
+                      _CustomFeeTile(data: data.customFee),
                     ],
                   ),
                 ),
@@ -261,6 +258,7 @@ class _CustomFeeTile extends StatelessWidget {
           const Gap(8),
           TextFormField(
             initialValue: data.initialValue,
+            focusNode: data.focusNode,
             decoration: InputDecoration(
               labelText: data.label,
               hintText: data.hint,

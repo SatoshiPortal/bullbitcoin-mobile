@@ -1,8 +1,6 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSupportButton;
 import 'package:fees/fees.dart';
-import 'package:fees_feature/fee_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,34 +71,35 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                   ),
                   fastestSelected: selected.type == FeeType.fastest,
                   onSelectFastest: () => cubit.onChangeFee(fastest),
-                  customFee: CustomFeeListItem(
-                    ui: FeeUi.standard,
-                    // Seed from the last-known rate, even for a preset.
-                    initialFee: selected.feeRate,
-                    isCommittedAsCustom: selected.type == FeeType.custom,
-                    feePresets: null,
-                    minRelay: state.minRelay,
-                    txSize: widget.tx.vsize,
-                    exchangeRate: null,
-                    fiatCurrencyCode: '',
-                    defaultAbsolute: false,
-                    tileColor: context.appColors.onSecondary,
-                    tileShadowColor: context.appColors.secondary,
-                    unselectedIconColor: context.appColors.surface,
-                    allowAbsoluteToggle: false,
-                    commitOnChange: true,
+                  customFee: (
+                    title: loc.sendCustomFee,
+                    label: loc.coreScreensFeeRateLabel,
+                    hint: loc.coreScreensFeeRateLabel,
+                    suffix: 'sat/vB',
+                    initialValue: selected.feeRate.satPerVbyte.toString(),
+                    selected: selected.type == FeeType.custom,
                     focusNode: _feeNode,
-                    onInvalid: cubit.markCustomFeeBelowFloor,
-                    onCommit: (fee) async {
-                      // Without the absolute toggle the editor emits rates.
-                      if (fee case final RelativeFee rate) {
-                        cubit.onChangeFee(
-                          FeeEntity(type: FeeType.custom, feeRate: rate),
-                        );
+                    onTap: () => cubit.onChangeFee(
+                      FeeEntity(
+                        type: FeeType.custom,
+                        feeRate: selected.feeRate,
+                      ),
+                    ),
+                    onChanged: (raw) {
+                      final rate = double.tryParse(raw.trim());
+                      final minRelay = state.minRelay?.satPerVbyte ?? 0;
+                      if (rate == null || rate < minRelay) {
+                        cubit.markCustomFeeBelowFloor();
+                        return;
                       }
+                      cubit.onChangeFee(
+                        FeeEntity(
+                          type: FeeType.custom,
+                          feeRate: NetworkFee.relativeFromSatPerVbyte(rate),
+                        ),
+                      );
                     },
                   ),
-                  customFeeData: null,
                 ),
           onBroadcast: cubit.broadcast,
           error:
