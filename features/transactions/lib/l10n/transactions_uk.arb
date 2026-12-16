@@ -286,5 +286,6 @@
   "txDetailsTotalDebit": "Загальна сума списання",
   "txDetailsNetworkFee": "Мережеві збори",
   "txDetailsLockupAmount": "Заблокована сума",
-  "txDetailsUnconfidentialAddress": "Неконфіденційна адреса"
+  "txDetailsUnconfidentialAddress": "Неконфіденційна адреса",
+  "txDetailsFeeAdjustment": "Коригування комісій"
 }

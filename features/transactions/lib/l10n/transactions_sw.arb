@@ -283,5 +283,6 @@
   "txDetailsTotalDebit": "Jumla ya kiasi kitakachokatwa",
   "txDetailsNetworkFee": "Ada za mtandao",
   "txDetailsLockupAmount": "Kiasi kilichofungwa",
-  "txDetailsUnconfidentialAddress": "Anwani isiyo ya siri"
+  "txDetailsUnconfidentialAddress": "Anwani isiyo ya siri",
+  "txDetailsFeeAdjustment": "Marekebisho ya ada"
 }

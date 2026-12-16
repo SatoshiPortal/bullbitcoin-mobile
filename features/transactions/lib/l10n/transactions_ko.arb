@@ -789,5 +789,6 @@
   "txDetailsTotalDebit": "총 출금액",
   "txDetailsNetworkFee": "네트워크 수수료",
   "txDetailsLockupAmount": "잠긴 금액",
-  "txDetailsUnconfidentialAddress": "비기밀 주소"
+  "txDetailsUnconfidentialAddress": "비기밀 주소",
+  "txDetailsFeeAdjustment": "수수료 조정"
 }

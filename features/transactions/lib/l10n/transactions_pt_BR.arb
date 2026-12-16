@@ -790,5 +790,6 @@
   "txDetailsTotalDebit": "Débito total",
   "txDetailsNetworkFee": "Taxas de rede",
   "txDetailsLockupAmount": "Valor bloqueado",
-  "txDetailsUnconfidentialAddress": "Endereço não confidencial"
+  "txDetailsUnconfidentialAddress": "Endereço não confidencial",
+  "txDetailsFeeAdjustment": "Ajuste de taxas"
 }
