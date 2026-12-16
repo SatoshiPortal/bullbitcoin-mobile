@@ -31,6 +31,7 @@ import '../domain/usecases/read_drive_vault_usecase.dart';
 import '../domain/usecases/delete_drive_vault_usecase.dart';
 import '../domain/usecases/export_drive_vault_usecase.dart';
 import '../domain/usecases/manage_vault_session_usecase.dart';
+import '../domain/usecases/restore_and_reactivate_drive_vault_data_usecase.dart';
 import '../domain/usecases/restore_drive_vault_data_usecase.dart';
 
 enum KeyServerStatus { unknown, connecting, online, offline }
@@ -98,6 +99,8 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   final BackUpDriveVaultDataUsecase? _driveDataBackup;
   final RestoreDriveVaultDataUsecase? _driveDataRestore;
   bool _driveRestoreStarted = false;
+  Future<Object?>? _dataFlight;
+  final bool Function() _dataAvailable;
   Object? _driveSaveAttempt;
 
   /// Consent attached to an already sealed vault's provider-only retry.
@@ -123,7 +126,9 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     bool Function()? snowflakeAvailable,
     this._driveDataBackup,
     this._driveDataRestore,
-  }) : _snowflakeAvailable = snowflakeAvailable ?? (() => false),
+    bool Function()? dataAvailable,
+  }) : _dataAvailable = dataAvailable ?? (() => true),
+       _snowflakeAvailable = snowflakeAvailable ?? (() => false),
        super(VaultFlowState(vault: vault)) {
     _torSubscription = tor?.listen((value) {
       if (_closing || isClosed) return;
@@ -589,31 +594,33 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     VaultContext verified,
     EncryptedVault vault,
   ) async {
-    final result = await restore.execute(account, verified);
-    if (_closing || isClosed || !identical(state.vault, vault)) return;
-    emit(_copy(driveRestore: () => result));
-    // The user asked for both: an absent copy still leaves the backup on.
-    final data = _driveDataBackup;
-    if (data == null) return;
-    switch (result.status) {
-      case DriveVaultDataRestoreStatus.restored ||
-          DriveVaultDataRestoreStatus.notFound:
-        break;
-      case DriveVaultDataRestoreStatus.partial:
-        // A copy of an incomplete state would become the newest and hide its
-        // source: the user turns the backup on after checking the result.
-        emit(_copy(driveBackup: DriveVaultDataBackup.notConfigured));
-        return;
-      case DriveVaultDataRestoreStatus.pending ||
-          DriveVaultDataRestoreStatus.failed ||
-          DriveVaultDataRestoreStatus.skipped:
-        return;
-    }
-    emit(_copy(driveBackup: DriveVaultDataBackup.pending));
-    final outcome = await data.reactivate(account);
-    if (_closing || isClosed || !identical(state.vault, vault)) return;
-    emit(_copy(driveBackup: outcome));
+    bool live() => !_closing && !isClosed && identical(state.vault, vault);
+    final flight =
+        RestoreAndReactivateDriveVaultDataUsecase(
+          restore,
+          _driveDataBackup,
+          () => _dataAvailable(),
+        ).execute(
+          account,
+          verified,
+          onRestored: (result) {
+            if (live()) emit(_copy(driveRestore: () => result));
+          },
+          onReactivating: () {
+            if (live()) emit(_copy(driveBackup: DriveVaultDataBackup.pending));
+          },
+        );
+    _dataFlight = flight;
+    final outcome = await flight;
+    if (!live()) return;
+    final backup = outcome.backup;
+    if (backup != null) emit(_copy(driveBackup: backup));
   }
+
+  /// The restore of a recovered vault and the backup that follows it.
+  bool get dataOperationPending =>
+      state.driveRestore?.status == DriveVaultDataRestoreStatus.pending ||
+      state.driveBackup == DriveVaultDataBackup.pending;
 
   Future<void> dismissDriveRestoreAfter(Future<bool?> Function() open) async {
     final completion = state.completion;
@@ -709,5 +716,7 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     final closing = _session?.close();
     await super.close();
     await closing;
+    // A restore and its reactivation finish before the flow is gone.
+    await _dataFlight;
   }
 }

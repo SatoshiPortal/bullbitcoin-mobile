@@ -333,11 +333,19 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
         if (withData) const VaultDataRestoreNotice(),
         if (withData) const VaultDataBackupNotice(),
         const Gap(16),
-        BullButton.secondary(
-          label: loc.recoverbullGotIt,
-          onPressed: () => recovered
-              ? (scope.onRecovered ?? scope.onFinished)()
-              : scope.onFinished(),
+        BlocBuilder<VaultFlowCubit, VaultFlowState>(
+          buildWhen: (previous, current) =>
+              previous.driveRestore != current.driveRestore ||
+              previous.driveBackup != current.driveBackup,
+          builder: (context, _) => BullButton.secondary(
+            label: loc.recoverbullGotIt,
+            // The result is final only once the data operation has ended.
+            onPressed: context.read<VaultFlowCubit>().dataOperationPending
+                ? null
+                : () => recovered
+                      ? (scope.onRecovered ?? scope.onFinished)()
+                      : scope.onFinished(),
+          ),
         ),
       ];
     });

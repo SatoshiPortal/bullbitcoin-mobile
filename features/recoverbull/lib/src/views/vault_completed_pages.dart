@@ -89,9 +89,12 @@ class VaultVerifiedView extends StatelessWidget {
                 : ''
           : context.loc.recoverbullTestSuccessDescription,
       buttonText: context.loc.recoverbullGotIt,
-      onTap: () => recovered
-          ? (scope.onRecovered ?? scope.onFinished)()
-          : scope.onFinished(),
+      onTap: () {
+        if (context.read<VaultFlowCubit>().dataOperationPending) return;
+        recovered
+            ? (scope.onRecovered ?? scope.onFinished)()
+            : scope.onFinished();
+      },
       extras: [
         ...vaultCompletionNotices(context, completion),
         if (withData) const VaultDataRestoreNotice(),

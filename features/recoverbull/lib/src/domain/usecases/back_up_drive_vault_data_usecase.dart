@@ -2,6 +2,7 @@ import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_storage/backup_storage.dart'
     show BackupDestination, StorageAccount;
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../recoverbull_failure.dart';
 
@@ -32,11 +33,14 @@ final class BackUpDriveVaultDataUsecase {
   final Future<Result<StorageAccount, RecoverBullFailure>> Function() _connect;
   final Future<DriveVaultDataChoice?> Function(StorageAccount) _inspect;
   final Future<DriveBackupState?> Function() _readLocalDefault;
+  final Future<DriveVaultDataBackup> Function(StorageAccount, BackupSession?)?
+  _reactivate;
 
   const BackUpDriveVaultDataUsecase(
     this._connect,
     this._inspect, {
     required this._readLocalDefault,
+    this._reactivate,
   });
 
   factory BackUpDriveVaultDataUsecase.using(
@@ -54,6 +58,19 @@ final class BackUpDriveVaultDataUsecase {
         ),
         (_) => null,
       );
+    },
+    reactivate: (account, session) async {
+      if (session == null) return DriveVaultDataBackup.unknown;
+      final inspected = await dataBackup.inspectDriveBackup(
+        account,
+        provisioningSession: session,
+      );
+      return switch (inspected) {
+        Err() => DriveVaultDataBackup.unknown,
+        Ok(:final value) when value.state == DriveBackupState.elsewhere =>
+          DriveVaultDataBackup.elsewhere,
+        Ok(:final value) => await _save(dataBackup, value, account),
+      };
     },
     readLocalDefault: () async => (await dataBackup.localSummary()).fold(
       (summary) => !summary.enabled
@@ -74,16 +91,15 @@ final class BackUpDriveVaultDataUsecase {
     return Ok((account: account, choice: await _inspect(account)));
   }
 
-  /// Turns the data backup on for the account that just read the vault. It
-  /// never moves an active backup: another destination is only reported.
-  Future<DriveVaultDataBackup> reactivate(StorageAccount account) async {
-    final choice = await _inspect(account);
-    if (choice == null) return DriveVaultDataBackup.unknown;
-    if (choice.state == DriveBackupState.elsewhere) {
-      return DriveVaultDataBackup.elsewhere;
-    }
-    return choice.save(account);
-  }
+  /// Turns the data backup on for the account that just read the vault, under
+  /// the restore's own provisioning session. It never moves an active backup:
+  /// another destination is only reported.
+  Future<DriveVaultDataBackup> reactivate(
+    StorageAccount account,
+    BackupSession? provisioningSession,
+  ) async =>
+      await _reactivate?.call(account, provisioningSession) ??
+      DriveVaultDataBackup.unknown;
 
   Future<DriveVaultDataBackup> execute(
     DriveVaultDataChoice choice,

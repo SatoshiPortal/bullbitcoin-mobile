@@ -460,18 +460,16 @@ void main() {
         saved: saved,
         usecase: BackUpDriveVaultDataUsecase(
           () async => const Err(RecoverBullStorageFullFailure()),
-          (account) async {
-            inspected?.add(account.id);
-            return (
-              state: state,
-              differentDriveAccount: state == data.DriveBackupState.elsewhere,
-              save: (written) async {
-                saved.add(written);
-                return outcome;
-              },
-            );
-          },
+          (_) async => null,
           readLocalDefault: () async => state,
+          reactivate: (account, _) async {
+            inspected?.add(account.id);
+            if (state == data.DriveBackupState.elsewhere) {
+              return DriveVaultDataBackup.elsewhere;
+            }
+            saved.add(account);
+            return outcome;
+          },
         ),
       );
     }
@@ -592,6 +590,49 @@ void main() {
       expect(cubit.state.driveBackup, isNull);
     });
 
+    test(
+      'closing the flow waits for the restore and its reactivation',
+      () async {
+        final restoreAnswer =
+            Completer<
+              Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+            >();
+        final backup = reactivation();
+        final presentation = flow(
+          vaults: _PlainVaults(),
+          wallets: _RecoveryWallets(),
+          metadata: _Metadata(),
+          monitoring: _Monitoring(),
+          driveRestore: RestoreDriveVaultDataUsecase(
+            ({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) => restoreAnswer.future,
+          ),
+          driveBackup: backup.usecase,
+        );
+        final cubit = presentation.cubit;
+        final vault = cubit.state.vault;
+        if (vault == null) fail('Expected fixture vault');
+        cubit.adoptSelectedVault(vault, driveAccount: drive);
+        await cubit.manual(VaultKey('ab' * 32), network);
+        expect(cubit.dataOperationPending, isTrue);
+
+        var closed = false;
+        final closing = presentation.close().then((_) => closed = true);
+        await Future<void>.delayed(Duration.zero);
+        expect(closed, isFalse, reason: 'the restore is still running');
+
+        restoreAnswer.complete(const Ok(data.DriveBackupRestored(counts)));
+        await closing;
+        expect(backup.saved, [
+          drive,
+        ], reason: 'the reactivation ran to its end');
+      },
+    );
+
     test('a failed activation keeps the wallet and data results', () async {
       final presentation = restoring(
         const Ok(data.DriveBackupRestored(counts)),
@@ -653,6 +694,63 @@ void main() {
         await presentation.close();
       });
     }
+  });
+
+  testWidgets('the result cannot be left while the data is being restored', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final answer =
+        Completer<
+          Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+        >();
+    var finished = 0;
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      driveRestore: RestoreDriveVaultDataUsecase(
+        ({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) => answer.future,
+      ),
+    );
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(vault, driveAccount: drive);
+    await cubit.manual(VaultKey('ab' * 32), network);
+    final completion = cubit.state.completion;
+    if (completion == null) fail('Expected wallet recovery');
+    await tester.pumpWidget(
+      app(
+        RecoverBullFlowHost(
+          flow: RecoverBullFlow.recoverVault,
+          presentation: presentation,
+          page: VaultVerifiedView(completion: completion),
+          copiedMessage: 'Copied',
+          onTestVault: () {},
+          onFinished: () => finished++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    expect(finished, 0, reason: 'the restore is still running');
+
+    answer.complete(const Ok(data.DriveBackupNotFound()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    expect(finished, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await presentation.close();
   });
 
   testWidgets('replacement route builder works after fetch page disposal', (
