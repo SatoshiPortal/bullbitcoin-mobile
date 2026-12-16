@@ -35,6 +35,7 @@ class AtlasFlowRail extends StatelessWidget {
         skipTraversal: true,
         child: PopupMenuButton<String>(
           tooltip: 'Select flow',
+          initialValue: selected,
           position: PopupMenuPosition.under,
           constraints: const BoxConstraints(minWidth: 284),
           onSelected: onSelect,
@@ -42,25 +43,28 @@ class AtlasFlowRail extends StatelessWidget {
             for (final MapEntry(key: flow, value: count) in counts.entries)
               PopupMenuItem(
                 value: flow,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        atlasFlowLabel(flow),
-                        style: context.bullType.body.copyWith(
-                          color: flow == selected
-                              ? colors.primaryText
-                              : colors.text,
+                child: Semantics(
+                  selected: flow == selected,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          atlasFlowLabel(flow),
+                          style: context.bullType.body.copyWith(
+                            color: flow == selected
+                                ? colors.primaryText
+                                : colors.text,
+                          ),
                         ),
                       ),
-                    ),
-                    Text(
-                      '$count',
-                      style: context.bullType.caption.copyWith(
-                        color: colors.textMuted,
+                      Text(
+                        '$count',
+                        style: context.bullType.caption.copyWith(
+                          color: colors.textMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],

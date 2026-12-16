@@ -554,6 +554,29 @@ void main() {
     },
   );
 
+  testWidgets('the open flow menu marks the current flow as selected', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpViewer(tester);
+
+    await tester.tap(find.byTooltip('Select flow'));
+    await tester.pumpAndSettle();
+
+    // Colour alone does not reach a screen reader: the current flow carries the
+    // selected flag, and the others say they are not it.
+    expect(
+      tester.getSemantics(find.text('Start')),
+      isSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Home')),
+      isSemantics(isSelected: false),
+    );
+
+    semantics.dispose();
+  });
+
   testWidgets(
     'narrow viewport opens ?entry= directly on detail and drills back',
     (tester) async {
