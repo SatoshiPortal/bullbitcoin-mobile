@@ -46,6 +46,29 @@ void main() {
     expect(after?.touched, {WizardField.screenPrivacy});
   });
 
+  test(
+    'the data backup choice survives staging and the network clearing',
+    () async {
+      final repo = _build();
+      await repo.savePending(
+        const WizardChoices().copyWith(
+          network: Environment.testnet,
+          dataBackup: true,
+        ),
+      );
+      final pending = await repo.readPending();
+      expect(pending?.dataBackup, isTrue);
+      expect(
+        pending?.touched,
+        containsAll([WizardField.network, WizardField.dataBackup]),
+      );
+      await repo.clearPendingNetwork();
+      final after = await repo.readPending();
+      expect(after?.dataBackup, isTrue);
+      expect(after?.touched, {WizardField.dataBackup});
+    },
+  );
+
   test('an explicit network survives staging and clearing', () async {
     final repo = _build();
     await repo.savePending(

@@ -32,6 +32,7 @@ class ApplyPendingWizardChoicesUsecase {
   static const _deferredFields = <WizardField>{
     WizardField.electrumServer,
     WizardField.mempoolServer,
+    WizardField.dataBackup,
   };
 
   Future<Result<void, PreferencesFailure>> execute() async {
@@ -140,6 +141,7 @@ class ApplyPendingWizardChoicesUsecase {
           reportingConsent: choices.reportingConsent,
           electrumServer: choices.electrumServer,
           mempoolServer: choices.mempoolServer,
+          dataBackup: choices.dataBackup,
           touched: remaining,
         ),
       );
