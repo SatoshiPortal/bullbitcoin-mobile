@@ -1671,6 +1671,20 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
+  testWidgets('exchange dashboard links to limit order creation', (
+    tester,
+  ) async {
+    final dashboard = entryOf('exchange-dashboard');
+    final createOrder = entryOf('exchange-limit-create');
+    await pumpFrame(tester, frameOf(dashboard.id)(dashboard));
+    final button = find.text('Limit orders');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(_location(tester), createOrder.path);
+    expect(find.text('Not framed by the atlas'), findsOneWidget);
+  });
+
   testWidgets('exchange accelerate wait and Back return to the dashboard', (
     tester,
   ) async {

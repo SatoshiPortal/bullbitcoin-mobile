@@ -56,7 +56,10 @@ class ExchangeDashboardFrame extends StatelessWidget {
             value: false,
             onChanged: (_) => AtlasLink.open(context, 'exchange-auto-buy'),
           ),
-          ExchangeLimitOrdersCard.empty(title: 'Limit orders', onCreate: () {}),
+          ExchangeLimitOrdersCard.empty(
+            title: 'Limit orders',
+            onCreate: () => AtlasLink.open(context, 'exchange-limit-create'),
+          ),
         ],
         announcements: const SizedBox.shrink(),
         onRefresh: () async {},
