@@ -281,6 +281,7 @@ class NetworkServerSection extends StatelessWidget {
     children: [
       const Gap(16),
       Semantics(
+        container: true,
         header: true,
         child: Text(
           title,
