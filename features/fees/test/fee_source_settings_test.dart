@@ -137,7 +137,10 @@ Tristate _selected(WidgetTester tester, String label) => tester
     .isSelected;
 
 Widget _settings(Fees fees, {Locale locale = const Locale('en')}) {
-  final feature = FeesFeature.mount(fees: () => fees);
+  final feature = FeesFeature.mount(
+    fees: () => fees,
+    readBitcoinNetwork: () async => const Ok(BitcoinNetwork.mainnet),
+  );
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -171,7 +174,9 @@ class _Fees implements Fees {
   _Fees({this.failRead = false, this.failWrite = false});
 
   @override
-  Future<Result<FeeSource, FeesFailure>> readSource() async {
+  Future<Result<FeeSource, FeesFailure>> readSource({
+    required BitcoinNetwork network,
+  }) async {
     reads++;
     if (failRead) {
       failRead = false;

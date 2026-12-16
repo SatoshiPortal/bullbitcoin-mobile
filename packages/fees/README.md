@@ -4,9 +4,9 @@
 
 ## Source routing
 
-Mempool is the default Bitcoin fee source on mainnet and testnet when no preference is saved. Settings → Wallet → Bitcoin fee source lets the user choose Electrum instead. An unrecognized saved value still resolves to Electrum. `estimate(network, {source})` uses an explicit source override, the saved preference, or the default, subject to the network routing below.
+When no preference is saved, Bitcoin mainnet and testnet use Mempool only if Electrum allows a direct alternative and the active Mempool base is known and not an onion. A configured Electrum proxy, an active Electrum onion, or an unknown route keeps Electrum as the default. Settings → Wallet → Bitcoin fee source can override the default; an unrecognized saved value still resolves to Electrum. `estimate(network, {source})` uses an explicit source override, the saved preference, or the default, subject to the network routing below.
 
-Only the selected Bitcoin source is queried. An unavailable Electrum estimate is not retried against Mempool, and an unavailable Mempool estimate is not retried against Electrum. The connection port may retry another Electrum server within the Electrum source; the Mempool datasource requests `/api/v1/fees/precise` and falls back to `/api/v1/fees/recommended` on the same server.
+Only the selected Bitcoin source is queried. An unavailable Electrum estimate is not retried against Mempool, and an unavailable Mempool estimate is not retried against Electrum. The connection port may retry another Electrum server within the Electrum source; the direct Mempool datasource requests `/api/v1/fees/precise` and falls back to `/api/v1/fees/recommended` on the same server. Onion bases cannot use that transport, even when Mempool is selected explicitly.
 
 Network routing takes precedence over both the explicit override and the saved preference:
 

@@ -34,10 +34,12 @@ void main() {
   late bool failRead;
   late bool failWrite;
   late int reads;
+  late bool allowsDirect;
 
   Fees open() => Fees.open(
     connections: connections,
     mempool: mempool,
+    allowsDirectFees: (_) async => allowsDirect,
     readPreference: (key) async {
       reads++;
       if (failRead) throw Exception('Preference unavailable');
@@ -57,12 +59,15 @@ void main() {
     failRead = false;
     failWrite = false;
     reads = 0;
+    allowsDirect = true;
     when(() => mempool.servers).thenReturn(servers);
+    when(() => servers.activeBase(network: BitcoinNetwork.mainnet))
+        .thenAnswer((_) async => Ok(Uri.https('mempool.example')));
   });
 
   test('defaults to Mempool without a saved value', () async {
     expect(
-      await open().readSource(),
+      await open().readSource(network: BitcoinNetwork.mainnet),
       isA<Ok<FeeSource, FeesFailure>>().having(
         (result) => result.value,
         'source',
@@ -77,7 +82,7 @@ void main() {
     for (final value in ['future-source', FeeSource.electrum.name]) {
       stored[key] = value;
       expect(
-        await fees.readSource(),
+        await fees.readSource(network: BitcoinNetwork.mainnet),
         isA<Ok<FeeSource, FeesFailure>>().having(
           (result) => result.value,
           'source',
@@ -90,13 +95,14 @@ void main() {
   test('stores the source and uses it from a new capability', () async {
     expect(await open().saveSource(FeeSource.mempool), isA<Ok>());
     expect(stored, {key: 'mempool'});
+    allowsDirect = false;
     when(() => servers.activeBase(network: BitcoinNetwork.testnet)).thenAnswer(
       (_) async =>
           const Err(MempoolLoadFailure(MempoolServerKind.defaultServer)),
     );
     final fresh = open();
     expect(
-      await fresh.readSource(),
+      await fresh.readSource(network: BitcoinNetwork.testnet),
       isA<Ok<FeeSource, FeesFailure>>().having(
         (result) => result.value,
         'source',
@@ -106,6 +112,38 @@ void main() {
     expect(await fresh.estimate(BitcoinNetwork.testnet), isA<Err>());
     verify(() => servers.activeBase(network: BitcoinNetwork.testnet)).called(1);
     expect(connections.networks, isEmpty);
+  });
+
+  test('an unsaved preference keeps a proxied Electrum route', () async {
+    allowsDirect = false;
+    final fees = open();
+    expect(
+      await fees.readSource(network: BitcoinNetwork.mainnet),
+      isA<Ok<FeeSource, FeesFailure>>().having(
+        (result) => result.value,
+        'source',
+        FeeSource.electrum,
+      ),
+    );
+    expect(await fees.estimate(BitcoinNetwork.mainnet), isA<Err>());
+    expect(connections.networks, [BitcoinNetwork.mainnet]);
+    verifyNever(() => servers.activeBase(network: BitcoinNetwork.mainnet));
+  });
+
+  test('an unsaved preference keeps Electrum for an onion base', () async {
+    when(() => servers.activeBase(network: BitcoinNetwork.mainnet))
+        .thenAnswer((_) async => Ok(Uri.http('example.onion')));
+    final fees = open();
+    expect(
+      await fees.readSource(network: BitcoinNetwork.mainnet),
+      isA<Ok<FeeSource, FeesFailure>>().having(
+        (result) => result.value,
+        'source',
+        FeeSource.electrum,
+      ),
+    );
+    expect(await fees.estimate(BitcoinNetwork.mainnet), isA<Err>());
+    expect(connections.networks, [BitcoinNetwork.mainnet]);
   });
 
   test(

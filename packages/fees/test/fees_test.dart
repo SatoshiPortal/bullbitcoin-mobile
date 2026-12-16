@@ -61,6 +61,7 @@ void main() {
     fees = Fees.open(
       connections: connections,
       mempool: mempool,
+      allowsDirectFees: (_) async => true,
       readPreference: (_) async => preferredSource?.name,
       writePreference: (_, _) async {},
       mempoolHttpClient: (base) {
@@ -69,6 +70,27 @@ void main() {
       },
     );
   });
+
+  for (final host in ['example.onion', 'example.onion.']) {
+    test(
+      'an explicit Mempool request never opens direct HTTP for $host',
+      () async {
+        const network = BitcoinNetwork.mainnet;
+        when(() => servers.activeBase(network: network))
+            .thenAnswer((_) async => Ok(Uri.http(host)));
+        expect(
+          await fees.estimate(network, source: FeeSource.mempool),
+          isA<Err<FeeOptions, FeesFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<FeeEstimateUnavailableFailure>(),
+          ),
+        );
+        expect(bases, isEmpty);
+        expect(connections.networks, isEmpty);
+      },
+    );
+  }
 
   test('a saved Electrum choice and its failures never reach HTTP', () async {
     preferredSource = FeeSource.electrum;

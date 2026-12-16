@@ -29,6 +29,7 @@ void main() {
         final fees = Fees.open(
           connections: connections,
           mempool: mempool,
+          allowsDirectFees: (_) async => false,
           readPreference: (_) async => FeeSource.electrum.name,
           writePreference: (_, _) async {},
         );
