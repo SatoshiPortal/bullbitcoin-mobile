@@ -1635,6 +1635,14 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
+  testWidgets('signed-in settings opens Recipients at Pay', (tester) async {
+    final entry = entryOf('exchange-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.text('Recipients'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('exchange-pay').path);
+  });
+
   testWidgets('signed-out settings keeps sign-in behind account entries', (
     tester,
   ) async {

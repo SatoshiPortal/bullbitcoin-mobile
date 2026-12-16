@@ -19,7 +19,7 @@ class ExchangeSettingsFrame extends StatelessWidget {
       final websiteOnly = variant == 'website-only';
       final signedOut = variant == 'signed-out';
       void signIn() => AtlasLink.open(context, 'exchange-landing');
-      void open([String? target]) {
+      void open(String target) {
         if (signedOut) {
           AtlasExchangeAccountOverlays.requireSignIn(
             context,
@@ -28,7 +28,7 @@ class ExchangeSettingsFrame extends StatelessWidget {
             signInLabel: 'LOGIN',
             onSignIn: signIn,
           );
-        } else if (target != null) {
+        } else {
           AtlasLink.open(context, target);
         }
       }
@@ -52,7 +52,7 @@ class ExchangeSettingsFrame extends StatelessWidget {
                 (
                   action: ExchangeSettingsAction.recipients,
                   label: 'Recipients',
-                  onTap: open,
+                  onTap: () => open('exchange-pay'),
                 ),
                 (
                   action: ExchangeSettingsAction.transactions,
