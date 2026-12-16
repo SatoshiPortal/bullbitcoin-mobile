@@ -20,12 +20,12 @@ LnSendSwap lnSend() => Swap.lnSend(
   keyIndex: 0,
   type: SwapType.bitcoinToLightning,
   status: SwapStatus.paid,
-  network: BitcoinNetwork.testnet,
+  network: BitcoinNetwork.mainnet,
   creationTime: DateTime.utc(2026),
   sendWalletId: 'wallet',
-  invoice: 'lnbc',
+  invoice: thousandSatInvoice,
   paymentAddress: 'address',
-  paymentAmount: 1000,
+  paymentAmount: 1034,
   sendTxid: 'lockup',
 ) as LnSendSwap;
 
@@ -322,13 +322,18 @@ void main() {
     });
 
     test('Lightning send is a four status Boltz payment', () {
+      final transaction = Transaction(swap: lnSend());
       final animation = transactionPaymentAnimation(
-        state(Transaction(swap: lnSend())),
+        state(transaction),
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.boltz);
       expect(animation.progress.sentStep, isNull);
       expect(animation.amountSat, 1000);
+      expect(
+        animation.amountSat,
+        TransactionDetailsModel(state(transaction)).hero?.magnitude,
+      );
       expect(animation.amountIsCredit, isFalse);
       expect(animation.amountQualifier, labels.txDetailsRequested);
       expect(animation.direction, BullPaymentDirection.outgoing);
@@ -339,6 +344,21 @@ void main() {
         'Completed',
       ]);
     });
+
+    test(
+      'a restored Lightning send does not show its lockup as the invoice',
+      () {
+        final transaction = Transaction(
+          swap: lnSend().copyWith(invoice: '', recovered: true),
+        );
+        final details = TransactionDetailsModel(state(transaction));
+        final status = transactionPaymentAnimation(state(transaction), labels);
+        expect(details.hero, isNull);
+        expect(status, isNotNull);
+        expect(status?.amountSat, isNull);
+        expect(status?.amountQualifier, isNull);
+      },
+    );
 
     test('a chain swap to an app wallet ends on the observed claim', () {
       final transaction = Transaction(
