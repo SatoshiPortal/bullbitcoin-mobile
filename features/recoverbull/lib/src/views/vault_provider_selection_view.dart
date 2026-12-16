@@ -276,7 +276,12 @@ class _VaultProviderSelectionViewState
     FolderSelection? opened;
     var adopted = false;
     try {
-      final selected = await cubit.selectVaultFolder(writable: false);
+      final selected = await cubit.selectVaultFolder(
+        writable:
+            flow == RecoverBullFlow.recoverVault &&
+            !keyOnly &&
+            cubit.readFolderAsDataBackup,
+      );
       if (selected case Err(:final failure)) {
         if (mounted && current() && failure is! VaultCancelledFailure) {
           BullSnackBar.show(context, message: failure.toTranslated(context));
