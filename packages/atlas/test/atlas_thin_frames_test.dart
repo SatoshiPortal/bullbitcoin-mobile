@@ -178,7 +178,6 @@ const Set<_Violation> _allowedViolations = {
   ('coins_frame.dart', 'BullDialog', 'bull-composition'),
   ('coins_frame.dart', 'BullSnackBar', 'bull-composition'),
   ('coins_frame.dart', '_CoinsFixture', 'private-visual-class'),
-  ('exchange_app_settings_frame.dart', 'BullPickerItem', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'BullQuickAction', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'BullQuickActionBar', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),

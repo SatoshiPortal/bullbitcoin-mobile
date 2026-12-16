@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExchangeAppSettingsFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -30,12 +30,12 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
       currency: 'CAD',
       emailEnabled: true,
       languages: const [
-        BullPickerItem(value: 'en', label: 'English'),
-        BullPickerItem(value: 'fr', label: 'French'),
+        (value: 'en', label: 'English'),
+        (value: 'fr', label: 'French'),
       ],
       currencies: const [
-        BullPickerItem(value: 'CAD', label: 'CAD'),
-        BullPickerItem(value: 'EUR', label: 'EUR'),
+        (value: 'CAD', label: 'CAD'),
+        (value: 'EUR', label: 'EUR'),
       ],
       onLanguage: (_) {},
       onCurrency: (_) {},
