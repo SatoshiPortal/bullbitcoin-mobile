@@ -2710,7 +2710,10 @@ void main() {
 
       // Received, waiting for the confirmation of the payjoin transaction.
       expect(find.byType(TransactionDetailsStatusSwitcher), findsOneWidget);
-      expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
+      expect(
+        find.byType(TransactionDetailsViewPage, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(animation().phase, BullPaymentPhase.sending);
       expect(animation().progress?.completed, 2);
       expect(polls, ['wallet']);
