@@ -15,7 +15,7 @@ jobs:
     # macos-15 is the stable arm64 image. Apple requires Xcode 26 / iOS 26 SDK
     # for uploads since 2026-04-28; the image's default Xcode is still 16.4.
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 240
     environment: app-store-connect-upload
     permissions:
       contents: read
