@@ -437,6 +437,11 @@ class Bull {
           'backup_metadata.sqlite',
         ),
       );
+      // The wizard ran before this module existed: its Data backup choice is
+      // stored now, before any flow reads the switch.
+      await startupWizard.applyPendingDataBackup(
+        apply: (enabled) => AppLocator.storeDataBackup(locator, enabled),
+      );
       await AppLocator.setupRecoverBull(locator);
       if (!pinProtected) {
         locator<OverviewHomeController>().startBackupChecks();
