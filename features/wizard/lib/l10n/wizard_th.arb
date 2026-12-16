@@ -46,5 +46,7 @@
   "wizardServerWrongNetwork": "เซิร์ฟเวอร์นี้อยู่บนเครือข่ายบิตคอยน์อื่น",
   "wizardServerNotElectrum": "ดูเหมือนว่านี่ไม่ใช่เซิร์ฟเวอร์ Electrum",
   "wizardServerNotMempool": "ดูเหมือนว่านี่ไม่ใช่เซิร์ฟเวอร์ Mempool",
-  "wizardServerTimedOut": "เซิร์ฟเวอร์ไม่ตอบกลับภายในเวลาที่กำหนด ลองอีกครั้ง"
+  "wizardServerTimedOut": "เซิร์ฟเวอร์ไม่ตอบกลับภายในเวลาที่กำหนด ลองอีกครั้ง",
+  "wizardDataBackupTitle": "การสำรองข้อมูล",
+  "wizardDataBackupDetail": "เสนอการสำรองข้อมูล และบันทึกข้อมูลของคุณไว้ใน Vault ที่เข้ารหัส ทดลอง"
 }

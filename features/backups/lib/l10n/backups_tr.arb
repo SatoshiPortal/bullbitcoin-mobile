@@ -243,5 +243,15 @@
   "backupWarningLoseReasonLostPhone": "Telefonunuzu kaybederseniz",
   "backupWarningNoRecovery": "Yedek olmadan cüzdanınızı kurtarmanın hiçbir yolu yoktur.",
   "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN",
-  "backupSettingsAutomaticBackup": "Veri yedekleme"
+  "backupSettingsAutomaticBackup": "Veri yedekleme",
+  "backupSettingsMoneySection": "Para yedekleme",
+  "backupSettingsDataSection": "Veri yedekleme",
+  "settingsBackupTitle": "Yedekleme",
+  "screenPrivacyUnavailable": "Ekran koruması açılamadı, bu yüzden bu gizli değer gizli kalıyor.",
+  "passphraseShow": "Parolayı göster",
+  "passphraseHide": "Parolayı gizle",
+  "passphraseWhitespaceWarning": "Baştaki veya sondaki boşluklar parolanızın parçasıdır.",
+  "passphraseBackupPrompt": "Yedeğinizi doğrulamak için parolanızı girin.",
+  "passphraseIncorrect": "Parola yanlış.",
+  "passphraseWordsIncompleteWarning": "Bu sözcükler tek başına bu cüzdanı geri yükleyemez. Parolanızı ayrı yerde saklayın."
 }
