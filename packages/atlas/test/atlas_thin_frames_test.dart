@@ -88,10 +88,12 @@ const Set<_Violation> _allowedViolations = {
     '_AutoSwapSettingsFixture',
     'private-visual-class',
   ),
+  ('backup_physical_test_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
   ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
   ('coins_frame.dart', '_CoinsFixture', 'private-visual-class'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
+  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('exchange_default_wallets_frame.dart', 'Column', 'direct-layout-widget'),
   ('exchange_default_wallets_frame.dart', 'Expanded', 'direct-layout-widget'),
   ('exchange_default_wallets_frame.dart', 'Row', 'direct-layout-widget'),
@@ -229,8 +231,10 @@ const Set<_Violation> _allowedViolations = {
   ('sp_setup_frame.dart', 'Text', 'direct-layout-widget'),
   ('sp_setup_frame.dart', '_SpSetupFixture', 'private-visual-class'),
   ('sp_transaction_frame.dart', 'SelectableText', 'direct-layout-widget'),
+  ('sp_wallet_detail_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('sp_wallet_detail_frame.dart', 'Text', 'direct-layout-widget'),
   ('sp_wallet_detail_frame.dart', '_SpWalletFixture', 'private-visual-class'),
+  ('swap_confirm_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('swap_frame.dart', 'Column', 'direct-layout-widget'),
   ('swap_frame.dart', 'Padding', 'direct-layout-widget'),
   ('swap_frame.dart', '_SwapFixture', 'private-visual-class'),
@@ -257,12 +261,28 @@ const Set<_Violation> _allowedViolations = {
     'private-visual-class',
   ),
   ('wallet_detail_frame.dart', 'Padding', 'direct-layout-widget'),
+  ('wallet_detail_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('wallet_detail_frame.dart', 'Text', 'direct-layout-widget'),
   ('wallet_detail_frame.dart', '_WalletDetailFixture', 'private-visual-class'),
   ('wallet_home_frame.dart', 'Scaffold', 'direct-layout-widget'),
+  ('wallet_home_frame.dart', 'SizedBox', 'direct-layout-widget'),
 };
 
 void main() {
+  test('the guard flags named constructors of forbidden widgets', () {
+    final found = _violationsIn('''
+Widget shrink() => const SizedBox.shrink();
+Widget rich() => const Text.rich(TextSpan(text: 'rich'));
+Widget fill(Widget child) => const Positioned.fill(child: child);
+''', file: 'sample_frame.dart');
+
+    expect(found, {
+      ('sample_frame.dart', 'Positioned', 'direct-layout-widget'),
+      ('sample_frame.dart', 'SizedBox', 'direct-layout-widget'),
+      ('sample_frame.dart', 'Text', 'direct-layout-widget'),
+    });
+  });
+
   test(
     'page frames do not introduce private visuals or direct layout widgets',
     () {
@@ -293,13 +313,7 @@ void main() {
         );
         if (_excludedInfrastructureFiles.contains(relative)) continue;
 
-        final unit = parseString(
-          content: file.readAsStringSync(),
-          path: file.path,
-          throwIfDiagnostics: false,
-        ).unit;
-        final visitor = _PrivateVisualVisitor(relative, found);
-        unit.visitChildren(visitor);
+        found.addAll(_violationsIn(file.readAsStringSync(), file: relative));
       }
 
       final unexpected = found.difference(_allowedViolations).toList()
@@ -339,6 +353,18 @@ int _compareViolations(_Violation a, _Violation b) {
 
 String _formatViolation(_Violation v) => "  ('${v.$1}', '${v.$2}', '${v.$3}'),";
 
+/// Violations found in the unresolved AST of [content], attributed to [file].
+Set<_Violation> _violationsIn(String content, {required String file}) {
+  final unit = parseString(
+    content: content,
+    path: file,
+    throwIfDiagnostics: false,
+  ).unit;
+  final found = <_Violation>{};
+  unit.visitChildren(_PrivateVisualVisitor(file, found));
+  return found;
+}
+
 class _PrivateVisualVisitor extends RecursiveAstVisitor<void> {
   final String _file;
   final Set<_Violation> _violations;
@@ -360,9 +386,16 @@ class _PrivateVisualVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final typeName = node.constructorName.type.name.lexeme;
-    if (_forbiddenDirectWidgets.contains(typeName)) {
-      _violations.add((_file, typeName, 'direct-layout-widget'));
+    final type = node.constructorName.type;
+    // An explicit `const X.named(...)` is an instance creation whose type is
+    // unresolved: the parser keeps `X` as the import prefix and the constructor
+    // name as `type.name`. A real import prefix never matches the forbidden
+    // widget list, so checking both is unambiguous.
+    final prefix = type.importPrefix?.name.lexeme;
+    for (final name in [type.name.lexeme, ?prefix]) {
+      if (_forbiddenDirectWidgets.contains(name)) {
+        _violations.add((_file, name, 'direct-layout-widget'));
+      }
     }
     super.visitInstanceCreationExpression(node);
   }
