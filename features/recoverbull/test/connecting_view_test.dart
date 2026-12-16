@@ -30,6 +30,8 @@ import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/connecting_view.dart';
 import 'package:bull_recoverbull/src/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/views/server_confirmation_view.dart';
+import 'package:bull_recoverbull/src/views/settings_view.dart';
+import 'package:bull_recoverbull/src/views/vault_setup_intro_view.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_tor/tor.dart';
@@ -114,6 +116,7 @@ void main() {
     bool alreadyOnline = false,
     bool viaNestedPush = false,
     bool throughFlowNavigator = false,
+    Widget? page,
     bool muteTicker = false,
     RecoverBullFailure? settingsFailure,
     TextScaler? textScaler,
@@ -158,22 +161,24 @@ void main() {
               : RecoverBullFlowHost(
                   flow: flow,
                   presentation: presentation,
-                  page: viaNestedPush
-                      ? Builder(
-                          builder: (context) => Scaffold(
-                            body: TextButton(
-                              onPressed: () => unawaited(
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const ConnectingView(),
+                  page:
+                      page ??
+                      (viaNestedPush
+                          ? Builder(
+                              builder: (context) => Scaffold(
+                                body: TextButton(
+                                  onPressed: () => unawaited(
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const ConnectingView(),
+                                      ),
+                                    ),
                                   ),
+                                  child: const Text('Start connection'),
                                 ),
                               ),
-                              child: const Text('Start connection'),
-                            ),
-                          ),
-                        )
-                      : const ConnectingView(),
+                            )
+                          : const ConnectingView()),
                   copiedMessage: 'Copied',
                   onTestVault: () {},
                   onFinished: () {},
@@ -779,6 +784,137 @@ void main() {
     },
   );
 
+  group('the vault setup page before the destination', () {
+    Future<void> pumpIntro(
+      WidgetTester tester, {
+      bool consent = false,
+      Size size = const Size(360, 780),
+    }) async {
+      await pumpPage(
+        tester,
+        consent: consent,
+        page: const VaultSetupIntroView(),
+        size: size,
+        pixelRatio: 1,
+      );
+      await presentation.cubit.settings();
+      await tester.pump();
+    }
+
+    testWidgets('lists the vault, its key server and the way in, in order', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpIntro(tester);
+      await tester.pumpAndSettle();
+      final order = [
+        find.text('ENCRYPTED VAULT'),
+        find.text('Not set up'),
+        find.textContaining('An encrypted copy of your wallet'),
+        find.text('KEY SERVER'),
+        find.text('Using Default Server'),
+        find.text('Server URL'),
+        find.text('We will connect to this server through Tor'),
+        find.text('LEARN MORE ABOUT RECOVERBULL'),
+        find.byType(BullButton),
+      ];
+      var previous = -1.0;
+      for (final finder in order) {
+        expect(finder, findsOneWidget);
+        final top = tester.getTopLeft(finder).dy;
+        expect(top, greaterThan(previous), reason: '$finder is out of order');
+        previous = top;
+      }
+      expect(find.text('5m7enm…pmpyd.onion'), findsOneWidget);
+      expect(find.text('Where it’s saved'), findsNothing);
+      expect(find.text('Status'), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Key server')),
+        isSemantics(isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Set up vault')),
+        isSemantics(isButton: true, isEnabled: true),
+      );
+      expect(find.bySemanticsLabel('Change'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('LEARN MORE ABOUT RECOVERBULL'),
+        findsOneWidget,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+      await leave(tester);
+    });
+
+    testWidgets('Change opens the key server change page', (tester) async {
+      await pumpIntro(tester, size: const Size(900, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsView), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('an unreachable key server offers Retry, which checks again', (
+      tester,
+    ) async {
+      await pumpIntro(tester, consent: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Status'), findsNothing);
+      sessions.pending.complete(
+        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+      );
+      unawaited(presentation.cubit.connect());
+      await tester.pumpAndSettle();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.offline);
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Unreachable'), findsOneWidget);
+      expect(find.text('Key server unreachable'), findsOneWidget);
+      expect(find.textContaining('Connection failed over Tor'), findsOneWidget);
+      expect(
+        find.text('We will connect to this server through Tor'),
+        findsNothing,
+      );
+      expect(find.bySemanticsLabel('Set up vault'), findsNothing);
+      final retry = find.byType(BullButton);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Retry')),
+        isSemantics(isButton: true),
+      );
+      final before = sessions.restarts.length;
+      await tester.tap(retry);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(sessions.restarts.length, before + 1);
+      await leave(tester);
+    });
+
+    testWidgets('creating a vault shows one page before the connection', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        consent: false,
+        throughFlowNavigator: true,
+        size: const Size(360, 780),
+        pixelRatio: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(VaultSetupIntroView), findsOneWidget);
+      expect(find.byType(ServerConfirmationView), findsNothing);
+      await tester.tap(find.byType(BullButton));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.byType(VaultSetupIntroView), findsNothing);
+      expect(find.byType(ServerConfirmationView), findsNothing);
+      expect(find.byType(BullRecoverBullConnection), findsOneWidget);
+      await leave(tester);
+    });
+  });
+
   for (final storageFailure in const [
     RecoverBullStorageFullFailure(),
     RecoverBullStorageDamagedFailure(),
@@ -1244,9 +1380,17 @@ final class _HangingServer extends Fake implements KeyServerRepository {
 }
 
 final class _Metadata extends Fake implements BackupMetadataRepository {
-  final bool consent;
+  bool consent;
 
   _Metadata({required this.consent});
+
+  @override
+  Future<Result<void, RecoverBullFailure>> acceptServer(
+    Uri displayedServer,
+  ) async {
+    consent = true;
+    return const Ok(null);
+  }
 
   @override
   Future<Result<BackupSettings, RecoverBullFailure>> settings() async => Ok(
