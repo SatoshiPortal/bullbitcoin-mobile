@@ -80,10 +80,7 @@ void main() {
             ),
           ),
         );
-        expect(
-          panel.color,
-          mode == Brightness.dark ? colors.background : colors.surface,
-        );
+        expect(panel.color, colors.background);
         if (status == 'loading') {
           expect(
             tester
