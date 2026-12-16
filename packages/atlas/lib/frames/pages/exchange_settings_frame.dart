@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 enum _Preview { signedIn, signedOut, disabled, unreadable }
 
-class ExchangeSettingsFrame extends StatelessWidget {
+class ExchangeSettingsFrame extends StatefulWidget {
   final AtlasEntry entry;
   final bool unreadable;
 
@@ -18,65 +18,69 @@ class ExchangeSettingsFrame extends StatelessWidget {
   });
 
   @override
+  State<ExchangeSettingsFrame> createState() => _ExchangeSettingsFrameState();
+}
+
+class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
+  late final _preview = ValueNotifier(
+    widget.unreadable ? _Preview.unreadable : _Preview.signedIn,
+  );
+
+  @override
+  void dispose() {
+    _preview.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (context) {
-      var preview = unreadable ? _Preview.unreadable : _Preview.signedIn;
-      return StatefulBuilder(
-        builder: (context, setState) => ExchangeSettingsPage(
-          title: 'Exchange',
-          switchTitle: 'Exchange features',
-          switchSubtitle: 'Turning this off signs you out',
-          enabled:
-              preview == _Preview.signedIn || preview == _Preview.signedOut,
-          onChanged: preview == _Preview.unreadable
-              ? null
-              : (enabled) async {
-                  if (enabled) {
-                    setState(() => preview = _Preview.signedOut);
-                    return;
-                  }
+    entry: widget.entry,
+    builder: (context) => ValueListenableBuilder(
+      valueListenable: _preview,
+      builder: (context, preview, _) => ExchangeSettingsPage(
+        title: 'Exchange',
+        switchTitle: 'Exchange features',
+        switchSubtitle: 'Turning this off signs you out',
+        enabled: preview == _Preview.signedIn || preview == _Preview.signedOut,
+        onChanged: preview == _Preview.unreadable
+            ? null
+            : (enabled) async {
+                if (enabled) {
+                  _preview.value = _Preview.signedOut;
+                  return;
+                }
+                final confirmed = await _confirmTurnOff(context);
+                if (context.mounted && confirmed == true) {
+                  _preview.value = _Preview.disabled;
+                }
+              },
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+        notices: [
+          if (preview == _Preview.unreadable)
+            (
+              message: 'Exchange access could not be read. Retry or reset it.',
+              tone: BullInfoTone.warning,
+              primary: (label: 'Retry', onPressed: () {}),
+              secondary: (
+                label: 'Reset exchange access',
+                onPressed: () async {
                   final confirmed = await _confirmTurnOff(context);
                   if (context.mounted && confirmed == true) {
-                    setState(() => preview = _Preview.disabled);
+                    _preview.value = _Preview.disabled;
                   }
                 },
-          onBack: () =>
-              AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-          notices: [
-            if (preview == _Preview.unreadable)
-              (
-                message:
-                    'Exchange access could not be read. Retry or reset it.',
-                tone: BullInfoTone.warning,
-                primary: (
-                  label: 'Retry',
-                  onPressed: () =>
-                      setState(() => preview = _Preview.unreadable),
-                ),
-                secondary: (
-                  label: 'Reset exchange access',
-                  onPressed: () async {
-                    final confirmed = await _confirmTurnOff(context);
-                    if (context.mounted && confirmed == true) {
-                      setState(() => preview = _Preview.disabled);
-                    }
-                  },
-                ),
               ),
-          ],
-          signIn: preview == _Preview.signedOut
-              ? (
-                  label: 'Sign in or create an account',
-                  onPressed: () => AtlasLink.open(context, 'exchange-auth'),
-                )
-              : null,
-          sections: preview == _Preview.signedIn
-              ? _sections(context)
-              : const [],
-        ),
-      );
-    },
+            ),
+        ],
+        signIn: preview == _Preview.signedOut
+            ? (
+                label: 'Sign in or create an account',
+                onPressed: () => AtlasLink.open(context, 'exchange-auth'),
+              )
+            : null,
+        sections: preview == _Preview.signedIn ? _sections(context) : const [],
+      ),
+    ),
   );
 }
 

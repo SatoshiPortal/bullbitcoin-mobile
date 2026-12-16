@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:atlas/atlas_entries.g.dart';
@@ -1807,6 +1808,26 @@ void main() {
     );
     expect(find.text('Sign in or create an account'), findsNothing);
   });
+
+  testWidgets(
+    'Exchange preview retains the switch state when its route rebuilds',
+    (tester) async {
+      final entry = entryOf('exchange-access');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Turn off'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+
+      final page = tester.element(find.byType(ExchangeSettingsPage));
+      unawaited(
+        GoRouter.of(page).replace<void>('${entry.path}?preview=updated'),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    },
+  );
 
   testWidgets('exchange dashboard links to limit order creation', (
     tester,
