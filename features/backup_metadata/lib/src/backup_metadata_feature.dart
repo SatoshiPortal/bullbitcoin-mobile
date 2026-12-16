@@ -5,7 +5,8 @@ import 'package:silent/metadata.dart';
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, ValueListenable, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:labels/labels.dart' show Labels;
@@ -49,6 +50,14 @@ import 'backup_metadata_summary.dart';
 
 part 'backup_metadata.dart';
 part 'folder_restore_navigation.dart';
+
+List<BackupStorage> defaultBackupStorages(FolderGrantStore folderGrants) => [
+  GoogleDriveBackupStorage(),
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS))
+    FolderBackupStorage(folderGrants),
+];
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
@@ -193,15 +202,8 @@ final class BackupMetadataFeature {
     required Stream<bool> developerOptionsChanges,
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
-    // The folder is offered on Android only: iOS has not been qualified on a
-    // device yet.
     final all =
-        storages ??
-        [
-          GoogleDriveBackupStorage(),
-          if (Platform.isAndroid)
-            FolderBackupStorage(BackupFolderGrantStore(store)),
-        ];
+        storages ?? defaultBackupStorages(BackupFolderGrantStore(store));
     final english = lookupBackupMetadataLocalizations(const Locale('en'));
     final secretsPort = MetadataBackupSecrets(
       inventory,

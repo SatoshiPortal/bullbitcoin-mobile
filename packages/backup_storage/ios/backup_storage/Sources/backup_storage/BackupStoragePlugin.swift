@@ -6,10 +6,27 @@ import UIKit
 import UniformTypeIdentifiers
 
 public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPickerDelegate {
+    private static let maxEntries = 128
+    private static let maxVaultBytes = 2 * 1024 * 1024
+    private static let maxEnvelopeBytes = 4 * 1024 * 1024
+
     private let io = DispatchQueue(label: "com.bullbitcoin.backup_storage.folder")
     private weak var registrar: FlutterPluginRegistrar?
     private var picker: UIDocumentPickerViewController?
-    private var pendingPick: FlutterResult?
+    private var pendingPick: Pick?
+    // Accessed only on io; a lease owns a picker URL, never a durable grant.
+    private var selections: [String: Selection] = [:]
+
+    private struct Pick {
+        let result: FlutterResult
+        let writable: Bool?
+        let deadline: DispatchTime
+    }
+
+    private struct Selection {
+        let url: URL
+        let writable: Bool
+    }
 
     private init(registrar: FlutterPluginRegistrar) {
         self.registrar = registrar
@@ -27,20 +44,25 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "pick":
-            pick(result)
-        case "inspect", "list", "listBounded", "create", "read", "delete":
+            pick(result, writable: nil)
+        case "pickVaultFolder":
+            guard let args = call.arguments as? [String: Any],
+                  let writable = args["writable"] as? Bool else {
+                result(FlutterError(code: "unexpected", message: nil, details: nil))
+                return
+            }
+            pick(result, writable: writable)
+        case "inspect", "list", "listBounded", "create", "read", "delete",
+             "closeSelection", "persistSelection", "release":
             io.async {
                 self.respond(result) { try self.operate(call) }
             }
-        case "release":
-            // The bookmark lives only in the injected Dart store.
-            result(nil)
         default:
             result(FlutterMethodNotImplemented)
         }
     }
 
-    private func pick(_ result: @escaping FlutterResult) {
+    private func pick(_ result: @escaping FlutterResult, writable: Bool?) {
         guard picker == nil, var presenter = registrar?.viewController else {
             result(FlutterError(code: "unavailable", message: nil, details: nil))
             return
@@ -56,18 +78,19 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         let dialog = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
         dialog.delegate = self
         dialog.allowsMultipleSelection = false
+        let deadline = DispatchTime.now() + 115
         picker = dialog
-        pendingPick = result
+        pendingPick = Pick(result: result, writable: writable, deadline: deadline)
         presenter.present(dialog, animated: true)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 115) { [weak self, weak dialog] in
-            guard let self, let dialog, let callback = self.finishPick(dialog) else { return }
+        DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self, weak dialog] in
+            guard let self, let dialog, let pick = self.finishPick(dialog) else { return }
             dialog.dismiss(animated: true)
-            callback(FlutterError(code: "unavailable", message: nil, details: nil))
+            pick.result(FlutterError(code: "unavailable", message: nil, details: nil))
         }
     }
 
-    private func finishPick(_ dialog: UIDocumentPickerViewController) -> FlutterResult? {
+    private func finishPick(_ dialog: UIDocumentPickerViewController) -> Pick? {
         guard picker === dialog else { return nil }
         let callback = pendingPick
         picker = nil
@@ -76,26 +99,33 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     }
 
     public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        finishPick(controller)?(FlutterError(code: "cancelled", message: nil, details: nil))
+        guard let pick = finishPick(controller) else { return }
+        let code = DispatchTime.now() < pick.deadline ? "cancelled" : "unavailable"
+        pick.result(FlutterError(code: code, message: nil, details: nil))
     }
 
     public func documentPicker(
         _ controller: UIDocumentPickerViewController,
         didPickDocumentsAt urls: [URL]
     ) {
-        guard let callback = finishPick(controller) else { return }
+        guard let pick = finishPick(controller) else { return }
         io.async {
-            self.respond(callback) {
+            self.respond(pick.result) {
+                guard DispatchTime.now() < pick.deadline else { throw FolderError.unavailable }
                 guard let url = urls.first else { throw FolderError.revoked }
                 return try self.withScope(url) {
-                    // iOS document picker URLs carry the security scope in a minimal bookmark.
-                    let bookmark = try url.bookmarkData(
-                        options: .minimalBookmark,
-                        includingResourceValuesForKeys: nil,
-                        relativeTo: nil
-                    )
                     var info = try self.inspect(url)
-                    info["token"] = bookmark.base64EncodedString()
+                    if pick.writable != false { try self.checkWritable(url) }
+                    if let writable = pick.writable {
+                        guard DispatchTime.now() < pick.deadline else { throw FolderError.unavailable }
+                        let lease = UUID().uuidString
+                        self.selections[lease] = Selection(url: url, writable: writable)
+                        info["token"] = lease
+                        info["lease"] = lease
+                    } else {
+                        info["token"] = try self.bookmark(url)
+                        guard DispatchTime.now() < pick.deadline else { throw FolderError.unavailable }
+                    }
                     return info
                 }
             }
@@ -104,8 +134,127 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private func operate(_ call: FlutterMethodCall) throws -> Any? {
         guard let args = call.arguments as? [String: Any],
-              let token = args["token"] as? String,
-              let data = Data(base64Encoded: token) else { throw FolderError.revoked }
+              let token = args["token"] as? String else { throw FolderError.revoked }
+        let lease = args["lease"] as? String
+        if call.method == "closeSelection" {
+            if let lease, lease == token { selections.removeValue(forKey: lease) }
+            return nil
+        }
+        if call.method == "release" {
+            guard lease == nil else { throw FolderError.revoked }
+            // Forgetting the bookmark in the Dart store releases this grant.
+            return nil
+        }
+
+        let selection: Selection?
+        let root: URL
+        if let lease {
+            guard lease == token, let current = selections[lease] else { throw FolderError.revoked }
+            selection = current
+            root = current.url
+        } else {
+            selection = nil
+            root = try resolveBookmark(token)
+        }
+
+        return try withScope(root) {
+            let info = try inspect(root)
+            if call.method != "inspect", args["accountId"] as? String != info["id"] {
+                throw FolderError.revoked
+            }
+            switch call.method {
+            case "inspect":
+                return info
+            case "persistSelection":
+                guard selection?.writable == true else { throw FolderError.revoked }
+                try checkWritable(root)
+                // The caller has verified the vault and rechecked consent. Until
+                // now no bookmark exists for this picker lease.
+                return try bookmark(root)
+            case "list":
+                let page = try list(root, limit: Self.maxEntries)
+                guard !page.truncated else { throw FolderError.unavailable }
+                return page.objects.map(\.wire)
+            case "listBounded":
+                guard let limit = args["maxObjects"] as? Int, limit > 0 else {
+                    throw FolderError.unexpected
+                }
+                let page = try list(root, limit: min(limit, Self.maxEntries))
+                return ["objects": page.objects.map(\.wire), "truncated": page.truncated]
+            case "create":
+                guard selection?.writable != false else { throw FolderError.revoked }
+                guard let name = args["name"] as? String,
+                      let bytes = args["bytes"] as? FlutterStandardTypedData,
+                      args["mimeType"] is String else {
+                    throw FolderError.unexpected
+                }
+                try validateName(name)
+                guard bytes.data.count <= byteLimit(name) else { throw FolderError.tooLarge }
+                return try coordinate(root, writing: []) { folder in
+                    guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
+                        throw FolderError.unavailable
+                    }
+                    let page = try self.children(folder, limit: Self.maxEntries - 1)
+                    guard !page.truncated,
+                          !page.objects.contains(where: { $0.name == name }) else {
+                        throw FolderError.unavailable
+                    }
+                    return try self.withDirectory(folder) { directory in
+                        try self.publish(bytes.data, name: name, in: directory)
+                    }
+                }
+            case "read":
+                guard let id = args["id"] as? String,
+                      let maxBytes = args["maxBytes"] as? Int else {
+                    throw FolderError.unexpected
+                }
+                let maxObjects = min(max(args["maxObjects"] as? Int ?? Self.maxEntries, 1), Self.maxEntries)
+                let child = try self.child(root, id: id, limit: maxObjects)
+                let limit = min(maxBytes, byteLimit(child.name))
+                guard limit >= 0 else { throw FolderError.tooLarge }
+                if child.size > limit { throw FolderError.tooLarge }
+                let target = root.appendingPathComponent(child.name, isDirectory: false)
+                return try coordinate(target, writing: nil) { url in
+                    try self.verifyDirectChild(url, root: root, name: child.name)
+                    return try self.withDirectory(root) { directory in
+                        FlutterStandardTypedData(bytes: try self.read(child, in: directory, maxBytes: limit))
+                    }
+                }
+            case "delete":
+                guard selection == nil else { throw FolderError.revoked }
+                guard let id = args["id"] as? String else { throw FolderError.unexpected }
+                let child = try self.child(root, id: id, limit: Self.maxEntries)
+                guard child.name.hasSuffix(".bullmeta") else {
+                    throw FolderError.notFound
+                }
+                let target = root.appendingPathComponent(child.name, isDirectory: false)
+                try coordinate(target, writing: .forDeleting) { url in
+                    try self.verifyDirectChild(url, root: root, name: child.name)
+                    try self.withDirectory(root) { directory in
+                        var metadata = stat()
+                        guard fstatat(directory, child.name, &metadata, AT_SYMLINK_NOFOLLOW) == 0 else {
+                            throw self.posixError()
+                        }
+                        guard self.matches(child, metadata) else { throw FolderError.notFound }
+                        guard unlinkat(directory, child.name, 0) == 0 else { throw self.posixError() }
+                    }
+                }
+                return nil
+            default:
+                throw FolderError.unexpected
+            }
+        }
+    }
+
+    private func bookmark(_ url: URL) throws -> String {
+        // An open-in-place document picker URL already carries the iOS scope.
+        // The explicit withSecurityScope bookmark options are macOS-only.
+        try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+            .base64EncodedString()
+    }
+
+    private func resolveBookmark(_ token: String) throws -> URL {
+        guard let data = Data(base64Encoded: token) else { throw FolderError.revoked }
         var stale = false
         let root: URL
         do {
@@ -119,80 +268,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
             throw FolderError.revoked
         }
         guard !stale else { throw FolderError.revoked }
-
-        return try withScope(root) {
-            let info = try inspect(root)
-            if call.method != "inspect", args["accountId"] as? String != info["id"] {
-                throw FolderError.revoked
-            }
-            switch call.method {
-            case "inspect":
-                return info
-            case "list":
-                return try coordinate(root, writing: nil) { folder in
-                    let files = try FileManager.default.contentsOfDirectory(
-                        at: folder,
-                        includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey],
-                        options: []
-                    )
-                    return try files.compactMap { try self.entry($0) }
-                }
-            case "listBounded":
-                guard let limit = args["maxObjects"] as? Int, limit > 0 else {
-                    throw FolderError.unexpected
-                }
-                return try coordinate(root, writing: nil) { folder in
-                    var objects: [[String: Any]] = []
-                    var examined = 0
-                    var listingError: Error?
-                    guard let files = FileManager.default.enumerator(
-                        at: folder,
-                        includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey],
-                        options: [.skipsSubdirectoryDescendants],
-                        errorHandler: { _, error in listingError = error; return false }
-                    ) else { throw FolderError.unavailable }
-                    for case let url as URL in files {
-                        if examined == limit { return ["objects": objects, "truncated": true] }
-                        examined += 1
-                        if let object = try self.entry(url) { objects.append(object) }
-                    }
-                    if let listingError { throw listingError }
-                    return ["objects": objects, "truncated": false]
-                }
-            case "create":
-                guard let name = args["name"] as? String,
-                      let bytes = args["bytes"] as? FlutterStandardTypedData else {
-                    throw FolderError.unexpected
-                }
-                let target = try directChild(root, name)
-                try coordinate(target, writing: []) { url in
-                    try bytes.data.write(to: url, options: .withoutOverwriting)
-                }
-                return ["id": name, "name": name, "size": bytes.data.count]
-            case "read":
-                guard let id = args["id"] as? String,
-                      let maxBytes = args["maxBytes"] as? Int else {
-                    throw FolderError.unexpected
-                }
-                let target = try directChild(root, id)
-                guard let metadata = try entry(target) else { throw FolderError.notFound }
-                if let size = metadata["size"] as? Int, size > maxBytes { throw FolderError.tooLarge }
-                return try coordinate(target, writing: nil) { url in
-                    guard try self.entry(url) != nil else { throw FolderError.notFound }
-                    return FlutterStandardTypedData(bytes: try self.read(url, maxBytes: maxBytes))
-                }
-            case "delete":
-                guard let id = args["id"] as? String else { throw FolderError.unexpected }
-                let target = try directChild(root, id)
-                try coordinate(target, writing: .forDeleting) { url in
-                    guard try self.entry(url) != nil else { throw FolderError.notFound }
-                    try self.unlinkFile(url)
-                }
-                return nil
-            default:
-                throw FolderError.unexpected
-            }
-        }
+        return root
     }
 
     private func withScope<T>(_ url: URL, operation: () throws -> T) throws -> T {
@@ -203,17 +279,17 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private func inspect(_ root: URL) throws -> [String: String] {
         do {
+            try verifyDirectory(root)
             let values = try root.resourceValues(forKeys: [
-                .isDirectoryKey, .localizedNameKey, .documentIdentifierKey, .volumeUUIDStringKey
+                .localizedNameKey, .documentIdentifierKey, .volumeUUIDStringKey
             ])
-            guard values.isDirectory == true else { throw FolderError.revoked }
             // Use the resolved location rather than the bookmark serialization, which may
             // change each time the user selects the same folder.
             let location: String
             if let volume = values.volumeUUIDString, let document = values.documentIdentifier {
                 location = "document:\(volume):\(document)"
             } else {
-                location = "path:\(root.standardizedFileURL.resolvingSymlinksInPath().path)"
+                location = "path:\(root.standardizedFileURL.path)"
             }
             let identity = SHA256.hash(data: Data(location.utf8))
                 .map { String(format: "%02x", $0) }.joined()
@@ -224,36 +300,171 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private func directChild(_ root: URL, _ name: String) throws -> URL {
+    private func checkWritable(_ root: URL) throws {
+        let values = try root.resourceValues(forKeys: [.isWritableKey])
+        guard values.isWritable != false else { throw FolderError.revoked }
+    }
+
+    private func validateName(_ name: String) throws {
         guard !name.isEmpty, name != ".", name != "..",
               !name.contains("/"), !name.contains("\\"), !name.contains("\0") else {
             throw FolderError.unexpected
         }
-        return root.appendingPathComponent(name, isDirectory: false)
     }
 
-    private func entry(_ url: URL) throws -> [String: Any]? {
-        let values = try url.resourceValues(forKeys: [
-            .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey
-        ])
-        guard values.isRegularFile == true, values.isSymbolicLink != true else { return nil }
-        let name = url.lastPathComponent
-        var info: [String: Any] = ["id": name, "name": name]
-        if let size = values.fileSize { info["size"] = size }
-        if let modified = values.contentModificationDate {
-            info["modifiedMs"] = Int64(modified.timeIntervalSince1970 * 1000)
+    private func verifyDirectChild(_ url: URL, root: URL, name: String) throws {
+        guard url.isFileURL, url.lastPathComponent == name,
+              url.deletingLastPathComponent().standardizedFileURL.path == root.standardizedFileURL.path else {
+            throw FolderError.unavailable
         }
-        return info
     }
 
-    private func read(_ url: URL, maxBytes: Int) throws -> Data {
-        guard maxBytes >= 0 else { throw FolderError.tooLarge }
+    private struct Entry {
+        let id: String
+        let name: String
+        let size: Int
+        let modifiedMs: Int64
+
+        var wire: [String: Any] {
+            ["id": id, "name": name, "size": size, "modifiedMs": modifiedMs]
+        }
+    }
+
+    private typealias Page = (objects: [Entry], truncated: Bool)
+
+    private func list(_ root: URL, limit: Int) throws -> Page {
+        do {
+            return try coordinate(root, writing: nil) { folder in
+                guard folder.standardizedFileURL.path == root.standardizedFileURL.path else {
+                    throw FolderError.unavailable
+                }
+                return try self.children(folder, limit: limit)
+            }
+        } catch {
+            // A coordinator or provider that cannot list this folder has not
+            // established absence. Keep permission errors distinct.
+            if failureCode(error) == "permissionRevoked" { throw error }
+            return ([], true)
+        }
+    }
+
+    private func children(_ folder: URL, limit: Int) throws -> Page {
+        try verifyDirectory(folder)
+        if try isCloudPlaceholder(folder) { return ([], true) }
+        var objects: [Entry] = []
+        var examined = 0
+        var incomplete = false
+        guard let files = FileManager.default.enumerator(
+            at: folder,
+            includingPropertiesForKeys: nil,
+            options: [.skipsSubdirectoryDescendants],
+            errorHandler: { _, _ in incomplete = true; return false }
+        ) else { return ([], true) }
+        while let next = files.nextObject() {
+            guard examined < limit, let url = next as? URL else { return (objects, true) }
+            examined += 1
+            do {
+                let name = url.lastPathComponent
+                try verifyDirectChild(url, root: folder, name: name)
+                let metadata = try fileMetadata(url)
+                let kind = metadata.st_mode & mode_t(S_IFMT)
+                guard kind == mode_t(S_IFREG) || kind == mode_t(S_IFDIR) else { continue }
+                if name.hasSuffix(".icloud") {
+                    incomplete = true
+                } else if try isCloudPlaceholder(url) {
+                    incomplete = true
+                } else if kind == mode_t(S_IFREG) {
+                    objects.append(entry(name, metadata))
+                }
+            } catch {
+                // A provider error or a raced removal does not establish an empty folder.
+                incomplete = true
+            }
+        }
+        return (objects, incomplete)
+    }
+
+    private func child(_ root: URL, id: String, limit: Int) throws -> Entry {
+        let page = try list(root, limit: limit)
+        guard let entry = page.objects.first(where: { $0.id == id }) else {
+            throw page.truncated ? FolderError.unavailable : FolderError.notFound
+        }
+        try validateName(entry.name)
+        return entry
+    }
+
+    private func isCloudPlaceholder(_ url: URL) throws -> Bool {
+        let values = try url.resourceValues(forKeys: [
+            .isSymbolicLinkKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
+        ])
+        return values.isSymbolicLink != true && values.isUbiquitousItem == true
+            && values.ubiquitousItemDownloadingStatus != .current
+    }
+
+    private func entry(_ name: String, _ metadata: stat) -> Entry {
+        Entry(
+            id: fileIdentity(name, metadata),
+            name: name,
+            size: Int(metadata.st_size),
+            modifiedMs: Int64(metadata.st_mtimespec.tv_sec) * 1000
+                + Int64(metadata.st_mtimespec.tv_nsec) / 1_000_000
+        )
+    }
+
+    private func fileIdentity(_ name: String, _ metadata: stat) -> String {
+        // A replacement at the same name must not inherit a write receipt or
+        // be deleted as if it were the listed file.
+        let birth = metadata.st_birthtimespec
+        let modified = metadata.st_mtimespec
+        let identity = [
+            String(metadata.st_ino), String(metadata.st_gen),
+            String(birth.tv_sec), String(birth.tv_nsec),
+            String(modified.tv_sec), String(modified.tv_nsec), String(metadata.st_size), name
+        ].joined(separator: ":")
+        return SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func matches(_ child: Entry, _ metadata: stat) -> Bool {
+        (metadata.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG)
+            && fileIdentity(child.name, metadata) == child.id
+    }
+
+    private func byteLimit(_ name: String) -> Int {
+        name.hasSuffix("_encrypted_vault.json") ? Self.maxVaultBytes : Self.maxEnvelopeBytes
+    }
+
+    private func verifyDirectory(_ url: URL) throws {
+        let metadata = try fileMetadata(url)
+        guard (metadata.st_mode & mode_t(S_IFMT)) == mode_t(S_IFDIR) else { throw FolderError.revoked }
+    }
+
+    private func fileMetadata(_ url: URL) throws -> stat {
+        guard url.isFileURL else { throw FolderError.revoked }
+        var metadata = stat()
+        guard let result = url.withUnsafeFileSystemRepresentation({ path in
+            path.map { lstat($0, &metadata) }
+        }), result == 0 else { throw posixError() }
+        return metadata
+    }
+
+    private func withDirectory<T>(_ url: URL, operation: (Int32) throws -> T) throws -> T {
         guard let descriptor = url.withUnsafeFileSystemRepresentation({ path in
-            path.map { Darwin.open($0, O_RDONLY | O_NOFOLLOW) }
-        }) else { throw FolderError.notFound }
+            path.map { Darwin.open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }
+        }) else { throw FolderError.revoked }
+        guard descriptor >= 0 else { throw posixError() }
+        defer { _ = Darwin.close(descriptor) }
+        return try operation(descriptor)
+    }
+
+    private func read(_ child: Entry, in directory: Int32, maxBytes: Int) throws -> Data {
+        let descriptor = openat(directory, child.name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0)
         guard descriptor >= 0 else { throw posixError() }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? handle.close() }
+        var metadata = stat()
+        guard fstat(descriptor, &metadata) == 0 else { throw posixError() }
+        guard matches(child, metadata) else { throw FolderError.notFound }
+        guard metadata.st_size <= Int64(maxBytes) else { throw FolderError.tooLarge }
         var bytes = Data()
         while let chunk = try handle.read(upToCount: min(8191, maxBytes - bytes.count) + 1),
               !chunk.isEmpty {
@@ -263,11 +474,29 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         return bytes
     }
 
-    private func unlinkFile(_ url: URL) throws {
-        guard let result = url.withUnsafeFileSystemRepresentation({ path in
-            path.map { Darwin.unlink($0) }
-        }) else { throw FolderError.notFound }
-        guard result == 0 else { throw posixError() }
+    private func publish(_ bytes: Data, name: String, in directory: Int32) throws -> [String: Any] {
+        let temporary = ".bull-backup-\(UUID().uuidString).tmp"
+        let descriptor = openat(
+            directory, temporary, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600)
+        )
+        guard descriptor >= 0 else { throw posixError() }
+        var published = false
+        defer {
+            if !published { _ = unlinkat(directory, temporary, 0) }
+        }
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        try handle.write(contentsOf: bytes)
+        try handle.synchronize()
+        var metadata = stat()
+        guard fstat(descriptor, &metadata) == 0 else { throw posixError() }
+        try handle.close()
+        // Same-directory exclusive rename publishes the complete file in one
+        // operation, even if another writer created the destination meanwhile.
+        guard renameatx_np(directory, temporary, directory, name, UInt32(RENAME_EXCL)) == 0 else {
+            throw posixError()
+        }
+        published = true
+        return entry(name, metadata).wire
     }
 
     private func posixError() -> NSError {

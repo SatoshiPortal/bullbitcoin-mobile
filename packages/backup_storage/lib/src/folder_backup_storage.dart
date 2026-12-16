@@ -43,7 +43,7 @@ final class FolderBackupStorage implements BackupStorage {
 
   FolderBackupStorage(this._store);
 
-  /// Opens one Android SAF selection without persisting permission or
+  /// Opens one native folder selection without persisting permission or
   /// touching the journal. Closing it never releases configured grants.
   Future<Result<FolderSelection, BackupStorageFailure>> selectVaultFolder({
     required bool writable,
@@ -133,7 +133,7 @@ final class FolderBackupStorage implements BackupStorage {
     if (entry.pending != null || entry.promotion != null) {
       throw const _FolderFailure(BackupStorageUnavailableFailure());
     }
-    final grant = _FolderGrant(
+    var grant = _FolderGrant(
       folder._selection.token,
       folder._selection.accountId,
       _newRevision(),
@@ -143,12 +143,28 @@ final class FolderBackupStorage implements BackupStorage {
     );
     admit();
     entry.pending = grant;
-    // Record the intent before taking a persisted URI so reconcile can clean
-    // up if the process stops between the two steps.
+    // Record the intent before Android takes a persisted URI so reconcile can
+    // clean up if the process stops between the two steps.
     await _store.write(state.encode());
     try {
       admit();
-      await _channel.invokeMethod<void>('persistSelection', folder._arguments);
+      final bookmark = await _channel.invokeMethod<String>(
+        'persistSelection',
+        folder._arguments,
+      );
+      if (bookmark != null) {
+        // iOS returns a bookmark in place of the ephemeral picker token. The
+        // journal is the only durable holder of that permission.
+        grant = _FolderGrant(
+          bookmark,
+          grant.accountId,
+          grant.revision,
+          grant.receipts,
+        );
+        admit();
+        entry.pending = grant;
+        await _store.write(state.encode());
+      }
       admit();
     } on Exception {
       entry.pending = null;
