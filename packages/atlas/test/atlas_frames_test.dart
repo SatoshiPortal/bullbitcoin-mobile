@@ -1648,6 +1648,47 @@ void main() {
     },
   );
 
+  testWidgets('Electrum distinguishes onion encryption from TLS', (
+    tester,
+  ) async {
+    const id = 'settings-electrum';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    Finder tileFor(String host) => find.byWidgetPredicate(
+      (widget) => widget is NetworkServerTile && widget.server.title == host,
+    );
+
+    for (final (host, encrypted, badge) in [
+      ('hidden.onion:50002', true, 'Encrypted'),
+      ('node.example:50002', false, 'Unencrypted'),
+    ]) {
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '$host:t');
+      await tester.pumpAndSettle();
+      final ssl = find.byType(NetworkServerEncryptionOption);
+      expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
+      await tester.tap(find.text('Add Server'));
+      await tester.pumpAndSettle();
+
+      final tile = tileFor(host);
+      expect(
+        find.descendant(of: tile, matching: find.text(badge)),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<NetworkServerTile>(tile).server.encrypted,
+        encrypted,
+      );
+    }
+
+    final onion = tileFor('hidden.onion:50002');
+    await tester.tap(
+      find.descendant(of: onion, matching: find.byTooltip('Delete')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('tcp://hidden.onion:50002'), findsOneWidget);
+  });
+
   testWidgets('quick actions fixture uses the app editor face and empty slot', (
     tester,
   ) async {

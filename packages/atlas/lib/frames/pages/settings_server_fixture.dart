@@ -5,7 +5,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
-typedef _CustomServer = ({String host, bool encrypted});
+typedef _CustomServer = ({String host, bool enableSsl});
 
 class SettingsServerFixture extends StatefulWidget {
   final bool electrum;
@@ -145,7 +145,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
               );
               return;
             }
-            Navigator.of(context).pop((host: host, encrypted: ssl.enabled));
+            Navigator.of(context).pop((host: host, enableSsl: ssl.enabled));
           }
 
           return NetworkServerForm(
@@ -244,7 +244,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     final selected = chain;
     final electrum = widget.electrum;
     final scheme =
-        _customForChain.firstWhere((server) => server.host == host).encrypted
+        _customForChain.firstWhere((server) => server.host == host).enableSsl
         ? 'ssl'
         : 'tcp';
     final confirmed = await confirmSettingsChange(
@@ -282,22 +282,27 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     String host, {
     required bool custom,
     required bool disabled,
-    bool encrypted = true,
-  }) => NetworkServerTile(
-    key: ValueKey(host),
-    server: (
-      title: host,
-      status: NetworkServerStatus.online,
-      statusLabel: 'Online',
-      encrypted: encrypted,
-      badgeLabel: encrypted ? 'Encrypted' : 'Unencrypted',
-      showDragHandle: widget.electrum && custom,
-      disabled: disabled,
-      disabledLabel: 'Not Used',
-      onDelete: custom ? () => _deleteServer(host) : null,
-      deleteTooltip: custom ? 'Delete' : null,
-    ),
-  );
+    bool enableSsl = true,
+  }) {
+    // Electrum onion services are encrypted by Tor even without TLS.
+    final encrypted =
+        enableSsl || (widget.electrum && ElectrumUrlParser.isOnionInput(host));
+    return NetworkServerTile(
+      key: ValueKey(host),
+      server: (
+        title: host,
+        status: NetworkServerStatus.online,
+        statusLabel: 'Online',
+        encrypted: encrypted,
+        badgeLabel: encrypted ? 'Encrypted' : 'Unencrypted',
+        showDragHandle: widget.electrum && custom,
+        disabled: disabled,
+        disabledLabel: 'Not Used',
+        onDelete: custom ? () => _deleteServer(host) : null,
+        deleteTooltip: custom ? 'Delete' : null,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +362,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                           server.host,
                           custom: true,
                           disabled: false,
-                          encrypted: server.encrypted,
+                          enableSsl: server.enableSsl,
                         ),
                     ],
                     onReorder: _reorder,
@@ -376,7 +381,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                             custom.single.host,
                             custom: true,
                             disabled: false,
-                            encrypted: custom.single.encrypted,
+                            enableSsl: custom.single.enableSsl,
                           ),
                   ),
           ),
