@@ -576,4 +576,44 @@ void main() {
   test('chart price uses the active currency number format', () {
     expect(formatChartPrice(126510.0), '126,510.00');
   });
+
+  _settingsTest('server headings and unavailable add action are announced', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const NetworkSettingsPage(
+        title: 'Mempool Server',
+        refreshLabel: 'Refresh servers',
+        onRefresh: null,
+        body: MempoolServerListContent(
+          defaultTitle: 'Default Server',
+          defaultServer: null,
+          customTitle: 'Custom Server',
+          customServer: null,
+        ),
+        bottom: NetworkServerBottomBar(
+          button: NetworkAddServerButton(
+            label: 'Custom Server',
+            semanticLabel: 'Add Custom Server',
+            enabled: false,
+            onPressed: null,
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Default Server')),
+      matchesSemantics(label: 'Default Server', isHeader: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),
+      matchesSemantics(
+        label: 'Add Custom Server',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
+  });
 }

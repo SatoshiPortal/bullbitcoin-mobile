@@ -336,7 +336,7 @@ class ElectrumServerListContent extends StatelessWidget {
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          // The feature still expects the index before the removed item is adjusted.
+          // TODO: migrate to onReorderItem and remove the legacy index adjustment in ElectrumSettingsBloc.
           // ignore: deprecated_member_use
           onReorder: onReorder,
           children: [
@@ -392,10 +392,14 @@ class _ServerListTitle extends StatelessWidget {
   const _ServerListTitle(this.title);
 
   @override
-  Widget build(BuildContext context) => Text(
-    title,
-    style: context.bullType.label.copyWith(
-      color: context.bull.onSurface.withValues(alpha: 0.7),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    header: true,
+    child: Text(
+      title,
+      style: context.bullType.label.copyWith(
+        color: context.bull.onSurface.withValues(alpha: 0.7),
+      ),
     ),
   );
 }
