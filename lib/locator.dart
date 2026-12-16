@@ -199,7 +199,7 @@ class AppLocator {
     feature.trigger.start();
     locator.registerSingleton<BackupMetadataFeature>(
       feature,
-      dispose: (value) => value.trigger.dispose(),
+      dispose: (value) => value.dispose(),
     );
   }
 
