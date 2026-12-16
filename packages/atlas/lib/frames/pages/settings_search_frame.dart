@@ -30,6 +30,7 @@ class SettingsSearchFrame extends StatelessWidget {
           ('Tor Settings', Icons.vpn_lock, 'settings-tor', 'App'),
           ('Quick Actions', Icons.tune, 'settings-quick-actions', 'App'),
           ('Payjoin', Icons.compare_arrows, 'settings-payjoin', 'Bitcoin'),
+          ('Swaps', Icons.swap_horiz, 'move-swap-settings', 'Wallet'),
           ('Electrum Server', Icons.hub, 'settings-electrum', 'Bitcoin'),
           ('Mempool Server', Icons.memory, 'settings-mempool', 'Bitcoin'),
           (
@@ -40,7 +41,7 @@ class SettingsSearchFrame extends StatelessWidget {
           ),
           ('Logs', Icons.article, 'settings-logs', ''),
         ])
-          if (title.toLowerCase().contains(query.trim().toLowerCase()))
+          if (_matches(title, id, query))
             (
               id: id,
               title: title,
@@ -52,4 +53,16 @@ class SettingsSearchFrame extends StatelessWidget {
       ],
     ),
   );
+
+  bool _matches(String title, String id, String query) {
+    final needle = query.trim().toLowerCase();
+    return title.toLowerCase().contains(needle) ||
+        id == 'move-swap-settings' &&
+            [
+              'auto swap',
+              'swap provider',
+              'swap server',
+              'recover a swap',
+            ].any((term) => term.contains(needle));
+  }
 }

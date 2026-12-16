@@ -167,6 +167,17 @@ abstract interface class SwapFeature implements SwapActivity {
       runExchange: exchangeAutoswap.execute,
     );
     final loadArk = LoadInternalArkTransferUsecase(ark);
+    AutoSwapSettingsCubit createAutoSwapSettings() => AutoSwapSettingsCubit(
+      loadAutoswapSettingsUsecase: LoadAutoswapSettingsUsecase(
+        autoSwapSettings: swaps,
+        getSettingsUsecase: preferences,
+        walletRepository: wallets,
+      ),
+      saveAutoswapSettingsUsecase: SaveAutoswapSettingsUsecase(swaps),
+      environmentTransitions: preferences.environmentTransitions,
+      environmentChanging: preferences.isEnvironmentChanging,
+    )..loadSettings();
+
     final routes = [
       SwapRouter.route(
         createTransfer: () => TransferBloc(
@@ -208,7 +219,12 @@ abstract interface class SwapFeature implements SwapActivity {
           ReviewInternalArkTransferUsecase(loadArk, receive),
         ),
       ),
-      swapSettingsRoute(swaps, swaps, swaps.boltz),
+      swapSettingsRoute(
+        swaps,
+        swaps,
+        swaps.boltz,
+        createAutoSwapSettings: createAutoSwapSettings,
+      ),
     ];
     return _SwapFeature(
       List.unmodifiable(routes),
@@ -236,16 +252,7 @@ abstract interface class SwapFeature implements SwapActivity {
         name: _autoswapRoute,
         path: _autoswapPath,
         builder: (_, _) => BlocProvider(
-          create: (_) => AutoSwapSettingsCubit(
-            loadAutoswapSettingsUsecase: LoadAutoswapSettingsUsecase(
-              autoSwapSettings: swaps,
-              getSettingsUsecase: preferences,
-              walletRepository: wallets,
-            ),
-            saveAutoswapSettingsUsecase: SaveAutoswapSettingsUsecase(swaps),
-            environmentTransitions: preferences.environmentTransitions,
-            environmentChanging: preferences.isEnvironmentChanging,
-          )..loadSettings(),
+          create: (_) => createAutoSwapSettings(),
           child: const AutoSwapSettingsView(),
         ),
       ),
@@ -374,11 +381,33 @@ abstract final class SwapNavigation {
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(TransferRoute.swap.name);
 
-  static Future<void> openAutoswapSettings(BuildContext context) =>
+  static Future<void> openAutoSwapEditor(BuildContext context) =>
       context.pushNamed<void>(_autoswapRoute);
 
   static String settingsTitle(String localeName) =>
       swapCopy(localeName).swapSettingsTitle;
+
+  static String settingsSubtitle(String localeName) =>
+      swapCopy(localeName).swapSettingsSubtitle;
+
+  static Iterable<String> settingsSearchTerms(
+    String localeName, {
+    required bool includeAutoSwap,
+    required bool includeProviderOverride,
+  }) {
+    final copy = swapCopy(localeName);
+    return [
+      copy.swapSettingsTitle,
+      copy.swapSettingsExchangeFallbackLabel,
+      copy.swapServerTitle,
+      copy.swapSettingsRecover,
+      if (includeProviderOverride) copy.swapSettingsProviderOverride,
+      if (includeAutoSwap) ...[
+        copy.swapSettingsAutoSwap,
+        copy.autoswapSettingsTitle,
+      ],
+    ];
+  }
 
   static Future<void> openSettings(BuildContext context) =>
       context.pushNamed<void>(_settingsRoute);
@@ -387,19 +416,27 @@ abstract final class SwapNavigation {
 GoRoute swapSettingsRoute(
   SwapRouting routing,
   SwapServerSettings servers,
-  BoltzSwaps boltz,
-) => GoRoute(
+  BoltzSwaps boltz, {
+  required AutoSwapSettingsCubit Function() createAutoSwapSettings,
+}) => GoRoute(
   name: _settingsRoute,
   path: '/swap-settings',
-  builder: (_, _) => BlocProvider(
-    create: (_) => SwapSettingsCubit(
-      getSwapRouteSettingsUsecase: GetSwapRouteSettingsUsecase(routing),
-      setSwapExchangeFallbackUsecase: SetSwapExchangeFallbackUsecase(routing),
-      setSwapRouteOverrideUsecase: SetSwapRouteOverrideUsecase(routing),
-      getSwapServerUsecase: GetSwapServerUsecase(servers),
-      setSwapServerUsecase: SetSwapServerUsecase(servers),
-      checkSwapServerUsecase: CheckSwapServerUsecase(boltz),
-    )..load(),
+  builder: (_, _) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => createAutoSwapSettings()),
+      BlocProvider(
+        create: (_) => SwapSettingsCubit(
+          getSwapRouteSettingsUsecase: GetSwapRouteSettingsUsecase(routing),
+          setSwapExchangeFallbackUsecase: SetSwapExchangeFallbackUsecase(
+            routing,
+          ),
+          setSwapRouteOverrideUsecase: SetSwapRouteOverrideUsecase(routing),
+          getSwapServerUsecase: GetSwapServerUsecase(servers),
+          setSwapServerUsecase: SetSwapServerUsecase(servers),
+          checkSwapServerUsecase: CheckSwapServerUsecase(boltz),
+        )..load(),
+      ),
+    ],
     child: const SwapSettingsView(),
   ),
 );

@@ -8,6 +8,7 @@ import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
+import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -18,7 +19,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullQuickActionBar,
         BullReceiveSendButtons,
         BullRefreshIndicator,
-        BullRefreshIndicatorState;
+        BullRefreshIndicatorState,
+        BullSwitch;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -297,7 +299,7 @@ void main() {
     'tools-sp-wallet-detail': SpWalletDetailPage,
     'move-swap': SwapPage,
     'move-swap-confirm': SwapConfirmPage,
-    'move-swap-settings': SwapSettingsPage,
+    'move-swap-settings': SwapsSettingsPage,
     'move-swap-rescue': SwapRescuePage,
     'move-swap-restore': SwapRestorePage,
     'move-autoswap': AutoSwapSettingsPage,
@@ -1636,13 +1638,46 @@ void main() {
       tester,
       frameOf('move-swap-settings')(entryOf('move-swap-settings')),
     );
-    await tester.tap(find.text('Auto Swap Settings'));
+    await tester.tap(find.text('Auto swap settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
     expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap-settings');
+  });
+
+  testWidgets('merged swaps settings hides only the editor when switched off', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    final editor = find.text('Auto swap settings');
+    expect(editor, findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullSwitch && widget.semanticLabel == 'Auto swap',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(editor, findsNothing);
+    expect(find.text('Recover a swap'), findsOneWidget);
+    expect(find.text('Provider override'), findsNothing);
+  });
+
+  testWidgets('developer frame lets a provider be pinned', (tester) async {
+    await pumpFrame(
+      tester,
+      SwapSettingsFrame(entry: entryOf('move-swap-settings'), devMode: true),
+    );
+    await tester.tap(find.text('Provider override'));
+    await tester.pumpAndSettle();
+    expect(find.text('Boltz only'), findsOneWidget);
+    await tester.tap(find.text('Trusted only'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted only'), findsOneWidget);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (
@@ -1652,7 +1687,9 @@ void main() {
       tester,
       frameOf('move-swap-settings')(entryOf('move-swap-settings')),
     );
-    await tester.tap(find.text('Swap Restore'));
+    final recover = find.text('Recover a swap');
+    await tester.ensureVisible(recover);
+    await tester.tap(recover);
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-restore');
     await tester.tap(find.text('Cross Chain'));

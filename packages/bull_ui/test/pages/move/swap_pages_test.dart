@@ -8,6 +8,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullNotice,
         BullPickerItem,
+        BullSwitch,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
@@ -259,13 +260,19 @@ void main() {
     bool? changed;
     await tester.pumpWidget(
       _app(
-        SwapSettingsPage(
+        SwapsSettingsPage(
           title: 'Swaps',
           onBack: () {},
-          fallbackLabel: 'Fallback swap provider',
-          fallbackDescription: 'Use another provider if Boltz is unavailable.',
-          fallbackEnabled: false,
-          onFallbackChanged: (value) => changed = value,
+          autoSwapHeading: 'Auto swap',
+          routingHeading: 'Routing',
+          fallback: (
+            title: 'Fallback swap provider',
+            detail: 'Use another provider if Boltz is unavailable.',
+            value: false,
+            onChanged: (value) => changed = value,
+          ),
+          recoveryHeading: 'Recovery',
+          recovery: (title: 'Recover a swap', detail: null, onTap: () {}),
         ),
       ),
     );
@@ -377,36 +384,44 @@ void main() {
     await _checkActions(tester);
   });
 
-  testPage('autoswap toggle and thresholds represent supplied state', (
+  testPage('autoswap editor shows the fields only when settings are ready', (
     tester,
   ) async {
-    bool? changed;
+    AutoSwapEditorField field(String label, String value, String unit) => (
+      label: label,
+      description: '',
+      value: value,
+      unit: unit,
+      error: null,
+      onToggleUnit: null,
+      onChanged: (_) {},
+    );
 
-    Widget page(bool enabled) => AutoSwapSettingsPage(
-      title: 'Auto Swap Settings',
+    Widget page(bool ready) => AutoSwapSettingsPage(
+      title: 'Auto swap',
       doneLabel: 'Done',
       onBack: () {},
       loading: false,
-      enabled: enabled,
-      enabledLabel: 'Enable Auto Swap',
-      onEnabledChanged: (value) => changed = value,
-      targetBalance: const Text('50,000 sats'),
-      triggerBalance: const Text('150,000 sats'),
-      maximumFee: const Text('1.5%'),
-      wallet: const Text('Bitcoin wallet'),
+      ready: ready,
+      targetBalance: field('Target balance', '50000', 'sats'),
+      triggerBalance: field('Maximum balance', '150000', 'sats'),
+      maximumFee: field('Maximum fee', '1.5', '%'),
+      wallet: (
+        label: 'Bitcoin wallet',
+        hint: 'Select a wallet',
+        description: '',
+        wallets: const [],
+        selectedId: null,
+        icon: null,
+        onChanged: (_) {},
+      ),
     );
 
     await tester.pumpWidget(_app(page(false)));
-    expect(find.text('50,000 sats'), findsNothing);
-    final toggle = find.bySemanticsLabel('Enable Auto Swap');
-    await tester.tap(toggle);
-    expect(changed, isTrue);
+    expect(find.text('50000'), findsNothing);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('50,000 sats'), findsOneWidget);
-    expect(
-      tester.getSemantics(toggle),
-      isSemantics(hasToggledState: true, isToggled: true),
-    );
+    expect(find.text('50000'), findsOneWidget);
+    expect(find.byType(BullSwitch), findsNothing);
     await _checkActions(tester);
   });
 }

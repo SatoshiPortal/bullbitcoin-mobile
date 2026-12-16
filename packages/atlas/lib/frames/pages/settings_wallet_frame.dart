@@ -20,9 +20,7 @@ class SettingsWalletFrame extends StatelessWidget {
         for (final (label, icon, id) in [
           ('Payjoin', Icons.compare_arrows, 'settings-payjoin'),
           ('Ark', Icons.account_balance_wallet_outlined, 'ark-root'),
-          ('Auto Swap', Icons.swap_vertical_circle, 'move-autoswap'),
           ('Swaps', Icons.swap_horiz, 'move-swap-settings'),
-          ('Swap Restore', Icons.restore, 'move-swap-restore'),
           ('Import Wallet', Icons.sim_card_download, 'import-home'),
           ('Electrum Server', Icons.hub, 'settings-electrum'),
           ('Mempool Server', Icons.memory, 'settings-mempool'),
@@ -32,6 +30,9 @@ class SettingsWalletFrame extends StatelessWidget {
           BullSettingsEntryItem(
             icon: icon,
             title: label,
+            subtitle: id == 'move-swap-settings'
+                ? 'Auto swap, routing, recovery'
+                : null,
             onTap: () => AtlasLink.open(context, id),
           ),
       ],

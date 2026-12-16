@@ -2,64 +2,71 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/widgets.dart';
 
 class SwapSettingsFrame extends StatelessWidget {
   final AtlasEntry entry;
+  final bool autoSwapEnabled;
+  final bool devMode;
 
-  const SwapSettingsFrame({required this.entry, super.key});
+  const SwapSettingsFrame({
+    required this.entry,
+    this.autoSwapEnabled = true,
+    this.devMode = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const _SwapSettingsFixture(),
-  );
-}
-
-class _SwapSettingsFixture extends StatefulWidget {
-  const _SwapSettingsFixture();
-
-  @override
-  State<_SwapSettingsFixture> createState() => _SwapSettingsFixtureState();
-}
-
-class _SwapSettingsFixtureState extends State<_SwapSettingsFixture> {
-  bool _fallback = false;
-  bool _tested = false;
-
-  @override
-  Widget build(BuildContext context) => SwapSettingsPage(
-    title: 'Swaps',
-    onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-    fallbackLabel: 'Fallback swap provider',
-    fallbackDescription: 'Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.',
-    fallbackEnabled: _fallback,
-    onFallbackChanged: (value) => setState(() => _fallback = value),
-    server: (
-      title: 'Swap server',
-      host: 'Default',
-      onEdit: null,
-      test: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          BullButton.secondary(
-            label: 'Test connection',
-            onPressed: () => setState(() => _tested = true),
+    builder: (_) {
+      var enabled = autoSwapEnabled;
+      var fallback = false;
+      var providerIndex = 0;
+      return StatefulBuilder(
+        builder: (context, update) => SwapsSettingsPage(
+          title: 'Swaps',
+          onBack: () =>
+              AtlasLink.back(context, fallbackEntryId: 'settings-wallet'),
+          autoSwapHeading: 'Auto swap',
+          autoSwap: (
+            title: 'Auto swap',
+            detail: 'Move funds from Instant (Liquid) to Bitcoin when the balance gets large',
+            value: enabled,
+            onChanged: (value) => update(() => enabled = value),
           ),
-          if (_tested) const BullText('Connected (demo)', role: .label),
-        ],
-      ),
-    ),
-    entries: [
-      const Gap(24),
-      BullSettingsEntryTile(
-        label: 'Auto Swap Settings',
-        onPressed: () => AtlasLink.open(context, 'move-autoswap'),
-      ),
-      BullSettingsEntryTile(
-        label: 'Swap Restore',
-        onPressed: () => AtlasLink.open(context, 'move-swap-restore'),
-      ),
-    ],
+          autoSwapEditor: enabled
+              ? (
+                  title: 'Auto swap settings',
+                  detail: 'Above 150,000 sats → keep 50,000 sats · max 1.5% · Bitcoin Wallet',
+                  onTap: () => AtlasLink.open(context, 'move-autoswap'),
+                )
+              : null,
+          routingHeading: 'Routing',
+          fallback: (
+            title: 'Fallback swap provider',
+            detail: 'Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.',
+            value: fallback,
+            onChanged: (value) => update(() => fallback = value),
+          ),
+          providerOverride: devMode
+              ? (
+                  title: 'Provider override',
+                  options: const ['Auto', 'Boltz only', 'Trusted only'],
+                  selectedIndex: providerIndex,
+                  onChanged: (index) => update(() => providerIndex = index),
+                )
+              : null,
+          // This fixture has no live server editor or connectivity check.
+          server: (title: 'Swap server', detail: 'Default', onTap: null),
+          recoveryHeading: 'Recovery',
+          recovery: (
+            title: 'Recover a swap',
+            detail: null,
+            onTap: () => AtlasLink.open(context, 'move-swap-restore'),
+          ),
+        ),
+      );
+    },
   );
 }

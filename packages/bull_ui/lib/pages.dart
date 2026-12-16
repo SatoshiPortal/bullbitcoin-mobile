@@ -177,13 +177,19 @@ export 'pages/import/import_script_type_page.dart'
 export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
-export 'pages/move/autoswap_settings_page.dart' show AutoSwapSettingsPage;
+export 'pages/move/autoswap_settings_page.dart'
+    show AutoSwapEditorField, AutoSwapEditorWallet, AutoSwapSettingsPage;
 export 'pages/move/swap_confirm_page.dart'
     show SwapConfirmInternalReview, SwapConfirmPage;
 export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
-export 'pages/move/swap_settings_page.dart' show SwapSettingsPage;
+export 'pages/move/swaps_settings_page.dart'
+    show
+        SwapSettingAction,
+        SwapSettingChoice,
+        SwapSettingToggle,
+        SwapsSettingsPage;
 export 'pages/move/swap_page.dart' show SwapPage;
 export 'pages/onboarding/onboarding_physical_recovery_page.dart'
     show OnboardingPhysicalRecoveryPage;

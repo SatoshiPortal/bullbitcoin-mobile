@@ -127,7 +127,7 @@ const Map<String, Type> _expectedPages = {
   // Swaps & move
   'move-swap': SwapPage,
   'move-swap-confirm': SwapConfirmPage,
-  'move-swap-settings': SwapSettingsPage,
+  'move-swap-settings': SwapsSettingsPage,
   'move-swap-rescue': SwapRescuePage,
   'move-swap-restore': SwapRestorePage,
   'move-autoswap': AutoSwapSettingsPage,
