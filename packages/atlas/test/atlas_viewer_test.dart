@@ -38,6 +38,8 @@ void main() {
     expect(selector, findsOneWidget);
     await tester.tap(selector);
     await tester.pumpAndSettle();
+    final menuItem = find.byType(PopupMenuItem<String>).first;
+    expect(tester.getSize(menuItem).width, greaterThanOrEqualTo(284));
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     expect(find.text('Home · 1 entry'), findsOneWidget);

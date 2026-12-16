@@ -24,6 +24,8 @@ class AtlasFlowRail extends StatelessWidget {
       label: 'Select flow',
       child: PopupMenuButton<String>(
         tooltip: 'Select flow',
+        position: PopupMenuPosition.under,
+        constraints: const BoxConstraints(minWidth: 284),
         onSelected: onSelect,
         itemBuilder: (context) => [
           for (final MapEntry(key: flow, value: count) in counts.entries)
