@@ -14,16 +14,21 @@ class DataBackupFlagRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
     return ValueListenableBuilder<bool>(
-      valueListenable: availability.listenable,
-      builder: (context, _, _) => BullListRow(
-        title: l10n.dataBackupFlagTitle,
-        subtitle: l10n.dataBackupFlagDetail,
-        trailing: BullSwitch(
-          value: availability.enabled,
-          semanticLabel: l10n.dataBackupFlagTitle,
-          onChanged: (value) => availability.setEnabled(value),
-        ),
-      ),
+      valueListenable: availability.developerOptions,
+      builder: (context, developerOptions, _) => !developerOptions
+          ? const SizedBox.shrink()
+          : ValueListenableBuilder<bool>(
+              valueListenable: availability.listenable,
+              builder: (context, _, _) => BullListRow(
+                title: l10n.dataBackupFlagTitle,
+                subtitle: l10n.dataBackupFlagDetail,
+                trailing: BullSwitch(
+                  value: availability.enabled,
+                  semanticLabel: l10n.dataBackupFlagTitle,
+                  onChanged: (value) => availability.setEnabled(value),
+                ),
+              ),
+            ),
     );
   }
 }
