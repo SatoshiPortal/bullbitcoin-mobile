@@ -412,5 +412,15 @@
   "recoverbullDriveRestoreSkipped": "Ouvrez la sauvegarde des données et choisissez Restaurer pour rechercher une copie correspondante.",
   "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré.",
-  "recoverbullDriveBackupChangeNotApplied": "La modification de la sauvegarde des données n’a pas été appliquée"
+  "recoverbullDriveBackupChangeNotApplied": "La modification de la sauvegarde des données n’a pas été appliquée",
+  "recoverbullVaultIntroTitle": "Coffre chiffré",
+  "recoverbullNotSetUp": "Non configuré",
+  "recoverbullVaultIntroDescription": "Une copie chiffrée de ton portefeuille dans ton propre cloud. Ton PIN et une clé du serveur de clés de Bull Bitcoin l’ouvrent. L’un sans l’autre ne suffit pas.",
+  "recoverbullKeyServerSection": "Serveur de clés",
+  "recoverbullKeyServerChange": "Modifier",
+  "recoverbullKeyServerStatus": "Statut",
+  "recoverbullServerUrl": "URL du serveur",
+  "recoverbullKeyServerUnreachableTitle": "Serveur de clés inaccessible",
+  "recoverbullKeyServerUnreachableBody": "La connexion via Tor a échoué. Vérifie ta connexion, change de serveur ou réessaie plus tard.",
+  "recoverbullSetUpVault": "Configurer le coffre"
 }
