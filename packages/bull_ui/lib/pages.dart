@@ -221,12 +221,13 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart' show BroadcastScanQrPage;
+export 'pages/send/nfc_session_sheet.dart'
+    show NfcSessionPolling, NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
         BroadcastReviewHeroData,
-        BroadcastReviewRowItem,
-        BroadcastReviewTextRow,
-        BroadcastReviewWidgetRow,
+        BroadcastReviewDetails,
+        BroadcastReviewIdentifier,
         BroadcastSignedTxPage,
         BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'

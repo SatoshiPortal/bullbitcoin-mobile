@@ -51,20 +51,7 @@ class TransactionReviewView extends StatelessWidget {
       BroadcastTransactionReview(
         topWidget: topWidget,
         hero: review.hero(fiat: fiatAmount),
-        rows: [
-          for (final row in review.rows(fromLabel: fromLabel, toLabel: toLabel))
-            if (row case BullDetailsTableItem(
-              :final label,
-              :final displayValue?,
-              displayWidget: null,
-              copyValue: null,
-              expandableChild: null,
-              onValueTap: null,
-            ))
-              BroadcastReviewTextRow(label: label, displayValue: displayValue)
-            else
-              BroadcastReviewWidgetRow(row),
-        ],
+        details: review.details(fromLabel: fromLabel, toLabel: toLabel),
         feePriorityWidget: feePriorityWidget,
         outputsExceedInputsWarning: review.transaction.outputsExceedInputs
             ? context.loc.coreScreensOutputsExceedInputs

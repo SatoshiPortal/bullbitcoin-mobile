@@ -17,6 +17,64 @@ class SendBroadcastFrame extends StatefulWidget {
 class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
   bool _reviewing = false;
   bool _showBtc = false;
+  bool _broadcasted = false;
+
+  static BroadcastReviewIdentifier _identifier(
+    String label,
+    String value, {
+    String? detail,
+    bool transactionId = false,
+  }) => (
+    label: label,
+    value: value,
+    detail: detail,
+    isTransactionId: transactionId,
+    isAddress: !transactionId,
+    onOpen: null,
+  );
+
+  static final BroadcastReviewDetails _details = (
+    transactionId: _identifier(
+      'Transaction ID',
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+      transactionId: true,
+    ),
+    source: null,
+    inputs: [
+      _identifier(
+        'Input 1',
+        'bc1qsampleinputyqt8zesr4fku7s',
+        detail: '150,000 sats',
+      ),
+    ],
+    recipients: [
+      _identifier(
+        'To 1',
+        'bc1qsamplerecipientyqzx4ax9x0a',
+        detail: '125,000 sats',
+      ),
+    ],
+    change: _identifier(
+      'Change',
+      'bc1qsamplechangeyqt8g5xr4fku7s',
+      detail: '24,518 sats',
+    ),
+    rate: (label: 'Fee rate', value: '2.1 sat/vB'),
+    fees: (
+      label: 'Fees',
+      value: '−482 sats',
+      unavailable: 'Unknown',
+      sheetTitle: 'Fee details',
+      networkFeesLabel: 'Network fees',
+      totalFeesLabel: 'Total fees',
+      explanation: 'Fee amounts shown are for this payment.',
+    ),
+    totalDebited: (label: 'Total debited', value: '−125,482 sats'),
+    unknown: 'Unknown',
+    copiedMessage: 'Copied to clipboard',
+    shareLabel: 'Share',
+    failureMessage: 'Oops! Something went wrong',
+  );
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -33,38 +91,35 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'send-payment'),
         onPaste: (value) =>
             setPageState(() => _reviewing = value.trim().isNotEmpty),
-        onCamera: () => AtlasLink.open(context, 'send-broadcast-scan-qr'),
-        onNfc: () => AtlasLink.open(context, 'send-broadcast-scan-nfc'),
+        onCamera: () {
+          setPageState(() => _reviewing = false);
+          AtlasLink.open(context, 'send-broadcast-scan-qr');
+        },
+        onNfc: () => NfcSessionSheet.show(
+          context,
+          title: 'Tap your Coldcard to receive the signed transaction via NFC',
+          scanner: const NfcSessionPolling(),
+        ),
         onScanPushTx: () => AtlasLink.open(context, 'send-broadcast-scan-nfc'),
         onDone: () => AtlasLink.back(context),
-        review: _reviewing
+        successImage: _broadcasted ? BullBrandAssets.success : null,
+        review: _reviewing && !_broadcasted
             ? BroadcastTransactionReview(
                 hero: (
                   amount: _showBtc ? '0.00125' : '125,000',
                   unit: _showBtc ? 'BTC' : 'SATS',
-                  unitTooltip: _showBtc ? 'Switch to sats' : 'Switch to BTC',
+                  unitTooltip: _showBtc
+                      ? 'Show this amount in sats'
+                      : 'Show this amount in BTC',
                   onUnitTap: () => setPageState(() => _showBtc = !_showBtc),
                   sign: BullAmountSign.debit,
                   fiat: null,
                   status: null,
                 ),
-                rows: const [
-                  BroadcastReviewTextRow(
-                    label: 'Network',
-                    displayValue: 'Bitcoin',
-                  ),
-                  BroadcastReviewTextRow(
-                    label: 'Network fee',
-                    displayValue: '482 sats (2.1 sat/vB)',
-                  ),
-                  BroadcastReviewTextRow(
-                    label: 'Recipient',
-                    displayValue: 'bc1qexample...9x0a',
-                  ),
-                ],
+                details: _details,
               )
             : null,
-        onBroadcast: _reviewing ? () {} : null,
+        onBroadcast: () => setPageState(() => _broadcasted = true),
       ),
     ),
   );

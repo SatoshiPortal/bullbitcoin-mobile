@@ -1,6 +1,7 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show Err;
 
 /// Paste a signed transaction, review it, or show the broadcast confirmation.
 class BroadcastSignedTxPage extends StatelessWidget {
@@ -20,7 +21,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
     required this.onScanPushTx,
     required this.onDone,
     this.review,
-    this.success,
+    this.successImage,
     this.error,
     this.showPushTx = false,
     this.onSharePushTx,
@@ -42,7 +43,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
   final VoidCallback? onScanPushTx;
   final VoidCallback onDone;
   final Widget? review;
-  final Widget? success;
+  final ImageProvider? successImage;
   final String? error;
   final bool showPushTx;
   final VoidCallback? onSharePushTx;
@@ -52,7 +53,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reviewing = review != null;
-    final entering = !reviewing && success == null;
+    final entering = !reviewing && successImage == null;
 
     return Scaffold(
       appBar: AppBar(
@@ -82,7 +83,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
                 ),
               ),
             ?review,
-            if (error case final message? when success == null) ...[
+            if (error case final message? when successImage == null) ...[
               const Gap(16),
               if (reviewing)
                 Padding(
@@ -103,8 +104,8 @@ class BroadcastSignedTxPage extends StatelessWidget {
               else
                 _errorText(context, message),
             ],
-            if (success case final content?) ...[
-              content,
+            if (successImage case final image?) ...[
+              BullSuccessAnimation(image: image),
               Padding(
                 padding: const EdgeInsets.only(left: 100, right: 100),
                 child: BullButton.primary(label: doneLabel, onPressed: onDone),
@@ -178,25 +179,41 @@ typedef BroadcastReviewHeroData = ({
   String? status,
 });
 
-sealed class BroadcastReviewRowItem {
-  const BroadcastReviewRowItem();
-}
+typedef BroadcastReviewIdentifier = ({
+  String label,
+  String value,
+  String? detail,
+  bool isTransactionId,
+  bool isAddress,
+  VoidCallback? onOpen,
+});
 
-final class BroadcastReviewTextRow extends BroadcastReviewRowItem {
-  final String label;
-  final String displayValue;
+typedef BroadcastReviewFact = ({String label, String value});
 
-  const BroadcastReviewTextRow({
-    required this.label,
-    required this.displayValue,
-  });
-}
+typedef BroadcastReviewFees = ({
+  String label,
+  String? value,
+  String unavailable,
+  String sheetTitle,
+  String networkFeesLabel,
+  String totalFeesLabel,
+  String explanation,
+});
 
-final class BroadcastReviewWidgetRow extends BroadcastReviewRowItem {
-  final Widget widget;
-
-  const BroadcastReviewWidgetRow(this.widget);
-}
+typedef BroadcastReviewDetails = ({
+  BroadcastReviewIdentifier transactionId,
+  BroadcastReviewFact? source,
+  List<BroadcastReviewIdentifier> inputs,
+  List<BroadcastReviewIdentifier> recipients,
+  BroadcastReviewIdentifier? change,
+  BroadcastReviewFact? rate,
+  BroadcastReviewFees fees,
+  BroadcastReviewFact? totalDebited,
+  String unknown,
+  String copiedMessage,
+  String shareLabel,
+  String failureMessage,
+});
 
 /// Shared presentation for the signed-transaction review section.
 class BroadcastTransactionReview extends StatelessWidget {
@@ -206,7 +223,7 @@ class BroadcastTransactionReview extends StatelessWidget {
   final String? errorMessage;
   final Widget? topWidget;
   final BroadcastReviewHeroData? hero;
-  final List<BroadcastReviewRowItem> rows;
+  final BroadcastReviewDetails? details;
   final Widget? feePriorityWidget;
   final String? outputsExceedInputsWarning;
   final String? changeOutputUnknownWarning;
@@ -219,7 +236,7 @@ class BroadcastTransactionReview extends StatelessWidget {
     this.errorMessage,
     this.topWidget,
     this.hero,
-    this.rows = const [],
+    this.details,
     this.feePriorityWidget,
     this.outputsExceedInputsWarning,
     this.changeOutputUnknownWarning,
@@ -270,23 +287,7 @@ class BroadcastTransactionReview extends StatelessWidget {
                 ),
                 const Gap(BullSpacing.lg),
               ],
-              BullDetailsTable(
-                framed: false,
-                items: [
-                  for (final row in rows)
-                    switch (row) {
-                      BroadcastReviewTextRow(
-                        :final label,
-                        :final displayValue,
-                      ) =>
-                        BullDetailsTableItem(
-                          label: label,
-                          displayValue: displayValue,
-                        ),
-                      BroadcastReviewWidgetRow(:final widget) => widget,
-                    },
-                ],
-              ),
+              if (details case final data?) _details(context, data),
               ?feePriorityWidget,
               if (outputsExceedInputsWarning case final warning?) ...[
                 const Gap(BullSpacing.md),
@@ -303,4 +304,113 @@ class BroadcastTransactionReview extends StatelessWidget {
             ],
           ),
   );
+
+  Widget _details(BuildContext context, BroadcastReviewDetails data) =>
+      BullDetailsTable(
+        framed: false,
+        items: [
+          _identifier(context, data, data.transactionId),
+          if (data.source case final source?) _fact(source),
+          for (final row in data.inputs) _identifier(context, data, row),
+          for (final row in data.recipients) _identifier(context, data, row),
+          if (data.change case final row?) _identifier(context, data, row),
+          if (data.rate case final rate?) _fact(rate),
+          _fees(context, data.fees),
+          if (data.totalDebited case final total?) _fact(total),
+        ],
+      );
+
+  Widget _fact(BroadcastReviewFact fact) => BullDetailsTableItem(
+    label: fact.label,
+    mutedLabel: true,
+    displayWidget: Text(fact.value, textAlign: TextAlign.end),
+  );
+
+  Widget _identifier(
+    BuildContext context,
+    BroadcastReviewDetails data,
+    BroadcastReviewIdentifier row,
+  ) {
+    final shortened = bullShortIdentifier(row.value);
+    final name = '${row.label}: $shortened';
+    final open =
+        row.onOpen ??
+        (row.isTransactionId || row.isAddress
+            ? () => BullBottomSheet.show<void>(
+                context: context,
+                child: BullIdentifierSheet(
+                  title: row.label,
+                  value: row.value,
+                  copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+                  copiedMessage: data.copiedMessage,
+                  splitTransactionId: row.isTransactionId,
+                  shareLabel: data.shareLabel,
+                  onShare: () async {
+                    final result = await BullIdentifierShare.share(
+                      context,
+                      row.value,
+                    );
+                    if (result case Err() when context.mounted) {
+                      BullSnackBar.show(context, message: data.failureMessage);
+                    }
+                  },
+                ),
+              )
+            : null);
+    final value = row.value.isEmpty
+        ? Text(data.unknown, textAlign: TextAlign.end)
+        : open == null
+        ? BullCopyValue(
+            value: row.value,
+            text: shortened,
+            textAlign: TextAlign.end,
+            semanticsLabel: name,
+            copiedMessage: data.copiedMessage,
+          )
+        : BullTextLink(
+            text: shortened,
+            textAlign: TextAlign.end,
+            semanticsLabel: name,
+            onTap: open,
+          );
+    return BullDetailsTableItem(
+      label: row.label,
+      mutedLabel: true,
+      displayWidget: switch (row.detail) {
+        final detail? => Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            value,
+            Text(detail, textAlign: TextAlign.end),
+          ],
+        ),
+        null => value,
+      },
+    );
+  }
+
+  Widget _fees(BuildContext context, BroadcastReviewFees fees) {
+    final amount = fees.value;
+    if (amount == null) {
+      return _fact((label: fees.label, value: fees.unavailable));
+    }
+    return BullDetailsTableItem(
+      label: fees.label,
+      mutedLabel: true,
+      displayWidget: BullTextLink(
+        text: amount,
+        textAlign: TextAlign.end,
+        semanticsLabel: '${fees.label}: $amount',
+        onTap: () => BullBottomSheet.show<void>(
+          context: context,
+          child: BullFeeSheet(
+            title: fees.sheetTitle,
+            rows: [BullFeeLine(label: fees.networkFeesLabel, value: amount)],
+            total: BullFeeLine(label: fees.totalFeesLabel, value: amount),
+            explanation: fees.explanation,
+          ),
+        ),
+      ),
+    );
+  }
 }

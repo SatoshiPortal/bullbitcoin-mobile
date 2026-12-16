@@ -11,7 +11,11 @@ import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFadingLinearProgress, BullReceiveSendButtons;
+    show
+        BullButton,
+        BullDetailsTableItem,
+        BullFadingLinearProgress,
+        BullReceiveSendButtons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -797,7 +801,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('broadcast opens both scanner routes and returns on back', (
+  testWidgets('broadcast opens the NFC sheet separately from scanner routes', (
     tester,
   ) async {
     final entry = entryOf('send-broadcast');
@@ -810,6 +814,16 @@ void main() {
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+
+    await tester.tap(find.text('NFC'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final sheet = find.byType(NfcSessionSheet);
+    expect(sheet, findsOneWidget);
+    expect(find.byType(BroadcastScanNfcPage), findsNothing);
+    Navigator.of(tester.element(sheet)).pop();
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
 
@@ -840,6 +854,44 @@ void main() {
     await tester.tap(find.text('PushTx'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
+  });
+
+  testWidgets('pasting a signed transaction mounts the shared review rows', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => call.method == 'Clipboard.getData'
+          ? {'text': 'fixture transaction'}
+          : null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final entry = entryOf('send-broadcast');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.byTooltip('Paste'));
+    await tester.pumpAndSettle();
+
+    final review = find.byType(BroadcastTransactionReview);
+    expect(review, findsOneWidget);
+    final items = tester.widgetList<BullDetailsTableItem>(
+      find.descendant(of: review, matching: find.byType(BullDetailsTableItem)),
+    );
+    expect(items.map((item) => item.label), [
+      'Transaction ID',
+      'Input 1',
+      'To 1',
+      'Change',
+      'Fee rate',
+      'Fees',
+      'Total debited',
+    ]);
+    expect(items.every((item) => item.mutedLabel), isTrue);
+    await tester.tap(find.byTooltip('Show this amount in BTC'));
+    await tester.pumpAndSettle();
+    expect(find.text('−0.00125'), findsOneWidget);
   });
 
   testWidgets('QR opens at its own path and closes to broadcast', (
