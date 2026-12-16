@@ -20,6 +20,9 @@ import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
 import 'data/data_backup_availability.dart';
+import 'data/data_backup_flag_repository.dart';
+import 'domain/usecases/read_data_backup_flag_usecase.dart';
+import 'domain/usecases/set_data_backup_flag_usecase.dart';
 import 'views/data_backup_flag_row.dart';
 import 'data/local_backup_attention.dart';
 import 'data/seed_backup_metadata_codec.dart';
@@ -118,6 +121,16 @@ final class BackupMetadataFeature {
   /// on it: a configured backup keeps running when it is false.
   ValueListenable<bool> get availability => _availability.listenable;
 
+  /// The availability once the stored switch is read, or false after a short
+  /// wait: a flow reads this when it opens, never the unloaded default.
+  Future<bool> resolveAvailability() => _availability.resolve();
+
+  /// Releases the availability's subscription and notifier, and the trigger.
+  Future<void> dispose() async {
+    await trigger.dispose();
+    await _availability.dispose();
+  }
+
   /// The one switch that offers Data backup, for the developer settings.
   Widget developerSwitch(BuildContext context) =>
       DataBackupFlagRow(availability: _availability);
@@ -211,8 +224,10 @@ final class BackupMetadataFeature {
       attention: LocalBackupAttention(locale: alertLocale),
     );
     final summary = locator<GetBackupSummaryUsecase>();
+    final flag = DataBackupFlagRepository(store);
     final availability = DataBackupAvailability(
-      store,
+      ReadDataBackupFlagUsecase(flag),
+      SetDataBackupFlagUsecase(flag),
       developerOptions: developerOptions(),
       developerOptionsChanges: developerOptionsChanges,
     );

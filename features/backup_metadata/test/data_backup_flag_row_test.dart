@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:backup_metadata/backup_metadata_ui.dart';
 import 'package:backup_metadata/src/data/backup_metadata_store.dart';
 import 'package:backup_metadata/src/data/data_backup_availability.dart';
+import 'package:backup_metadata/src/data/data_backup_flag_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/read_data_backup_flag_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/set_data_backup_flag_usecase.dart';
 import 'package:backup_metadata/src/views/data_backup_flag_row.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -35,8 +38,10 @@ void main() {
     WidgetTester tester, {
     required bool developerOptions,
   }) async {
+    final flag = DataBackupFlagRepository(store());
     final value = DataBackupAvailability(
-      store(),
+      ReadDataBackupFlagUsecase(flag),
+      SetDataBackupFlagUsecase(flag),
       developerOptions: developerOptions,
       developerOptionsChanges: developer.stream,
     );
