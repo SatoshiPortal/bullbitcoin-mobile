@@ -30,6 +30,11 @@ class _SeededReplaceByFeeCubit extends ReplaceByFeeCubit {
 }
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(const RelativeFee(250));
+    registerFallbackValue(BitcoinNetwork.mainnet);
+  });
+
   testWidgets('ReplaceByFeeHomeView mounts shared ReplaceByFeePage', (
     tester,
   ) async {
