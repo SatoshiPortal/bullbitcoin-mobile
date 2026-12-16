@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
-import 'package:swap_feature/src/presentation/internal_swap_review.dart';
+import 'package:swap_feature/src/domain/internal_swap_quote.dart';
 import 'package:swaps/swaps.dart';
 
 ChainSwap _swap({SwapFees? fees, int? expectedOnchainAmount}) => Swap.chain(
