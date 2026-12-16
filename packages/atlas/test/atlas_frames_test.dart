@@ -1468,8 +1468,6 @@ void main() {
   testWidgets(
     'coins filters and selects a row without inventing a detail route',
     (tester) async {
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       final entry = entryOf('accounts-coins');
       expect(entry.status, 'covered');
       await pumpFrame(tester, frameOf(entry.id)(entry));
@@ -1516,7 +1514,13 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.byType(FreezeConfirmDialog), findsNothing);
-      await tester.tap(find.bySemanticsLabel('Close'));
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pump();
+        await tester.tap(find.bySemanticsLabel('Close'));
+      } finally {
+        semantics.dispose();
+      }
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();

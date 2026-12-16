@@ -76,7 +76,12 @@ void main() {
       ),
     );
     await tester.pump();
-    if (!loading) await tester.pumpAndSettle();
+    if (loading) {
+      // The route must finish opening, but the loading shimmer never settles.
+      await tester.pump(const Duration(seconds: 1));
+    } else {
+      await tester.pumpAndSettle();
+    }
   }
 
   for (final watchOnly in [false, true]) {
