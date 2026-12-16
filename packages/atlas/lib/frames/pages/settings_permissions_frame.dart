@@ -33,28 +33,20 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
       builder: (context, setPageState) => PermissionsPage(
         title: 'Permissions',
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        consents: [
-          MergeSemantics(
-            child: BullSettingsEntryItem(
-              icon: Icons.bar_chart,
-              title: 'Share usage statistics',
-              subtitle: 'A daily signal that counts active users.',
-              trailing: BullSwitch(
-                value: statistics,
-                onChanged: (value) => setPageState(() => statistics = value),
-              ),
-            ),
+        consentItems: [
+          (
+            icon: Icons.bar_chart,
+            title: 'Share usage statistics',
+            subtitle: 'A daily signal that counts active users.',
+            value: statistics,
+            onChanged: (value) => setPageState(() => statistics = value),
           ),
-          MergeSemantics(
-            child: BullSettingsEntryItem(
-              icon: Icons.bug_report_outlined,
-              title: 'Send error reports',
-              subtitle: 'Send anonymized error reports and diagnostic logs to help fix issues.',
-              trailing: BullSwitch(
-                value: reports,
-                onChanged: (value) => setPageState(() => reports = value),
-              ),
-            ),
+          (
+            icon: Icons.bug_report_outlined,
+            title: 'Send error reports',
+            subtitle: 'Send anonymized error reports and diagnostic logs to help fix issues.',
+            value: reports,
+            onChanged: (value) => setPageState(() => reports = value),
           ),
         ],
         backgroundTasks: BackgroundPermissionsSection(

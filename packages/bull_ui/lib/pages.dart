@@ -262,7 +262,7 @@ export 'pages/settings/payjoin_advanced_page.dart'
 export 'pages/settings/payjoin_settings_page.dart'
     show PayjoinSettingsPage, PayjoinSwitchData;
 export 'pages/settings/permissions_page.dart'
-    show BackgroundPermissionsSection, PermissionsPage;
+    show BackgroundPermissionsSection, PermissionConsentData, PermissionsPage;
 export 'pages/settings/quick_actions_settings_page.dart'
     show QuickActionsEditor, QuickActionsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
@@ -271,7 +271,14 @@ export 'pages/settings/settings_hub_page.dart'
         SettingsHealthIcon,
         SettingsHubEntry,
         SettingsHubPage;
-export 'pages/settings/settings_list_page.dart' show SettingsListPage;
+export 'pages/settings/settings_list_page.dart'
+    show
+        SettingsLanguageRow,
+        SettingsListPage,
+        SettingsNavigationRow,
+        SettingsPickerRow,
+        SettingsRowData,
+        SettingsSwitchRow;
 export 'pages/settings/settings_search_page.dart'
     show SettingsSearchPage, SettingsSearchResult;
 export 'pages/settings/tor_settings_page.dart'

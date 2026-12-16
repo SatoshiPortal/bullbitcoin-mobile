@@ -29,93 +29,71 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
       builder: (context, setPageState) => SettingsListPage(
         title: 'App Settings',
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        rows: [
-          BullSettingsEntryItem(
+        items: [
+          SettingsLanguageRow<String>(
             icon: Icons.language,
             title: 'Language',
-            trailing: BullLanguagePicker(
-              value: language,
-              tooltip: 'Language',
-              languages: const [
-                BullPickerItem(value: 'English (US)', label: 'English (US)'),
-                BullPickerItem(value: 'English (UK)', label: 'English (UK)'),
-              ],
-              onChanged: (value) => setPageState(() => language = value),
-            ),
+            value: language,
+            tooltip: 'Language',
+            languages: const [
+              BullPickerItem(value: 'English (US)', label: 'English (US)'),
+              BullPickerItem(value: 'English (UK)', label: 'English (UK)'),
+            ],
+            onChanged: (value) => setPageState(() => language = value),
           ),
-          BullSettingsEntryItem(
+          SettingsPickerRow<String>(
             icon: Icons.attach_money,
             title: 'Currency',
-            trailing: BullPickerChip(
-              value: currency,
-              tooltip: 'Default fiat currency',
-              items: const [
-                BullPickerItem(value: 'CAD', label: '🇨🇦 CAD'),
-                BullPickerItem(value: 'USD', label: '🇺🇸 USD'),
-                BullPickerItem(value: 'EUR', label: '🇪🇺 EUR'),
-              ],
-              onChanged: (value) => setPageState(() => currency = value),
-            ),
+            value: currency,
+            tooltip: 'Default fiat currency',
+            items: const [
+              BullPickerItem(value: 'CAD', label: '🇨🇦 CAD'),
+              BullPickerItem(value: 'USD', label: '🇺🇸 USD'),
+              BullPickerItem(value: 'EUR', label: '🇪🇺 EUR'),
+            ],
+            onChanged: (value) => setPageState(() => currency = value),
           ),
-          BullSettingsEntryItem(
+          SettingsPickerRow<bool>(
             icon: BullIcons.payments,
             title: 'Enter amounts in',
-            trailing: BullPickerChip(
-              value: fiat,
-              tooltip: 'Enter amounts in',
-              items: [
-                const BullPickerItem(value: false, label: 'Bitcoin'),
-                BullPickerItem(value: true, label: currency),
-              ],
-              onChanged: (value) => setPageState(() => fiat = value),
-            ),
+            value: fiat,
+            tooltip: 'Enter amounts in',
+            items: [
+              const BullPickerItem(value: false, label: 'Bitcoin'),
+              BullPickerItem(value: true, label: currency),
+            ],
+            onChanged: (value) => setPageState(() => fiat = value),
           ),
           for (final (title, icon, id) in const [
             ('Quick Actions', Icons.tune, 'settings-quick-actions'),
             ('Security PIN', Icons.fiber_pin, 'start-pin-settings'),
             ('Tor Settings', Icons.vpn_lock, 'settings-tor'),
           ])
-            BullSettingsEntryItem(
+            SettingsNavigationRow(
               icon: icon,
               title: title,
               onTap: () => AtlasLink.open(context, id),
             ),
-          BullSettingsEntryItem(
+          SettingsSwitchRow(
             icon: Icons.palette,
             title: 'Dark Mode',
-            trailing: Semantics(
-              label: 'Dark Mode',
-              child: BullSwitch(
-                value: darkMode,
-                onChanged: (value) => setPageState(() => darkMode = value),
-              ),
-            ),
+            value: darkMode,
+            onChanged: (value) => setPageState(() => darkMode = value),
           ),
-          BullSettingsEntryItem(
+          SettingsSwitchRow(
             icon: Icons.screenshot_monitor,
             title: 'Screen Privacy',
-            trailing: Semantics(
-              label: 'Screen Privacy',
-              child: BullSwitch(
-                value: screenPrivacy,
-                onChanged: (value) => setPageState(() => screenPrivacy = value),
-              ),
-            ),
+            value: screenPrivacy,
+            onChanged: (value) => setPageState(() => screenPrivacy = value),
           ),
-          BullSettingsEntryItem(
+          SettingsSwitchRow(
             icon: Icons.animation,
             title: 'Payment animations',
             subtitle: 'When off, payments open their details directly.',
-            trailing: Semantics(
-              label: 'Payment animations',
-              child: BullSwitch(
-                value: paymentAnimations,
-                onChanged: (value) =>
-                    setPageState(() => paymentAnimations = value),
-              ),
-            ),
+            value: paymentAnimations,
+            onChanged: (value) => setPageState(() => paymentAnimations = value),
           ),
-          BullSettingsEntryItem(
+          SettingsNavigationRow(
             icon: Icons.verified_user_outlined,
             title: 'Permissions',
             onTap: () => AtlasLink.open(context, 'settings-permissions'),
