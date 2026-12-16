@@ -13,7 +13,9 @@ import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountHero,
+        BullAmountScope,
         BullAmountSign,
+        BullAmountSnapshot,
         BullCopyValue,
         BullDetailsSkeleton,
         bullShortIdentifier;
@@ -62,9 +64,17 @@ ArkClaimRecoveryCubit controller(Client client) {
   );
 }
 
-Widget app(ArkClaimRecoveryCubit cubit) => MaterialApp(
+Widget app(ArkClaimRecoveryCubit cubit, {bool hidden = false}) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  home: ArkClaimRecoveryView(cubit: cubit),
+  home: BullAmountScope(
+    snapshot: BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: hidden,
+      isReady: true,
+    ),
+    writeUnit: (_) async => false,
+    child: ArkClaimRecoveryView(cubit: cubit),
+  ),
 );
 void main() {
   testWidgets('opening displays saved fee and destination without submitting', (
@@ -93,6 +103,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(client.calls, ['read']);
     await cubit.close();
+  });
+  testWidgets('a saved claim keeps its credit and fee private', (tester) async {
+    final cubit = controller(Client()..snapshot = Ok(journal()));
+    addTearDown(cubit.close);
+    await tester.pumpWidget(app(cubit, hidden: true));
+    await tester.pumpAndSettle();
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect((hero.amount, hero.sign), ('••••', BullAmountSign.none));
+    expect(find.bySemanticsLabel('Fees: ••••'), findsOneWidget);
   });
   testWidgets(
     'double confirmation and lost response never automatically resubmit',

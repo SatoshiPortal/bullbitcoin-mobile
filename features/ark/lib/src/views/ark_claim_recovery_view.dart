@@ -51,6 +51,7 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
+    final amountsVisible = arkAmountsVisible(context);
     final state = widget.cubit.state;
     final selection = switch (state) {
       ArkClaimRecoveryReady(:final selection) ||
@@ -125,9 +126,13 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
       hero: selection == null
           ? null
           : BullAmountHero(
-              amount: formatArkSatsMagnitude(context, selection.summary.net),
+              amount: amountsVisible
+                  ? formatArkSatsMagnitude(context, selection.summary.net)
+                  : l10n.hiddenAmount,
               unit: l10n.satsUnit,
-              sign: BullAmountSign.credit,
+              sign: amountsVisible
+                  ? BullAmountSign.credit
+                  : BullAmountSign.none,
               status: l10n.netInSats,
             ),
       onBack: () => Navigator.pop(context),
