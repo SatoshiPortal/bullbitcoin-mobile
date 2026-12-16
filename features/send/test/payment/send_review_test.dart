@@ -2,6 +2,7 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
+import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
@@ -29,8 +30,43 @@ PayjoinSenderSession _sender() => PayjoinSenderSession(
 );
 
 void main() {
+  for (final fee in <int?>[null, 17]) {
+    test('max-send review projects all prepared recipients with fee $fee', () {
+      final amounts = SendReviewAmounts.payment(
+        reviewedAmount: 100,
+        recipientCount: 2,
+        preparedRecipientAmounts: [300, 500],
+        amountUnavailable: false,
+        networkFee: fee,
+      );
+      expect(amounts.recipient, 800);
+      expect(amounts.debit, fee == null ? null : 817);
+    });
+  }
+
+  test(
+    'original Payjoin fallback is exact and uses the original network fee',
+    () {
+      final session = PayjoinSenderSession(
+        status: PayjoinStatus.completed,
+        uri: 'bitcoin:fixture?pj=https://example.invalid',
+        network: BitcoinNetwork.mainnet,
+        walletId: 'source',
+        createdAt: DateTime.utc(2026, 1, 1),
+        expiresAt: DateTime.utc(2026, 1, 2),
+        amount: Sats.fromInt(100000),
+        originalTransactionId: 'original',
+        transactionId: 'original',
+      );
+      final review = _payment().copyWith(payjoinSender: session).reviewAmounts;
+      expect(review.estimated, isFalse);
+      expect(review.debit, 101240);
+      expect(review.components, [(kind: ReviewFeeKind.network, sats: 1240)]);
+    },
+  );
+
   test('standard review separates the recipient from the wallet debit', () {
-    final review = SendReviewAmounts.from(_payment());
+    final review = _payment().reviewAmounts;
     expect(review.recipient, 100000);
     expect(review.debit, 101240);
     expect(review.fee, 1240);
@@ -40,17 +76,17 @@ void main() {
   test(
     'Payjoin displays the original fee as an estimate before negotiation',
     () {
-      final review = SendReviewAmounts.from(
-        _payment().copyWith(
-          payjoinGloballyEnabled: true,
-          paymentRequest: const PaymentRequest.bip21(
-            network: BitcoinNetwork.mainnet,
-            uri: 'bitcoin:fixture?pj=https://example.invalid',
-            address: 'fixture',
-            pj: 'https://example.invalid',
-          ),
-        ),
-      );
+      final review = _payment()
+          .copyWith(
+            payjoinGloballyEnabled: true,
+            paymentRequest: const PaymentRequest.bip21(
+              network: BitcoinNetwork.mainnet,
+              uri: 'bitcoin:fixture?pj=https://example.invalid',
+              address: 'fixture',
+              pj: 'https://example.invalid',
+            ),
+          )
+          .reviewAmounts;
       expect(review.debit, 101240);
       expect(review.estimated, isTrue);
       expect(review.components, [(kind: ReviewFeeKind.original, sats: 1240)]);
@@ -59,7 +95,7 @@ void main() {
 
   test('settled Payjoin uses only the matching wallet share', () {
     final base = _payment().copyWith(payjoinSender: _sender());
-    expect(SendReviewAmounts.from(base).fee, isNull);
+    expect(base.reviewAmounts.fee, isNull);
     const observed = WalletTransaction(
       walletId: 'source',
       network: BitcoinNetwork.mainnet,
@@ -73,17 +109,16 @@ void main() {
       outputs: [],
       isRbf: false,
     );
-    final result = SendReviewAmounts.from(
-      base.copyWith(walletTransaction: observed),
-    );
+    final result = base.copyWith(walletTransaction: observed).reviewAmounts;
     expect(result.recipient, 100000);
     expect(result.debit, 100700);
     expect(result.estimated, isFalse);
     expect(result.components, [(kind: ReviewFeeKind.sender, sats: 700)]);
     expect(
-      SendReviewAmounts.from(
-        base.copyWith(walletTransaction: observed.copyWith(walletId: 'other')),
-      ).fee,
+      base
+          .copyWith(walletTransaction: observed.copyWith(walletId: 'other'))
+          .reviewAmounts
+          .fee,
       isNull,
     );
   });
@@ -107,9 +142,9 @@ void main() {
           boltzFee: 250,
         ),
       ) as ChainSwap;
-      final review = SendReviewAmounts.from(
-        _payment().copyWith(chainSwap: chain, bitcoinAbsoluteFeesSat: 17),
-      );
+      final review = _payment()
+          .copyWith(chainSwap: chain, bitcoinAbsoluteFeesSat: 17)
+          .reviewAmounts;
       expect(review.recipient, 99549);
       expect(review.debit, 100017);
       expect(review.fee, 468);

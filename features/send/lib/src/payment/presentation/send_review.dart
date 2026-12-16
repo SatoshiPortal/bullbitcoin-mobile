@@ -8,29 +8,13 @@ import 'package:swaps/swaps.dart';
 
 import '../../review_presentation.dart';
 import '../../send_localizations.dart';
+import '../domain/send_review_amounts.dart';
 import 'bloc/send_state.dart';
 import 'send_wallet_view.dart';
 
-enum ReviewFeeKind { network, lockup, claim, server, service, original, sender }
-
-/// Review-only projection: the output amount is distinct from the source
-/// wallet debit and only the wallet's own fee is attributed to Payjoin.
-final class SendReviewAmounts {
-  final int? recipient;
-  final int? debit;
-  final int? fee;
-  final bool estimated;
-  final List<({ReviewFeeKind kind, int sats})> components;
-
-  const SendReviewAmounts({
-    this.recipient,
-    this.debit,
-    this.fee,
-    this.estimated = false,
-    this.components = const [],
-  });
-
-  factory SendReviewAmounts.from(SendState state) {
+extension SendReviewState on SendState {
+  SendReviewAmounts get reviewAmounts {
+    final state = this;
     final networkFee = state.absoluteFees;
     final swap = state.chainSwap;
     final order = state.lightningOrder;
@@ -49,104 +33,24 @@ final class SendReviewAmounts {
       final funding = lightning
           ? state.lightningPayinAmountSat
           : order?.order?.payinAmountSat.toInt() ?? swap?.paymentAmount;
-      final debit = funding == null || networkFee == null
-          ? null
-          : funding + networkFee;
-      final providerFees =
-          funding != null && recipient != null && funding >= recipient
-          ? funding - recipient
-          : null;
-      final components = <({ReviewFeeKind kind, int sats})>[
-        if (networkFee != null) (kind: ReviewFeeKind.lockup, sats: networkFee),
-      ];
-      if (providerFees != null) {
-        final fees = swap?.fees;
-        final claim = fees?.claimFee ?? 0;
-        final server = fees?.serverNetworkFees ?? 0;
-        // Some rails only provide the payin/payout difference. Do not invent
-        // individual components, or show a breakdown that exceeds the quote.
-        if (claim + server <= providerFees) {
-          if (claim > 0) {
-            components.add((kind: ReviewFeeKind.claim, sats: claim));
-          }
-          if (server > 0) {
-            components.add((kind: ReviewFeeKind.server, sats: server));
-          }
-          final service = providerFees - claim - server;
-          if (service > 0) {
-            components.add((kind: ReviewFeeKind.service, sats: service));
-          }
-        } else {
-          components.add((kind: ReviewFeeKind.service, sats: providerFees));
-        }
-      }
-      return SendReviewAmounts(
-        recipient: recipient,
-        debit: debit,
-        fee: networkFee == null || providerFees == null
-            ? null
-            : networkFee + providerFees,
-        components: components,
+      return SendReviewAmounts.swap(
+        credit: recipient,
+        funding: funding,
+        networkFee: networkFee,
+        fees: swap?.fees,
       );
     }
 
-    final session = state.payjoinSender;
-    final reviewed =
-        state.hasMultipleRecipients &&
-            state.recipientAmountsSat.length == state.recipientDrafts.length
-        ? state.recipientAmountsSat.fold(0, (sum, sats) => sum + sats)
-        : state.reviewedAmountSat;
-    final payment = session?.amount?.value.toInt() ?? reviewed;
-    final recipient =
-        payment > 0 &&
-            !(state.hasBuildFailure && state.confirmedAmountSat == null)
-        ? payment
-        : null;
-    final observed = state.walletTransaction;
-    if (session != null &&
-        observed != null &&
-        observed.txId == session.txId &&
-        observed.walletId == session.walletId &&
-        observed.network == session.network &&
-        observed.isOutgoing) {
-      // Wallet-relative amount plus fee is the sender's spend; subtract the
-      // requested payment, not the receiver's negotiated output.
-      final senderFee = observed.amountSat + observed.feeSat - payment;
-      if (senderFee >= 0) {
-        return SendReviewAmounts(
-          recipient: recipient,
-          debit: payment + senderFee,
-          fee: senderFee,
-          components: [
-            (
-              kind: observed.txId == session.originalTxId
-                  ? ReviewFeeKind.network
-                  : ReviewFeeKind.sender,
-              sats: senderFee,
-            ),
-          ],
-        );
-      }
-    }
-    if (session?.isCompleted == true &&
-        session?.txId != session?.originalTxId) {
-      return SendReviewAmounts(recipient: recipient);
-    }
-    final estimated = session?.isOngoing ?? state.willAttemptPayjoin;
-    return SendReviewAmounts(
-      recipient: recipient,
-      debit: recipient == null || networkFee == null
-          ? null
-          : recipient + networkFee,
-      fee: networkFee,
-      estimated: estimated,
-      components: [
-        if (networkFee != null)
-          (
-            kind: estimated ? ReviewFeeKind.original : ReviewFeeKind.network,
-            sats: networkFee,
-          ),
-      ],
+    return SendReviewAmounts.payment(
+      reviewedAmount: state.reviewedAmountSat,
+      recipientCount: state.recipientDrafts.length,
+      preparedRecipientAmounts: state.recipientAmountsSat,
+      amountUnavailable:
+          state.hasBuildFailure && state.confirmedAmountSat == null,
+      networkFee: networkFee,
+      session: state.payjoinSender,
+      observed: state.walletTransaction,
+      willAttemptPayjoin: state.willAttemptPayjoin,
     );
   }
 }
@@ -169,7 +73,7 @@ final class SendReview {
 
   SendReview(this.context, this.state, this.unit)
     : money = ReviewMoney(context),
-      amounts = SendReviewAmounts.from(state);
+      amounts = state.reviewAmounts;
 
   BullAmountHero? hero({VoidCallback? onUnitTap}) {
     final recipient = amounts.recipient;
