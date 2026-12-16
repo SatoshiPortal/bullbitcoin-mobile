@@ -3,27 +3,18 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show StateSetter, StatefulBuilder;
 
-class SettingsPayjoinFrame extends StatelessWidget {
+class SettingsPayjoinFrame extends StatefulWidget {
   final AtlasEntry entry;
 
   const SettingsPayjoinFrame({required this.entry, super.key});
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (context) => const _PayjoinFixture(),
-  );
+  State<SettingsPayjoinFrame> createState() => _SettingsPayjoinFrameState();
 }
 
-class _PayjoinFixture extends StatefulWidget {
-  const _PayjoinFixture();
-
-  @override
-  State<_PayjoinFixture> createState() => _PayjoinFixtureState();
-}
-
-class _PayjoinFixtureState extends State<_PayjoinFixture> {
+class _SettingsPayjoinFrameState extends State<SettingsPayjoinFrame> {
   final values = <String, bool>{
     'Send': true,
     'Receive': false,
@@ -31,28 +22,36 @@ class _PayjoinFixtureState extends State<_PayjoinFixture> {
     'Sell and pay bills': true,
   };
 
-  PayjoinSwitchData _row(String label) => (
+  PayjoinSwitchData _row(String label, StateSetter setPageState) => (
     label: label,
     enabled: values[label] ?? false,
-    onChanged: (value) => setState(() => values[label] = value),
+    onChanged: (value) => setPageState(() => values[label] = value),
   );
 
   @override
-  Widget build(BuildContext context) => PayjoinSettingsPage(
-    title: 'Payjoin',
-    usersTitle: 'With other users',
-    exchangeTitle: 'With the Bull Bitcoin exchange',
-    users: [_row('Send'), _row('Receive')],
-    exchange: [_row('Buy'), _row('Sell and pay bills')],
-    disclaimerLabel: 'Payjoin disclaimer',
-    onDisclaimer: () => BullSnackBar.show(
-      context,
-      message: 'The app displays the Payjoin disclaimer here.',
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: widget.entry,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setPageState) => PayjoinSettingsPage(
+        title: 'Payjoin',
+        usersTitle: 'With other users',
+        exchangeTitle: 'With the Bull Bitcoin exchange',
+        users: [_row('Send', setPageState), _row('Receive', setPageState)],
+        exchange: [
+          _row('Buy', setPageState),
+          _row('Sell and pay bills', setPageState),
+        ],
+        disclaimerLabel: 'Payjoin disclaimer',
+        onDisclaimer: () => BullSnackBar.show(
+          context,
+          message: 'The app displays the Payjoin disclaimer here.',
+        ),
+        advancedLabel: 'Advanced Payjoin Settings',
+        onAdvanced: values.values.any((value) => value)
+            ? () => AtlasLink.open(context, 'settings-payjoin-advanced')
+            : null,
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+      ),
     ),
-    advancedLabel: 'Advanced Payjoin Settings',
-    onAdvanced: values.values.any((value) => value)
-        ? () => AtlasLink.open(context, 'settings-payjoin-advanced')
-        : null,
-    onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
   );
 }
