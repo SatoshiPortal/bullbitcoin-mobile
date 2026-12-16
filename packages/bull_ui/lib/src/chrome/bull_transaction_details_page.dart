@@ -4,6 +4,7 @@ import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart';
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:bull_ui/src/feedback/bull_shimmer.dart';
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BullTransactionDetailsPage extends StatelessWidget {
@@ -126,7 +127,15 @@ class BullTransactionDetailsPage extends StatelessWidget {
       body: SafeArea(
         child: refresh == null
             ? scroll
-            : BullRefreshIndicator(onRefresh: refresh, child: scroll),
+            : ProgressIndicatorTheme(
+                data: ProgressIndicatorTheme.of(context)
+                    .copyWith(color: context.bull.primaryText),
+                child: BullRefreshIndicator(
+                  onRefresh: refresh,
+                  fadeInProgress: false,
+                  child: scroll,
+                ),
+              ),
       ),
     );
     final page = refresh == null

@@ -103,6 +103,9 @@ class BullRefreshIndicator extends StatefulWidget {
   /// Whether to draw the thin progress line alongside the animated mark.
   final bool showProgress;
 
+  /// Whether the progress line fades in when a refresh starts.
+  final bool fadeInProgress;
+
   final Widget child;
 
   /// Overrides the default contrasting ink when the gap has a custom backdrop.
@@ -120,6 +123,7 @@ class BullRefreshIndicator extends StatefulWidget {
     super.key,
     required this.onRefresh,
     this.showProgress = true,
+    this.fadeInProgress = true,
     required this.child,
     this.markColor,
     this.notificationPredicate = defaultScrollNotificationPredicate,
@@ -134,6 +138,7 @@ class BullRefreshIndicator extends StatefulWidget {
     required this.child,
     required this.markColor,
   }) : notificationPredicate = defaultScrollNotificationPredicate,
+       fadeInProgress = true,
        onStatusChange = null;
 
   @override
@@ -843,6 +848,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
               trigger: triggered,
               height: _refreshLineHeight,
               duration: _lineFadeTime,
+              fadeIn: widget.fadeInProgress,
               onHidden: _lineHidden,
             );
           },

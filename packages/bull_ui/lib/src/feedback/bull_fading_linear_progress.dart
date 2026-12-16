@@ -11,6 +11,7 @@ class BullFadingLinearProgress extends StatelessWidget {
     this.foregroundColor,
     this.value,
     this.duration = const Duration(milliseconds: 1000),
+    this.fadeIn = true,
     this.onHidden,
   });
 
@@ -31,6 +32,9 @@ class BullFadingLinearProgress extends StatelessWidget {
 
   /// Fade animation duration.
   final Duration duration;
+
+  /// Whether the line fades in rather than appearing at full opacity.
+  final bool fadeIn;
 
   /// Called when a previously shown bar has faded out.
   final VoidCallback? onHidden;
@@ -75,7 +79,9 @@ class _FadingLineState extends State<_FadingLine> {
       height: progress.height,
       child: AnimatedOpacity(
         opacity: progress.trigger ? 1.0 : 0.0,
-        duration: progress.duration,
+        duration: progress.trigger && !progress.fadeIn
+            ? Duration.zero
+            : progress.duration,
         onEnd: () {
           if (!widget.progress.trigger && _tickerEnabled) {
             setState(() => _tickerEnabled = false);
