@@ -77,7 +77,7 @@ class _ActivityTransactionDetailsFrameState
             ('activity-order', 'atlas-buy') => 'Bought Bitcoin',
             ('activity-order', 'atlas-sell') => 'Sold Bitcoin',
             ('activity-order', _) => 'Funding',
-            ('activity-order-swap', _) => 'Transfer',
+            ('activity-order-swap', _) => 'Transfer details',
             ('activity-payjoin-tx', _) => 'Payjoin sent',
             _ when pending => 'Bitcoin payment',
             _ when incoming => 'Received',
@@ -197,9 +197,11 @@ class _ActivityTransactionDetailsFrameState
                   )
                 else
                   activityIdentifier(
+                    context,
                     'Transaction ID',
                     txId,
                     transactionId: true,
+                    hasExplorer: true,
                   ),
                 if (orderSwap) ...[
                   const TransactionDetailsTextRow(
@@ -218,9 +220,11 @@ class _ActivityTransactionDetailsFrameState
                   ),
                 if (!funding)
                   activityIdentifier(
+                    context,
                     'Address',
                     activitySampleAddress,
                     transactionId: false,
+                    hasExplorer: true,
                   ),
                 if (!funding)
                   TransactionDetailsTextRow(
@@ -290,13 +294,17 @@ class _ActivityTransactionDetailsFrameState
                     tone: BullNoticeTone.warning,
                   ),
                 if (note != null)
-                  TransactionDetailsNote(
-                    note: note,
-                    label: 'Note',
-                    deleteLabel: 'Delete',
-                    onDelete: () => setPageState(() => _note = null),
-                    copiedMessage: activityCopiedMessage,
-                    copyLabel: 'Copy',
+                  TransactionDetailsNotes(
+                    children: [
+                      TransactionDetailsNote(
+                        note: note,
+                        label: 'Note',
+                        deleteLabel: 'Delete',
+                        onDelete: () => setPageState(() => _note = null),
+                        copiedMessage: activityCopiedMessage,
+                        copyLabel: 'Copy',
+                      ),
+                    ],
                   ),
               ],
               actions: [

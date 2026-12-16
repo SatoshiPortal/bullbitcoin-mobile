@@ -15,6 +15,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTableItem,
         BullFadingLinearProgress,
+        BullIdentifierSheet,
         BullReceiveSendButtons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -370,6 +371,8 @@ void main() {
       final entry = entryOf('activity-pending');
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(find.text('Secure Bitcoin'), findsOneWidget);
+      expect(find.text('Pending in the mempool'), findsOneWidget);
+      expect(find.text('Waiting for the transaction'), findsOneWidget);
 
       await tester.tap(find.text('VIEW STATUS'));
       await tester.pump();
@@ -886,9 +889,25 @@ void main() {
       'Change',
       'Fee rate',
       'Fees',
-      'Total debited',
+      'Total debit',
     ]);
     expect(items.every((item) => item.mutedLabel), isTrue);
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) =>
+              widget is BullDetailsTableItem && widget.label == 'Input 1',
+        ),
+        matching: find.text('bc1qsam…r4fku7s'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final identifierSheet = find.byType(BullIdentifierSheet);
+    expect(identifierSheet, findsOneWidget);
+    expect(find.text('VIEW IN EXPLORER'), findsOneWidget);
+    expect(find.text('SHARE'), findsOneWidget);
+    Navigator.of(tester.element(identifierSheet)).pop();
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Show this amount in BTC'));
     await tester.pumpAndSettle();
     expect(find.text('−0.00125'), findsOneWidget);

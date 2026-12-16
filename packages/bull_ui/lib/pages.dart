@@ -312,6 +312,7 @@ export 'pages/transactions/transaction_details_view_page.dart'
         TransactionDetailsFeeRow,
         TransactionDetailsIdentifierRow,
         TransactionDetailsNote,
+        TransactionDetailsNotes,
         TransactionDetailsNotice,
         TransactionDetailsHeroData,
         TransactionDetailsRowItem,
@@ -321,7 +322,6 @@ export 'pages/transactions/transaction_details_view_page.dart'
         TransactionDetailsTopBar,
         TransactionDetailsViewPage,
         TransactionDetailsViewRow,
-        TransactionDetailsWidgetRow,
         transactionDetailsBitcoinHero;
 export 'pages/transactions/transaction_history_page.dart'
     show

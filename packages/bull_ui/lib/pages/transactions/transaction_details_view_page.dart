@@ -72,16 +72,6 @@ final class TransactionDetailsTextRow extends TransactionDetailsRowItem {
   });
 }
 
-final class TransactionDetailsWidgetRow extends TransactionDetailsRowItem {
-  final Widget value;
-
-  const TransactionDetailsWidgetRow({
-    required super.label,
-    required this.value,
-    super.wideLabel = false,
-  });
-}
-
 final class TransactionDetailsIdentifierRow extends TransactionDetailsRowItem {
   final String value;
   final String copyLabel;
@@ -111,21 +101,17 @@ final class TransactionDetailsIdentifierRow extends TransactionDetailsRowItem {
       text: short,
       textAlign: TextAlign.end,
       semanticsLabel: '$label: $short',
-      onTap: () => BullBottomSheet.show<void>(
-        context: context,
-        child: BullIdentifierSheet(
-          title: label,
-          value: value,
-          copyLabel: copyLabel,
-          copiedMessage: copiedMessage,
-          splitTransactionId: transactionId,
-          shareLabel: shareLabel,
-          onShare: shareLabel == null
-              ? null
-              : onShare ?? () => BullIdentifierShare.share(context, value),
-          explorerLabel: explorerLabel,
-          onExplorer: onExplorer,
-        ),
+      onTap: () => BullIdentifierSheet.show(
+        context,
+        title: label,
+        value: value,
+        copyLabel: copyLabel,
+        copiedMessage: copiedMessage,
+        splitTransactionId: transactionId,
+        shareLabel: shareLabel,
+        onShare: onShare,
+        explorerLabel: explorerLabel,
+        onExplorer: onExplorer,
       ),
     );
   }
@@ -279,16 +265,6 @@ class TransactionDetailsRowsList extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-          TransactionDetailsWidgetRow(
-            :final label,
-            :final value,
-            :final wideLabel,
-          ) =>
-            TransactionDetailsViewRow(
-              label: label,
-              wideLabel: wideLabel,
-              value: value,
             ),
           final TransactionDetailsIdentifierRow row =>
             TransactionDetailsViewRow(
@@ -555,6 +531,21 @@ class TransactionDetailsViewPage extends StatelessWidget {
             ),
     );
   }
+}
+
+class TransactionDetailsNotes extends StatelessWidget {
+  final List<Widget> children;
+
+  const TransactionDetailsNotes({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: BullSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }
 
 class TransactionDetailsNote extends StatelessWidget {

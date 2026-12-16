@@ -1,7 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show Err;
 
 /// Paste a signed transaction, review it, or show the broadcast confirmation.
 class BroadcastSignedTxPage extends StatelessWidget {
@@ -184,8 +183,8 @@ typedef BroadcastReviewIdentifier = ({
   String value,
   String? detail,
   bool isTransactionId,
-  bool isAddress,
-  VoidCallback? onOpen,
+  VoidCallback? onShare,
+  VoidCallback? onExplore,
 });
 
 typedef BroadcastReviewFact = ({String label, String value});
@@ -212,7 +211,7 @@ typedef BroadcastReviewDetails = ({
   String unknown,
   String copiedMessage,
   String shareLabel,
-  String failureMessage,
+  String explorerLabel,
 });
 
 /// Shared presentation for the signed-transaction review section.
@@ -333,30 +332,22 @@ class BroadcastTransactionReview extends StatelessWidget {
   ) {
     final shortened = bullShortIdentifier(row.value);
     final name = '${row.label}: $shortened';
-    final open =
-        row.onOpen ??
-        (row.isTransactionId || row.isAddress
-            ? () => BullBottomSheet.show<void>(
-                context: context,
-                child: BullIdentifierSheet(
-                  title: row.label,
-                  value: row.value,
-                  copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-                  copiedMessage: data.copiedMessage,
-                  splitTransactionId: row.isTransactionId,
-                  shareLabel: data.shareLabel,
-                  onShare: () async {
-                    final result = await BullIdentifierShare.share(
-                      context,
-                      row.value,
-                    );
-                    if (result case Err() when context.mounted) {
-                      BullSnackBar.show(context, message: data.failureMessage);
-                    }
-                  },
-                ),
-              )
-            : null);
+    final share = row.onShare;
+    final explore = row.onExplore;
+    final open = share == null && explore == null
+        ? null
+        : () => BullIdentifierSheet.show(
+            context,
+            title: row.label,
+            value: row.value,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+            copiedMessage: data.copiedMessage,
+            splitTransactionId: row.isTransactionId,
+            shareLabel: share == null ? null : data.shareLabel,
+            onShare: share,
+            explorerLabel: explore == null ? null : data.explorerLabel,
+            onExplorer: explore,
+          );
     final value = row.value.isEmpty
         ? Text(data.unknown, textAlign: TextAlign.end)
         : open == null

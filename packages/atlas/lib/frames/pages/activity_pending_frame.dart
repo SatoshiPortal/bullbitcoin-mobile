@@ -78,18 +78,22 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
             ),
             rows: [
               activityIdentifier(
+                context,
                 'Transaction ID',
                 activitySampleTxId,
                 transactionId: true,
+                hasExplorer: false,
               ),
               const TransactionDetailsTextRow(
                 label: 'From wallet',
                 value: 'Secure Bitcoin',
               ),
               activityIdentifier(
+                context,
                 'Address',
                 activitySampleAddress,
                 transactionId: false,
+                hasExplorer: false,
               ),
               const TransactionDetailsTextRow(
                 label: 'Status',
@@ -97,6 +101,12 @@ class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
                 tone: BullStatusTone.warning,
               ),
               activityNetworkFee(estimate: false),
+            ],
+            extras: const [
+              TransactionDetailsNotice(
+                message: 'Waiting for the transaction',
+                tone: BullNoticeTone.warning,
+              ),
             ],
             actions: [
               if (motion)

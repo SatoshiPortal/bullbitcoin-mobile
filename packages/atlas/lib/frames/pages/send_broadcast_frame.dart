@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_identifier_actions.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -21,6 +22,7 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
   bool _broadcasted = false;
 
   static BroadcastReviewIdentifier _identifier(
+    BuildContext context,
     String label,
     String value, {
     String? detail,
@@ -30,12 +32,15 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     value: value,
     detail: detail,
     isTransactionId: transactionId,
-    isAddress: !transactionId,
-    onOpen: null,
+    onShare: atlasIdentifierShare(context, value),
+    onExplore: transactionId
+        ? null
+        : atlasIdentifierExplorer(context, value, transactionId: false),
   );
 
-  static final BroadcastReviewDetails _details = (
+  static BroadcastReviewDetails _details(BuildContext context) => (
     transactionId: _identifier(
+      context,
       'Transaction ID',
       '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
       transactionId: true,
@@ -43,6 +48,7 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     source: null,
     inputs: [
       _identifier(
+        context,
         'Input 1',
         'bc1qsampleinputyqt8zesr4fku7s',
         detail: '150,000 sats',
@@ -50,12 +56,14 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     ],
     recipients: [
       _identifier(
+        context,
         'To 1',
         'bc1qsamplerecipientyqzx4ax9x0a',
         detail: '125,000 sats',
       ),
     ],
     change: _identifier(
+      context,
       'Change',
       'bc1qsamplechangeyqt8g5xr4fku7s',
       detail: '24,518 sats',
@@ -70,11 +78,11 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
       totalFeesLabel: 'Total fees',
       explanation: 'Fee amounts shown are for this payment.',
     ),
-    totalDebited: (label: 'Total debited', value: '−125,482 sats'),
+    totalDebited: (label: 'Total debit', value: '−125,482 sats'),
     unknown: 'Unknown',
     copiedMessage: 'Copied to clipboard',
     shareLabel: 'Share',
-    failureMessage: 'Oops! Something went wrong',
+    explorerLabel: 'View in explorer',
   );
 
   @override
@@ -117,7 +125,7 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
                   fiat: null,
                   status: null,
                 ),
-                details: _details,
+                details: _details(context),
               )
             : null,
         onBroadcast: () => setPageState(() => _broadcasted = true),

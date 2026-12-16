@@ -1,3 +1,4 @@
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
@@ -52,9 +53,21 @@ final class SignedReview {
       value: value,
       detail: sats == null ? null : money.sats(sats),
       isTransactionId: txid,
-      isAddress: address,
-      onOpen: address
-          ? () => openReviewAddress(context, label, value, tx.network)
+      onShare: address || txid
+          ? () async {
+              if (await BullIdentifierShare.share(context, value) case Err()
+                  when context.mounted) {
+                BullSnackBar.show(context, message: loc.oopsSomethingWentWrong);
+              }
+            }
+          : null,
+      onExplore: address
+          ? AddressIdentifierSheet.explorerAction(
+              context,
+              address: value,
+              network: tx.network,
+              failureMessage: loc.oopsSomethingWentWrong,
+            )
           : null,
     );
     final change = tx.changeOutput;
@@ -132,7 +145,7 @@ final class SignedReview {
       unknown: loc.coreScreensUnknown,
       copiedMessage: loc.copiedToClipboard,
       shareLabel: loc.txDetailsShare,
-      failureMessage: loc.oopsSomethingWentWrong,
+      explorerLabel: loc.viewerViewInExplorer,
     );
   }
 }

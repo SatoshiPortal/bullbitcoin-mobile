@@ -176,27 +176,29 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
           actions.accelerateOrder(context, order.orderId),
         if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
           actions.orderSwapUnderReview(orderSwap),
-        if (walletTx != null && walletTx.labels.isNotEmpty) ...[
-          const Gap(BullSpacing.md),
-          for (final label in walletTx.labels)
-            if (LabelSystem.isSystemLabel(label.label))
-              BullCopyValue(
-                key: ValueKey(label.id),
-                value: label.label,
-                copiedMessage: loc.copiedToClipboard,
-              )
-            else
-              TransactionDetailsNote(
-                key: ValueKey(label.id),
-                note: label.label,
-                label: loc.transactionNoteHint,
-                deleteLabel: MaterialLocalizations.of(context)
-                    .deleteButtonTooltip,
-                onDelete: () => _deleteNote(context, label),
-                copiedMessage: loc.copiedToClipboard,
-                copyLabel: loc.txDetailsCopy,
-              ),
-        ],
+        if (walletTx != null && walletTx.labels.isNotEmpty)
+          TransactionDetailsNotes(
+            children: [
+              for (final label in walletTx.labels)
+                if (LabelSystem.isSystemLabel(label.label))
+                  BullCopyValue(
+                    key: ValueKey(label.id),
+                    value: label.label,
+                    copiedMessage: loc.copiedToClipboard,
+                  )
+                else
+                  TransactionDetailsNote(
+                    key: ValueKey(label.id),
+                    note: label.label,
+                    label: loc.transactionNoteHint,
+                    deleteLabel: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
+                    onDelete: () => _deleteNote(context, label),
+                    copiedMessage: loc.copiedToClipboard,
+                    copyLabel: loc.txDetailsCopy,
+                  ),
+            ],
+          ),
       ],
       actions: actionList,
     );
