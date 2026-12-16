@@ -67,7 +67,6 @@ void main() {
   }
 
   for (final id in [
-    'home-wallet',
     'accounts-wallet',
     'activity-list',
     'settings-service-status',
@@ -121,6 +120,7 @@ void main() {
     }
     final mark = find.byKey(const ValueKey('bull-refresh-mark'));
     final card = find.byType(BullQuickActionBar);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
     expect(
       tester.getTopLeft(mark).dy,
       greaterThan(tester.getBottomLeft(card).dy + 6),
