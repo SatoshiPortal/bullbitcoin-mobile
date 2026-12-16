@@ -6,6 +6,8 @@
   "detailsExpectedCredit": "예상 입금액",
   "detailsShare": "공유",
   "detailsViewInExplorer": "탐색기에서 보기",
+  "sendReviewFees": "수수료",
+  "sendTotalDebited": "총 출금액",
   "txDetailsFeeDetails": "수수료 내역",
   "txDetailsTotalFees": "총 수수료",
   "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",

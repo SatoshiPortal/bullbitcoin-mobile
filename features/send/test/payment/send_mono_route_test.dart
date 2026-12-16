@@ -197,7 +197,15 @@ void main() {
                     .pushReplacementNamed('coins', extra: wallet),
             orderUnderReview: (_) => const SizedBox.shrink(),
             successImage: const AssetImage('unused-success'),
-            child: child ?? const SizedBox.shrink(),
+            child: BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: value.bitcoinUnit ?? BitcoinUnit.sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           routerConfig:
               router ??
@@ -271,8 +279,8 @@ void main() {
     await pump(tester, liquidState(step: SendStep.confirm));
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsOneWidget);
-    expect(find.text('100 sats'), findsOneWidget);
-    expect(find.text('10,100 sats'), findsOneWidget);
+    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−10,100 sats'), findsOneWidget);
     // Advanced settings live on the amount step, not on the review.
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
@@ -617,7 +625,7 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Total debit'), findsOneWidget);
     expect(find.textContaining('2,000'), findsWidgets);
   });
 
@@ -647,8 +655,7 @@ void main() {
       ),
     );
 
-    // The shared review has no PSBT or device action.
-    expect(find.byType(PaymentReviewPage), findsNothing);
+    expect(find.byType(ShowPsbtButton), findsOneWidget);
     expect(find.byType(SendConfirmView), findsOneWidget);
   });
 
@@ -917,7 +924,7 @@ void main() {
           .copyWith(sendType: SendType.lightning, paymentRequest: invoice),
     );
     expect(find.byType(SendConfirmView), findsOneWidget);
-    expect(find.byType(PaymentReviewPage), findsNothing);
+    expect(find.text('lnbc1invoice'), findsOneWidget);
   });
 
   testWidgets('fixed invoice locks source and continuation while creating', (
@@ -1331,7 +1338,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('300 sats'), findsOneWidget);
+      expect(find.text('−300 sats'), findsOneWidget);
       expect(find.text('Custom · 2 sat/vB'), findsOneWidget);
       expect(find.textContaining('1 sat/vB'), findsNothing);
     },
@@ -1347,8 +1354,8 @@ void main() {
     );
     final button = tester.widget<BullButton>(find.byType(BullButton));
     expect(button.disabled, isTrue);
-    // A payment in progress shows it is working, not a frozen button.
-    expect(button.loading, isTrue);
+    expect(button.loading, isFalse);
+    expect(find.byType(BullShimmerLine), findsOneWidget);
     expect(button.label, 'Sending');
   });
 
@@ -1648,7 +1655,7 @@ void main() {
                 );
                 final sendingButton = find.widgetWithText(
                   BullButton,
-                  loc.sendSending,
+                  loc.sendSending.toUpperCase(),
                 );
                 expect(sendingButton, findsOneWidget);
                 expect(
@@ -1745,7 +1752,7 @@ void main() {
               .widget<BullButton>(
                 find.descendant(
                   of: reviewFinder,
-                  matching: find.widgetWithText(BullButton, 'Confirm'),
+                  matching: find.widgetWithText(BullButton, 'CONFIRM'),
                 ),
               )
               .onPressed();
@@ -1768,7 +1775,7 @@ void main() {
           );
           await tester.pump();
           expect(reviewFinder, findsOneWidget);
-          expect(find.widgetWithText(BullButton, 'Sending'), findsOneWidget);
+          expect(find.widgetWithText(BullButton, 'SENDING'), findsOneWidget);
           expect(confirmation.isCompleted, isFalse);
           expect(opened, isEmpty);
 
@@ -2759,8 +2766,8 @@ void main() {
         max: true,
       ).copyWith(confirmedAmountSat: 999800),
     );
-    expect(find.text('80,000 sats'), findsOneWidget);
-    expect(find.text('80,200 sats'), findsOneWidget);
+    expect(find.text('−80,000'), findsOneWidget);
+    expect(find.text('−80,200 sats'), findsOneWidget);
   });
   testWidgets('mono Total uses the real current preset preview size', (
     tester,

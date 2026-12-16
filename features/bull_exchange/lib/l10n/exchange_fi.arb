@@ -964,5 +964,6 @@
   "detailsLoading": "Ladataan",
   "detailsPayBill": "Maksa lasku",
   "detailsShare": "Jaa",
-  "detailsViewInExplorer": "Näytä selaimessa"
+  "detailsViewInExplorer": "Näytä selaimessa",
+  "sendReviewFees": "Maksut"
 }

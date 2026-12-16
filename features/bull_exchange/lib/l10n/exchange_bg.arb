@@ -1290,5 +1290,6 @@
   "detailsLoading": "Зарежда се",
   "detailsPayBill": "Платете сметката",
   "detailsShare": "Споделяне",
-  "detailsViewInExplorer": "Виж в експлорър"
+  "detailsViewInExplorer": "Виж в експлорър",
+  "sendReviewFees": "Такси"
 }

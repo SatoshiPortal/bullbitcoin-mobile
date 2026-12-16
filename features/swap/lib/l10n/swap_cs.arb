@@ -461,5 +461,18 @@
   "walletSpendAwaitingObservation": "Utrácení není dostupné, dokud tato peněženka není synchronizovaná a nevidí v síti své předchozí platby. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a zkuste to znovu.",
   "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
   "swapRescueTransferId": "ID převodu",
-  "swapRescueTransferStatus": "Stav převodu"
+  "swapRescueTransferStatus": "Stav převodu",
+  "txDetailsFromWallet": "Z peněženky {wallet}",
+  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
+  "txDetailsTotalFees": "Celkové poplatky",
+  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
+  "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
+  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
+  "txDetailsExpectedCredit": "Očekávané připsání",
+  "txDetailsOriginalFunding": "Původní financování",
+  "txDetailsLoading": "Načítání",
+  "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
+  "transactionLabelServerNetworkFees": "Server Síťové poplatky",
+  "transactionDetailLabelTransferFee": "Poplatek za swap",
+  "swapConfirmFees": "Poplatky"
 }

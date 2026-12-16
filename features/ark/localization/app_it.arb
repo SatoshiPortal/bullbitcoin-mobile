@@ -6,6 +6,8 @@
   "detailsExpectedCredit": "Accredito previsto",
   "detailsShare": "Condividi",
   "detailsViewInExplorer": "Visualizza nell'explorer",
+  "sendReviewFees": "Commissioni",
+  "sendTotalDebited": "Addebito totale",
   "txDetailsFeeDetails": "Dettaglio delle commissioni",
   "txDetailsTotalFees": "Commissioni totali",
   "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",

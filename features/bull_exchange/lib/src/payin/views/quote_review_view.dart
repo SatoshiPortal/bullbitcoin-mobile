@@ -17,6 +17,7 @@ class QuoteReviewView extends StatelessWidget {
   final VoidCallback onBack;
   final Widget? hero;
   final String? orderReference;
+  final String? notice;
 
   const QuoteReviewView({
     super.key,
@@ -32,6 +33,7 @@ class QuoteReviewView extends StatelessWidget {
     this.canConfirm = true,
     this.hero,
     this.orderReference,
+    this.notice,
   });
 
   @override
@@ -71,6 +73,8 @@ class QuoteReviewView extends StatelessWidget {
                     value: number,
                     text: bullShortIdentifier(number),
                     textAlign: TextAlign.end,
+                    semanticsLabel:
+                        '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
                     copiedMessage: loc.copiedToClipboard,
                   ),
                 ),
@@ -90,6 +94,12 @@ class QuoteReviewView extends StatelessWidget {
                 ),
             ],
           ),
+          if (notice case final message?)
+            BullNotice(
+              body: message,
+              tone: BullNoticeTone.warning,
+              tinted: true,
+            ),
           if (unavailable)
             BullNotice(
               body: loc.exchangeQuoteUnavailableError,

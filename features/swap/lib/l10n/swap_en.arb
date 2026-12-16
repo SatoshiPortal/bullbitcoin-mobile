@@ -867,5 +867,78 @@
   "swapRescueTransferStatus": "Transfer status",
   "@swapRescueTransferStatus": {
     "description": "A label in transaction details"
+  },
+  "txDetailsFromWallet": "From {wallet}",
+  "@txDetailsFromWallet": {
+    "description": "Transaction details: From {wallet}",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Transaction details: Fee details"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Transaction details: Total fees"
+  },
+  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "@txDetailsLockupNetworkFee": {
+    "description": "Transaction details: Lockup network fee"
+  },
+  "txDetailsRefundNetworkFee": "Refund network fee",
+  "@txDetailsRefundNetworkFee": {
+    "description": "Transaction details: Refund network fee"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Transaction details: Fee amounts shown are for this payment."
+  },
+  "txDetailsExpectedCredit": "Expected credit",
+  "@txDetailsExpectedCredit": {
+    "description": "Transaction details: Expected credit"
+  },
+  "txDetailsOriginalFunding": "Original funding",
+  "@txDetailsOriginalFunding": {
+    "description": "Transaction details: Original funding"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  },
+  "transactionLabelReceiveNetworkFee": "Receive network fee",
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "transactionLabelServerNetworkFees": "Server network fees",
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "transactionDetailLabelTransferFee": "Swap fee",
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "swapConfirmFees": "Fees",
+  "@swapConfirmFees": {
+    "description": "Combined network and service fees on the swap confirmation screen"
+  },
+  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "@swapReviewQuoteAdjustment": {
+    "description": "Difference between the quoted transfer cost and the itemized fees"
+  },
+  "swapReviewTotalDebit": "Total debit",
+  "@swapReviewTotalDebit": {
+    "description": "Total debited from the source wallet"
+  },
+  "swapReviewShare": "Share",
+  "@swapReviewShare": {
+    "description": "Share transfer destination address"
+  },
+  "swapReviewViewInExplorer": "View in explorer",
+  "@swapReviewViewInExplorer": {
+    "description": "Open transfer destination address in its block explorer"
   }
 }

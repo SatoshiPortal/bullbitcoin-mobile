@@ -24,6 +24,7 @@ final class PreparedBitcoinSpend {
   final int txSize;
   final bool isToSelf;
   final List<Sats> recipientAmountsSat;
+  final int? totalOutputsSat;
 
   PreparedBitcoinSpend._(
     this._native, {
@@ -32,6 +33,7 @@ final class PreparedBitcoinSpend {
     required this.txSize,
     required this.isToSelf,
     required List<Sats> recipientAmountsSat,
+    required this.totalOutputsSat,
   }) : recipientAmountsSat = List.unmodifiable(recipientAmountsSat);
 }
 

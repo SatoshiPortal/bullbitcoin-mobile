@@ -964,5 +964,6 @@
   "detailsLoading": "正在加载",
   "detailsPayBill": "支付账单",
   "detailsShare": "分享",
-  "detailsViewInExplorer": "在浏览器中查看"
+  "detailsViewInExplorer": "在浏览器中查看",
+  "sendReviewFees": "手续费"
 }

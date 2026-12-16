@@ -21,6 +21,23 @@ void main() {
     expect(bullShortIdentifier('1234567890123456'), '1234567…0123456');
   });
 
+  testWidgets('identifier truncation preserves graphemes and copies original', (
+    tester,
+  ) async {
+    final clipboard = _clipboard(tester);
+    const value = '123456💸78901234e\u0301';
+    final text = bullShortIdentifier(value);
+    expect(text, '123456💸…901234e\u0301');
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullCopyValue(value: value, text: text, copiedMessage: 'Copied'),
+      ),
+    );
+    await tester.tap(find.text(text));
+    expect(clipboard, [value]);
+    await _dismissFeedback(tester);
+  });
+
   testWidgets('amount hero uses themed captions and exposes the unit action', (
     tester,
   ) async {

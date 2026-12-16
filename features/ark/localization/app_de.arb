@@ -6,6 +6,8 @@
   "detailsExpectedCredit": "Erwartete Gutschrift",
   "detailsShare": "Teilen",
   "detailsViewInExplorer": "Im Explorer anzeigen",
+  "sendReviewFees": "Gebühren",
+  "sendTotalDebited": "Gesamtbelastung",
   "txDetailsFeeDetails": "Gebührendetails",
   "txDetailsTotalFees": "Gesamtgebühren",
   "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",

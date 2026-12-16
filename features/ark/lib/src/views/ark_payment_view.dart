@@ -614,13 +614,14 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           balanceLabel: l10n.balanceLabel,
           maxAmount: l10n.maxAmount,
           maxPaymentUnavailable: l10n.maxPaymentUnavailable,
+          loadingLabel: l10n.loading,
         ),
         fiat: preview == null
             ? null
             : ArkFiatAmount(amount: preview, price: price, approximate: true),
         review: review == null
             ? const []
-            : _reviewDetails(context, account, review),
+            : arkPaymentReview(context, review.quote, price),
         onBack: () => _back(owner, account, state, phase),
         onRetry: owner.edit,
         onAddress: setAddress,
@@ -671,53 +672,5 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         },
       ),
     );
-  }
-
-  List<Widget> _reviewDetails(
-    BuildContext context,
-    ArkAccountId account,
-    ArkPaymentReview state,
-  ) {
-    final l10n = context.loc;
-    final quote = state.quote;
-    final price = widget.displayData?.account == account
-        ? widget.displayData?.price
-        : null;
-    String? fiat(Sats amount) => switch (arkFiatText(context, amount, price)) {
-      final value? => '~$value',
-      null => null,
-    };
-    // The app's send confirmation: its header, then From, To, Amount and
-    // Network fees between thin lines. Ark has no fee priority to choose.
-    return [
-      ArkReviewHeader(
-        title: l10n.confirmSend,
-        amount: formatArkSats(context, quote.net),
-        icon: widget.confirmIcon,
-      ),
-      const Gap(BullSpacing.xl),
-      ArkReviewFacts(
-        children: [
-          ArkReviewFact(label: l10n.fromLabel, value: l10n.title),
-          switch (quote.destination) {
-            final address? => ArkReviewAddress(
-              label: l10n.toLabel,
-              address: address,
-              copiedMessage: l10n.copied,
-            ),
-            null => ArkReviewFact(label: l10n.toLabel, value: l10n.unknown),
-          },
-          ArkReviewFact(
-            label: l10n.amountLabel,
-            value: formatArkSats(context, quote.net),
-            detail: fiat(quote.net),
-          ),
-          ArkReviewFact(
-            label: l10n.networkFees,
-            value: formatArkSats(context, quote.fee),
-          ),
-        ],
-      ),
-    ];
   }
 }

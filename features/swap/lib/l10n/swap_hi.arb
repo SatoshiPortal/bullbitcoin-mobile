@@ -464,5 +464,18 @@
   "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
   "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
   "swapRescueTransferId": "ट्रांसफ़र आईडी",
-  "swapRescueTransferStatus": "ट्रांसफ़र की स्थिति"
+  "swapRescueTransferStatus": "ट्रांसफ़र की स्थिति",
+  "txDetailsFromWallet": "{wallet} से",
+  "txDetailsFeeDetails": "शुल्क का विवरण",
+  "txDetailsTotalFees": "कुल शुल्क",
+  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
+  "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
+  "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
+  "txDetailsExpectedCredit": "अपेक्षित जमा",
+  "txDetailsOriginalFunding": "मूल फंडिंग",
+  "txDetailsLoading": "लोड हो रहा है",
+  "transactionLabelReceiveNetworkFee": "नेटवर्क प्राप्त करने का शुल्क",
+  "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
+  "transactionDetailLabelTransferFee": "स्वैप शुल्क",
+  "swapConfirmFees": "शुल्क"
 }

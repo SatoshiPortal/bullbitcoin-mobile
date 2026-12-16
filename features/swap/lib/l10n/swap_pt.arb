@@ -186,5 +186,18 @@
   "walletSpendAwaitingObservation": "Não é possível gastar até esta carteira estar sincronizada e ter visto os seus pagamentos anteriores na rede. Atualize a carteira ou use \"Procurar transações em falta\" e tente novamente.",
   "walletSpendBusy": "A carteira está ocupada. Tente novamente dentro de momentos.",
   "swapRescueTransferId": "ID da transferência",
-  "swapRescueTransferStatus": "Estado da transferência"
+  "swapRescueTransferStatus": "Estado da transferência",
+  "txDetailsFromWallet": "De {wallet}",
+  "txDetailsFeeDetails": "Detalhes das taxas",
+  "txDetailsTotalFees": "Taxas totais",
+  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
+  "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
+  "txDetailsExpectedCredit": "Crédito esperado",
+  "txDetailsOriginalFunding": "Financiamento original",
+  "txDetailsLoading": "A carregar",
+  "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
+  "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
+  "transactionDetailLabelTransferFee": "Taxa do swap",
+  "swapConfirmFees": "Taxas"
 }

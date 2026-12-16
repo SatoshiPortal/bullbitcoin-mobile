@@ -186,5 +186,18 @@
   "walletSpendAwaitingObservation": "Kuluttaminen ei ole mahdollista, ennen kuin tämä lompakko on synkronoitu ja nähnyt aiemmat maksunsa verkossa. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä sitten uudelleen.",
   "walletSpendBusy": "Lompakko on varattu. Yritä hetken kuluttua uudelleen.",
   "swapRescueTransferId": "Siirron tunnus",
-  "swapRescueTransferStatus": "Siirron tila"
+  "swapRescueTransferStatus": "Siirron tila",
+  "txDetailsFromWallet": "Lompakosta {wallet}",
+  "txDetailsFeeDetails": "Kulujen erittely",
+  "txDetailsTotalFees": "Kokonaiskulut",
+  "txDetailsLockupNetworkFee": "Lukituksen verkkomaksu",
+  "txDetailsRefundNetworkFee": "Palautuksen verkkomaksu",
+  "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
+  "txDetailsExpectedCredit": "Odotettu hyvitys",
+  "txDetailsOriginalFunding": "Alkuperäinen rahoitus",
+  "txDetailsLoading": "Ladataan",
+  "transactionLabelReceiveNetworkFee": "Vastaanoton verkkokulu",
+  "transactionLabelServerNetworkFees": "Palvelimen verkkokulut",
+  "transactionDetailLabelTransferFee": "Swap-kulu",
+  "swapConfirmFees": "Maksut"
 }

@@ -6,6 +6,8 @@
   "detailsExpectedCredit": "Очікуване зарахування",
   "detailsShare": "Поділитися",
   "detailsViewInExplorer": "Переглянути в оглядачі",
+  "sendReviewFees": "Комісії",
+  "sendTotalDebited": "Загальна сума списання",
   "txDetailsFeeDetails": "Деталі комісій",
   "txDetailsTotalFees": "Загальна вартість",
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",

@@ -18,27 +18,38 @@ class SwapConfirmFrame extends StatelessWidget {
       amount: '125,000 sats',
       conversion: 'You entered 125.00 CAD · rate of 14:32',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      details: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            for (final (label, value) in const [
-              ('From', 'Bitcoin Wallet (BTC)'),
-              ('To', 'Instant Payment Wallet (L-BTC)'),
-              ('Swap ID', 'demo-btc-liquid'),
-              ('Send Amount', '125,000 sats'),
-              ('Receive Amount', '124,081 sats'),
-              ('Send Network Fee', '400 sats'),
-              ('Swap Fee', '519 sats'),
-            ]) ...[
-              BullConfirmationRow(
-                title: label,
-                details: BullText(value, textAlign: .end),
-              ),
-              Container(height: 1, color: context.bull.border),
-            ],
+      details: const SizedBox.shrink(),
+      internalReview: const (
+        amount: '124,481',
+        unit: 'SATS',
+        amountsHidden: false,
+        fiat: null,
+        qualifier: 'Expected credit',
+        fromLabel: 'From Bitcoin Wallet',
+        debit: '−125,400 sats',
+        toLabel: 'To',
+        destination: 'Instant Payment Wallet',
+        idLabel: 'Swap ID',
+        id: 'demo-btc-liquid',
+        copiedMessage: 'Copied to clipboard',
+        feesLabel: 'Fees',
+        fees: BullFeeSheet(
+          title: 'Fee details',
+          rows: [
+            BullFeeLine(label: 'Original funding', value: '−125,400 sats'),
+            BullFeeLine(label: 'Lockup network fee', value: '−400 sats'),
+            BullFeeLine(label: 'Receive network fee', value: '−23 sats'),
+            BullFeeLine(label: 'Server network fees', value: '−178 sats'),
+            BullFeeLine(label: 'Swap fee', value: '−318 sats'),
           ],
+          total: BullFeeLine(label: 'Total fees', value: '−919 sats'),
+          afterTotal: [
+            BullFeeLine(label: 'Expected credit', value: '+124,481 sats'),
+          ],
+          explanation: 'Fee amounts shown are for this payment.',
         ),
+        loadingLabel: 'Loading',
+        warnings: <BullNotice>[],
       ),
       actionLabel: 'Confirm',
       onAction: () => AtlasLink.open(

@@ -6,15 +6,17 @@ import 'package:send/src/broadcast_signed_tx/domain/reviewable_transaction.dart'
 ReviewableTransaction bitcoinReview({
   required int inputSat,
   required int outputSat,
+  String txid = 'tx',
+  String parentTxid = 'parent',
 }) => ReviewableTransaction(
   transaction: BitcoinTransaction(
-    txid: 'tx',
+    txid: txid,
     version: 2,
     size: 200,
     vsize: 141,
     locktime: 0,
-    inputs: const [
-      BitcoinTxInput(previousTxId: 'parent', previousVout: 0, sequence: 0),
+    inputs: [
+      BitcoinTxInput(previousTxId: parentTxid, previousVout: 0, sequence: 0),
     ],
     outputs: [
       BitcoinTxOutput(
@@ -26,6 +28,10 @@ ReviewableTransaction bitcoinReview({
     ],
   ),
   resolvedInputs: [
-    ResolvedInput(valueSat: inputSat, previousTxId: 'parent', previousVout: 0),
+    ResolvedInput(
+      valueSat: inputSat,
+      previousTxId: parentTxid,
+      previousVout: 0,
+    ),
   ],
 );

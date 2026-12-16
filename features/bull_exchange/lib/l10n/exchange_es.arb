@@ -994,5 +994,6 @@
   "detailsLoading": "Cargando",
   "detailsPayBill": "Pagar factura",
   "detailsShare": "Compartir",
-  "detailsViewInExplorer": "Ver en explorador"
+  "detailsViewInExplorer": "Ver en explorador",
+  "sendReviewFees": "Comisiones"
 }

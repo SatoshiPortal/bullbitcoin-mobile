@@ -1423,17 +1423,25 @@
   "@detailsViewInExplorer": {
     "description": "Address identifier sheet action: view in a block explorer."
   },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Confirmation: label for the fee breakdown link"
+  },
+  "sendTotalDebited": "Total debit",
+  "@sendTotalDebited": {
+    "description": "Confirmation: total amount debited from the source wallet"
+  },
   "txDetailsFeeDetails": "Fee details",
   "@txDetailsFeeDetails": {
-    "description": "Title of the fee breakdown sheet"
+    "description": "Confirmation: title of the fee breakdown sheet"
   },
   "txDetailsTotalFees": "Total fees",
   "@txDetailsTotalFees": {
-    "description": "Total of all listed fee components"
+    "description": "Confirmation: sum of the payment fees"
   },
   "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
   "@txDetailsFeeExplanation": {
-    "description": "Explanation for the fee breakdown sheet"
+    "description": "Confirmation: explains that the fees shown belong to this payment"
   },
   "txDetailsNetworkFee": "Network fee",
   "@txDetailsNetworkFee": {

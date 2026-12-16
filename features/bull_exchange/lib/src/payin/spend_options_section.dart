@@ -6,15 +6,24 @@ import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAdvancedOptionsLink,
+        BullAmountScope,
         BullBottomSheet,
         BullButton,
         BullDetailsTableItem,
+        BullFeeLine,
+        BullFeeSheet,
         BullFadingLinearProgress,
+        BullNotice,
+        BullNoticeTone,
         BullShapesX,
         BullSwitch,
         BullText,
+        BullTextLink,
         BullTypographyX,
-        Gap;
+        BullUiLocalizations,
+        Gap,
+        bullSignedAmount,
+        BullAmountSign;
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fee_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +59,7 @@ class SpendOptionsSection extends StatelessWidget {
     required this.exchangeRate,
     required this.fiatCurrency,
     required this.onEvent,
+    this.reviewRate,
   });
 
   final SpendOptionsState spend;
@@ -64,23 +74,46 @@ class SpendOptionsSection extends StatelessWidget {
   final String fiatCurrency;
 
   final void Function(SpendOptionsEvent event) onEvent;
+  final (String, String)? reviewRate;
 
   @override
   Widget build(BuildContext context) {
+    final rate = reviewRate;
+    final feeSat = switch (spend) {
+      SpendOptionsReady(:final previews, :final selection) =>
+        previews.slotFor(selection).feeSat,
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (rate != null && feeSat == null)
+          BullDetailsTableItem(
+            label: rate.$1,
+            displayValue: rate.$2,
+            mutedLabel: true,
+          ),
+        _options(context, rate, feeSat),
+      ],
+    );
+  }
+
+  Widget _options(BuildContext context, (String, String)? rate, int? feeSat) {
     return switch (spend) {
       SpendOptionsNone() || SpendOptionsFixed() => const SizedBox.shrink(),
-      SpendFeesLoading() => BullDetailsTableItem(label: labels.feePriority),
+      SpendFeesLoading() => BullDetailsTableItem(
+        label: labels.feePriority,
+        mutedLabel: true,
+      ),
       SpendFeesUnavailable() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              labels.feesUnavailable,
-              textAlign: TextAlign.center,
-              style: context.bullType.body.copyWith(
-                color: context.appColors.error,
-              ),
+            BullNotice(
+              body: labels.feesUnavailable,
+              tone: BullNoticeTone.warning,
+              tinted: true,
             ),
             const Gap(8),
             BullButton.secondary(
@@ -96,20 +129,14 @@ class SpendOptionsSection extends StatelessWidget {
           BullDetailsTableItem(
             label: labels.feePriority,
             mutedLabel: true,
-            displayValue: feeSelectionRowLabel(
-              context,
-              ui: FeeUi.standard,
-              selection: ready.selection,
-              customFee: ready.customFee,
-              fastestLabel: labels.fastest,
-            ),
-            onValueTap: () => unawaited(_openFees(context, ready)),
+            displayWidget: _priorityLink(context, ready),
           ),
-          if (ready.previews.slotFor(ready.selection).feeSat case final sats?)
-            BullDetailsTableItem(
-              label: labels.networkFees,
-              displayValue: FormatAmount.sats(sats),
-              mutedLabel: true,
+          if (feeSat != null)
+            _feeRow(
+              context,
+              feeSat,
+              rate,
+              estimated: payjoinOffered && ready.payjoin,
             ),
           if (payjoinOffered)
             Row(
@@ -157,7 +184,62 @@ class SpendOptionsSection extends StatelessWidget {
     };
   }
 
-  Future<void> _openFees(BuildContext context, SpendOptionsReady ready) async {
+  Widget _priorityLink(BuildContext context, SpendOptionsReady ready) {
+    final value = feeSelectionRowLabel(
+      context,
+      ui: FeeUi.standard,
+      selection: ready.selection,
+      customFee: ready.customFee,
+      fastestLabel: labels.fastest,
+    );
+    return BullTextLink(
+      text: value,
+      textAlign: TextAlign.end,
+      semanticsLabel: '${labels.feePriority}: $value',
+      onTap: () => unawaited(_openFees(context)),
+    );
+  }
+
+  Widget _feeRow(
+    BuildContext context,
+    int feeSat,
+    (String, String)? rate, {
+    required bool estimated,
+  }) {
+    final hidden =
+        BullAmountScope.maybeOf(context)?.snapshot.hideAmounts == true;
+    final value = hidden
+        ? BullUiLocalizations.of(context).amountHidden
+        : bullSignedAmount(
+            FormatAmount.sats(feeSat),
+            feeSat == 0 ? BullAmountSign.none : BullAmountSign.debit,
+          );
+    final display = estimated && !hidden ? '≈ $value' : value;
+    final label = context.loc.sendReviewFees;
+    return BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      displayWidget: BullTextLink(
+        text: display,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $display',
+        onTap: () => BullBottomSheet.show<void>(
+          context: context,
+          child: BullFeeSheet(
+            title: labels.networkFees,
+            rows: const [],
+            afterTotal: [
+              if (rate != null) BullFeeLine(label: rate.$1, value: rate.$2),
+            ],
+            total: BullFeeLine(label: labels.networkFees, value: display),
+            explanation: '',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openFees(BuildContext context) async {
     final port = SpendFeeModalPort(
       changes: changes,
       current: current,

@@ -6,6 +6,8 @@
   "detailsExpectedCredit": "Beklenen alacak",
   "detailsShare": "Paylaş",
   "detailsViewInExplorer": "Gezginde görüntüle",
+  "sendReviewFees": "Ücretler",
+  "sendTotalDebited": "Toplam borç",
   "txDetailsFeeDetails": "Ücret ayrıntıları",
   "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
   "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",

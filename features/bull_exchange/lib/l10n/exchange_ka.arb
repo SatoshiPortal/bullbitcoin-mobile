@@ -912,5 +912,6 @@
   "detailsLoading": "იტვირთება",
   "detailsPayBill": "გადაიხადეთ ანგარიში",
   "detailsShare": "გაზიარება",
-  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში"
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში",
+  "sendReviewFees": "საკომისიოები"
 }
