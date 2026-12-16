@@ -8,6 +8,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -39,6 +40,7 @@ final class _AccessFixture {
     WidgetTester tester, {
     bool websiteOnly = false,
     ExchangeSettingsGroup? initialGroup,
+    Widget accountDeletion = const Text('Delete account'),
   }) async {
     addTearDown(updates.close);
     final actions = (
@@ -82,7 +84,7 @@ final class _AccessFixture {
               signIns++;
             },
             onSessionLostUnderAccountRoute: () => fail('Settings is current'),
-            accountDeletion: const Text('Delete account'),
+            accountDeletion: accountDeletion,
             onOpenRecipients: () {},
             onOpenTransactions: () {},
             onOpenDefaultWallets: () {},
@@ -250,6 +252,59 @@ void main() {
     expect(find.text('Delete account'), findsNothing);
     expect(signIn, findsNothing);
     expect(tester.widget<Switch>(toggle).onChanged, isNull);
+  });
+
+  testWidgets('hidden deletion cannot take focus or be activated by keyboard', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var requests = 0;
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      accountDeletion: TextButton(
+        focusNode: focus,
+        onPressed: () => requests++,
+        child: const Text('Delete account'),
+      ),
+    );
+
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(requests, 0);
+    expect(focus.hasFocus, isFalse);
+    expect(find.bySemanticsLabel('Delete account'), findsNothing);
+  });
+
+  testWidgets('losing access removes focus from the deletion action', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var requests = 0;
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      websiteOnly: true,
+      accountDeletion: TextButton(
+        focusNode: focus,
+        onPressed: () => requests++,
+        child: const Text('Delete account'),
+      ),
+    );
+    expect(find.bySemanticsLabel('Delete account'), findsOneWidget);
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    fixture.emit(const ExchangeAccessSignedOut(_environment));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(requests, 0);
+    expect(focus.hasFocus, isFalse);
+    expect(find.bySemanticsLabel('Delete account'), findsNothing);
   });
 
   testWidgets('search anchor reveals the requested section', (tester) async {

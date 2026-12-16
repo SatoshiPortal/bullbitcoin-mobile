@@ -5,7 +5,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, ModalRoute, Offstage, Scrollable;
+    show ExcludeFocus, Icons, ModalRoute, Offstage, Scrollable;
 
 import '../../exchange_l10n.dart';
 import '../exchange_settings_route.dart';
@@ -138,6 +138,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         final access = state.access;
         final busy = state is AccessSettingsWorking;
         final showAccount = access.isSignedIn && !widget.websiteOnly;
+        final hideDeletion = !widget.websiteOnly || !access.isSignedIn || busy;
         final canChange =
             !busy &&
             switch (access) {
@@ -273,9 +274,15 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
           ],
           // Keep the route-owned deletion widget mounted until the request
           // completes even if it invalidates the session first.
-          accountActions: Offstage(
-            offstage: !widget.websiteOnly || !access.isSignedIn || busy,
-            child: widget.accountDeletion,
+          accountActions: ExcludeFocus(
+            excluding: hideDeletion,
+            child: ExcludeSemantics(
+              excluding: hideDeletion,
+              child: Offstage(
+                offstage: hideDeletion,
+                child: widget.accountDeletion,
+              ),
+            ),
           ),
           footer: widget.footer,
         );
