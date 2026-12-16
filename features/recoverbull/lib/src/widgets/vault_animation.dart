@@ -153,7 +153,16 @@ class VaultAnimationScaffold extends StatelessWidget {
   /// Replaces going back, from the app bar or the system, when set.
   final VoidCallback? onBack;
 
-  const VaultAnimationScaffold({super.key, required this.child, this.onBack});
+  /// The action of the page, pinned under the scrolling [child] so that it is
+  /// always on screen, however long the notices above it are.
+  final Widget? footer;
+
+  const VaultAnimationScaffold({
+    super.key,
+    required this.child,
+    this.onBack,
+    this.footer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -177,9 +186,25 @@ class VaultAnimationScaffold extends StatelessWidget {
           body: SafeArea(
             child: TickerMode(
               enabled: scope.routeIsCurrent,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                child: child,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        0,
+                        24,
+                        footer == null ? 24 : 8,
+                      ),
+                      child: child,
+                    ),
+                  ),
+                  if (footer case final footer?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                      child: footer,
+                    ),
+                ],
               ),
             ),
           ),
