@@ -1,7 +1,9 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
+import 'package:atlas/frames/pages/settings_tor_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
 typedef _CustomServer = ({String host, bool encrypted});
 
@@ -19,6 +21,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   bool busy = false;
   final _inputController = TextEditingController();
   final _custom = <String, List<_CustomServer>>{};
+  final _advanced = <String, ElectrumAdvancedDraft>{};
   List<_CustomServer> get _customForChain => _custom[chain] ?? const [];
 
   @override
@@ -37,22 +40,112 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   void _previewOnly() =>
       showAtlasNotice(context, 'Server changes are not applied in the atlas.');
 
+  Future<void> _openTor(BuildContext context) {
+    FocusScope.of(context).unfocus();
+    return showTorSettingsSheet<void>(
+      context,
+      const TorSettingsSheet(title: 'Tor Settings', panel: AtlasTorPanel()),
+    );
+  }
+
+  Future<void> _openAdvanced() async {
+    final selected = chain;
+    final hasOnion =
+        selected == 'Bitcoin' &&
+        _customForChain.any(
+          (server) => ElectrumUrlParser.isOnionInput(server.host),
+        );
+    final saved = await showNetworkServerSheet<ElectrumAdvancedDraft>(
+      context,
+      Builder(
+        builder: (context) => ElectrumAdvancedSheet(
+          saved:
+              _advanced[selected] ??
+              const (
+                stopGap: '20',
+                timeout: '5',
+                retry: '5',
+                validateDomain: true,
+              ),
+          copy: (
+            title: 'Advanced Options',
+            close: 'Close',
+            done: 'Done',
+            confirm: 'Confirm',
+            reset: 'Reset',
+            validateDomain: 'Validate Domain',
+            tor: 'Tor',
+            invalidNumber: 'Enter a valid number',
+            highStopGap: 'High stop gap values significantly increase sync time. Keep the app open in the foreground until the sync completes — backgrounding the app may interrupt it.',
+            lowTimeout: (timeout, recommended) =>
+                'Your timeout ($timeout seconds) is lower than the recommended value ($recommended seconds) for this Stop Gap.',
+            stopGap: (
+              label: 'Stop Gap',
+              empty: "Stop Gap can't be empty",
+              tooLow: "Stop Gap can't be negative",
+              tooHigh: 'Stop Gap seems too high. (Max. 5000)',
+              min: 0,
+              max: 5000,
+            ),
+            timeout: (
+              label: 'Timeout (seconds)',
+              empty: "Timeout can't be empty",
+              tooLow: 'Timeout must be positive',
+              tooHigh: 'Timeout seems too high. (Max. 300 seconds)',
+              min: 1,
+              max: 300,
+            ),
+            retry: (
+              label: 'Retry Count',
+              empty: "Retry Count can't be empty",
+              tooLow: "Retry Count can't be negative",
+              tooHigh: null,
+              min: 0,
+              max: null,
+            ),
+          ),
+          saving: false,
+          error: null,
+          onTor: hasOnion ? () => _openTor(context) : null,
+          onSave: (draft) => Navigator.of(context).pop(draft),
+        ),
+      ),
+    );
+    if (!mounted || saved == null) return;
+    _advanced[selected] = saved;
+    _previewOnly();
+  }
+
   Future<void> _addServer() async {
     final selected = chain;
     final electrum = widget.electrum;
     final form = GlobalKey<FormState>();
     _inputController.clear();
-    var encrypted = true;
+    String? failure;
+    ElectrumEncryptionDraft ssl = (
+      enabled: true,
+      detected: false,
+      onion: false,
+    );
     final added = await showNetworkServerSheet<_CustomServer>(
       context,
       StatefulBuilder(
         builder: (context, update) {
           void submit() {
+            update(() => failure = null);
             if (form.currentState?.validate() != true) return;
             final input = _inputController.text.trim();
-            final host = electrum ? input : _mempoolUri(input)?.authority;
-            if (host == null) return;
-            Navigator.of(context).pop((host: host, encrypted: encrypted));
+            final host = electrum
+                ? ElectrumUrlParser.tryParse(input)?.cleanUrl
+                : MempoolUrlParser.tryParse(input)?.cleanUrl;
+            if (host == null) {
+              update(
+                () => failure =
+                    'Invalid server URL. Enter a valid domain or IP address.',
+              );
+              return;
+            }
+            Navigator.of(context).pop((host: host, encrypted: ssl.enabled));
           }
 
           return NetworkServerForm(
@@ -66,26 +159,60 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
               label: electrum ? 'Add Server' : 'Save',
               onSubmit: submit,
             ),
+            introduction: electrum
+                ? null
+                : const NetworkServerIntroduction(
+                    description: 'Enter the URL of your custom mempool server. The server will be validated before saving.',
+                    info: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
+                  ),
+            url: NetworkServerUrlField(
+              controller: _inputController,
+              label: 'Server URL',
+              hint: electrum
+                  ? '$selected Mainnet Server URL'
+                  : 'https://mempool.space',
+              validate: (value) => _validate(value, electrum: electrum),
+              errorMaxLines: electrum ? null : 3,
+              onSubmit: submit,
+              onChanged: (value) {
+                if (electrum) {
+                  update(() => ssl = updateElectrumEncryption(ssl, value));
+                } else if (MempoolUrlParser.tryParse(value) case (
+                  :final enableSsl,
+                  cleanUrl: _,
+                )) {
+                  update(
+                    () => ssl = (
+                      enabled: enableSsl,
+                      detected: true,
+                      onion: false,
+                    ),
+                  );
+                }
+              },
+            ),
+            encryption: electrum && selected == 'Liquid'
+                ? null
+                : NetworkServerEncryptionOption(
+                    label: electrum ? 'Enable SSL' : 'Use SSL',
+                    autoDetected: ssl.detected ? '(Auto-detected)' : null,
+                    value: ssl.enabled,
+                    onChanged: ssl.onion
+                        ? null
+                        : (value) => update(
+                            () => ssl = (
+                              enabled: value,
+                              detected: false,
+                              onion: false,
+                            ),
+                          ),
+                  ),
             children: [
-              if (!electrum)
-                const NetworkServerIntroduction(
-                  description: 'Enter the URL of your custom mempool server. The server will be validated before saving.',
-                  info: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
-                ),
-              NetworkServerUrlField(
-                controller: _inputController,
-                label: 'Server URL',
-                hint: electrum
-                    ? '$selected Mainnet Server URL'
-                    : 'https://mempool.space',
-                validate: (value) => _validate(value, electrum: electrum),
-                onSubmit: submit,
-              ),
-              if (!electrum || selected == 'Bitcoin')
-                NetworkServerEncryptionOption(
-                  label: electrum ? 'Enable SSL' : 'Use SSL',
-                  value: encrypted,
-                  onChanged: (value) => update(() => encrypted = value),
+              if (electrum && selected == 'Bitcoin' && ssl.onion)
+                NetworkOnionHint(
+                  title: 'Tor',
+                  description: 'This .onion server is routed through Tor.',
+                  onOpenTor: () => _openTor(context),
                 ),
               NetworkServerHelp(
                 message: switch ((electrum, selected)) {
@@ -94,6 +221,8 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                   (false, _) => 'For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.',
                 },
               ),
+              if (failure case final message?)
+                NetworkServerFailureNotice(message: message),
             ],
           );
         },
@@ -205,7 +334,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         selectedChain: chain,
         onChainSelected: (value) => setState(() => chain = value),
         advancedLabel: electrum ? 'Advanced Options' : null,
-        onAdvanced: electrum ? _previewOnly : null,
+        onAdvanced: electrum ? _openAdvanced : null,
         children: [
           NetworkServerListInset(
             child: electrum
@@ -256,22 +385,22 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     );
   }
 
-  Uri? _mempoolUri(String input) =>
-      Uri.tryParse(input.contains('://') ? input : 'https://$input');
-
   String? _validate(String? value, {required bool electrum}) {
     final input = value?.trim() ?? '';
     if (electrum) {
-      final uri = Uri.tryParse('ssl://$input');
-      if (uri == null ||
-          uri.host.isEmpty ||
-          !uri.hasPort ||
-          input.contains('://')) {
-        return 'Use host:port format (e.g., example.com:50001)';
+      try {
+        ElectrumUrlParser.parse(input);
+      } on ElectrumUrlValidationError catch (error) {
+        return switch (error) {
+          ElectrumUrlValidationError.empty => "This field can't be empty",
+          ElectrumUrlValidationError.hasProtocol =>
+            'Do not include protocol (ssl:// or tcp://).',
+          ElectrumUrlValidationError.invalidFormat =>
+            'Use host:port format (e.g., example.com:50001)',
+        };
       }
     } else {
-      final uri = _mempoolUri(input);
-      if (uri == null || uri.host.isEmpty) return 'Enter a server URL';
+      if (input.isEmpty) return 'Please enter a server URL';
     }
     return null;
   }

@@ -12,6 +12,17 @@ import 'package:material_ui/material_ui.dart'
 Future<T?> showTorSettingsSheet<T>(BuildContext context, Widget content) =>
     BullBottomSheet.show<T>(context: context, child: content);
 
+class TorSettingsSheet extends StatelessWidget {
+  final String title;
+  final Widget panel;
+
+  const TorSettingsSheet({super.key, required this.title, required this.panel});
+
+  @override
+  Widget build(BuildContext context) =>
+      BullSheetContent(title: title, body: panel);
+}
+
 typedef TorPortCopy = ({
   String title,
   String number,

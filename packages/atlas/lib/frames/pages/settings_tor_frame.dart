@@ -7,16 +7,30 @@ import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
     show Builder, Icons, StateSetter, StatefulBuilder;
 
-class SettingsTorFrame extends StatefulWidget {
+class SettingsTorFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SettingsTorFrame({required this.entry, super.key});
 
   @override
-  State<SettingsTorFrame> createState() => _SettingsTorFrameState();
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: entry,
+    builder: (context) => TorSettingsPage(
+      title: 'Tor Settings',
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+      panel: const AtlasTorPanel(),
+    ),
+  );
 }
 
-final class _SettingsTorFrameState extends State<SettingsTorFrame> {
+class AtlasTorPanel extends StatefulWidget {
+  const AtlasTorPanel({super.key});
+
+  @override
+  State<AtlasTorPanel> createState() => _AtlasTorPanelState();
+}
+
+final class _AtlasTorPanelState extends State<AtlasTorPanel> {
   bool _external = false;
   String _mode = 'Automatic';
   int _port = 9050;
@@ -117,59 +131,50 @@ final class _SettingsTorFrameState extends State<SettingsTorFrame> {
   }
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) => TorSettingsPage(
-        title: 'Tor Settings',
-        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        panel: TorSettingsContent(
-          connectionTitle: 'Connection',
-          status: TorConnectionStatus(
-            data: _external
-                ? (
-                    icon: Icons.info_outline,
-                    tone: BullStatusTone.neutral,
-                    title: 'Proxy not checked',
-                    description: 'Orbot · Port: $_port',
-                    showProgress: false,
-                    progress: null,
-                    action: (
-                      label: 'Verify',
-                      onPressed: () => showAtlasNotice(
-                        context,
-                        'Tor connections are not opened in the atlas.',
-                      ),
-                    ),
-                  )
-                : (
-                    icon: Icons.check_circle_outline,
-                    tone: BullStatusTone.success,
-                    title: 'Tor is ready',
-                    description: 'Active transport: $_activeTransport',
-                    showProgress: false,
-                    progress: null,
-                    action: null,
-                  ),
-          ),
-          settingsTitle: 'Settings',
-          proxy: (
-            title: 'External proxy (Orbot)',
-            subtitle: _external
-                ? 'Selected · Port: $_port'
-                : 'Not selected · Port: $_port',
-            onTap: () => _chooseProxy(context, setPageState),
-          ),
-          advanced: _external
-              ? null
-              : (
-                  title: 'Advanced',
-                  subtitle: 'Connection method · $_mode',
-                  onTap: () => _chooseMode(context, setPageState),
+  Widget build(BuildContext context) => TorSettingsContent(
+    connectionTitle: 'Connection',
+    status: TorConnectionStatus(
+      data: _external
+          ? (
+              icon: Icons.info_outline,
+              tone: BullStatusTone.neutral,
+              title: 'Proxy not checked',
+              description: 'Orbot · Port: $_port',
+              showProgress: false,
+              progress: null,
+              action: (
+                label: 'Verify',
+                onPressed: () => showAtlasNotice(
+                  context,
+                  'Tor connections are not opened in the atlas.',
                 ),
-          routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other Bull traffic stays direct.',
-        ),
-      ),
+              ),
+            )
+          : (
+              icon: Icons.check_circle_outline,
+              tone: BullStatusTone.success,
+              title: 'Tor is ready',
+              description: 'Active transport: $_activeTransport',
+              showProgress: false,
+              progress: null,
+              action: null,
+            ),
     ),
+    settingsTitle: 'Settings',
+    proxy: (
+      title: 'External proxy (Orbot)',
+      subtitle: _external
+          ? 'Selected · Port: $_port'
+          : 'Not selected · Port: $_port',
+      onTap: () => _chooseProxy(context, setState),
+    ),
+    advanced: _external
+        ? null
+        : (
+            title: 'Advanced',
+            subtitle: 'Connection method · $_mode',
+            onTap: () => _chooseMode(context, setState),
+          ),
+    routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other Bull traffic stays direct.',
   );
 }

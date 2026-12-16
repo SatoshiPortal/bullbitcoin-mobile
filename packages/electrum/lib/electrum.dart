@@ -4,7 +4,6 @@ library;
 export 'src/domain/electrum_environment.dart';
 export 'src/domain/electrum_failure.dart';
 export 'src/domain/electrum_server_network.dart';
-export 'src/domain/electrum_url_parser.dart';
 export 'src/domain/value_objects/electrum_endpoint.dart' show ElectrumEndpoint;
 export 'src/domain/value_objects/electrum_options.dart' show ElectrumOptions;
 export 'src/domain/value_objects/electrum_server_checks.dart';

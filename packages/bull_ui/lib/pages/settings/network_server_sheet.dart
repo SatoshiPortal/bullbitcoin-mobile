@@ -1,14 +1,69 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
 Future<T?> showNetworkServerSheet<T>(BuildContext context, Widget content) =>
     BullBottomSheet.show<T>(context: context, child: content);
+
+/// The toggle state on an Electrum form, before settings are saved.
+typedef ElectrumEncryptionDraft = ({bool enabled, bool detected, bool onion});
+
+ElectrumEncryptionDraft updateElectrumEncryption(
+  ElectrumEncryptionDraft current,
+  String input,
+) {
+  final parsed = ElectrumUrlParser.tryParse(input);
+  if (ElectrumUrlParser.isOnionInput(input)) {
+    return (enabled: false, detected: true, onion: true);
+  }
+  if (parsed != null && parsed.sslExplicit) {
+    return (enabled: parsed.enableSsl, detected: true, onion: false);
+  }
+  return current.detected
+      ? (enabled: true, detected: false, onion: false)
+      : (enabled: current.enabled, detected: false, onion: false);
+}
+
+class NetworkOnionHint extends StatelessWidget {
+  final String title;
+  final String description;
+  final VoidCallback onOpenTor;
+
+  const NetworkOnionHint({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.onOpenTor,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      BullSettingsEntryItem(
+        icon: Icons.vpn_lock,
+        title: title,
+        onTap: onOpenTor,
+      ),
+      const Gap(8),
+      BullInfoCard(
+        description: description,
+        tagColor: context.bull.primary,
+        bgColor: context.bull.surfaceContainer,
+      ),
+      const Gap(8),
+    ],
+  );
+}
 
 class NetworkServerForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final NetworkServerSheetHeader header;
   final NetworkServerSubmitButton submit;
+  final NetworkServerIntroduction? introduction;
+  final NetworkServerUrlField url;
+  final NetworkServerEncryptionOption? encryption;
   final List<Widget> children;
 
   const NetworkServerForm({
@@ -16,6 +71,9 @@ class NetworkServerForm extends StatelessWidget {
     required this.formKey,
     required this.header,
     required this.submit,
+    this.introduction,
+    required this.url,
+    this.encryption,
     required this.children,
   });
 
@@ -39,6 +97,10 @@ class NetworkServerForm extends StatelessWidget {
               children: [
                 header,
                 const Gap(8),
+                ?introduction,
+                url,
+                const Gap(8),
+                if (encryption case final option?) ...[option, const Gap(8)],
                 ...children,
                 const Gap(24),
                 submit,
@@ -58,6 +120,7 @@ class NetworkServerUrlField extends StatelessWidget {
   final String hint;
   final String? Function(String?) validate;
   final VoidCallback onSubmit;
+  final ValueChanged<String>? onChanged;
   final int? errorMaxLines;
 
   const NetworkServerUrlField({
@@ -68,6 +131,7 @@ class NetworkServerUrlField extends StatelessWidget {
     required this.hint,
     required this.validate,
     required this.onSubmit,
+    this.onChanged,
     this.errorMaxLines,
   });
 
@@ -104,6 +168,7 @@ class NetworkServerUrlField extends StatelessWidget {
         errorMaxLines: errorMaxLines,
       ),
       onFieldSubmitted: (_) => onSubmit(),
+      onChanged: onChanged,
       validator: validate,
     );
   }
@@ -270,6 +335,41 @@ class NetworkServerIntroduction extends StatelessWidget {
         ),
       ),
       const Gap(16),
+    ],
+  );
+}
+
+class NetworkServerFailureNotice extends StatelessWidget {
+  final String message;
+
+  const NetworkServerFailureNotice({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const Gap(16),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: context.bull.errorContainer,
+          borderRadius: BorderRadius.circular(context.bullShapes.card),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: context.bull.error, size: 20),
+            const Gap(8),
+            Expanded(
+              child: Text(
+                message,
+                style: context.bullType.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: context.bull.error,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     ],
   );
 }

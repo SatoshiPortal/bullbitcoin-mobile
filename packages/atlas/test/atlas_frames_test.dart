@@ -1719,10 +1719,28 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Add Custom Server'));
     await tester.pumpAndSettle();
     expect(find.byType(NetworkServerIntroduction), findsOneWidget);
+    final url = find.byType(NetworkServerUrlField);
+    final ssl = find.byType(NetworkServerEncryptionOption);
+    final help = find.byType(NetworkServerHelp);
+    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
+    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter a server URL'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'not-a-domain');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Invalid server URL. Enter a valid domain or IP address.'),
+      findsOneWidget,
+    );
     await tester.enterText(
       find.byType(TextFormField),
-      'https://mempool.example',
+      'http://mempool.example',
     );
+    await tester.pumpAndSettle();
+    expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
+    expect(find.text('(Auto-detected)'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
@@ -1736,6 +1754,83 @@ void main() {
     expect(find.text('Not Used'), findsNothing);
     expect(find.bySemanticsLabel('Add Custom Server'), findsOneWidget);
   });
+
+  testWidgets(
+    'Electrum uses native server validation, Tor and advanced settings',
+    (tester) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      final field = find.byType(TextFormField);
+      final add = find.text('Add Server');
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text("This field can't be empty"), findsOneWidget);
+      await tester.enterText(field, 'ssl://node.example:50002');
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Do not include protocol (ssl:// or tcp://).'),
+        findsOneWidget,
+      );
+      await tester.enterText(field, 'node.example');
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Use host:port format (e.g., example.com:50001)'),
+        findsOneWidget,
+      );
+      final ssl = find.byType(NetworkServerEncryptionOption);
+      NetworkServerEncryptionOption encryption() =>
+          tester.widget<NetworkServerEncryptionOption>(ssl);
+      await tester.enterText(field, 'node.example:50002:t');
+      await tester.pumpAndSettle();
+      expect(encryption().value, isFalse);
+      expect(encryption().onChanged, isNotNull);
+      expect(find.text('(Auto-detected)'), findsOneWidget);
+      await tester.enterText(field, 'hidden.onion:50002:s');
+      await tester.pumpAndSettle();
+      expect(encryption().value, isFalse);
+      expect(encryption().onChanged, isNull);
+      expect(
+        find.text('This .onion server is routed through Tor.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Tor'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TorSettingsSheet), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('hidden.onion:50002:s'), findsOneWidget);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      final advanced = find.text('Advanced Options');
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
+      expect(find.byType(ElectrumAdvancedSheet), findsOneWidget);
+      expect(find.text('Tor'), findsOneWidget);
+      expect(find.text('Validate Domain'), findsOneWidget);
+      expect(tester.widgetList<TextFormField>(field), hasLength(3));
+      await tester.enterText(field.at(1), '0');
+      await tester.pumpAndSettle();
+      expect(find.text('Timeout must be positive'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('5'), findsNWidgets(2));
+      await tester.enterText(field.at(1), '15');
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ElectrumAdvancedSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
+      expect(find.text('15'), findsOneWidget);
+    },
+  );
 
   for (final (id, labels) in [
     (

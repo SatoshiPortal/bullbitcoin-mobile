@@ -258,8 +258,17 @@ export 'pages/settings/log_settings_sheets.dart'
         LogsShareContent,
         logsSearchDebounceDuration,
         showLogsSettingsSheet;
+export 'pages/settings/electrum_advanced_sheet.dart'
+    show
+        ElectrumAdvancedCopy,
+        ElectrumAdvancedDraft,
+        ElectrumAdvancedFieldCopy,
+        ElectrumAdvancedSheet;
 export 'pages/settings/network_server_sheet.dart'
     show
+        ElectrumEncryptionDraft,
+        NetworkOnionHint,
+        NetworkServerFailureNotice,
         NetworkServerEncryptionOption,
         NetworkServerForm,
         NetworkServerHelp,
@@ -267,7 +276,8 @@ export 'pages/settings/network_server_sheet.dart'
         NetworkServerSheetHeader,
         NetworkServerSubmitButton,
         NetworkServerUrlField,
-        showNetworkServerSheet;
+        showNetworkServerSheet,
+        updateElectrumEncryption;
 export 'pages/settings/network_settings_page.dart'
     show
         ElectrumServerListContent,
@@ -332,6 +342,7 @@ export 'pages/settings/tor_settings_page.dart'
         TorRowData,
         TorSettingsContent,
         TorSettingsPage,
+        TorSettingsSheet,
         TorStatusActionData,
         TorStatusData,
         TorTransportSheet,

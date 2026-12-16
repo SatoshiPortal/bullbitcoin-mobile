@@ -7,8 +7,6 @@ import '../presentation/mempool_settings_failure_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullShapesX, Gap, BullTypographyX;
 
 class SetCustomServerBottomSheet extends StatefulWidget {
   const SetCustomServerBottomSheet({super.key});
@@ -115,66 +113,42 @@ class _SetCustomServerBottomSheetState
         onSubmit: _saveServer,
         loading: _isValidating,
       ),
+      introduction: NetworkServerIntroduction(
+        description: context.loc.mempoolCustomServerBottomSheetDescription,
+        info: context.loc.mempoolCustomServerInfoDescription,
+      ),
+      url: NetworkServerUrlField(
+        controller: _urlController,
+        focusNode: _focusNode,
+        label: context.loc.networkServerUrl,
+        hint: 'https://mempool.space',
+        errorMaxLines: 3,
+        onSubmit: _saveServer,
+        validate: (v) {
+          final input = v?.trim() ?? '';
+          if (input.isEmpty) {
+            return context.loc.mempoolCustomServerUrlEmpty;
+          }
+          return null;
+        },
+      ),
+      encryption: NetworkServerEncryptionOption(
+        label: context.loc.mempoolCustomServerUseSsl,
+        autoDetected: _sslAutoDetected
+            ? context.loc.mempoolCustomServerSslAutoDetected
+            : null,
+        value: _enableSsl,
+        onChanged: (value) {
+          setState(() {
+            _enableSsl = value;
+            _sslAutoDetected = false;
+          });
+        },
+      ),
       children: [
-        NetworkServerIntroduction(
-          description: context.loc.mempoolCustomServerBottomSheetDescription,
-          info: context.loc.mempoolCustomServerInfoDescription,
-        ),
-        NetworkServerUrlField(
-          controller: _urlController,
-          focusNode: _focusNode,
-          label: context.loc.networkServerUrl,
-          hint: 'https://mempool.space',
-          errorMaxLines: 3,
-          onSubmit: _saveServer,
-          validate: (v) {
-            final input = v?.trim() ?? '';
-            if (input.isEmpty) {
-              return context.loc.mempoolCustomServerUrlEmpty;
-            }
-            return null;
-          },
-        ),
-        const Gap(8),
-        NetworkServerEncryptionOption(
-          label: context.loc.mempoolCustomServerUseSsl,
-          autoDetected: _sslAutoDetected
-              ? context.loc.mempoolCustomServerSslAutoDetected
-              : null,
-          value: _enableSsl,
-          onChanged: (value) {
-            setState(() {
-              _enableSsl = value;
-              _sslAutoDetected = false;
-            });
-          },
-        ),
-        const Gap(8),
         NetworkServerHelp(message: context.loc.mempoolCustomServerSslHelpText),
-        if (_errorMessage case final errorMessage?) ...[
-          const Gap(16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.bull.errorContainer,
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.error_outline, color: context.bull.error, size: 20),
-                const Gap(8),
-                Expanded(
-                  child: Text(
-                    errorMessage,
-                    style: context.bullType.label
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(color: context.bull.error),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        if (_errorMessage case final errorMessage?)
+          NetworkServerFailureNotice(message: errorMessage),
       ],
     );
   }

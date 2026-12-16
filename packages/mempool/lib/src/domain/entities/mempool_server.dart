@@ -1,5 +1,4 @@
 import 'package:mempool/src/domain/mempool_failure.dart';
-import 'package:mempool/src/domain/services/mempool_url_parser.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 

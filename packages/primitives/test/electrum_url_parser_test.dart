@@ -1,4 +1,4 @@
-import 'package:electrum/electrum.dart';
+import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
 void main() {
