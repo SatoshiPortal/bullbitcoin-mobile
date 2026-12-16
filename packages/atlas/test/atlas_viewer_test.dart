@@ -23,6 +23,39 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('wide layout leaves room for the phone and selects flows', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpViewer(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pump();
+    expect(
+      tester.getSize(find.byType(AtlasFramePane)).width,
+      greaterThanOrEqualTo(870),
+    );
+    final selector = find.bySemanticsLabel(RegExp('Select flow'));
+    expect(selector, findsOneWidget);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Home · 1 entry'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('entry rows have at least 48 pixels of touch height', (
+    tester,
+  ) async {
+    await pumpViewer(tester);
+    final title = find.descendant(
+      of: find.byType(AtlasEntryList),
+      matching: find.text('App unlock (PIN)'),
+    );
+    final row = find.ancestor(of: title, matching: find.byType(InkWell)).first;
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+  });
+
   group('atlasEntryIdFromUri', () {
     test('extracts the entry id from the query string', () {
       expect(
@@ -142,6 +175,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.tap(find.byTooltip('Select flow'));
+    await tester.pumpAndSettle();
     for (final flow in const [
       'Start',
       'Home',
@@ -161,7 +196,21 @@ void main() {
     ]) {
       expect(find.text(flow), findsOneWidget, reason: flow);
     }
-
+    final rail = tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail));
+    for (final item in tester.widgetList<PopupMenuItem<String>>(
+      find.byType(PopupMenuItem<String>),
+    )) {
+      expect(rail.counts[item.value], isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(item),
+          matching: find.text('${rail.counts[item.value]}'),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.text('Start').last);
+    await tester.pumpAndSettle();
     expect(
       Theme.of(tester.element(find.text('App atlas'))).brightness,
       Brightness.dark,
@@ -198,8 +247,7 @@ void main() {
         tester.getSemantics(find.byTooltip('Switch to the light theme')),
         isSemantics(tooltip: 'Switch to the light theme', hasTapAction: true),
       );
-      final flow = tester.getSemantics(find.text('Home'));
-      expect(flow.label, startsWith('Home'));
+      final flow = tester.getSemantics(find.byTooltip('Select flow'));
       expect(flow, isSemantics(hasTapAction: true));
       final search = find.semantics.byLabel('Filter by id, title or path');
       expect(search, findsOne);
@@ -483,33 +531,13 @@ void main() {
     (tester) async {
       await pumpViewer(tester);
 
-      final startText = tester.widget<Text>(
-        find.descendant(
-          of: find.byType(AtlasFlowRail),
-          matching: find.text('Start'),
-        ),
-      );
+      final startText = tester.widget<Text>(find.text('Start · 6'));
       expect(startText.style?.color, AppColors.dark.primaryText);
-
-      final selectedTile = tester.widget<Container>(
-        find
-            .ancestor(
-              of: find.descendant(
-                of: find.byType(AtlasFlowRail),
-                matching: find.text('Start'),
-              ),
-              matching: find.byType(Container),
-            )
-            .first,
-      );
-      final border = (selectedTile.decoration as BoxDecoration?)?.border;
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
       expect(
-        border,
-        isA<Border>().having(
-          (b) => b.left.color,
-          'left.color',
-          AppColors.dark.primaryText,
-        ),
+        tester.widget<Text>(find.text('Start')).style?.color,
+        AppColors.dark.primaryText,
       );
     },
   );
@@ -546,15 +574,10 @@ void main() {
       expect(find.byType(AtlasEntryList), findsOneWidget);
       expect(find.text('Receive · 5 entries'), findsOneWidget);
       expect(find.byType(AtlasFramePane), findsNothing);
-      final backToFlows = find.byTooltip('Back to flows');
-      expect(backToFlows, findsOneWidget);
-      final backButton = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.arrow_back),
-          matching: find.byType(IconButton),
-        ),
-      );
-      expect(backButton.focusNode?.hasFocus, isTrue);
+      expect(find.byTooltip('Select flow'), findsOneWidget);
+      expect(find.byTooltip('Back to flows'), findsNothing);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isTrue);
 
       // Picking another entry opens its detail.
       await tester.tap(find.text('Receive liquid'));
@@ -563,15 +586,17 @@ void main() {
       expect(find.byType(AtlasFramePane), findsOneWidget);
       expect(find.byType(AtlasEntryList), findsNothing);
 
-      // Back to entries, then back to flows.
+      // Back to entries, then select another flow.
       await tester.tap(find.byTooltip('Back to Receive'));
       await tester.pump();
-      expect(find.byType(AtlasEntryList), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Back to flows'));
       await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
       expect(find.byType(AtlasFlowRail), findsOneWidget);
-      expect(find.byType(AtlasEntryList), findsNothing);
+      expect(find.text('Home · 1 entry'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -703,26 +728,18 @@ void main() {
       await tester.pumpWidget(const AtlasApp());
       await tester.pump();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AtlasFlowRail),
-          matching: find.text('Receive'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Receive').last);
+      await tester.pumpAndSettle();
 
       tester.view.physicalSize = const Size(899, 900);
       await tester.pump();
       await tester.pump();
 
-      final backButton = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byIcon(Icons.arrow_back),
-          matching: find.byType(IconButton),
-        ),
-      );
-      expect(backButton.focusNode?.hasFocus, isFalse);
+      expect(find.text('Receive · 5 entries'), findsOneWidget);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isFalse);
       expect(tester.takeException(), isNull);
     },
   );
