@@ -89,6 +89,15 @@ void main() {
     expect(find.textContaining('352'), findsOneWidget);
   });
 
+  testWidgets('Payjoin marks the preview fee as estimated only when enabled', (
+    tester,
+  ) async {
+    await _pump(tester, _ready.copyWith(payjoin: true), [], payjoin: true);
+    expect(find.bySemanticsLabel(RegExp('Fees: ≈ −352')), findsOneWidget);
+    await _pump(tester, _ready.copyWith(payjoin: false), [], payjoin: true);
+    expect(find.bySemanticsLabel(RegExp('Fees: −352')), findsOneWidget);
+  });
+
   testWidgets('the fee priority opens the shared fee sheet', (tester) async {
     final events = <SpendOptionsEvent>[];
     await _pump(tester, _ready, events);

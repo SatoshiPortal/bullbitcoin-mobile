@@ -6,6 +6,7 @@ import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAdvancedOptionsLink,
+        BullAmountScope,
         BullBottomSheet,
         BullButton,
         BullDetailsTableItem,
@@ -19,6 +20,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullText,
         BullTextLink,
         BullTypographyX,
+        BullUiLocalizations,
         Gap,
         bullSignedAmount,
         BullAmountSign;
@@ -129,7 +131,13 @@ class SpendOptionsSection extends StatelessWidget {
             mutedLabel: true,
             displayWidget: _priorityLink(context, ready),
           ),
-          if (feeSat != null) _feeRow(context, feeSat, rate),
+          if (feeSat != null)
+            _feeRow(
+              context,
+              feeSat,
+              rate,
+              estimated: payjoinOffered && ready.payjoin,
+            ),
           if (payjoinOffered)
             Row(
               children: [
@@ -192,19 +200,29 @@ class SpendOptionsSection extends StatelessWidget {
     );
   }
 
-  Widget _feeRow(BuildContext context, int feeSat, (String, String)? rate) {
-    final value = bullSignedAmount(
-      FormatAmount.sats(feeSat),
-      feeSat == 0 ? BullAmountSign.none : BullAmountSign.debit,
-    );
+  Widget _feeRow(
+    BuildContext context,
+    int feeSat,
+    (String, String)? rate, {
+    required bool estimated,
+  }) {
+    final hidden =
+        BullAmountScope.maybeOf(context)?.snapshot.hideAmounts == true;
+    final value = hidden
+        ? BullUiLocalizations.of(context).amountHidden
+        : bullSignedAmount(
+            FormatAmount.sats(feeSat),
+            feeSat == 0 ? BullAmountSign.none : BullAmountSign.debit,
+          );
+    final display = estimated && !hidden ? '≈ $value' : value;
     final label = context.loc.sendReviewFees;
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
       displayWidget: BullTextLink(
-        text: value,
+        text: display,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $value',
+        semanticsLabel: '$label: $display',
         onTap: () => BullBottomSheet.show<void>(
           context: context,
           child: BullFeeSheet(
@@ -213,7 +231,7 @@ class SpendOptionsSection extends StatelessWidget {
             afterTotal: [
               if (rate != null) BullFeeLine(label: rate.$1, value: rate.$2),
             ],
-            total: BullFeeLine(label: labels.networkFees, value: value),
+            total: BullFeeLine(label: labels.networkFees, value: display),
             explanation: '',
           ),
         ),
