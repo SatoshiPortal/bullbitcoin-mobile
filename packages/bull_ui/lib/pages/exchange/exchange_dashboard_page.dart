@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
 import 'package:material_ui/material_ui.dart';
 
 class ExchangeDashboardPage extends StatelessWidget {
@@ -34,24 +36,17 @@ class ExchangeDashboardPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BullRefreshLineAnchor(builder: (line) => _buildDashboard(context, line));
+
+  Widget _buildDashboard(BuildContext context, Widget line) {
     return Stack(
       children: [
         BullPullableBody(
           onRefresh: onRefresh,
+          slowPlane: top,
+          pinSlowPlane: true,
           slivers: [
-            PinnedHeaderSliver(
-              child: Semantics(
-                container: true,
-                customSemanticsActions: {
-                  CustomSemanticsAction(
-                    label: MaterialLocalizations.of(context)
-                        .refreshIndicatorSemanticLabel,
-                  ): onRefresh,
-                },
-                child: top,
-              ),
-            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -98,7 +93,7 @@ class ExchangeDashboardPage extends StatelessWidget {
             builder: (context) {
               final showChart = chartVisible(context);
 
-              return AppBar(
+              final bar = AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
@@ -155,6 +150,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                         ),
                       ],
               );
+              return BullRefreshLineAnchor.below(bar, line);
             },
           ),
         ),
@@ -200,12 +196,14 @@ class ExchangeDashboardTop extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                color: context.bull.secondaryFixed,
+              SizedBox(
                 height: _balanceAreaHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    BullPullableBody.stationaryBackdrop(
+                      child: ColoredBox(color: context.bull.secondaryFixed),
+                    ),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
                       transitionBuilder: (child, animation) {

@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show SliverList, SliverPadding;
@@ -25,7 +26,7 @@ class _ServiceFixture extends StatefulWidget {
 }
 
 class _ServiceFixtureState extends State<_ServiceFixture> {
-  final indicator = GlobalKey<RefreshIndicatorState>();
+  final indicator = GlobalKey<BullRefreshIndicatorState>();
   String checked = '09:43';
 
   @override
@@ -36,7 +37,10 @@ class _ServiceFixtureState extends State<_ServiceFixture> {
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
     body: BullPullableBody(
       indicatorKey: indicator,
-      onRefresh: () async => setState(() => checked = '09:44'),
+      onRefresh: () async {
+        await simulateAtlasRefresh();
+        if (mounted) setState(() => checked = '09:44');
+      },
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),

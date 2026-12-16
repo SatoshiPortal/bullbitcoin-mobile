@@ -13,12 +13,14 @@ import 'package:bull_ui/bull_ui.dart'
         BullIdentifierSheet,
         BullPaymentPhase,
         BullPaymentTransition,
+        BullPullableBody,
         BullRefreshIndicator,
         SizedBox,
         ValueKey,
         VoidCallback,
         bullShortIdentifier;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show CustomScrollView, Offset;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
@@ -124,6 +126,34 @@ VoidCallback pullToRefresh(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('exit details keep the refresh button and the parallax pull', (
+    tester,
+  ) async {
+    var refreshes = 0;
+    await tester.pumpWidget(
+      app(
+        ArkExitsView(
+          snapshot: view(),
+          onReviewExit: () {},
+          onRefresh: () => refreshes++,
+          readPaymentAnimations: Harness._off,
+        ),
+      ),
+    );
+    await openDetail(tester);
+    expect(find.byTooltip('Refresh'), findsOneWidget);
+    final body = find.byType(BullPullableBody);
+    expect(body, findsOneWidget);
+    final pull = tester.widget<BullPullableBody>(body);
+    expect(pull.slowPlane, isNotNull);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(refreshes, 2);
+  });
+
   testWidgets('exit rows open a detail view without advancing anything', (
     tester,
   ) async {

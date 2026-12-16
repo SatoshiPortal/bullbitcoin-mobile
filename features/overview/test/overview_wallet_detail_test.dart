@@ -57,22 +57,23 @@ void main() {
           find.byType(BullPullableBody),
         );
         final slivers = pull.slivers;
-        expect(slivers.length, liquid ? 7 : 5);
+        expect(slivers.length, liquid ? 6 : 4);
         expect(
-          (slivers[0] as SliverToBoxAdapter).child,
+          pull.slowPlane,
           isA<Text>().having((w) => w.data, 'balance', 'balance'),
         );
+        expect(pull.pinSlowPlane, isFalse);
         expect(
-          (slivers[liquid ? 3 : 2] as SliverToBoxAdapter).child,
+          (slivers[liquid ? 2 : 1] as SliverToBoxAdapter).child,
           isA<Text>().having((w) => w.data, 'coins', 'coins'),
         );
         if (liquid) {
           expect(
-            (slivers[1] as SliverToBoxAdapter).child,
+            (slivers[0] as SliverToBoxAdapter).child,
             isA<Text>().having((w) => w.data, 'consolidation', 'consolidation'),
           );
           expect(
-            (slivers[4] as SliverToBoxAdapter).child,
+            (slivers[3] as SliverToBoxAdapter).child,
             isA<Text>().having((w) => w.data, 'disclosure', 'disclosure'),
           );
         }
