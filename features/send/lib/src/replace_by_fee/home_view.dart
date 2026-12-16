@@ -100,6 +100,7 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                       }
                     },
                   ),
+                  customFeeData: null,
                 ),
           onBroadcast: cubit.broadcast,
           error:

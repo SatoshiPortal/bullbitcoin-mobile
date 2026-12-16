@@ -2,13 +2,25 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef ReplaceByFeeCustomFeeData = ({
+  String title,
+  String label,
+  String hint,
+  String suffix,
+  String initialValue,
+  bool selected,
+  VoidCallback onTap,
+  ValueChanged<String> onChanged,
+});
+
 typedef ReplaceByFeeOptionsData = ({
   String fastestTitle,
   String fastestDescription,
   String fastestRate,
   bool fastestSelected,
   VoidCallback onSelectFastest,
-  Widget customFee,
+  Widget? customFee,
+  ReplaceByFeeCustomFeeData? customFeeData,
 });
 
 /// Review the original fee and choose a replacement. The custom editor is
@@ -101,7 +113,10 @@ class ReplaceByFeePage extends StatelessWidget {
                       const Gap(16),
                       _FastestTile(data: data),
                       const Gap(16),
-                      data.customFee,
+                      if (data.customFee case final custom?)
+                        custom
+                      else if (data.customFeeData case final customData?)
+                        _CustomFeeTile(data: customData),
                     ],
                   ),
                 ),
@@ -201,6 +216,61 @@ class _FastestTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    ),
+  );
+}
+
+class _CustomFeeTile extends StatelessWidget {
+  const _CustomFeeTile({required this.data});
+
+  final ReplaceByFeeCustomFeeData data;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    elevation: data.selected ? 4 : 1,
+    borderRadius: BorderRadius.circular(context.bullShapes.card),
+    color: context.bull.onSecondary,
+    shadowColor: context.bull.secondary,
+    clipBehavior: Clip.hardEdge,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Semantics(
+                selected: data.selected,
+                child: Text(
+                  data.title,
+                  style: context.bullType.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.radio_button_checked_outlined,
+                color: data.selected
+                    ? context.bull.primary
+                    : context.bull.surface,
+              ),
+            ],
+          ),
+          const Gap(8),
+          TextFormField(
+            initialValue: data.initialValue,
+            decoration: InputDecoration(
+              labelText: data.label,
+              hintText: data.hint,
+              suffixText: data.suffix,
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onTap: data.onTap,
+            onChanged: data.onChanged,
+          ),
+        ],
       ),
     ),
   );

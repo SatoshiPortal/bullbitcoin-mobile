@@ -309,6 +309,7 @@ void main() {
             fastestSelected: selected,
             onSelectFastest: () => fastest++,
             customFee: const Text('Custom fee editor'),
+            customFeeData: null,
           ),
           onBroadcast: broadcast,
         );
