@@ -1,6 +1,65 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+final class ExchangeDashboardVerificationCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final List<String> levels;
+  final VoidCallback onTap;
+
+  const ExchangeDashboardVerificationCard({
+    required this.title,
+    required this.subtitle,
+    required this.levels,
+    required this.onTap,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      tileColor: colors.secondaryFixed,
+      leading: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.person_outline_outlined,
+            color: colors.surfaceFixed,
+            size: 32,
+          ),
+          const Gap(2),
+          for (final level in levels)
+            Text(
+              level,
+              style: context.bullType.label.copyWith(
+                color: colors.surfaceFixed,
+              ),
+            ),
+        ],
+      ),
+      title: Text(
+        title,
+        style: context.bullType.body.copyWith(
+          color: colors.onPrimary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: context.bullType.body.copyWith(
+          color: colors.onPrimaryFixed,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      titleAlignment: ListTileTitleAlignment.center,
+      onTap: onTap,
+      trailing: Icon(Icons.arrow_forward, color: colors.surfaceFixed, size: 24),
+    );
+  }
+}
+
 /// A DCA or Auto-Buy control on the Exchange dashboard.
 class ExchangeDashboardToggleTile extends StatelessWidget {
   final String label;

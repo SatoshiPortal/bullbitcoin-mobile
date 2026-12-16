@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,12 +36,18 @@ class AtlasFramePane extends StatefulWidget {
 
 class _AtlasFramePaneState extends State<AtlasFramePane> {
   final _phoneKey = GlobalKey();
+  Map<String, String> _variants = const {};
+
+  void _select(String entryId, String value) {
+    setState(() => _variants = {..._variants, entryId: value});
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final entry = widget.entry;
     final shown = widget.shown ?? entry;
+    final options = AtlasFixtureVariants.labels[shown?.id];
     final header = Padding(
       padding: widget.fitWidth
           ? const EdgeInsets.fromLTRB(16, 12, 16, 8)
@@ -83,6 +90,23 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                 AtlasStatusBadge(status: shown.status, compact: false),
               ],
             ),
+          if (shown != null && options != null)
+            DropdownButton<String>(
+              value: _variants[shown.id] ?? options.keys.first,
+              itemHeight: 48,
+              items: [
+                for (final option in options.entries)
+                  DropdownMenuItem(
+                    value: option.key,
+                    child: Text(option.value),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  _select(shown.id, value);
+                }
+              },
+            ),
         ],
       ),
     );
@@ -103,7 +127,11 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                   key: _phoneKey,
                   child: KeyedSubtree(
                     key: ValueKey(entry.id),
-                    child: _frameOf(entry),
+                    child: AtlasFixtureSelection(
+                      values: _variants,
+                      onSelected: _select,
+                      child: _frameOf(entry),
+                    ),
                   ),
                 ),
               ),

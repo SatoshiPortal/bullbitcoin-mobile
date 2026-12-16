@@ -5,18 +5,33 @@ class ExchangeAuthPage extends StatelessWidget {
   final bool busy;
   final Widget? content;
   final String? error;
-  final VoidCallback onExit;
-  final VoidCallback onRetry;
+  final VoidCallback? onExit;
+  final VoidCallback? onRetry;
   final ({String title, String message, String retryLabel})? _unavailable;
 
-  const ExchangeAuthPage({
-    required this.busy,
+  const ExchangeAuthPage.loading({super.key})
+    : busy = true,
+      content = null,
+      error = null,
+      onExit = null,
+      onRetry = null,
+      _unavailable = null;
+
+  const ExchangeAuthPage.failure({
+    required String this.error,
     required this.onExit,
     required this.onRetry,
-    this.content,
-    this.error,
     super.key,
-  }) : _unavailable = null;
+  }) : busy = false,
+       content = null,
+       _unavailable = null;
+
+  const ExchangeAuthPage.browsing({required Widget this.content, super.key})
+    : busy = false,
+      error = null,
+      onExit = null,
+      onRetry = null,
+      _unavailable = null;
 
   const ExchangeAuthPage.unavailable({
     required String title,
@@ -50,29 +65,31 @@ class ExchangeAuthPage extends StatelessWidget {
         ),
       );
     }
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullFadingLinearProgress(trigger: busy),
-          Expanded(
-            child: switch (error) {
-              final message? => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CloseButton(onPressed: onExit),
-                  BullInfoCard(
-                    description: message,
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
-                    onTap: onRetry,
-                  ),
-                ],
-              ),
-              null => content ?? const SizedBox.shrink(),
-            },
-          ),
-        ],
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullFadingLinearProgress(trigger: busy),
+            Expanded(
+              child: switch (error) {
+                final message? => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CloseButton(onPressed: onExit),
+                    BullInfoCard(
+                      description: message,
+                      tagColor: context.bull.error,
+                      bgColor: context.bull.errorContainer,
+                      onTap: onRetry,
+                    ),
+                  ],
+                ),
+                null => content ?? const SizedBox.shrink(),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

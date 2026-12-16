@@ -148,10 +148,24 @@ export 'pages/exchange/exchange_account_info_page.dart'
 export 'pages/exchange/exchange_app_settings_page.dart'
     show ExchangeAppSettingsPage;
 export 'pages/exchange/exchange_auth_page.dart' show ExchangeAuthPage;
+export 'pages/exchange/external_web_content_preview.dart'
+    show ExternalWebContentPreview;
+export 'pages/exchange/exchange_dashboard_announcements.dart'
+    show
+        ExchangeDashboardAnnouncement,
+        ExchangeDashboardAnnouncements,
+        ExchangeDashboardAnnouncementSheet;
 export 'pages/exchange/exchange_dashboard_cards.dart'
-    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
+    show
+        ExchangeDashboardToggleTile,
+        ExchangeDashboardVerificationCard,
+        ExchangeLimitOrdersCard;
 export 'pages/exchange/exchange_dashboard_page.dart'
-    show ExchangeDashboardTop, ExchangeDashboardPage;
+    show
+        ExchangeDashboardTop,
+        ExchangeDashboardPage,
+        ExchangeDashboardSurface,
+        ExchangeDashboardStatus;
 export 'pages/exchange/exchange_default_wallets_page.dart'
     show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
 export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;

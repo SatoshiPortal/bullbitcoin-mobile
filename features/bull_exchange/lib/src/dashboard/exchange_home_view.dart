@@ -2,18 +2,17 @@ import 'package:bull_ui/pages.dart';
 
 import '../exchange_l10n.dart';
 import '../autobuy/autobuy_mount.dart';
+import '../exchange_landing_navigation.dart';
 import '../funding/fund_exchange_router.dart';
 import 'announcement_banner.dart';
 import 'dca_list_tile.dart';
-import 'exchange_home_kyc_card.dart';
 import 'exchange_home_top_section.dart';
 import '../session/exchange_state.dart';
 
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullErrorState, BullFadingLinearProgress, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart' show BullInfoCard;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -60,27 +59,14 @@ class ExchangeHomeView extends StatelessWidget {
     final ExchangeLoaded state;
     switch (watchDashboard(context)) {
       case ExchangeLoadFailed(:final failure):
-        return _WithExit(
+        return ExchangeDashboardStatus.failure(
           onExit: onExit,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: BullErrorState(
-                message: failureMessage(context, failure),
-                retryLabel: context.loc.retry,
-                onRetry: refreshAccount,
-              ),
-            ),
-          ),
+          message: failureMessage(context, failure),
+          retryLabel: context.loc.retry,
+          onRetry: refreshAccount,
         );
       case ExchangeSignedOut() || ExchangeLoading():
-        return _WithExit(
-          onExit: onExit,
-          child: const Align(
-            alignment: Alignment.topCenter,
-            child: SafeArea(child: BullFadingLinearProgress(trigger: true)),
-          ),
-        );
+        return ExchangeDashboardStatus.loading(onExit: onExit);
       case final ExchangeLoaded loaded:
         state = loaded;
     }
@@ -137,9 +123,15 @@ class ExchangeHomeView extends StatelessWidget {
             onTap: stopDca,
           ),
         if (!isFullyVerified)
-          ExchangeHomeKycCard(
-            isKycLight: summary.isLightKycLevel,
-            isKycLimited: summary.isLimitedKycLevel,
+          ExchangeDashboardVerificationCard(
+            title: context.loc.exchangeKycCardTitle,
+            subtitle: context.loc.exchangeKycCardSubtitle,
+            levels: [
+              if (summary.isLightKycLevel) context.loc.exchangeKycLevelLight,
+              if (summary.isLimitedKycLevel)
+                context.loc.exchangeKycLevelLimited,
+            ],
+            onTap: () => context.pushNamed(BullExchangeNavigation.kycName),
           ),
         DcaListTile(
           hasDcaActive: dca.isActive,
@@ -158,31 +150,4 @@ class ExchangeHomeView extends StatelessWidget {
       announcements: AnnouncementBanner(announcements: announcements),
     );
   }
-}
-
-/// Trade has no tab bar, and iOS has no system back: states without the
-/// account toolbar still offer the way back to the wallet.
-class _WithExit extends StatelessWidget {
-  const _WithExit({required this.onExit, required this.child});
-
-  final VoidCallback onExit;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      child,
-      Positioned(
-        top: 0,
-        left: 0,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: BackButton(onPressed: onExit),
-          ),
-        ),
-      ),
-    ],
-  );
 }

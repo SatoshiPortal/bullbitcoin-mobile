@@ -275,33 +275,21 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final busy = switch (_state) {
-      AuthLoadingConfig() || AuthGeneratingKey() || AuthDone() => true,
-      AuthConfigFailed() ||
-      AuthBrowsing() ||
-      AuthKeyFailed() ||
-      AuthClosing() => false,
-    };
-    return ExchangeAuthPage(
-      busy: busy,
+  Widget build(BuildContext context) => switch (_state) {
+    AuthLoadingConfig() ||
+    AuthGeneratingKey() ||
+    AuthDone() => const ExchangeAuthPage.loading(),
+    AuthConfigFailed(:final failure) => ExchangeAuthPage.failure(
+      error: widget.host.failureMessage(context, failure),
       onExit: () => _add(const AuthCloseRequested()),
       onRetry: () => _add(const AuthRetryRequested()),
-      error: switch (_state) {
-        AuthConfigFailed(:final failure) => widget.host.failureMessage(
-          context,
-          failure,
-        ),
-        _ => null,
-      },
-      content: switch (_state) {
-        AuthBrowsing() ||
-        AuthKeyFailed() ||
-        AuthClosing() => WebViewWidget(controller: _controller),
-        _ => null,
-      },
-    );
-  }
+    ),
+    AuthBrowsing() ||
+    AuthKeyFailed() ||
+    AuthClosing() => ExchangeAuthPage.browsing(
+      content: WebViewWidget(controller: _controller),
+    ),
+  };
 
   Future<bool> _hasBBSessionCookie(String url) async {
     final cookies = await _cookieManager.getCookies(domain: Uri.parse(url));

@@ -1,12 +1,72 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The shared shell for the exchange dashboard and its verification route.
+final class ExchangeDashboardSurface extends StatelessWidget {
+  final Widget body;
+
+  const ExchangeDashboardSurface({required this.body, super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(extendBodyBehindAppBar: true, body: body);
+}
+
+final class ExchangeDashboardStatus extends StatelessWidget {
+  final VoidCallback onExit;
+  final ({String message, String retryLabel, VoidCallback onRetry})? failure;
+
+  const ExchangeDashboardStatus.loading({required this.onExit, super.key})
+    : failure = null;
+
+  const ExchangeDashboardStatus.failure({
+    required this.onExit,
+    required String message,
+    required String retryLabel,
+    required VoidCallback onRetry,
+    super.key,
+  }) : failure = (message: message, retryLabel: retryLabel, onRetry: onRetry);
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (failure case final failure?)
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: BullErrorState(
+              message: failure.message,
+              retryLabel: failure.retryLabel,
+              onRetry: failure.onRetry,
+            ),
+          ),
+        )
+      else
+        const Align(
+          alignment: Alignment.topCenter,
+          child: SafeArea(child: BullFadingLinearProgress(trigger: true)),
+        ),
+      Positioned(
+        top: 0,
+        left: 0,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: BackButton(onPressed: onExit),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class ExchangeDashboardPage extends StatelessWidget {
   final String depositButton;
   final String withdrawButton;
   final String settingsScreenTitle;
   final Widget top;
-  final Widget announcements;
+  final Widget? announcements;
   final List<Widget> cards;
   final Future<void> Function() onRefresh;
   final bool Function(BuildContext) chartVisible;
@@ -21,7 +81,7 @@ class ExchangeDashboardPage extends StatelessWidget {
     required this.withdrawButton,
     required this.settingsScreenTitle,
     required this.top,
-    required this.announcements,
+    this.announcements,
     required this.cards,
     required this.onRefresh,
     required this.chartVisible,
@@ -59,7 +119,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                   children: [
                     const Gap(12),
                     for (final card in cards) ...[card, const Gap(12)],
-                    announcements,
+                    ?announcements,
                   ],
                 ),
               ),
@@ -166,13 +226,13 @@ class ExchangeDashboardPage extends StatelessWidget {
 class ExchangeDashboardTop extends StatelessWidget {
   final List<String> balances;
   final Widget actions;
-  final Widget chart;
+  final Widget? chart;
   final bool showChart;
 
   const ExchangeDashboardTop({
     required this.balances,
     required this.actions,
-    required this.chart,
+    this.chart,
     required this.showChart,
     super.key,
   });
@@ -184,6 +244,7 @@ class ExchangeDashboardTop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chart = this.chart;
     final balanceTextStyle = switch (balances.length) {
       0 => context.bullType.display,
       1 => context.bullType.display,
@@ -223,7 +284,7 @@ class ExchangeDashboardTop extends StatelessWidget {
                           child: child,
                         );
                       },
-                      child: showChart
+                      child: showChart && chart != null
                           ? KeyedSubtree(
                               key: const ValueKey('chart'),
                               child: chart,

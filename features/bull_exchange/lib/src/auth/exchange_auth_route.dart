@@ -38,12 +38,10 @@ GoRoute exchangeAuthRoute({
         child: _AuthAccessGate(
           host: host,
           onExit: onExit,
-          child: Scaffold(
-            body: ExchangeAuthView(
-              host: host,
-              onExit: exitSettingsAuth,
-              onDone: exitSettingsAuth,
-            ),
+          child: ExchangeAuthView(
+            host: host,
+            onExit: exitSettingsAuth,
+            onDone: exitSettingsAuth,
           ),
         ),
       );
@@ -82,12 +80,10 @@ GoRoute exchangeAuthRoute({
         child: _AuthAccessGate(
           host: host,
           onExit: onExit,
-          child: Scaffold(
-            body: ExchangeAuthView(
-              host: host,
-              onExit: () => onExit(context),
-              onDone: onSignedIn,
-            ),
+          child: ExchangeAuthView(
+            host: host,
+            onExit: () => onExit(context),
+            onDone: onSignedIn,
           ),
         ),
       ),

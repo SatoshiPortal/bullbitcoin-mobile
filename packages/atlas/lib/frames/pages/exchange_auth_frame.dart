@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
@@ -12,12 +13,31 @@ class ExchangeAuthFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => ExchangeAuthPage.unavailable(
-      title: 'BULL Exchange',
-      message: 'Trading is unavailable.',
-      retryLabel: 'Retry',
-      onExit: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
-      onRetry: () {},
-    ),
+    builder: (context) {
+      void exit() =>
+          AtlasLink.back(context, fallbackEntryId: 'exchange-access');
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      return switch (variant) {
+        'loading' => const ExchangeAuthPage.loading(),
+        'failure' => ExchangeAuthPage.failure(
+          error: 'Could not load sign-in. Tap to retry.',
+          onExit: exit,
+          onRetry: () =>
+              AtlasFixtureVariants.select(context, entry.id, 'loading'),
+        ),
+        'browsing' => const ExchangeAuthPage.browsing(
+          content: ExternalWebContentPreview(
+            message: 'External sign-in page is not rendered in the atlas.',
+          ),
+        ),
+        _ => ExchangeAuthPage.unavailable(
+          title: 'BULL Exchange',
+          message: 'Trading is unavailable.',
+          retryLabel: 'Retry',
+          onExit: exit,
+          onRetry: () {},
+        ),
+      };
+    },
   );
 }

@@ -8,6 +8,7 @@ import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
+import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -1612,26 +1613,40 @@ void main() {
     tester,
   ) async {
     final entry = entryOf('exchange-kyc');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
     final failure = find.text('Could not load verification. Tap to retry.');
     expect(failure, findsOneWidget);
+    final progress = find.byType(BullFadingLinearProgress);
     await tester.tap(failure);
     await tester.pump();
     expect(failure, findsNothing);
-    final progress = find.byType(BullFadingLinearProgress);
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
 
     await tester.tap(find.text('Loading'));
-    // Indeterminate progress keeps scheduling frames while the menu opens.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Host webview slot').last);
+    await tester.tap(find.text('Verification WebView').last);
     await tester.pumpAndSettle();
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isFalse);
     expect(
-      find.text('Host webview slot: external page not rendered'),
+      find.text('External verification page is not rendered in the atlas.'),
       findsOneWidget,
     );
+    expect(_location(tester), entry.path);
+  });
+
+  testWidgets('auth previews the native browsing state without a website', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-auth');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    expect(find.text('Trading is unavailable.'), findsOneWidget);
+    await tester.tap(find.text('Unavailable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign-in WebView').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Trading is unavailable.'), findsNothing);
+    expect(find.byType(ExternalWebContentPreview), findsOneWidget);
     expect(_location(tester), entry.path);
   });
 
