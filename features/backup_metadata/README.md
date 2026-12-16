@@ -52,6 +52,10 @@ Free-text fields (label records, wallet names, BIP85 aliases) are checked before
 
 One private encrypted database (SQLCipher raw key held by `secrets` under the module key `backup_metadata`) keeps the journal, the configured destination and each group's installation-stable id, partitioned by view: each view has its own selection, lineage and ids. Remote deletion only follows a journaled object id of the view's own lineage, so a lost or unreadable journal deletes nothing and a file name found at the destination is never trusted. Folder generations are recorded with a byte fingerprint, so a same-ID generation without a valid receipt never skips a write or prunes the last readable copy. If the key is unavailable the store refuses to open; it never falls back to an unencrypted file.
 
+## Retention
+
+BULL keeps the three latest verified generations of each group, but only among the generations this installation's own journal records for the view. A generation written by another installation (another phone on the same account, or this phone before a reinstall or a `pm clear`, including before a 2-in-1 vault recovery) is never pruned by this installation, so a destination can hold more than three copies of the same wallet. This is deliberate: an installation cannot tell an old copy of its own from the live copies of another device that shares the account, and deleting the latter would silently drop that device's backups.
+
 ## Destinations
 
 The app wires Google Drive (`appDataFolder`) everywhere and, on Android, a custom location: the system folder picker (Storage Access Framework) grants a persistable tree permission, and the journal keeps that grant with its write receipts in its `folder_grant` table, so later backups reuse the folder without a new pick.
