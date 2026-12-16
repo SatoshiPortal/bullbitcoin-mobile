@@ -80,6 +80,19 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
                 ? false
                 : null,
             clearScreenPrivacy: !_manualPrivacy && event.network == null,
+            // The Data backup row exists only on a developer network.
+            clearDataBackup:
+                (event.network ?? Environment.mainnet) == Environment.mainnet,
+          ),
+        ),
+      ),
+    );
+    on<_WizardDataBackupPicked>(
+      (event, emit) => emit(
+        state.copyWith(
+          choices: state.choices.copyWith(
+            dataBackup: event.enabled,
+            clearDataBackup: event.enabled == null,
           ),
         ),
       ),
