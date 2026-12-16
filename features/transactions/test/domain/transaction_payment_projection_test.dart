@@ -105,7 +105,14 @@ void main() {
             walletId: 'source',
           ).copyWith(feeSat: 17),
         ),
+        settlement: walletTx(
+          'payout',
+          walletId: 'destination',
+          incoming: true,
+        ).copyWith(network: LiquidNetwork.testnet, amountSat: 990),
       );
+      expect(source.signedActualAmountSat, 990);
+      expect(source.detailsSourceDebitSat, 1017);
       expect(source.feeSummary()?.lines, [
         (fee: DetailsFee.transaction, sats: 17),
         (fee: DetailsFee.swap, sats: 10),
@@ -132,6 +139,14 @@ void main() {
       expect(quoted.feeSummary()?.isEstimate, isTrue);
     },
   );
+
+  test('an exchange transfer cannot show a debit without a funding fee', () {
+    final payment = TransactionPaymentProjection(
+      Transaction(orderSwap: orderSwap(destinationWalletId: 'destination')),
+    );
+    expect(payment.sourceDebitSat, 1000);
+    expect(payment.detailsSourceDebitSat, isNull);
+  });
 
   test('a forward payout cannot stand in for an unidentified refund', () {
     final swap = Swap.chain(

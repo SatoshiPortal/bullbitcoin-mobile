@@ -226,10 +226,13 @@ final class TransactionPaymentProjection {
   /// reduction. A refund sheet still describes its original lockup separately.
   int? get detailsSourceDebitSat {
     final swap = transaction?.swap;
-    if (swap is! ChainSwap || isRefund) return sourceDebitSat;
+    if (isRefund || (swap is! ChainSwap && !isInternalTransfer)) {
+      return sourceDebitSat;
+    }
     final principal = sourceDebitSat;
     final fee = _nonNegative(
-      _sourceFundingTransaction?.feeSat ?? swap.fees?.lockupFee,
+      _sourceFundingTransaction?.feeSat ??
+          (swap is ChainSwap ? swap.fees?.lockupFee : null),
     );
     return principal == null || fee == null ? null : principal + fee;
   }
