@@ -1041,6 +1041,63 @@ void main() {
         await presentation.close();
       });
     }
+
+    testWidgets('the result action stays on screen on a small phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backup = reactivation(state: data.DriveBackupState.off);
+      final presentation = restoring(
+        const Ok(data.DriveBackupRestored(counts)),
+        backup.usecase,
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      final anchor = GlobalKey();
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: SizedBox(key: anchor),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      final outcome = startVaultKeyFetch(
+        anchor.currentContext as BuildContext,
+        input: 'ab' * 32,
+        inputType: InputType.vaultKey,
+      );
+      unawaited(
+        Navigator.of(anchor.currentContext as BuildContext).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                FetchVaultKeyView(withVaultKey: true, outcome: outcome),
+          ),
+        ),
+      );
+      final gotIt = find.widgetWithText(BullButton, 'Got it');
+      for (var i = 0; i < 120 && gotIt.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Wallet recovered'), findsOneWidget);
+      expect(find.text('Data backup is on'), findsOneWidget);
+      final rect = tester.getRect(gotIt);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(360));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
   });
 
   testWidgets('the result cannot be left while the data is being restored', (
