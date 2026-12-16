@@ -657,6 +657,37 @@ void main() {
     expect(cubit.state.driveOffer, isNull);
   });
 
+  test(
+    'a folder is read with write access only for a live data backup',
+    () async {
+      final drive = _Drive();
+      final data = BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => null,
+        readLocalDefault: () async => DriveBackupState.off,
+      );
+      final folder = BackUpFolderVaultDataUsecase(
+        () async => null,
+        ({required writable}) async => const Err(VaultStorageFailure()),
+        (_) async => null,
+      );
+      var available = true;
+      final cubit = setupDrive(
+        drive,
+        data,
+        folderData: folder,
+        dataAvailable: () => available,
+      );
+      addTearDown(cubit.close);
+      expect(cubit.readFolderAsDataBackup, isTrue);
+      available = false;
+      expect(cubit.readFolderAsDataBackup, isFalse);
+      final without = setupDrive(drive, data, dataAvailable: () => true);
+      addTearDown(without.close);
+      expect(without.readFolderAsDataBackup, isFalse);
+    },
+  );
+
   testWidgets('a declined Drive connection is not cached and can be retried', (
     tester,
   ) async {
