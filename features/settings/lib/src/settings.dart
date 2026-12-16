@@ -45,6 +45,7 @@ import 'package:go_router/go_router.dart';
 import 'package:exchange/exchange.dart';
 import 'package:electrum/setup.dart';
 import 'package:background_tasks/background_tasks.dart';
+import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +120,7 @@ class Settings {
   final SetEnvironmentUsecase _setEnvironment;
   final SetIsDevModeUsecase _setDevMode;
   final SetIsSuperuserUsecase _setSuperuser;
+  final List<WidgetBuilder> _developerSwitches;
   SettingsCubit? _state;
 
   Settings._(
@@ -129,6 +131,7 @@ class Settings {
     this._setEnvironment,
     this._setDevMode,
     this._setSuperuser,
+    this._developerSwitches,
   );
 
   static Settings open({
@@ -139,6 +142,7 @@ class Settings {
     required PayjoinPolicyAccess payjoin,
     required BackgroundSchedule backgroundSchedule,
     required String notificationChannelId,
+    List<WidgetBuilder> developerSwitches = const [],
   }) {
     final disclaimer = PayjoinDisclaimerRepositoryImpl();
     final setPayjoinEnabled = SetPayjoinEnabledUsecase(
@@ -215,6 +219,7 @@ class Settings {
       setEnvironment,
       setDevMode,
       setSuperuser,
+      developerSwitches,
     );
   }
 
@@ -238,6 +243,18 @@ class Settings {
 
   bool get isSuperuser => _cubit.state.isSuperuser ?? false;
 
+  /// Developer options are offered only with superuser and dev mode together,
+  /// the rule that already gates the network selection.
+  bool get developerOptionsEnabled =>
+      _cubit.state.isSuperuser == true && _cubit.state.isDevModeEnabled == true;
+
+  Stream<bool> watchDeveloperOptions() => _cubit.stream
+      .where((state) => state.storedSettings != null)
+      .map(
+        (state) => state.isSuperuser == true && state.isDevModeEnabled == true,
+      )
+      .distinct();
+
   Stream<bool> watchSuperuser() => _cubit.stream
       .where((state) => state.storedSettings != null)
       .map((state) => state.isSuperuser ?? false);
@@ -248,7 +265,7 @@ class Settings {
       unawaited(cubit.init());
       return cubit;
     },
-    child: child,
+    child: DeveloperSwitchesScope(switches: _developerSwitches, child: child),
   );
 
   static SingleChildWidget failureListener({

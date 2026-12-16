@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'generated/l10n/settings_localizations.dart';
 
 export 'generated/l10n/settings_localizations.dart';
+export 'src/developer_switches.dart' show DeveloperSwitchesScope;
 export 'src/presentation/settings_search.dart' show searchSettings;
 export 'src/data/background_preferences_repository_impl.dart';
 export 'src/data/payjoin_disclaimer_repository_impl.dart';
