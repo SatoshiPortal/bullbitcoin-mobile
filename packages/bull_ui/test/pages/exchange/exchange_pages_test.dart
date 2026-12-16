@@ -41,6 +41,33 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  _testPage('empty limit orders keeps the inset ink and a full tap target', (
+    tester,
+  ) async {
+    var creates = 0;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeLimitOrdersCard.empty(
+          title: 'Limit orders',
+          onCreate: () => creates++,
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(ExchangeLimitOrdersCard));
+    final ink = find.byType(InkWell);
+    expect(tester.getRect(ink), card.deflate(16));
+    final icon = tester.getRect(find.byIcon(Icons.multiline_chart));
+    final title = tester.getRect(find.text('Limit orders'));
+    expect(title.left - icon.right, 12);
+    await _guidelines(tester);
+
+    await tester.tapAt(card.topLeft + const Offset(4, 4));
+    expect(creates, 1);
+    await tester.tap(find.text('Limit orders'));
+    expect(creates, 2);
+  });
+
   for (final (name, control) in [
     ('loading', const BullShimmerLine(width: 48)),
     ('retry', const TextButton(onPressed: _noop, child: Text('Check again'))),

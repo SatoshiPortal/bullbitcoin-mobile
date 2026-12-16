@@ -102,25 +102,33 @@ class _EmptyLimitOrdersRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      onTap: onCreate,
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: Row(
-          children: [
-            const Icon(Icons.multiline_chart),
-            const Gap(BullSpacing.sm),
-            Expanded(
-              child: BullText(
-                title,
-                role: BullTextRole.body,
-                fontWeight: FontWeight.w500,
-              ),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onCreate,
+        // The padding enlarges the tap target without enlarging the ink.
+        child: Padding(
+          padding: const EdgeInsets.all(BullSpacing.md),
+          child: InkWell(
+            excludeFromSemantics: true,
+            onTap: onCreate,
+            child: Row(
+              children: [
+                const Icon(Icons.multiline_chart),
+                const Gap(BullSpacing.sm),
+                Expanded(
+                  child: BullText(
+                    title,
+                    role: BullTextRole.body,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
             ),
-            const Icon(Icons.chevron_right),
-          ],
+          ),
         ),
       ),
     ),
