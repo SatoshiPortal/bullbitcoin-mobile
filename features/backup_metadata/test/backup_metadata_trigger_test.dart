@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/data_backup_availability.dart';
+import 'package:backup_metadata/src/data/data_backup_flag_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/read_data_backup_flag_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/set_data_backup_flag_usecase.dart';
 import 'package:backup_metadata/src/domain/backup_metadata_failure.dart';
 import 'package:backup_metadata/src/domain/entities/backup_status.dart';
 import 'package:backup_metadata/src/domain/repositories/backup_metadata_repository.dart';
@@ -76,8 +79,12 @@ void main() {
     'a configured backup keeps running while data backup is hidden',
     () async {
       final developer = StreamController<bool>.broadcast();
-      final availability = DataBackupAvailability(
+      final flag = DataBackupFlagRepository(
         BackupMetadataStore(path: '/nonexistent/journal', key: testJournalKey),
+      );
+      final availability = DataBackupAvailability(
+        ReadDataBackupFlagUsecase(flag),
+        SetDataBackupFlagUsecase(flag),
         developerOptions: false,
         developerOptionsChanges: developer.stream,
       );
