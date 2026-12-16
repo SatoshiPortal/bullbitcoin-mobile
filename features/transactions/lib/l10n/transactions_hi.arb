@@ -803,5 +803,6 @@
   "txDetailsTotalDebit": "कुल डेबिट",
   "txDetailsNetworkFee": "नेटवर्क शुल्क",
   "txDetailsLockupAmount": "लॉक की गई राशि",
-  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता"
+  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
+  "txDetailsFeeAdjustment": "शुल्क समायोजन"
 }

@@ -286,5 +286,6 @@
   "txDetailsTotalDebit": "Ընդհանուր գանձում",
   "txDetailsNetworkFee": "Ցանցի վճարներ",
   "txDetailsLockupAmount": "Կողպված գումար",
-  "txDetailsUnconfidentialAddress": "Ոչ գաղտնի հասցե"
+  "txDetailsUnconfidentialAddress": "Ոչ գաղտնի հասցե",
+  "txDetailsFeeAdjustment": "Միջնորդավճարների ճշգրտում"
 }

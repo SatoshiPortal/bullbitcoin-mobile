@@ -287,5 +287,6 @@
   "txDetailsTotalDebit": "总扣款",
   "txDetailsNetworkFee": "网络费",
   "txDetailsLockupAmount": "锁定金额",
-  "txDetailsUnconfidentialAddress": "非保密地址"
+  "txDetailsUnconfidentialAddress": "非保密地址",
+  "txDetailsFeeAdjustment": "手续费调整"
 }

@@ -351,5 +351,6 @@
   "txDetailsTotalDebit": "Débito total",
   "txDetailsNetworkFee": "Comisiones de red",
   "txDetailsLockupAmount": "Importe bloqueado",
-  "txDetailsUnconfidentialAddress": "Dirección no confidencial"
+  "txDetailsUnconfidentialAddress": "Dirección no confidencial",
+  "txDetailsFeeAdjustment": "Ajuste de comisiones"
 }

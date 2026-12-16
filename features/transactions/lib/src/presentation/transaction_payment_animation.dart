@@ -2,7 +2,8 @@ import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:clock/clock.dart';
-import 'package:exchange/exchange.dart' show BuyOrder, Order, OrderPayinStatus;
+import 'package:exchange/exchange.dart'
+    show BuyOrder, Order, OrderPayinStatus, OrderType;
 import 'package:primitives/primitives.dart' show ConvertAmount;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
@@ -643,7 +644,12 @@ TransactionPaymentAnimation? _payinOrder(
 }
 
 int? _orderDisplaySats(Order order) {
-  final (value, unit) = order.amountAndCurrencyToDisplay();
+  final (value, unit) = orderAmountInDisplayUnit(
+    order,
+    order.orderType == OrderType.sell
+        ? DetailsOrderLeg.payin
+        : DetailsOrderLeg.payout,
+  );
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
 }
 

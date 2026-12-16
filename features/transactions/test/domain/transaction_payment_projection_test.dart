@@ -9,6 +9,7 @@ import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
+import 'package:transactions/src/presentation/transaction_details_model.dart';
 import 'package:transactions/src/presentation/transaction_payment_animation.dart';
 
 import '../presentation/animation_fixtures.dart';
@@ -105,7 +106,14 @@ void main() {
             walletId: 'source',
           ).copyWith(feeSat: 17),
         ),
+        settlement: walletTx(
+          'payout',
+          walletId: 'destination',
+          incoming: true,
+        ).copyWith(network: LiquidNetwork.testnet, amountSat: 990),
       );
+      expect(source.signedActualAmountSat, 990);
+      expect(source.detailsSourceDebitSat, 1017);
       expect(source.feeSummary()?.lines, [
         (fee: DetailsFee.transaction, sats: 17),
         (fee: DetailsFee.swap, sats: 10),
@@ -132,6 +140,14 @@ void main() {
       expect(quoted.feeSummary()?.isEstimate, isTrue);
     },
   );
+
+  test('an exchange transfer cannot show a debit without a funding fee', () {
+    final payment = TransactionPaymentProjection(
+      Transaction(orderSwap: orderSwap(destinationWalletId: 'destination')),
+    );
+    expect(payment.sourceDebitSat, 1000);
+    expect(payment.detailsSourceDebitSat, isNull);
+  });
 
   test('a forward payout cannot stand in for an unidentified refund', () {
     final swap = Swap.chain(
@@ -239,27 +255,63 @@ void main() {
     expect(observed.isEstimate, isFalse);
   });
 
-  for (final payout in [OrderSwapNetwork.liquid, OrderSwapNetwork.lightning]) {
-    test('external order swap to $payout uses source funding', () {
-      final swap = orderSwap(out: payout);
-      final quoted = TransactionPaymentProjection(Transaction(orderSwap: swap));
-      expect(quoted.selectedLeg, TransactionPaymentLeg.source);
-      expect(quoted.amount?.magnitude, 1000);
-      expect(quoted.amount?.sign, DetailsSign.debit);
-      expect(quoted.isEstimate, isTrue);
-      final observed = TransactionPaymentProjection(
-        Transaction(
-          orderSwap: swap,
+  test('an external on-chain order swap uses source funding', () {
+    final swap = orderSwap(out: OrderSwapNetwork.liquid);
+    final quoted = TransactionPaymentProjection(Transaction(orderSwap: swap));
+    expect(quoted.selectedLeg, TransactionPaymentLeg.source);
+    expect(quoted.amount?.magnitude, 1000);
+    expect(quoted.amount?.sign, DetailsSign.debit);
+    expect(quoted.isEstimate, isTrue);
+    final observed = TransactionPaymentProjection(
+      Transaction(
+        orderSwap: swap,
+        walletTransaction: walletTx(
+          'payin',
+          walletId: 'source',
+        ).copyWith(amountSat: 1001),
+      ),
+    );
+    expect(observed.signedActualAmountSat, -1001);
+    expect(observed.isEstimate, isFalse);
+  });
+
+  test(
+    'an external Lightning order swap shows the invoice on both screens',
+    () {
+      final record = orderSwap(
+        out: OrderSwapNetwork.lightning,
+        status: OrderSwapLocalStatus.completed,
+      );
+      final state = TransactionDetailsState(
+        transaction: Transaction(
+          orderSwap: record,
           walletTransaction: walletTx(
             'payin',
             walletId: 'source',
-          ).copyWith(amountSat: 1001),
+          ).copyWith(amountSat: 1001, feeSat: 17),
         ),
       );
-      expect(observed.signedActualAmountSat, -1001);
-      expect(observed.isEstimate, isFalse);
-    });
-  }
+      final model = TransactionDetailsModel(state);
+      final status = transactionPaymentAnimation(
+        state,
+        TransactionsLocalizationsEn(),
+      );
+      expect(status?.amountSat, 990);
+      expect(model.hero?.magnitude, status?.amountSat);
+      expect(model.hero?.sign, DetailsSign.debit);
+      expect(model.payment.signedActualAmountSat, -990);
+      expect(model.payment.feeSummary()?.lines, [
+        (fee: DetailsFee.transaction, sats: 17),
+        (fee: DetailsFee.swap, sats: 11),
+      ]);
+
+      final pending = TransactionPaymentProjection(
+        Transaction(orderSwap: orderSwap(out: OrderSwapNetwork.lightning)),
+      );
+      expect(pending.amount?.magnitude, 990);
+      expect(pending.amount?.qualifier, DetailsQualifier.requested);
+    },
+  );
 
   test('a matching payout credit outranks the quote, including known zero', () {
     final record = orderSwap(
