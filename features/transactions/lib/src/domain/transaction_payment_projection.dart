@@ -35,6 +35,17 @@ typedef DetailsAmount = ({
 
 enum DetailsOrderLeg { payin, payout }
 
+(num, String) orderAmountInDisplayUnit(Order order, DetailsOrderLeg leg) {
+  final (amount, currency) = switch (leg) {
+    DetailsOrderLeg.payin => (order.payinAmount, order.payinCurrency),
+    DetailsOrderLeg.payout => (order.payoutAmount, order.payoutCurrency),
+  };
+  return switch (currency) {
+    'BTC' || 'LBTC' || 'L-BTC' => (ConvertAmount.btcToSats(amount), 'sats'),
+    _ => (amount, currency),
+  };
+}
+
 enum DetailsFee {
   transaction,
   lockup,
@@ -615,15 +626,13 @@ final class TransactionPaymentProjection {
       );
     }
     if (tx.order case final order?) {
-      final (amount, currency) = orderHeroLeg == DetailsOrderLeg.payin
-          ? (order.payinAmount, order.payinCurrency)
-          : (order.payoutAmount, order.payoutCurrency);
-      final signedMagnitude = currency == 'BTC' || currency == 'LBTC'
-          ? ConvertAmount.btcToSats(amount)
-          : amount;
+      final (signedMagnitude, currency) = orderAmountInDisplayUnit(
+        order,
+        orderHeroLeg,
+      );
       return (
         magnitude: signedMagnitude.abs(),
-        currency: currency == 'BTC' || currency == 'LBTC' ? 'sats' : currency,
+        currency: currency,
         sign: isExpiredUnfundedBuy
             ? DetailsSign.none
             : order.isIncoming && signedMagnitude >= 0
