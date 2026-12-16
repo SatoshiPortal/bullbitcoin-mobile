@@ -1199,5 +1199,13 @@
   "sendReviewChange": "Change",
   "@sendReviewChange": {
     "description": "Transaction confirmation: Change"
+  },
+  "sendReviewTransferId": "Transfer ID",
+  "@sendReviewTransferId": {
+    "description": "Chain transfer identifier in Send review"
+  },
+  "sendReviewOrderNumber": "Order number",
+  "@sendReviewOrderNumber": {
+    "description": "Exchange order reference in Send review"
   }
 }

@@ -151,7 +151,15 @@ final class SendReview {
         isLightningSwapReview(state) ||
         state.lightningInvoice != null ||
         state.paymentRequest is Bolt11PaymentRequest;
-    final reference = state.lightningSwapReference ?? state.chainSwap?.id;
+    final reference = switch (state) {
+      SendState(lightningSwap: final swap?) => (loc.sendSwapId, swap.id),
+      SendState(lightningOrder: OrderSwapRecord(order: final order?)) => (
+        loc.sendReviewOrderNumber,
+        order.orderNumber.toString(),
+      ),
+      SendState(chainSwap: final swap?) => (loc.sendReviewTransferId, swap.id),
+      _ => null,
+    };
     final fee = amounts.fee;
     final debit = amounts.debit;
     final note = state.label;
@@ -191,11 +199,11 @@ final class SendReview {
               : ReviewIdentifierKind.address,
           network: wallet is SendWalletSp ? null : _recipientNetwork,
         ),
-      if (reference != null)
+      if (reference case (final label, final value))
         reviewIdentifier(
           context,
-          label: loc.sendSwapId,
-          value: reference,
+          label: label,
+          value: value,
           kind: ReviewIdentifierKind.copyOnly,
         ),
       if (state.isToSelf == true)

@@ -321,5 +321,7 @@
   "sendReviewTotalOutputs": "Total de salidas",
   "sendReviewInput": "Entrada {number}",
   "sendReviewOutput": "Salida {number}",
-  "sendReviewChange": "Cambio"
+  "sendReviewChange": "Cambio",
+  "sendReviewTransferId": "ID de transferencia",
+  "sendReviewOrderNumber": "Número de orden"
 }

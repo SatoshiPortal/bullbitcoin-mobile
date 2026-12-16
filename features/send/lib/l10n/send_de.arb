@@ -231,5 +231,7 @@
   "sendReviewTotalOutputs": "Ausgänge gesamt",
   "sendReviewInput": "Eingang {number}",
   "sendReviewOutput": "Ausgang {number}",
-  "sendReviewChange": "Wechselgeld"
+  "sendReviewChange": "Wechselgeld",
+  "sendReviewTransferId": "Transfer-ID",
+  "sendReviewOrderNumber": "Auftragsnummer"
 }

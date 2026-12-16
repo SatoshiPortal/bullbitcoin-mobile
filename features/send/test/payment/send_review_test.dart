@@ -1,11 +1,17 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
+import 'package:send/setup.dart' show SendLocalizations;
 import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/transactions.dart';
 
@@ -30,6 +36,126 @@ PayjoinSenderSession _sender() => PayjoinSenderSession(
 );
 
 void main() {
+  Future<void> pumpFacts(
+    WidgetTester tester,
+    SendState state, {
+    bool hidden = false,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.light),
+      localizationsDelegates: [
+        bullUiLocalizationsDelegate,
+        ...SendLocalizations.localizationsDelegates,
+      ],
+      home: Scaffold(
+        body: BullAmountScope(
+          snapshot: BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: hidden,
+            isReady: true,
+          ),
+          writeUnit: (_) async => false,
+          child: Builder(
+            builder: (context) => SingleChildScrollView(
+              child: BullDetailsTable(
+                items: SendReview(context, state, BitcoinUnit.sats).facts(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  final now = DateTime.utc(2026);
+  final chain = Swap.chain(
+    id: 'chain-reference-with-all-characters',
+    keyIndex: 0,
+    type: SwapType.bitcoinToLiquid,
+    status: SwapStatus.pending,
+    network: BitcoinNetwork.mainnet,
+    creationTime: now,
+    sendWalletId: 'source',
+    paymentAddress: 'fixture',
+    paymentAmount: 100000,
+  ) as ChainSwap;
+  final lightning = Swap.lnSend(
+    id: 'lightning-reference-with-all-characters',
+    keyIndex: 0,
+    type: SwapType.bitcoinToLightning,
+    status: SwapStatus.pending,
+    network: BitcoinNetwork.mainnet,
+    creationTime: now,
+    sendWalletId: 'source',
+    invoice: 'test-invoice',
+    paymentAddress: 'fixture',
+    paymentAmount: 100000,
+  ) as LnSendSwap;
+  const orderNumber = 1234567890123456;
+  final order = OrderSwapRecord(
+    localId: 'local-reference',
+    purpose: OrderSwapPurpose.sendLightning,
+    network: BitcoinNetwork.mainnet,
+    inNetwork: OrderSwapNetwork.bitcoin,
+    outNetwork: OrderSwapNetwork.lightning,
+    isInAmountFixed: true,
+    requestedAmountSat: BigInt.from(100000),
+    destination: 'test-invoice',
+    fallback: 'fixture',
+    createdAt: now,
+    localStatus: OrderSwapLocalStatus.creating,
+    order: OrderSwap(
+      orderId: 'order',
+      orderNumber: orderNumber,
+      inNetwork: OrderSwapNetwork.bitcoin,
+      outNetwork: OrderSwapNetwork.lightning,
+      payinAmountSat: BigInt.from(100000),
+      payoutAmountSat: BigInt.from(99900),
+      payinCurrency: 'BTC',
+      payoutCurrency: 'BTC',
+      payinMethod: 'bitcoin',
+      payoutMethod: 'lightning',
+      orderType: 'swap',
+      orderStatus: 'pending',
+      payinStatus: 'pending',
+      payoutStatus: 'pending',
+      messageCode: '',
+      createdAt: now,
+      confirmationDeadline: now.add(const Duration(minutes: 10)),
+    ),
+  );
+  for (final (state, label, reference) in [
+    (_payment().copyWith(chainSwap: chain), 'Transfer ID', chain.id),
+    (_payment().copyWith(lightningSwap: lightning), 'Swap ID', lightning.id),
+    (
+      _payment().copyWith(lightningOrder: order),
+      'Order number',
+      '$orderNumber',
+    ),
+  ]) {
+    testWidgets('$label copies the entire reference', (tester) async {
+      String? copied;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String value}
+            when call.method == 'Clipboard.setData') {
+          copied = value;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await pumpFacts(tester, state);
+      expect(find.text(label), findsOneWidget);
+      await tester.tap(find.text(bullShortIdentifier(reference)));
+      expect(copied, reference);
+      expect(find.byType(BullIdentifierSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    });
+  }
+
   for (final fee in <int?>[null, 17]) {
     test('max-send review projects all prepared recipients with fee $fee', () {
       final amounts = SendReviewAmounts.payment(

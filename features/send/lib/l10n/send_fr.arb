@@ -322,5 +322,7 @@
   "sendReviewTotalOutputs": "Total des sorties",
   "sendReviewInput": "Entrée {number}",
   "sendReviewOutput": "Sortie {number}",
-  "sendReviewChange": "Monnaie rendue"
+  "sendReviewChange": "Monnaie rendue",
+  "sendReviewTransferId": "Identifiant du transfert",
+  "sendReviewOrderNumber": "Numéro de commande"
 }
