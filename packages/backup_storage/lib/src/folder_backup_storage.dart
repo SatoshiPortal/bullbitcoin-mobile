@@ -394,7 +394,7 @@ final class FolderBackupStorage implements BackupStorage {
   @override
   Future<Result<StorageReadSession, BackupStorageFailure>>
   authorizeForDiscovery() async {
-    final picked = await _pick();
+    final picked = await _pick(discovery: true);
     if (picked is Err<Map<Object?, Object?>, BackupStorageFailure>) {
       return Err(picked.failure);
     }
@@ -425,9 +425,13 @@ final class FolderBackupStorage implements BackupStorage {
     return opened;
   }
 
-  Future<Result<Map<Object?, Object?>, BackupStorageFailure>> _pick() => _run(
+  Future<Result<Map<Object?, Object?>, BackupStorageFailure>> _pick({
+    bool discovery = false,
+  }) => _run(
     _pickerDeadline,
-    (_) => _invokeMap('pick', null),
+    (_) => _invokeMap('pick', null, {
+      'purpose': discovery ? 'discovery' : 'configuration',
+    }),
     exclusive: false,
     op: 'pick',
   );

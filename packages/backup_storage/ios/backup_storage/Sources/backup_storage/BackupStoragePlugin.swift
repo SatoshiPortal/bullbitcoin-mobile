@@ -20,8 +20,20 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
 
     private struct Pick {
         let result: FlutterResult
-        let writable: Bool?
+        let purpose: PickPurpose
         let deadline: DispatchTime
+    }
+
+    private enum PickPurpose {
+        case configuration, discovery, vault(writable: Bool)
+
+        var requiresWrite: Bool {
+            switch self {
+            case .configuration: return true
+            case .discovery: return false
+            case let .vault(writable): return writable
+            }
+        }
     }
 
     private struct Selection {
@@ -53,14 +65,17 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "pick":
-            pick(result, writable: nil)
+            let args = call.arguments as? [String: Any]
+            let purpose: PickPurpose = args?["purpose"] as? String == "discovery"
+                ? .discovery : .configuration
+            pick(result, purpose: purpose)
         case "pickVaultFolder":
             guard let args = call.arguments as? [String: Any],
                   let writable = args["writable"] as? Bool else {
                 result(FlutterError(code: "unexpected", message: nil, details: nil))
                 return
             }
-            pick(result, writable: writable)
+            pick(result, purpose: .vault(writable: writable))
         case "inspect", "list", "listBounded", "create", "read", "delete",
              "closeSelection", "persistSelection", "release":
             schedule(call, result: result)
@@ -100,7 +115,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         }
     }
 
-    private func pick(_ result: @escaping FlutterResult, writable: Bool?) {
+    private func pick(_ result: @escaping FlutterResult, purpose: PickPurpose) {
         guard picker == nil, var presenter = registrar?.viewController else {
             result(FlutterError(code: "unavailable", message: nil, details: nil))
             return
@@ -118,7 +133,7 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
         dialog.allowsMultipleSelection = false
         let deadline = DispatchTime.now() + 115
         picker = dialog
-        pendingPick = Pick(result: result, writable: writable, deadline: deadline)
+        pendingPick = Pick(result: result, purpose: purpose, deadline: deadline)
         presenter.present(dialog, animated: true)
 
         DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self, weak dialog] in
@@ -153,8 +168,8 @@ public final class BackupStoragePlugin: NSObject, FlutterPlugin, UIDocumentPicke
                 guard let url = urls.first else { throw FolderError.revoked }
                 return try self.withScope(url) {
                     var info = try self.inspect(url)
-                    if pick.writable != false { try self.checkWritable(url) }
-                    if let writable = pick.writable {
+                    if pick.purpose.requiresWrite { try self.checkWritable(url) }
+                    if case let .vault(writable) = pick.purpose {
                         guard DispatchTime.now() < pick.deadline else { throw FolderError.unavailable }
                         let lease = UUID().uuidString
                         self.selections[lease] = Selection(url: url, writable: writable)
