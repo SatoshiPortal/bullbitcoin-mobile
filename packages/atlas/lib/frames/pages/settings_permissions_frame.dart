@@ -35,11 +35,27 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
         context,
         title: 'Error Reporting Program',
         paragraphs: const [
-          'Help us improve Bull by contributing to our error reporting program.',
-          'Bull Bitcoin sends minimized error reports containing app version, device and operating-system metadata, and a random installation identifier when something breaks. Wallet and transaction payloads are removed. The app may also send diagnostic logs.',
-          'This lets us see how many users each bug affects and prioritize fixes accordingly, without it, we have no way to measure impact.',
-          "Reports go only to Bull's server, never to third parties.",
-          'Bull Bitcoin is open source, so you can verify what is sent.',
+          (
+            text: 'Help us improve Bull by contributing to our error reporting program.',
+            emphasized: false,
+          ),
+          (
+            text: 'Bull Bitcoin sends minimized error reports containing app version, device and operating-system metadata, and a random installation identifier when something breaks. Wallet and transaction payloads are removed. The app may also send diagnostic logs.',
+            emphasized: true,
+          ),
+          (
+            text: 'This lets us see how many users each bug affects and prioritize fixes accordingly, without it, we have no way to measure impact.',
+            emphasized: false,
+          ),
+          (
+            text: "Reports go only to Bull's server, never to third parties.",
+            emphasized: false,
+          ),
+          (
+            text:
+                'Bull Bitcoin is open source, so you can verify what is sent.',
+            emphasized: true,
+          ),
         ],
         cancelLabel: 'Cancel',
         acceptLabel: 'Accept',

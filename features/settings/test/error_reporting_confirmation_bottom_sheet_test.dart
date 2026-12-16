@@ -174,6 +174,24 @@ void main() {
       final loc = SettingsLocalizations.of(
         tester.element(find.byType(BottomSheet)),
       );
+      final paragraphs = [
+        loc.errorReportingProgramDescriptionP1,
+        loc.errorReportingProgramDescriptionP2,
+        loc.errorReportingProgramDescriptionP3,
+        loc.errorReportingProgramDescriptionP4,
+        loc.errorReportingProgramDescriptionP5,
+      ];
+      final weights = [
+        for (final paragraph in paragraphs)
+          tester.widget<Text>(find.text(paragraph)).style?.fontWeight,
+      ];
+      expect(weights, [
+        contextBodyWeight(tester, paragraphs.first),
+        FontWeight.bold,
+        contextBodyWeight(tester, paragraphs.first),
+        contextBodyWeight(tester, paragraphs.first),
+        FontWeight.bold,
+      ]);
       final cancel = find.text(loc.errorReportingCancelButton);
       await tester.ensureVisible(cancel);
       await tester.tap(cancel);
@@ -194,6 +212,9 @@ void main() {
     });
   }
 }
+
+FontWeight? contextBodyWeight(WidgetTester tester, String paragraph) =>
+    tester.element(find.text(paragraph)).bullType.body.fontWeight;
 
 Future<void> _pump(
   WidgetTester tester,

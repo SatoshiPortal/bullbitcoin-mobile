@@ -59,7 +59,7 @@ Future<void> showRestartRequiredDialog(
 Future<bool?> showErrorReportingConsent(
   BuildContext context, {
   required String title,
-  required List<String> paragraphs,
+  required List<({String text, bool emphasized})> paragraphs,
   required String cancelLabel,
   required String acceptLabel,
 }) => BullBottomSheet.show<bool>(
@@ -74,7 +74,7 @@ Future<bool?> showErrorReportingConsent(
 
 class _ErrorReportingConsent extends StatelessWidget {
   final String title;
-  final List<String> paragraphs;
+  final List<({String text, bool emphasized})> paragraphs;
   final String cancelLabel;
   final String acceptLabel;
 
@@ -110,10 +110,10 @@ class _ErrorReportingConsent extends StatelessWidget {
             for (final (index, paragraph) in paragraphs.indexed) ...[
               if (index > 0) const SizedBox(height: 8),
               Text(
-                paragraph,
+                paragraph.text,
                 style: context.bullType.body.copyWith(
                   color: context.appColors.secondary.withValues(alpha: 0.7),
-                  fontWeight: index == 1 ? FontWeight.bold : null,
+                  fontWeight: paragraph.emphasized ? FontWeight.bold : null,
                 ),
                 textAlign: TextAlign.justify,
               ),
