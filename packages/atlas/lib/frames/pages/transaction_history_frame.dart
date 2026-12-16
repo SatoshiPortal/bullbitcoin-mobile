@@ -22,8 +22,6 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     (id: 'sample-send', sats: -56000, status: '4 hours ago', pending: false),
   ];
   static const _filters = ['All', 'Send', 'Receive'];
-  static final _today = DateTime(2026, 12, 16);
-  static final _pendingDay = DateTime(2026, 12, 17);
   int _filter = 0;
 
   @override
@@ -31,11 +29,14 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final pendingDay = DateTime(now.year, now.month, now.day + 1);
         final byDay = <int, List<TransactionHistoryRowBuilder>>{};
         for (final fixture in _fixtures) {
           final outgoing = fixture.sats < 0;
           if (_filter == 1 && !outgoing || _filter == 2 && outgoing) continue;
-          final day = fixture.pending ? _pendingDay : _today;
+          final day = fixture.pending ? pendingDay : today;
           (byDay[day.millisecondsSinceEpoch] ??= []).add(
             (context) => TransactionHistoryRowData(
               key: ValueKey(fixture.id),
@@ -54,34 +55,26 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
             ),
           );
         }
-        return BullAmountScope(
-          snapshot: const BullAmountSnapshot(
-            unit: .sats,
-            hideAmounts: false,
-            isReady: true,
-          ),
-          writeUnit: (_) async => false,
-          child: TransactionHistoryPage(
-            title: 'Transactions',
-            exportLabel: 'Export CSV',
-            loadingMessage: 'Loading transactions…',
-            pendingLabel: 'Pending',
-            todayLabel: 'Today',
-            yesterdayLabel: 'Yesterday',
-            emptyMessage: 'No transactions yet.',
-            filters: [
-              for (var i = 0; i < _filters.length; i++)
-                TransactionHistoryFilterData(
-                  title: _filters[i],
-                  isSelected: _filter == i,
-                  onTap: () => setPageState(() => _filter = i),
-                ),
-            ],
-            itemsByDay: byDay,
-            onBack: () => context.go('/wallet'),
-            onExport: () => context.go('/transactions/export'),
-            onRefresh: () async {},
-          ),
+        return TransactionHistoryPage(
+          title: 'Transactions',
+          exportLabel: 'Export CSV',
+          loadingMessage: 'Loading transactions…',
+          pendingLabel: 'Pending',
+          todayLabel: 'Today',
+          yesterdayLabel: 'Yesterday',
+          emptyMessage: 'No transactions yet.',
+          filters: [
+            for (var i = 0; i < _filters.length; i++)
+              TransactionHistoryFilterData(
+                title: _filters[i],
+                isSelected: _filter == i,
+                onTap: () => setPageState(() => _filter = i),
+              ),
+          ],
+          itemsByDay: byDay,
+          onBack: () => context.go('/wallet'),
+          onExport: () => context.go('/transactions/export'),
+          onRefresh: () async {},
         );
       },
     ),

@@ -29,7 +29,6 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
     (type: 'Buy', amount: '150,000 sats', status: '2 hours ago'),
     (type: 'Sell', amount: '125.00 CAD', status: '4 hours ago'),
   ];
-  static final _day = DateTime(2026, 12, 16).millisecondsSinceEpoch;
   String _filter = 'All';
 
   @override
@@ -37,6 +36,12 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
+        final now = DateTime.now();
+        final day = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).millisecondsSinceEpoch;
         final rows = <TransactionHistoryRowBuilder>[
           for (final order in _orders)
             if (_filter == 'All' || _filter == order.type)
@@ -70,7 +75,7 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
                 onTap: () => setPageState(() => _filter = filter),
               ),
           ],
-          itemsByDay: {if (rows.isNotEmpty) _day: rows},
+          itemsByDay: {if (rows.isNotEmpty) day: rows},
           onBack: () => AtlasLink.back(context),
           onExport: () => AtlasLink.open(context, 'activity-export'),
           onRefresh: () async {},
