@@ -35,7 +35,6 @@ class ExchangeSettingsFrame extends StatelessWidget {
 
       return ExchangeSettingsPage(
         title: 'Exchange Settings',
-        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         entries: websiteOnly
             ? const []
             : [
