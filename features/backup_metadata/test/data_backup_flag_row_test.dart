@@ -114,4 +114,32 @@ void main() {
     await tester.pump();
     expect(find.byType(BullSwitch), findsNothing);
   });
+
+  testWidgets('a choice stored by the wizard is the one every consumer reads', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    // The shell stores the wizard's choice before any screen exists.
+    final writer = await availability(tester, developerOptions: true);
+    await tester.runAsync(() => writer.setEnabled(true));
+
+    // The app then opens its own availability over the same journal.
+    final app = await availability(tester, developerOptions: true);
+    expect(app.listenable.value, isTrue, reason: 'Backups reads this value');
+    await pumpRow(tester, app);
+    expect(
+      tester
+          .getSemantics(named().last)
+          .flagsCollection
+          .isToggled
+          .toBoolOrNull(),
+      isTrue,
+      reason: 'App Settings shows the same value',
+    );
+
+    // Without superuser and the developer network it is not effective.
+    final hidden = await availability(tester, developerOptions: false);
+    expect(hidden.listenable.value, isFalse);
+    handle.dispose();
+  });
 }
