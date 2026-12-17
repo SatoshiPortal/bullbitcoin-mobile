@@ -215,7 +215,11 @@ void main() {
       await pumpFrame(tester, build(entryOf(id)));
       if (const {
         'accounts-wallet',
+        'tools-sp-coins',
+        'tools-sp-header-validation',
         'tools-sp-receive',
+        'tools-sp-scan',
+        'tools-sp-transaction',
         'move-swap',
         'move-swap-confirm',
       }.contains(id)) {
