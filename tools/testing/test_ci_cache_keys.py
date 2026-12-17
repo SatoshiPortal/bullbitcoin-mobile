@@ -135,6 +135,26 @@ class CiCacheKeysTest(unittest.TestCase):
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
 
+    def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
+        text = ANALYZE_YML.read_text(encoding="utf-8")
+        integration_job = _extract_top_job(text, "integration")
+
+        restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
+        self.assertIn("id: payjoin-fixtures-cache", restore)
+        self.assertIn("payjoin-fixtures-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
+        self.assertIn("tools/local_payjoin_mailrooms/Cargo.lock", restore)
+        self.assertIn("tools/local_payjoin_mailrooms/build-peer.sh", restore)
+
+        build = _extract_block(integration_job, "- name: Build missing Payjoin fixture binaries")
+        self.assertIn("cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml", build)
+        self.assertIn('[[ ! -x "$mailrooms_bin" ]]', build)
+        self.assertIn('[[ ! -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]', build)
+
+        save = _extract_block(integration_job, "- name: Save Payjoin fixture binaries on develop")
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/develop'", save)
+        self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-hit != 'true'", save)
+        self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-primary-key", save)
+
 
 if __name__ == "__main__":
     unittest.main()
