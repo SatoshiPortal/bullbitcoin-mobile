@@ -222,13 +222,13 @@ class TransactionHistoryEntry extends StatelessWidget {
   }
 
   static DateTime? _timestamp(Transaction tx) {
-    final order = tx.isOrder ? tx.order : null;
-    if (order != null) return order.completedAt;
     if (tx.isSwap) {
       return tx.isOngoingSwap
           ? null
           : tx.swap?.completionTime ?? tx.orderSwap?.order?.completedAt;
     }
+    final order = tx.isOrder ? tx.order : null;
+    if (order != null) return order.completedAt;
     return tx.isBitcoin || tx.isLiquid ? tx.timestamp : null;
   }
 }

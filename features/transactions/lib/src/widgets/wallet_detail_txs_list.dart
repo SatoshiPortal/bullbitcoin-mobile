@@ -63,6 +63,7 @@ class WalletDetailTxsList extends StatelessWidget {
                         ongoingSwaps: ongoingSwaps,
                         onDetailsClosed: refreshLabels,
                         walletScoped: true,
+                        flat: flat,
                       ),
                   ],
                 )
