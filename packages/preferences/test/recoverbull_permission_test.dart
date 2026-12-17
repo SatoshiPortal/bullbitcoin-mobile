@@ -218,4 +218,34 @@ void main() {
       );
     },
   );
+
+  for (final authorized in [false, true]) {
+    test('consent for mainnet with an unknown saved network '
+        'and authorization=$authorized', () async {
+      await settings(
+        environment: 'unknown',
+        superuser: authorized,
+        developer: authorized,
+      );
+
+      final result = await preferences.recoverBull.setPermission(
+        true,
+        server: Uri.parse(serverA),
+        environment: Environment.mainnet,
+      );
+
+      if (authorized) {
+        expect(
+          result,
+          isA<Err<void, PreferencesFailure>>().having(
+            (r) => r.failure,
+            'failure',
+            isA<PreferencesContextChangedFailure>(),
+          ),
+        );
+      } else {
+        expect(result, isA<Ok<void, PreferencesFailure>>());
+      }
+    });
+  }
 }

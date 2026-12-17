@@ -84,6 +84,7 @@ SettingsEntity _settings({bool isDevModeEnabled = true}) => SettingsEntity(
 class _SetAmountMode extends Mock implements SetAmountInputModeUsecase {}
 
 void main() {
+  late _MockSetIsSuperuserUsecase setIsSuperuserUsecase;
   late _MockSetIsDevModeUsecase setIsDevModeUsecase;
   late _MockRevokeSpWalletUsecase revokeSpWalletUsecase;
   late _MockCheckSpWalletSetupUsecase checkSpWalletSetupUsecase;
@@ -96,11 +97,14 @@ void main() {
     setAmountMode = _SetAmountMode();
     setCurrency = _MockSetCurrencyUsecase();
     syncCurrency = _MockSyncExchangeCurrencyUsecase();
+    setIsSuperuserUsecase = _MockSetIsSuperuserUsecase();
     setIsDevModeUsecase = _MockSetIsDevModeUsecase();
     revokeSpWalletUsecase = _MockRevokeSpWalletUsecase();
     checkSpWalletSetupUsecase = _MockCheckSpWalletSetupUsecase();
 
     when(() => setIsDevModeUsecase.execute(any()))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => setIsSuperuserUsecase.execute(false))
         .thenAnswer((_) async => const Ok(null));
     when(() => revokeSpWalletUsecase.execute())
         .thenAnswer((_) async => const Ok(null));
@@ -120,7 +124,7 @@ void main() {
       setCurrencyUsecase: setCurrency,
       syncExchangeCurrencyUsecase: syncCurrency,
       setHideAmountsUsecase: _MockSetHideAmountsUsecase(),
-      setIsSuperuserUsecase: _MockSetIsSuperuserUsecase(),
+      setIsSuperuserUsecase: setIsSuperuserUsecase,
       setIsDevModeUsecase: setIsDevModeUsecase,
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
       revokeSpWalletUsecase: revokeSpWalletUsecase,
@@ -186,6 +190,41 @@ void main() {
     await cubit.setStartAmountsInFiat(true);
     expect(cubit.state.storedSettings?.startAmountsInFiat, isFalse);
     expect(cubit.state.failure, isA<SettingsStorageFailure>());
+  });
+
+  group('toggleSuperuserMode', () {
+    for (final environment in [Environment.testnet, Environment.regtest]) {
+      test(
+        'revoking Superuser presents mainnet instead of $environment',
+        () async {
+          cubit.emit(
+            cubit.state.copyWith(
+              storedSettings: _settings().copyWith(environment: environment),
+            ),
+          );
+
+          await cubit.toggleSuperuserMode(false);
+
+          expect(cubit.state.isSuperuser, isFalse);
+          expect(cubit.state.environment, Environment.mainnet);
+          expect(cubit.state.isDevModeEnabled, isFalse);
+          verify(() => setIsSuperuserUsecase.execute(false)).called(1);
+        },
+      );
+    }
+
+    test(
+      'revoking Superuser on mainnet leaves Experimental unchanged',
+      () async {
+        cubit.emit(cubit.state.copyWith(storedSettings: _settings()));
+
+        await cubit.toggleSuperuserMode(false);
+
+        expect(cubit.state.isSuperuser, isFalse);
+        expect(cubit.state.environment, Environment.mainnet);
+        expect(cubit.state.isDevModeEnabled, isTrue);
+      },
+    );
   });
 
   group('toggleDevMode', () {
