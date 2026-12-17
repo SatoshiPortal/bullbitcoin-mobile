@@ -4,7 +4,8 @@ import 'package:bull_tor/tor.dart';
 
 import '../domain/settings_entity.dart';
 import 'owner_settings_table.dart';
-import 'owner_settings_table.drift.dart' show OwnerSettingsRow;
+import 'owner_settings_table.drift.dart'
+    show OwnerSettingsCompanion, OwnerSettingsRow;
 import 'preferences_dao.drift.dart';
 import 'recoverbull_permissions_table.dart';
 import 'settings_model.dart';
@@ -85,12 +86,17 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     return updated == 1;
   }
 
-  /// Projects the effective network without changing the stored settings.
-  Future<SettingsModel> fetch() async {
+  Future<OwnerSettingsRow> _readSettingsRow() async {
     final row = await (select(
       ownerSettings,
     )..where((row) => row.id.equals(1))).getSingleOrNull();
     if (row == null) throw const PreferencesMissingRowException();
+    return row;
+  }
+
+  /// Projects the effective network without changing the stored settings.
+  Future<SettingsModel> fetch() async {
+    final row = await _readSettingsRow();
     if (!BitcoinUnit.values.any((value) => value.name == row.bitcoinUnit)) {
       throw const FormatException('Invalid stored preferences');
     }
@@ -113,12 +119,22 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     if (await pending != 1) throw const PreferencesMissingRowException();
   }
 
-  Future<void> setEnvironment(Environment env) async {
-    await _requireUpdated(
-      managers.ownerSettings
-          .filter((row) => row.id(1))
-          .update((f) => f(id: const Value(1), environment: Value(env.name))),
+  Future<void> setEnvironment(Environment env) {
+    Future<void> write() => _requireUpdated(
+      (update(ownerSettings)..where((row) => row.id.equals(1))).write(
+        OwnerSettingsCompanion(environment: Value(env.name)),
+      ),
     );
+    if (env.isMainnet) return write();
+
+    // A caller's earlier authorization check can race with revocation.
+    return transaction(() async {
+      final row = await _readSettingsRow();
+      if (!row.isSuperuser || !row.isDevModeEnabled) {
+        throw const PreferencesEnvironmentUnauthorizedException();
+      }
+      await write();
+    });
   }
 
   Future<void> setStartAmountsInFiat(bool fiat) async {
@@ -289,4 +305,8 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
 
 final class PreferencesMissingRowException implements Exception {
   const PreferencesMissingRowException();
+}
+
+final class PreferencesEnvironmentUnauthorizedException implements Exception {
+  const PreferencesEnvironmentUnauthorizedException();
 }
