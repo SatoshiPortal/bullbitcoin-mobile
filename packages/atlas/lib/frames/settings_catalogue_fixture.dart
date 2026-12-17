@@ -232,7 +232,7 @@ const _settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'settings-shortcuts',
-    'Quick Actions',
+    'Shortcuts',
     Icons.tune,
     'quick actions',
     sections: _app,

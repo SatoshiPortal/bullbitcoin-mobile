@@ -96,7 +96,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             ),
           ),
           for (final (title, icon, id) in const [
-            ('Quick Actions', Icons.tune, 'settings-shortcuts'),
+            ('Shortcuts', Icons.tune, 'settings-shortcuts'),
             ('Security PIN', Icons.fiber_pin, 'start-pin-settings'),
             ('Tor Settings', Icons.vpn_lock, 'settings-tor'),
           ])

@@ -4,6 +4,7 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:novlang/novlang.dart';
+import 'package:settings/settings.dart' show SettingsLocalizations;
 
 /// The delegate as the app composes it: novlang on top of the fallback.
 NovlangShortcutsLocalizationsDelegate _delegate(NovlangPolicy policy) =>
@@ -23,11 +24,11 @@ class _MemoryStorage implements ShortcutsStorage {
 }
 
 void main() {
-  group('quick actions vocabulary per policy', () {
+  group('shortcuts vocabulary per policy', () {
     for (final (locale, real, apple) in [
       (const Locale('en'), 'Swap', 'Transfer'),
       (const Locale('fr'), 'Échanger', 'Transférer'),
-      // The feature catalogue falls back to English for other languages.
+      // The German catalogue translates the title; the action still uses its existing fallback.
       (const Locale('de'), 'Swap', 'Transfer'),
     ]) {
       test('${locale.languageCode}: apple substitutes, others keep the '
@@ -42,15 +43,40 @@ void main() {
       });
     }
 
+    test(
+      'the editor and Settings use the same title in every locale',
+      () async {
+        final delegate = _delegate(NovlangPolicy.apple);
+        expect(
+          ShortcutsLocalizations.supportedLocales.toSet(),
+          SettingsLocalizations.supportedLocales.toSet(),
+        );
+        for (final locale in SettingsLocalizations.supportedLocales) {
+          final editor = await delegate.load(locale);
+          final settings = await SettingsLocalizations.delegate.load(locale);
+          expect(
+            editor.title,
+            settings.quickActionsSettingsTitle,
+            reason: '$locale',
+          );
+        }
+      },
+    );
+
     test('keeps the fallback locale resolution and untouched keys', () async {
       final delegate = _delegate(NovlangPolicy.apple);
       expect(delegate.isSupported(const Locale('de')), isTrue);
       final de = await delegate.load(const Locale('de'));
       final none = await _delegate(NovlangPolicy.none).load(const Locale('de'));
-      expect(de.localeName, 'en');
+      expect(de.localeName, 'de');
+      expect(de.title, 'Schnellzugriffe');
       expect(de.quickActionTrade, none.quickActionTrade);
       expect(de.map, 'Map');
       expect((await delegate.load(const Locale('fr'))).map, 'Carte');
+      final fallback = await const ShortcutsFallbackDelegate().load(
+        const Locale('ja'),
+      );
+      expect(fallback.title, 'Shortcuts');
     });
   });
 
@@ -59,7 +85,7 @@ void main() {
     (NovlangPolicy.none, 'Swap', 'Transfer'),
     (NovlangPolicy.google, 'Swap', 'Transfer'),
   ]) {
-    testWidgets('the transfer quick action reads "$label" for $policy', (
+    testWidgets('the transfer shortcut reads "$label" for $policy', (
       tester,
     ) async {
       final cubit = createShortcutsCubit(

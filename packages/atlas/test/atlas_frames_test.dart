@@ -345,7 +345,7 @@ void main() {
     });
   }
 
-  testWidgets('wallet home pull clears the quick action card shadow', (
+  testWidgets('wallet home pull clears the shortcuts card shadow', (
     tester,
   ) async {
     const id = 'home-wallet';
@@ -2250,7 +2250,7 @@ void main() {
   for (final (hubRow, parent, row, destination) in [
     ('App', 'settings-app', 'Permissions', 'settings-permissions'),
     ('App', 'settings-app', 'Tor Settings', 'settings-tor'),
-    ('App', 'settings-app', 'Quick Actions', 'settings-shortcuts'),
+    ('App', 'settings-app', 'Shortcuts', 'settings-shortcuts'),
     ('Wallet', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
     ('Wallet', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
   ]) {
@@ -2658,7 +2658,7 @@ void main() {
     expect(find.textContaining('tcp://hidden.onion:50002'), findsOneWidget);
   });
 
-  testWidgets('quick actions fixture uses the app editor face and empty slot', (
+  testWidgets('shortcuts fixture uses the app editor face and empty slot', (
     tester,
   ) async {
     const id = 'settings-shortcuts';
@@ -2849,7 +2849,7 @@ void main() {
         'Language',
         'Currency',
         'Enter amounts in',
-        'Quick Actions',
+        'Shortcuts',
         'Security PIN',
         'Tor Settings',
         'Dark Mode',
@@ -2967,6 +2967,9 @@ void main() {
     final page = tester.widget<SettingsSearchPage>(
       find.byType(SettingsSearchPage),
     );
+    expect(page.search('quick actions').map((result) => result.title), [
+      'Shortcuts',
+    ]);
     expect(page.search('sécurity').map((result) => result.title), [
       'Security PIN',
     ]);

@@ -163,7 +163,7 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
   Widget build(BuildContext context) {
     final surface = widget.exchange ? 'Exchange' : 'Home';
     return ShortcutsSettingsPage(
-      title: 'Quick actions',
+      title: 'Shortcuts',
       loadingLabel: 'Loading',
       savingLabel: 'Saving…',
       resetLabel: 'Restore defaults',

@@ -320,14 +320,14 @@ void main() {
     expect(wraps, 1);
   });
 
-  _settingsTest('quick actions disables reset while the feature is saving', (
+  _settingsTest('shortcuts disables reset while the feature is saving', (
     tester,
   ) async {
     var reset = false;
     Future<void> pump({required bool saving}) async => _pump(
       tester,
       ShortcutsSettingsPage(
-        title: 'Quick actions',
+        title: 'Shortcuts',
         loadingLabel: 'Loading',
         savingLabel: 'Saving…',
         resetLabel: 'Restore defaults',

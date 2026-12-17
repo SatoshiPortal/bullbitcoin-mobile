@@ -344,5 +344,7 @@
   "permissionsTitle": "Anumatiyan",
   "settingsSearchPermissionsKeywords": "notifications|background kaam|battery|alerts",
   "errorReportingConsentTitle": "Error reports bhejein",
-  "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein."
+  "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein.",
+  "settingsSearchShortcutsKeywords": "quick actions|turant actions",
+  "quickActionsSettingsTitle": "Shortcuts"
 }

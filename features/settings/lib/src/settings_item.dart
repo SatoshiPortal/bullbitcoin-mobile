@@ -678,10 +678,11 @@ List<SettingsItem> buildSettingsItems({
       ),
       icon: Icons.tune,
       open: (context) => context.pushNamed(walletShortcutsRouteName),
-      keywords: [
-        localization.quickActionsSettingsTitle,
-        english.quickActionsSettingsTitle,
-      ],
+      keywords: _keywords(
+        localization.settingsSearchShortcutsKeywords,
+        english.settingsSearchShortcutsKeywords,
+        [english.quickActionsSettingsTitle],
+      ),
     ),
     SettingsItem(
       id: SettingsItemId.securityPin,
