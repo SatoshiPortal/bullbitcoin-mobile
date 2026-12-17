@@ -33,7 +33,7 @@ void main() {
     Locale? locale,
     ValueListenable<bool>? available,
     BackupSettingsState? state,
-    ({String status, String? detail}) Function(BuildContext)? summary,
+    ({String status, String? detail})? Function(BuildContext)? summary,
   }) => tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -196,9 +196,10 @@ void main() {
       await pumpScreen(
         tester,
         open: () {},
+        summary: (_) => (status: 'On', detail: null),
         state: BackupSettingsState(
-          lastEncryptedBackup: DateTime.utc(2026, 12, 16),
           status: BackupSettingsStatus.success,
+          lastEncryptedBackup: DateTime.utc(2026, 12, 16),
           isDefaultEncryptedBackupTested: true,
         ),
       );
@@ -256,7 +257,7 @@ void main() {
       final statuses = [
         ('Recovery phrase', 'Not tested'),
         ('Encrypted vault', 'Tested'),
-        ('Metadata', 'Unknown'),
+        ('Metadata', 'On'),
       ];
       Finder statusOf((String, String) row) => find.descendant(
         of: entryWithTitle(row.$1),
@@ -280,7 +281,7 @@ void main() {
     await pumpScreen(tester, open: () => opens++);
 
     final entry = entryWithTitle('Metadata');
-    expect(find.text('Unknown'), findsOneWidget);
+    expect(tester.widget<BullListRow>(entry).trailing, isNull);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
 

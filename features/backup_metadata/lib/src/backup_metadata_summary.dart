@@ -1,6 +1,30 @@
+import 'package:flutter/foundation.dart';
+import 'package:primitives/primitives.dart';
+
 import '../generated/l10n/backup_metadata_localizations.dart';
+import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_summary.dart';
 import 'backup_metadata_format.dart';
+
+final class BackupMetadataEntrySummary extends ValueNotifier<BackupSummary?> {
+  final Future<Result<BackupSummary, BackupMetadataFailure>> Function() _read;
+  bool _disposed = false;
+
+  BackupMetadataEntrySummary(this._read) : super(null);
+
+  Future<void> refresh() async {
+    if (_disposed) return;
+    final result = await _read();
+    if (_disposed) return;
+    if (result case Ok(value: final confirmed)) value = confirmed;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
 
 /// The status and separate destination details for the Backup settings row.
 ({String status, String? detail}) backupSummaryRow(

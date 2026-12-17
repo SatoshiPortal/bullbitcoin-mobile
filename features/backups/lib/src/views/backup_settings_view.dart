@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 class BackupSettingsView extends StatelessWidget {
   final VoidCallback onExportTransactions;
   final VoidCallback? onOpenAutomaticBackup;
-  final ({String status, String? detail}) Function(BuildContext)?
+  final ({String status, String? detail})? Function(BuildContext)?
   automaticBackupSummary;
 
   /// Rebuilds the automatic backup entry when its status changes.
@@ -133,9 +133,7 @@ class BackupSettingsView extends StatelessWidget {
                             return SettingsListRow(
                               icon: Icons.cloud_sync_outlined,
                               title: copy.backupSettingsMetadataTitle,
-                              status:
-                                  summary?.status ??
-                                  context.loc.coreScreensUnknown,
+                              status: summary?.status,
                               subtitle: summary?.detail,
                               onTap: openAutomatic,
                             );
