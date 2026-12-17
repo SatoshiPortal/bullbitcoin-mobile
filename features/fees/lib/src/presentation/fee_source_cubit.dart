@@ -37,7 +37,8 @@ final class FeeSourceFailed extends FeeSourceState {
 }
 
 class FeeSourceCubit extends Cubit<FeeSourceState> {
-  final LoadFeeSourceUsecase _loadSource;
+  final LoadFeeSourceUsecase<({FeeSource selected, FeeSource defaultSource})>
+  _loadSource;
   final SaveFeeSourceUsecase _saveSource;
 
   FeeSourceCubit({required this._loadSource, required this._saveSource})
@@ -45,7 +46,7 @@ class FeeSourceCubit extends Cubit<FeeSourceState> {
 
   Future<void> load() async {
     emit(const FeeSourceLoading());
-    final result = await _loadSource.executeWithDefault();
+    final result = await _loadSource.execute();
     if (isClosed) return;
     emit(switch (result) {
       Ok(:final value) => FeeSourceSelected(
