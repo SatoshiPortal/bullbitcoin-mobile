@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull εφεδρικό αρχείο δεν ισχύει",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull εφεδρικό αρχείο δεν ισχύει",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Χρησιμοποιείτε έναν προσαρμοσμένο διακομιστή Recoverbull. Βεβαιωθείτε ότι εμπιστεύεστε αυτόν τον διακομιστή.",
+  "recoverbullServerCustomWarning": "Χρησιμοποιείτε έναν προσαρμοσμένο διακομιστή RecoverBull. Βεβαιωθείτε ότι εμπιστεύεστε αυτόν τον διακομιστή.",
   "recoverbullTestRecovery": "Ανάκτηση",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Ρυθμίσεις Recoverbull",
+  "recoverbullSettingsTitle": "Ρυθμίσεις RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
@@ -433,7 +433,7 @@
   "@recoverbullRecoveryErrorWalletMismatch": {
     "description": "Error when different default wallet already exists"
   },
-  "recoverbullRecoveryTitle": "Recoverbull θυελλώδη ανάκτηση",
+  "recoverbullRecoveryTitle": "RecoverBull θυελλώδη ανάκτηση",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -527,7 +527,7 @@
   "@recoverbullSelectNoBackupsFound": {
     "description": "Empty state message when no backup files found in Google Drive"
   },
-  "recoverbullVaultRecoveryTitle": "Recoverbull θυελλώδη ανάκτηση",
+  "recoverbullVaultRecoveryTitle": "RecoverBull θυελλώδη ανάκτηση",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },

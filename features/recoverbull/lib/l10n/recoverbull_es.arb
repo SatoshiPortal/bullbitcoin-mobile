@@ -113,11 +113,11 @@
   "recoverbullGoBackEdit": "<< Volver y editar",
   "recoverbullGoogleDriveExportButton": "Exportar",
   "recoverbullSeeMoreVaults": "Ver más bóvedas",
-  "recoverbullServerCustomWarning": "Estás usando un servidor Recoverbull personalizado. Asegúrate de confiar en este servidor.",
+  "recoverbullServerCustomWarning": "Estás usando un servidor RecoverBull personalizado. Asegúrate de confiar en este servidor.",
   "recoverbullTestRecovery": "Probar Recuperación",
   "recoverbullServerUrlLabel": "URL del servidor:",
   "recoverbullTorNetwork": "Red Tor",
-  "recoverbullSettingsTitle": "Ajustes de Recoverbull",
+  "recoverbullSettingsTitle": "Ajustes de RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "El seguimiento de copias de seguridad no está disponible temporalmente.",
   "recoverbullRecoverBullServer": "Servidor RecoverBull",
   "recoverbullTorOffline": "Parece que no hay conexión a internet.",
@@ -235,7 +235,7 @@
   "recoverbullErrorConnectionUnknown": "No se pudo conectar con el servidor de claves. Inténtalo de nuevo.",
   "recoverbullMonitoringServerUnsupported": "Este servidor no admite el seguimiento de intentos. Puedes seguir creando copias de seguridad y recuperando bóvedas.",
   "recoverbullTemporaryStorageNotice": "Ahora no se pueden guardar los ajustes ni la verificación de las copias de seguridad. Puedes aprobar el servidor y recuperar una bóveda.",
-  "recoverbullVaultRecoveryTitle": "Recuperación de bóveda Recoverbull",
+  "recoverbullVaultRecoveryTitle": "Recuperación de bóveda RecoverBull",
   "recoverbullGoogleDriveErrorDisplay": "Error: {error}",
   "@recoverbullGoogleDriveErrorDisplay": {
     "placeholders": {

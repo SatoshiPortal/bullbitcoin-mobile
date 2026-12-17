@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Používáte vlastní server Recoverbull. Ujistěte se, že tomuto serveru důvěřujete.",
+  "recoverbullServerCustomWarning": "Používáte vlastní server RecoverBull. Ujistěte se, že tomuto serveru důvěřujete.",
   "recoverbullTestRecovery": "Test zotavení",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Nastavení Recoverbull",
+  "recoverbullSettingsTitle": "Nastavení RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "ObnoveníBull Serveru",
   "@recoverbullRecoverBullServer": {

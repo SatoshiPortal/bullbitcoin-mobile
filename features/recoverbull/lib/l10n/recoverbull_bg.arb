@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Резервното копие на Recoverbull не е валидно",
+  "recoverbullSelectBackupFileNotValidError": "Резервното копие на RecoverBull не е валидно",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Използвате персонализиран сървър Recoverbull. Уверете се, че се доверявате на този сървър.",
+  "recoverbullServerCustomWarning": "Използвате персонализиран сървър RecoverBull. Уверете се, че се доверявате на този сървър.",
   "recoverbullTestRecovery": "Тест за възстановяване",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Настройки на Recoverbull",
+  "recoverbullSettingsTitle": "Настройки на RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull сървър",
   "@recoverbullRecoverBullServer": {
@@ -454,7 +454,7 @@
   "@recoverbullRecoveryErrorWalletMismatch": {
     "description": "Error when different default wallet already exists"
   },
-  "recoverbullRecoveryTitle": "Recoverbull vault възстановяване",
+  "recoverbullRecoveryTitle": "RecoverBull vault възстановяване",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -554,7 +554,7 @@
   "@recoverbullGoogleDriveErrorSelectFailed": {
     "description": "Error message when selecting/loading a drive backup fails"
   },
-  "recoverbullVaultRecoveryTitle": "Възстановяване на Recoverbull трезор",
+  "recoverbullVaultRecoveryTitle": "Възстановяване на RecoverBull трезор",
   "recoverbullErrorRejected": "Отхвърлено от ключовия сървър",
   "recoverbullErrorServiceUnavailable": "Услугата не е достъпна. Моля, проверете връзката си.",
   "recoverbullErrorInvalidVaultFile": "Невалиден файл на трезора.",

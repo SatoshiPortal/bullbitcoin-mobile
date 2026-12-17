@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "O arquivo de backup do Recoverbull não é válido",
+  "recoverbullSelectBackupFileNotValidError": "O arquivo de backup do RecoverBull não é válido",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Você está usando um servidor Recoverbull personalizado. Certifique-se de confiar neste servidor.",
+  "recoverbullServerCustomWarning": "Você está usando um servidor RecoverBull personalizado. Certifique-se de confiar neste servidor.",
   "recoverbullTestRecovery": "Recuperação de Teste",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Configurações do Recoverbull",
+  "recoverbullSettingsTitle": "Configurações do RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "Servidor de recuperação",
   "@recoverbullRecoverBullServer": {
@@ -441,7 +441,7 @@
   "@recoverbullErrorMissingBytes": {
     "description": "Error message when Tor response is incomplete"
   },
-  "recoverbullRecoveryTitle": "Recuperação do vault do Recoverbull",
+  "recoverbullRecoveryTitle": "Recuperação do vault do RecoverBull",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -485,7 +485,7 @@
   "@recoverbullSelectNoBackupsFound": {
     "description": "Empty state message when no backup files found in Google Drive"
   },
-  "recoverbullVaultRecoveryTitle": "Recuperação do vault do Recoverbull",
+  "recoverbullVaultRecoveryTitle": "Recuperação do vault do RecoverBull",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },

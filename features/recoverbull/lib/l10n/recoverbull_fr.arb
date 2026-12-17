@@ -113,11 +113,11 @@
   "recoverbullGoBackEdit": "<< Retour pour modifier",
   "recoverbullGoogleDriveExportButton": "Exporter",
   "recoverbullSeeMoreVaults": "Voir plus de coffres-forts",
-  "recoverbullServerCustomWarning": "Tu utilises un serveur Recoverbull personnalisé. Assure-toi de faire confiance à ce serveur.",
+  "recoverbullServerCustomWarning": "Tu utilises un serveur RecoverBull personnalisé. Assure-toi de faire confiance à ce serveur.",
   "recoverbullTestRecovery": "Tester la récupération",
   "recoverbullServerUrlLabel": "URL du serveur :",
   "recoverbullTorNetwork": "Réseau Tor",
-  "recoverbullSettingsTitle": "Paramètres Recoverbull",
+  "recoverbullSettingsTitle": "Paramètres RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "Serveur RecoverBull",
   "recoverbullTorOffline": "Il semble n'y avoir aucune connexion Internet.",
@@ -238,7 +238,7 @@
   "recoverbullErrorConnectionUnknown": "Le serveur de clés n’a pas pu être joint. Réessaie.",
   "recoverbullMonitoringServerUnsupported": "Ce serveur ne prend pas en charge le suivi des tentatives. Tu peux toujours sauvegarder et restaurer des coffres.",
   "recoverbullTemporaryStorageNotice": "Les réglages et la vérification des sauvegardes ne peuvent pas être enregistrés pour le moment. Tu peux toujours approuver le serveur et restaurer un coffre.",
-  "recoverbullVaultRecoveryTitle": "Récupération du coffre-fort Recoverbull",
+  "recoverbullVaultRecoveryTitle": "Récupération du coffre-fort RecoverBull",
   "recoverbullGoogleDriveErrorDisplay": "Erreur : {error}",
   "@recoverbullGoogleDriveErrorDisplay": {
     "placeholders": {

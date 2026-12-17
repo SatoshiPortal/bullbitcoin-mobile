@@ -150,7 +150,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull ব্যাকআপ ফাইলটি বৈধ নয়",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull ব্যাকআপ ফাইলটি বৈধ নয়",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -248,7 +248,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "আপনি একটি কাস্টম Recoverbull সার্ভার ব্যবহার করছেন। নিশ্চিত করুন যে আপনি এই সার্ভারকে বিশ্বাস করেন।",
+  "recoverbullServerCustomWarning": "আপনি একটি কাস্টম RecoverBull সার্ভার ব্যবহার করছেন। নিশ্চিত করুন যে আপনি এই সার্ভারকে বিশ্বাস করেন।",
   "recoverbullTestRecovery": "পুনরুদ্ধার পরীক্ষা",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -258,7 +258,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull সেটিংস",
+  "recoverbullSettingsTitle": "RecoverBull সেটিংস",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull সার্ভার",
   "@recoverbullRecoverBullServer": {
@@ -451,7 +451,7 @@
   "@recoverbullRecoveryErrorWalletMismatch": {
     "description": "Error when different default wallet already exists"
   },
-  "recoverbullRecoveryTitle": "Recoverbull ভল্ট পুনরুদ্ধার",
+  "recoverbullRecoveryTitle": "RecoverBull ভল্ট পুনরুদ্ধার",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -491,7 +491,7 @@
   "@recoverbullSelectNoBackupsFound": {
     "description": "Empty state message when no backup files found in Google Drive"
   },
-  "recoverbullVaultRecoveryTitle": "Recoverbull ভল্ট পুনরুদ্ধার",
+  "recoverbullVaultRecoveryTitle": "RecoverBull ভল্ট পুনরুদ্ধার",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },

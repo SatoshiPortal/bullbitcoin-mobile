@@ -66,7 +66,7 @@
     }
   },
   "recoverbullErrorVaultCreationFailed": "Создание хранилища не удалось, это может быть файл или ключ",
-  "recoverbullSelectBackupFileNotValidError": "Резервный файл Recoverbull не действует",
+  "recoverbullSelectBackupFileNotValidError": "Резервный файл RecoverBull не действует",
   "recoverbullErrorFetchKeyFailed": "Не удалось получить ключ с сервера",
   "recoverbullEnterToView": "Пожалуйста, введите свой {inputType} для просмотра ключа хранилища.",
   "@recoverbullEnterToView": {
@@ -108,11 +108,11 @@
   "recoverbullGoBackEdit": "<< Назад и редакцию",
   "recoverbullGoogleDriveExportButton": "Экспорт",
   "recoverbullSeeMoreVaults": "Смотрите больше сводов",
-  "recoverbullServerCustomWarning": "Вы используете пользовательский сервер Recoverbull. Убедитесь, что вы доверяете этому серверу.",
+  "recoverbullServerCustomWarning": "Вы используете пользовательский сервер RecoverBull. Убедитесь, что вы доверяете этому серверу.",
   "recoverbullTestRecovery": "Восстановление",
   "recoverbullServerUrlLabel": "URL сервера:",
   "recoverbullTorNetwork": "Tor Network",
-  "recoverbullSettingsTitle": "Настройки Recoverbull",
+  "recoverbullSettingsTitle": "Настройки RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "recoverbullTorOffline": "Похоже, интернет-соединение отсутствует.",
