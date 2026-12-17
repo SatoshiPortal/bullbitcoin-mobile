@@ -12,13 +12,15 @@ class LabelsWidget extends StatefulWidget {
     this.onDelete,
     this.maxCharacters,
     this.textStyle,
-  });
+    this.plain = false,
+  }) : assert(!plain || onDelete == null);
 
   final List<Label> labels;
   final Future<void> Function(Label)? onDelete;
 
   /// Text style of each chip's label; the chip's own default when null.
   final TextStyle? textStyle;
+  final bool plain;
 
   /// Shortens each label to this many characters, with an ellipsis.
   final int? maxCharacters;
@@ -67,6 +69,15 @@ class _LabelsWidgetState extends State<LabelsWidget> {
   @override
   Widget build(BuildContext context) {
     if (widget.labels.isEmpty) return const SizedBox.shrink();
+    if (widget.plain) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final label in widget.labels.toSet())
+            Text(_displayName(context, label), style: widget.textStyle),
+        ],
+      );
+    }
 
     final removeTooltip = MaterialLocalizations.of(context).deleteButtonTooltip;
     final canDelete = widget.onDelete != null;

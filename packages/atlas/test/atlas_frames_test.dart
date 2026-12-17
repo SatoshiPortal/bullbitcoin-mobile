@@ -40,6 +40,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullShortcutBar,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
+        BullSegmented,
         BullSettingsEntryItem,
         BullSwitch,
         BullTextLink,
@@ -1832,8 +1833,9 @@ void main() {
     final activityRow = byDay?.values
         .expand((rows) => rows)
         .map((build) => build(context))
-        .where((data) => data.key == walletRow.key)
-        .single;
+        .whereType<TransactionHistoryRow>()
+        .singleWhere((row) => row.key == walletRow.key)
+        .data;
     expect(activityRow?.direction, walletRow.direction);
     expect(activityRow?.networkLabel, walletRow.networkLabel);
     expect(activityRow?.signedSats, walletRow.signedSats);
@@ -2429,7 +2431,7 @@ void main() {
     final page = find.byType(TransactionHistoryPage);
     expect(page, findsOneWidget);
     final router = GoRouter.of(tester.element(page));
-    expect(tester.widget<TransactionHistoryPage>(page).filters, hasLength(12));
+    expect(find.text('ACTIVITY'), findsOneWidget);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/transactions',
@@ -2449,15 +2451,16 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('sample-pending')), findsNothing);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(TransactionHistoryRow),
-        matching: find.text('2 hours ago'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey('sample-receive')));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-receive');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
@@ -2875,7 +2878,7 @@ void main() {
     }
   });
 
-  testWidgets('exchange history filters orders and returns from export', (
+  testWidgets('exchange history filters its orders without an export action', (
     tester,
   ) async {
     final entry = entryOf('activity-exchange');
@@ -2888,7 +2891,15 @@ void main() {
     final sell = order('Sell');
     final buy = order('Buy');
     expect(sell, findsOneWidget);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullSegmented), findsNothing);
     await tester.tap(find.bySemanticsLabel('Buy'));
+    await tester.pumpAndSettle();
+    expect(sell, findsOneWidget);
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
     expect(sell, findsNothing);
     expect(buy, findsOneWidget);
@@ -2900,19 +2911,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transactions/exchange');
 
-    await tester.tap(find.byTooltip('Export CSV'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/transactions/export');
-    await tester.tap(find.text('Start date'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('Any'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/transactions/exchange');
+    expect(find.byTooltip('Export CSV'), findsNothing);
     expect(sell, findsNothing);
   });
 

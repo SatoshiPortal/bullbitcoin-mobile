@@ -106,6 +106,8 @@ void main() {
       actions: TransactionUiActions(
         openExchange: (_) {},
         openWalletHome: (_) {},
+        openReceive: (_) {},
+        openBuy: (_) {},
         refreshWallets: (_) async {},
         accelerateOrder: (_, _) => const SizedBox(),
         showReceipt: (_, _) {},

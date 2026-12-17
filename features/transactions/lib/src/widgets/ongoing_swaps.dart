@@ -12,6 +12,7 @@ class OngoingSwapsWidget extends StatelessWidget {
     required this.ongoingSwaps,
     required this.onDetailsClosed,
     this.walletScoped = false,
+    this.flat = false,
   });
 
   final List<Transaction> ongoingSwaps;
@@ -19,6 +20,7 @@ class OngoingSwapsWidget extends StatelessWidget {
 
   /// The list shows one wallet's transactions.
   final bool walletScoped;
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +83,7 @@ class OngoingSwapsWidget extends StatelessWidget {
                 tx,
                 onDetailsClosed: onDetailsClosed,
                 walletScoped: walletScoped,
+                flat: flat,
               ),
               const Gap(8),
             ],

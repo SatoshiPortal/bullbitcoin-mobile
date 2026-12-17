@@ -7,7 +7,25 @@ import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:material_ui/material_ui.dart' show StatefulBuilder, TimeOfDay;
+
+const atlasActivityFilterCopy = (
+  title: 'Filters',
+  walletActivity: 'Wallet activity',
+  exchangeOrders: 'Exchange orders',
+  reset: 'Reset',
+  apply: 'Apply',
+);
+
+TransactionHistoryEmptyData atlasEmptyActivity(BuildContext context) => (
+  title: 'No activity yet',
+  description:
+      'Payments you send and receive, and your exchange orders, show here.',
+  receiveLabel: 'Receive',
+  buyLabel: 'Buy Bitcoin',
+  onReceive: () => AtlasLink.open(context, 'receive-bitcoin'),
+  onBuy: () => AtlasLink.open(context, 'exchange-buy'),
+);
 
 class TransactionHistoryFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -49,30 +67,57 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           session.clock,
         );
         return TransactionHistoryPage(
-          title: 'Transactions',
-          exportLabel: 'Export CSV',
+          title: 'Activity',
+          filterLabel: 'Filters',
           loadingMessage: 'Loading transactions…',
           pendingLabel: 'Pending',
           todayLabel: 'Today',
           yesterdayLabel: 'Yesterday',
-          emptyMessage: 'No transactions yet.',
-          filters: [
-            for (var i = 0; i < _filters.length; i++)
-              TransactionHistoryFilterData(
-                title: _filters[i],
-                isSelected: _filter == i,
-                onTap: () => setPageState(() => _filter = i),
-              ),
-          ],
+          emptyMessage: 'No transactions match this filter.',
+          empty: atlasEmptyActivity(context),
+          hasActivity: session.transactions.isNotEmpty,
+          isFilterActive: _filter != 0,
           itemsByDay: {
             for (final entry in byDay.entries)
               entry.key: [
-                for (final tx in entry.value)
-                  (context) => demoTransactionRow(context, tx, session.clock),
+                for (final (index, tx) in entry.value.indexed)
+                  (context) {
+                    final row = demoTransactionRow(context, tx, session.clock);
+                    final timestamp = tx.confirmedAt;
+                    final detail = timestamp == null
+                        ? 'Pending'
+                        : TimeOfDay.fromDateTime(timestamp).format(context);
+                    return TransactionHistoryRow(
+                      row,
+                      key: row.key,
+                      flatTitle:
+                          row.direction == TransactionHistoryDirection.incoming
+                          ? 'Received'
+                          : 'Sent',
+                      flatSubtitle: '${row.networkLabel} · $detail',
+                      showDivider: index < entry.value.length - 1,
+                    );
+                  },
               ],
           },
           onBack: () => context.go('/wallet'),
-          onExport: () => AtlasLink.open(context, 'activity-export'),
+          onFilter: () async {
+            final selected = await BullBottomSheet.show<int>(
+              context: context,
+              child: TransactionHistoryFilterSheet(
+                selection: _filter,
+                all: 0,
+                walletTypes: {for (var i = 0; i < 5; i++) i: _filters[i]},
+                orderTypes: {
+                  for (var i = 5; i < _filters.length; i++) i: _filters[i],
+                },
+                copy: atlasActivityFilterCopy,
+              ),
+            );
+            if (selected != null && context.mounted) {
+              setPageState(() => _filter = selected);
+            }
+          },
           onRefresh: simulateAtlasRefresh,
         );
       },

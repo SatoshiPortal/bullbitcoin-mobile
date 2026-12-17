@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullBottomSheet;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -9,12 +10,65 @@ import 'package:transactions/src/widgets/exchange_orders_notice.dart';
 import 'package:transactions/src/widgets/ongoing_swaps.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
 
-import '../transactions_navigation.dart';
-
 class TransactionsView extends StatelessWidget {
   final Future<void> Function(BuildContext) refreshWallets;
+  final void Function(BuildContext) openReceive;
+  final void Function(BuildContext) openBuy;
 
-  const TransactionsView({super.key, required this.refreshWallets});
+  const TransactionsView({
+    super.key,
+    required this.refreshWallets,
+    required this.openReceive,
+    required this.openBuy,
+  });
+
+  Future<void> _showFilters(
+    BuildContext context,
+    TransactionsCubit cubit,
+  ) async {
+    final loc = context.loc;
+    final state = cubit.state;
+    String label(TransactionsFilter filter) => switch (filter) {
+      .all => loc.transactionFilterAll,
+      .send => loc.transactionFilterSend,
+      .receive => loc.transactionFilterReceive,
+      .swap => loc.transactionFilterTransfer,
+      .payjoin => loc.transactionFilterPayjoin,
+      .sell => loc.transactionFilterSell,
+      .buy => loc.transactionFilterBuy,
+      .withdraw => loc.transactionFilterWithdraw,
+      .pay => loc.transactionFilterPay,
+      .funding => loc.transactionFilterFunding,
+      .reward => loc.transactionFilterReward,
+      .refund => loc.transactionFilterRefund,
+    };
+    final result = await BullBottomSheet.show<TransactionsFilter>(
+      context: context,
+      child: TransactionHistoryFilterSheet(
+        selection: state.filter,
+        all: TransactionsFilter.all,
+        walletTypes: {
+          if (!state.exchangeOnly)
+            for (final filter in TransactionsFilter.walletTypes)
+              filter: label(filter),
+        },
+        orderTypes: {
+          if (state.exchangeOnly)
+            TransactionsFilter.all: loc.transactionFilterAll,
+          for (final filter in TransactionsFilter.orderTypes)
+            filter: label(filter),
+        },
+        copy: (
+          title: loc.activityFilters,
+          walletActivity: loc.activityWallet,
+          exchangeOrders: loc.activityOrders,
+          reset: loc.activityReset,
+          apply: loc.activityApply,
+        ),
+      ),
+    );
+    if (result != null && context.mounted) cubit.setFilter(result);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,45 +84,41 @@ class TransactionsView extends StatelessWidget {
         state.filter == TransactionsFilter.swap;
 
     return TransactionHistoryPage(
-      title: loc.transactionTitle,
-      exportLabel: loc.exportTransactionsButton,
+      title: loc.activityTitle,
+      filterLabel: loc.activityFilters,
       loadingMessage: loc.transactionListLoadingTransactions,
       pendingLabel: loc.transactionListPending,
       todayLabel: loc.transactionListToday,
       yesterdayLabel: loc.transactionListYesterday,
-      emptyMessage: loc.transactionListNoTransactions,
+      emptyMessage: state.filter == TransactionsFilter.all
+          ? loc.transactionListNoTransactions
+          : loc.activityNoMatches,
+      empty: (
+        title: loc.activityEmptyTitle,
+        description: loc.activityEmptyBody,
+        receiveLabel: loc.activityReceive,
+        buyLabel: loc.buyTitle,
+        onReceive: () => openReceive(context),
+        onBuy: () => openBuy(context),
+      ),
       errorMessage: failure,
-      filters: [
-        for (final filter in state.availableFilters)
-          TransactionHistoryFilterData(
-            title: switch (filter) {
-              TransactionsFilter.all => loc.transactionFilterAll,
-              TransactionsFilter.send => loc.transactionFilterSend,
-              TransactionsFilter.receive => loc.transactionFilterReceive,
-              TransactionsFilter.swap => loc.transactionFilterTransfer,
-              TransactionsFilter.payjoin => loc.transactionFilterPayjoin,
-              TransactionsFilter.sell => loc.transactionFilterSell,
-              TransactionsFilter.buy => loc.transactionFilterBuy,
-              TransactionsFilter.withdraw => loc.transactionFilterWithdraw,
-              TransactionsFilter.pay => loc.transactionFilterPay,
-              TransactionsFilter.funding => loc.transactionFilterFunding,
-              TransactionsFilter.reward => loc.transactionFilterReward,
-              TransactionsFilter.refund => loc.transactionFilterRefund,
-            },
-            isSelected: state.filter == filter,
-            onTap: () => cubit.setFilter(filter),
-          ),
-      ],
+      hasActivity:
+          failure == null &&
+          ((txsByDay?.isNotEmpty ?? false) ||
+              (ongoingSwaps?.isNotEmpty ?? false) ||
+              (state.filter != TransactionsFilter.all && state.hasActivity)),
+      isFilterActive: state.filter != TransactionsFilter.all,
       itemsByDay: failure != null
           ? const {}
           : txsByDay?.map(
               (day, transactions) => MapEntry(day, [
-                for (final tx in transactions)
-                  (rowContext) => TransactionHistoryEntry.data(
-                    rowContext,
+                for (final (index, tx) in transactions.indexed)
+                  (_) => TransactionHistoryEntry(
                     tx,
+                    flat: true,
+                    showDivider: index < transactions.length - 1,
                     onDetailsClosed: cubit.refreshLabels,
-                    rowKey: ValueKey((
+                    key: ValueKey((
                       tx.walletTransaction?.walletId,
                       tx.txId,
                       tx.swap?.id,
@@ -80,16 +130,19 @@ class TransactionsView extends StatelessWidget {
               ]),
             ),
       isSyncing: state.isSyncing,
-      notice: const ExchangeOrdersNotice(),
+      notice: ExchangeOrdersNotice.shows(state.exchangeOrders)
+          ? const ExchangeOrdersNotice()
+          : null,
       listHeader:
           showOngoingSwaps && ongoingSwaps != null && ongoingSwaps.isNotEmpty
           ? OngoingSwapsWidget(
               ongoingSwaps: ongoingSwaps,
               onDetailsClosed: cubit.refreshLabels,
+              flat: true,
             )
           : null,
       onBack: () => context.pop(),
-      onExport: () => TransactionsNavigation.openExport(context),
+      onFilter: () => _showFilters(context, cubit),
       // The history reloads from the sync coordinator's completion signal.
       onRefresh: () => refreshWallets(context),
     );

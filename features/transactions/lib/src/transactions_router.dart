@@ -70,7 +70,7 @@ class TransactionsRouter {
           return scope(
             BlocProvider(
               create: (context) => locator<TransactionsCubit>()..loadTxs(),
-              child: TransactionsView(refreshWallets: actions.refreshWallets),
+              child: _history(),
             ),
           );
         },
@@ -81,8 +81,14 @@ class TransactionsRouter {
     path: TransactionsRoute.exchangeTransactions.path,
     builder: (context, state) => BlocProvider(
       create: (context) => locator<TransactionsCubit>(param2: true)..loadTxs(),
-      child: TransactionsView(refreshWallets: actions.refreshWallets),
+      child: _history(),
     ),
+  );
+
+  TransactionsView _history() => TransactionsView(
+    refreshWallets: actions.refreshWallets,
+    openReceive: actions.openReceive,
+    openBuy: actions.openBuy,
   );
 
   GoRoute get exportTransactionsRoute => GoRoute(

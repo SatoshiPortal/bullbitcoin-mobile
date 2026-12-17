@@ -27,7 +27,8 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
-  }) : _heroSign = null,
+  }) : showPositiveSign = false,
+       _heroSign = null,
        fiatEquivalent = null,
        qualifier = null;
 
@@ -41,6 +42,7 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.showPositiveSign = false,
   }) : magnitude = Sats(BigInt.from(sats).abs()),
        isNegative = sats.isNegative,
        _heroSign = null,
@@ -54,7 +56,8 @@ class BullAmount extends StatefulWidget {
     required BullAmountSign sign,
     this.fiatEquivalent,
     this.qualifier,
-  }) : _heroSign = sign,
+  }) : showPositiveSign = false,
+       _heroSign = sign,
        isNegative = false,
        interactive = true,
        overrideHideAmounts = false,
@@ -65,6 +68,7 @@ class BullAmount extends StatefulWidget {
 
   final Sats magnitude;
   final bool isNegative;
+  final bool showPositiveSign;
   final bool interactive;
   final bool overrideHideAmounts;
   final bool forceHideAmounts;
@@ -161,9 +165,12 @@ class _BullAmountState extends State<BullAmount> {
         ],
       );
     }
-    final sign =
-        !hidden && widget.isNegative && widget.magnitude.value > BigInt.zero
-        ? format.symbols.MINUS_SIGN
+    final sign = hidden || widget.magnitude.value == BigInt.zero
+        ? ''
+        : widget.isNegative
+        ? (widget.showPositiveSign ? '−' : format.symbols.MINUS_SIGN)
+        : widget.showPositiveSign
+        ? '+'
         : '';
     final text = '$sign$magnitude ${unit.code}';
     if (!widget.interactive) {

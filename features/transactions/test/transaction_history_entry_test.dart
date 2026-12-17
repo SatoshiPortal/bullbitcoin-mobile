@@ -32,34 +32,62 @@ WalletTransaction _walletTx({
   isRbf: false,
 );
 
-Future<void> _pump(WidgetTester tester, Transaction transaction) =>
-    tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: const [
-          ...TransactionsLocalizations.localizationsDelegates,
-          bullUiLocalizationsDelegate,
-        ],
-        supportedLocales: TransactionsLocalizations.supportedLocales,
-        home: BullAmountScope(
-          snapshot: const BullAmountSnapshot(
-            unit: BitcoinUnit.sats,
-            hideAmounts: false,
-            isReady: true,
-          ),
-          writeUnit: (_) async => true,
-          child: Scaffold(
-            body: TransactionHistoryEntry(
-              transaction,
-              onDetailsClosed: () {},
-              walletScoped: true,
-            ),
-          ),
+Future<void> _pump(
+  WidgetTester tester,
+  Transaction transaction, {
+  bool flat = false,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: AppTheme.themeData(AppThemeType.light),
+    localizationsDelegates: const [
+      ...TransactionsLocalizations.localizationsDelegates,
+      bullUiLocalizationsDelegate,
+    ],
+    supportedLocales: TransactionsLocalizations.supportedLocales,
+    home: BullAmountScope(
+      snapshot: const BullAmountSnapshot(
+        unit: BitcoinUnit.sats,
+        hideAmounts: false,
+        isReady: true,
+      ),
+      writeUnit: (_) async => true,
+      child: Scaffold(
+        body: TransactionHistoryEntry(
+          transaction,
+          onDetailsClosed: () {},
+          walletScoped: true,
+          flat: flat,
         ),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
+  testWidgets('flat wallet amounts take their sign from direction', (
+    tester,
+  ) async {
+    for (final (direction, magnitude, visible) in [
+      (WalletTransactionDirection.outgoing, 75000, '−75,000 sats'),
+      (WalletTransactionDirection.incoming, -75000, '+75,000 sats'),
+    ]) {
+      await _pump(
+        tester,
+        Transaction(
+          walletTransaction: _walletTx(
+            txId: direction.name,
+            amountSat: magnitude,
+            direction: direction,
+          ),
+        ),
+        flat: true,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(visible), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+    }
+  });
+
   final swap = Swap.chain(
     id: 'swap-fixture',
     keyIndex: 0,

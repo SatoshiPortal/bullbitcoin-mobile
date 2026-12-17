@@ -109,6 +109,7 @@ import 'package:coins/coins.dart';
 import 'package:coins/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/receive.dart' show Receive;
+import 'package:receive/routes.dart' show ReceiveNavigation;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
 import 'package:shortcuts/setup.dart';
@@ -640,6 +641,8 @@ class AppLocator {
               context.goNamed(BullExchangeNavigation.dashboardName),
           openWalletHome: (context) =>
               context.goNamed(WalletRoute.walletHome.name),
+          openReceive: (context) => ReceiveNavigation.open<void>(context),
+          openBuy: (context) => context.pushNamed<void>(BuyRoute.buy.name),
           refreshWallets: (context) =>
               locator<OverviewHomeController>().refresh(),
           accelerateOrder: (context, orderId) => AccelerateTransactionListTile(
