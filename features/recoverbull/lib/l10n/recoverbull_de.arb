@@ -411,5 +411,15 @@
   "recoverbullContinueWithoutPassphrase": "Ohne fortfahren",
   "recoverbullContinueWithoutPassphraseWarning": "Eine andere Wallet öffnen? Diese Wallet ist wahrscheinlich leer. Damit wird die Wallet aus deiner Sicherung nicht wiederhergestellt.",
   "recoverbullPassphraseVerify": "Prüfen",
-  "recoverbullScrambleKeypadHint": "Ziffern bei jedem Tippen neu anordnen"
+  "recoverbullScrambleKeypadHint": "Ziffern bei jedem Tippen neu anordnen",
+  "recoverbullVaultIntroTitle": "Verschlüsselter Tresor",
+  "recoverbullNotSetUp": "Nicht eingerichtet",
+  "recoverbullVaultIntroDescription": "Eine verschlüsselte Kopie deiner Wallet in deiner eigenen Cloud. Deine PIN und ein Schlüssel vom Schlüsselserver von Bull Bitcoin öffnen sie. Keines von beiden funktioniert allein.",
+  "recoverbullKeyServerSection": "Schlüsselserver",
+  "recoverbullKeyServerChange": "Ändern",
+  "recoverbullKeyServerStatus": "Status",
+  "recoverbullServerUrl": "Server-URL",
+  "recoverbullKeyServerUnreachableTitle": "Schlüsselserver nicht erreichbar",
+  "recoverbullKeyServerUnreachableBody": "Verbindung über Tor fehlgeschlagen. Prüfe deine Verbindung, ändere den Server oder versuche es später erneut.",
+  "recoverbullSetUpVault": "Tresor einrichten"
 }

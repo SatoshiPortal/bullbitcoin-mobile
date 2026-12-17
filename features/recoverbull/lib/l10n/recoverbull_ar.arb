@@ -729,5 +729,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "هل تريد فتح محفظة مختلفة؟ من المحتمل أنها فارغة. هذا لا يستعيد المحفظة الموجودة في نسختك الاحتياطية.",
   "recoverbullPassphraseVerify": "تحقق",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "خلط الأرقام عند كل لمسة"
+  "recoverbullScrambleKeypadHint": "خلط الأرقام عند كل لمسة",
+  "recoverbullVaultIntroTitle": "الخزنة المشفرة",
+  "recoverbullNotSetUp": "غير مُعدّ",
+  "recoverbullVaultIntroDescription": "نسخة مشفّرة من محفظتك في سحابتك الخاصة. يفتحها رقم PIN الخاص بك ومفتاح من خادم مفاتيح Bull Bitcoin. لا يعمل أي منهما وحده.",
+  "recoverbullKeyServerSection": "خادم المفاتيح",
+  "recoverbullKeyServerChange": "تغيير",
+  "recoverbullKeyServerStatus": "الحالة",
+  "recoverbullServerUrl": "عنوان URL للخادم",
+  "recoverbullKeyServerUnreachableTitle": "تعذّر الوصول إلى خادم المفاتيح",
+  "recoverbullKeyServerUnreachableBody": "فشل الاتصال عبر Tor. تحقق من اتصالك، أو غيّر الخادم، أو حاول مرة أخرى لاحقًا.",
+  "recoverbullSetUpVault": "إعداد الخزنة"
 }
