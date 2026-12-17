@@ -420,7 +420,7 @@
   "@settingsSearchStartBackupKeywords": {
     "description": "Pipe-separated search aliases for Start Backup. Search metadata; not displayed."
   },
-  "settingsSearchRecoverbullKeywords": "encrypted backup|cloud backup|encrypted vault|vault recovery",
+  "settingsSearchRecoverbullKeywords": "RecoverBull|encrypted backup|cloud backup|encrypted vault|vault recovery",
   "@settingsSearchRecoverbullKeywords": {
     "description": "Pipe-separated search aliases for Recoverbull. Search metadata; not displayed."
   },
@@ -496,7 +496,7 @@
   "@settingsSearchLogsKeywords": {
     "description": "Pipe-separated search aliases for Logs. Search metadata; not displayed."
   },
-  "settingsSearchDevModeKeywords": "developer mode|development settings|debug mode|advanced testing",
+  "settingsSearchDevModeKeywords": "dev mode|developer mode|development settings|debug mode|advanced testing",
   "@settingsSearchDevModeKeywords": {
     "description": "Pipe-separated search aliases for Dev Mode. Search metadata; not displayed."
   },
