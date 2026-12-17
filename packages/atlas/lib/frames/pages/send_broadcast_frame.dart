@@ -19,8 +19,7 @@ class SendBroadcastFrame extends StatefulWidget {
 }
 
 class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
-  bool _reviewing = false;
-  bool _showBtc = false;
+  bool? _matchesFixture;
 
   static BroadcastReviewIdentifier _identifier(
     String label,
@@ -36,7 +35,7 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     onExplore: transactionId ? null : atlasIdentifierExplorer,
   );
 
-  static BroadcastReviewDetails _details() => (
+  static BroadcastReviewDetails _details(DemoSendReviewMoney money) => (
     transactionId: _identifier(
       'Transaction ID',
       '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
@@ -44,23 +43,30 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     ),
     source: null,
     inputs: [
-      _identifier('Input 1', sendDemoInputAddress, detail: '150,000 sats'),
+      _identifier('Input 1', sendDemoInputAddress, detail: money.sats(150000)),
     ],
     recipients: [
-      _identifier('To 1', sendDemoBitcoinAddress, detail: '125,000 sats'),
+      _identifier('To 1', sendDemoBitcoinAddress, detail: money.sats(125000)),
     ],
-    change: _identifier('Change', sendDemoChangeAddress, detail: '24,518 sats'),
+    change: _identifier(
+      'Change',
+      sendDemoChangeAddress,
+      detail: money.sats(24518),
+    ),
     rate: (label: 'Fee rate', value: '2.1 sat/vB'),
     fees: (
       label: 'Fees',
-      value: '−482 sats',
+      value: money.sats(482, debit: true),
       unavailable: 'Unknown',
       sheetTitle: 'Fee details',
       networkFeesLabel: 'Network fees',
       totalFeesLabel: 'Total fees',
       explanation: 'Fee amounts shown are for this payment.',
     ),
-    totalDebited: (label: 'Total debit', value: '−125,482 sats'),
+    totalDebited: (
+      label: 'Total debit',
+      value: money.sats(125482, debit: true),
+    ),
     unknown: 'Unknown',
     copiedMessage: 'Copied to clipboard',
     shareLabel: 'Share',
@@ -73,50 +79,58 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     builder: (context) {
       final variant = AtlasFixtureVariants.of(context, widget.entry.id);
       return StatefulBuilder(
-        builder: (context, setPageState) => BroadcastSignedTxPage(
-          title: 'Broadcast signed transaction',
-          pasteHint: 'Paste a PSBT or transaction HEX',
-          cameraLabel: 'Camera',
-          nfcLabel: 'NFC',
-          pushTxLabel: 'PushTx',
-          broadcastLabel: 'Broadcast',
-          doneLabel: 'Done',
-          onBack: () =>
-              AtlasLink.back(context, fallbackEntryId: 'send-payment'),
-          onPaste: (value) =>
-              setPageState(() => _reviewing = value.trim().isNotEmpty),
-          onCamera: () {
-            setPageState(() => _reviewing = false);
-            AtlasLink.open(context, 'send-broadcast-scan-qr');
-          },
-          onNfc: () => NfcSessionSheet.show(
-            context,
-            title:
-                'Tap your Coldcard to receive the signed transaction via NFC',
-            scanner: const NfcSessionPolling(),
-          ),
-          onScanPushTx: () =>
-              AtlasLink.open(context, 'send-broadcast-scan-nfc'),
-          onDone: () => context.go(AtlasLink.locationOf('home-wallet')),
-          successImage: variant == 'success' ? BullBrandAssets.success : null,
-          review: (_reviewing || variant == 'review') && variant != 'success'
-              ? BroadcastTransactionReview(
-                  hero: (
-                    amount: _showBtc ? '0.00125' : '125,000',
-                    unit: _showBtc ? 'BTC' : 'SATS',
-                    unitTooltip: _showBtc
-                        ? 'Show this amount in sats'
-                        : 'Show this amount in BTC',
-                    onUnitTap: () => setPageState(() => _showBtc = !_showBtc),
-                    sign: BullAmountSign.debit,
-                    fiat: null,
-                    status: null,
-                  ),
-                  details: _details(),
-                )
-              : null,
-          onBroadcast: () {},
-        ),
+        builder: (context, setPageState) {
+          final money = DemoSendReviewMoney(context);
+          final success = variant == 'success';
+          final reviewing =
+              !success && (_matchesFixture ?? variant == 'review');
+          return BroadcastSignedTxPage(
+            title: 'Broadcast signed transaction',
+            pasteHint: 'Paste a PSBT or transaction HEX',
+            cameraLabel: 'Camera',
+            nfcLabel: 'NFC',
+            pushTxLabel: 'PushTx',
+            broadcastLabel: 'Broadcast',
+            doneLabel: 'Done',
+            onBack: () =>
+                AtlasLink.back(context, fallbackEntryId: 'send-payment'),
+            onPaste: (value) => setPageState(
+              () => _matchesFixture = value.trim() == sendDemoSignedTransaction,
+            ),
+            onCamera: () {
+              setPageState(() => _matchesFixture = null);
+              AtlasLink.open(context, 'send-broadcast-scan-qr');
+            },
+            onNfc: () => NfcSessionSheet.show(
+              context,
+              title:
+                  'Tap your Coldcard to receive the signed transaction via NFC',
+              scanner: const NfcSessionPolling(),
+            ),
+            onScanPushTx: () =>
+                AtlasLink.open(context, 'send-broadcast-scan-nfc'),
+            onDone: () => context.go(AtlasLink.locationOf('home-wallet')),
+            successImage: success ? BullBrandAssets.success : null,
+            error: _matchesFixture == false ? sendDemoInvalidTransaction : null,
+            review: reviewing
+                ? BroadcastTransactionReview(
+                    hero: (
+                      amount: money.hero(125000),
+                      unit: money.unit.code.toUpperCase(),
+                      unitTooltip: money.unitTooltip,
+                      onUnitTap: money.toggleUnit,
+                      sign: money.hidden
+                          ? BullAmountSign.none
+                          : BullAmountSign.debit,
+                      fiat: null,
+                      status: null,
+                    ),
+                    details: _details(money),
+                  )
+                : null,
+            onBroadcast: () {},
+          );
+        },
       );
     },
   );

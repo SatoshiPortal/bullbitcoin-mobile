@@ -134,13 +134,14 @@ class _CoinsFrameState extends State<CoinsFrame> {
         .fold(0, (sum, coin) => sum + coin.sats);
     final selected = coins.where((coin) => _selected.contains(coin.id));
     final selectedUnfrozen = selected.where((coin) => !isFrozen(coin.id));
-    final outpoints = selectedUnfrozen.map(demoSendOutpoint).toSet();
+    final outpoints = selected.map(demoSendOutpoint).toSet();
     final wallet = demoWallet(walletId);
     final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
     final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);
     final selectedCount = '${_selected.length} selected';
     final canFreeze = selectedUnfrozen.isNotEmpty;
     final canUnfreeze = selectedFrozen.isNotEmpty;
+    final canSpend = canFreeze && !canUnfreeze;
     final filter = _filter;
     final chips = <CoinFilterChipData>[
       if (filter.keychain != 0)
@@ -226,11 +227,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
               sweep: 'Sweep',
               freeze: 'Freeze',
               unfreeze: 'Unfreeze',
-              canSpend:
-                  wallet != null &&
-                  !wallet.watchOnly &&
-                  canFreeze &&
-                  !canUnfreeze,
+              canSpend: canSpend,
               canFreeze: canFreeze,
               canUnfreeze: canUnfreeze,
             ),
@@ -274,14 +271,14 @@ class _CoinsFrameState extends State<CoinsFrame> {
           );
       }),
       onSend: () {
-        if (wallet == null || wallet.watchOnly || outpoints.isEmpty) return;
+        if (wallet == null || !canSpend) return;
         openDemoSend(
           context,
           SendRouteArgs.selected(wallet: wallet, outpoints: outpoints),
         );
       },
       onSweep: () {
-        if (wallet == null || wallet.watchOnly || outpoints.isEmpty) return;
+        if (wallet == null || !canSpend) return;
         openDemoSend(
           context,
           SendRouteArgs.sweep(wallet: wallet, outpoints: outpoints),

@@ -7,7 +7,11 @@ import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
 import 'package:atlas/frames/send_demo.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullTypographyX, bullShortIdentifier, copyWithFeedback;
+    show
+        BullAmountInputValue,
+        BullTypographyX,
+        bullShortIdentifier,
+        copyWithFeedback;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +35,11 @@ class SendPaymentFrame extends StatefulWidget {
 class _SendPaymentFrameState extends State<SendPaymentFrame> {
   final _amount = TextEditingController(text: '$sendDemoAmount');
   final _invoiceAmount = TextEditingController(text: '$sendDemoInvoiceSats');
+  ({BigInt? sats, bool valid}) _amountEntry = (
+    sats: BigInt.from(sendDemoAmount),
+    valid: true,
+  );
+  String _walletId = demoBitcoinWalletId;
 
   @override
   void dispose() {
@@ -48,8 +57,8 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
       // the viewer's fixture selector, never a synthetic route argument.
       if (extra is SendRouteArgs<DemoWallet>) return _recipient(extra);
       return switch (AtlasFixtureVariants.of(context, widget.entry.id)) {
-        'amount' => _amountPage(context, invoice: false),
-        'invoice-amount' => _amountPage(context, invoice: true),
+        'amount' => _amountPage(invoice: false),
+        'invoice-amount' => _amountPage(invoice: true),
         'confirm' => _confirm(context),
         _ => _recipient(const SendRouteArgs()),
       };
@@ -101,7 +110,8 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
             additionalRecipients: const WalletEmptySlot(),
             errors: const WalletEmptySlot(),
             settingsLabel: 'Advanced settings',
-            onSettings: !args.isSpMode && recognized && !invoice
+            onSettings:
+                !args.isSpMode && recognized && args.wallet?.liquid != true
                 ? _inert
                 : null,
             footer: SendAddressContinue(
@@ -118,26 +128,32 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
           ready: false,
           invoice: invoice,
           showSettings: recognized && !invoice,
-          onContinue: recognized ? _inert : null,
+          onRecipientContinue: recognized ? _inert : null,
         );
       },
     );
   }
 
-  Widget _amountPage(BuildContext context, {required bool invoice}) => _payment(
-    context,
-    recipient: sendRecipientSummary(
-      address: _addressText(
-        context,
-        invoice ? sendDemoInvoice : sendDemoBitcoinAddress,
+  Widget _amountPage({required bool invoice}) => StatefulBuilder(
+    builder: (context, update) => _payment(
+      context,
+      recipient: sendRecipientSummary(
+        address: _addressText(
+          context,
+          invoice ? sendDemoInvoice : sendDemoBitcoinAddress,
+        ),
+        editLabel: 'Edit',
+        onEdit: _inert,
       ),
-      editLabel: 'Edit',
-      onEdit: _inert,
+      ready: true,
+      invoice: invoice,
+      showSettings: !invoice,
+      onAmountChanged: (entry) {
+        final next = (sats: entry.sats, valid: entry.isValid);
+        if (next != _amountEntry) update(() => _amountEntry = next);
+      },
+      onWalletChanged: (id) => update(() => _walletId = id),
     ),
-    ready: true,
-    invoice: invoice,
-    showSettings: !invoice,
-    onContinue: _inert,
   );
 
   SendPaymentPage _payment(
@@ -146,10 +162,24 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
     required bool ready,
     required bool invoice,
     required bool showSettings,
-    required VoidCallback? onContinue,
+    VoidCallback? onRecipientContinue,
+    ValueChanged<BullAmountInputValue>? onAmountChanged,
+    ValueChanged<String>? onWalletChanged,
   }) {
     final demo = AtlasWalletScope.of(context);
-    final wallet = demoWallets.first;
+    final wallets = demoSendWalletChoices(invoice: invoice);
+    final wallet = wallets
+        .where((wallet) => wallet.id == _walletId)
+        .firstOrNull;
+    final canChoose =
+        ready &&
+        (!invoice ||
+            wallets.length > 1 ||
+            (wallets.length == 1 && wallets.single.id != wallet?.id));
+    final canContinue = invoice
+        ? sendDemoInvoiceSats > 0 && wallet != null
+        : _amountEntry.valid &&
+              (_amountEntry.sats ?? BigInt.zero) > BigInt.zero;
     final field = sendAmountField(
       canonicalUnit: BitcoinUnit.sats,
       amountController: invoice ? _invoiceAmount : _amount,
@@ -157,9 +187,10 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
       onBitcoinUnitChanged: (unit) => demo.unit = unit,
       defaultCurrencyCode: demo.currency,
       currencies: sendDemoCurrencies,
-      isLiquid: false,
+      isLiquid: wallet?.liquid == true,
       error: null,
       readOnly: invoice,
+      onEntryChanged: ready && !invoice ? onAmountChanged : null,
     );
     return SendPaymentPage(
       title: 'Send',
@@ -178,28 +209,34 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
       balance: sendBalanceLine(
         context,
         'Balance',
-        sendBalanceValue(
-          FormatAmount.sats(wallet.sats),
-          context.bullType.body,
-          _inert,
-        ),
+        wallet == null
+            ? const WalletEmptySlot()
+            : sendBalanceValue(
+                '${demoSendMagnitude(context, wallet.sats, demo.unit)} ${demo.unit.code}',
+                context.bullType.body,
+                () => demo.unit = demo.unit == BitcoinUnit.btc
+                    ? BitcoinUnit.sats
+                    : BitcoinUnit.btc,
+              ),
       ),
       fromLabel: 'From',
       wallet: sendWalletPicker(
-        value: wallet.id,
-        wallets: [(id: wallet.id, label: wallet.title)],
-        onChanged: ready && !invoice ? (_) {} : null,
+        value: wallet?.id,
+        wallets: [
+          for (final source in wallets) (id: source.id, label: source.title),
+        ],
+        onChanged: canChoose ? onWalletChanged : null,
       ),
       maxLabel: 'Max',
       settingsLabel: 'Advanced settings',
       continueLabel: 'Continue',
       recipientReady: ready,
       showMax: !invoice,
-      showSettings: showSettings,
+      showSettings: showSettings && wallet?.liquid != true,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
       onSettings: _inert,
       onMax: ready && !invoice ? _inert : null,
-      onContinue: onContinue,
+      onContinue: ready ? (canContinue ? _inert : null) : onRecipientContinue,
     );
   }
 
@@ -210,44 +247,47 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
         onCopy: () => copyWithFeedback(context, value, 'Copied to clipboard'),
         onOpen: () => ReceiveAddressDetailDialog.show(
           context,
-          builder: (dialogContext) => ReceiveAddressDetailDialog(
-            data: value,
-            clipboardText: value,
-            copy: const (
-              title: 'Address',
-              addressTab: 'Address',
-              paymentUriTab: 'Payment URI',
-              copy: 'Tap to copy',
-              copyLink: 'Copy link',
-              viewInExplorer: 'View in explorer',
-            ),
-            getExplorerUrl: () async => null,
-            onCopy: (text) {
-              Clipboard.setData(ClipboardData(text: text));
+          builder: (dialogContext) {
+            void copyAndClose(String text) {
+              copyWithFeedback(dialogContext, text, 'Copied to clipboard');
               Navigator.of(dialogContext).pop();
-            },
-            onCopyLink: (_) {},
-            onOpenLink: (_) {},
-          ),
+            }
+
+            return ReceiveAddressDetailDialog(
+              data: value,
+              clipboardText: value,
+              copy: const (
+                title: 'Address',
+                addressTab: 'Address',
+                paymentUriTab: 'Payment URI',
+                copy: 'Tap to copy',
+                copyLink: 'Copy link',
+                viewInExplorer: 'View in explorer',
+              ),
+              getExplorerUrl: () async =>
+                  value == sendDemoBitcoinAddress ? sendDemoExplorerUrl : null,
+              onCopy: copyAndClose,
+              onCopyLink: copyAndClose,
+              onOpenLink: (_) {},
+            );
+          },
         ),
       );
 
   PaymentReviewPage _confirm(BuildContext context) {
-    final demo = AtlasWalletScope.of(context);
+    final money = DemoSendReviewMoney(context);
     final shortened = bullShortIdentifier(sendDemoBitcoinAddress);
-    final amount = MaterialLocalizations.of(context)
-        .formatDecimal(sendDemoAmount);
     return PaymentReviewPage(
       title: 'Send',
       stepLabels: _steps,
       stepSemanticLabel: _stepLabel,
       hero: sendReviewHero(
-        amount: amount,
-        unit: 'SATS',
-        hidden: false,
-        fiat: '≈ ${demoWalletQuote(sendDemoAmount, demo.currency)}',
-        unitTooltip: 'Show this amount in BTC',
-        onUnitTap: _inert,
+        amount: money.hero(sendDemoAmount),
+        unit: money.unit.code.toUpperCase(),
+        hidden: money.hidden,
+        fiat: money.fiat(sendDemoAmount),
+        unitTooltip: money.unitTooltip,
+        onUnitTap: money.toggleUnit,
       ),
       facts: [
         sendReviewText('From', demoWallets.first.title),
@@ -282,20 +322,20 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
             rows: [
               (
                 label: 'Network fee',
-                value: '−${FormatAmount.sats(sendDemoFee)}',
+                value: money.sats(sendDemoFee, debit: true),
               ),
             ],
             total: (
               label: 'Total fees',
-              value: '−${FormatAmount.sats(sendDemoFee)}',
+              value: money.sats(sendDemoFee, debit: true),
             ),
             explanation: 'Fee amounts shown are for this payment.',
           ),
         ),
         sendReviewText(
           'Total debit',
-          '−${FormatAmount.sats(sendDemoTotalDebit)}',
-          detail: '≈ ${demoWalletQuote(sendDemoTotalDebit, demo.currency)}',
+          money.sats(sendDemoTotalDebit, debit: true),
+          detail: money.fiat(sendDemoTotalDebit),
         ),
       ],
       footer: sendReviewAction('Confirm', _inert),

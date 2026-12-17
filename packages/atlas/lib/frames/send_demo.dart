@@ -1,9 +1,12 @@
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAmountCurrency;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountCurrency, BullUiLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show Outpoint, SendRouteArgs;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, Outpoint, Sats, SendRouteArgs;
 
 void openDemoSend(BuildContext context, SendRouteArgs<DemoWallet> args) =>
     context.push<void>(AtlasLink.locationOf('send-payment'), extra: args);
@@ -27,6 +30,53 @@ const sendDemoInvoiceSats = 1000;
 const sendDemoAmount = 250000;
 const sendDemoFee = 1240;
 const sendDemoTotalDebit = sendDemoAmount + sendDemoFee;
+const sendDemoExplorerUrl =
+    'https://explorer.invalid/address/$sendDemoBitcoinAddress';
+const sendDemoSignedTransaction = 'atlas-demo-signed-transaction';
+const sendDemoInvalidTransaction =
+    "This doesn't look like a valid signed transaction. Make sure you pasted the full PSBT or transaction.";
+
+/// The demo wallets are mainnet; non-watch-only entries sign locally.
+List<DemoWallet> demoSendWalletChoices({required bool invoice}) => [
+  for (final wallet in demoWallets)
+    if (!wallet.watchOnly && (!invoice || wallet.sats > sendDemoInvoiceSats))
+      wallet,
+];
+
+String demoSendMagnitude(BuildContext context, int sats, BitcoinUnit unit) =>
+    unit == BitcoinUnit.sats
+    ? MaterialLocalizations.of(context).formatDecimal(sats.abs())
+    : Sats.fromInt(sats.abs()).toBitcoinText(unit);
+
+/// Review heroes follow the selected unit; monetary detail rows stay in sats.
+final class DemoSendReviewMoney {
+  final BuildContext context;
+  final AtlasWalletSession session;
+
+  DemoSendReviewMoney(this.context) : session = AtlasWalletScope.of(context);
+
+  bool get hidden => session.hideAmounts;
+  BitcoinUnit get unit => session.unit;
+  String get unitTooltip => unit == BitcoinUnit.btc
+      ? 'Show this amount in sats'
+      : 'Show this amount in BTC';
+
+  void toggleUnit() => session.unit = unit == BitcoinUnit.btc
+      ? BitcoinUnit.sats
+      : BitcoinUnit.btc;
+
+  String _magnitude(int sats, BitcoinUnit unit) => hidden
+      ? BullUiLocalizations.of(context).amountHidden
+      : demoSendMagnitude(context, sats, unit);
+
+  String hero(int sats) => _magnitude(sats, unit);
+
+  String sats(int value, {bool debit = false}) =>
+      '${debit && !hidden ? '−' : ''}${_magnitude(value, BitcoinUnit.sats)} sats';
+
+  String? fiat(int sats) =>
+      hidden ? null : '≈ ${demoWalletQuote(sats, session.currency)}';
+}
 
 final sendDemoCurrencies = List<BullAmountCurrency>.unmodifiable([
   for (final currency in demoWalletCurrencies)
