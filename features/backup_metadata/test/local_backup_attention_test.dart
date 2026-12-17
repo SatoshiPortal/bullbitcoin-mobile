@@ -113,7 +113,7 @@ void main() {
   test('it shows the approved French copy', () async {
     await attention(locale: const Locale('fr')).announce(session);
 
-    expect(channels.single.channelName, 'Métadonnées');
+    expect(channels.single.channelName, 'Sauvegarde des métadonnées');
     final (notification, _) = gateway.shown.single;
     expect(
       notification.title,

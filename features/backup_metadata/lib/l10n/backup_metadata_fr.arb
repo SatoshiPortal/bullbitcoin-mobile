@@ -47,7 +47,7 @@
   "turnOff": "Désactiver",
   "restoreFromBackup": "Restaurer une sauvegarde",
   "metadataBackup": "Sauvegarde des métadonnées",
-  "metadataBackupBar": "Métadonnées",
+  "metadataBackupBar": "Sauvegarde des métadonnées",
   "whatIsSaved": "Ce qui est sauvegardé",
   "labels": "Étiquettes",
   "labelsDescription": "Notes sur les transactions, les adresses et les pièces, et pièces gelées",
