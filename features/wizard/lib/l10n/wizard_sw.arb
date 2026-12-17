@@ -44,6 +44,6 @@
   "wizardServerNotElectrum": "Hii haionekani kuwa seva ya Electrum.",
   "wizardServerNotMempool": "Hii haionekani kuwa seva ya Mempool.",
   "wizardServerTimedOut": "Seva haikujibu kwa wakati. Jaribu tena.",
-  "wizardDataBackupTitle": "Hifadhi nakala ya data",
-  "wizardDataBackupDetail": "Hutoa Hifadhi nakala ya data na kuhifadhi data yako katika hifadhi iliyosimbwa. Ya kijaribio."
+  "wizardDataBackupTitle": "Hifadhi nakala ya metadata",
+  "wizardDataBackupDetail": "Hutoa Hifadhi nakala ya metadata na kuhifadhi metadata yako katika hifadhi iliyosimbwa. Ya kijaribio."
 }

@@ -20,8 +20,8 @@
       }
     }
   },
-  "dataBackupFlagTitle": "Data backup",
-  "dataBackupFlagDetail": "Offer Data backup, and saving your data with an encrypted vault. Experimental.",
+  "dataBackupFlagTitle": "Metadata backup",
+  "dataBackupFlagDetail": "Offer Metadata backup, and saving your data with an encrypted vault. Experimental.",
   "@dataBackupFlagTitle": {},
   "@dataBackupFlagDetail": {},
   "restoreFilteredFields": "{count, plural, one{1 text field resembled secret material and was filtered when reading this archive.} other{{count} text fields resembled secret material and were filtered when reading this archive.}} An ordinary note can resemble a recovery phrase. This count does not include fields omitted before the archive was created.",
@@ -122,18 +122,18 @@
   "continueAction": "Continue",
   "restore": "Restore",
   "restorePrompt": "Restore your labels?",
-  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
+  "restorePromptMessage": "If automatic metadata backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
   "lookInDrive": "Look in Google Drive",
   "lookInICloud": "Look in iCloud",
   "chooseFile": "Choose a backup file",
   "notNow": "Not now",
-  "restoreLater": "You can do it later in Backup › Data backup.",
+  "restoreLater": "You can do it later in Backup › Metadata backup.",
   "off": "Off",
   "backUpNow": "Back up now",
   "turnOff": "Turn off",
   "restoreFromBackup": "Restore from backup",
-  "metadataBackup": "Data backup",
-  "metadataBackupBar": "Data backup",
+  "metadataBackup": "Metadata backup",
+  "metadataBackupBar": "Metadata backup",
   "whatIsSaved": "What is saved",
   "labels": "Labels",
   "labelsDescription": "Notes on transactions, addresses and coins, and which coins are frozen",
@@ -225,7 +225,7 @@
   },
   "retry": "Retry",
   "changeLocation": "Change location",
-  "successTitle": "Data backup is on",
+  "successTitle": "Metadata backup is on",
   "successText": "First copy verified in {place} at {when}.",
   "@successText": {
     "placeholders": {
@@ -301,7 +301,7 @@
   "learnMore": "Learn more",
   "sharedKeyTitle": "Ambiguous account",
   "sharedKeyBody": "Multiple wallets have the same account descriptors. Review the wallets selected for backup.",
-  "turnOffTitle": "Turn off data backup?",
+  "turnOffTitle": "Turn off metadata backup?",
   "turnOffKept": "BULL stops saving changes. Your backup files stay in {place}.",
   "@turnOffKept": {
     "placeholders": {
@@ -460,6 +460,6 @@
   "restoreEmptyBackup": "This backup has no labels to restore. Restore still brings back the wallet names and derived accounts it holds.",
   "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
   "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
-  "metadataBackupAlertTitle": "Data backup needs attention",
+  "metadataBackupAlertTitle": "Metadata backup needs attention",
   "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
 }

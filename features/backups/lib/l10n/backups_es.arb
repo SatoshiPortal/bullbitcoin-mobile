@@ -107,5 +107,5 @@
   "backupWarningLoseReasonLostPhone": "Pierdes tu teléfono",
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
   "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
-  "backupSettingsAutomaticBackup": "Copia de seguridad de datos"
+  "backupSettingsAutomaticBackup": "Copia de seguridad de metadatos"
 }

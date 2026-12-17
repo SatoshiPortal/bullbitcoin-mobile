@@ -65,7 +65,7 @@ void main() {
     ),
   );
 
-  Finder named() => find.bySemanticsLabel('Data backup');
+  Finder named() => find.bySemanticsLabel('Metadata backup');
 
   testWidgets('the row is named, exposes its state and persists the switch', (
     tester,

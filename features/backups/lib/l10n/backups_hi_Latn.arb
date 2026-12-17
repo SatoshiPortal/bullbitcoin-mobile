@@ -244,7 +244,7 @@
   "backupWarningLoseReasonLostPhone": "Aap apna phone kho dete hain",
   "backupWarningNoRecovery": "Backup ke bina wallet recover karne ka koi tarika nahi hai.",
   "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
-  "backupSettingsAutomaticBackup": "Data backup",
+  "backupSettingsAutomaticBackup": "Metadata backup",
   "backupSettingsMoneySection": "Money backup",
   "backupSettingsDataSection": "Data backup",
   "settingsBackupTitle": "Backup",

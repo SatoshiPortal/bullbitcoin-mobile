@@ -100,7 +100,7 @@
   "backupWarningLoseReasonLostPhone": "Du dein Handy verlierst",
   "backupWarningNoRecovery": "Ohne Sicherung gibt es keine Möglichkeit, deine Wallet wiederherzustellen.",
   "backupWarningTitle": "SICHERE DEINE WALLET JETZT",
-  "backupSettingsAutomaticBackup": "Datensicherung",
+  "backupSettingsAutomaticBackup": "Metadatensicherung",
   "backupSettingsMoneySection": "Geldsicherung",
   "backupSettingsDataSection": "Datensicherung",
   "passphraseWhitespaceWarning": "Leerzeichen am Anfang oder Ende gehören zu deiner Passphrase.",

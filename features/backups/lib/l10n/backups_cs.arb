@@ -243,7 +243,7 @@
   "backupWarningLoseReasonLostPhone": "Ztratíte telefon",
   "backupWarningNoRecovery": "Bez zálohy nelze peněženku obnovit.",
   "backupWarningTitle": "ZÁLOHUJTE SVOU PENĚŽENKU HNED TEĎ",
-  "backupSettingsAutomaticBackup": "Zálohování dat",
+  "backupSettingsAutomaticBackup": "Zálohování metadat",
   "backupSettingsMoneySection": "Záloha prostředků",
   "backupSettingsDataSection": "Zálohování dat",
   "settingsBackupTitle": "Záloha",

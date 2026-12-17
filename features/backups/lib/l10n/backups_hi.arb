@@ -244,7 +244,7 @@
   "backupWarningLoseReasonLostPhone": "आप अपना फ़ोन खो देते हैं",
   "backupWarningNoRecovery": "बैकअप के बिना आपके वॉलेट को पुनर्प्राप्त करने का कोई तरीका नहीं है।",
   "backupWarningTitle": "अभी अपना वॉलेट बैकअप करें",
-  "backupSettingsAutomaticBackup": "डेटा बैकअप",
+  "backupSettingsAutomaticBackup": "मेटाडेटा बैकअप",
   "backupSettingsMoneySection": "धन बैकअप",
   "backupSettingsDataSection": "डेटा बैकअप",
   "settingsBackupTitle": "बैकअप",

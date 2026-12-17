@@ -47,6 +47,6 @@
   "wizardServerNotElectrum": "به نظر نمی‌رسد این سرور Electrum باشد.",
   "wizardServerNotMempool": "به نظر نمی‌رسد این سرور Mempool باشد.",
   "wizardServerTimedOut": "سرور به‌موقع پاسخ نداد. دوباره تلاش کنید.",
-  "wizardDataBackupTitle": "پشتیبان گیری از داده ها",
-  "wizardDataBackupDetail": "پشتیبان گیری از داده ها و ذخیره داده‌های شما در یک خزانه رمزنگاری‌شده را پیشنهاد می‌کند. آزمایشی."
+  "wizardDataBackupTitle": "پشتیبان گیری از فراداده ها",
+  "wizardDataBackupDetail": "پشتیبان گیری از فراداده ها و ذخیره فراداده‌های شما در یک خزانه رمزنگاری‌شده را پیشنهاد می‌کند. آزمایشی."
 }

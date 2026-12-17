@@ -47,6 +47,6 @@
   "wizardServerNotElectrum": "لا يبدو أن هذا خادم Electrum.",
   "wizardServerNotMempool": "لا يبدو أن هذا خادم Mempool.",
   "wizardServerTimedOut": "لم يرد الخادم في الوقت المحدد. حاول مجددًا.",
-  "wizardDataBackupTitle": "النسخ الاحتياطي للبيانات",
-  "wizardDataBackupDetail": "يعرض النسخ الاحتياطي للبيانات وحفظ بياناتك في خزنة مشفّرة. تجريبي."
+  "wizardDataBackupTitle": "النسخ الاحتياطي للبيانات الوصفية",
+  "wizardDataBackupDetail": "يعرض النسخ الاحتياطي للبيانات الوصفية وحفظ بيانات الوصفيةك في خزنة مشفّرة. تجريبي."
 }

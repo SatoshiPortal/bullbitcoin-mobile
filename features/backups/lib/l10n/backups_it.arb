@@ -97,7 +97,7 @@
   "backupWarningLoseReasonLostPhone": "Perdi il telefono",
   "backupWarningNoRecovery": "Non c'è modo di recuperare il portafoglio senza un backup.",
   "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA",
-  "backupSettingsAutomaticBackup": "Backup dei dati",
+  "backupSettingsAutomaticBackup": "Backup dei metadati",
   "backupSettingsMoneySection": "Backup del denaro",
   "backupSettingsDataSection": "Backup dei dati",
   "screenPrivacyUnavailable": "Non è stato possibile attivare la protezione dello schermo, quindi questo segreto resta nascosto.",

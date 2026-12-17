@@ -243,7 +243,7 @@
   "backupWarningLoseReasonLostPhone": "فقدان هاتفك",
   "backupWarningNoRecovery": "لا توجد طريقة لاستعادة محفظتك بدون نسخة احتياطية.",
   "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن",
-  "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات",
+  "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات الوصفية",
   "backupSettingsMoneySection": "النسخ الاحتياطي للأموال",
   "backupSettingsDataSection": "النسخ الاحتياطي للبيانات",
   "settingsBackupTitle": "النسخ الاحتياطي",

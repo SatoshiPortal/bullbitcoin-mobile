@@ -262,7 +262,10 @@ void main() {
     await selectDrive(tester);
     await tester.runAsync(continueDrive(tester));
     await tester.pumpAndSettle();
-    expect(find.text('Data backup already saves elsewhere'), findsOneWidget);
+    expect(
+      find.text('Metadata backup already saves elsewhere'),
+      findsOneWidget,
+    );
     expect(drive.connections, 1);
     expect(drive.stores, 0);
     Navigator.of(tester.element(find.byType(VaultProviderSelectionView))).pop();
@@ -306,7 +309,10 @@ void main() {
       expect(drive.stores, 0);
       expect(server.stores, 0);
       await tester.pumpAndSettle();
-      expect(find.text('Data backup already saves elsewhere'), findsOneWidget);
+      expect(
+        find.text('Metadata backup already saves elsewhere'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -467,7 +473,7 @@ void main() {
         await _pumpUntilFound(tester, find.text('Test Recovery'));
         expect(drive.stores, 1);
         expect(
-          find.text('Data backup status unknown'),
+          find.text('Metadata backup status unknown'),
           optedIn ? findsOneWidget : findsNothing,
         );
       },
@@ -512,12 +518,12 @@ void main() {
   }
 
   const outcomes = {
-    DriveVaultDataBackup.verified: 'Data backup is on',
-    DriveVaultDataBackup.willRetry: 'Data backup will retry',
+    DriveVaultDataBackup.verified: 'Metadata backup is on',
+    DriveVaultDataBackup.willRetry: 'Metadata backup will retry',
     DriveVaultDataBackup.notConfigured:
-        'Data backup is not on for this account',
-    DriveVaultDataBackup.changeNotApplied: 'Data backup change not applied',
-    DriveVaultDataBackup.unknown: 'Data backup status unknown',
+        'Metadata backup is not on for this account',
+    DriveVaultDataBackup.changeNotApplied: 'Metadata backup change not applied',
+    DriveVaultDataBackup.unknown: 'Metadata backup status unknown',
   };
 
   testWidgets('choosing Drive selects the card before any connection', (
@@ -672,7 +678,7 @@ void main() {
         !folder,
       );
       expect(
-        find.text('Data backup already saves elsewhere'),
+        find.text('Metadata backup already saves elsewhere'),
         folder ? findsOneWidget : findsNothing,
       );
       if (elsewhere) {
@@ -684,7 +690,7 @@ void main() {
         expect(cubit.state.completion, isNull);
         expect(accounts, isEmpty);
         expect(
-          find.text('Data backup already saves elsewhere'),
+          find.text('Metadata backup already saves elsewhere'),
           findsOneWidget,
         );
         expect(
@@ -716,8 +722,8 @@ void main() {
         find.widgetWithText(BullBackupOptionCard, 'Google Drive'),
         findsNothing,
       );
-      expect(find.text('Saving data backup…'), findsOneWidget);
-      final pendingNotice = liveNoticeId('Saving data backup…');
+      expect(find.text('Saving metadata backup…'), findsOneWidget);
+      final pendingNotice = liveNoticeId('Saving metadata backup…');
       await tester.runAsync(() async {
         final presented = cubit.stream.firstWhere(
           (state) => state.driveBackup == entry.key,
@@ -752,10 +758,10 @@ void main() {
       }
       if (entry.key == DriveVaultDataBackup.changeNotApplied) {
         expect(
-          find.text('Data backup is not on for this account'),
+          find.text('Metadata backup is not on for this account'),
           findsNothing,
         );
-        final manage = find.widgetWithText(BullButton, 'Data backup');
+        final manage = find.widgetWithText(BullButton, 'Metadata backup');
         await tester.ensureVisible(manage);
         await tester.tap(manage);
         expect(dataOpened, 1);
