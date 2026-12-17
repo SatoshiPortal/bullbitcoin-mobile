@@ -6,6 +6,14 @@
 library;
 
 export 'src/buttons/bull_field_action.dart';
+export 'src/inputs/bull_qr_viewfinder.dart'
+    show
+        BullQrViewfinder,
+        QrViewfinderController,
+        kQrAcquireDuration,
+        kQrAssumedPreviewAspectRatio,
+        kQrCropPercent,
+        qrPreviewAspectRatio;
 export 'src/chrome/bull_step_bar.dart';
 export 'src/payments/bull_action_bar.dart';
 export 'src/animations/bull_payment_animation.dart';

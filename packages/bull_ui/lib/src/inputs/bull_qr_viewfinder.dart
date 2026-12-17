@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:flutter/foundation.dart'
     show ValueListenable, visibleForTesting;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
+
+import '../theme/bull_theme.dart' show BullThemeX;
 
 /// The share of the camera frame's shorter side that `ReaderWidget` decodes.
 ///
@@ -491,12 +492,12 @@ class QrViewfinderController extends ChangeNotifier {
 /// The viewfinder: an interpretation of the Bull madex reticle that follows the
 /// scan area. It searches until [controller] locks, then acquires. One ticker
 /// drives it, resting when hidden (`TickerMode`), settled or in reduced motion.
-class QrViewfinder extends StatefulWidget {
+class BullQrViewfinder extends StatefulWidget {
   final QrViewfinderController controller;
   final double cropPercent;
   final double previewAspectRatio;
 
-  const QrViewfinder({
+  const BullQrViewfinder({
     super.key,
     required this.controller,
     this.cropPercent = kQrCropPercent,
@@ -504,10 +505,10 @@ class QrViewfinder extends StatefulWidget {
   });
 
   @override
-  State<QrViewfinder> createState() => _QrViewfinderState();
+  State<BullQrViewfinder> createState() => _QrViewfinderState();
 }
 
-class _QrViewfinderState extends State<QrViewfinder>
+class _QrViewfinderState extends State<BullQrViewfinder>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
@@ -526,7 +527,7 @@ class _QrViewfinderState extends State<QrViewfinder>
   }
 
   @override
-  void didUpdateWidget(QrViewfinder old) {
+  void didUpdateWidget(BullQrViewfinder old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
       old.controller.removeListener(_ensureTicking);
@@ -782,7 +783,7 @@ class QrViewfinderPainter extends CustomPainter {
       spread = (breath + 8 * u) * (1 - snap);
       if (lockTime >= QrViewfinderTiming.snap &&
           lockTime < QrViewfinderTiming.blinkEnd) {
-        final per =
+        const per =
             (QrViewfinderTiming.blinkEnd - QrViewfinderTiming.snap) /
             QrViewfinderTiming.blinks;
         final phase = ((lockTime - QrViewfinderTiming.snap) / per) % 1;

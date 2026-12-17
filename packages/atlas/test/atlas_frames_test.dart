@@ -36,6 +36,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullIdentifierSheet,
         BullInfoCard,
         BullLabeledTextInput,
+        BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
         BullRefreshIndicator,
@@ -150,6 +151,13 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
+  }
+
+  Future<void> pumpScannerTransition(WidgetTester tester) async {
+    // The active viewfinder schedules frames after the route settles.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump();
   }
 
@@ -1849,11 +1857,11 @@ void main() {
     expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
 
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
 
     await tester.tap(find.text('NFC'));
@@ -2044,6 +2052,30 @@ void main() {
     expect(input, findsOneWidget);
   });
 
+  testWidgets('QR shares the viewfinder without native camera controls', (
+    tester,
+  ) async {
+    final entry = entryOf('send-broadcast-scan-qr');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final surface = tester.widget<QrScannerSurface>(
+      find.byType(QrScannerSurface),
+    );
+    expect(surface.preview, isA<ColoredBox>());
+    final viewfinder = tester.widget<BullQrViewfinder>(
+      find.byType(BullQrViewfinder),
+    );
+    final searchTime = viewfinder.controller.searchTime;
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(viewfinder.controller.searchTime, greaterThan(searchTime));
+    for (final icon in [
+      Icons.flash_off,
+      Icons.photo_library,
+      Icons.switch_camera,
+    ]) {
+      expect(find.widgetWithIcon(IconButton, icon), findsNothing);
+    }
+  });
+
   testWidgets('QR opens at its own path and closes to broadcast', (
     tester,
   ) async {
@@ -2052,10 +2084,10 @@ void main() {
     expect(_location(tester), entry.path);
     expect(find.text('2 / 5'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast').path);
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
   });
 
