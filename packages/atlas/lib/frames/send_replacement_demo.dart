@@ -12,16 +12,13 @@ final class SendReplacementDemo {
   static const originalRate = 'Fee Rate: 2.0 sat/vbyte';
   static const minimumReplacementMessage =
       'You need to increase the fee rate by at least 1 sat/vbyte compared to the original transaction';
-  static const unsupportedExample =
-      'Try a demo fee: 0.05, 0.5, 2.5 or 3.00 sat/vB.';
+  static const _initialExample = '3';
 
-  static const _initialExample = '3.00';
-
-  // Literal inputs and their screen states, not a fee validator. Even a
-  // nearby value is unsupported unless it has its own example.
+  // Literal inputs and their screen states, not a fee validator. Values
+  // without an authored example have no preview, warning, or rejection.
   static const _examples = <String, _CustomFeeExample>{
     '0.05': (
-      preview: '0.05 sat/vB',
+      preview: '0.052 sat/vB',
       warning: (
         message: 'Fee rate must be at least 0.1 sat/vB.',
         belowFloor: true,
@@ -65,12 +62,7 @@ final class SendReplacementDemo {
   }
 
   void previewBroadcast() {
-    final example = _examples[_custom.trim()];
-    error = _fastest
-        ? null
-        : example == null
-        ? unsupportedExample
-        : example.rejection;
+    error = _fastest ? null : _examples[_custom.trim()]?.rejection;
   }
 
   ReplaceByFeeOptionsData options(void Function(VoidCallback) update) => (

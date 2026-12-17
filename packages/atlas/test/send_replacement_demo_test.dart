@@ -4,10 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('replacement demo renders the authored custom fee results', () {
     final demo = SendReplacementDemo();
+    expect(demo.options((update) => update()).customFee.initialValue, '3');
     for (final (input, preview, belowFloor, rejection) in [
       (
         '0.05',
-        '0.05 sat/vB',
+        '0.052 sat/vB',
         true,
         SendReplacementDemo.minimumReplacementMessage,
       ),
@@ -23,7 +24,7 @@ void main() {
         null,
         SendReplacementDemo.minimumReplacementMessage,
       ),
-      ('3.00', '3.0 sat/vB', null, null),
+      ('3', '3.0 sat/vB', null, null),
     ]) {
       expect(SendReplacementDemo.preview(input), preview);
       expect(SendReplacementDemo.warning(input)?.belowFloor, belowFloor);
@@ -40,7 +41,7 @@ void main() {
       expect(SendReplacementDemo.warning(input), isNull);
       demo.edit(input);
       demo.previewBroadcast();
-      expect(demo.error, SendReplacementDemo.unsupportedExample);
+      expect(demo.error, isNull);
     }
     demo.selectFastest();
     demo.previewBroadcast();

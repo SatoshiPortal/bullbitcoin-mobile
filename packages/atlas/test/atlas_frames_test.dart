@@ -2082,8 +2082,10 @@ void main() {
       expect(_location(tester), entry.path);
       expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
       final field = find.byType(TextField);
+      expect(tester.widget<TextField>(field).controller?.text, '3');
       await tester.enterText(field, '0.05');
       await tester.pumpAndSettle();
+      expect(find.text('0.052 sat/vB'), findsOneWidget);
       expect(
         find.text('Fee rate must be at least 0.1 sat/vB.'),
         findsOneWidget,
@@ -2094,6 +2096,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(tester), entry.path);
       expect(find.textContaining('increase the fee rate'), findsOneWidget);
+      await tester.enterText(field, '4');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(broadcast);
+      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
+      await tester.tap(broadcast);
+      await tester.pumpAndSettle();
+      expect(_location(tester), entry.path);
+      final page = find.byType(ReplaceByFeePage);
+      expect(tester.widget<ReplaceByFeePage>(page).error, isNull);
       await tester.ensureVisible(find.text('Fastest'));
       await tester.tap(find.text('Fastest'));
       await tester.pumpAndSettle();
