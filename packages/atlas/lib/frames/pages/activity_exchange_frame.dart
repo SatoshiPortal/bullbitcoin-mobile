@@ -89,15 +89,13 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
           itemsByDay: {if (rows.isNotEmpty) day: rows},
           onBack: () => AtlasLink.back(context),
           onFilter: () async {
-            final selected = await BullBottomSheet.show<String>(
+            final selected = await TransactionHistoryFilterSheet.show<String>(
               context: context,
-              child: TransactionHistoryFilterSheet(
-                selection: _filter,
-                all: 'All',
-                walletTypes: const <String, String>{},
-                orderTypes: {for (final filter in _filters) filter: filter},
-                copy: atlasActivityFilterCopy,
-              ),
+              selection: _filter,
+              all: 'All',
+              walletTypes: const <String, String>{},
+              orderTypes: {for (final filter in _filters) filter: filter},
+              copy: atlasActivityFilterCopy,
             );
             if (selected != null && context.mounted) {
               setPageState(() => _filter = selected);

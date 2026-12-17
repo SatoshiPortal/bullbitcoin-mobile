@@ -17,14 +17,31 @@ class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
   final Map<T, String> orderTypes;
   final TransactionHistoryFilterCopy copy;
 
-  const TransactionHistoryFilterSheet({
-    super.key,
+  const TransactionHistoryFilterSheet._({
     required this.selection,
     required this.all,
     required this.walletTypes,
     required this.orderTypes,
     required this.copy,
   });
+
+  static Future<T?> show<T extends Object>({
+    required BuildContext context,
+    required T selection,
+    required T all,
+    required Map<T, String> walletTypes,
+    required Map<T, String> orderTypes,
+    required TransactionHistoryFilterCopy copy,
+  }) => BullBottomSheet.show<T>(
+    context: context,
+    child: TransactionHistoryFilterSheet<T>._(
+      selection: selection,
+      all: all,
+      walletTypes: walletTypes,
+      orderTypes: orderTypes,
+      copy: copy,
+    ),
+  );
 
   @override
   State<TransactionHistoryFilterSheet<T>> createState() =>

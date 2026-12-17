@@ -1,4 +1,3 @@
-import 'package:bull_ui/bull_ui.dart' show BullBottomSheet;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,29 +41,27 @@ class TransactionsView extends StatelessWidget {
       .reward => loc.transactionFilterReward,
       .refund => loc.transactionFilterRefund,
     };
-    final result = await BullBottomSheet.show<TransactionsFilter>(
+    final result = await TransactionHistoryFilterSheet.show<TransactionsFilter>(
       context: context,
-      child: TransactionHistoryFilterSheet(
-        selection: state.filter,
-        all: TransactionsFilter.all,
-        walletTypes: {
-          if (!state.exchangeOnly)
-            for (final filter in TransactionsFilter.walletTypes)
-              filter: label(filter),
-        },
-        orderTypes: {
-          if (state.exchangeOnly)
-            TransactionsFilter.all: loc.transactionFilterAll,
-          for (final filter in TransactionsFilter.orderTypes)
+      selection: state.filter,
+      all: TransactionsFilter.all,
+      walletTypes: {
+        if (!state.exchangeOnly)
+          for (final filter in TransactionsFilter.walletTypes)
             filter: label(filter),
-        },
-        copy: (
-          title: loc.activityFilters,
-          walletActivity: loc.activityWallet,
-          exchangeOrders: loc.activityOrders,
-          reset: loc.activityReset,
-          apply: loc.activityApply,
-        ),
+      },
+      orderTypes: {
+        if (state.exchangeOnly)
+          TransactionsFilter.all: loc.transactionFilterAll,
+        for (final filter in TransactionsFilter.orderTypes)
+          filter: label(filter),
+      },
+      copy: (
+        title: loc.activityFilters,
+        walletActivity: loc.activityWallet,
+        exchangeOrders: loc.activityOrders,
+        reset: loc.activityReset,
+        apply: loc.activityApply,
       ),
     );
     if (result != null && context.mounted) cubit.setFilter(result);

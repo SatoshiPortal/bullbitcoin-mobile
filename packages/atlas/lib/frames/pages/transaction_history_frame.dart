@@ -4,10 +4,16 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder, TimeOfDay;
+import 'package:material_ui/material_ui.dart'
+    show
+        BuildContext,
+        State,
+        StatefulBuilder,
+        StatefulWidget,
+        TimeOfDay,
+        Widget;
 
 const atlasActivityFilterCopy = (
   title: 'Filters',
@@ -102,17 +108,15 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           },
           onBack: () => context.go('/wallet'),
           onFilter: () async {
-            final selected = await BullBottomSheet.show<int>(
+            final selected = await TransactionHistoryFilterSheet.show<int>(
               context: context,
-              child: TransactionHistoryFilterSheet(
-                selection: _filter,
-                all: 0,
-                walletTypes: {for (var i = 0; i < 5; i++) i: _filters[i]},
-                orderTypes: {
-                  for (var i = 5; i < _filters.length; i++) i: _filters[i],
-                },
-                copy: atlasActivityFilterCopy,
-              ),
+              selection: _filter,
+              all: 0,
+              walletTypes: {for (var i = 0; i < 5; i++) i: _filters[i]},
+              orderTypes: {
+                for (var i = 5; i < _filters.length; i++) i: _filters[i],
+              },
+              copy: atlasActivityFilterCopy,
             );
             if (selected != null && context.mounted) {
               setPageState(() => _filter = selected);
