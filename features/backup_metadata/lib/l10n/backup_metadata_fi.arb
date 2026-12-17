@@ -173,5 +173,6 @@
   "failureBusy": "Toinen BULL-ikkuna varmuuskopioi tietoja. Yritä hetken kuluttua uudelleen.",
   "metadataBackupAlertTitle": "Metatietojen varmuuskopiointi vaatii huomiota",
   "metadataBackupAlertBody": "BULL ei voinut tallentaa uusimpia lompakkotietoja. Avaa BULL ja tarkista varmuuskopio.",
-  "statusOff": "Pois päältä"
+  "statusOff": "Pois päältä",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 tämän arkiston tili ei vastaa mitään tämän puhelimen lompakkoa, eikä sitä palautettu.} other{{count} tämän arkiston tiliä ei vastaa mitään tämän puhelimen lompakkoa, eikä niitä palautettu.}}"
 }

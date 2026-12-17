@@ -173,5 +173,6 @@
   "failureBusy": "Một cửa sổ BULL khác đang sao lưu dữ liệu. Hãy thử lại sau giây lát.",
   "metadataBackupAlertTitle": "Sao lưu siêu dữ liệu cần được chú ý",
   "metadataBackupAlertBody": "BULL không thể lưu dữ liệu ví mới nhất. Hãy mở BULL để xem lại bản sao lưu.",
-  "statusOff": "Tắt"
+  "statusOff": "Tắt",
+  "restoreUnmatchedAccounts": "{count, plural, other{{count} tài khoản trong kho lưu trữ này không khớp với ví nào trên điện thoại này và đã không được khôi phục.}}"
 }

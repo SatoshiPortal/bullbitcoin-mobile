@@ -173,5 +173,6 @@
   "failureBusy": "다른 BULL 창에서 데이터를 백업하고 있습니다. 잠시 후 다시 시도하세요.",
   "metadataBackupAlertTitle": "메타데이터 백업에 확인이 필요합니다",
   "metadataBackupAlertBody": "BULL이 최신 지갑 데이터를 저장하지 못했습니다. BULL을 열어 백업을 확인하세요.",
-  "statusOff": "꺼짐"
+  "statusOff": "꺼짐",
+  "restoreUnmatchedAccounts": "{count, plural, other{이 아카이브의 계정 {count}개가 이 휴대폰의 어떤 지갑과도 일치하지 않아 복구되지 않았습니다.}}"
 }
