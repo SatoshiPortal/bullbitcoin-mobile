@@ -22,7 +22,11 @@ class FeeSourceView extends StatelessWidget {
           onBack: () => Navigator.of(context).maybePop(),
           busy: busy,
           defaultLabel: copy.mempoolDefault,
-          defaultOption: copy.mempoolLabel,
+          defaultOption: switch (state.defaultSource) {
+            FeeSource.electrum => copy.electrumLabel,
+            FeeSource.mempool => copy.mempoolLabel,
+            null => null,
+          },
           caption: copy.feeSourceCaption,
           options: [
             if (state.source case final selected?)
