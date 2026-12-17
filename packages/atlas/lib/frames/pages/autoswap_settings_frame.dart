@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -16,12 +18,15 @@ class AutoSwapSettingsFrame extends StatefulWidget {
 
 class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   static const _minimumSats = 50000;
+  static const _maximumFeePercent = 10;
   bool _enabled = true;
   bool _btc = false;
   String _target = '50000';
   String _maximum = '150000';
   String _fee = '1.5';
   String _wallet = 'savings';
+  bool _feeTooHigh = false;
+  Timer? _feeValidation;
 
   static String _convert(String raw, {required bool toBtc}) {
     if (raw.isEmpty) return raw;
@@ -30,8 +35,38 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
         : ConvertAmount.btcToSats(double.tryParse(raw) ?? 0).toString();
   }
 
-  String _balanceInput(String raw) =>
-      _btc ? raw : raw.replaceAll(RegExp(r'[^\d]'), '');
+  String _balanceInput(String raw) => _btc ? raw : _digitsOnly(raw);
+
+  static String _digitsOnly(String raw) => raw.replaceAll(RegExp(r'[^\d]'), '');
+
+  BitcoinUnit get _bitcoinUnit => _btc ? BitcoinUnit.btc : BitcoinUnit.sats;
+
+  BigInt _sats(String value) =>
+      Sats.tryParseBitcoin(value, _bitcoinUnit)?.value ?? BigInt.zero;
+
+  void _validateFeeAfterEdit(
+    BuildContext context,
+    void Function(VoidCallback) refresh,
+  ) {
+    _feeValidation?.cancel();
+    if ((double.tryParse(_fee) ?? 0) <= _maximumFeePercent) return;
+    _feeValidation = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted || !context.mounted || !_enabled) return;
+      final target = _sats(_target);
+      // The app validates balances before attempting to save the fee limit.
+      if (target < BigInt.from(_minimumSats) ||
+          _sats(_maximum) < target * BigInt.two) {
+        return;
+      }
+      refresh(() => _feeTooHigh = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _feeValidation?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -39,11 +74,8 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
         final unit = _btc ? 'BTC' : 'sats';
-        final bitcoinUnit = _btc ? BitcoinUnit.btc : BitcoinUnit.sats;
-        final target =
-            Sats.tryParseBitcoin(_target, bitcoinUnit)?.value ?? BigInt.zero;
-        final trigger =
-            Sats.tryParseBitcoin(_maximum, bitcoinUnit)?.value ?? BigInt.zero;
+        final target = _sats(_target);
+        final trigger = _sats(_maximum);
         final targetTooLow =
             target > BigInt.zero && target < BigInt.from(_minimumSats);
         final triggerTooLow =
@@ -61,7 +93,10 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
           loading: false,
           enabled: _enabled,
           enabledLabel: 'Enable Auto Swap',
-          onEnabledChanged: (value) => setPageState(() => _enabled = value),
+          onEnabledChanged: (value) {
+            setPageState(() => _enabled = value);
+            if (value) _validateFeeAfterEdit(context, setPageState);
+          },
           targetBalance: (
             label: 'Target Instant Wallet Balance',
             value: _target,
@@ -72,8 +107,10 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
                 : null,
             description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
             focusNode: null,
-            onChanged: (value) =>
-                setPageState(() => _target = _balanceInput(value)),
+            onChanged: (value) {
+              setPageState(() => _target = _balanceInput(value));
+              _validateFeeAfterEdit(context, setPageState);
+            },
           ),
           triggerBalance: (
             label: 'Maximum Instant Wallet Balance',
@@ -85,18 +122,28 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
                 : null,
             description: 'Autoswap will trigger when your balance goes above this maximum balance.',
             focusNode: null,
-            onChanged: (value) =>
-                setPageState(() => _maximum = _balanceInput(value)),
+            onChanged: (value) {
+              setPageState(() => _maximum = _balanceInput(value));
+              _validateFeeAfterEdit(context, setPageState);
+            },
           ),
           maximumFee: (
             label: 'Max Swap Fee',
             value: _fee,
             unit: '%',
             onToggleUnit: null,
-            error: null,
+            error: _feeTooHigh
+                ? 'Maximum fee threshold is $_maximumFeePercent%'
+                : null,
             description: 'If total swap fee is above the set percentage, the auto-swap will be blocked',
             focusNode: null,
-            onChanged: (value) => setPageState(() => _fee = value),
+            onChanged: (value) {
+              setPageState(() {
+                _fee = _digitsOnly(value);
+                _feeTooHigh = false;
+              });
+              _validateFeeAfterEdit(context, setPageState);
+            },
           ),
           wallet: (
             label: 'Recipient Bitcoin Wallet',
