@@ -180,7 +180,7 @@
   "@recoverbullProviderSaveFailed": {
     "description": "Error shown when the server key is stored but the provider vault save fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull backup file is not valid",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull backup file is not valid",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -307,7 +307,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "You are using a custom Recoverbull server. Make sure you trust this server.",
+  "recoverbullServerCustomWarning": "You are using a custom RecoverBull server. Make sure you trust this server.",
   "@recoverbullServerCustomWarning": {
     "description": "Warning shown when using a custom Recoverbull server"
   },
@@ -323,7 +323,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull Settings",
+  "recoverbullSettingsTitle": "RecoverBull Settings",
   "@recoverbullSettingsTitle": {
     "description": "AppBar title on the Recoverbull settings page"
   },
@@ -381,7 +381,7 @@
   "@recoverbullSettingsUrlHint": {
     "description": "Hint text for the Recoverbull key server URL input"
   },
-  "recoverbullLearnMore": "Learn more about Recoverbull",
+  "recoverbullLearnMore": "Learn more about RecoverBull",
   "@recoverbullLearnMore": {
     "description": "Link text to learn more about Recoverbull"
   },
@@ -563,7 +563,7 @@
   "@recoverbullTemporaryStorageNotice": {
     "description": "Explains that temporary-session settings and backup verification cannot be persisted while vault recovery remains available"
   },
-  "recoverbullVaultRecoveryTitle": "Recoverbull vault recovery",
+  "recoverbullVaultRecoveryTitle": "RecoverBull vault recovery",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },
@@ -651,7 +651,7 @@
   "@recoverbullSelectCustomLocationError": {
     "description": "Error when file selection from custom location fails"
   },
-  "recoverbullRecoveryTitle": "Recoverbull vault recovery",
+  "recoverbullRecoveryTitle": "RecoverBull vault recovery",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },

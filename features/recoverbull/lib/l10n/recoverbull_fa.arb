@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "شما در حال استفاده از یک سرور Recoverbull سفارشی هستید. مطمئن شوید که به این سرور اعتماد دارید.",
+  "recoverbullServerCustomWarning": "شما در حال استفاده از یک سرور RecoverBull سفارشی هستید. مطمئن شوید که به این سرور اعتماد دارید.",
   "recoverbullTestRecovery": "تست بازیابی",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "تنظیمات Recoverbull",
+  "recoverbullSettingsTitle": "تنظیمات RecoverBull",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "بازیابیBull Server",
   "@recoverbullRecoverBullServer": {
@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "درباره Recoverbull بیشتر بدانید",
+  "recoverbullLearnMore": "درباره RecoverBull بیشتر بدانید",
   "recoverbullGoogleDriveErrorDeleteFailed": "شکست برای حذف شکاف از Google Drive",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"

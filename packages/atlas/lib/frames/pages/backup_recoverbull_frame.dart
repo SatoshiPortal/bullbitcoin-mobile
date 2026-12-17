@@ -43,7 +43,7 @@ class _SettingsFixtureState extends State<_SettingsFixture> {
       monitoring: 'Backup monitoring',
       cancel: 'Cancel',
       save: 'Save',
-      learnMore: 'Learn more about Recoverbull',
+      learnMore: 'Learn more about RecoverBull',
     ),
     monitoringPanel: BullText(
       'Backup activity coverage is unknown. Monitoring is advisory and cannot confirm that your backup is safe.',
