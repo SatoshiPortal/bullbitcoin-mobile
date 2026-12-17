@@ -3263,6 +3263,50 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('external Bitcoin swap only recognizes its allowlisted fixture', (
+    tester,
+  ) async {
+    final entry = entryOf('move-swap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reverse direction'));
+    await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.tap(find.bySemanticsLabel('Internal Swap'));
+    } finally {
+      semantics.dispose();
+    }
+    await tester.pumpAndSettle();
+    final address = find.byType(PaymentDestinationContent);
+    final field = find.descendant(
+      of: address,
+      matching: find.byType(EditableText),
+    );
+    Future<void> enter(String value) async {
+      await tester.enterText(field, value);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+
+    await enter(
+      '${swapDemoBitcoinAddress.substring(0, swapDemoBitcoinAddress.length - 1)}p',
+    );
+    final unlisted = tester.widget<PaymentDestinationContent>(address);
+    expect(unlisted.validAddress, isNull);
+    expect(unlisted.error, 'Please enter a valid Bitcoin address');
+
+    await enter(swapDemoBitcoinAddress);
+    final listed = tester.widget<PaymentDestinationContent>(address);
+    expect(listed.validAddress, isA<ReceiveAddressText>());
+    expect(listed.kind, 'Bitcoin address');
+    expect(listed.error, isNull);
+    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.pumpAndSettle();
+    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
+    expect(review.reviewDestination?.address, swapDemoBitcoinAddress);
+  });
+
   testWidgets('wallet settings opens autoswap and Back pops it', (
     tester,
   ) async {

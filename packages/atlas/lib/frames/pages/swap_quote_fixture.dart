@@ -2,10 +2,11 @@ import 'package:bull_ui/bull_ui.dart' show BullAmountSign, bullSignedAmount;
 import 'package:bull_ui/pages.dart' show SwapFeeLine;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
-// Public example destinations, recognized offline only in this fixture.
-const swapDemoBitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+// Synthetic destinations with intentionally invalid checksums. Only the
+// Atlas allowlist recognizes them; they must never be payable.
+const swapDemoBitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tq';
 const swapDemoLiquidAddress =
-    'lq1qq0r7uz2f8csrfnr2a4pseszaugm4fefuf6kr0sw0vpk4p5uvfe9yvtg8w8ayllvg7hd39dk6wsma6jvcwyd8sfyk485w25282';
+    'lq1qq0r7uz2f8csrfnr2a4pseszaugm4fefuf6kr0sw0vpk4p5uvfe9yvtg8w8ayllvg7hd39dk6wsma6jvcwyd8sfyk485w2528q';
 const swapDemoCadPerBitcoin = 100000.0;
 final swapDemoQuoteTime = DateTime.utc(2026, 12, 16, 14, 32);
 const swapDemoFiatRates = <String, double>{
