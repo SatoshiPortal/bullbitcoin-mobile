@@ -67,6 +67,41 @@ void main() {
       handle.dispose();
     });
 
+    for (final scale in [1.0, 2.0]) {
+      testWidgets(
+        'centers the title on the back and action icons at $scale x',
+        (tester) async {
+          await tester.pumpWidget(
+            wrapWithTheme(
+              Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(scale)),
+                  child: BullTopBar(
+                    title: 'Import',
+                    onBack: () {},
+                    onAction: () {},
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          final title = tester.getCenter(find.text('IMPORT'));
+          for (final tooltip in ['Back', 'Close']) {
+            final icon = tester.getCenter(find.byTooltip(tooltip));
+            expect(
+              (title.dy - icon.dy).abs(),
+              lessThanOrEqualTo(0.5),
+              reason:
+                  '$tooltip and the title must share a vertical center, '
+                  'otherwise the bar reads misaligned',
+            );
+          }
+        },
+      );
+    }
+
     testWidgets('names a custom trailing action with its tooltip', (
       tester,
     ) async {

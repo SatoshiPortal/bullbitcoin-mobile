@@ -75,7 +75,7 @@ class BullTopBar extends StatelessWidget {
       color: color,
       padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (onBack != null)
             IconButton(
@@ -89,29 +89,33 @@ class BullTopBar extends StatelessWidget {
           else if (onAction != null || trailing != null)
             const SizedBox(width: 48),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.only(bottom: 8),
-              alignment: Alignment.bottomCenter,
-              child:
-                  titleWidget ??
-                  // Field Manual bar title: small, bold, tracked uppercase;
-                  // screen readers keep the original casing.
-                  Semantics(
-                    header: true,
-                    label: title,
-                    child: ExcludeSemantics(
-                      child: Text(
-                        title.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.bullType.caption.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                          color: colors.text,
+            // A 48 dp slot centers the title on the 48 dp icon buttons at any
+            // text scale. Aligning on the row's bottom edge instead puts the
+            // caption line half below the icons' center.
+            child: SizedBox(
+              height: 48,
+              child: Center(
+                child:
+                    titleWidget ??
+                    // Field Manual bar title: small, bold, tracked uppercase;
+                    // screen readers keep the original casing.
+                    Semantics(
+                      header: true,
+                      label: title,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          title.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.bullType.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.4,
+                            color: colors.text,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+              ),
             ),
           ),
           if (trailing != null)
