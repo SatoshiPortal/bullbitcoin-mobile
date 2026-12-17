@@ -327,10 +327,11 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SizedBox(
+                          // Same toolbar band as the resolved Status chrome:
+                          // the Close control must not move when it loads.
                           height:
-                              (AppBarTheme.of(context).toolbarHeight ??
-                                  kToolbarHeight) +
-                              3,
+                              AppBarTheme.of(context).toolbarHeight ??
+                              kToolbarHeight,
                           child: BullTopBar(
                             title: statusTitle,
                             onAction: onClose,
@@ -460,10 +461,15 @@ class TransactionDetailsViewPage extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,
-        flexibleSpace: TransactionDetailsTopBar(
-          title: title,
-          onClose: onClose,
-          fromHistory: fromHistory,
+        // A flexibleSpace spans the status-bar inset too, which would push the
+        // controls under it: keep the bar in the toolbar band, like Status.
+        flexibleSpace: SafeArea(
+          bottom: false,
+          child: TransactionDetailsTopBar(
+            title: title,
+            onClose: onClose,
+            fromHistory: fromHistory,
+          ),
         ),
         bottom: busy
             ? const PreferredSize(
