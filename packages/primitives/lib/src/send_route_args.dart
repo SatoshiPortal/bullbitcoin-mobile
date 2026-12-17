@@ -1,8 +1,8 @@
-import 'package:primitives/primitives.dart' show Outpoint;
-import 'package:sync/sync.dart' show WalletKey;
+import 'outpoint.dart';
 
-final class SendRouteArgs {
-  final WalletKey? wallet;
+/// Data-only Send entry intent. The host supplies its wallet identity type.
+final class SendRouteArgs<Wallet extends Object> {
+  final Wallet? wallet;
   final bool isSpMode;
   final Set<Outpoint> selectedOutpoints;
   final bool isSweep;
@@ -18,7 +18,7 @@ final class SendRouteArgs {
       isSweep = false;
 
   SendRouteArgs.selected({
-    required WalletKey this.wallet,
+    required Wallet this.wallet,
     required Set<Outpoint> outpoints,
   }) : isSpMode = false,
        selectedOutpoints = Set.unmodifiable(outpoints),
@@ -27,7 +27,7 @@ final class SendRouteArgs {
   }
 
   SendRouteArgs.sweep({
-    required WalletKey this.wallet,
+    required Wallet this.wallet,
     required Set<Outpoint> outpoints,
   }) : isSpMode = false,
        selectedOutpoints = Set.unmodifiable(outpoints),

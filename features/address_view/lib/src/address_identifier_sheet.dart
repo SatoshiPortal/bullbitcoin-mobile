@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show showPaymentReviewIdentifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
@@ -24,7 +25,7 @@ abstract final class AddressIdentifierSheet {
       network: network,
       failureMessage: failureMessage,
     );
-    return BullIdentifierSheet.show(
+    return showPaymentReviewIdentifier(
       context,
       title: title,
       value: address,

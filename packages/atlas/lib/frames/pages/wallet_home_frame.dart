@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
+import 'package:atlas/frames/send_demo.dart' show openDemoSend;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
@@ -10,6 +11,7 @@ import 'package:bull_ui/bull_ui.dart' show BullIcons;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show SendRouteArgs;
 
 /// Wallet Home with the default action order and public fixture balances.
 class WalletHomeFrame extends StatelessWidget {
@@ -109,8 +111,7 @@ class WalletHomeFrame extends StatelessWidget {
               AtlasLink.locationOf('receive-bitcoin'),
               extra: ReceiveEntryWallet.home,
             ),
-            // The address-entry step is not framed in the Atlas.
-            onSend: () {},
+            onSend: () => openDemoSend(context, const SendRouteArgs()),
           ),
         ),
       );
