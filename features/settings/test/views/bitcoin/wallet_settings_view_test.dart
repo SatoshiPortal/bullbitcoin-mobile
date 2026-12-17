@@ -54,8 +54,8 @@ void main() {
     when(() => settingsCubit.checkSpWalletSetup()).thenAnswer((_) async {});
   });
 
-  // Pumps the screen with the given gate flags + setup state. Both SP entries
-  // are gated behind superuser AND dev mode; only one number differs per case.
+  // Product tests in test/features/settings/experimental_switches_test.dart
+  // exercise presence with the persisted Silent availability capability.
   Future<void> pumpScreen(
     WidgetTester tester, {
     required bool isSuperuser,
@@ -212,39 +212,6 @@ void main() {
       );
       expect(find.text('Silent Payments'), findsNothing);
       verifyNever(settingsCubit.checkSpWalletSetup);
-    });
-
-    testWidgets(
-      'not setup still shows the subtitle-free Silent Payments entry',
-      (tester) async {
-        await pumpScreen(
-          tester,
-          isSuperuser: true,
-          isDevModeEnabled: true,
-          isSpWalletSetup: false,
-          dangerZone: true,
-        );
-
-        expect(find.text('Silent Payments'), findsOneWidget);
-        expect(find.text('Create Silent Payments Wallet'), findsNothing);
-        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-      },
-    );
-
-    testWidgets('setup still shows the subtitle-free Silent Payments entry', (
-      tester,
-    ) async {
-      await pumpScreen(
-        tester,
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        isSpWalletSetup: true,
-        dangerZone: true,
-      );
-
-      expect(find.text('Silent Payments'), findsOneWidget);
-      expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-      expect(find.text('Create Silent Payments Wallet'), findsNothing);
     });
 
     testWidgets('refreshes the SP setup flag on entry', (tester) async {

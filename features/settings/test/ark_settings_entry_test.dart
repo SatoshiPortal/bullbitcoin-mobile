@@ -11,29 +11,47 @@ import 'search_registry.dart';
 void main() {
   for (final network in NetworkEnv.values) {
     for (final superuser in [false, true]) {
-      test('Ark settings on $network, superuser=$superuser', () {
-        final items = buildSettingsItems(
-          localization: SettingsLocalizationsEn(),
-          environment: network,
-          isSuperuser: superuser,
-        );
-        final ark = items.where((item) => item.id == SettingsItemId.ark);
-        final results = searchRegistry(items, 'ark').map((item) => item.id);
-        expect(ark.isNotEmpty, network == NetworkEnv.regtest && superuser);
-        if (ark.isEmpty) {
-          expect(results, isNot(contains(SettingsItemId.ark)));
-          return;
+      for (final experimental in [false, true]) {
+        for (final enabled in [false, true]) {
+          test(
+            'Ark settings on $network, superuser=$superuser, experimental=$experimental, enabled=$enabled',
+            () {
+              final items = buildSettingsItems(
+                localization: SettingsLocalizationsEn(),
+                environment: network,
+                isSuperuser: superuser,
+                isDevModeEnabled: experimental,
+                arkEnabled: enabled,
+              );
+              final ark = items.where((item) => item.id == SettingsItemId.ark);
+              final results = searchRegistry(
+                items,
+                'ark',
+              ).map((item) => item.id);
+              expect(
+                ark.isNotEmpty,
+                network == NetworkEnv.regtest &&
+                    superuser &&
+                    experimental &&
+                    enabled,
+              );
+              if (ark.isEmpty) {
+                expect(results, isNot(contains(SettingsItemId.ark)));
+                return;
+              }
+              expect(ark.single.section, SettingsItemSection.experimental);
+              expect(ark.single.path, [
+                'Settings',
+                'Danger Zone',
+                'Experimental',
+                'Ark',
+              ]);
+              expect(ark.single.isSuperuser, isTrue);
+              expect(results.first, SettingsItemId.ark);
+            },
+          );
         }
-        expect(ark.single.section, SettingsItemSection.experimental);
-        expect(ark.single.path, [
-          'Settings',
-          'Danger Zone',
-          'Experimental',
-          'Ark',
-        ]);
-        expect(ark.single.isSuperuser, isTrue);
-        expect(results.first, SettingsItemId.ark);
-      });
+      }
     }
   }
   testWidgets('Ark search result opens the same explicit module entry', (
@@ -43,6 +61,7 @@ void main() {
       localization: SettingsLocalizationsEn(),
       environment: NetworkEnv.regtest,
       isSuperuser: true,
+      isDevModeEnabled: true,
     ).byId(SettingsItemId.ark);
     final router = GoRouter(
       routes: [

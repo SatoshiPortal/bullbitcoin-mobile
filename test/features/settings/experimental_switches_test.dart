@@ -20,8 +20,14 @@ class _Cubit extends Mock implements SettingsCubit {}
 class _Wallet extends Mock implements Silent {}
 
 void main() {
-  for (final network in [Environment.regtest, Environment.testnet]) {
-    testWidgets('Danger Zone switch on $network', (tester) async {
+  for (final (network, configured) in [
+    (Environment.regtest, false),
+    (Environment.testnet, false),
+    (Environment.testnet, true),
+  ]) {
+    testWidgets('Danger Zone switch on $network, configured=$configured', (
+      tester,
+    ) async {
       final platform = SharedPreferencesAsyncPlatform.instance;
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();
@@ -39,6 +45,7 @@ void main() {
       final cubit = _Cubit();
       when(() => cubit.state).thenReturn(
         SettingsState(
+          isSpWalletSetup: configured,
           storedSettings: SettingsEntity(
             environment: network,
             bitcoinUnit: BitcoinUnit.sats,
@@ -107,6 +114,9 @@ void main() {
       );
       try {
         expect(find.byType(SettingsExperimentalFeatureRow), findsOneWidget);
+        expect(find.text(feature), findsOneWidget);
+        expect(find.text('Create Silent Payments Wallet'), findsNothing);
+        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
         expect(open, findsOneWidget);
         await tester.tap(toggle);
         await tester.pumpAndSettle();
