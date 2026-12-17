@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "نسخة مشفّرة من محفظتك في سحابتك الخاصة. يفتحها رقم PIN الخاص بك ومفتاح من خادم مفاتيح Bull Bitcoin. لا يعمل أي منهما وحده.",
   "recoverbullKeyServerSection": "خادم المفاتيح",
   "recoverbullKeyServerChange": "تغيير",
-  "recoverbullKeyServerStatus": "الحالة",
   "recoverbullServerUrl": "عنوان URL للخادم",
-  "recoverbullKeyServerUnreachableTitle": "تعذّر الوصول إلى خادم المفاتيح",
-  "recoverbullKeyServerUnreachableBody": "فشل الاتصال عبر Tor. تحقق من اتصالك، أو غيّر الخادم، أو حاول مرة أخرى لاحقًا.",
-  "recoverbullSetUpVault": "إعداد الخزنة"
+  "recoverbullSetUpVault": "إعداد الخزنة",
+  "recoverbullServerDefaultValue": "افتراضي",
+  "recoverbullServerCustomValue": "مخصص",
+  "recoverbullServerUrlRow": "URL"
 }

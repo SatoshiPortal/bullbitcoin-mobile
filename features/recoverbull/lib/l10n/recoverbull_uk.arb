@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "Зашифрована копія вашого гаманця у вашій власній хмарі. Її відкривають ваш PIN і ключ із сервера ключів Bull Bitcoin. Жоден із них не працює окремо.",
   "recoverbullKeyServerSection": "Сервер ключів",
   "recoverbullKeyServerChange": "Змінити",
-  "recoverbullKeyServerStatus": "Стан",
   "recoverbullServerUrl": "URL-адреса сервера",
-  "recoverbullKeyServerUnreachableTitle": "Сервер ключів недоступний",
-  "recoverbullKeyServerUnreachableBody": "Не вдалося підключитися через Tor. Перевірте з’єднання, змініть сервер або спробуйте пізніше.",
-  "recoverbullSetUpVault": "Налаштувати сховище"
+  "recoverbullSetUpVault": "Налаштувати сховище",
+  "recoverbullServerDefaultValue": "Типовий",
+  "recoverbullServerCustomValue": "Власний",
+  "recoverbullServerUrlRow": "URL"
 }

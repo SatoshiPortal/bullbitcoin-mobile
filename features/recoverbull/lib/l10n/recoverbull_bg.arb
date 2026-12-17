@@ -723,9 +723,9 @@
   "recoverbullVaultIntroDescription": "Шифровано копие на портфейла ви във вашия собствен облак. Отварят го вашият PIN и ключ от ключовия сървър на Bull Bitcoin. Нито едно от двете не работи само.",
   "recoverbullKeyServerSection": "Ключов сървър",
   "recoverbullKeyServerChange": "Промяна",
-  "recoverbullKeyServerStatus": "Състояние",
   "recoverbullServerUrl": "URL на сървъра",
-  "recoverbullKeyServerUnreachableTitle": "Ключовият сървър е недостъпен",
-  "recoverbullKeyServerUnreachableBody": "Връзката през Tor се провали. Проверете връзката си, сменете сървъра или опитайте по-късно.",
-  "recoverbullSetUpVault": "Настройте сейфа"
+  "recoverbullSetUpVault": "Настройте сейфа",
+  "recoverbullServerDefaultValue": "По подразбиране",
+  "recoverbullServerCustomValue": "Персонализиран",
+  "recoverbullServerUrlRow": "URL"
 }

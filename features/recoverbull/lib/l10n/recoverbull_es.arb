@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "Una copia cifrada de su cartera en su propia nube. La abren su PIN y una clave del servidor de claves de Bull Bitcoin. Ninguno funciona por sí solo.",
   "recoverbullKeyServerSection": "Servidor de claves",
   "recoverbullKeyServerChange": "Cambiar",
-  "recoverbullKeyServerStatus": "Estado",
   "recoverbullServerUrl": "URL del servidor",
-  "recoverbullKeyServerUnreachableTitle": "No se pudo conectar con el servidor de claves",
-  "recoverbullKeyServerUnreachableBody": "La conexión a través de Tor falló. Compruebe su conexión, cambie de servidor o inténtelo más tarde.",
-  "recoverbullSetUpVault": "Configurar bóveda"
+  "recoverbullSetUpVault": "Configurar bóveda",
+  "recoverbullServerDefaultValue": "Predeterminado",
+  "recoverbullServerCustomValue": "Personalizado",
+  "recoverbullServerUrlRow": "URL"
 }

@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "Ένα κρυπτογραφημένο αντίγραφο του πορτοφολιού σας στο δικό σας cloud. Το PIN σας και ένα κλειδί από τον διακομιστή κλειδιών της Bull Bitcoin το ανοίγουν. Κανένα από τα δύο δεν λειτουργεί μόνο του.",
   "recoverbullKeyServerSection": "Διακομιστής κλειδιών",
   "recoverbullKeyServerChange": "Αλλαγή",
-  "recoverbullKeyServerStatus": "Κατάσταση",
   "recoverbullServerUrl": "URL διακομιστή",
-  "recoverbullKeyServerUnreachableTitle": "Ο διακομιστής κλειδιών δεν είναι προσβάσιμος",
-  "recoverbullKeyServerUnreachableBody": "Η σύνδεση μέσω Tor απέτυχε. Ελέγξτε τη σύνδεσή σας, αλλάξτε διακομιστή ή δοκιμάστε ξανά αργότερα.",
-  "recoverbullSetUpVault": "Ρύθμιση θησαυροφυλακίου"
+  "recoverbullSetUpVault": "Ρύθμιση θησαυροφυλακίου",
+  "recoverbullServerDefaultValue": "Προεπιλογή",
+  "recoverbullServerCustomValue": "Προσαρμοσμένος",
+  "recoverbullServerUrlRow": "URL"
 }

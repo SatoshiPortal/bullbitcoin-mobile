@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "Cüzdanının kendi bulutundaki şifreli kopyası. PIN'in ve Bull Bitcoin'in anahtar sunucusundan gelen bir anahtar onu açar. İkisi tek başına çalışmaz.",
   "recoverbullKeyServerSection": "Anahtar sunucusu",
   "recoverbullKeyServerChange": "Değiştir",
-  "recoverbullKeyServerStatus": "Durum",
   "recoverbullServerUrl": "Sunucu URL'si",
-  "recoverbullKeyServerUnreachableTitle": "Anahtar sunucusuna ulaşılamıyor",
-  "recoverbullKeyServerUnreachableBody": "Tor üzerinden bağlantı kurulamadı. Bağlantını kontrol et, sunucuyu değiştir veya daha sonra tekrar dene.",
-  "recoverbullSetUpVault": "Kasayı kur"
+  "recoverbullSetUpVault": "Kasayı kur",
+  "recoverbullServerDefaultValue": "Varsayılan",
+  "recoverbullServerCustomValue": "Özel",
+  "recoverbullServerUrlRow": "URL"
 }

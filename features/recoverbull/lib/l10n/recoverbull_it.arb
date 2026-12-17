@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "Una copia crittografata del tuo portafoglio nel tuo cloud. La aprono il tuo PIN e una chiave del server delle chiavi di Bull Bitcoin. Nessuno dei due funziona da solo.",
   "recoverbullKeyServerSection": "Server delle chiavi",
   "recoverbullKeyServerChange": "Cambia",
-  "recoverbullKeyServerStatus": "Stato",
   "recoverbullServerUrl": "URL del server",
-  "recoverbullKeyServerUnreachableTitle": "Server delle chiavi irraggiungibile",
-  "recoverbullKeyServerUnreachableBody": "Connessione tramite Tor non riuscita. Controlla la connessione, cambia server o riprova più tardi.",
-  "recoverbullSetUpVault": "Configura la cassaforte"
+  "recoverbullSetUpVault": "Configura la cassaforte",
+  "recoverbullServerDefaultValue": "Predefinito",
+  "recoverbullServerCustomValue": "Personalizzato",
+  "recoverbullServerUrlRow": "URL"
 }

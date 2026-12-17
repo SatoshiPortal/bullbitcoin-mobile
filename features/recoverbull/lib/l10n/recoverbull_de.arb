@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "Eine verschlüsselte Kopie deiner Wallet in deiner eigenen Cloud. Deine PIN und ein Schlüssel vom Schlüsselserver von Bull Bitcoin öffnen sie. Keines von beiden funktioniert allein.",
   "recoverbullKeyServerSection": "Schlüsselserver",
   "recoverbullKeyServerChange": "Ändern",
-  "recoverbullKeyServerStatus": "Status",
   "recoverbullServerUrl": "Server-URL",
-  "recoverbullKeyServerUnreachableTitle": "Schlüsselserver nicht erreichbar",
-  "recoverbullKeyServerUnreachableBody": "Verbindung über Tor fehlgeschlagen. Prüfe deine Verbindung, ändere den Server oder versuche es später erneut.",
-  "recoverbullSetUpVault": "Tresor einrichten"
+  "recoverbullSetUpVault": "Tresor einrichten",
+  "recoverbullServerDefaultValue": "Standard",
+  "recoverbullServerCustomValue": "Eigener",
+  "recoverbullServerUrlRow": "URL"
 }
