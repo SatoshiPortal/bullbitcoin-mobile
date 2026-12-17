@@ -771,5 +771,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "कोई दूसरा वॉलेट खोलें? वह शायद खाली है। इससे आपके बैकअप वाला वॉलेट पुनर्स्थापित नहीं होता।",
   "recoverbullPassphraseVerify": "सत्यापित करें",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "हर टैप पर अंक बदल जाते हैं"
+  "recoverbullScrambleKeypadHint": "हर टैप पर अंक बदल जाते हैं",
+  "recoverbullVaultIntroTitle": "एन्क्रिप्टेड वॉल्ट",
+  "recoverbullNotSetUp": "सेट अप नहीं है",
+  "recoverbullVaultIntroDescription": "आपके अपने क्लाउड में आपके वॉलेट की एन्क्रिप्टेड प्रतिलिपि। इसे आपका PIN और Bull Bitcoin के कुंजी सर्वर से एक कुंजी खोलती है। इनमें से कोई अकेला काम नहीं करता।",
+  "recoverbullKeyServerSection": "कुंजी सर्वर",
+  "recoverbullKeyServerChange": "बदलें",
+  "recoverbullKeyServerStatus": "स्थिति",
+  "recoverbullServerUrl": "सर्वर URL",
+  "recoverbullKeyServerUnreachableTitle": "कुंजी सर्वर तक नहीं पहुँचा जा सका",
+  "recoverbullKeyServerUnreachableBody": "Tor के ज़रिए कनेक्शन विफल रहा। अपना कनेक्शन जाँचें, सर्वर बदलें, या बाद में फिर से प्रयास करें।",
+  "recoverbullSetUpVault": "वॉल्ट सेट अप करें"
 }

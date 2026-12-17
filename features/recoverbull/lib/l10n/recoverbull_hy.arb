@@ -306,5 +306,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Բացե՞լ այլ դրամապանակ։ Այն հավանաբար դատարկ է։ Սա չի վերականգնում ձեր պահուստի դրամապանակը։",
   "recoverbullPassphraseVerify": "Ստուգել",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Խառնել թվանշանները յուրաքանչյուր հպումից"
+  "recoverbullScrambleKeypadHint": "Խառնել թվանշանները յուրաքանչյուր հպումից",
+  "recoverbullVaultIntroTitle": "Գաղտնագրված պահոց",
+  "recoverbullNotSetUp": "Կարգավորված չէ",
+  "recoverbullVaultIntroDescription": "Ձեր դրամապանակի գաղտնագրված պատճենը ձեր սեփական ամպում։ Այն բացում են ձեր PIN-ը և Bull Bitcoin-ի բանալու սերվերից ստացված բանալին։ Դրանցից ոչ մեկը ինքնուրույն չի աշխատում։",
+  "recoverbullKeyServerSection": "Բանալու սերվեր",
+  "recoverbullKeyServerChange": "Փոխել",
+  "recoverbullKeyServerStatus": "Կարգավիճակ",
+  "recoverbullServerUrl": "Սերվերի URL",
+  "recoverbullKeyServerUnreachableTitle": "Բանալու սերվերն անհասանելի է",
+  "recoverbullKeyServerUnreachableBody": "Tor-ի միջոցով կապը ձախողվեց։ Ստուգեք ձեր կապը, փոխեք սերվերը կամ փորձեք կրկին ավելի ուշ։",
+  "recoverbullSetUpVault": "Կարգավորել պահոցը"
 }

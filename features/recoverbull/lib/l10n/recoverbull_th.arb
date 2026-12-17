@@ -729,5 +729,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "เปิดกระเป๋าเงินอื่นหรือไม่ กระเป๋านั้นน่าจะว่าง การทำเช่นนี้ไม่ได้กู้คืนกระเป๋าเงินในการสำรองข้อมูลของคุณ",
   "recoverbullPassphraseVerify": "ตรวจสอบ",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "สลับตัวเลขทุกครั้งที่แตะ"
+  "recoverbullScrambleKeypadHint": "สลับตัวเลขทุกครั้งที่แตะ",
+  "recoverbullVaultIntroTitle": "Vault ที่เข้ารหัส",
+  "recoverbullNotSetUp": "ยังไม่ได้ตั้งค่า",
+  "recoverbullVaultIntroDescription": "สำเนาเข้ารหัสของกระเป๋าเงินคุณในคลาวด์ของคุณเอง เปิดด้วย PIN ของคุณและคีย์จากเซิร์ฟเวอร์คีย์ของ Bull Bitcoin อย่างใดอย่างหนึ่งใช้ไม่ได้เดี่ยว ๆ",
+  "recoverbullKeyServerSection": "เซิร์ฟเวอร์คีย์",
+  "recoverbullKeyServerChange": "เปลี่ยน",
+  "recoverbullKeyServerStatus": "สถานะ",
+  "recoverbullServerUrl": "URL ของเซิร์ฟเวอร์",
+  "recoverbullKeyServerUnreachableTitle": "เข้าถึงเซิร์ฟเวอร์คีย์ไม่ได้",
+  "recoverbullKeyServerUnreachableBody": "การเชื่อมต่อผ่าน Tor ล้มเหลว ตรวจสอบการเชื่อมต่อ เปลี่ยนเซิร์ฟเวอร์ หรือลองอีกครั้งภายหลัง",
+  "recoverbullSetUpVault": "ตั้งค่า Vault"
 }

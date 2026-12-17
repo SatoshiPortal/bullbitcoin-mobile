@@ -768,5 +768,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "অন্য ওয়ালেট খুলবেন? এটি সম্ভবত খালি। এতে আপনার ব্যাকআপের ওয়ালেট পুনরুদ্ধার হয় না।",
   "recoverbullPassphraseVerify": "যাচাই করুন",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "প্রতিবার স্পর্শে অঙ্কগুলো এলোমেলো করুন"
+  "recoverbullScrambleKeypadHint": "প্রতিবার স্পর্শে অঙ্কগুলো এলোমেলো করুন",
+  "recoverbullVaultIntroTitle": "এনক্রিপ্টেড ভল্ট",
+  "recoverbullNotSetUp": "সেট আপ করা হয়নি",
+  "recoverbullVaultIntroDescription": "আপনার নিজের ক্লাউডে আপনার ওয়ালেটের একটি এনক্রিপ্টেড কপি। আপনার PIN এবং Bull Bitcoin-এর কী সার্ভার থেকে একটি কী এটি খোলে। কোনোটিই একা কাজ করে না।",
+  "recoverbullKeyServerSection": "কী সার্ভার",
+  "recoverbullKeyServerChange": "পরিবর্তন",
+  "recoverbullKeyServerStatus": "অবস্থা",
+  "recoverbullServerUrl": "সার্ভার URL",
+  "recoverbullKeyServerUnreachableTitle": "কী সার্ভারে পৌঁছানো যায়নি",
+  "recoverbullKeyServerUnreachableBody": "Tor-এর মাধ্যমে সংযোগ ব্যর্থ হয়েছে। আপনার সংযোগ পরীক্ষা করুন, সার্ভার পরিবর্তন করুন, বা পরে আবার চেষ্টা করুন।",
+  "recoverbullSetUpVault": "ভল্ট সেট আপ করুন"
 }

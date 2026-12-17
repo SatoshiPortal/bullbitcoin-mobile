@@ -717,5 +717,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Да отворите друг портфейл? Вероятно е празен. Така не се възстановява портфейлът от резервното ви копие.",
   "recoverbullPassphraseVerify": "Провери",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Разбърквай цифрите при всяко докосване"
+  "recoverbullScrambleKeypadHint": "Разбърквай цифрите при всяко докосване",
+  "recoverbullVaultIntroTitle": "Шифрован сейф",
+  "recoverbullNotSetUp": "Не е настроен",
+  "recoverbullVaultIntroDescription": "Шифровано копие на портфейла ви във вашия собствен облак. Отварят го вашият PIN и ключ от ключовия сървър на Bull Bitcoin. Нито едно от двете не работи само.",
+  "recoverbullKeyServerSection": "Ключов сървър",
+  "recoverbullKeyServerChange": "Промяна",
+  "recoverbullKeyServerStatus": "Състояние",
+  "recoverbullServerUrl": "URL на сървъра",
+  "recoverbullKeyServerUnreachableTitle": "Ключовият сървър е недостъпен",
+  "recoverbullKeyServerUnreachableBody": "Връзката през Tor се провали. Проверете връзката си, сменете сървъра или опитайте по-късно.",
+  "recoverbullSetUpVault": "Настройте сейфа"
 }

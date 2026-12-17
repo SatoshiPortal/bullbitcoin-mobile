@@ -411,5 +411,15 @@
   "recoverbullDriveRestoreWalletDetail": "Tu cartera se ha restaurado desde tu bóveda cifrada.",
   "recoverbullDriveBackupChangeNotApplied": "No se aplicó el cambio en la copia de seguridad de datos",
   "recoverbullTorTimedOut": "Tor no terminó de conectarse a tiempo. Puede que la red esté bloqueando Tor o que sea demasiado lenta.",
-  "recoverbullTorStorage": "Tor no pudo iniciarse en este dispositivo, y no es un problema de red. Reinicie Bull y vuelva a intentarlo."
+  "recoverbullTorStorage": "Tor no pudo iniciarse en este dispositivo, y no es un problema de red. Reinicie Bull y vuelva a intentarlo.",
+  "recoverbullVaultIntroTitle": "Bóveda cifrada",
+  "recoverbullNotSetUp": "Sin configurar",
+  "recoverbullVaultIntroDescription": "Una copia cifrada de su cartera en su propia nube. La abren su PIN y una clave del servidor de claves de Bull Bitcoin. Ninguno funciona por sí solo.",
+  "recoverbullKeyServerSection": "Servidor de claves",
+  "recoverbullKeyServerChange": "Cambiar",
+  "recoverbullKeyServerStatus": "Estado",
+  "recoverbullServerUrl": "URL del servidor",
+  "recoverbullKeyServerUnreachableTitle": "No se pudo conectar con el servidor de claves",
+  "recoverbullKeyServerUnreachableBody": "La conexión a través de Tor falló. Compruebe su conexión, cambie de servidor o inténtelo más tarde.",
+  "recoverbullSetUpVault": "Configurar bóveda"
 }

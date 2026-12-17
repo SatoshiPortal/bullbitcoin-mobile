@@ -411,5 +411,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Відкрити інший гаманець? Найімовірніше, він порожній. Так не можна відновити гаманець із вашої резервної копії.",
   "recoverbullPassphraseVerify": "Перевірити",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Перемішувати цифри при кожному натисканні"
+  "recoverbullScrambleKeypadHint": "Перемішувати цифри при кожному натисканні",
+  "recoverbullVaultIntroTitle": "Зашифроване сховище",
+  "recoverbullNotSetUp": "Не налаштовано",
+  "recoverbullVaultIntroDescription": "Зашифрована копія вашого гаманця у вашій власній хмарі. Її відкривають ваш PIN і ключ із сервера ключів Bull Bitcoin. Жоден із них не працює окремо.",
+  "recoverbullKeyServerSection": "Сервер ключів",
+  "recoverbullKeyServerChange": "Змінити",
+  "recoverbullKeyServerStatus": "Стан",
+  "recoverbullServerUrl": "URL-адреса сервера",
+  "recoverbullKeyServerUnreachableTitle": "Сервер ключів недоступний",
+  "recoverbullKeyServerUnreachableBody": "Не вдалося підключитися через Tor. Перевірте з’єднання, змініть сервер або спробуйте пізніше.",
+  "recoverbullSetUpVault": "Налаштувати сховище"
 }

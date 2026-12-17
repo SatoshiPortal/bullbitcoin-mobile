@@ -729,5 +729,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Başka bir cüzdan mı açılsın? Muhtemelen boştur. Bu, yedeğinizdeki cüzdanı kurtarmaz.",
   "recoverbullPassphraseVerify": "Doğrula",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Her dokunuşta rakamları karıştır"
+  "recoverbullScrambleKeypadHint": "Her dokunuşta rakamları karıştır",
+  "recoverbullVaultIntroTitle": "Şifreli kasa",
+  "recoverbullNotSetUp": "Kurulmadı",
+  "recoverbullVaultIntroDescription": "Cüzdanının kendi bulutundaki şifreli kopyası. PIN'in ve Bull Bitcoin'in anahtar sunucusundan gelen bir anahtar onu açar. İkisi tek başına çalışmaz.",
+  "recoverbullKeyServerSection": "Anahtar sunucusu",
+  "recoverbullKeyServerChange": "Değiştir",
+  "recoverbullKeyServerStatus": "Durum",
+  "recoverbullServerUrl": "Sunucu URL'si",
+  "recoverbullKeyServerUnreachableTitle": "Anahtar sunucusuna ulaşılamıyor",
+  "recoverbullKeyServerUnreachableBody": "Tor üzerinden bağlantı kurulamadı. Bağlantını kontrol et, sunucuyu değiştir veya daha sonra tekrar dene.",
+  "recoverbullSetUpVault": "Kasayı kur"
 }

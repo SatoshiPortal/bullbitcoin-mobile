@@ -411,5 +411,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "打开其他钱包？它很可能是空的。这不会恢复你备份中的钱包。",
   "recoverbullPassphraseVerify": "验证",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "每次点击时打乱数字"
+  "recoverbullScrambleKeypadHint": "每次点击时打乱数字",
+  "recoverbullVaultIntroTitle": "加密 Vault",
+  "recoverbullNotSetUp": "未设置",
+  "recoverbullVaultIntroDescription": "你钱包的加密副本，存放在你自己的云端。你的 PIN 和 Bull Bitcoin 密钥服务器上的一把密钥共同打开它，缺一不可。",
+  "recoverbullKeyServerSection": "密钥服务器",
+  "recoverbullKeyServerChange": "更改",
+  "recoverbullKeyServerStatus": "状态",
+  "recoverbullServerUrl": "服务器 URL",
+  "recoverbullKeyServerUnreachableTitle": "无法连接到密钥服务器",
+  "recoverbullKeyServerUnreachableBody": "通过 Tor 连接失败。检查你的网络连接、更换服务器，或稍后重试。",
+  "recoverbullSetUpVault": "设置 Vault"
 }
