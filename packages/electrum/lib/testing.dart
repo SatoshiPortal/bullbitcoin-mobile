@@ -5,6 +5,7 @@ export 'src/data/datasources/electrum_remote_datasource.dart';
 export 'src/data/drift_electrum_server_repository.dart';
 export 'src/data/drift_electrum_settings_repository.dart';
 export 'src/data/drift_electrum_transaction_repository.dart';
+export 'src/data/electrum_database.dart' show ElectrumDatabase;
 export 'src/data/electrum_server_storage_datasource.dart';
 export 'src/data/electrum_servers_adapter.dart';
 export 'src/data/electrum_settings_storage_datasource.dart';

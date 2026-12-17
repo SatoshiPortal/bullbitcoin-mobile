@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:electrum/electrum.dart';
+import 'package:electrum/setup.dart';
+import 'package:electrum/testing.dart'
+    show ElectrumDatabase, createElectrumForTesting;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart';
@@ -9,8 +12,6 @@ import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:secrets/storage.dart' show backgroundSwapKeychain;
 import 'package:secrets/testing.dart';
-import 'package:swaps/src/background_swap_claims.dart'
-    show supportsBackgroundClaimEnvironment;
 import 'package:swaps/src/data/swap_integrations.dart' show BullSwapsLog;
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/swaps.dart';
@@ -64,18 +65,21 @@ void main() {
     String? receiveAddress = 'bc1qclaim',
     String? receiveTxid,
     bool wasDirectPayment = false,
+    NetworkEnv environment = NetworkEnv.mainnet,
   }) => SwapModel.lnReceive(
     id: id,
     type: SwapType.lightningToBitcoin.name,
     status: status,
     network: swapNetworkForType(
       SwapType.lightningToBitcoin,
-      NetworkEnv.mainnet,
+      environment,
     ).persistenceCode,
     keyIndex: 0,
     creationTime: DateTime.now().millisecondsSinceEpoch,
     receiveWalletId: 'w-btc',
-    invoice: 'lnbc-invoice',
+    invoice: environment == NetworkEnv.regtest
+        ? 'lnbcrt-invoice'
+        : 'lnbc-invoice',
     receiveAddress: receiveAddress,
     receiveTxid: receiveTxid,
     wasDirectPayment: wasDirectPayment,
@@ -136,6 +140,9 @@ void main() {
       ElectrumServerNetwork? unreadableServers,
       ElectrumServerNetwork? unreadableOptions,
       bool mayOpenElectrum = true,
+      Electrum? configuredElectrum,
+      Future<BoltzSwapsDatabase?> Function()? openDatabase,
+      RegtestProfile? Function()? resolveProfile,
     }) {
       final preferences = _Preferences();
       when(preferences.fetch).thenAnswer((_) async => preferencesResult);
@@ -166,12 +173,16 @@ void main() {
         );
       }
       return BackgroundSwapClaims.open(
-        openDatabase: () async => fail('A refused run must not open swaps'),
+        openDatabase:
+            openDatabase ??
+            () async => fail('A refused run must not open swaps'),
         keychain: ReproKeychainBackend().capability,
         preferences: preferences,
         openElectrum: () async => mayOpenElectrum
-            ? electrum
+            ? configuredElectrum ?? electrum
             : fail('A refused run must not open Electrum'),
+        regtestProfileResolver:
+            resolveProfile ?? RegtestProfile.fromBuildEnvironment,
       );
     }
 
@@ -210,22 +221,96 @@ void main() {
       });
     }
 
-    test('signet and regtest are outside the headless environment policy', () {
-      expect(supportsBackgroundClaimEnvironment(NetworkEnv.signet), isFalse);
-      expect(supportsBackgroundClaimEnvironment(NetworkEnv.regtest), isFalse);
-    });
+    test(
+      'regtest without a profile is refused before opening Electrum',
+      () async {
+        expect(
+          await open(
+            preferencesResult: Ok(
+              settings.copyWith(environment: Environment.regtest),
+            ),
+            mayOpenElectrum: false,
+            resolveProfile: () => null,
+          ),
+          isA<Err<BackgroundSwapClaims?, SwapsFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SwapsUnsupportedNetworkFailure>(),
+          ),
+        );
+      },
+    );
 
-    test('regtest is skipped before opening Electrum', () async {
-      expect(
-        await open(
+    test(
+      'a due regtest claim is processed against the configured Boltz API',
+      () async {
+        final overrides = HttpOverrides.current;
+        HttpOverrides.global = null;
+        addTearDown(() => HttpOverrides.global = overrides);
+        final requestedPaths = <String>[];
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((request) {
+          requestedPaths.add(request.uri.path);
+          request.response
+            ..statusCode = HttpStatus.notFound
+            ..close();
+        });
+        final db = BoltzSwapsDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = SwapStorage(
+          rows: DriftSwapRowStore(db),
+          secrets: ReproKeychainBackend().capability,
+        );
+        final swap = receive(environment: NetworkEnv.regtest);
+        await storage.store(swap);
+        final profile = RegtestProfile.forRegtest(
+          host: '127.0.0.1',
+          defines: {
+            'BULL_REGTEST_BOLTZ_API': 'http://127.0.0.1:${server.port}/v2',
+          },
+        );
+        final electrumDb = ElectrumDatabase(NativeDatabase.memory());
+        addTearDown(electrumDb.close);
+        final electrum = createElectrumForTesting(
+          database: electrumDb,
+          readPreferences: () async => const Ok((
+            isSuperuser: true,
+            isDevModeEnabled: true,
+            useTorProxy: false,
+            torProxyPort: 9050,
+          )),
+          tor: null,
+        );
+        expect(
+          await electrum.foregroundStorage.prepareForegroundStorage(
+            NetworkEnv.regtest,
+            regtestProfile: RegtestElectrumProfile.of(profile),
+          ),
+          isA<Ok<void, ElectrumFailure>>(),
+        );
+
+        final result = await open(
           preferencesResult: Ok(
             settings.copyWith(environment: Environment.regtest),
           ),
-          mayOpenElectrum: false,
-        ),
-        skipped,
-      );
-    });
+          openDatabase: () async => db,
+          configuredElectrum: electrum,
+          resolveProfile: () => profile,
+        );
+        final claims = switch (result) {
+          Ok(value: final claims?) => claims,
+          _ => fail('Expected a headless regtest claim runner, got $result'),
+        };
+        addTearDown(claims.close);
+
+        expect(
+          await claims.run(remaining: () => const Duration(seconds: 40)),
+          BackgroundSwapClaimsOutcome.retry,
+        );
+        expect(requestedPaths, ['/v2/swap/${swap.id}']);
+      },
+    );
 
     test('an unreadable server choice is retried, not replaced by the '
         'default server', () async {
