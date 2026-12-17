@@ -45,6 +45,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   static const _blocksPerDay = 144;
   static const _vtxo =
       '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
+  static const _vtxoDisplay = '9f52dc08…4ef1:0';
   static const _copied = 'Copied to clipboard';
   final _exitRefresh = GlobalKey<BullRefreshIndicatorState>();
   bool _selectedOnly = false;
@@ -786,13 +787,14 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
                 ),
                 ArkVtxoDetailRowData(
                   label: 'VTXO ID',
-                  displayValue: '9f52dc08…4ef1:0',
+                  displayValue: _vtxoDisplay,
                   copyValue: _vtxo,
                   copiedMessage: 'VTXO ID copied',
                 ),
                 ArkVtxoDetailRowData(
                   label: 'Anchor point',
-                  displayValue: 'Unknown',
+                  displayValue: _vtxoDisplay,
+                  copyValue: _vtxo,
                   copiedMessage: 'Anchor point copied',
                 ),
               ],

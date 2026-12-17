@@ -246,34 +246,46 @@ void main() {
     );
   });
 
-  testWidgets('Ark keeps exact identifier truncation and unknown anchor', (
-    tester,
-  ) async {
-    await mountRefreshFrame(tester, 'ark-vtxos');
-    await tester.tap(find.text('150,000 sats').last);
-    await tester.pumpAndSettle();
-    final details = tester.widget<ArkVtxoDetailsPage>(
-      find.byType(ArkVtxoDetailsPage),
-    );
-    final id = details.data.rows.singleWhere((row) => row.label == 'VTXO ID');
-    expect(id.displayValue, '9f52dc08…4ef1:0');
-    expect(id.copyValue, endsWith('074ef1:0'));
-    final anchor = details.data.rows.singleWhere(
-      (row) => row.label == 'Anchor point',
-    );
-    expect(anchor.displayValue, 'Unknown');
-    expect(anchor.copyValue, isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await mountRefreshFrame(tester, 'ark-info');
-    final info = tester.widget<ArkInformationPage>(
-      find.byType(ArkInformationPage),
-    );
-    final rows = info.data.sections.expand((section) => section.rows);
-    expect(
-      rows.singleWhere((row) => row.label == 'Server public key').displayValue,
-      '0279be…f81798',
-    );
-  });
+  testWidgets(
+    'Ark keeps exact identifier truncation and copies the VTXO anchor',
+    (tester) async {
+      final clipboard = _mockClipboard(tester);
+      await mountRefreshFrame(tester, 'ark-vtxos');
+      await tester.tap(find.text('150,000 sats').last);
+      await tester.pumpAndSettle();
+      final details = tester.widget<ArkVtxoDetailsPage>(
+        find.byType(ArkVtxoDetailsPage),
+      );
+      final id = details.data.rows.singleWhere((row) => row.label == 'VTXO ID');
+      expect(id.displayValue, '9f52dc08…4ef1:0');
+      expect(id.copyValue, endsWith('074ef1:0'));
+      final anchor = details.data.rows.singleWhere(
+        (row) => row.label == 'Anchor point',
+      );
+      expect(anchor.displayValue, id.displayValue);
+      expect(anchor.copyValue, id.copyValue);
+      final copyAnchor = find.byTooltip('Copy Anchor point');
+      await tester.ensureVisible(copyAnchor);
+      await tester.tap(copyAnchor);
+      await tester.pumpAndSettle();
+      expect(clipboard(), id.copyValue);
+      expect(find.text('Anchor point copied'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await mountRefreshFrame(tester, 'ark-info');
+      final info = tester.widget<ArkInformationPage>(
+        find.byType(ArkInformationPage),
+      );
+      final rows = info.data.sections.expand((section) => section.rows);
+      expect(
+        rows
+            .singleWhere((row) => row.label == 'Server public key')
+            .displayValue,
+        '0279be…f81798',
+      );
+    },
+  );
 
   testWidgets('Ark movement details show the app SATS unit', (tester) async {
     await mountRefreshFrame(tester, 'ark-account');
