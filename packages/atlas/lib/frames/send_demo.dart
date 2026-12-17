@@ -36,11 +36,13 @@ const sendDemoSignedTransaction = 'atlas-demo-signed-transaction';
 const sendDemoInvalidTransaction =
     "This doesn't look like a valid signed transaction. Make sure you pasted the full PSBT or transaction.";
 
-/// The demo wallets are mainnet; non-watch-only entries sign locally.
+const _amountSourceIds = [demoBitcoinWalletId, demoLiquidWalletId];
+const _fixedInvoiceSourceIds = [demoBitcoinWalletId, demoLiquidWalletId];
+
+/// The authored source list for each preview, independent of demo balances.
 List<DemoWallet> demoSendWalletChoices({required bool invoice}) => [
-  for (final wallet in demoWallets)
-    if (!wallet.watchOnly && (!invoice || wallet.sats > sendDemoInvoiceSats))
-      wallet,
+  for (final id in invoice ? _fixedInvoiceSourceIds : _amountSourceIds)
+    ?demoWallet(id),
 ];
 
 String demoSendMagnitude(BuildContext context, int sats, BitcoinUnit unit) =>
@@ -88,8 +90,9 @@ final sendDemoCurrencies = List<BullAmountCurrency>.unmodifiable([
     ),
 ]);
 
+/// The Instant payments fixture is the explicit Liquid address preview.
 bool demoSendUsesClassicAddress(SendRouteArgs<DemoWallet> args) =>
     args.isSpMode ||
     args.isSweep ||
     args.selectedOutpoints.isNotEmpty ||
-    args.wallet?.liquid == true;
+    args.wallet?.id == demoLiquidWalletId;

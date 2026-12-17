@@ -2,33 +2,46 @@ import 'package:atlas/frames/send_replacement_demo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'replacement preview applies the relay and sub-sat display boundaries',
-    () {
-      for (final invalid in ['', 'oops', 'NaN', 'Infinity', '1e308']) {
-        expect(SendReplacementDemo.preview(invalid), isNull);
-        expect(SendReplacementDemo.warning(invalid), isNull);
-      }
-      expect(SendReplacementDemo.warning('0.097')?.belowFloor, isTrue);
-      expect(SendReplacementDemo.warning('0.098')?.belowFloor, isFalse);
-      expect(SendReplacementDemo.preview(' 0.098 '), '0.1 sat/vB');
-      expect(SendReplacementDemo.warning('0.997')?.belowFloor, isFalse);
-      expect(SendReplacementDemo.warning('0.998'), isNull);
-    },
-  );
-
-  test('replacement demo gates the minimum bump without broadcasting', () {
+  test('replacement demo renders the authored custom fee results', () {
     final demo = SendReplacementDemo();
-    demo.edit('2.99');
-    demo.previewBroadcast();
-    expect(demo.error, SendReplacementDemo.minimumReplacementMessage);
-    demo.edit('3.00');
-    demo.previewBroadcast();
-    expect(demo.error, isNull);
-    demo.selectFastest();
-    demo.edit('');
-    demo.previewBroadcast();
-    expect(demo.error, SendReplacementDemo.minimumReplacementMessage);
+    for (final (input, preview, belowFloor, rejection) in [
+      (
+        '0.05',
+        '0.05 sat/vB',
+        true,
+        SendReplacementDemo.minimumReplacementMessage,
+      ),
+      (
+        '0.5',
+        '0.5 sat/vB',
+        false,
+        SendReplacementDemo.minimumReplacementMessage,
+      ),
+      (
+        '2.5',
+        '2.5 sat/vB',
+        null,
+        SendReplacementDemo.minimumReplacementMessage,
+      ),
+      ('3.00', '3.0 sat/vB', null, null),
+    ]) {
+      expect(SendReplacementDemo.preview(input), preview);
+      expect(SendReplacementDemo.warning(input)?.belowFloor, belowFloor);
+      demo.edit(input);
+      demo.previewBroadcast();
+      expect(demo.error, rejection);
+    }
+  });
+
+  test('replacement demo does not infer a result for unlisted fees', () {
+    final demo = SendReplacementDemo();
+    for (final input in ['', '0.04', '0.06', '2.51', '3.01', 'NaN']) {
+      expect(SendReplacementDemo.preview(input), isNull);
+      expect(SendReplacementDemo.warning(input), isNull);
+      demo.edit(input);
+      demo.previewBroadcast();
+      expect(demo.error, SendReplacementDemo.unsupportedExample);
+    }
     demo.selectFastest();
     demo.previewBroadcast();
     expect(demo.error, isNull);

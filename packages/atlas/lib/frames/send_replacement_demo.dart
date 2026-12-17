@@ -1,72 +1,76 @@
 import 'package:bull_ui/pages.dart' show ReplaceByFeeOptionsData;
 import 'package:material_ui/material_ui.dart' show VoidCallback;
 
+typedef _CustomFeeExample = ({
+  String preview,
+  ({String message, bool belowFloor})? warning,
+  String? rejection,
+});
+
 /// An offline replacement example with fixed fees and no broadcast service.
 final class SendReplacementDemo {
   static const originalRate = 'Fee Rate: 2.0 sat/vbyte';
   static const minimumReplacementMessage =
       'You need to increase the fee rate by at least 1 sat/vbyte compared to the original transaction';
+  static const unsupportedExample =
+      'Try a demo fee: 0.05, 0.5, 2.5 or 3.00 sat/vB.';
 
-  static const _weightPerVbyte = 250;
-  static const _relayFloor = 25;
-  static const _minimumReplacement = 750;
+  static const _initialExample = '3.00';
 
-  bool _fastest = false;
-  bool _invalidCustom = false;
-  String _custom = '3';
-  String? error;
-
-  static int? _satPerKwu(String input) {
-    final rate = double.tryParse(input.trim());
-    final weightRate = rate == null ? null : rate * _weightPerVbyte;
-    return weightRate != null && weightRate.isFinite
-        ? weightRate.round()
-        : null;
-  }
-
-  static String? preview(String input) {
-    final rate = _satPerKwu(input);
-    return rate == null ? null : '${rate / _weightPerVbyte} sat/vB';
-  }
-
-  static ({String message, bool belowFloor})? warning(String input) {
-    final rate = _satPerKwu(input);
-    if (rate == null) return null;
-    if (rate < _relayFloor) {
-      return (
+  // Literal inputs and their screen states, not a fee validator. Even a
+  // nearby value is unsupported unless it has its own example.
+  static const _examples = <String, _CustomFeeExample>{
+    '0.05': (
+      preview: '0.05 sat/vB',
+      warning: (
         message: 'Fee rate must be at least 0.1 sat/vB.',
         belowFloor: true,
-      );
-    }
-    if (rate >= _weightPerVbyte) return null;
-    return (
-      message: 'Sub-1 sat/vB transactions may take longer to confirm and may not propagate to all nodes.',
-      belowFloor: false,
-    );
-  }
+      ),
+      rejection: minimumReplacementMessage,
+    ),
+    '0.5': (
+      preview: '0.5 sat/vB',
+      warning: (
+        message: 'Sub-1 sat/vB transactions may take longer to confirm and may not propagate to all nodes.',
+        belowFloor: false,
+      ),
+      rejection: minimumReplacementMessage,
+    ),
+    '2.5': (
+      preview: '2.5 sat/vB',
+      warning: null,
+      rejection: minimumReplacementMessage,
+    ),
+    _initialExample: (preview: '3.0 sat/vB', warning: null, rejection: null),
+  };
+
+  bool _fastest = false;
+  String _custom = _initialExample;
+  String? error;
+
+  static String? preview(String input) => _examples[input.trim()]?.preview;
+
+  static ({String message, bool belowFloor})? warning(String input) =>
+      _examples[input.trim()]?.warning;
 
   void selectFastest() {
     _fastest = true;
-    _invalidCustom = false;
     error = null;
   }
 
   void edit(String value) {
     _custom = value;
-    final rate = _satPerKwu(value);
-    _invalidCustom = rate == null || rate < _relayFloor;
-    if (!_invalidCustom) {
-      _fastest = false;
-      error = null;
-    }
+    _fastest = false;
+    error = null;
   }
 
   void previewBroadcast() {
-    final rate = _satPerKwu(_custom);
-    if (_invalidCustom ||
-        (!_fastest && (rate == null || rate < _minimumReplacement))) {
-      error = minimumReplacementMessage;
-    }
+    final example = _examples[_custom.trim()];
+    error = _fastest
+        ? null
+        : example == null
+        ? unsupportedExample
+        : example.rejection;
   }
 
   ReplaceByFeeOptionsData options(void Function(VoidCallback) update) => (
