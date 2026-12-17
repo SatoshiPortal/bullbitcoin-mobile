@@ -6,8 +6,7 @@
   "retryRestore": "Riprova",
   "walletsRestored": "{count, plural, one{1 nome e data del portafoglio ripristinati} other{{count} nomi e date dei portafogli ripristinati}}",
   "registryRestored": "{count, plural, one{1 figlio BIP85 ripristinato} other{{count} figli BIP85 ripristinati}}",
-  "dataBackupFlagTitle": "Backup dei metadati",
-  "dataBackupFlagDetail": "Offre il backup dei metadati e il salvataggio dei tuoi metadati in una cassaforte crittografata. Sperimentale.",
+  "dataBackupFlagTitle": "Backup dei dati",
   "restoreFilteredFields": "{count, plural, one{1 campo di testo sembrava materiale segreto ed è stato filtrato durante la lettura di questo archivio.} other{{count} campi di testo sembravano materiale segreto e sono stati filtrati durante la lettura di questo archivio.}} Una nota normale può somigliare a una frase di recupero. Questo conteggio non include i campi omessi prima della creazione dell'archivio.",
   "excludedRecords": "{count, plural, one{1 campo di testo sembrava materiale segreto ed è stato filtrato durante la preparazione del backup.} other{{count} campi di testo sembravano materiale segreto e sono stati filtrati durante la preparazione del backup.}} Una nota normale può somigliare a una frase di recupero. Se serve, modifica il testo locale prima del prossimo backup.",
   "labelsRejected": "{count, plural, one{1 etichetta non è stata ripristinata.} other{{count} etichette non sono state ripristinate.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Dati ripristinati",
   "restoredPartialTitle": "Ripristinato, con elementi in attesa",
   "differencesKept": "{count, plural, one{1 etichetta mantenuta come su questo telefono.} other{{count} etichette mantenute come su questo telefono.}}",
-  "summaryOn": "Attivo · {place} · Ultimo backup {when}",
-  "summaryOnNoBackup": "Attivo · {place} · Nessun backup",
   "failureCancelled": "Annullato. Nulla è cambiato.",
   "cancelledNothing": "Annullato. Nulla è cambiato.",
   "authFailed": "Impossibile configurare {provider}. Nulla è cambiato. Controlla la connessione e riprova.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Il backup dei metadati richiede attenzione",
   "metadataBackupAlertBody": "BULL non è riuscito a salvare i dati più recenti del portafoglio. Apri BULL per controllare il backup.",
   "statusOff": "Disattivato",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 conto di questo archivio non corrisponde a nessun portafoglio su questo telefono e non è stato ripristinato.} other{{count} conti di questo archivio non corrispondono a nessun portafoglio su questo telefono e non sono stati ripristinati.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conto di questo archivio non corrisponde a nessun portafoglio su questo telefono e non è stato ripristinato.} other{{count} conti di questo archivio non corrispondono a nessun portafoglio su questo telefono e non sono stati ripristinati.}}",
+  "summaryEnabled": "Attivo",
+  "summaryDetails": "{place} · Ultimo backup {when}",
+  "summaryDetailsNoBackup": "{place} · Nessun backup"
 }

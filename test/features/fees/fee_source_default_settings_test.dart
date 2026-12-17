@@ -18,7 +18,10 @@ class _Mempool extends Mock implements Mempool {}
 class _MempoolServers extends Mock implements MempoolServerSettings {}
 
 void main() {
-  for (final (direct, selected) in [(true, 'Mempool'), (false, 'Electrum')]) {
+  for (final (direct, selected, selectedLabel) in [
+    (true, 'Mempool', 'Mempool, Default'),
+    (false, 'Electrum', 'Electrum, Default'),
+  ]) {
     testWidgets('settings select $selected without a saved source', (
       tester,
     ) async {
@@ -69,11 +72,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester
-              .getSemantics(find.bySemanticsLabel(selected))
+              .getSemantics(find.bySemanticsLabel(selectedLabel))
               .flagsCollection
               .isSelected,
           Tristate.isTrue,
         );
+        final other = direct ? 'Electrum' : 'Mempool';
+        expect(find.bySemanticsLabel('$other, Default'), findsNothing);
       } finally {
         semantics.dispose();
       }

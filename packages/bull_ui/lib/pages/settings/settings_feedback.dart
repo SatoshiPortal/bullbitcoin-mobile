@@ -33,6 +33,46 @@ Future<bool> confirmSettingsChange(
   destructive: destructive,
 );
 
+Future<bool> confirmSettingsChangeInSheet(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  required String cancelLabel,
+}) async =>
+    await BullBottomSheet.show<bool>(
+      context: context,
+      child: Builder(
+        builder: (context) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(BullSpacing.page),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  namesRoute: true,
+                  child: BullSectionHeader(title: title),
+                ),
+                BullText(message),
+                const Gap(BullSpacing.lg),
+                BullButton.primary(
+                  label: confirmLabel,
+                  onPressed: () => Navigator.pop(context, true),
+                ),
+                const Gap(BullSpacing.xs),
+                BullButton.secondary(
+                  label: cancelLabel,
+                  onPressed: () => Navigator.pop(context, false),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ) ??
+    false;
+
 Future<void> showRestartRequiredDialog(
   BuildContext context, {
   required String title,

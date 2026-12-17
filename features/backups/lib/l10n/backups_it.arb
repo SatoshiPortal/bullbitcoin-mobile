@@ -29,8 +29,7 @@
   "testBackupNext": "Avanti",
   "testBackupScreenshot": "Schermata",
   "backupWalletTitle": "Esegui il backup del portafoglio",
-  "transactionHistoryTitle": "Cronologia transazioni",
-  "backupSettingsPhysicalBackup": "Backup fisico",
+  "backupSettingsPhysicalBackup": "Frase di recupero",
   "backupWalletHowToDecide": "Come decidere?",
   "testBackupConfirm": "Conferma",
   "testBackupLastBackupTest": "Ultima verifica del backup: {timestamp}",
@@ -71,7 +70,7 @@
   "testBackupSuccessMessage": "Sei in grado di recuperare l'accesso a un portafoglio Bitcoin perso",
   "backupSettingsTestBackup": "Verifica il backup",
   "backupWalletPhysicalBackupTitle": "Backup fisico",
-  "backupSettingsEncryptedVault": "Cassaforte crittografata",
+  "backupSettingsEncryptedVault": "Cassaforte cifrata",
   "backupSettingsStartBackup": "Avvia il backup",
   "retry": "Riprova",
   "@retry": {
@@ -97,14 +96,15 @@
   "backupWarningLoseReasonLostPhone": "Perdi il telefono",
   "backupWarningNoRecovery": "Non c'è modo di recuperare il portafoglio senza un backup.",
   "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA",
-  "backupSettingsAutomaticBackup": "Backup dei metadati",
-  "backupSettingsMoneySection": "Backup del denaro",
   "backupSettingsDataSection": "Backup dei dati",
+  "backupSettingsMoneySection": "Backup del denaro",
   "screenPrivacyUnavailable": "Non è stato possibile attivare la protezione dello schermo, quindi questo segreto resta nascosto.",
   "passphraseShow": "Mostra passphrase",
   "passphraseHide": "Nascondi passphrase",
   "passphraseWhitespaceWarning": "Gli spazi all'inizio o alla fine fanno parte della tua passphrase.",
   "passphraseBackupPrompt": "Inserisci la tua passphrase per verificare il backup.",
   "passphraseIncorrect": "Passphrase errata.",
-  "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente."
+  "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente.",
+  "backupSettingsMetadataTitle": "Metadati",
+  "backupSettingsTransactionsTitle": "Transazioni"
 }

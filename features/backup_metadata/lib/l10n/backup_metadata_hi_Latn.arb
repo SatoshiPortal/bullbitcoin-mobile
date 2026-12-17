@@ -6,8 +6,7 @@
   "retryRestore": "Phir se try karein",
   "walletsRestored": "{count, plural, one{1 wallet ka naam aur date restore hui} other{{count} wallets ke naam aur dates restore hui}}",
   "registryRestored": "{count, plural, one{1 BIP85 child restore hua} other{{count} BIP85 children restore hue}}",
-  "dataBackupFlagTitle": "Metadata backup",
-  "dataBackupFlagDetail": "Metadata backup aur aapka metadata encrypted Vault mein save karne ki suvidha deta hai. Experimental.",
+  "dataBackupFlagTitle": "Data backup",
   "restoreFilteredFields": "{count, plural, one{1 text field secret material jaisa laga aur is archive ko padhte waqt filter kar diya gaya.} other{{count} text fields secret material jaise lage aur is archive ko padhte waqt filter kar diye gaye.}} Ek normal note bhi recovery phrase jaisa lag sakta hai. Is count mein woh fields shamil nahi hain jo archive banne se pehle hata diye gaye the.",
   "excludedRecords": "{count, plural, one{1 text field secret material jaisa laga aur backup taiyar karte waqt filter kar diya gaya.} other{{count} text fields secret material jaise lage aur backup taiyar karte waqt filter kar diye gaye.}} Ek normal note bhi recovery phrase jaisa lag sakta hai. Zaroorat ho to agla backup lene se pehle local text edit karein.",
   "labelsRejected": "{count, plural, one{1 label restore nahi ho saka.} other{{count} labels restore nahi ho sake.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Data restore ho gaya",
   "restoredPartialTitle": "Restore ho gaya, kuch items wait kar rahe hain",
   "differencesKept": "{count, plural, one{1 label is phone jaisa hi rakha gaya.} other{{count} labels is phone jaise hi rakhe gaye.}}",
-  "summaryOn": "On · {place} · Aakhri backup {when}",
-  "summaryOnNoBackup": "On · {place} · Abhi koi backup nahi",
   "failureCancelled": "Cancel ho gaya. Kuch nahi badla.",
   "cancelledNothing": "Cancel ho gaya. Kuch nahi badla.",
   "authFailed": "{provider} set up nahi ho saka. Kuch nahi badla. Apna connection check karein aur phir se try karein.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Metadata backup par dhyan dein",
   "metadataBackupAlertBody": "BULL aapka latest wallet data save nahi kar saka. Apna backup dekhne ke liye BULL kholein.",
   "statusOff": "Band",
-  "restoreUnmatchedAccounts": "{count, plural, one{Is archive ka 1 account is phone ke kisi wallet se match nahi karta aur restore nahi hua.} other{Is archive ke {count} accounts is phone ke kisi wallet se match nahi karte aur restore nahi hue.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{Is archive ka 1 account is phone ke kisi wallet se match nahi karta aur restore nahi hua.} other{Is archive ke {count} accounts is phone ke kisi wallet se match nahi karte aur restore nahi hue.}}",
+  "summaryEnabled": "On",
+  "summaryDetails": "{place} · Aakhri backup {when}",
+  "summaryDetailsNoBackup": "{place} · Abhi koi backup nahi"
 }

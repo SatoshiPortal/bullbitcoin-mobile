@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '58a4c1ce146a920902b86d78151ba544d982d51d24e91e368fe26db70512926c';
+    'd299a12db1272912241a9c01437ec203a6208081415bc9a7bc3d7c08b999ef60';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -585,6 +585,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
+    id: 'settings-about',
+    flow: 'settings',
+    title: 'About',
+    kind: 'route',
+    name: 'about',
+    path: '/settings/about',
+    source: 'features/settings/lib/src/settings_feature.dart:124',
+    status: 'covered',
+  ),
+  AtlasEntry(
     id: 'settings-app',
     flow: 'settings',
     title: 'App settings',
@@ -632,6 +642,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'exchangeQuickActions',
     path: '/settings/exchange-quick-actions',
     source: 'lib/router.dart:275',
+    status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'settings-danger-zone',
+    flow: 'settings',
+    title: 'Danger Zone',
+    kind: 'route',
+    name: 'experimental',
+    path: '/settings/experimental-settings',
+    source: 'features/settings/lib/src/settings_feature.dart:129',
     status: 'covered',
   ),
   AtlasEntry(

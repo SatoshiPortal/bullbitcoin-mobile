@@ -99,6 +99,8 @@ const Map<String, Type> _expectedPages = {
 
   // Settings
   'settings-hub': SettingsHubPage,
+  'settings-about': SettingsListPage,
+  'settings-danger-zone': SettingsListPage,
   'settings-app': SettingsListPage,
   'settings-wallet': SettingsListPage,
   'settings-electrum': NetworkSettingsPage,

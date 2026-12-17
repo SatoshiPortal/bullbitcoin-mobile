@@ -6,8 +6,7 @@
   "retryRestore": "Tentar novamente",
   "walletsRestored": "{count, plural, one{1 nome e data de carteira restaurados} other{{count} nomes e datas de carteiras restaurados}}",
   "registryRestored": "{count, plural, one{1 filho BIP85 restaurado} other{{count} filhos BIP85 restaurados}}",
-  "dataBackupFlagTitle": "Backup de metadados",
-  "dataBackupFlagDetail": "Oferece o backup de metadados e o salvamento dos seus metadados num cofre criptografado. Experimental.",
+  "dataBackupFlagTitle": "Backup de dados",
   "restoreFilteredFields": "{count, plural, one{1 campo de texto parecia material secreto e foi filtrado ao ler este arquivo.} other{{count} campos de texto pareciam material secreto e foram filtrados ao ler este arquivo.}} Uma nota comum pode parecer uma frase de recuperação. Esta contagem não inclui campos omitidos antes de o arquivo ser criado.",
   "excludedRecords": "{count, plural, one{1 campo de texto parecia material secreto e foi filtrado ao preparar o backup.} other{{count} campos de texto pareciam material secreto e foram filtrados ao preparar o backup.}} Uma nota comum pode parecer uma frase de recuperação. Se for o caso, edite o texto local antes do próximo backup.",
   "labelsRejected": "{count, plural, one{1 etiqueta não pôde ser restaurada.} other{{count} etiquetas não puderam ser restauradas.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Dados restaurados",
   "restoredPartialTitle": "Restaurado, com itens pendentes",
   "differencesKept": "{count, plural, one{1 etiqueta mantida como neste telefone.} other{{count} etiquetas mantidas como neste telefone.}}",
-  "summaryOn": "Ativo · {place} · Último backup {when}",
-  "summaryOnNoBackup": "Ativo · {place} · Nenhum backup ainda",
   "failureCancelled": "Cancelado. Nada mudou.",
   "cancelledNothing": "Cancelado. Nada mudou.",
   "authFailed": "Não foi possível configurar {provider}. Nada mudou. Verifique sua conexão e tente novamente.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "O backup de metadados precisa de atenção",
   "metadataBackupAlertBody": "O BULL não conseguiu salvar os dados mais recentes da sua carteira. Abra o BULL para revisar seu backup.",
   "statusOff": "Desativado",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 conta deste arquivo não corresponde a nenhuma carteira deste telefone e não foi restaurada.} other{{count} contas deste arquivo não correspondem a nenhuma carteira deste telefone e não foram restauradas.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conta deste arquivo não corresponde a nenhuma carteira deste telefone e não foi restaurada.} other{{count} contas deste arquivo não correspondem a nenhuma carteira deste telefone e não foram restauradas.}}",
+  "summaryEnabled": "Ativo",
+  "summaryDetails": "{place} · Último backup {when}",
+  "summaryDetailsNoBackup": "{place} · Nenhum backup ainda"
 }

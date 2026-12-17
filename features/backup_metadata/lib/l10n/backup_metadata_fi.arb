@@ -6,8 +6,7 @@
   "retryRestore": "Yritä uudelleen",
   "walletsRestored": "{count, plural, one{1 lompakon nimi ja päiväys palautettu} other{{count} lompakon nimet ja päiväykset palautettu}}",
   "registryRestored": "{count, plural, one{1 BIP85-aliavain palautettu} other{{count} BIP85-aliavainta palautettu}}",
-  "dataBackupFlagTitle": "Metatietojen varmuuskopiointi",
-  "dataBackupFlagDetail": "Tarjoaa metatietojen varmuuskopioinnin ja metatietojesi tallentamisen salattuun holviin. Kokeellinen.",
+  "dataBackupFlagTitle": "Tietojen varmuuskopiointi",
   "restoreFilteredFields": "{count, plural, one{1 tekstikenttä näytti salaiselta materiaalilta ja suodatettiin tätä arkistoa luettaessa.} other{{count} tekstikenttää näytti salaiselta materiaalilta ja suodatettiin tätä arkistoa luettaessa.}} Tavallinen muistiinpano voi näyttää palautuslauseelta. Tämä luku ei sisällä kenttiä, jotka jätettiin pois ennen arkiston luontia.",
   "excludedRecords": "{count, plural, one{1 tekstikenttä näytti salaiselta materiaalilta ja suodatettiin varmuuskopiota valmisteltaessa.} other{{count} tekstikenttää näytti salaiselta materiaalilta ja suodatettiin varmuuskopiota valmisteltaessa.}} Tavallinen muistiinpano voi näyttää palautuslauseelta. Muokkaa tarvittaessa paikallista tekstiä ennen seuraavaa varmuuskopiota.",
   "labelsRejected": "{count, plural, one{1 tunnistetta ei voitu palauttaa.} other{{count} tunnistetta ei voitu palauttaa.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Tiedot palautettu",
   "restoredPartialTitle": "Palautettu, osa odottaa",
   "differencesKept": "{count, plural, one{1 tunniste säilytetty tämän puhelimen mukaisena.} other{{count} tunnistetta säilytetty tämän puhelimen mukaisina.}}",
-  "summaryOn": "Päällä · {place} · Viimeisin varmuuskopio {when}",
-  "summaryOnNoBackup": "Päällä · {place} · Ei vielä varmuuskopiota",
   "failureCancelled": "Peruutettu. Mitään ei muuttunut.",
   "cancelledNothing": "Peruutettu. Mitään ei muuttunut.",
   "authFailed": "Kohteen {provider} määrittäminen epäonnistui. Mitään ei muuttunut. Tarkista yhteys ja yritä uudelleen.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Metatietojen varmuuskopiointi vaatii huomiota",
   "metadataBackupAlertBody": "BULL ei voinut tallentaa uusimpia lompakkotietoja. Avaa BULL ja tarkista varmuuskopio.",
   "statusOff": "Pois päältä",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 tämän arkiston tili ei vastaa mitään tämän puhelimen lompakkoa, eikä sitä palautettu.} other{{count} tämän arkiston tiliä ei vastaa mitään tämän puhelimen lompakkoa, eikä niitä palautettu.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 tämän arkiston tili ei vastaa mitään tämän puhelimen lompakkoa, eikä sitä palautettu.} other{{count} tämän arkiston tiliä ei vastaa mitään tämän puhelimen lompakkoa, eikä niitä palautettu.}}",
+  "summaryEnabled": "Päällä",
+  "summaryDetails": "{place} · Viimeisin varmuuskopio {when}",
+  "summaryDetailsNoBackup": "{place} · Ei vielä varmuuskopiota"
 }

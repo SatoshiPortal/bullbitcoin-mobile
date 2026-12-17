@@ -168,13 +168,11 @@
   "transactionLabelServerNetworkFees": "სერვერის ქსელის საკომისიო",
   "transactionDetailLabelTransferFee": "სვაპის საკომისიო",
   "swapConfirmFees": "საკომისიოები",
-  "swapSettingsSubtitle": "ავტომატური სვაპი, მარშრუტიზაცია, აღდგენა",
   "swapSettingsAutoSwap": "ავტომატური სვაპი",
   "swapSettingsAutoSwapDescription": "ნაშთის გაზრდისას გადაიტანე თანხა Instant-იდან (Liquid) ბიტკოინში",
   "swapSettingsAutoSwapSummary": "{trigger}-ზე მეტი → დატოვე {target} · მაქს. {fee} · {wallet}",
   "swapSettingsRouting": "მარშრუტიზაცია",
   "swapSettingsProviderOverride": "პროვაიდერის არჩევა",
   "swapSettingsRecovery": "აღდგენა",
-  "swapSettingsRecover": "სვაპის აღდგენა",
-  "swapSettingsRoutingRecoverySubtitle": "მარშრუტიზაცია, აღდგენა"
+  "swapSettingsRecover": "სვაპის აღდგენა"
 }

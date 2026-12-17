@@ -201,7 +201,6 @@ class AppRouter {
   static final exchangeSettingsHost = ExchangeSettingsHost(
     networkOf: Settings.networkOf,
     isSuperuser: Settings.isSuperuserOf,
-    accessFooter: (_) => Settings.exchangeTestnetCredentials(),
     onOpenRecipients: (context) => context.pushNamed<void>(PayRoute.pay.name),
     onOpenTransactions: (context) =>
         TransactionsNavigation.openHistory(context, exchangeOnly: true),
@@ -505,6 +504,10 @@ class AppRouter {
       SettingsFeature.mount(
         exchange: locator.call<Exchange>,
         settings: locator.call<Settings>,
+        readFeeSourceLabel: locator<FeesFeature>().selectedSourceLabel,
+        dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+            ? locator<BackupMetadataFeature>().availability
+            : null,
         appSettingsRoutes: locator<NetworkFeature>().routes.appSettings,
         status: locator<NetworkFeature>().status,
         childRoutes: settingsChildren(
@@ -536,8 +539,8 @@ class AppRouter {
                           onRestoreCompleted: () => context.pop(true),
                         )
                   : null,
-              dataBackupStatus: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().statusLabel
+              dataBackupSummary: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().settingsSummary
                   : null,
               dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().summary

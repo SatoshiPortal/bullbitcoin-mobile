@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Switches that other features own and that appear in the app settings only
+/// Switches that other features own and that appear in Danger Zone only
 /// while the developer options are available.
 final class DeveloperSwitchesScope extends InheritedWidget {
   final List<WidgetBuilder> switches;

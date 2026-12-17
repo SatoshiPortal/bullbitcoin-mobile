@@ -112,8 +112,7 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "Historie transakcí",
-  "backupSettingsPhysicalBackup": "Fyzické zálohování",
+  "backupSettingsPhysicalBackup": "Obnovovací fráze",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -155,7 +154,7 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "Zobrazit Vault Čeština",
+  "backupSettingsViewVaultKey": "Klíč k trezoru",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },
@@ -200,7 +199,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Šifrovaný Vault",
+  "backupSettingsEncryptedVault": "Šifrovaný trezor",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -243,9 +242,8 @@
   "backupWarningLoseReasonLostPhone": "Ztratíte telefon",
   "backupWarningNoRecovery": "Bez zálohy nelze peněženku obnovit.",
   "backupWarningTitle": "ZÁLOHUJTE SVOU PENĚŽENKU HNED TEĎ",
-  "backupSettingsAutomaticBackup": "Zálohování metadat",
-  "backupSettingsMoneySection": "Záloha prostředků",
   "backupSettingsDataSection": "Zálohování dat",
+  "backupSettingsMoneySection": "Záloha prostředků",
   "settingsBackupTitle": "Záloha",
   "screenPrivacyUnavailable": "Ochranu obrazovky se nepodařilo zapnout, takže toto tajemství zůstává skryté.",
   "passphraseShow": "Zobrazit heslovou frázi",
@@ -253,5 +251,7 @@
   "passphraseWhitespaceWarning": "Mezery na začátku nebo na konci jsou součástí vaší heslové fráze.",
   "passphraseBackupPrompt": "Zadejte heslovou frázi pro ověření zálohy.",
   "passphraseIncorrect": "Nesprávná heslová fráze.",
-  "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť."
+  "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť.",
+  "backupSettingsMetadataTitle": "Metadata",
+  "backupSettingsTransactionsTitle": "Transakce"
 }

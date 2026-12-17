@@ -6,8 +6,7 @@
   "retryRestore": "Réessayer",
   "walletsRestored": "{count, plural, one{1 nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
   "registryRestored": "{count, plural, one{1 enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
-  "dataBackupFlagTitle": "Sauvegarde des métadonnées",
-  "dataBackupFlagDetail": "Propose la sauvegarde des métadonnées, et son ajout au coffre chiffré. Expérimental.",
+  "dataBackupFlagTitle": "Sauvegarde des données",
   "restoreFilteredFields": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
   "excludedRecords": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifiez le texte local avant la prochaine sauvegarde.",
   "labelsRejected": "{count, plural, one{1 libellé n’a pas pu être restauré.} other{{count} libellés n’ont pas pu être restaurés.}}",
@@ -321,25 +320,6 @@
       }
     }
   },
-  "summaryOn": "Activée · {place} · Dernière sauvegarde {when}",
-  "@summaryOn": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryOnNoBackup": "Activée · {place} · Pas encore de sauvegarde",
-  "@summaryOnNoBackup": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "failureCancelled": "Annulé. Rien n’a changé.",
   "cancelledNothing": "Annulé. Rien n’a changé.",
   "authFailed": "{provider} n’a pas pu être configuré. Rien n’a changé. Vérifiez votre connexion et réessayez.",
@@ -378,5 +358,8 @@
   "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande votre attention",
   "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde.",
   "statusOff": "Désactivée",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}",
+  "summaryEnabled": "Activée",
+  "summaryDetails": "{place} · Dernière sauvegarde {when}",
+  "summaryDetailsNoBackup": "{place} · Pas encore de sauvegarde"
 }

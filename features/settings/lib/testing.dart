@@ -50,6 +50,7 @@ export 'src/views/app_settings/permissions_view.dart';
 export 'src/views/bitcoin/payjoin_advanced_settings_view.dart';
 export 'src/views/bitcoin/payjoin_settings_view.dart';
 export 'src/views/bitcoin/wallet_settings_view.dart';
+export 'src/views/settings_destination_views.dart' show DangerZoneView;
 export 'src/settings_item.dart';
 export 'src/widgets/amount_input_mode_setting.dart';
 export 'src/widgets/dark_mode_switch.dart';

@@ -491,6 +491,8 @@ void main() {
     'import-watch-only': ImportWatchOnlyPage,
     'import-watch-only-scan': ScanWatchOnlyPage,
     'settings-app': SettingsListPage,
+    'settings-about': SettingsListPage,
+    'settings-danger-zone': SettingsListPage,
     'settings-electrum': NetworkSettingsPage,
     'settings-exchange-shortcuts': ShortcutsSettingsPage,
     'settings-logs': LogSettingsPage,
@@ -680,7 +682,7 @@ void main() {
   });
 
   const backupToolFixtures = {
-    'backup-settings': 'Money backup',
+    'backup-settings': 'MONEY BACKUP',
     'backup-seed-viewer': 'Show Seeds',
     'backup-physical-test': 'Store it somewhere safe.',
     'tools-bip85': 'Next HEX',
@@ -722,12 +724,12 @@ void main() {
   }
 
   const backupSettingsLinks = {
-    'Start Backup': 'backup-options',
-    'Test Backup': 'backup-options',
-    'Recoverbull': 'backup-recoverbull',
-    'Metadata backup': 'backup-data-backup',
+    'Recovery phrase': 'backup-options',
+    'Test backup': 'backup-options',
+    'Encrypted vault': 'backup-recoverbull',
+    'Metadata': 'backup-data-backup',
     'Labels': 'tools-labels',
-    'Transaction History': 'activity-export',
+    'Transactions': 'activity-export',
   };
   for (final MapEntry(key: label, value: target)
       in backupSettingsLinks.entries) {
@@ -800,10 +802,11 @@ void main() {
   ) async {
     final entry = entryOf('settings-wallet');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Bitcoin fee source'));
+    expect(find.text('Mempool'), findsOneWidget);
+    await tester.tap(find.text('Fee estimates'));
     await tester.pumpAndSettle();
     expect(find.byType(FeeSourcePage), findsOneWidget);
-    await tester.tap(find.text('Mempool'));
+    await tester.tap(find.text('Electrum'));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -811,11 +814,12 @@ void main() {
           .options
           .singleWhere((option) => option.selected)
           .label,
-      'Mempool',
+      'Electrum',
     );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
+    expect(find.text('Electrum'), findsOneWidget);
   });
 
   const spSettingsLinks = {
@@ -2532,14 +2536,12 @@ void main() {
       'Backup',
       'Wallet',
       'Exchange',
-      'Terms of Service',
-      'Service Status',
-      'Logs',
-      'Source code',
+      'Status',
+      'About',
     ]);
-    expect(hub.entries[1].icon, Icons.backup_outlined);
-    expect(hub.entries[5].icon, Icons.monitor_heart);
-    expect(hub.entries.last.leading, isA<SettingsSourceCodeIcon>());
+    expect(hub.entries[1].icon, Icons.shield_outlined);
+    expect(hub.entries[4].icon, Icons.monitor_heart_outlined);
+    expect(find.text('Degraded'), findsOneWidget);
     expect(hub.onCopyVersion, isNotNull);
     final clipboard = <MethodCall>[];
     final messenger =
@@ -2554,14 +2556,14 @@ void main() {
     await tester.tap(find.text('App version: 27.01.0'));
     expect(clipboard.single.arguments, {'text': '27.01.0'});
 
-    await tester.tap(find.text('Service Status'));
+    await tester.tap(find.text('Status'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/service-status');
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Search settings'));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/search');
     expect(tester.takeException(), isNull);
@@ -2569,10 +2571,10 @@ void main() {
 
   for (final (hubRow, parent, row, destination) in [
     ('App', 'settings-app', 'Permissions', 'settings-permissions'),
-    ('App', 'settings-app', 'Tor Settings', 'settings-tor'),
+    ('App', 'settings-app', 'Tor', 'settings-tor'),
     ('App', 'settings-app', 'Shortcuts', 'settings-shortcuts'),
-    ('Wallet', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
-    ('Wallet', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
+    ('Wallet', 'settings-wallet', 'Electrum servers', 'settings-electrum'),
+    ('Wallet', 'settings-wallet', 'Mempool server', 'settings-mempool'),
   ]) {
     testWidgets('settings links $row and keeps the previous phone screen', (
       tester,
@@ -2854,7 +2856,9 @@ void main() {
     const id = 'tools-fee-source';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     final electrum = find.text('Fee estimate from your Electrum server.');
-    final mempool = find.text('Live fee rates from your Mempool server.');
+    final mempool = find.text(
+      'Live fee rates from your Mempool server (Wallet › Servers).',
+    );
     expect(
       tester.getTopLeft(mempool).dy,
       lessThan(tester.getTopLeft(electrum).dy),
@@ -3168,26 +3172,27 @@ void main() {
       [
         'Language',
         'Currency',
-        'Enter amounts in',
+        'Bitcoin unit',
+        'Default amount input',
         'Shortcuts',
         'Security PIN',
-        'Tor Settings',
-        'Dark Mode',
         'Screen Privacy',
-        'Payment animations',
+        'Tor',
         'Permissions',
+        'Dark Mode',
+        'Payment animations',
       ],
     ),
     (
       'settings-wallet',
       [
+        'Add a wallet',
+        'Broadcast a transaction',
+        'Fee estimates',
         'Payjoin',
         'Swaps',
-        'Import Wallet',
-        'Electrum Server',
-        'Mempool Server',
-        'Bitcoin fee source',
-        'Broadcast Transaction',
+        'Electrum servers',
+        'Mempool server',
       ],
     ),
   ]) {
@@ -3261,7 +3266,7 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
-    await tester.tap(find.bySemanticsLabel('Search settings'));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     final input = find.byKey(const Key('settings-search-field'));
     await tester.enterText(input, 'logs');
@@ -3288,12 +3293,10 @@ void main() {
     expect(page.search('quick actions').map((result) => result.title), [
       'Shortcuts',
     ]);
-    expect(page.search('sécurity').map((result) => result.title), [
-      'Security PIN',
-    ]);
+    expect(page.search('sécurity').first.title, 'Security PIN');
     expect(page.search('mempool').map((result) => result.title), [
-      'Mempool Server',
-      'Bitcoin fee source',
+      'Mempool server',
+      'Fee estimates',
     ]);
     for (final term in ['autoswap', 'swap restore']) {
       expect(page.search(term).map((result) => result.id), [
@@ -3402,7 +3405,7 @@ void main() {
     expect(find.text('Advanced'), findsNothing);
   });
 
-  testWidgets('wallet settings opens Ark and Back restores wallet settings', (
+  testWidgets('Regtest wallet settings keeps swaps but no Ark entry', (
     tester,
   ) async {
     const source = 'settings-wallet';
@@ -3415,19 +3418,11 @@ void main() {
         ),
       ),
     );
-    for (final label in ['Auto Swap', 'Mempool Server', 'Bitcoin fee source']) {
+    for (final label in ['Auto Swap', 'Mempool server', 'Fee estimates']) {
       expect(find.text(label), findsNothing);
     }
-    expect(find.text('Routing, recovery'), findsOneWidget);
-    final link = find.text('Ark');
-    await tester.ensureVisible(link);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.byType(ArkSettingsPage), findsOneWidget);
-    expect(_location(tester), entryOf('ark-root').path);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entryOf(source).path);
+    expect(find.text('Routing, recovery'), findsNothing);
+    expect(find.text('Ark'), findsNothing);
     final swaps = find.text('Swaps');
     await tester.ensureVisible(swaps);
     await tester.tap(swaps);
@@ -3436,6 +3431,57 @@ void main() {
     expect(find.text('Auto swap'), findsNothing);
     expect(find.text('Recover a swap'), findsOneWidget);
   });
+
+  testWidgets('Danger Zone exposes Ark on Regtest and keeps its route', (
+    tester,
+  ) async {
+    const source = 'settings-danger-zone';
+    final ark = find.text('Ark');
+    await pumpFrame(tester, frameOf(source)(entryOf(source)));
+    expect(ark, findsNothing);
+    await tester.tap(find.byTooltip('Network'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Regtest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Silent Payments'), findsNothing);
+    expect(
+      tester.getTopLeft(ark).dy,
+      lessThan(tester.getTopLeft(find.text('Data backup')).dy),
+    );
+    await tester.tap(ark);
+    await tester.pumpAndSettle();
+    expect(find.byType(ArkSettingsPage), findsOneWidget);
+    expect(_location(tester), entryOf('ark-root').path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf(source).path);
+  });
+
+  for (final (fixture, target, page) in [
+    ('silent-unconfigured', 'tools-sp-setup', SpSetupPage),
+    ('silent-configured', 'tools-sp-settings', SpSettingsPage),
+  ]) {
+    testWidgets('Danger Zone opens the Silent Payments family: $fixture', (
+      tester,
+    ) async {
+      const source = 'settings-danger-zone';
+      await pumpFrame(
+        tester,
+        AtlasFixtureSelection(
+          values: {source: fixture},
+          onSelected: (_, _) {},
+          child: frameOf(source)(entryOf(source)),
+        ),
+      );
+      final row = find.text('Silent Payments');
+      expect(row, findsOneWidget);
+      expect(find.text('Create Silent Payments Wallet'), findsNothing);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(page), findsOneWidget);
+      expect(_location(tester), entryOf(target).path);
+    });
+  }
 
   for (final (id, findControl, targetId, targetPage) in [
     (
@@ -4283,7 +4329,7 @@ void main() {
     expect(autoswap.triggerBalance.value, '0.0015');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap-settings');
+    expect(_location(tester), entryOf('move-swap-settings').path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('settings-wallet').path);
@@ -4748,9 +4794,11 @@ void main() {
   ) async {
     await pumpFrame(
       tester,
-      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+      frameOf('settings-wallet')(entryOf('settings-wallet')),
     );
     final recover = find.text('Recover a swap');
+    await tester.tap(find.text('Swaps'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(recover);
     await tester.tap(recover);
     await tester.pumpAndSettle();
@@ -4784,7 +4832,10 @@ void main() {
     expect(_location(tester), '/settings/swap-restore');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/swap-settings');
+    expect(_location(tester), entryOf('move-swap-settings').path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('settings-wallet').path);
   });
 
   testWidgets('direct rescue entry backs through restore to swaps settings', (

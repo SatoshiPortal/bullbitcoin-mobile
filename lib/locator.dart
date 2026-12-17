@@ -760,6 +760,7 @@ class AppLocator {
     locator.registerSingleton(
       NetworkFeature.mount(
         services: locator,
+        logs: LogsFeature.settingsEntry,
         silent: locator<Silent>(),
         preferences: locator<Preferences>(),
         inventory: inventory,

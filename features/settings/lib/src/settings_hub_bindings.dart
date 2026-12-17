@@ -16,12 +16,18 @@ abstract final class SettingsHubBindings {
   static SettingsMenu menuOf(BuildContext context) {
     final access = context.watch<ExchangeAccess?>();
     final items = settingsItemsOf(context);
+    final loc = context.loc;
     final isSuperuser = context.select(
       (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
     );
     return (
       entries: [
-        for (final item in items) item.hubEntry(homeIcon: item.assetIcon()),
+        for (final item in items)
+          item.hubEntry(
+            homeStatus: item.id == SettingsItemId.exchange
+                ? exchangeStatus(loc, access)
+                : null,
+          ),
         ...exchangeSectionEntries(
           context.loc,
           access: access,
@@ -38,6 +44,22 @@ abstract final class SettingsHubBindings {
       ),
     );
   }
+
+  static String? exchangeStatus(
+    SettingsLocalizations loc,
+    ExchangeAccess? access,
+  ) => switch (access) {
+    ExchangeAccessSignedIn() ||
+    ExchangeAccessExpiring() ||
+    ExchangeAccessSignedOut() => loc.settingsHubExchangeOn,
+    ExchangeAccessDisabled() => loc.settingsHubExchangeOff,
+    ExchangeAccessResolving() ||
+    ExchangeAccessUnreadable() ||
+    ExchangeAccessCredentialUnreadable() ||
+    // Pending credential cleanup blocks Exchange and may still fail.
+    ExchangeAccessSignOutIncomplete() ||
+    null => null,
+  };
 
   static Iterable<SettingsEntry> exchangeSectionEntries(
     SettingsLocalizations loc, {
@@ -72,5 +94,9 @@ abstract final class SettingsHubBindings {
     searchStartTyping: context.loc.settingsSearchStartTyping,
     searchNoResults: context.loc.settingsSearchNoResults,
     appVersionLabel: context.loc.settingsAppVersionLabel,
+    copyVersionLabel: context.loc.settingsHubCopyVersion,
+    healthChecking: context.loc.settingsHubChecking,
+    healthOperational: context.loc.settingsHubOperational,
+    healthDegraded: context.loc.settingsHubDegraded,
   );
 }

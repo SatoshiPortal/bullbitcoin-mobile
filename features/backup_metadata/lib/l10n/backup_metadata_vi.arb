@@ -6,8 +6,7 @@
   "retryRestore": "Thử lại",
   "walletsRestored": "{count, plural, other{Đã khôi phục {count} tên và ngày của ví}}",
   "registryRestored": "{count, plural, other{Đã khôi phục {count} khóa con BIP85}}",
-  "dataBackupFlagTitle": "Sao lưu siêu dữ liệu",
-  "dataBackupFlagDetail": "Cung cấp tính năng Sao lưu siêu dữ liệu và lưu siêu dữ liệu của bạn trong một kho lưu trữ mã hóa. Thử nghiệm.",
+  "dataBackupFlagTitle": "Sao lưu dữ liệu",
   "restoreFilteredFields": "{count, plural, other{{count} trường văn bản trông giống tài liệu mật và đã bị lọc khi đọc kho lưu trữ này.}} Một ghi chú bình thường có thể trông giống cụm từ khôi phục. Con số này không bao gồm các trường bị bỏ qua trước khi tạo kho lưu trữ.",
   "excludedRecords": "{count, plural, other{{count} trường văn bản trông giống tài liệu mật và đã bị lọc khi chuẩn bị bản sao lưu.}} Một ghi chú bình thường có thể trông giống cụm từ khôi phục. Nếu cần, hãy sửa văn bản cục bộ trước lần sao lưu tiếp theo.",
   "labelsRejected": "{count, plural, other{Không thể khôi phục {count} nhãn.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Đã khôi phục dữ liệu",
   "restoredPartialTitle": "Đã khôi phục, một số mục đang chờ",
   "differencesKept": "{count, plural, other{Giữ {count} nhãn như trên điện thoại này.}}",
-  "summaryOn": "Bật · {place} · Bản sao lưu gần nhất {when}",
-  "summaryOnNoBackup": "Bật · {place} · Chưa có bản sao lưu",
   "failureCancelled": "Đã hủy. Không có gì thay đổi.",
   "cancelledNothing": "Đã hủy. Không có gì thay đổi.",
   "authFailed": "Không thể thiết lập {provider}. Không có gì thay đổi. Hãy kiểm tra kết nối và thử lại.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Sao lưu siêu dữ liệu cần được chú ý",
   "metadataBackupAlertBody": "BULL không thể lưu dữ liệu ví mới nhất. Hãy mở BULL để xem lại bản sao lưu.",
   "statusOff": "Tắt",
-  "restoreUnmatchedAccounts": "{count, plural, other{{count} tài khoản trong kho lưu trữ này không khớp với ví nào trên điện thoại này và đã không được khôi phục.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{{count} tài khoản trong kho lưu trữ này không khớp với ví nào trên điện thoại này và đã không được khôi phục.}}",
+  "summaryEnabled": "Bật",
+  "summaryDetails": "{place} · Bản sao lưu gần nhất {when}",
+  "summaryDetailsNoBackup": "{place} · Chưa có bản sao lưu"
 }

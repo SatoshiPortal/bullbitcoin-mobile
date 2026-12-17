@@ -6,8 +6,7 @@
   "retryRestore": "Zkusit znovu",
   "walletsRestored": "{count, plural, one{Obnoven 1 název a datum peněženky} few{Obnoveny {count} názvy a data peněženek} many{Obnoveno {count} názvů a dat peněženek} other{Obnoveno {count} názvů a dat peněženek}}",
   "registryRestored": "{count, plural, one{Obnoven 1 podřízený klíč BIP85} few{Obnoveny {count} podřízené klíče BIP85} many{Obnoveno {count} podřízených klíčů BIP85} other{Obnoveno {count} podřízených klíčů BIP85}}",
-  "dataBackupFlagTitle": "Zálohování metadat",
-  "dataBackupFlagDetail": "Nabízí Zálohování metadat a ukládání vašich metadat do šifrovaného trezoru. Experimentální.",
+  "dataBackupFlagTitle": "Zálohování dat",
   "restoreFilteredFields": "{count, plural, one{1 textové pole vypadalo jako tajný materiál a při čtení tohoto archivu bylo odfiltrováno.} few{{count} textová pole vypadala jako tajný materiál a při čtení tohoto archivu byla odfiltrována.} many{{count} textových polí vypadalo jako tajný materiál a při čtení tohoto archivu bylo odfiltrováno.} other{{count} textových polí vypadalo jako tajný materiál a při čtení tohoto archivu bylo odfiltrováno.}} Běžná poznámka může vypadat jako obnovovací fráze. Toto číslo nezahrnuje pole vynechaná před vytvořením archivu.",
   "excludedRecords": "{count, plural, one{1 textové pole vypadalo jako tajný materiál a při přípravě zálohy bylo odfiltrováno.} few{{count} textová pole vypadala jako tajný materiál a při přípravě zálohy byla odfiltrována.} many{{count} textových polí vypadalo jako tajný materiál a při přípravě zálohy bylo odfiltrováno.} other{{count} textových polí vypadalo jako tajný materiál a při přípravě zálohy bylo odfiltrováno.}} Běžná poznámka může vypadat jako obnovovací fráze. Pokud je to vhodné, upravte text v telefonu před další zálohou.",
   "labelsRejected": "{count, plural, one{1 štítek se nepodařilo obnovit.} few{{count} štítky se nepodařilo obnovit.} many{{count} štítků se nepodařilo obnovit.} other{{count} štítků se nepodařilo obnovit.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Data obnovena",
   "restoredPartialTitle": "Obnoveno, část čeká",
   "differencesKept": "{count, plural, one{1 štítek ponechán jako v tomto telefonu.} few{{count} štítky ponechány jako v tomto telefonu.} many{{count} štítků ponecháno jako v tomto telefonu.} other{{count} štítků ponecháno jako v tomto telefonu.}}",
-  "summaryOn": "Zapnuto · {place} · Poslední záloha {when}",
-  "summaryOnNoBackup": "Zapnuto · {place} · Zatím žádná záloha",
   "failureCancelled": "Zrušeno. Nic se nezměnilo.",
   "cancelledNothing": "Zrušeno. Nic se nezměnilo.",
   "authFailed": "{provider} se nepodařilo nastavit. Nic se nezměnilo. Zkontrolujte připojení a zkuste to znovu.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Zálohování metadat vyžaduje pozornost",
   "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu.",
   "statusOff": "Vypnuto",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 účet z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebyl obnoven.} few{{count} účty z tohoto archivu neodpovídají žádné peněžence v tomto telefonu a nebyly obnoveny.} many{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.} other{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 účet z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebyl obnoven.} few{{count} účty z tohoto archivu neodpovídají žádné peněžence v tomto telefonu a nebyly obnoveny.} many{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.} other{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.}}",
+  "summaryEnabled": "Zapnuto",
+  "summaryDetails": "{place} · Poslední záloha {when}",
+  "summaryDetailsNoBackup": "{place} · Zatím žádná záloha"
 }

@@ -6,8 +6,7 @@
   "retryRestore": "다시 시도",
   "walletsRestored": "{count, plural, other{지갑 이름과 날짜 {count}개를 복구했습니다}}",
   "registryRestored": "{count, plural, other{BIP85 하위 키 {count}개를 복구했습니다}}",
-  "dataBackupFlagTitle": "메타데이터 백업",
-  "dataBackupFlagDetail": "메타데이터 백업을 제공하고 메타데이터를 암호화된 Vault에 저장합니다. 실험적 기능입니다.",
+  "dataBackupFlagTitle": "데이터 백업",
   "restoreFilteredFields": "{count, plural, other{이 아카이브를 읽는 동안 텍스트 필드 {count}개가 비밀 자료로 보여 필터링되었습니다.}} 일반 메모도 복구 문구처럼 보일 수 있습니다. 이 숫자는 아카이브를 만들기 전에 생략된 필드는 포함하지 않습니다.",
   "excludedRecords": "{count, plural, other{백업을 준비하는 동안 텍스트 필드 {count}개가 비밀 자료로 보여 필터링되었습니다.}} 일반 메모도 복구 문구처럼 보일 수 있습니다. 필요하면 다음 백업 전에 기기의 텍스트를 수정하세요.",
   "labelsRejected": "{count, plural, other{라벨 {count}개를 복구하지 못했습니다.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "데이터를 복구했습니다",
   "restoredPartialTitle": "복구됨, 일부 항목 대기 중",
   "differencesKept": "{count, plural, other{라벨 {count}개를 이 휴대폰과 같이 유지했습니다.}}",
-  "summaryOn": "켜짐 · {place} · 마지막 백업 {when}",
-  "summaryOnNoBackup": "켜짐 · {place} · 아직 백업 없음",
   "failureCancelled": "취소되었습니다. 아무것도 변경되지 않았습니다.",
   "cancelledNothing": "취소되었습니다. 아무것도 변경되지 않았습니다.",
   "authFailed": "{provider}을(를) 설정하지 못했습니다. 아무것도 변경되지 않았습니다. 연결을 확인하고 다시 시도하세요.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "메타데이터 백업에 확인이 필요합니다",
   "metadataBackupAlertBody": "BULL이 최신 지갑 데이터를 저장하지 못했습니다. BULL을 열어 백업을 확인하세요.",
   "statusOff": "꺼짐",
-  "restoreUnmatchedAccounts": "{count, plural, other{이 아카이브의 계정 {count}개가 이 휴대폰의 어떤 지갑과도 일치하지 않아 복구되지 않았습니다.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{이 아카이브의 계정 {count}개가 이 휴대폰의 어떤 지갑과도 일치하지 않아 복구되지 않았습니다.}}",
+  "summaryEnabled": "켜짐",
+  "summaryDetails": "{place} · 마지막 백업 {when}",
+  "summaryDetailsNoBackup": "{place} · 아직 백업 없음"
 }

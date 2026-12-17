@@ -6,8 +6,7 @@
   "retryRestore": "Reintentar",
   "walletsRestored": "{count, plural, one{1 nombre y fecha de cartera restaurados} other{{count} nombres y fechas de carteras restaurados}}",
   "registryRestored": "{count, plural, one{1 hijo BIP85 restaurado} other{{count} hijos BIP85 restaurados}}",
-  "dataBackupFlagTitle": "Copia de seguridad de metadatos",
-  "dataBackupFlagDetail": "Ofrece la copia de seguridad de metadatos y el guardado de sus metadatos en una bóveda cifrada. Experimental.",
+  "dataBackupFlagTitle": "Copia de seguridad de datos",
   "restoreFilteredFields": "{count, plural, one{1 campo de texto parecía material secreto y se filtró al leer este archivo.} other{{count} campos de texto parecían material secreto y se filtraron al leer este archivo.}} Una nota normal puede parecerse a una frase de recuperación. Este recuento no incluye los campos omitidos antes de crear el archivo.",
   "excludedRecords": "{count, plural, one{1 campo de texto parecía material secreto y se filtró al preparar la copia.} other{{count} campos de texto parecían material secreto y se filtraron al preparar la copia.}} Una nota normal puede parecerse a una frase de recuperación. Si procede, edite el texto local antes de la próxima copia.",
   "labelsRejected": "{count, plural, one{1 etiqueta no se pudo restaurar.} other{{count} etiquetas no se pudieron restaurar.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Datos restaurados",
   "restoredPartialTitle": "Restaurado, con elementos pendientes",
   "differencesKept": "{count, plural, one{1 etiqueta mantenida como en este teléfono.} other{{count} etiquetas mantenidas como en este teléfono.}}",
-  "summaryOn": "Activado · {place} · Última copia {when}",
-  "summaryOnNoBackup": "Activado · {place} · Aún sin copia",
   "failureCancelled": "Cancelado. Nada ha cambiado.",
   "cancelledNothing": "Cancelado. Nada ha cambiado.",
   "authFailed": "No se pudo configurar {provider}. Nada ha cambiado. Compruebe su conexión e inténtelo de nuevo.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "La copia de seguridad de metadatos requiere atención",
   "metadataBackupAlertBody": "BULL no pudo guardar los datos más recientes de su cartera. Abra BULL para revisar su copia.",
   "statusOff": "Desactivado",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 cuenta de este archivo no coincide con ninguna cartera de este teléfono y no se restauró.} other{{count} cuentas de este archivo no coinciden con ninguna cartera de este teléfono y no se restauraron.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 cuenta de este archivo no coincide con ninguna cartera de este teléfono y no se restauró.} other{{count} cuentas de este archivo no coinciden con ninguna cartera de este teléfono y no se restauraron.}}",
+  "summaryEnabled": "Activado",
+  "summaryDetails": "{place} · Última copia {when}",
+  "summaryDetailsNoBackup": "{place} · Aún sin copia"
 }

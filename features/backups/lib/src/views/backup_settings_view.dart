@@ -4,7 +4,7 @@ import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';
@@ -14,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 class BackupSettingsView extends StatelessWidget {
   final VoidCallback onExportTransactions;
   final VoidCallback? onOpenAutomaticBackup;
-  final String? Function(BuildContext)? automaticBackupStatus;
+  final ({String status, String? detail})? Function(BuildContext)?
+  automaticBackupSummary;
 
   /// Rebuilds the automatic backup entry when its status changes.
   final Listenable? automaticBackupChanges;
@@ -26,7 +27,7 @@ class BackupSettingsView extends StatelessWidget {
     super.key,
     required this.onExportTransactions,
     this.onOpenAutomaticBackup,
-    this.automaticBackupStatus,
+    this.automaticBackupSummary,
     this.automaticBackupChanges,
     this.dataBackupAvailable,
   });
@@ -53,6 +54,7 @@ class BackupSettingsView extends StatelessWidget {
                 final physicalTested = state.isDefaultPhysicalBackupTested;
                 final encryptedTested = state.isDefaultEncryptedBackupTested;
                 final historical = state.isDefaultEncryptedBackupHistorical;
+                final hasStatus = state.status == BackupSettingsStatus.success;
                 final openAutomatic = (dataBackupAvailable?.value ?? true)
                     ? onOpenAutomaticBackup
                     : null;
@@ -60,42 +62,57 @@ class BackupSettingsView extends StatelessWidget {
                   title: copy.settingsBackupTitle,
                   moneySection: copy.backupSettingsMoneySection,
                   dataSection: copy.backupSettingsDataSection,
-                  physicalStatus: (
+                  phrase: (
                     label: copy.backupSettingsPhysicalBackup,
-                    value: physicalTested
-                        ? copy.backupSettingsTested
-                        : copy.backupSettingsNotTested,
-                    tested: physicalTested,
+                    status: switch ((hasStatus, physicalTested)) {
+                      (false, _) => null,
+                      (true, true) => copy.backupSettingsTested,
+                      (true, false) => copy.backupSettingsNotTested,
+                    },
+                    onOpen: () async {
+                      await BackupsNavigation.openPhysical(context);
+                      if (context.mounted) {
+                        await context
+                            .read<BackupSettingsCubit>()
+                            .checkBackupStatus();
+                      }
+                    },
                   ),
-                  encryptedStatus: (
+                  vault: (
                     label: copy.backupSettingsEncryptedVault,
-                    value: encryptedTested
-                        ? copy.backupSettingsTested
-                        : historical
-                        ? copy.coreScreensUnknown
-                        : copy.backupSettingsNotTested,
-                    tested: encryptedTested,
+                    status: switch ((hasStatus, encryptedTested, historical)) {
+                      (false, _, _) => null,
+                      (true, true, _) => copy.backupSettingsTested,
+                      (true, false, true) => copy.coreScreensUnknown,
+                      (true, false, false) => copy.backupSettingsNotTested,
+                    },
+                    onOpen: () async {
+                      await RecoverBullFeature.open(
+                        context,
+                        hasStatus && state.lastEncryptedBackup == null
+                            ? RecoverBullFlow.secureVault
+                            : RecoverBullFlow.settings,
+                      );
+                      if (context.mounted) {
+                        await context
+                            .read<BackupSettingsCubit>()
+                            .checkBackupStatus();
+                      }
+                    },
                   ),
                   historicalWarning: historical
                       ? const RecoverBullHistoricalWarning()
                       : null,
-                  startLabel: copy.backupSettingsStartBackup,
                   testLabel: copy.backupSettingsTestBackup,
-                  recoverBullLabel: copy.backupSettingsRecoverBullSettings,
                   vaultKeyLabel: copy.backupSettingsViewVaultKey,
                   labelsLabel: copy.backupSettingsLabelsButton,
-                  transactionsLabel: copy.transactionHistoryTitle,
+                  transactionsLabel: copy.backupSettingsTransactionsTitle,
                   onBack: () => context.pop(),
-                  onStart: () => BackupsNavigation.start(context),
                   onTest:
                       state.lastEncryptedBackup != null ||
                           state.lastPhysicalBackup != null
                       ? () => BackupsNavigation.verify(context)
                       : null,
-                  onRecoverBull: () => RecoverBullFeature.open(
-                    context,
-                    RecoverBullFlow.settings,
-                  ),
                   onViewVaultKey: state.lastEncryptedBackup != null
                       ? () => RecoverBullFeature.open(
                           context,
@@ -104,19 +121,23 @@ class BackupSettingsView extends StatelessWidget {
                       : null,
                   onLabels: () => LabelEditor.open(context),
                   onTransactions: onExportTransactions,
-                  automaticBackup: openAutomatic == null
+                  metadata: openAutomatic == null
                       ? null
                       : ListenableBuilder(
                           listenable:
                               automaticBackupChanges ?? Listenable.merge([]),
-                          builder: (context, _) => BullSettingsEntryItem(
-                            icon: Icons.cloud_upload,
-                            title: context.loc.backupSettingsAutomaticBackup,
-                            subtitle:
-                                automaticBackupStatus?.call(context) ??
-                                context.loc.coreScreensUnknown,
-                            onTap: openAutomatic,
-                          ),
+                          builder: (context, _) {
+                            final summary = automaticBackupSummary?.call(
+                              context,
+                            );
+                            return SettingsListRow(
+                              icon: Icons.cloud_sync_outlined,
+                              title: copy.backupSettingsMetadataTitle,
+                              status: summary?.status,
+                              subtitle: summary?.detail,
+                              onTap: openAutomatic,
+                            );
+                          },
                         ),
                 );
               },

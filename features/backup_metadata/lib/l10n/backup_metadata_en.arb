@@ -20,10 +20,8 @@
       }
     }
   },
-  "dataBackupFlagTitle": "Metadata backup",
-  "dataBackupFlagDetail": "Offer Metadata backup, and saving your data with an encrypted vault. Experimental.",
+  "dataBackupFlagTitle": "Data backup",
   "@dataBackupFlagTitle": {},
-  "@dataBackupFlagDetail": {},
   "restoreUnmatchedAccounts": "{count, plural, one{1 account in this archive does not match a wallet on this phone and was not restored.} other{{count} accounts in this archive do not match a wallet on this phone and were not restored.}}",
   "@restoreUnmatchedAccounts": {
     "placeholders": {
@@ -414,25 +412,6 @@
       }
     }
   },
-  "summaryOn": "On · {place} · Last backup {when}",
-  "@summaryOn": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryOnNoBackup": "On · {place} · No backup yet",
-  "@summaryOnNoBackup": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "failureCancelled": "Cancelled. Nothing changed.",
   "cancelledNothing": "Cancelled. Nothing changed.",
   "authFailed": "{provider} could not be set up. Nothing changed. Check your connection and try again.",
@@ -471,5 +450,30 @@
   "metadataBackupAlertTitle": "Metadata backup needs attention",
   "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup.",
   "statusOff": "Off",
-  "@statusOff": {}
+  "@statusOff": {},
+  "summaryEnabled": "On",
+  "@summaryEnabled": {
+    "description": "Short status for an active data backup"
+  },
+  "summaryDetails": "{place} · Last backup {when}",
+  "@summaryDetails": {
+    "description": "Data backup destination and last backup time",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDetailsNoBackup": "{place} · No backup yet",
+  "@summaryDetailsNoBackup": {
+    "description": "Data backup destination without a completed backup",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  }
 }

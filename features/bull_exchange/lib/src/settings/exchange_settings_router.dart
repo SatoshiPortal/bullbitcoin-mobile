@@ -42,8 +42,6 @@ final class ExchangeSettingsHost {
   final Future<void> Function(BuildContext) onOpenRecipients;
   final Future<void> Function(BuildContext) onOpenTransactions;
 
-  /// Builds host entries listed below the exchange access controls.
-  final Widget Function(BuildContext)? accessFooter;
   final bool includeDefaultWallets;
 
   const ExchangeSettingsHost({
@@ -51,7 +49,6 @@ final class ExchangeSettingsHost {
     required this.isSuperuser,
     required this.onOpenRecipients,
     required this.onOpenTransactions,
-    this.accessFooter,
     this.includeDefaultWallets = false,
   });
 
@@ -241,7 +238,6 @@ class ExchangeSettingsRouter {
         onOpenRecipients: () => config.onOpenRecipients(context),
         onOpenTransactions: () => config.onOpenTransactions(context),
         onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),
-        footer: config.accessFooter?.call(context),
       ),
     );
   }

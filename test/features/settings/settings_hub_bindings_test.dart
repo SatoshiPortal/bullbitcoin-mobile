@@ -104,7 +104,7 @@ void main() {
     expect(exchangeHub, findsOneWidget);
     expect(oldHubShortcut, findsNothing);
 
-    await tester.tap(find.byKey(const Key('settings-search-bar')));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('settings-search-field')),
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/settings');
-    expect(find.byKey(const Key('settings-search-bar')), findsOneWidget);
+    expect(find.byTooltip('Search settings'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

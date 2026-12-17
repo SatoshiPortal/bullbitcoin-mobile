@@ -6,8 +6,7 @@
   "retryRestore": "ลองอีกครั้ง",
   "walletsRestored": "{count, plural, other{กู้คืนชื่อและวันที่ของกระเป๋าเงินแล้ว {count} รายการ}}",
   "registryRestored": "{count, plural, other{กู้คืนคีย์ย่อย BIP85 แล้ว {count} รายการ}}",
-  "dataBackupFlagTitle": "การสำรองข้อมูลเมตา",
-  "dataBackupFlagDetail": "เสนอการสำรองข้อมูลเมตา และบันทึกข้อมูลเมตาของคุณไว้ใน Vault ที่เข้ารหัส ทดลอง",
+  "dataBackupFlagTitle": "การสำรองข้อมูล",
   "restoreFilteredFields": "{count, plural, other{มี {count} ช่องข้อความที่ดูเหมือนข้อมูลลับและถูกกรองออกขณะอ่านไฟล์เก็บถาวรนี้}} บันทึกธรรมดาอาจดูคล้ายวลีกู้คืน จำนวนนี้ไม่รวมช่องที่ถูกข้ามไปก่อนสร้างไฟล์เก็บถาวร",
   "excludedRecords": "{count, plural, other{มี {count} ช่องข้อความที่ดูเหมือนข้อมูลลับและถูกกรองออกขณะเตรียมการสำรองข้อมูล}} บันทึกธรรมดาอาจดูคล้ายวลีกู้คืน หากจำเป็น โปรดแก้ข้อความในเครื่องก่อนสำรองข้อมูลครั้งถัดไป",
   "labelsRejected": "{count, plural, other{ไม่สามารถกู้คืนป้ายกำกับ {count} รายการ}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "กู้คืนข้อมูลแล้ว",
   "restoredPartialTitle": "กู้คืนแล้ว บางรายการรอดำเนินการ",
   "differencesKept": "{count, plural, other{เก็บป้ายกำกับ {count} รายการตามโทรศัพท์เครื่องนี้}}",
-  "summaryOn": "เปิด · {place} · สำรองข้อมูลล่าสุด {when}",
-  "summaryOnNoBackup": "เปิด · {place} · ยังไม่มีการสำรองข้อมูล",
   "failureCancelled": "ยกเลิกแล้ว ไม่มีการเปลี่ยนแปลง",
   "cancelledNothing": "ยกเลิกแล้ว ไม่มีการเปลี่ยนแปลง",
   "authFailed": "ไม่สามารถตั้งค่า {provider} ได้ ไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "การสำรองข้อมูลเมตาต้องได้รับการดูแล",
   "metadataBackupAlertBody": "BULL ไม่สามารถบันทึกข้อมูลกระเป๋าเงินล่าสุดได้ โปรดเปิด BULL เพื่อตรวจสอบการสำรองข้อมูล",
   "statusOff": "ปิด",
-  "restoreUnmatchedAccounts": "{count, plural, other{มี {count} บัญชีในไฟล์เก็บถาวรนี้ที่ไม่ตรงกับกระเป๋าเงินใดในโทรศัพท์เครื่องนี้ จึงไม่ได้กู้คืน}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{มี {count} บัญชีในไฟล์เก็บถาวรนี้ที่ไม่ตรงกับกระเป๋าเงินใดในโทรศัพท์เครื่องนี้ จึงไม่ได้กู้คืน}}",
+  "summaryEnabled": "เปิด",
+  "summaryDetails": "{place} · สำรองข้อมูลล่าสุด {when}",
+  "summaryDetailsNoBackup": "{place} · ยังไม่มีการสำรองข้อมูล"
 }

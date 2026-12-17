@@ -6,8 +6,7 @@
   "retryRestore": "Tekrar dene",
   "walletsRestored": "{count, plural, other{{count} cüzdan adı ve tarihi geri yüklendi}}",
   "registryRestored": "{count, plural, other{{count} BIP85 alt öğesi geri yüklendi}}",
-  "dataBackupFlagTitle": "Meta veri yedekleme",
-  "dataBackupFlagDetail": "Meta veri yedeklemeyi ve verilerinizi şifrelenmiş bir kasaya kaydetmeyi sunar. Deneysel.",
+  "dataBackupFlagTitle": "Veri yedekleme",
   "restoreFilteredFields": "{count, plural, other{Bu arşiv okunurken {count} metin alanı gizli anahtar malzemesine benzediği için filtrelendi.}} Sıradan bir not kurtarma ifadesine benzeyebilir. Bu sayı, arşiv oluşturulmadan önce atlanan alanları içermez.",
   "excludedRecords": "{count, plural, other{Yedek hazırlanırken {count} metin alanı gizli anahtar malzemesine benzediği için filtrelendi.}} Sıradan bir not kurtarma ifadesine benzeyebilir. Uygunsa, bir sonraki yedekten önce yerel metni düzenleyin.",
   "labelsRejected": "{count, plural, other{{count} etiket geri yüklenemedi.}}",
@@ -148,8 +147,6 @@
   "restoredTitle": "Veriler geri yüklendi",
   "restoredPartialTitle": "Geri yüklendi, bazı öğeler bekliyor",
   "differencesKept": "{count, plural, other{{count} etiket bu telefondaki gibi korundu.}}",
-  "summaryOn": "Açık · {place} · Son yedek {when}",
-  "summaryOnNoBackup": "Açık · {place} · Henüz yedek yok",
   "failureCancelled": "İptal edildi. Hiçbir şey değişmedi.",
   "cancelledNothing": "İptal edildi. Hiçbir şey değişmedi.",
   "authFailed": "{provider} kurulamadı. Hiçbir şey değişmedi. Bağlantınızı kontrol edip tekrar deneyin.",
@@ -174,5 +171,8 @@
   "metadataBackupAlertTitle": "Meta veri yedekleme ilgi bekliyor",
   "metadataBackupAlertBody": "BULL en son cüzdan verilerinizi kaydedemedi. Yedeğinizi gözden geçirmek için BULL'u açın.",
   "statusOff": "Kapalı",
-  "restoreUnmatchedAccounts": "{count, plural, other{Bu arşivdeki {count} hesap bu telefondaki hiçbir cüzdanla eşleşmiyor ve geri yüklenmedi.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{Bu arşivdeki {count} hesap bu telefondaki hiçbir cüzdanla eşleşmiyor ve geri yüklenmedi.}}",
+  "summaryEnabled": "Açık",
+  "summaryDetails": "{place} · Son yedek {when}",
+  "summaryDetailsNoBackup": "{place} · Henüz yedek yok"
 }

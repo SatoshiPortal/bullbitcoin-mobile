@@ -6,8 +6,10 @@ import 'presentation/logs_cubit.dart';
 import 'log_settings_view.dart';
 
 final class LogsRouter {
+  static const routeName = 'logs';
+
   static final route = GoRoute(
-    name: 'logs',
+    name: routeName,
     path: 'logs',
     builder: (context, state) => BlocProvider(
       create: (_) => GetIt.I<LogsCubit>()..load(),

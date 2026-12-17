@@ -360,7 +360,7 @@
       }
     }
   },
-  "statusCheckTitle": "Estado de serviço",
+  "statusCheckTitle": "Status",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },
