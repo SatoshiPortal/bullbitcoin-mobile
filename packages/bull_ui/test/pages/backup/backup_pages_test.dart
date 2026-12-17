@@ -67,8 +67,14 @@ void main() {
         historicalWarning: const Text('Historical backup'),
       ),
     );
-    expect(find.bySemanticsLabel('Tested'), findsOneWidget);
-    expect(find.bySemanticsLabel('Unknown'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Recovery phrase\s+Tested')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'Encrypted vault\s+Unknown')),
+      findsOneWidget,
+    );
     expect(find.text('Historical backup'), findsOneWidget);
     expect(find.text('View Vault Key'), findsNothing);
     expect(
