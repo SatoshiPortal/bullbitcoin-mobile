@@ -205,7 +205,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "transactionHistoryTitle": "লেনদেনৰ ইতিহাস",
   "coreScreensUnknown": "Unknown",
   "testBackupErrorWalletsUnavailable": "আপোনাৰ ৱালেটবোৰ ল'ড কৰিব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "testBackupErrorNoWallets": "বেকআপ পৰীক্ষা কৰিবলৈ কোনো ৱালেট নাই।",
@@ -225,9 +224,8 @@
   "backupWarningLoseReasonLostPhone": "আপুনি আপোনাৰ ফোন হেৰুৱালে",
   "backupWarningNoRecovery": "বেকআপ অবিহনে আপোনাৰ wallet পুনৰুদ্ধাৰ কৰাৰ কোনো উপায় নাই।",
   "backupWarningTitle": "এতিয়াই আপোনাৰ WALLET বেকআপ কৰক",
-  "backupSettingsAutomaticBackup": "ডাটা বেকআপ",
+  "backupSettingsDataSection": "ডাটা বেকআপ",
   "backupSettingsMoneySection": "ধনৰ বেকআপ",
-  "backupSettingsDataSection": "টোকা আৰু ইতিহাস",
   "settingsBackupTitle": "বেকআপ",
   "screenPrivacyUnavailable": "স্ক্ৰীন সুৰক্ষা চালু কৰিব পৰা নগ'ল, সেয়ে এই গোপন তথ্য লুকুৱাই থাকে।",
   "passphraseShow": "পাছফ্ৰেজ দেখাওক",
@@ -236,5 +234,7 @@
   "passphraseBackupPrompt": "আপোনাৰ বেকআপ পৰীক্ষা কৰিবলৈ পাছফ্ৰেজ দিয়ক।",
   "passphraseIncorrect": "ভুল পাছফ্ৰেজ।",
   "passphraseWordsIncompleteWarning": "কেৱল এই শব্দবোৰে এই ৱালেট পুনৰুদ্ধাৰ কৰিব নোৱাৰে। আপোনাৰ পাছফ্ৰেজ সুকীয়াকৈ ৰাখক।",
-  "backupSettingsRequiresPin": "PIN লাগে"
+  "backupSettingsRequiresPin": "PIN লাগে",
+  "backupSettingsMetadataTitle": "মেটাডেটা",
+  "backupSettingsTransactionsTitle": "লেনদেনসমূহ"
 }

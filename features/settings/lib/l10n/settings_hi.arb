@@ -389,5 +389,6 @@
   "settingsHubOperational": "कार्यरत",
   "settingsHubDegraded": "सेवा बाधित",
   "settingsHubCopyVersion": "ऐप वर्शन कॉपी करें",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "शुल्क अनुमान"
 }

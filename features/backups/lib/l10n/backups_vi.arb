@@ -2,7 +2,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin an toàn",
   "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
   "coreScreensUnknown": "Unknown",
-  "transactionHistoryTitle": "Lịch sử giao dịch",
   "walletDetailsUnnamedWalletFallback": "Ví chưa đặt tên",
   "retry": "Thử lại",
   "backupWalletTitle": "Sao lưu ví của bạn",
@@ -72,9 +71,8 @@
   "backupWarningLoseReasonLostPhone": "Bạn làm mất điện thoại",
   "backupWarningNoRecovery": "Không có cách nào khôi phục ví của bạn nếu không có bản sao lưu.",
   "backupWarningTitle": "SAO LƯU VÍ CỦA BẠN NGAY",
-  "backupSettingsAutomaticBackup": "Sao lưu dữ liệu",
+  "backupSettingsDataSection": "Sao lưu dữ liệu",
   "backupSettingsMoneySection": "Sao lưu tiền",
-  "backupSettingsDataSection": "Ghi chú và lịch sử",
   "settingsBackupTitle": "Sao lưu",
   "screenPrivacyUnavailable": "Không thể bật bảo vệ màn hình, nên bí mật này vẫn bị ẩn.",
   "passphraseShow": "Hiện cụm mật khẩu",
@@ -83,5 +81,7 @@
   "passphraseBackupPrompt": "Nhập cụm mật khẩu để xác minh bản sao lưu của bạn.",
   "passphraseIncorrect": "Cụm mật khẩu không đúng.",
   "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng.",
-  "backupSettingsRequiresPin": "Cần mã PIN"
+  "backupSettingsRequiresPin": "Cần mã PIN",
+  "backupSettingsMetadataTitle": "Siêu dữ liệu",
+  "backupSettingsTransactionsTitle": "Giao dịch"
 }

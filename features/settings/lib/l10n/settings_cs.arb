@@ -358,5 +358,6 @@
   "settingsHubOperational": "Funkční",
   "settingsHubDegraded": "Omezený provoz",
   "settingsHubCopyVersion": "Zkopírovat verzi aplikace",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Odhady poplatků"
 }

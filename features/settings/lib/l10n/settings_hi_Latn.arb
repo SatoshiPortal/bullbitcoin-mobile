@@ -389,5 +389,6 @@
   "settingsHubOperational": "Kaam kar raha hai",
   "settingsHubDegraded": "Seva baadhit",
   "settingsHubCopyVersion": "App version copy karein",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Fee ka andaaza"
 }

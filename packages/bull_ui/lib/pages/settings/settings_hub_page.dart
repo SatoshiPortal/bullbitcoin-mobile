@@ -95,8 +95,8 @@ class SettingsHubPage extends StatelessWidget {
                   maxWidth: MediaQuery.sizeOf(context).width / 3,
                 ),
                 child: DefaultTextStyle(
-                  style: context.bullType.label.copyWith(
-                    color: context.bull.textMuted,
+                  style: context.bullType.caption.copyWith(
+                    color: context.bull.text,
                   ),
                   textAlign: TextAlign.end,
                   child: status,

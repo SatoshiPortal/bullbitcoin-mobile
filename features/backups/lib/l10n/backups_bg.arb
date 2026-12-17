@@ -121,7 +121,6 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "История на транзакциите",
   "backupSettingsPhysicalBackup": "Фраза за възстановяване",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
@@ -240,9 +239,8 @@
   "backupWarningLoseReasonLostPhone": "Загубите телефона си",
   "backupWarningNoRecovery": "Без резервно копие няма начин да възстановите портфейла си.",
   "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА",
-  "backupSettingsAutomaticBackup": "Архивиране на данни",
+  "backupSettingsDataSection": "Архивиране на данни",
   "backupSettingsMoneySection": "Резервно копие на средствата",
-  "backupSettingsDataSection": "Бележки и история",
   "settingsBackupTitle": "Резервно копие",
   "screenPrivacyUnavailable": "Защитата на екрана не можа да бъде включена, затова тази тайна остава скрита.",
   "passphraseShow": "Покажи паролната фраза",
@@ -251,5 +249,7 @@
   "passphraseBackupPrompt": "Въведете паролната си фраза, за да проверите резервното копие.",
   "passphraseIncorrect": "Грешна паролна фраза.",
   "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно.",
-  "backupSettingsRequiresPin": "Изисква ПИН"
+  "backupSettingsRequiresPin": "Изисква ПИН",
+  "backupSettingsMetadataTitle": "Метаданни",
+  "backupSettingsTransactionsTitle": "Транзакции"
 }

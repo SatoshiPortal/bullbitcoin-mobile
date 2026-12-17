@@ -2,6 +2,8 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:settings/testing.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullListRow;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,13 +29,16 @@ SettingsState _settingsState({
 Widget _buildPage({
   required SettingsCubit settingsCubit,
   required bool dangerZone,
+  Future<String?> Function(String)? readFeeSourceLabel,
 }) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
   localizationsDelegates: settingsTestLocalizationsDelegates,
   supportedLocales: SettingsLocalizations.supportedLocales,
   home: BlocProvider<SettingsCubit>.value(
     value: settingsCubit,
-    child: dangerZone ? const DangerZoneView() : const WalletSettingsView(),
+    child: dangerZone
+        ? const DangerZoneView()
+        : WalletSettingsView(readFeeSourceLabel: readFeeSourceLabel),
   ),
 );
 
@@ -54,6 +59,7 @@ void main() {
     required bool isDevModeEnabled,
     required bool isSpWalletSetup,
     bool dangerZone = false,
+    Future<String?> Function(String)? readFeeSourceLabel,
   }) async {
     when(() => settingsCubit.state).thenReturn(
       _settingsState(
@@ -63,7 +69,11 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      _buildPage(settingsCubit: settingsCubit, dangerZone: dangerZone),
+      _buildPage(
+        settingsCubit: settingsCubit,
+        dangerZone: dangerZone,
+        readFeeSourceLabel: readFeeSourceLabel,
+      ),
     );
   }
 
@@ -77,7 +87,7 @@ void main() {
     final labels = [
       'Add a wallet',
       'Broadcast a transaction',
-      'Fee estimates source',
+      'Fee estimates',
       'Payjoin',
       'Swaps',
       'Electrum servers',
@@ -86,6 +96,7 @@ void main() {
     // Mainnet hides Ark, and Swaps owns the Auto swap and recovery entries.
     expect(find.text('Ark'), findsNothing);
     expect(find.text('Auto Swap'), findsNothing);
+    expect(find.text('SWAPS'), findsNothing);
     expect(find.text('Swap Restore'), findsNothing);
     expect(find.text('Auto swap, routing, recovery'), findsOneWidget);
     final positions = [
@@ -93,6 +104,51 @@ void main() {
     ];
     expect(positions, orderedEquals([...positions]..sort()));
   });
+
+  for (final label in ['Mempool', 'Electrum', null]) {
+    testWidgets('Wallet displays the effective fee value: $label', (
+      tester,
+    ) async {
+      final locales = <String>[];
+      await pumpScreen(
+        tester,
+        isSuperuser: false,
+        isDevModeEnabled: false,
+        isSpWalletSetup: false,
+        readFeeSourceLabel: (locale) async {
+          locales.add(locale);
+          return label;
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(locales, ['en']);
+      final title = find.text('Fee estimates');
+      final row = find.ancestor(of: title, matching: find.byType(BullListRow));
+      final actual = tester.widget<BullListRow>(row);
+      expect(actual.subtitle, isNull);
+      if (label == null) {
+        expect(actual.trailing, isNull);
+        return;
+      }
+      final value = find.descendant(of: row, matching: find.text(label));
+      final chevron = find.descendant(
+        of: row,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is BullGlyph &&
+              widget.shape == BullGlyphShape.chevronRight,
+        ),
+      );
+      expect(
+        tester.getTopLeft(value).dx,
+        greaterThan(tester.getTopRight(title).dx),
+      );
+      expect(
+        tester.getTopRight(value).dx,
+        lessThan(tester.getTopLeft(chevron).dx),
+      );
+    });
+  }
 
   group('superuser + dev mode both on', () {
     testWidgets('Wallet no longer renders Silent Payments', (tester) async {

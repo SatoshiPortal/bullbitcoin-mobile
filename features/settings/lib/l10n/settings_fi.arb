@@ -206,5 +206,6 @@
   "settingsHubOperational": "Toiminnassa",
   "settingsHubDegraded": "Häiriöitä",
   "settingsHubCopyVersion": "Kopioi sovelluksen versio",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Kuluarviot"
 }

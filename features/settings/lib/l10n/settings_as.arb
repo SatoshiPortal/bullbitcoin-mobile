@@ -238,5 +238,6 @@
   "settingsHubOperational": "চলি আছে",
   "settingsHubDegraded": "সেৱা ব্যাহত",
   "settingsHubCopyVersion": "এপৰ সংস্কৰণ কপি কৰক",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "মাচুলৰ অনুমান"
 }

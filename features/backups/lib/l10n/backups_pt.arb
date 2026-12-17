@@ -29,7 +29,6 @@
   "testBackupNext": "Próximo",
   "testBackupScreenshot": "Tiro de tela",
   "backupWalletTitle": "Faça backup da sua carteira",
-  "transactionHistoryTitle": "Histórico de transações",
   "backupSettingsPhysicalBackup": "Frase de recuperação",
   "backupWalletHowToDecide": "Como decidir?",
   "testBackupConfirm": "Confirmação",
@@ -96,9 +95,8 @@
   "backupWarningLoseReasonLostPhone": "Perder o telefone",
   "backupWarningNoRecovery": "Não há como recuperar sua carteira sem um backup.",
   "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA",
-  "backupSettingsAutomaticBackup": "Backup de dados",
+  "backupSettingsDataSection": "Backup de dados",
   "backupSettingsMoneySection": "Backup do dinheiro",
-  "backupSettingsDataSection": "Notas e histórico",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "A proteção de ecrã não pôde ser ativada, por isso este segredo fica oculto.",
   "passphraseShow": "Mostrar passphrase",
@@ -107,5 +105,7 @@
   "passphraseBackupPrompt": "Digite sua passphrase para verificar seu backup.",
   "passphraseIncorrect": "Passphrase incorreta.",
   "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente.",
-  "backupSettingsRequiresPin": "Requer PIN"
+  "backupSettingsRequiresPin": "Requer PIN",
+  "backupSettingsMetadataTitle": "Metadados",
+  "backupSettingsTransactionsTitle": "Transações"
 }

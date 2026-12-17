@@ -43,7 +43,7 @@ void main() {
       BackupSettingsPage(
         title: 'Backup',
         moneySection: 'Money backup',
-        notesSection: 'Notes & history',
+        dataSection: 'Data backup',
         phrase: (
           label: 'Recovery phrase',
           status: 'Tested',
@@ -59,7 +59,7 @@ void main() {
         vaultKeyLabel: 'View Vault Key',
         requiresPin: 'Requires PIN',
         labelsLabel: 'Labels',
-        transactionsLabel: 'Transaction History',
+        transactionsLabel: 'Transactions',
         onBack: () => actions.add('back'),
         onTest: () => actions.add('test'),
         onLabels: () => actions.add('labels'),

@@ -29,7 +29,6 @@
   "testBackupNext": "Avanti",
   "testBackupScreenshot": "Schermata",
   "backupWalletTitle": "Esegui il backup del portafoglio",
-  "transactionHistoryTitle": "Cronologia transazioni",
   "backupSettingsPhysicalBackup": "Frase di recupero",
   "backupWalletHowToDecide": "Come decidere?",
   "testBackupConfirm": "Conferma",
@@ -97,9 +96,8 @@
   "backupWarningLoseReasonLostPhone": "Perdi il telefono",
   "backupWarningNoRecovery": "Non c'è modo di recuperare il portafoglio senza un backup.",
   "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA",
-  "backupSettingsAutomaticBackup": "Backup dei dati",
+  "backupSettingsDataSection": "Backup dei dati",
   "backupSettingsMoneySection": "Backup del denaro",
-  "backupSettingsDataSection": "Note e cronologia",
   "screenPrivacyUnavailable": "Non è stato possibile attivare la protezione dello schermo, quindi questo segreto resta nascosto.",
   "passphraseShow": "Mostra passphrase",
   "passphraseHide": "Nascondi passphrase",
@@ -107,5 +105,7 @@
   "passphraseBackupPrompt": "Inserisci la tua passphrase per verificare il backup.",
   "passphraseIncorrect": "Passphrase errata.",
   "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente.",
-  "backupSettingsRequiresPin": "Richiede il PIN"
+  "backupSettingsRequiresPin": "Richiede il PIN",
+  "backupSettingsMetadataTitle": "Metadati",
+  "backupSettingsTransactionsTitle": "Transazioni"
 }

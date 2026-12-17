@@ -358,5 +358,6 @@
   "settingsHubOperational": "Σε λειτουργία",
   "settingsHubDegraded": "Περιορισμένη λειτουργία",
   "settingsHubCopyVersion": "Αντιγραφή έκδοσης εφαρμογής",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Εκτιμήσεις τελών"
 }

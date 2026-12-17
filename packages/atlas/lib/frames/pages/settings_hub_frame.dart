@@ -43,6 +43,8 @@ class SettingsHubFrame extends StatelessWidget {
             if (regtest) 'walletNetwork': 'regtest',
             if (superuser && query['experimental'] == 'true')
               'experimental': 'true',
+            if (query['dataBackupAvailable'] == 'true')
+              'dataBackupAvailable': 'true',
           },
         ),
         entries: [
@@ -59,14 +61,18 @@ class SettingsHubFrame extends StatelessWidget {
                 subtitle: switch (item.id) {
                   'settings-app' => 'Language, currency, PIN, Tor',
                   'settings-wallet' => 'Payjoin, swaps, servers',
-                  'exchange-access' =>
-                    accountReady ? 'On · signed in' : 'On · signed out',
                   'settings-about' => 'Source code and terms',
                   _ => null,
                 },
-                status: item.id == 'settings-service-status'
-                    ? const SettingsInlineLabel('Degraded')
-                    : null,
+                status: switch (item.id) {
+                  'settings-service-status' => const SettingsInlineLabel(
+                    'Degraded',
+                  ),
+                  'exchange-access' => SettingsInlineLabel(
+                    accountReady ? 'On · signed in' : 'On · signed out',
+                  ),
+                  _ => null,
+                },
                 onTap: () => item.open(context, accountReady: accountReady),
               ),
           if (superuser)

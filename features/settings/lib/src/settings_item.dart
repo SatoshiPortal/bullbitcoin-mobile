@@ -78,7 +78,7 @@ enum SettingsItemId {
 enum SettingsItemSection {
   root,
   moneyBackup,
-  notesAndHistory,
+  dataBackup,
   wallet,
   payments,
   servers,
@@ -125,23 +125,26 @@ class SettingsItem {
 
   void open(BuildContext context) => _open(context);
 
-  SettingsEntry hubEntry({String? homeSubtitle}) => SettingsEntry(
-    id: id.name,
-    title: title,
-    breadcrumbs: path,
-    subtitle: homeSubtitle,
-    icon: switch (id) {
-      SettingsItemId.backup => Icons.shield_outlined,
-      SettingsItemId.walletSettings => Icons.account_balance_wallet_outlined,
-      SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
-      _ => icon,
-    },
-    open: open,
-    keywords: keywords,
-    showOnHome: section == SettingsItemSection.root,
-    isSuperuser: isSuperuser,
-    indicatesServiceHealth: id == SettingsItemId.servicesStatus,
-  );
+  SettingsEntry hubEntry({String? homeSubtitle, String? homeStatus}) =>
+      SettingsEntry(
+        id: id.name,
+        title: title,
+        breadcrumbs: path,
+        subtitle: homeSubtitle,
+        homeStatus: homeStatus,
+        icon: switch (id) {
+          SettingsItemId.backup => Icons.shield_outlined,
+          SettingsItemId.walletSettings =>
+            Icons.account_balance_wallet_outlined,
+          SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
+          _ => icon,
+        },
+        open: open,
+        keywords: keywords,
+        showOnHome: section == SettingsItemSection.root,
+        isSuperuser: isSuperuser,
+        indicatesServiceHealth: id == SettingsItemId.servicesStatus,
+      );
 
   Widget buildTile(
     BuildContext context, {
@@ -223,10 +226,19 @@ List<SettingsItem> buildSettingsItems({
 }) {
   final english = SettingsLocalizationsEn();
   final silent = silentCopy(localization.localeName);
-  final feeSourceTitle = FeesNavigation.settingsTitle(localization.localeName);
+  final feeSourceTitle = localization.settingsWalletFeeEstimatesTitle;
   final arkTitle = arkLocalizationsForLanguage(localization.localeName).title;
   final rootSection = localization.settingsScreenTitle;
   final backupSection = localization.settingsBackupTitle;
+  final dataBackupLabels = BackupsNavigation.dataSectionLabels(
+    localization.localeName,
+  );
+  final formerDataSection = [
+    localization.settingsNotesHistorySection,
+    english.settingsNotesHistorySection,
+    'notes',
+    'history',
+  ];
   final walletSection = localization.settingsWalletTitle;
   final appSection = localization.settingsAppTitle;
   final permissionsSection = localization.permissionsTitle;
@@ -250,10 +262,10 @@ List<SettingsItem> buildSettingsItems({
           localization.settingsMoneyBackupSection,
           title,
         ],
-        SettingsItemSection.notesAndHistory => [
+        SettingsItemSection.dataBackup => [
           rootSection,
           backupSection,
-          localization.settingsNotesHistorySection,
+          dataBackupLabels.section,
           title,
         ],
         SettingsItemSection.wallet => [rootSection, walletSection, title],
@@ -386,22 +398,23 @@ List<SettingsItem> buildSettingsItems({
     if (dataBackupAvailable && isSuperuser && isDevModeEnabled)
       SettingsItem(
         id: SettingsItemId.dataBackup,
-        section: SettingsItemSection.moneyBackup,
-        title: localization.settingsDataBackupTitle,
-        path: path(
-          SettingsItemSection.moneyBackup,
-          localization.settingsDataBackupTitle,
-        ),
-        icon: Icons.cloud_upload,
+        section: SettingsItemSection.dataBackup,
+        title: dataBackupLabels.metadata,
+        path: path(SettingsItemSection.dataBackup, dataBackupLabels.metadata),
+        icon: Icons.cloud_sync_outlined,
         open: BackupsNavigation.openDataBackup,
-        keywords: ['metadata', english.settingsDataBackupTitle],
+        keywords: [
+          'metadata',
+          english.settingsDataBackupTitle,
+          ...formerDataSection,
+        ],
       ),
     SettingsItem(
       id: SettingsItemId.labels,
-      section: SettingsItemSection.notesAndHistory,
+      section: SettingsItemSection.dataBackup,
       title: localization.backupSettingsLabelsButton,
       path: path(
-        SettingsItemSection.notesAndHistory,
+        SettingsItemSection.dataBackup,
         localization.backupSettingsLabelsButton,
       ),
       icon: Icons.sell,
@@ -409,23 +422,24 @@ List<SettingsItem> buildSettingsItems({
       keywords: _keywords(
         localization.settingsSearchLabelsKeywords,
         english.settingsSearchLabelsKeywords,
-        [english.backupSettingsLabelsButton],
+        [english.backupSettingsLabelsButton, ...formerDataSection],
       ),
     ),
     SettingsItem(
       id: SettingsItemId.transactionHistory,
-      section: SettingsItemSection.notesAndHistory,
-      title: localization.transactionHistoryTitle,
-      path: path(
-        SettingsItemSection.notesAndHistory,
-        localization.transactionHistoryTitle,
-      ),
+      section: SettingsItemSection.dataBackup,
+      title: dataBackupLabels.transactions,
+      path: path(SettingsItemSection.dataBackup, dataBackupLabels.transactions),
       icon: Icons.file_download,
       open: (context) => TransactionsNavigation.openExport(context),
       keywords: _keywords(
         localization.settingsSearchTransactionHistoryKeywords,
         english.settingsSearchTransactionHistoryKeywords,
-        [english.transactionHistoryTitle],
+        [
+          localization.transactionHistoryTitle,
+          english.transactionHistoryTitle,
+          ...formerDataSection,
+        ],
       ),
     ),
     SettingsItem(
@@ -600,14 +614,14 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.swaps,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.payments,
       title: SwapNavigation.settingsTitle(localization.localeName),
       subtitle: SwapNavigation.settingsSubtitle(
         localization.localeName,
         includeAutoSwap: includeAutoSwap,
       ),
       path: path(
-        SettingsItemSection.wallet,
+        SettingsItemSection.payments,
         SwapNavigation.settingsTitle(localization.localeName),
       ),
       icon: Icons.swap_horiz,
@@ -680,7 +694,13 @@ List<SettingsItem> buildSettingsItems({
       path: path(SettingsItemSection.payments, feeSourceTitle),
       icon: Icons.tune,
       open: FeesNavigation.openSettings,
-      keywords: [FeesNavigation.settingsTitle('en'), 'Electrum', 'Mempool'],
+      keywords: [
+        FeesNavigation.settingsTitle(localization.localeName),
+        FeesNavigation.settingsTitle('en'),
+        'fee source',
+        'Electrum',
+        'Mempool',
+      ],
     ),
     if (isSuperuser)
       SettingsItem(

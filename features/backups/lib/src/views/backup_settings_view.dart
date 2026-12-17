@@ -60,7 +60,7 @@ class BackupSettingsView extends StatelessWidget {
                 return BackupSettingsPage(
                   title: copy.settingsBackupTitle,
                   moneySection: copy.backupSettingsMoneySection,
-                  notesSection: copy.backupSettingsDataSection,
+                  dataSection: copy.backupSettingsDataSection,
                   phrase: (
                     label: copy.backupSettingsPhysicalBackup,
                     status: physicalTested
@@ -104,7 +104,7 @@ class BackupSettingsView extends StatelessWidget {
                   vaultKeyLabel: copy.backupSettingsViewVaultKey,
                   requiresPin: copy.backupSettingsRequiresPin,
                   labelsLabel: copy.backupSettingsLabelsButton,
-                  transactionsLabel: copy.transactionHistoryTitle,
+                  transactionsLabel: copy.backupSettingsTransactionsTitle,
                   onBack: () => context.pop(),
                   onTest:
                       state.lastEncryptedBackup != null ||
@@ -119,7 +119,7 @@ class BackupSettingsView extends StatelessWidget {
                       : null,
                   onLabels: () => LabelEditor.open(context),
                   onTransactions: onExportTransactions,
-                  dataBackup: openAutomatic == null
+                  metadata: openAutomatic == null
                       ? null
                       : ListenableBuilder(
                           listenable:
@@ -130,7 +130,7 @@ class BackupSettingsView extends StatelessWidget {
                             );
                             return SettingsListRow(
                               icon: Icons.cloud_sync_outlined,
-                              title: context.loc.backupSettingsAutomaticBackup,
+                              title: copy.backupSettingsMetadataTitle,
                               status:
                                   summary?.status ??
                                   context.loc.coreScreensUnknown,

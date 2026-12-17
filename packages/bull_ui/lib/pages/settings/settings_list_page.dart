@@ -59,13 +59,7 @@ class SettingsListRow extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.sizeOf(context).width / 3,
               ),
-              child: Text(
-                statusLabel,
-                style: context.bullType.caption.copyWith(
-                  color: context.bull.text,
-                ),
-                textAlign: TextAlign.end,
-              ),
+              child: SettingsInlineLabel(statusLabel),
             ),
       showChevron: !external && onTap != null,
     );
@@ -158,7 +152,11 @@ class SettingsInlineLabel extends StatelessWidget {
   const SettingsInlineLabel(this.label, {super.key});
 
   @override
-  Widget build(BuildContext context) => Text(label);
+  Widget build(BuildContext context) => Text(
+    label,
+    style: context.bullType.caption.copyWith(color: context.bull.text),
+    textAlign: TextAlign.end,
+  );
 }
 
 class SettingsListSection extends StatelessWidget {

@@ -14,20 +14,20 @@ void main() {
       epoch: 1,
       sessionId: 'fixture',
     );
-    expect(SettingsHubBindings.exchangeSubtitle(loc, null), isNull);
+    expect(SettingsHubBindings.exchangeStatus(loc, null), isNull);
     expect(
-      SettingsHubBindings.exchangeSubtitle(loc, const ExchangeAccessDisabled()),
+      SettingsHubBindings.exchangeStatus(loc, const ExchangeAccessDisabled()),
       'Off · signed out',
     );
     expect(
-      SettingsHubBindings.exchangeSubtitle(
+      SettingsHubBindings.exchangeStatus(
         loc,
         const ExchangeAccessSignedOut(environment),
       ),
       'On · signed out',
     );
     expect(
-      SettingsHubBindings.exchangeSubtitle(
+      SettingsHubBindings.exchangeStatus(
         loc,
         const ExchangeAccessSignedIn(session),
       ),
@@ -55,6 +55,31 @@ void main() {
                 isDevModeEnabled: experimental,
                 hasDataBackupFlag: true,
                 dataBackupAvailable: developer && dataBackupInJournal,
+              );
+              expect(
+                items
+                    .inOrder(SettingsItemSection.payments, const [
+                      SettingsItemId.feeSource,
+                      SettingsItemId.payjoin,
+                      SettingsItemId.swaps,
+                    ])
+                    .map((item) => item.id),
+                [
+                  if (publicNetwork) SettingsItemId.feeSource,
+                  SettingsItemId.payjoin,
+                  SettingsItemId.swaps,
+                ],
+              );
+              expect(
+                items
+                    .inSection(SettingsItemSection.dataBackup)
+                    .map((item) => item.id),
+                [
+                  if (developer && dataBackupInJournal)
+                    SettingsItemId.dataBackup,
+                  SettingsItemId.labels,
+                  SettingsItemId.transactionHistory,
+                ],
               );
               expect(
                 items

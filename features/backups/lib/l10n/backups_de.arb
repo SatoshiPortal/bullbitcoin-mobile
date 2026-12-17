@@ -29,7 +29,6 @@
   "testBackupNext": "Weiter",
   "testBackupScreenshot": "Screenshot",
   "backupWalletTitle": "Sichere deine Wallet",
-  "transactionHistoryTitle": "Transaktionsverlauf",
   "backupSettingsPhysicalBackup": "Wiederherstellungsphrase",
   "backupWalletHowToDecide": "Wie entscheiden?",
   "testBackupConfirm": "Bestätigen",
@@ -100,12 +99,13 @@
   "backupWarningLoseReasonLostPhone": "Du dein Handy verlierst",
   "backupWarningNoRecovery": "Ohne Sicherung gibt es keine Möglichkeit, deine Wallet wiederherzustellen.",
   "backupWarningTitle": "SICHERE DEINE WALLET JETZT",
-  "backupSettingsAutomaticBackup": "Datensicherung",
+  "backupSettingsDataSection": "Datensicherung",
   "backupSettingsMoneySection": "Geldsicherung",
-  "backupSettingsDataSection": "Notizen und Verlauf",
   "passphraseWhitespaceWarning": "Leerzeichen am Anfang oder Ende gehören zu deiner Passphrase.",
   "passphraseBackupPrompt": "Gib deine Passphrase ein, um deine Sicherung zu prüfen.",
   "passphraseIncorrect": "Falsche Passphrase.",
   "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf.",
-  "backupSettingsRequiresPin": "PIN erforderlich"
+  "backupSettingsRequiresPin": "PIN erforderlich",
+  "backupSettingsMetadataTitle": "Metadaten",
+  "backupSettingsTransactionsTitle": "Transaktionen"
 }

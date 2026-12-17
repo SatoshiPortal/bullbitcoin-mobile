@@ -175,5 +175,6 @@
   "settingsHubOperational": "Գործում է",
   "settingsHubDegraded": "Խափանումներ կան",
   "settingsHubCopyVersion": "Պատճենել հավելվածի տարբերակը",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Միջնորդավճարների գնահատումներ"
 }

@@ -224,7 +224,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "transactionHistoryTitle": "Lenden Itihaas",
   "coreScreensUnknown": "Unknown",
   "testBackupErrorWalletsUnavailable": "Aapke wallet load nahin ho sake. Kripya phir se prayas karein.",
   "testBackupErrorNoWallets": "Backup jaanchne ke liye koi wallet nahin hai.",
@@ -244,9 +243,8 @@
   "backupWarningLoseReasonLostPhone": "Aap apna phone kho dete hain",
   "backupWarningNoRecovery": "Backup ke bina wallet recover karne ka koi tarika nahi hai.",
   "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
-  "backupSettingsAutomaticBackup": "Data backup",
+  "backupSettingsDataSection": "Data backup",
   "backupSettingsMoneySection": "Money backup",
-  "backupSettingsDataSection": "Notes aur itihaas",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "Screen protection on nahi ho saki, isliye yeh secret chhipa rehta hai.",
   "passphraseShow": "Passphrase dikhayein",
@@ -255,5 +253,7 @@
   "passphraseBackupPrompt": "Apna backup verify karne ke liye apna Passphrase enter karein.",
   "passphraseIncorrect": "Galat Passphrase.",
   "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein.",
-  "backupSettingsRequiresPin": "PIN zaroori hai"
+  "backupSettingsRequiresPin": "PIN zaroori hai",
+  "backupSettingsMetadataTitle": "Metadata",
+  "backupSettingsTransactionsTitle": "Len-den"
 }

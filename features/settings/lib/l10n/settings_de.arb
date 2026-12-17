@@ -195,5 +195,6 @@
   "settingsHubOperational": "Betriebsbereit",
   "settingsHubDegraded": "Beeinträchtigt",
   "settingsHubCopyVersion": "App-Version kopieren",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Gebührenschätzungen"
 }

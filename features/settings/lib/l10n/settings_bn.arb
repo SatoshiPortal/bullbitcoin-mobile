@@ -389,5 +389,6 @@
   "settingsHubOperational": "চালু আছে",
   "settingsHubDegraded": "সেবায় বিঘ্ন",
   "settingsHubCopyVersion": "অ্যাপের সংস্করণ কপি করুন",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "আনুমানিক ফি"
 }

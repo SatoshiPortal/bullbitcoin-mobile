@@ -2,7 +2,6 @@
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
   "coreScreensUnknown": "Unknown",
-  "transactionHistoryTitle": "ტრანზაქციების ისტორია",
   "walletDetailsUnnamedWalletFallback": "უსახელო საფულე",
   "retry": "ხელახლა ცდა",
   "backupWalletTitle": "თქვენი საფულის სარეზერვო ასლი",
@@ -72,9 +71,8 @@
   "backupWarningLoseReasonLostPhone": "დაკარგავთ თქვენს ტელეფონს",
   "backupWarningNoRecovery": "სარეზერვო ასლის გარეშე საფულის აღდგენა შეუძლებელია.",
   "backupWarningTitle": "დაცავით თქვენი საფულე ახლავე",
-  "backupSettingsAutomaticBackup": "მონაცემთა სარეზერვო ასლი",
+  "backupSettingsDataSection": "მონაცემთა სარეზერვო ასლი",
   "backupSettingsMoneySection": "თანხების სარეზერვო ასლი",
-  "backupSettingsDataSection": "შენიშვნები და ისტორია",
   "settingsBackupTitle": "სარეზერვო ასლი",
   "screenPrivacyUnavailable": "ეკრანის დაცვის ჩართვა ვერ მოხერხდა, ამიტომ ეს საიდუმლო დამალული რჩება.",
   "passphraseShow": "საიდუმლო ფრაზის ჩვენება",
@@ -83,5 +81,7 @@
   "passphraseBackupPrompt": "შეიყვანეთ თქვენი საიდუმლო ფრაზა სარეზერვო ასლის შესამოწმებლად.",
   "passphraseIncorrect": "არასწორი საიდუმლო ფრაზა.",
   "passphraseWordsIncompleteWarning": "მხოლოდ ეს სიტყვები ვერ აღადგენს ამ საფულეს. შეინახეთ საიდუმლო ფრაზა ცალკე.",
-  "backupSettingsRequiresPin": "საჭიროა PIN"
+  "backupSettingsRequiresPin": "საჭიროა PIN",
+  "backupSettingsMetadataTitle": "მეტამონაცემები",
+  "backupSettingsTransactionsTitle": "ტრანზაქციები"
 }

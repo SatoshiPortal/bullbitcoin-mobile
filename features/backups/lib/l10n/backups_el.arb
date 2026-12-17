@@ -48,7 +48,6 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "Ιστορικό συναλλαγών",
   "backupSettingsPhysicalBackup": "Φράση ανάκτησης",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
@@ -243,9 +242,8 @@
   "backupWarningLoseReasonLostPhone": "Χάσετε το τηλέφωνό σας",
   "backupWarningNoRecovery": "Δεν υπάρχει τρόπος να ανακτήσετε το πορτοφόλι σας χωρίς αντίγραφο ασφαλείας.",
   "backupWarningTitle": "ΔΗΜΙΟΥΡΓΗΣΤΕ ΑΝΤΙΓΡΑΦΟ ΑΣΦΑΛΕΙΑΣ ΤΩΡΑ",
-  "backupSettingsAutomaticBackup": "Αντίγραφα ασφαλείας δεδομένων",
+  "backupSettingsDataSection": "Αντίγραφα ασφαλείας δεδομένων",
   "backupSettingsMoneySection": "Αντίγραφο κεφαλαίων",
-  "backupSettingsDataSection": "Σημειώσεις και ιστορικό",
   "settingsBackupTitle": "Αντίγραφα ασφαλείας",
   "screenPrivacyUnavailable": "Δεν ήταν δυνατή η ενεργοποίηση της προστασίας οθόνης, οπότε αυτό το μυστικό παραμένει κρυφό.",
   "passphraseShow": "Εμφάνιση φράσης πρόσβασης",
@@ -254,5 +252,7 @@
   "passphraseBackupPrompt": "Εισαγάγετε τη φράση πρόσβασής σας για να επαληθεύσετε το αντίγραφό σας.",
   "passphraseIncorrect": "Λανθασμένη φράση πρόσβασης.",
   "passphraseWordsIncompleteWarning": "Αυτές οι λέξεις μόνες τους δεν μπορούν να επαναφέρουν αυτό το πορτοφόλι. Κρατήστε τη φράση πρόσβασης ξεχωριστά.",
-  "backupSettingsRequiresPin": "Απαιτεί PIN"
+  "backupSettingsRequiresPin": "Απαιτεί PIN",
+  "backupSettingsMetadataTitle": "Μεταδεδομένα",
+  "backupSettingsTransactionsTitle": "Συναλλαγές"
 }

@@ -178,5 +178,6 @@
   "settingsHubOperational": "Inafanya kazi",
   "settingsHubDegraded": "Utendaji umepungua",
   "settingsHubCopyVersion": "Nakili toleo la programu",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Makadirio ya ada"
 }

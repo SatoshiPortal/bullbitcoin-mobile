@@ -73,7 +73,6 @@
   "testBackupSuccessMessage": "Puede recuperar el acceso a una billetera Bitcoin perdida",
   "testBackupSuccessButton": "Entendido",
   "testBackupErrorIncorrectOrder": "Orden de palabras incorrecto. Por favor intente nuevamente.",
-  "transactionHistoryTitle": "Historial de transacciones",
   "retry": "Reintentar",
   "@retry": {
     "description": "Generic retry button label"
@@ -96,7 +95,6 @@
   "backupCardTitle": "Protege tus bitcoins.",
   "backupCardSubtitle": "Haz una copia de seguridad de tu billetera ahora.",
   "backupSettingsMoneySection": "Copia de seguridad de los fondos",
-  "backupSettingsDataSection": "Notas e historial",
   "backupWarningBackupLater": "NO, ENTIENDO EL RIESGO",
   "backupWarningBackupNow": "SÍ",
   "backupWarningDescription": "Sin una copia de seguridad, perderás el acceso a tus bitcoin si:",
@@ -107,6 +105,8 @@
   "backupWarningLoseReasonLostPhone": "Pierdes tu teléfono",
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
   "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
-  "backupSettingsAutomaticBackup": "Copia de seguridad de datos",
-  "backupSettingsRequiresPin": "Requiere PIN"
+  "backupSettingsDataSection": "Copia de seguridad de datos",
+  "backupSettingsRequiresPin": "Requiere PIN",
+  "backupSettingsMetadataTitle": "Metadatos",
+  "backupSettingsTransactionsTitle": "Transacciones"
 }

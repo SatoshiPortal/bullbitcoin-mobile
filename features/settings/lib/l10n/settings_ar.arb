@@ -358,5 +358,6 @@
   "settingsHubOperational": "تعمل",
   "settingsHubDegraded": "أداء متراجع",
   "settingsHubCopyVersion": "نسخ إصدار التطبيق",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "تقديرات الرسوم"
 }

@@ -30,7 +30,6 @@
   "backupWalletPhysicalBackupDescription": "Написати 12 слів на аркуші паперу. Збережіть їх безпечно і переконайтеся, що не втратити їх.",
   "testBackupNext": "Про нас",
   "testBackupScreenshot": "Скріншоти",
-  "transactionHistoryTitle": "Історія транзакцій",
   "backupSettingsPhysicalBackup": "Фраза відновлення",
   "backupWalletHowToDecide": "Як вирішити?",
   "testBackupConfirm": "Підтвердження",
@@ -96,9 +95,8 @@
   "backupWarningLoseReasonLostPhone": "Втратите телефон",
   "backupWarningNoRecovery": "Відновити гаманець без резервної копії неможливо.",
   "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ",
-  "backupSettingsAutomaticBackup": "Резервне копіювання даних",
+  "backupSettingsDataSection": "Резервне копіювання даних",
   "backupSettingsMoneySection": "Резервна копія коштів",
-  "backupSettingsDataSection": "Нотатки й історія",
   "settingsBackupTitle": "Резервна копія",
   "screenPrivacyUnavailable": "Не вдалося ввімкнути захист екрана, тому цей секрет залишається прихованим.",
   "passphraseShow": "Показати парольну фразу",
@@ -107,5 +105,7 @@
   "passphraseBackupPrompt": "Введіть парольну фразу, щоб перевірити резервну копію.",
   "passphraseIncorrect": "Неправильна парольна фраза.",
   "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо.",
-  "backupSettingsRequiresPin": "Потрібен PIN-код"
+  "backupSettingsRequiresPin": "Потрібен PIN-код",
+  "backupSettingsMetadataTitle": "Метадані",
+  "backupSettingsTransactionsTitle": "Транзакції"
 }

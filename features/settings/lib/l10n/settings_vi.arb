@@ -175,5 +175,6 @@
   "settingsHubOperational": "Đang hoạt động",
   "settingsHubDegraded": "Hoạt động suy giảm",
   "settingsHubCopyVersion": "Sao chép phiên bản ứng dụng",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Ước tính phí"
 }

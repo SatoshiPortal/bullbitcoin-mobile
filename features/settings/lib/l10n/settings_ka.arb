@@ -175,5 +175,6 @@
   "settingsHubOperational": "მუშაობს",
   "settingsHubDegraded": "შეფერხებულია",
   "settingsHubCopyVersion": "აპის ვერსიის კოპირება",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "საკომისიოს შეფასებები"
 }

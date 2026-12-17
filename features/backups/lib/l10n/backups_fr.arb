@@ -1,7 +1,6 @@
 {
   "backupSettingsMoneySection": "Sauvegarde des fonds",
-  "backupSettingsDataSection": "Notes et historique",
-  "backupSettingsAutomaticBackup": "Sauvegarde des données",
+  "backupSettingsDataSection": "Sauvegarde des données",
   "globalDefaultBitcoinWalletLabel": "Bitcoin sécurisé",
   "@@locale": "fr",
   "walletDetailsUnnamedWalletFallback": "Portefeuille sans nom",
@@ -76,7 +75,6 @@
   "testBackupSuccessMessage": "Vous êtes capable de récupérer l'accès à un portefeuille Bitcoin perdu",
   "testBackupSuccessButton": "Compris",
   "testBackupErrorIncorrectOrder": "Ordre des mots incorrect. Veuillez réessayer.",
-  "transactionHistoryTitle": "Historique des transactions",
   "retry": "Réessayer",
   "@retry": {
     "description": "Generic retry button label"
@@ -108,5 +106,7 @@
   "backupWarningLoseReasonLostPhone": "Vous perdez votre téléphone",
   "backupWarningNoRecovery": "Il n'existe aucun moyen de récupérer votre portefeuille sans sauvegarde.",
   "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT",
-  "backupSettingsRequiresPin": "Code PIN requis"
+  "backupSettingsRequiresPin": "Code PIN requis",
+  "backupSettingsMetadataTitle": "Métadonnées",
+  "backupSettingsTransactionsTitle": "Transactions"
 }

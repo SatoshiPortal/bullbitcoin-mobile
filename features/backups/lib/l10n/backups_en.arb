@@ -1,7 +1,6 @@
 {
   "backupSettingsMoneySection": "Money backup",
-  "backupSettingsDataSection": "Notes & history",
-  "backupSettingsAutomaticBackup": "Data backup",
+  "backupSettingsDataSection": "Data backup",
   "@@locale": "en",
   "walletDetailsUnnamedWalletFallback": "Unnamed Wallet",
   "@walletDetailsUnnamedWalletFallback": {
@@ -227,10 +226,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "transactionHistoryTitle": "Transaction history",
-  "@transactionHistoryTitle": {
-    "description": "Title for the transaction history page and settings entry"
-  },
   "coreScreensUnknown": "Unknown",
   "@coreScreensUnknown": {
     "description": "Fallback text for unknown values"
@@ -336,5 +331,13 @@
   "backupSettingsRequiresPin": "Requires PIN",
   "@backupSettingsRequiresPin": {
     "description": "Settings page copy: Requires PIN"
+  },
+  "backupSettingsMetadataTitle": "Metadata",
+  "@backupSettingsMetadataTitle": {
+    "description": "Title of the encrypted metadata backup row"
+  },
+  "backupSettingsTransactionsTitle": "Transactions",
+  "@backupSettingsTransactionsTitle": {
+    "description": "Title of the CSV transaction export row"
   }
 }

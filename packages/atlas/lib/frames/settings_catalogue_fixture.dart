@@ -48,7 +48,7 @@ const _wallet = ['Wallet'];
 const _payments = ['Wallet', 'Payments'];
 const _servers = ['Wallet', 'Servers'];
 const _money = ['Backup', 'Money backup'];
-const _notes = ['Backup', 'Notes & history'];
+const _dataBackup = ['Backup', 'Data backup'];
 const _permissions = ['App', 'Security', 'Permissions'];
 
 const arkSettingsEntry = SettingsCatalogueEntry(
@@ -57,6 +57,14 @@ const arkSettingsEntry = SettingsCatalogueEntry(
   Icons.account_balance_wallet_outlined,
   'ark wallet',
   sections: ['Danger Zone', 'Experimental'],
+);
+
+const metadataSettingsEntry = SettingsCatalogueEntry(
+  'backup-data-backup',
+  'Metadata',
+  Icons.cloud_sync_outlined,
+  'data backup|notes|history',
+  sections: _dataBackup,
 );
 
 const experimentalSettingsCatalogue = [
@@ -118,15 +126,15 @@ const settingsCatalogue = [
     'tools-labels',
     'Labels',
     Icons.sell,
-    'wallet labels|transaction labels|BIP329|import labels|export labels',
-    sections: _notes,
+    'wallet labels|transaction labels|BIP329|import labels|export labels|notes|history',
+    sections: _dataBackup,
   ),
   SettingsCatalogueEntry(
     'activity-export',
-    'Transaction history',
+    'Transactions',
     Icons.file_download,
-    'export transactions|transaction export|CSV|wallet history',
-    sections: _notes,
+    'export transactions|transaction export|CSV|wallet history|notes|transaction history',
+    sections: _dataBackup,
   ),
   SettingsCatalogueEntry(
     'settings-wallet',
@@ -203,7 +211,7 @@ const settingsCatalogue = [
     'Swaps',
     Icons.swap_horiz,
     'swaps|boltz|fallback provider|swap provider|lightning|liquid|autoswap|automatic swap|auto transfer|instant wallet balance|swap restore|recover swap|rescue swap|refund|stuck swap',
-    sections: _wallet,
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'settings-electrum',
@@ -221,9 +229,9 @@ const settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'tools-fee-source',
-    'Fee estimates source',
+    'Fee estimates',
     Icons.tune,
-    'Bitcoin fee source|Electrum|Mempool',
+    'fee source|fee estimates source|Bitcoin fee source|Electrum|Mempool',
     sections: _payments,
   ),
   SettingsCatalogueEntry(

@@ -21,6 +21,8 @@ class SettingsSearchFrame extends StatelessWidget {
       final experimental = query['experimental'] == 'true';
       final regtest = settingsFixtureRegtest(context);
       final superuser = query['superuser'] == 'true';
+      final metadataAvailable =
+          superuser && experimental && query['dataBackupAvailable'] == 'true';
       return SettingsSearchPage(
         hint: 'Search settings',
         startTyping: 'Start typing to see results.',
@@ -30,6 +32,7 @@ class SettingsSearchFrame extends StatelessWidget {
           for (final item in rankTextSearch(
             [
               ...settingsCatalogue,
+              if (metadataAvailable) metadataSettingsEntry,
               if (superuser && regtest) arkSettingsEntry,
               if (experimental && !regtest) ...experimentalSettingsCatalogue,
             ],

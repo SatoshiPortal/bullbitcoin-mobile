@@ -118,6 +118,23 @@ void main() {
     expect(FeesNavigation.settingsTitle('de'), 'Quelle der Gebührenschätzung');
   });
 
+  test(
+    'the wallet label reads the network-aware selection without a default',
+    () async {
+      final fees = _Fees();
+      final feature = FeesFeature.mount(
+        fees: () => fees,
+        readBitcoinNetwork: () async => const Ok(BitcoinNetwork.testnet),
+      );
+      expect(await feature.selectedSourceLabel('en'), 'Electrum');
+      await fees.saveSource(FeeSource.mempool);
+      expect(await feature.selectedSourceLabel('en'), 'Mempool');
+      expect(fees.lastNetwork, BitcoinNetwork.testnet);
+      fees.failRead = true;
+      expect(await feature.selectedSourceLabel('en'), isNull);
+    },
+  );
+
   for (final (locale, retryLabel) in const [
     (Locale('de'), 'Erneut versuchen'),
     (
@@ -180,6 +197,7 @@ class _Fees implements Fees {
   bool failRead;
   bool failWrite;
   int reads = 0;
+  BitcoinNetwork? lastNetwork;
 
   _Fees({this.failRead = false, this.failWrite = false});
 
@@ -188,6 +206,7 @@ class _Fees implements Fees {
     required BitcoinNetwork network,
   }) async {
     reads++;
+    lastNetwork = network;
     if (failRead) {
       failRead = false;
       return const Err(FeeSourceReadFailure());

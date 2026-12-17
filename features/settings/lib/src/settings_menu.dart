@@ -20,6 +20,7 @@ final class SettingsEntry {
   final String id;
   final String title;
   final String? subtitle;
+  final String? homeStatus;
   final List<String> breadcrumbs;
   final IconData icon;
   final void Function(BuildContext) open;
@@ -33,6 +34,7 @@ final class SettingsEntry {
     required this.id,
     required this.title,
     this.subtitle,
+    this.homeStatus,
     required this.breadcrumbs,
     required this.icon,
     required this.open,

@@ -8,7 +8,7 @@ class BackupSettingsPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.moneySection,
-    required this.notesSection,
+    required this.dataSection,
     required this.phrase,
     required this.vault,
     required this.testLabel,
@@ -22,12 +22,12 @@ class BackupSettingsPage extends StatelessWidget {
     required this.onLabels,
     required this.onTransactions,
     this.historicalWarning,
-    this.dataBackup,
+    this.metadata,
   });
 
   final String title;
   final String moneySection;
-  final String notesSection;
+  final String dataSection;
   final ({String label, String status, VoidCallback onOpen}) phrase;
   final ({
     String label,
@@ -47,7 +47,7 @@ class BackupSettingsPage extends StatelessWidget {
   final VoidCallback onLabels;
   final VoidCallback onTransactions;
   final Widget? historicalWarning;
-  final Widget? dataBackup;
+  final Widget? metadata;
 
   @override
   Widget build(BuildContext context) => SettingsListPage(
@@ -70,7 +70,6 @@ class BackupSettingsPage extends StatelessWidget {
             subtitle: vault.destination,
             onTap: vault.onOpen,
           ),
-          ?dataBackup,
           ?historicalWarning,
           if (onViewVaultKey case final viewVaultKey?)
             SettingsListRow(
@@ -88,8 +87,9 @@ class BackupSettingsPage extends StatelessWidget {
         ],
       ),
       SettingsListSection(
-        title: notesSection,
+        title: dataSection,
         rows: [
+          ?metadata,
           SettingsListRow(
             icon: Icons.label_outline,
             title: labelsLabel,

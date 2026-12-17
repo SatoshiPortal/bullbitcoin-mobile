@@ -120,7 +120,6 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "거래 내역",
   "backupSettingsPhysicalBackup": "복구 구문",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
@@ -243,9 +242,8 @@
   "backupWarningLoseReasonLostPhone": "휴대폰을 분실한 경우",
   "backupWarningNoRecovery": "백업이 없으면 지갑을 복구할 방법이 없습니다.",
   "backupWarningTitle": "지금 바로 지갑을 백업하세요",
-  "backupSettingsAutomaticBackup": "데이터 백업",
+  "backupSettingsDataSection": "데이터 백업",
   "backupSettingsMoneySection": "자금 백업",
-  "backupSettingsDataSection": "메모 및 기록",
   "settingsBackupTitle": "백업",
   "screenPrivacyUnavailable": "화면 보호를 켜지 못해 이 비밀은 계속 숨겨집니다.",
   "passphraseShow": "패스프레이즈 표시",
@@ -254,5 +252,7 @@
   "passphraseBackupPrompt": "백업을 확인하려면 패스프레이즈를 입력하세요.",
   "passphraseIncorrect": "패스프레이즈가 올바르지 않습니다.",
   "passphraseWordsIncompleteWarning": "이 단어만으로는 이 지갑을 복구할 수 없습니다. 패스프레이즈는 따로 보관하세요.",
-  "backupSettingsRequiresPin": "PIN 필요"
+  "backupSettingsRequiresPin": "PIN 필요",
+  "backupSettingsMetadataTitle": "메타데이터",
+  "backupSettingsTransactionsTitle": "거래"
 }

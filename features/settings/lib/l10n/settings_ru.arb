@@ -205,5 +205,6 @@
   "settingsHubOperational": "Работает",
   "settingsHubDegraded": "Сбои в работе",
   "settingsHubCopyVersion": "Скопировать версию приложения",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Оценки комиссий"
 }

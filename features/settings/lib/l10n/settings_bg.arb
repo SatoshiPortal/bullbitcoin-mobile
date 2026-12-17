@@ -343,5 +343,6 @@
   "settingsHubOperational": "Работи",
   "settingsHubDegraded": "Затруднения",
   "settingsHubCopyVersion": "Копиране на версията на приложението",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Прогнозни такси"
 }

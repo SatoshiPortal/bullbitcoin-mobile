@@ -358,5 +358,6 @@
   "settingsHubOperational": "Çalışıyor",
   "settingsHubDegraded": "Aksaklık var",
   "settingsHubCopyVersion": "Uygulama sürümünü kopyala",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Ücret tahminleri"
 }

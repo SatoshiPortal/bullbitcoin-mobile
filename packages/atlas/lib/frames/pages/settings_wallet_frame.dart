@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
@@ -25,11 +26,16 @@ class SettingsWalletFrame extends StatelessWidget {
   bool _supports(NetworkCapability capability) =>
       NetworkCapabilities.supports(network, capability);
 
-  SettingsListRow _row(BuildContext context, (String, IconData, String) data) {
+  SettingsListRow _row(
+    BuildContext context,
+    (String, IconData, String) data, {
+    String? status,
+  }) {
     final (label, icon, id) = data;
     return SettingsListRow(
       icon: icon,
       title: label,
+      status: status,
       subtitle: id == 'move-swap-settings'
           ? _supports(NetworkCapability.automaticSwaps)
                 ? 'Auto swap, routing, recovery'
@@ -68,20 +74,15 @@ class SettingsWalletFrame extends StatelessWidget {
           rows: [
             if (_supports(NetworkCapability.publicFeeEstimates))
               _row(context, (
-                'Fee estimates source',
+                'Fee estimates',
                 Icons.tune,
                 'tools-fee-source',
-              )),
+              ), status: AtlasWalletScope.of(context).feeSourceLabel),
             _row(context, (
               'Payjoin',
               Icons.compare_arrows,
               'settings-payjoin',
             )),
-          ],
-        ),
-        SettingsListSection(
-          title: 'Swaps',
-          rows: [
             _row(context, ('Swaps', Icons.swap_horiz, 'move-swap-settings')),
           ],
         ),

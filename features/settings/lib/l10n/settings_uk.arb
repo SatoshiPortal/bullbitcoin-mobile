@@ -205,5 +205,6 @@
   "settingsHubOperational": "Працює",
   "settingsHubDegraded": "Збої в роботі",
   "settingsHubCopyVersion": "Скопіювати версію застосунку",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Оцінки комісій"
 }

@@ -58,7 +58,11 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
           rows: [
             for (final item in items.inOrder(
               SettingsItemSection.payments,
-              const [SettingsItemId.feeSource, SettingsItemId.payjoin],
+              const [
+                SettingsItemId.feeSource,
+                SettingsItemId.payjoin,
+                SettingsItemId.swaps,
+              ],
             ))
               if (item.id == SettingsItemId.feeSource)
                 FutureBuilder<String?>(
@@ -66,7 +70,9 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
                   builder: (context, snapshot) => SettingsListRow(
                     icon: item.icon,
                     title: item.title,
-                    subtitle: snapshot.data,
+                    status: snapshot.connectionState == ConnectionState.done
+                        ? snapshot.data
+                        : null,
                     onTap: () async {
                       await FeesNavigation.openSettings(context);
                       if (!mounted || _feeSourceContext != feeSourceContext) {
@@ -83,10 +89,6 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
               else
                 item.buildTile(context),
           ],
-        ),
-        SettingsListSection(
-          title: items.byId(SettingsItemId.swaps).title,
-          rows: [items.byId(SettingsItemId.swaps).buildTile(context)],
         ),
         SettingsListSection(
           title: loc.settingsServersSection,

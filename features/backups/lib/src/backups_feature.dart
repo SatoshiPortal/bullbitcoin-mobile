@@ -181,6 +181,24 @@ GoRoute backupOptionsRoute({
 );
 
 abstract final class BackupsNavigation {
+  static ({String section, String metadata, String transactions})
+  dataSectionLabels(String localeName) {
+    final tag = localeName.replaceAll('_', '-').toLowerCase();
+    final supported = BackupsLocalizations.supportedLocales;
+    final language = Locale(tag.split('-').first);
+    final locale = supported.firstWhere(
+      (locale) => locale.toLanguageTag().toLowerCase() == tag,
+      orElse: () =>
+          supported.contains(language) ? language : const Locale('en'),
+    );
+    final copy = lookupBackupsLocalizations(locale);
+    return (
+      section: copy.backupSettingsDataSection,
+      metadata: copy.backupSettingsMetadataTitle,
+      transactions: copy.backupSettingsTransactionsTitle,
+    );
+  }
+
   static Future<bool?> openDataBackup(
     BuildContext context, {
     bool restore = false,

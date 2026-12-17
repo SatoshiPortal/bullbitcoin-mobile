@@ -758,7 +758,7 @@
   },
   "settingsNotesHistorySection": "Notes & history",
   "@settingsNotesHistorySection": {
-    "description": "Settings page copy: Notes & history"
+    "description": "Former Backup section name retained for settings search"
   },
   "settingsPaymentsSection": "Payments",
   "@settingsPaymentsSection": {
@@ -835,5 +835,9 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "@settingsSilentPaymentsTitle": {
     "description": "Settings hub and tools: Silent Payments"
+  },
+  "settingsWalletFeeEstimatesTitle": "Fee estimates",
+  "@settingsWalletFeeEstimatesTitle": {
+    "description": "Title of the fee estimates row in Wallet settings"
   }
 }

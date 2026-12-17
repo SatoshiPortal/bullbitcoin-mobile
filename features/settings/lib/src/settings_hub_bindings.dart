@@ -29,9 +29,11 @@ abstract final class SettingsHubBindings {
               SettingsItemId.walletSettings => loc.settingsHubWalletSubtitle,
               SettingsItemId.about => loc.settingsHubAboutSubtitle,
               SettingsItemId.dangerZone => loc.settingsHubDangerSubtitle,
-              SettingsItemId.exchange => exchangeSubtitle(loc, access),
               _ => null,
             },
+            homeStatus: item.id == SettingsItemId.exchange
+                ? exchangeStatus(loc, access)
+                : null,
           ),
         ...exchangeSectionEntries(
           context.loc,
@@ -50,7 +52,7 @@ abstract final class SettingsHubBindings {
     );
   }
 
-  static String? exchangeSubtitle(
+  static String? exchangeStatus(
     SettingsLocalizations loc,
     ExchangeAccess? access,
   ) => switch (access) {

@@ -205,5 +205,6 @@
   "settingsHubOperational": "运行正常",
   "settingsHubDegraded": "部分异常",
   "settingsHubCopyVersion": "复制应用版本",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "手续费估算"
 }

@@ -358,5 +358,6 @@
   "settingsHubOperational": "فعال",
   "settingsHubDegraded": "دچار اختلال",
   "settingsHubCopyVersion": "کپی نسخهٔ برنامه",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "برآورد کارمزدها"
 }

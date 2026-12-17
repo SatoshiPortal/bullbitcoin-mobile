@@ -10,6 +10,7 @@ class AtlasWalletSession extends ChangeNotifier {
   BitcoinUnit _unit = .sats;
   bool _hideAmounts = false;
   String _currency = 'USD';
+  bool _electrumFees = false;
   final _frozen = <String, Set<String>>{
     demoBitcoinWalletId: {'sample-reserve'},
   };
@@ -17,6 +18,14 @@ class AtlasWalletSession extends ChangeNotifier {
   BitcoinUnit get unit => _unit;
   bool get hideAmounts => _hideAmounts;
   String get currency => _currency;
+  bool get electrumFees => _electrumFees;
+  String get feeSourceLabel => _electrumFees ? 'Electrum' : 'Mempool';
+
+  set electrumFees(bool value) {
+    if (_electrumFees == value) return;
+    _electrumFees = value;
+    notifyListeners();
+  }
 
   set unit(BitcoinUnit value) {
     if (_unit == value) return;

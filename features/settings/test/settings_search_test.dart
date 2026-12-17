@@ -159,6 +159,14 @@ void main() {
         'About',
       ]);
       expect(items.byId(SettingsItemId.swaps).title, 'Swaps');
+      expect(items.byId(SettingsItemId.swaps).path, [
+        'Settings',
+        'Wallet',
+        'Payments',
+        'Swaps',
+      ]);
+      final fees = searchSettings(items, 'fee source').first;
+      expect(fees.path, ['Settings', 'Wallet', 'Payments', 'Fee estimates']);
       expect(
         items.byId(SettingsItemId.swaps).subtitle,
         'Auto swap, routing, recovery',
@@ -343,8 +351,8 @@ void main() {
       expect(result.path, [
         'Settings',
         'Backup',
-        'Notes & history',
-        'Transaction history',
+        'Data backup',
+        'Transactions',
       ]);
     });
 
@@ -377,6 +385,24 @@ void main() {
             if (available) SettingsItemId.dataBackup,
           ]),
         );
+        for (final alias in ['data backup', 'notes', 'history']) {
+          expect(
+            searchSettings(
+              items,
+              alias,
+            ).any((item) => item.id == SettingsItemId.dataBackup),
+            available,
+            reason: alias,
+          );
+        }
+        if (available) {
+          expect(items.byId(SettingsItemId.dataBackup).path, [
+            'Settings',
+            'Backup',
+            'Data backup',
+            'Metadata',
+          ]);
+        }
       }
     });
 

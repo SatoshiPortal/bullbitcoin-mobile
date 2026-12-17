@@ -23,7 +23,7 @@ class BackupSettingsFrame extends StatelessWidget {
     builder: (context) => BackupSettingsPage(
       title: 'Backup',
       moneySection: 'Money backup',
-      notesSection: 'Notes & history',
+      dataSection: 'Data backup',
       phrase: (
         label: 'Recovery phrase',
         status: 'Tested',
@@ -39,7 +39,7 @@ class BackupSettingsFrame extends StatelessWidget {
       vaultKeyLabel: 'Vault key',
       requiresPin: 'Requires PIN',
       labelsLabel: 'Labels',
-      transactionsLabel: 'Transaction history',
+      transactionsLabel: 'Transactions',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       onTest: () => AtlasLink.open(context, 'backup-options'),
       onViewVaultKey: hasVault
@@ -50,10 +50,10 @@ class BackupSettingsFrame extends StatelessWidget {
           : null,
       onLabels: () => AtlasLink.open(context, 'tools-labels'),
       onTransactions: () => AtlasLink.open(context, 'activity-export'),
-      dataBackup: dataAvailable
+      metadata: dataAvailable
           ? SettingsListRow(
               icon: Icons.cloud_sync_outlined,
-              title: 'Data backup',
+              title: 'Metadata',
               status: 'On',
               subtitle: 'Google Drive · Last backup 4:43 PM',
               onTap: () => AtlasLink.open(context, 'backup-data-backup'),

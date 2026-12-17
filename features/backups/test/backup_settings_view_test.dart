@@ -55,11 +55,11 @@ void main() {
   testWidgets('data backup stays hidden before host setup', (tester) async {
     await pumpScreen(tester);
 
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata'), findsNothing);
     expect(find.text('MONEY BACKUP'), findsOneWidget);
-    expect(find.text('NOTES & HISTORY'), findsOneWidget);
+    expect(find.text('DATA BACKUP'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
-    expect(find.text('Transaction history'), findsOneWidget);
+    expect(find.text('Transactions'), findsOneWidget);
   });
 
   testWidgets('money backup actions follow the existing backup types', (
@@ -89,11 +89,12 @@ void main() {
       final rows = [
         find.text('Recovery phrase'),
         find.text('Encrypted vault'),
-        entryWithTitle('Data backup'),
         if (vault) find.text('Vault key'),
         if (phrase || vault) find.text('Test backup'),
+        find.text('DATA BACKUP'),
+        entryWithTitle('Metadata'),
         find.text('Labels'),
-        find.text('Transaction history'),
+        find.text('Transactions'),
       ];
       final centers = rows.map((row) => tester.getCenter(row).dy).toList();
       expect(centers, orderedEquals([...centers]..sort()));
@@ -104,15 +105,15 @@ void main() {
     final available = ValueNotifier(false);
     addTearDown(available.dispose);
     await pumpScreen(tester, open: () {}, available: available);
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata'), findsNothing);
 
     available.value = true;
     await tester.pump();
-    expect(entryWithTitle('Data backup'), findsOneWidget);
+    expect(entryWithTitle('Metadata'), findsOneWidget);
 
     available.value = false;
     await tester.pump();
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata'), findsNothing);
   });
 
   testWidgets(
@@ -129,11 +130,11 @@ void main() {
       final titles = [
         'Recovery phrase',
         'Encrypted vault',
-        'Data backup',
         'Vault key',
         'Test backup',
+        'Metadata',
         'Labels',
-        'Transaction history',
+        'Transactions',
       ];
       double chevronRight(String title) => tester
           .getTopRight(
@@ -180,7 +181,7 @@ void main() {
       final statuses = [
         ('Recovery phrase', 'Not tested'),
         ('Encrypted vault', 'Tested'),
-        ('Data backup', 'Unknown'),
+        ('Metadata', 'Unknown'),
       ];
       Finder statusOf((String, String) row) => find.descendant(
         of: entryWithTitle(row.$1),
@@ -203,7 +204,7 @@ void main() {
     var opens = 0;
     await pumpScreen(tester, open: () => opens++);
 
-    final entry = entryWithTitle('Data backup');
+    final entry = entryWithTitle('Metadata');
     expect(find.text('Unknown'), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
@@ -218,8 +219,8 @@ void main() {
       open: () {},
       summary: (_) => (status: 'On', detail: detail),
     );
-    final row = entryWithTitle('Data backup');
-    final titlePosition = tester.getTopLeft(find.text('Data backup'));
+    final row = entryWithTitle('Metadata');
+    final titlePosition = tester.getTopLeft(find.text('Metadata'));
     final details = tester.getTopLeft(
       find.descendant(of: row, matching: find.text(detail)),
     );
@@ -232,8 +233,8 @@ void main() {
   });
 
   for (final (locale, title) in [
-    (const Locale('es'), 'Copia de seguridad de datos'),
-    (const Locale('de'), 'Datensicherung'),
+    (const Locale('es'), 'Metadatos'),
+    (const Locale('de'), 'Metadaten'),
   ]) {
     testWidgets('the entry uses the data backup name in $locale', (
       tester,
@@ -241,7 +242,7 @@ void main() {
       await pumpScreen(tester, open: () {}, locale: locale);
 
       expect(entryWithTitle(title), findsOneWidget);
-      expect(entryWithTitle('Data backup'), findsNothing);
+      expect(entryWithTitle('Metadata'), findsNothing);
     });
   }
 }

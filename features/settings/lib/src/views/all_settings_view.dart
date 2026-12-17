@@ -54,7 +54,10 @@ class _AllSettingsViewState extends State<AllSettingsView> {
             leading: item.homeIcon,
             status: item.indicatesServiceHealth && item.homeIcon == null
                 ? _ServiceHealthLabel(health: _serviceHealth, labels: labels)
-                : null,
+                : switch (item.homeStatus) {
+                    final status? => SettingsInlineLabel(status),
+                    null => null,
+                  },
             onTap: () => item.open(context),
           ),
       ],

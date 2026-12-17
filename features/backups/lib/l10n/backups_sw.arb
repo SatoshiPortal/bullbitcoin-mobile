@@ -2,7 +2,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin Salama",
   "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
   "coreScreensUnknown": "Unknown",
-  "transactionHistoryTitle": "Historia ya muamala",
   "walletDetailsUnnamedWalletFallback": "Pochi Isiyo na Jina",
   "retry": "Jaribu Tena",
   "backupWalletTitle": "Hifadhi nakala ya pochi yako",
@@ -72,9 +71,8 @@
   "backupWarningLoseReasonLostPhone": "Utapoteza simu yako",
   "backupWarningNoRecovery": "Hakuna njia ya kurejesha pochi yako bila nakala rudufu.",
   "backupWarningTitle": "HIFADHI NAKALA YA POCHI YAKO SASA",
-  "backupSettingsAutomaticBackup": "Hifadhi nakala ya data",
+  "backupSettingsDataSection": "Hifadhi nakala ya data",
   "backupSettingsMoneySection": "Nakala rudufu ya fedha",
-  "backupSettingsDataSection": "Madokezo na historia",
   "settingsBackupTitle": "Nakala rudufu",
   "screenPrivacyUnavailable": "Ulinzi wa skrini haukuweza kuwashwa, kwa hiyo siri hii inabaki imefichwa.",
   "passphraseShow": "Onyesha kifungu cha siri",
@@ -83,5 +81,7 @@
   "passphraseBackupPrompt": "Weka kifungu chako cha siri ili kuthibitisha nakala rudufu yako.",
   "passphraseIncorrect": "Kifungu cha siri si sahihi.",
   "passphraseWordsIncompleteWarning": "Maneno haya pekee hayawezi kurejesha pochi hii. Hifadhi kifungu chako cha siri kando.",
-  "backupSettingsRequiresPin": "PIN inahitajika"
+  "backupSettingsRequiresPin": "PIN inahitajika",
+  "backupSettingsMetadataTitle": "Metadata",
+  "backupSettingsTransactionsTitle": "Miamala"
 }

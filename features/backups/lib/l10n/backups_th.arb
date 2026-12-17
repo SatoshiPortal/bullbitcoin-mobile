@@ -120,7 +120,6 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "ประวัติธุรกรรม",
   "backupSettingsPhysicalBackup": "วลีกู้คืน",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
@@ -243,9 +242,8 @@
   "backupWarningLoseReasonLostPhone": "คุณทำโทรศัพท์หาย",
   "backupWarningNoRecovery": "หากไม่มีข้อมูลสำรอง จะไม่มีทางกู้คืนกระเป๋าเงินของคุณได้",
   "backupWarningTitle": "สำรองกระเป๋าสตางค์ของคุณตอนนี้",
-  "backupSettingsAutomaticBackup": "การสำรองข้อมูล",
+  "backupSettingsDataSection": "การสำรองข้อมูล",
   "backupSettingsMoneySection": "การสำรองข้อมูลเงิน",
-  "backupSettingsDataSection": "บันทึกและประวัติ",
   "settingsBackupTitle": "การสำรองข้อมูล",
   "screenPrivacyUnavailable": "ไม่สามารถเปิดการป้องกันหน้าจอได้ ความลับนี้จึงยังถูกซ่อนอยู่",
   "passphraseShow": "แสดงพาสเฟรส",
@@ -254,5 +252,7 @@
   "passphraseBackupPrompt": "ป้อนพาสเฟรสของคุณเพื่อตรวจสอบการสำรองข้อมูล",
   "passphraseIncorrect": "พาสเฟรสไม่ถูกต้อง",
   "passphraseWordsIncompleteWarning": "คำเหล่านี้เพียงอย่างเดียวไม่สามารถกู้คืนกระเป๋าเงินนี้ได้ โปรดเก็บพาสเฟรสแยกไว้",
-  "backupSettingsRequiresPin": "ต้องใช้ PIN"
+  "backupSettingsRequiresPin": "ต้องใช้ PIN",
+  "backupSettingsMetadataTitle": "ข้อมูลกำกับ",
+  "backupSettingsTransactionsTitle": "การทำธุรกรรม"
 }

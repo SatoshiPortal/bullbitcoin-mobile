@@ -2,7 +2,6 @@
   "globalDefaultBitcoinWalletLabel": "Անվտանգ Bitcoin",
   "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "coreScreensUnknown": "Unknown",
-  "transactionHistoryTitle": "Գործարքների պատմություն",
   "walletDetailsUnnamedWalletFallback": "Անանուն դրամապանակ",
   "retry": "Կրկին փորձել",
   "backupWalletTitle": "Պահուստավորեք ձեր դրամապանակը",
@@ -72,9 +71,8 @@
   "backupWarningLoseReasonLostPhone": "Կորցնեք ձեր հեռախոսը",
   "backupWarningNoRecovery": "Առանց պահուստային պատճենի ձեր դրամապանակը վերականգնելու որևէ միջոց չկա։",
   "backupWarningTitle": "ՀԻՄԱ ՊԱՀՈՒՍՏԱՎՈՐԵՔ ՁԵՐ ԴՐԱՄԱՊԱՆԱԿԸ",
-  "backupSettingsAutomaticBackup": "Տվյալների կրկնօրինակում",
+  "backupSettingsDataSection": "Տվյալների կրկնօրինակում",
   "backupSettingsMoneySection": "Միջոցների պահուստավորում",
-  "backupSettingsDataSection": "Նշումներ և պատմություն",
   "settingsBackupTitle": "Պահուստ",
   "screenPrivacyUnavailable": "Էկրանի պաշտպանությունը չհաջողվեց միացնել, ուստի այս գաղտնիքը մնում է թաքնված։",
   "passphraseShow": "Ցուցադրել փասֆրազը",
@@ -83,5 +81,7 @@
   "passphraseBackupPrompt": "Մուտքագրեք ձեր փասֆրազը՝ պահուստը ստուգելու համար։",
   "passphraseIncorrect": "Սխալ փասֆրազ։",
   "passphraseWordsIncompleteWarning": "Միայն այս բառերը չեն կարող վերականգնել այս դրամապանակը։ Պահեք փասֆրազը առանձին։",
-  "backupSettingsRequiresPin": "Պահանջվում է PIN"
+  "backupSettingsRequiresPin": "Պահանջվում է PIN",
+  "backupSettingsMetadataTitle": "Մետատվյալներ",
+  "backupSettingsTransactionsTitle": "Գործարքներ"
 }

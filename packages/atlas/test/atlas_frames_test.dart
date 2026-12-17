@@ -717,9 +717,9 @@ void main() {
     'Recovery phrase': 'backup-options',
     'Test backup': 'backup-options',
     'Encrypted vault': 'backup-recoverbull',
-    'Data backup': 'backup-data-backup',
+    'Metadata': 'backup-data-backup',
     'Labels': 'tools-labels',
-    'Transaction history': 'activity-export',
+    'Transactions': 'activity-export',
   };
   for (final MapEntry(key: label, value: target)
       in backupSettingsLinks.entries) {
@@ -792,10 +792,11 @@ void main() {
   ) async {
     final entry = entryOf('settings-wallet');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Fee estimates source'));
+    expect(find.text('Mempool'), findsOneWidget);
+    await tester.tap(find.text('Fee estimates'));
     await tester.pumpAndSettle();
     expect(find.byType(FeeSourcePage), findsOneWidget);
-    await tester.tap(find.text('Mempool'));
+    await tester.tap(find.text('Electrum'));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -803,11 +804,12 @@ void main() {
           .options
           .singleWhere((option) => option.selected)
           .label,
-      'Mempool',
+      'Electrum',
     );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
+    expect(find.text('Electrum'), findsOneWidget);
   });
 
   const spSettingsLinks = {
@@ -2870,7 +2872,7 @@ void main() {
       [
         'Add a wallet',
         'Broadcast a transaction',
-        'Fee estimates source',
+        'Fee estimates',
         'Payjoin',
         'Swaps',
         'Electrum servers',
@@ -2978,7 +2980,7 @@ void main() {
     expect(page.search('sécurity').first.title, 'Security PIN');
     expect(page.search('mempool').map((result) => result.title), [
       'Mempool server',
-      'Fee estimates source',
+      'Fee estimates',
     ]);
     for (final term in ['autoswap', 'swap restore']) {
       expect(page.search(term).map((result) => result.id), [
@@ -3100,11 +3102,7 @@ void main() {
         ),
       ),
     );
-    for (final label in [
-      'Auto Swap',
-      'Mempool server',
-      'Fee estimates source',
-    ]) {
+    for (final label in ['Auto Swap', 'Mempool server', 'Fee estimates']) {
       expect(find.text(label), findsNothing);
     }
     expect(find.text('Routing, recovery'), findsOneWidget);

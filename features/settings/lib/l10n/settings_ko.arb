@@ -358,5 +358,6 @@
   "settingsHubOperational": "정상 작동",
   "settingsHubDegraded": "일부 장애",
   "settingsHubCopyVersion": "앱 버전 복사",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "예상 수수료"
 }

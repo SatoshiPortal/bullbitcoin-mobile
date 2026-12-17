@@ -205,5 +205,6 @@
   "settingsHubOperational": "Operacional",
   "settingsHubDegraded": "Funcionamento degradado",
   "settingsHubCopyVersion": "Copiar versão da aplicação",
-  "settingsSilentPaymentsTitle": "Silent Payments"
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Estimativas de taxas"
 }
