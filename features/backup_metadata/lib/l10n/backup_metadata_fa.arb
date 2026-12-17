@@ -148,8 +148,6 @@
   "restoredTitle": "داده‌ها بازیابی شدند",
   "restoredPartialTitle": "بازیابی شد، برخی موارد در انتظار است",
   "differencesKept": "{count, plural, one{1 برچسب مانند این گوشی نگه داشته شد.} other{{count} برچسب مانند این گوشی نگه داشته شد.}}",
-  "summaryOn": "روشن · {place} · آخرین پشتیبان {when}",
-  "summaryOnNoBackup": "روشن · {place} · هنوز پشتیبانی نیست",
   "failureCancelled": "لغو شد. هیچ چیز تغییر نکرد.",
   "cancelledNothing": "لغو شد. هیچ چیز تغییر نکرد.",
   "authFailed": "{provider} پیکربندی نشد. هیچ چیز تغییر نکرد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
@@ -173,5 +171,8 @@
   "failureBusy": "پنجره دیگری از BULL در حال پشتیبان‌گیری است. لحظه‌ای بعد دوباره تلاش کنید.",
   "metadataBackupAlertTitle": "پشتیبان گیری از داده ها نیاز به توجه دارد",
   "metadataBackupAlertBody": "BULL نتوانست آخرین داده‌های کیف پول شما را ذخیره کند. BULL را باز کنید تا پشتیبان خود را بررسی کنید.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 حساب در این آرشیو با هیچ کیف پولی روی این گوشی مطابقت ندارد و بازیابی نشد.} other{{count} حساب در این آرشیو با هیچ کیف پولی روی این گوشی مطابقت ندارند و بازیابی نشدند.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 حساب در این آرشیو با هیچ کیف پولی روی این گوشی مطابقت ندارد و بازیابی نشد.} other{{count} حساب در این آرشیو با هیچ کیف پولی روی این گوشی مطابقت ندارند و بازیابی نشدند.}}",
+  "summaryEnabled": "روشن",
+  "summaryDetails": "{place} · آخرین پشتیبان {when}",
+  "summaryDetailsNoBackup": "{place} · هنوز پشتیبانی نیست"
 }

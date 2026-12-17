@@ -148,8 +148,6 @@
   "restoredTitle": "กู้คืนข้อมูลแล้ว",
   "restoredPartialTitle": "กู้คืนแล้ว บางรายการรอดำเนินการ",
   "differencesKept": "{count, plural, other{เก็บป้ายกำกับ {count} รายการตามโทรศัพท์เครื่องนี้}}",
-  "summaryOn": "เปิด · {place} · สำรองข้อมูลล่าสุด {when}",
-  "summaryOnNoBackup": "เปิด · {place} · ยังไม่มีการสำรองข้อมูล",
   "failureCancelled": "ยกเลิกแล้ว ไม่มีการเปลี่ยนแปลง",
   "cancelledNothing": "ยกเลิกแล้ว ไม่มีการเปลี่ยนแปลง",
   "authFailed": "ไม่สามารถตั้งค่า {provider} ได้ ไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
@@ -173,5 +171,8 @@
   "failureBusy": "หน้าต่าง BULL อื่นกำลังสำรองข้อมูล โปรดลองอีกครั้งในอีกสักครู่",
   "metadataBackupAlertTitle": "การสำรองข้อมูลต้องได้รับการดูแล",
   "metadataBackupAlertBody": "BULL ไม่สามารถบันทึกข้อมูลกระเป๋าเงินล่าสุดได้ โปรดเปิด BULL เพื่อตรวจสอบการสำรองข้อมูล",
-  "restoreUnmatchedAccounts": "{count, plural, other{มี {count} บัญชีในไฟล์เก็บถาวรนี้ที่ไม่ตรงกับกระเป๋าเงินใดในโทรศัพท์เครื่องนี้ จึงไม่ได้กู้คืน}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{มี {count} บัญชีในไฟล์เก็บถาวรนี้ที่ไม่ตรงกับกระเป๋าเงินใดในโทรศัพท์เครื่องนี้ จึงไม่ได้กู้คืน}}",
+  "summaryEnabled": "เปิด",
+  "summaryDetails": "{place} · สำรองข้อมูลล่าสุด {when}",
+  "summaryDetailsNoBackup": "{place} · ยังไม่มีการสำรองข้อมูล"
 }

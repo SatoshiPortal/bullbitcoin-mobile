@@ -148,8 +148,6 @@
   "restoredTitle": "ডাটা পুনৰুদ্ধাৰ হ'ল",
   "restoredPartialTitle": "পুনৰুদ্ধাৰ হ'ল, কিছু বস্তু অপেক্ষাত",
   "differencesKept": "{count, plural, one{১ টা লেবেল এই ফোনৰ দৰেই ৰখা হৈছে।} other{{count} টা লেবেল এই ফোনৰ দৰেই ৰখা হৈছে।}}",
-  "summaryOn": "চালু · {place} · শেষ বেকআপ {when}",
-  "summaryOnNoBackup": "চালু · {place} · এতিয়াও বেকআপ নাই",
   "failureCancelled": "বাতিল হ'ল। একো সলনি হোৱা নাই।",
   "cancelledNothing": "বাতিল হ'ল। একো সলনি হোৱা নাই।",
   "authFailed": "{provider} ছেট আপ কৰিব পৰা নগ'ল। একো সলনি হোৱা নাই। আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
@@ -173,5 +171,8 @@
   "failureBusy": "BULL-ৰ আন উইণ্ড'ৱে ডাটা বেকআপ কৰি আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।",
   "metadataBackupAlertTitle": "ডাটা বেকআপত মনোযোগ প্ৰয়োজন",
   "metadataBackupAlertBody": "BULL-এ আপোনাৰ শেহতীয়া ৱালেট ডাটা সংৰক্ষণ কৰিব পৰা নগ'ল। আপোনাৰ বেকআপ পৰীক্ষা কৰিবলৈ BULL খোলক।",
-  "restoreUnmatchedAccounts": "{count, plural, one{এই আৰ্কাইভৰ ১ টা একাউণ্ট এই ফোনৰ কোনো ৱালেটৰ সৈতে নিমিলে আৰু পুনৰুদ্ধাৰ হোৱা নাই।} other{এই আৰ্কাইভৰ {count} টা একাউণ্ট এই ফোনৰ কোনো ৱালেটৰ সৈতে নিমিলে আৰু পুনৰুদ্ধাৰ হোৱা নাই।}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{এই আৰ্কাইভৰ ১ টা একাউণ্ট এই ফোনৰ কোনো ৱালেটৰ সৈতে নিমিলে আৰু পুনৰুদ্ধাৰ হোৱা নাই।} other{এই আৰ্কাইভৰ {count} টা একাউণ্ট এই ফোনৰ কোনো ৱালেটৰ সৈতে নিমিলে আৰু পুনৰুদ্ধাৰ হোৱা নাই।}}",
+  "summaryEnabled": "চালু",
+  "summaryDetails": "{place} · শেষ বেকআপ {when}",
+  "summaryDetailsNoBackup": "{place} · এতিয়াও বেকআপ নাই"
 }

@@ -2181,14 +2181,16 @@ void main() {
     await accessible(tester);
   });
 
-  test('the entry shows the real status, not a fixed word', () {
-    String label(BackupSummary summary, [String locale = 'en']) =>
-        backupSummaryLabel(
-          lookupBackupMetadataLocalizations(Locale(locale)),
-          summary,
-          locale,
-        );
-    expect(label(BackupSummary.off), l10n.off);
+  test('the entry separates the live status from localized details', () {
+    ({String status, String? detail}) label(
+      BackupSummary summary, [
+      String locale = 'en',
+    ]) => backupSummaryRow(
+      lookupBackupMetadataLocalizations(Locale(locale)),
+      summary,
+      locale,
+    );
+    expect(label(BackupSummary.off), (status: l10n.off, detail: null));
     expect(
       label(
         const BackupSummary(
@@ -2196,7 +2198,10 @@ void main() {
           destination: BackupDestination.folder,
         ),
       ),
-      l10n.summaryOnNoBackup(l10n.customLocation),
+      (
+        status: l10n.summaryEnabled,
+        detail: l10n.summaryDetailsNoBackup(l10n.customLocation),
+      ),
     );
     final at = DateTime.now().toUtc();
     final line = label(
@@ -2206,19 +2211,21 @@ void main() {
         lastDurableBackup: at,
       ),
     );
-    expect(line, startsWith('On · Google Drive · Last backup '));
-    expect(
-      label(
-        BackupSummary(
-          enabled: true,
-          destination: BackupDestination.folder,
-          lastDurableBackup: at,
-        ),
-        'fr',
+    expect(line.status, 'On');
+    expect(line.detail, startsWith('Google Drive · Last backup '));
+    final translated = label(
+      BackupSummary(
+        enabled: true,
+        destination: BackupDestination.folder,
+        lastDurableBackup: at,
       ),
-      startsWith('Activée · Emplacement personnalisé · Dernière sauvegarde '),
+      'fr',
     );
-    expect(l10n.off, isNot(l10n.summaryOnNoBackup('x')));
+    expect(translated.status, 'Activée');
+    expect(
+      translated.detail,
+      startsWith('Emplacement personnalisé · Dernière sauvegarde '),
+    );
     // A folder is named; without a name the provider stands in.
     expect(
       label(
@@ -2228,8 +2235,8 @@ void main() {
           accountName: 'Documents',
           lastDurableBackup: at,
         ),
-      ),
-      startsWith('On · Documents · Last backup '),
+      ).detail,
+      startsWith('Documents · Last backup '),
     );
     expect(
       label(
@@ -2238,8 +2245,8 @@ void main() {
           destination: BackupDestination.folder,
           accountName: ' ',
         ),
-      ),
-      l10n.summaryOnNoBackup(l10n.customLocation),
+      ).detail,
+      l10n.summaryDetailsNoBackup(l10n.customLocation),
     );
     expect(
       label(
@@ -2248,8 +2255,8 @@ void main() {
           destination: BackupDestination.googleDrive,
           accountName: 'you@example.com',
         ),
-      ),
-      l10n.summaryOnNoBackup(l10n.googleDrive),
+      ).detail,
+      l10n.summaryDetailsNoBackup(l10n.googleDrive),
     );
   });
 

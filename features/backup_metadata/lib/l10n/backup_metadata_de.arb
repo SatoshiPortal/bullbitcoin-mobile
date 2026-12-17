@@ -148,8 +148,6 @@
   "restoredTitle": "Daten wiederhergestellt",
   "restoredPartialTitle": "Wiederhergestellt, einige Einträge stehen aus",
   "differencesKept": "{count, plural, one{1 Bezeichnung wie auf diesem Telefon behalten.} other{{count} Bezeichnungen wie auf diesem Telefon behalten.}}",
-  "summaryOn": "Ein · {place} · Letzte Sicherung {when}",
-  "summaryOnNoBackup": "Ein · {place} · Noch keine Sicherung",
   "failureCancelled": "Abgebrochen. Nichts wurde geändert.",
   "cancelledNothing": "Abgebrochen. Nichts wurde geändert.",
   "authFailed": "{provider} konnte nicht eingerichtet werden. Nichts wurde geändert. Prüfe deine Verbindung und versuche es erneut.",
@@ -173,5 +171,8 @@
   "failureBusy": "Ein anderes BULL-Fenster sichert gerade Daten. Versuche es gleich erneut.",
   "metadataBackupAlertTitle": "Datensicherung braucht Aufmerksamkeit",
   "metadataBackupAlertBody": "BULL konnte deine neuesten Wallet-Daten nicht speichern. Öffne BULL, um deine Sicherung zu prüfen.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 Konto in diesem Archiv passt zu keiner Wallet auf diesem Telefon und wurde nicht wiederhergestellt.} other{{count} Konten in diesem Archiv passen zu keiner Wallet auf diesem Telefon und wurden nicht wiederhergestellt.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 Konto in diesem Archiv passt zu keiner Wallet auf diesem Telefon und wurde nicht wiederhergestellt.} other{{count} Konten in diesem Archiv passen zu keiner Wallet auf diesem Telefon und wurden nicht wiederhergestellt.}}",
+  "summaryEnabled": "Ein",
+  "summaryDetails": "{place} · Letzte Sicherung {when}",
+  "summaryDetailsNoBackup": "{place} · Noch keine Sicherung"
 }

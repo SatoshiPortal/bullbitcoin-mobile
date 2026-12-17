@@ -148,8 +148,6 @@
   "restoredTitle": "데이터를 복구했습니다",
   "restoredPartialTitle": "복구됨, 일부 항목 대기 중",
   "differencesKept": "{count, plural, other{라벨 {count}개를 이 휴대폰과 같이 유지했습니다.}}",
-  "summaryOn": "켜짐 · {place} · 마지막 백업 {when}",
-  "summaryOnNoBackup": "켜짐 · {place} · 아직 백업 없음",
   "failureCancelled": "취소되었습니다. 아무것도 변경되지 않았습니다.",
   "cancelledNothing": "취소되었습니다. 아무것도 변경되지 않았습니다.",
   "authFailed": "{provider}을(를) 설정하지 못했습니다. 아무것도 변경되지 않았습니다. 연결을 확인하고 다시 시도하세요.",
@@ -173,5 +171,8 @@
   "failureBusy": "다른 BULL 창에서 데이터를 백업하고 있습니다. 잠시 후 다시 시도하세요.",
   "metadataBackupAlertTitle": "데이터 백업에 확인이 필요합니다",
   "metadataBackupAlertBody": "BULL이 최신 지갑 데이터를 저장하지 못했습니다. BULL을 열어 백업을 확인하세요.",
-  "restoreUnmatchedAccounts": "{count, plural, other{이 아카이브의 계정 {count}개가 이 휴대폰의 어떤 지갑과도 일치하지 않아 복구되지 않았습니다.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{이 아카이브의 계정 {count}개가 이 휴대폰의 어떤 지갑과도 일치하지 않아 복구되지 않았습니다.}}",
+  "summaryEnabled": "켜짐",
+  "summaryDetails": "{place} · 마지막 백업 {when}",
+  "summaryDetailsNoBackup": "{place} · 아직 백업 없음"
 }

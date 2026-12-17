@@ -148,8 +148,6 @@
   "restoredTitle": "数据已恢复",
   "restoredPartialTitle": "已恢复，部分项目待处理",
   "differencesKept": "{count, plural, other{有 {count} 个标签按本手机保留。}}",
-  "summaryOn": "开启 · {place} · 最近备份 {when}",
-  "summaryOnNoBackup": "开启 · {place} · 尚无备份",
   "failureCancelled": "已取消。没有更改。",
   "cancelledNothing": "已取消。没有更改。",
   "authFailed": "无法设置 {provider}。没有更改。请检查网络连接后重试。",
@@ -173,5 +171,8 @@
   "failureBusy": "另一个 BULL 窗口正在备份数据。请稍后重试。",
   "metadataBackupAlertTitle": "数据备份需要处理",
   "metadataBackupAlertBody": "BULL 无法保存你最新的钱包数据。请打开 BULL 查看你的备份。",
-  "restoreUnmatchedAccounts": "{count, plural, other{此存档中有 {count} 个账户与本手机的任何钱包都不匹配，因此未恢复。}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{此存档中有 {count} 个账户与本手机的任何钱包都不匹配，因此未恢复。}}",
+  "summaryEnabled": "开启",
+  "summaryDetails": "{place} · 最近备份 {when}",
+  "summaryDetailsNoBackup": "{place} · 尚无备份"
 }

@@ -6,6 +6,7 @@ class SettingsListRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+  final String? status;
   final VoidCallback? onTap;
   final Widget? trailing;
   final Widget? leading;
@@ -19,6 +20,7 @@ class SettingsListRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.status,
     this.onTap,
     this.trailing,
     this.leading,
@@ -26,10 +28,11 @@ class SettingsListRow extends StatelessWidget {
     this.enabled = true,
     this.external = false,
     this.density,
-  });
+  }) : assert(status == null || (trailing == null && !external));
 
   @override
   Widget build(BuildContext context) {
+    final statusLabel = status;
     final row = BullListRow(
       icon: leading == null ? icon : null,
       leading: leading,
@@ -50,11 +53,28 @@ class SettingsListRow extends StatelessWidget {
           : const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
       trailing: external
           ? Icon(Icons.open_in_new, size: 20, color: context.bull.textMuted)
-          : trailing,
+          : statusLabel == null
+          ? trailing
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width / 3,
+              ),
+              child: Text(
+                statusLabel,
+                style: context.bullType.caption.copyWith(
+                  color: context.bull.text,
+                ),
+                textAlign: TextAlign.end,
+              ),
+            ),
       showChevron: !external && onTap != null,
     );
     return external
         ? MergeSemantics(child: Semantics(link: true, child: row))
+        : statusLabel != null && onTap != null
+        ? MergeSemantics(
+            child: Semantics(button: true, enabled: enabled, child: row),
+          )
         : row;
   }
 }

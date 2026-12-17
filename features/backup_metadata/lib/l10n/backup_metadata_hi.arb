@@ -148,8 +148,6 @@
   "restoredTitle": "डेटा पुनर्स्थापित हुआ",
   "restoredPartialTitle": "पुनर्स्थापित हुआ, कुछ आइटम प्रतीक्षारत",
   "differencesKept": "{count, plural, one{1 लेबल इस फ़ोन जैसा ही रखा गया।} other{{count} लेबल इस फ़ोन जैसे ही रखे गए।}}",
-  "summaryOn": "चालू · {place} · अंतिम बैकअप {when}",
-  "summaryOnNoBackup": "चालू · {place} · अभी कोई बैकअप नहीं",
   "failureCancelled": "रद्द हुआ। कुछ नहीं बदला।",
   "cancelledNothing": "रद्द हुआ। कुछ नहीं बदला।",
   "authFailed": "{provider} सेट अप नहीं हो सका। कुछ नहीं बदला। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
@@ -173,5 +171,8 @@
   "failureBusy": "BULL की दूसरी विंडो डेटा का बैकअप ले रही है। थोड़ी देर में फिर से प्रयास करें।",
   "metadataBackupAlertTitle": "डेटा बैकअप पर ध्यान दें",
   "metadataBackupAlertBody": "BULL आपका नवीनतम वॉलेट डेटा सहेज नहीं सका। अपना बैकअप देखने के लिए BULL खोलें।",
-  "restoreUnmatchedAccounts": "{count, plural, one{इस आर्काइव का 1 खाता इस फ़ोन के किसी वॉलेट से मेल नहीं खाता और पुनर्स्थापित नहीं हुआ।} other{इस आर्काइव के {count} खाते इस फ़ोन के किसी वॉलेट से मेल नहीं खाते और पुनर्स्थापित नहीं हुए।}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{इस आर्काइव का 1 खाता इस फ़ोन के किसी वॉलेट से मेल नहीं खाता और पुनर्स्थापित नहीं हुआ।} other{इस आर्काइव के {count} खाते इस फ़ोन के किसी वॉलेट से मेल नहीं खाते और पुनर्स्थापित नहीं हुए।}}",
+  "summaryEnabled": "चालू",
+  "summaryDetails": "{place} · अंतिम बैकअप {when}",
+  "summaryDetailsNoBackup": "{place} · अभी कोई बैकअप नहीं"
 }

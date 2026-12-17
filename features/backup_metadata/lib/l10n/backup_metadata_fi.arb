@@ -148,8 +148,6 @@
   "restoredTitle": "Tiedot palautettu",
   "restoredPartialTitle": "Palautettu, osa odottaa",
   "differencesKept": "{count, plural, one{1 tunniste säilytetty tämän puhelimen mukaisena.} other{{count} tunnistetta säilytetty tämän puhelimen mukaisina.}}",
-  "summaryOn": "Päällä · {place} · Viimeisin varmuuskopio {when}",
-  "summaryOnNoBackup": "Päällä · {place} · Ei vielä varmuuskopiota",
   "failureCancelled": "Peruutettu. Mitään ei muuttunut.",
   "cancelledNothing": "Peruutettu. Mitään ei muuttunut.",
   "authFailed": "Kohteen {provider} määrittäminen epäonnistui. Mitään ei muuttunut. Tarkista yhteys ja yritä uudelleen.",
@@ -173,5 +171,8 @@
   "failureBusy": "Toinen BULL-ikkuna varmuuskopioi tietoja. Yritä hetken kuluttua uudelleen.",
   "metadataBackupAlertTitle": "Tietojen varmuuskopiointi vaatii huomiota",
   "metadataBackupAlertBody": "BULL ei voinut tallentaa uusimpia lompakkotietoja. Avaa BULL ja tarkista varmuuskopio.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 tämän arkiston tili ei vastaa mitään tämän puhelimen lompakkoa, eikä sitä palautettu.} other{{count} tämän arkiston tiliä ei vastaa mitään tämän puhelimen lompakkoa, eikä niitä palautettu.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 tämän arkiston tili ei vastaa mitään tämän puhelimen lompakkoa, eikä sitä palautettu.} other{{count} tämän arkiston tiliä ei vastaa mitään tämän puhelimen lompakkoa, eikä niitä palautettu.}}",
+  "summaryEnabled": "Päällä",
+  "summaryDetails": "{place} · Viimeisin varmuuskopio {when}",
+  "summaryDetailsNoBackup": "{place} · Ei vielä varmuuskopiota"
 }

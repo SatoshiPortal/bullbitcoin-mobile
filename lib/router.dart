@@ -539,8 +539,8 @@ class AppRouter {
                           onRestoreCompleted: () => context.pop(true),
                         )
                   : null,
-              dataBackupStatus: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().statusLabel
+              dataBackupSummary: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().settingsSummary
                   : null,
               dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().summary

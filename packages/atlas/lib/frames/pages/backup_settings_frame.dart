@@ -31,7 +31,7 @@ class BackupSettingsFrame extends StatelessWidget {
       ),
       vault: (
         label: 'Encrypted vault',
-        status: 'Not tested',
+        status: hasVault ? 'Not tested' : 'Not set up',
         destination: hasVault ? 'Google Drive' : null,
         onOpen: () => AtlasLink.open(context, 'backup-recoverbull'),
       ),
@@ -54,7 +54,8 @@ class BackupSettingsFrame extends StatelessWidget {
           ? SettingsListRow(
               icon: Icons.cloud_sync_outlined,
               title: 'Data backup',
-              subtitle: 'Unknown',
+              status: 'On',
+              subtitle: 'Google Drive · Last backup 4:43 PM',
               onTap: () => AtlasLink.open(context, 'backup-data-backup'),
             )
           : null,

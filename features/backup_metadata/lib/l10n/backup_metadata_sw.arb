@@ -148,8 +148,6 @@
   "restoredTitle": "Data imerejeshwa",
   "restoredPartialTitle": "Imerejeshwa, baadhi ya vipengele vinasubiri",
   "differencesKept": "{count, plural, one{lebo 1 imehifadhiwa kama ilivyo kwenye simu hii.} other{lebo {count} zimehifadhiwa kama zilivyo kwenye simu hii.}}",
-  "summaryOn": "Imewashwa · {place} · Nakala rudufu ya mwisho {when}",
-  "summaryOnNoBackup": "Imewashwa · {place} · Bado hakuna nakala rudufu",
   "failureCancelled": "Imeghairiwa. Hakuna kilichobadilika.",
   "cancelledNothing": "Imeghairiwa. Hakuna kilichobadilika.",
   "authFailed": "Imeshindwa kuweka {provider}. Hakuna kilichobadilika. Angalia muunganisho wako na ujaribu tena.",
@@ -173,5 +171,8 @@
   "failureBusy": "Dirisha lingine la BULL linahifadhi data. Jaribu tena baada ya muda mfupi.",
   "metadataBackupAlertTitle": "Hifadhi nakala ya data inahitaji uangalifu",
   "metadataBackupAlertBody": "BULL imeshindwa kuhifadhi data ya hivi karibuni ya pochi. Fungua BULL ili kukagua nakala rudufu yako.",
-  "restoreUnmatchedAccounts": "{count, plural, one{akaunti 1 katika kumbukumbu hii hailingani na pochi yoyote ya simu hii na haikurejeshwa.} other{akaunti {count} katika kumbukumbu hii hazilingani na pochi yoyote ya simu hii na hazikurejeshwa.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{akaunti 1 katika kumbukumbu hii hailingani na pochi yoyote ya simu hii na haikurejeshwa.} other{akaunti {count} katika kumbukumbu hii hazilingani na pochi yoyote ya simu hii na hazikurejeshwa.}}",
+  "summaryEnabled": "Imewashwa",
+  "summaryDetails": "{place} · Nakala rudufu ya mwisho {when}",
+  "summaryDetailsNoBackup": "{place} · Bado hakuna nakala rudufu"
 }

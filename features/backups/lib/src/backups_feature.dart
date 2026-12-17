@@ -70,7 +70,7 @@ final class BackupsFeature {
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
     Widget Function(BuildContext, {required bool restore})? dataBackup,
-    String Function(BuildContext)? dataBackupStatus,
+    ({String status, String? detail}) Function(BuildContext)? dataBackupSummary,
     Listenable? dataBackupChanges,
     ValueListenable<bool>? dataBackupAvailable,
   }) {
@@ -93,7 +93,7 @@ final class BackupsFeature {
             onOpenAutomaticBackup: dataBackup == null
                 ? null
                 : () => BackupsNavigation.openDataBackup(context),
-            automaticBackupStatus: dataBackupStatus,
+            automaticBackupSummary: dataBackupSummary,
             automaticBackupChanges: dataBackupChanges,
             dataBackupAvailable: dataBackupAvailable,
           ),

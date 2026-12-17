@@ -158,12 +158,13 @@ final class BackupMetadataFeature {
     this._availability,
   );
 
-  /// The entry's status line: off, or on with the last durable backup.
-  String statusLabel(BuildContext context) => backupSummaryLabel(
-    BackupMetadataLocalizations.of(context),
-    summary.value,
-    Localizations.localeOf(context).toString(),
-  );
+  /// Localized state and destination details for the Backup settings row.
+  ({String status, String? detail}) settingsSummary(BuildContext context) =>
+      backupSummaryRow(
+        BackupMetadataLocalizations.of(context),
+        summary.value,
+        Localizations.localeOf(context).toString(),
+      );
 
   /// Reads the journal only, never a storage, and only once it exists.
   Future<void> refreshSummary() async {

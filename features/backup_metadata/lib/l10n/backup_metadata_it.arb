@@ -148,8 +148,6 @@
   "restoredTitle": "Dati ripristinati",
   "restoredPartialTitle": "Ripristinato, con elementi in attesa",
   "differencesKept": "{count, plural, one{1 etichetta mantenuta come su questo telefono.} other{{count} etichette mantenute come su questo telefono.}}",
-  "summaryOn": "Attivo · {place} · Ultimo backup {when}",
-  "summaryOnNoBackup": "Attivo · {place} · Nessun backup",
   "failureCancelled": "Annullato. Nulla è cambiato.",
   "cancelledNothing": "Annullato. Nulla è cambiato.",
   "authFailed": "Impossibile configurare {provider}. Nulla è cambiato. Controlla la connessione e riprova.",
@@ -173,5 +171,8 @@
   "failureBusy": "Un'altra finestra di BULL sta salvando i dati. Riprova tra un momento.",
   "metadataBackupAlertTitle": "Il backup dei dati richiede attenzione",
   "metadataBackupAlertBody": "BULL non è riuscito a salvare i dati più recenti del portafoglio. Apri BULL per controllare il backup.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 conto di questo archivio non corrisponde a nessun portafoglio su questo telefono e non è stato ripristinato.} other{{count} conti di questo archivio non corrispondono a nessun portafoglio su questo telefono e non sono stati ripristinati.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conto di questo archivio non corrisponde a nessun portafoglio su questo telefono e non è stato ripristinato.} other{{count} conti di questo archivio non corrispondono a nessun portafoglio su questo telefono e non sono stati ripristinati.}}",
+  "summaryEnabled": "Attivo",
+  "summaryDetails": "{place} · Ultimo backup {when}",
+  "summaryDetailsNoBackup": "{place} · Nessun backup"
 }

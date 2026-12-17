@@ -148,8 +148,6 @@
   "restoredTitle": "Data obnovena",
   "restoredPartialTitle": "Obnoveno, část čeká",
   "differencesKept": "{count, plural, one{1 štítek ponechán jako v tomto telefonu.} few{{count} štítky ponechány jako v tomto telefonu.} many{{count} štítků ponecháno jako v tomto telefonu.} other{{count} štítků ponecháno jako v tomto telefonu.}}",
-  "summaryOn": "Zapnuto · {place} · Poslední záloha {when}",
-  "summaryOnNoBackup": "Zapnuto · {place} · Zatím žádná záloha",
   "failureCancelled": "Zrušeno. Nic se nezměnilo.",
   "cancelledNothing": "Zrušeno. Nic se nezměnilo.",
   "authFailed": "{provider} se nepodařilo nastavit. Nic se nezměnilo. Zkontrolujte připojení a zkuste to znovu.",
@@ -173,5 +171,8 @@
   "failureBusy": "Jiné okno BULL zálohuje data. Zkuste to za chvíli znovu.",
   "metadataBackupAlertTitle": "Zálohování dat vyžaduje pozornost",
   "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 účet z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebyl obnoven.} few{{count} účty z tohoto archivu neodpovídají žádné peněžence v tomto telefonu a nebyly obnoveny.} many{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.} other{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 účet z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebyl obnoven.} few{{count} účty z tohoto archivu neodpovídají žádné peněžence v tomto telefonu a nebyly obnoveny.} many{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.} other{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.}}",
+  "summaryEnabled": "Zapnuto",
+  "summaryDetails": "{place} · Poslední záloha {when}",
+  "summaryDetailsNoBackup": "{place} · Zatím žádná záloha"
 }

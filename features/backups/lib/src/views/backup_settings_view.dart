@@ -14,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 class BackupSettingsView extends StatelessWidget {
   final VoidCallback onExportTransactions;
   final VoidCallback? onOpenAutomaticBackup;
-  final String? Function(BuildContext)? automaticBackupStatus;
+  final ({String status, String? detail}) Function(BuildContext)?
+  automaticBackupSummary;
 
   /// Rebuilds the automatic backup entry when its status changes.
   final Listenable? automaticBackupChanges;
@@ -26,7 +27,7 @@ class BackupSettingsView extends StatelessWidget {
     super.key,
     required this.onExportTransactions,
     this.onOpenAutomaticBackup,
-    this.automaticBackupStatus,
+    this.automaticBackupSummary,
     this.automaticBackupChanges,
     this.dataBackupAvailable,
   });
@@ -123,14 +124,20 @@ class BackupSettingsView extends StatelessWidget {
                       : ListenableBuilder(
                           listenable:
                               automaticBackupChanges ?? Listenable.merge([]),
-                          builder: (context, _) => SettingsListRow(
-                            icon: Icons.cloud_sync_outlined,
-                            title: context.loc.backupSettingsAutomaticBackup,
-                            subtitle:
-                                automaticBackupStatus?.call(context) ??
-                                context.loc.coreScreensUnknown,
-                            onTap: openAutomatic,
-                          ),
+                          builder: (context, _) {
+                            final summary = automaticBackupSummary?.call(
+                              context,
+                            );
+                            return SettingsListRow(
+                              icon: Icons.cloud_sync_outlined,
+                              title: context.loc.backupSettingsAutomaticBackup,
+                              status:
+                                  summary?.status ??
+                                  context.loc.coreScreensUnknown,
+                              subtitle: summary?.detail,
+                              onTap: openAutomatic,
+                            );
+                          },
                         ),
                 );
               },

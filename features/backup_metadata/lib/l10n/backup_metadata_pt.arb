@@ -148,8 +148,6 @@
   "restoredTitle": "Dados restaurados",
   "restoredPartialTitle": "Restaurado, com itens pendentes",
   "differencesKept": "{count, plural, one{1 etiqueta mantida como neste telemóvel.} other{{count} etiquetas mantidas como neste telemóvel.}}",
-  "summaryOn": "Ativo · {place} · Último backup {when}",
-  "summaryOnNoBackup": "Ativo · {place} · Nenhum backup ainda",
   "failureCancelled": "Cancelado. Nada mudou.",
   "cancelledNothing": "Cancelado. Nada mudou.",
   "authFailed": "Não foi possível configurar {provider}. Nada mudou. Verifique sua conexão e tente novamente.",
@@ -173,5 +171,8 @@
   "failureBusy": "Outra janela do BULL está fazendo backup dos dados. Tente novamente em instantes.",
   "metadataBackupAlertTitle": "O backup de dados precisa de atenção",
   "metadataBackupAlertBody": "O BULL não conseguiu guardar os dados mais recentes da sua carteira. Abra o BULL para revisar seu backup.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 conta deste ficheiro não corresponde a nenhuma carteira deste telemóvel e não foi restaurada.} other{{count} contas deste ficheiro não correspondem a nenhuma carteira deste telemóvel e não foram restauradas.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conta deste ficheiro não corresponde a nenhuma carteira deste telemóvel e não foi restaurada.} other{{count} contas deste ficheiro não correspondem a nenhuma carteira deste telemóvel e não foram restauradas.}}",
+  "summaryEnabled": "Ativo",
+  "summaryDetails": "{place} · Último backup {when}",
+  "summaryDetailsNoBackup": "{place} · Nenhum backup ainda"
 }

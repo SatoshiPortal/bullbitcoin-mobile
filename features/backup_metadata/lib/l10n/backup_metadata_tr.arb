@@ -148,8 +148,6 @@
   "restoredTitle": "Veriler geri yüklendi",
   "restoredPartialTitle": "Geri yüklendi, bazı öğeler bekliyor",
   "differencesKept": "{count, plural, other{{count} etiket bu telefondaki gibi korundu.}}",
-  "summaryOn": "Açık · {place} · Son yedek {when}",
-  "summaryOnNoBackup": "Açık · {place} · Henüz yedek yok",
   "failureCancelled": "İptal edildi. Hiçbir şey değişmedi.",
   "cancelledNothing": "İptal edildi. Hiçbir şey değişmedi.",
   "authFailed": "{provider} kurulamadı. Hiçbir şey değişmedi. Bağlantınızı kontrol edip tekrar deneyin.",
@@ -173,5 +171,8 @@
   "failureBusy": "Başka bir BULL penceresi veri yedekliyor. Birazdan tekrar deneyin.",
   "metadataBackupAlertTitle": "Veri yedekleme ilgi bekliyor",
   "metadataBackupAlertBody": "BULL en son cüzdan verilerinizi kaydedemedi. Yedeğinizi gözden geçirmek için BULL'u açın.",
-  "restoreUnmatchedAccounts": "{count, plural, other{Bu arşivdeki {count} hesap bu telefondaki hiçbir cüzdanla eşleşmiyor ve geri yüklenmedi.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{Bu arşivdeki {count} hesap bu telefondaki hiçbir cüzdanla eşleşmiyor ve geri yüklenmedi.}}",
+  "summaryEnabled": "Açık",
+  "summaryDetails": "{place} · Son yedek {when}",
+  "summaryDetailsNoBackup": "{place} · Henüz yedek yok"
 }

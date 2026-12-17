@@ -414,25 +414,6 @@
       }
     }
   },
-  "summaryOn": "On · {place} · Last backup {when}",
-  "@summaryOn": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryOnNoBackup": "On · {place} · No backup yet",
-  "@summaryOnNoBackup": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "failureCancelled": "Cancelled. Nothing changed.",
   "cancelledNothing": "Cancelled. Nothing changed.",
   "authFailed": "{provider} could not be set up. Nothing changed. Check your connection and try again.",
@@ -469,5 +450,30 @@
   "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
   "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
   "metadataBackupAlertTitle": "Data backup needs attention",
-  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
+  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup.",
+  "summaryEnabled": "On",
+  "@summaryEnabled": {
+    "description": "Short status for an active data backup"
+  },
+  "summaryDetails": "{place} · Last backup {when}",
+  "@summaryDetails": {
+    "description": "Data backup destination and last backup time",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDetailsNoBackup": "{place} · No backup yet",
+  "@summaryDetailsNoBackup": {
+    "description": "Data backup destination without a completed backup",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  }
 }

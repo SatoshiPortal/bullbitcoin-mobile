@@ -322,25 +322,6 @@
       }
     }
   },
-  "summaryOn": "Activée · {place} · Dernière sauvegarde {when}",
-  "@summaryOn": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryOnNoBackup": "Activée · {place} · Pas encore de sauvegarde",
-  "@summaryOnNoBackup": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "failureCancelled": "Annulé. Rien n’a changé.",
   "cancelledNothing": "Annulé. Rien n’a changé.",
   "authFailed": "{provider} n’a pas pu être configuré. Rien n’a changé. Vérifiez votre connexion et réessayez.",
@@ -377,5 +358,8 @@
   "failurePickBusy": "Une autre fenêtre BULL est en train de choisir un emplacement. Réessayez dans un instant.",
   "failureBusy": "Une autre fenêtre BULL sauvegarde les données. Réessayez dans un instant.",
   "metadataBackupAlertTitle": "La sauvegarde des données demande votre attention",
-  "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde."
+  "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de votre portefeuille. Ouvrez BULL pour vérifier votre sauvegarde.",
+  "summaryEnabled": "Activée",
+  "summaryDetails": "{place} · Dernière sauvegarde {when}",
+  "summaryDetailsNoBackup": "{place} · Pas encore de sauvegarde"
 }

@@ -30,6 +30,7 @@ void main() {
     Locale? locale,
     ValueListenable<bool>? available,
     BackupSettingsState? state,
+    ({String status, String? detail}) Function(BuildContext)? summary,
   }) => tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -45,6 +46,7 @@ void main() {
           onExportTransactions: () {},
           onOpenAutomaticBackup: open,
           dataBackupAvailable: available,
+          automaticBackupSummary: summary,
         ),
       ),
     ),
@@ -175,11 +177,25 @@ void main() {
           reason: title,
         );
       }
-      final vault = tester.widget<BullListRow>(
-        entryWithTitle('Encrypted vault'),
+      final statuses = [
+        ('Recovery phrase', 'Not tested'),
+        ('Encrypted vault', 'Tested'),
+        ('Data backup', 'Unknown'),
+      ];
+      Finder statusOf((String, String) row) => find.descendant(
+        of: entryWithTitle(row.$1),
+        matching: find.text(row.$2),
       );
-      expect(vault.subtitle, 'Tested');
-      expect(vault.value, isNull);
+      final firstStatus = statusOf(statuses.first);
+      final statusRight = tester.getTopRight(firstStatus).dx;
+      final style = tester.widget<Text>(firstStatus).style;
+      for (final row in statuses) {
+        final status = statusOf(row);
+        expect(tester.getTopRight(status).dx, statusRight, reason: row.$1);
+        expect(tester.getTopLeft(status).dx, greaterThan(firstTitle));
+        expect(statusRight, lessThan(chevronRight(row.$1)));
+        expect(tester.widget<Text>(status).style, style);
+      }
     },
   );
 
@@ -193,6 +209,26 @@ void main() {
     await tester.tap(entry);
 
     expect(opens, 1);
+  });
+
+  testWidgets('data backup details stay beneath the title', (tester) async {
+    const detail = 'Google Drive · Last backup 4:43 PM';
+    await pumpScreen(
+      tester,
+      open: () {},
+      summary: (_) => (status: 'On', detail: detail),
+    );
+    final row = entryWithTitle('Data backup');
+    final titlePosition = tester.getTopLeft(find.text('Data backup'));
+    final details = tester.getTopLeft(
+      find.descendant(of: row, matching: find.text(detail)),
+    );
+    final status = tester.getTopLeft(
+      find.descendant(of: row, matching: find.text('On')),
+    );
+    expect(details.dx, titlePosition.dx);
+    expect(details.dy, greaterThan(titlePosition.dy));
+    expect(status.dx, greaterThan(titlePosition.dx));
   });
 
   for (final (locale, title) in [

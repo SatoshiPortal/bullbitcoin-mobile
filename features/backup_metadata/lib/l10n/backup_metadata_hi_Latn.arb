@@ -148,8 +148,6 @@
   "restoredTitle": "Data restore ho gaya",
   "restoredPartialTitle": "Restore ho gaya, kuch items wait kar rahe hain",
   "differencesKept": "{count, plural, one{1 label is phone jaisa hi rakha gaya.} other{{count} labels is phone jaise hi rakhe gaye.}}",
-  "summaryOn": "On · {place} · Aakhri backup {when}",
-  "summaryOnNoBackup": "On · {place} · Abhi koi backup nahi",
   "failureCancelled": "Cancel ho gaya. Kuch nahi badla.",
   "cancelledNothing": "Cancel ho gaya. Kuch nahi badla.",
   "authFailed": "{provider} set up nahi ho saka. Kuch nahi badla. Apna connection check karein aur phir se try karein.",
@@ -173,5 +171,8 @@
   "failureBusy": "BULL ki doosri window data backup kar rahi hai. Thodi der mein phir se try karein.",
   "metadataBackupAlertTitle": "Data backup par dhyan dein",
   "metadataBackupAlertBody": "BULL aapka latest wallet data save nahi kar saka. Apna backup dekhne ke liye BULL kholein.",
-  "restoreUnmatchedAccounts": "{count, plural, one{Is archive ka 1 account is phone ke kisi wallet se match nahi karta aur restore nahi hua.} other{Is archive ke {count} accounts is phone ke kisi wallet se match nahi karte aur restore nahi hue.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{Is archive ka 1 account is phone ke kisi wallet se match nahi karta aur restore nahi hua.} other{Is archive ke {count} accounts is phone ke kisi wallet se match nahi karte aur restore nahi hue.}}",
+  "summaryEnabled": "On",
+  "summaryDetails": "{place} · Aakhri backup {when}",
+  "summaryDetailsNoBackup": "{place} · Abhi koi backup nahi"
 }

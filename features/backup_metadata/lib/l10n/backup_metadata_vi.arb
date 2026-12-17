@@ -148,8 +148,6 @@
   "restoredTitle": "Đã khôi phục dữ liệu",
   "restoredPartialTitle": "Đã khôi phục, một số mục đang chờ",
   "differencesKept": "{count, plural, other{Giữ {count} nhãn như trên điện thoại này.}}",
-  "summaryOn": "Bật · {place} · Bản sao lưu gần nhất {when}",
-  "summaryOnNoBackup": "Bật · {place} · Chưa có bản sao lưu",
   "failureCancelled": "Đã hủy. Không có gì thay đổi.",
   "cancelledNothing": "Đã hủy. Không có gì thay đổi.",
   "authFailed": "Không thể thiết lập {provider}. Không có gì thay đổi. Hãy kiểm tra kết nối và thử lại.",
@@ -173,5 +171,8 @@
   "failureBusy": "Một cửa sổ BULL khác đang sao lưu dữ liệu. Hãy thử lại sau giây lát.",
   "metadataBackupAlertTitle": "Sao lưu dữ liệu cần được chú ý",
   "metadataBackupAlertBody": "BULL không thể lưu dữ liệu ví mới nhất. Hãy mở BULL để xem lại bản sao lưu.",
-  "restoreUnmatchedAccounts": "{count, plural, other{{count} tài khoản trong kho lưu trữ này không khớp với ví nào trên điện thoại này và đã không được khôi phục.}}"
+  "restoreUnmatchedAccounts": "{count, plural, other{{count} tài khoản trong kho lưu trữ này không khớp với ví nào trên điện thoại này và đã không được khôi phục.}}",
+  "summaryEnabled": "Bật",
+  "summaryDetails": "{place} · Bản sao lưu gần nhất {when}",
+  "summaryDetailsNoBackup": "{place} · Chưa có bản sao lưu"
 }

@@ -60,13 +60,14 @@ class BackupSettingsPage extends StatelessWidget {
           SettingsListRow(
             icon: Icons.edit_note,
             title: phrase.label,
-            subtitle: phrase.status,
+            status: phrase.status,
             onTap: phrase.onOpen,
           ),
           SettingsListRow(
             icon: Icons.lock_outline,
             title: vault.label,
-            subtitle: [vault.status, ?vault.destination].join(' · '),
+            status: vault.status,
+            subtitle: vault.destination,
             onTap: vault.onOpen,
           ),
           ?dataBackup,

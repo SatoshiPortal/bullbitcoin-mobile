@@ -148,8 +148,6 @@
   "restoredTitle": "Datos restaurados",
   "restoredPartialTitle": "Restaurado, con elementos pendientes",
   "differencesKept": "{count, plural, one{1 etiqueta mantenida como en este teléfono.} other{{count} etiquetas mantenidas como en este teléfono.}}",
-  "summaryOn": "Activado · {place} · Última copia {when}",
-  "summaryOnNoBackup": "Activado · {place} · Aún sin copia",
   "failureCancelled": "Cancelado. Nada ha cambiado.",
   "cancelledNothing": "Cancelado. Nada ha cambiado.",
   "authFailed": "No se pudo configurar {provider}. Nada ha cambiado. Compruebe su conexión e inténtelo de nuevo.",
@@ -173,5 +171,8 @@
   "failureBusy": "Otra ventana de BULL está copiando datos. Inténtelo de nuevo en un momento.",
   "metadataBackupAlertTitle": "La copia de seguridad de datos requiere atención",
   "metadataBackupAlertBody": "BULL no pudo guardar los datos más recientes de su cartera. Abra BULL para revisar su copia.",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 cuenta de este archivo no coincide con ninguna cartera de este teléfono y no se restauró.} other{{count} cuentas de este archivo no coinciden con ninguna cartera de este teléfono y no se restauraron.}}"
+  "restoreUnmatchedAccounts": "{count, plural, one{1 cuenta de este archivo no coincide con ninguna cartera de este teléfono y no se restauró.} other{{count} cuentas de este archivo no coinciden con ninguna cartera de este teléfono y no se restauraron.}}",
+  "summaryEnabled": "Activado",
+  "summaryDetails": "{place} · Última copia {when}",
+  "summaryDetailsNoBackup": "{place} · Aún sin copia"
 }
