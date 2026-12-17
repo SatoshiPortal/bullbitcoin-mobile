@@ -42,6 +42,7 @@ Future<void> expectFrameRefresh(
   Finder? slow,
   Finder? stationary,
   Finder? start,
+  Finder? pageProgress,
   bool settle = true,
 }) async {
   final indicator = find.byType(BullRefreshIndicator);
@@ -90,9 +91,11 @@ Future<void> expectFrameRefresh(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(milliseconds: 500));
+  final contentLines = pageProgress?.evaluate().toSet();
   final lines = find.byType(LinearProgressIndicator).evaluate().where((
     element,
   ) {
+    if (contentLines?.contains(element) ?? false) return false;
     final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
     return fade == null || fade.opacity.value > 0;
   });

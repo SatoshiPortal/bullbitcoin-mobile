@@ -45,22 +45,19 @@ class BullTransactionListItem extends StatelessWidget {
 
   /// Without a note: one line, the network chip and the status stacked at
   /// the end, everything centred on the amount.
-  Widget _compactRow(BuildContext context) => Row(
+  Widget _compactRow(BuildContext context) => _TransactionRowLayout(
+    noteLineOverlap: null,
     children: [
       _directionIcon(context),
-      const Gap(16.0),
-      Expanded(
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: data.amount,
-        ),
-      ),
-      const Gap(8.0),
       Column(
         mainAxisSize: .min,
         crossAxisAlignment: .end,
         children: [_networkChip(context), const Gap(4.0), data.status],
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: data.amount,
       ),
     ],
   );
@@ -193,12 +190,15 @@ class BullTransactionStatusRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: .min,
       children: [
-        BullText(
-          label,
-          style: context.bullType.caption.copyWith(
-            color: textColor ?? context.bull.textMuted,
-            decoration: decoration,
+        Flexible(
+          child: BullText(
+            label,
+            style: context.bullType.caption.copyWith(
+              color: textColor ?? context.bull.textMuted,
+              decoration: decoration,
+            ),
           ),
         ),
         if (icon != null) ...[
@@ -210,15 +210,15 @@ class BullTransactionStatusRow extends StatelessWidget {
   }
 }
 
-/// Lays out `[icon, noteLine, amountLine]`: the two lines stacked to the
-/// right of the icon, the note line starting [noteLineOverlap] above the
-/// amount line's bottom.
+/// Lays out `[icon, noteOrStatus, amount]`. With an overlap, the note line
+/// starts [noteLineOverlap] above the amount line's bottom. Without one, the
+/// status and amount share the same line, centred beside the icon.
 ///
 /// The icon centres halfway between the centres of the amount line and the
 /// note line. Placing it from the measured lines keeps it centred at any
 /// text scale.
 class _TransactionRowLayout extends MultiChildRenderObjectWidget {
-  final double noteLineOverlap;
+  final double? noteLineOverlap;
 
   const _TransactionRowLayout({
     required this.noteLineOverlap,
@@ -249,7 +249,7 @@ class _RenderTransactionRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TransactionRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TransactionRowParentData> {
-  double _noteLineOverlap;
+  double? _noteLineOverlap;
   TextDirection _textDirection;
 
   _RenderTransactionRow({
@@ -258,8 +258,9 @@ class _RenderTransactionRow extends RenderBox
   });
 
   static const double _iconGap = 16.0;
+  static const double _statusGap = 8.0;
 
-  set noteLineOverlap(double value) {
+  set noteLineOverlap(double? value) {
     if (value == _noteLineOverlap) return;
     _noteLineOverlap = value;
     markNeedsLayout();
@@ -294,6 +295,8 @@ class _RenderTransactionRow extends RenderBox
     (RenderBox, RenderBox, RenderBox) slots,
     ChildLayouter layoutChild,
   ) {
+    final overlap = _noteLineOverlap;
+    if (overlap == null) return _compactLayout(constraints, slots, layoutChild);
     final (icon, note, amount) = slots;
     final width = constraints.maxWidth;
     final iconSize = layoutChild(
@@ -309,7 +312,7 @@ class _RenderTransactionRow extends RenderBox
     final noteSize = layoutChild(note, lineConstraints);
 
     final amountCentre = amountSize.height / 2;
-    var noteTop = amountSize.height - _noteLineOverlap;
+    var noteTop = amountSize.height - overlap;
     final anchor = (amountCentre + noteTop + noteSize.height / 2) / 2;
     var iconTop = anchor - iconSize.height / 2;
     // An icon taller than the lines pushes the lines down, never off the top.
@@ -331,6 +334,72 @@ class _RenderTransactionRow extends RenderBox
       Offset(iconStart, iconTop),
       Offset(linesStart, amountTop),
       Offset(linesStart, noteTop),
+    );
+  }
+
+  (Size, Offset, Offset, Offset) _compactLayout(
+    BoxConstraints constraints,
+    (RenderBox, RenderBox, RenderBox) slots,
+    ChildLayouter layoutChild,
+  ) {
+    final (icon, status, amount) = slots;
+    final heightLimit = constraints.maxHeight;
+    final loose = BoxConstraints(maxHeight: heightLimit);
+    final iconSize = layoutChild(icon, loose);
+    final amountNatural = layoutChild(amount, loose);
+    var statusSize = layoutChild(status, loose);
+    final width = constraints.constrainWidth(
+      iconSize.width +
+          _iconGap +
+          amountNatural.width +
+          _statusGap +
+          statusSize.width,
+    );
+    final rowWidth = constraints.hasBoundedWidth ? constraints.maxWidth : width;
+    final available = (rowWidth - iconSize.width - _iconGap - _statusGap).clamp(
+      0.0,
+      rowWidth,
+    );
+    if (amountNatural.width + statusSize.width > available) {
+      // Reserve the amount's natural width when practical. If it alone is
+      // wide, let both children wrap rather than squashing either to zero.
+      final reserved = amountNatural.width.clamp(0.0, available / 2);
+      final maxStatusWidth = available - reserved;
+      if (statusSize.width > maxStatusWidth) {
+        statusSize = layoutChild(
+          status,
+          loose.copyWith(maxWidth: maxStatusWidth),
+        );
+      }
+    }
+    final amountSize = layoutChild(
+      amount,
+      BoxConstraints.tightFor(
+        width: (available - statusSize.width).clamp(0.0, available),
+      ).copyWith(maxHeight: heightLimit),
+    );
+    final height = constraints.constrainHeight(
+      [
+        iconSize.height,
+        amountSize.height,
+        statusSize.height,
+      ].reduce((a, b) => a > b ? a : b),
+    );
+    final ltr = _textDirection == TextDirection.ltr;
+    return (
+      Size(rowWidth, height),
+      Offset(
+        ltr ? 0 : rowWidth - iconSize.width,
+        (height - iconSize.height) / 2,
+      ),
+      Offset(
+        ltr ? iconSize.width + _iconGap : statusSize.width + _statusGap,
+        (height - amountSize.height) / 2,
+      ),
+      Offset(
+        ltr ? rowWidth - statusSize.width : 0,
+        (height - statusSize.height) / 2,
+      ),
     );
   }
 
