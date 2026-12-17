@@ -776,10 +776,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "Uygulama başlatılamadı. Uygulamayı tamamen kapatıp yeniden başlatmayı deneyin. Hata devam ederse destek ekibiyle iletişime geçin ve loglarınızı paylaşın.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1265,10 +1261,6 @@
   "importColdcardSuccess": "Coldcard cüzdanı ithal edildi",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "Cancel",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "Recover Cüzdan",
   "@testBackupRecoverWallet": {
@@ -3721,10 +3713,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "Değişim ayarlarına erişmek için lütfen Bull Bitcoin hesabınıza giriş yapın.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "Toplam Ücretler ",
   "@swapTotalFees": {

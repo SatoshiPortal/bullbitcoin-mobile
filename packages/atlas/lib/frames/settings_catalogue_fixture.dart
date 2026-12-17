@@ -26,9 +26,15 @@ final class SettingsCatalogueEntry {
   List<String> get path => ['Settings', ...sections, title];
   Iterable<String> get terms => [...path, ...keywords.split('|')];
 
-  void open(BuildContext context) {
+  void open(BuildContext context, {bool accountReady = false}) {
     if (atlasEntryById(id)?.path != null) {
-      AtlasLink.open(context, id);
+      AtlasLink.open(
+        context,
+        id,
+        queryParameters: {
+          if (accountReady && id == 'exchange-access') 'accountReady': 'true',
+        },
+      );
     } else {
       showAtlasNotice(context, '$title is not available in the atlas.');
     }
@@ -51,24 +57,7 @@ bool settingsAccountReady(BuildContext context) {
       'signed-in';
 }
 
-Iterable<SettingsCatalogueEntry> settingsCatalogueFor({
-  required bool accountReady,
-}) sync* {
-  for (final item in _settingsCatalogue) {
-    yield item;
-    if (accountReady && item.id == 'exchange-access') {
-      yield const SettingsCatalogueEntry(
-        'exchange-settings',
-        'Account Settings',
-        Icons.account_circle_outlined,
-        'Account Settings',
-        home: true,
-      );
-    }
-  }
-}
-
-const _settingsCatalogue = [
+const settingsCatalogue = [
   SettingsCatalogueEntry(
     'settings-app',
     'App',

@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Automaattisen siirron asetusten lataus epäonnistui",
   "app__autoswapUpdateSettingsError_apple": "Automaattisen siirron asetusten päivitys epäonnistui",
   "app__confirmLogoutMessage_apple": "Haluatko varmasti kirjautua ulos Bull Bitcoin -tililtäsi? Sinun on kirjauduttava uudelleen sisään käyttääksesi tilin ominaisuuksia.",
-  "app__notLoggedInMessage_apple": "Kirjaudu Bull Bitcoin -tilillesi käyttääksesi tilin asetuksia.",
   "app__sendSubmarineSwap_apple": "Submarine-siirto",
   "app__sendInitiatingSwap_apple": "Aloitetaan siirtoa…",
   "app__sendSwapDetails_apple": "Siirron tiedot",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Siirron mnemoninen lause",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Poistetaanko siirron mnemoninen lause?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Tämä poistaa siirron pääavaimen suojatusta tallennustilasta. Se johdetaan uudelleen lompakkosi siemenestä seuraavalla kerralla, kun sovellus tarvitsee sitä, samalla sormenjäljellä. Käynnissä olevat siirrot eivät vaikuta.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Siirron mnemoninen lause",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Poistetaanko siirron mnemoninen lause?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Automaattisen siirron asetukset",
   "settings__settingsExchangeTitle_apple": "Tili",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Automaattinen siirto",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin -tilillä"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin -tilillä",
+  "bull_exchange__exchangeSettingsTitle_apple": "Tili",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Tilin toiminnot",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Poistetaanko tilin toiminnot käytöstä?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Tilin kirjautumistietoja ei voitu lukea. Yritä uudelleen tai nollaa tilin käyttöoikeus.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Tilin käyttöoikeusasetuksia ei voitu lukea. Yritä uudelleen tai nollaa ne.",
+  "bull_exchange__exchangeAccessReset_apple": "Nollaa tilin käyttöoikeus",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Uloskirjautuminen jäi kesken. Kirjaudu ulos ennen tilin toimintojen käyttöönottoa."
 }

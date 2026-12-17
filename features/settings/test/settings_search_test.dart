@@ -1,4 +1,6 @@
+import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:settings/src/settings_hub_bindings.dart';
 import 'package:settings/testing.dart';
 import 'package:settings/generated/l10n/settings_localizations_as.dart';
 import 'package:settings/generated/l10n/settings_localizations_de.dart';
@@ -98,11 +100,7 @@ void main() {
     });
 
     test('includes nested backup and superuser settings', () {
-      final items = _englishItems(
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        accountReady: true,
-      );
+      final items = _englishItems(isSuperuser: true, isDevModeEnabled: true);
       final expectedIds = {
         'dev mode': SettingsItemId.devMode,
         'testnet user credentials': SettingsItemId.testnetCredentials,
@@ -187,25 +185,65 @@ void main() {
       expect(theme.isInlineControl, isTrue);
     });
 
-    test('account settings is listed only when exchange is ready', () {
-      final hidden = buildSettingsItems(
-        environment: NetworkEnv.mainnet,
-        localization: SettingsLocalizationsEn(),
-      );
-      final ready = buildSettingsItems(
-        environment: NetworkEnv.mainnet,
-        localization: SettingsLocalizationsEn(),
-        accountReady: true,
-      );
-      expect(
-        hidden.map((item) => item.id),
-        isNot(contains(SettingsItemId.exchangeAccountSettings)),
-      );
-      expect(
-        ready.byId(SettingsItemId.exchangeAccountSettings).title,
-        'Account Settings',
-      );
-    });
+    test(
+      'Exchange is one hub entry; Preferences is a signed-in search result',
+      () {
+        const signedIn = ExchangeAccessSignedIn(
+          ExchangeSession(
+            environment: ExchangeEnvironment.mainnet,
+            epoch: 1,
+            sessionId: 'test',
+          ),
+        );
+        final hub = _englishItems().inSection(SettingsItemSection.root);
+        expect(
+          hub.where((item) => item.title.toLowerCase().contains('exchange')),
+          hasLength(1),
+        );
+        final ready = SettingsHubBindings.exchangeSectionEntries(
+          SettingsLocalizationsEn(),
+          access: signedIn,
+          exchangeVisible: true,
+          websiteOnly: false,
+        );
+        final preferences = ready.singleWhere(
+          (entry) => entry.title == 'Preferences',
+        );
+        expect(preferences.showOnHome, isFalse);
+        expect(preferences.breadcrumbs, [
+          'Settings',
+          'Exchange',
+          'Account settings',
+          'Preferences',
+        ]);
+        for (final (access, visible, websiteOnly) in [
+          (
+            const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet),
+            true,
+            false,
+          ),
+          (
+            const ExchangeAccessCredentialUnreadable(
+              ExchangeEnvironment.mainnet,
+            ),
+            true,
+            false,
+          ),
+          (signedIn, true, true),
+          (signedIn, false, false),
+        ]) {
+          expect(
+            SettingsHubBindings.exchangeSectionEntries(
+              SettingsLocalizationsEn(),
+              access: access,
+              exchangeVisible: visible,
+              websiteOnly: websiteOnly,
+            ),
+            isEmpty,
+          );
+        }
+      },
+    );
 
     test('groups developer controls at the bottom of App Settings', () {
       final ids = _englishItems(
@@ -228,11 +266,7 @@ void main() {
     });
 
     test('supports dedicated semantic aliases across the registry', () {
-      final items = _englishItems(
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        accountReady: true,
-      );
+      final items = _englishItems(isSuperuser: true, isDevModeEnabled: true);
       final expectedIds = {
         'trading': SettingsItemId.exchange,
         'seed backup': SettingsItemId.backup,
@@ -404,7 +438,6 @@ void main() {
         final items = _englishItems(
           isSuperuser: true,
           isDevModeEnabled: true,
-          accountReady: true,
           environment: environment,
         );
         final unique = items.map((item) => item.id).toSet();
@@ -420,7 +453,6 @@ void main() {
 List<SettingsItem> _englishItems({
   bool isSuperuser = false,
   bool isDevModeEnabled = false,
-  bool accountReady = false,
   NetworkEnv environment = NetworkEnv.mainnet,
 }) {
   final localization = SettingsLocalizationsEn();
@@ -429,7 +461,6 @@ List<SettingsItem> _englishItems({
     localization: localization,
     isSuperuser: isSuperuser,
     isDevModeEnabled: isDevModeEnabled,
-    accountReady: accountReady,
   );
 }
 

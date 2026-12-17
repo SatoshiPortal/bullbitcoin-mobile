@@ -145,46 +145,55 @@ void main() {
     });
 
     testWidgets(
-      'settings keeps account actions after navigation in $theme at $scale',
+      'settings keeps the deletion slot after account rows in $theme at $scale',
       (tester) async {
         final semantics = tester.ensureSemantics();
         try {
           await pump(
             tester,
             ExchangeSettingsPage(
-              title: 'Exchange Settings',
-              entries: [
+              title: 'Exchange',
+              switchTitle: 'Exchange features',
+              switchSubtitle: 'Turning this off signs you out',
+              enabled: true,
+              onChanged: (_) {},
+              sections: [
                 (
-                  action: ExchangeSettingsAction.accountInformation,
-                  label: 'Account Information',
-                  onTap: () {},
-                ),
-                (
-                  action: ExchangeSettingsAction.security,
-                  label: 'Security Settings',
-                  onTap: null,
+                  key: null,
+                  title: 'Account',
+                  entries: [
+                    (
+                      icon: Icons.account_circle_outlined,
+                      label: 'Account information',
+                      subtitle: null,
+                      onTap: () {},
+                    ),
+                    (
+                      icon: Icons.security_outlined,
+                      label: 'Security',
+                      subtitle: null,
+                      onTap: null,
+                    ),
+                  ],
                 ),
               ],
-              accountActions: [
-                (
-                  action: ExchangeSettingsAction.signOut,
-                  label: 'Log Out',
-                  onTap: () {},
-                ),
-              ],
+              accountActions: ExchangeDeleteAccountEntry(
+                label: 'Delete Account',
+                onTap: () {},
+              ),
               onBack: () {},
             ),
           );
-          final title = find.bySemanticsLabel('Exchange Settings');
-          final account = find.bySemanticsLabel('Account Information');
-          final security = find.bySemanticsLabel('Security Settings');
-          final logout = find.bySemanticsLabel('Log Out');
+          final title = find.bySemanticsLabel('Exchange');
+          final account = find.bySemanticsLabel('Account information');
+          final security = find.bySemanticsLabel('Security');
+          final deletion = find.bySemanticsLabel('Delete Account');
           final rows = find.byType(BullSettingsEntryItem);
           expect(
             tester
                 .widgetList<BullSettingsEntryItem>(rows)
                 .map((row) => row.title),
-            ['Account Information', 'Security Settings', 'Log Out'],
+            ['Account information', 'Security', 'Delete Account'],
           );
           for (var index = 0; index < 3; index++) {
             final row = rows.at(index);
@@ -230,7 +239,7 @@ void main() {
           );
           expect(
             tester.getTopLeft(security).dy,
-            lessThan(tester.getTopLeft(logout).dy),
+            lessThan(tester.getTopLeft(deletion).dy),
           );
           expect(tester.takeException(), isNull);
         } finally {
@@ -249,14 +258,11 @@ void main() {
           await pump(
             tester,
             Scaffold(
-              body: ExchangeAccountConfirmationSheet(
-                data: const (
-                  kind: ExchangeAccountConfirmation.signOut,
-                  title: 'Confirm Logout',
-                  description: 'Sign back in to access the exchange.',
-                  cancelLabel: 'Cancel',
-                  confirmLabel: 'Logout',
-                ),
+              body: ExchangeAccountDeletionSheet(
+                title: 'Delete Account',
+                description: 'Confirm your request for account deletion.',
+                cancelLabel: 'Cancel',
+                confirmLabel: 'Delete Account',
                 onCancel: () => canceled++,
                 onConfirm: () => confirmed++,
               ),
@@ -265,7 +271,12 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await tester.tap(find.bySemanticsLabel('Cancel'));
-          await tester.tap(find.bySemanticsLabel('Logout'));
+          await tester.tap(
+            find.descendant(
+              of: find.byType(BullButton),
+              matching: find.bySemanticsLabel('Delete Account'),
+            ),
+          );
           expect((canceled, confirmed), (1, 1));
         } finally {
           semantics.dispose();

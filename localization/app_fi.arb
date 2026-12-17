@@ -616,7 +616,6 @@
   "comingSoonDefaultMessage": "Tätä ominaisuutta kehitetään parhaillaan ja se tulee saataville pian.",
   "featureComingSoonTitle": "Ominaisuus tulossa pian",
   "okButton": "OK",
-  "notLoggedInMessage": "Kirjaudu Bull Bitcoin -tilillesi käyttääksesi pörssiasetuksia.",
   "loginButton": "KIRJAUDU SISÄÄN",
   "selectAmountTitle": "Valitse määrä",
   "amountRequestedLabel": "Pyydetty määrä: {amount}",
@@ -1328,8 +1327,6 @@
   "autoswapTriggerAtBalanceInfoText": "Autoswap aktivoituu, kun saldosi ylittää tämän suurimman saldon.",
   "autoswapWarningCardTitle": "Autoswap on käytössä.",
   "autoswapWarningCardSubtitle": "Swap käynnistyy, jos välittömien maksujen saldo ylittää 0,02 BTC.",
-  "logoutConfirmationCancel": "Peruuta",
-  "logoutConfirmationLogout": "Kirjaudu ulos",
   "autoswapInfoSettingsButton": "Muokkaa asetuksia.",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"

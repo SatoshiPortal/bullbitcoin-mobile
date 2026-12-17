@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   const deletionTitle = 'Account Deletion Requested';
-  const signInTitle = 'You Are Not Logged in';
+  const confirmationTitle = 'Delete Account';
 
   for (final (title, sheet) in [
     (
@@ -18,12 +18,14 @@ void main() {
       ),
     ),
     (
-      signInTitle,
-      ExchangeSignInRequiredSheet(
-        title: signInTitle,
-        message: 'Sign in to access exchange settings.',
-        signInLabel: 'LOGIN',
-        onSignIn: () {},
+      confirmationTitle,
+      ExchangeAccountDeletionSheet(
+        title: confirmationTitle,
+        description: 'Confirm your request for account deletion.',
+        cancelLabel: 'Cancel',
+        confirmLabel: 'Delete',
+        onCancel: () {},
+        onConfirm: () {},
       ),
     ),
   ]) {

@@ -1167,7 +1167,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Bitte melde dich bei deinem Bull Bitcoin-Konto an, um die Wallet-Einstellungen zu erreichen.",
   "swapTotalFees": "Gesamtgebühr",
   "receiveContinue": "Fortfahren",
   "testBackupLastKnownVault": "Letzte bekannte verschlüsselte Tresordatei: {timestamp}",
@@ -1310,8 +1309,6 @@
   "coreSwapsStatusCompleted": "Abgeschlossen",
   "autoswapSaveButton": "Speichern",
   "importWatchOnlyCancel": "Abbrechen",
-  "logoutConfirmationCancel": "Abbrechen",
-  "logoutConfirmationLogout": "Abmelden",
   "autoswapInfoSettingsButton": "Nein, ich verstehe die Risiken",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"

@@ -14,7 +14,6 @@ import 'funding/fund_exchange_router.dart';
 import 'limit_orders/limit_orders_navigation.dart';
 import 'pay/pay_router.dart';
 import 'sell/sell_router.dart';
-import 'settings/exchange_access_settings_route.dart';
 import 'settings/exchange_settings_route.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
 import 'withdraw/withdraw_router.dart';

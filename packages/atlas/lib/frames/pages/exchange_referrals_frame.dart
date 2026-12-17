@@ -19,8 +19,7 @@ class ExchangeReferralsFrame extends StatelessWidget {
           'Contact support to learn about our referral program',
       applyToJoinMessage: 'Apply to join the program here',
       missionLink: 'bullbitcoin.com/mission',
-      onBack: () =>
-          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
       onMission: () {},
     ),
   );

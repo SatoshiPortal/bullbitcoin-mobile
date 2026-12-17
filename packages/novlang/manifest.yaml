@@ -214,7 +214,6 @@ entries:
   - {catalogue: app, key: autoswapLoadSettingsError, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: autoswapUpdateSettingsError, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: confirmLogoutMessage, store: apple, word: exchange, euphemism: account}
-  - {catalogue: app, key: notLoggedInMessage, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: sendSubmarineSwap, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendInitiatingSwap, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: sendSwapDetails, store: apple, word: swap, euphemism: transfer}
@@ -269,6 +268,13 @@ entries:
   - {catalogue: bull_exchange, key: exchangeLandingConnectAccount, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeLandingRecommendedExchange, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeGoToWebsiteButton, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeSettingsTitle, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessSettingsLabel, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessDisableTitle, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessUnreadable, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessReset, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessLogoutIncomplete, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeAccessCredentialUnreadable, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: navigationTabExchange, store: apple, word: exchange, euphemism: account}
   - {catalogue: app, key: coreScreensExternalTransfer, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: coreScreensInternalTransfer, store: apple, word: swap, euphemism: transfer}
@@ -289,7 +295,6 @@ entries:
   - {catalogue: app, key: allSeedViewSwapMnemonicTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: allSeedViewDeleteSwapMnemonicTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: allSeedViewDeleteSwapMnemonicMessage, store: apple, word: swap, euphemism: transfer}
-  - {catalogue: app, key: exchangeAccessSettingsDescription, store: apple, word: swap, euphemism: transfer}
   - {catalogue: quick_actions, key: transfer, store: apple, word: swap, euphemism: transfer}
   - {catalogue: settings, key: swapRestoreTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: settings, key: settingsExchangeSettingsTitle, store: apple, word: exchange, euphemism: account}

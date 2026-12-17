@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Falha ao carregar as configurações de transferência automática",
   "app__autoswapUpdateSettingsError_apple": "Falha ao atualizar as configurações de transferência automática",
   "app__confirmLogoutMessage_apple": "Tem certeza de que deseja sair da sua conta Bull Bitcoin? Você precisará entrar novamente para acessar os recursos da conta.",
-  "app__notLoggedInMessage_apple": "Faça login na sua conta Bull Bitcoin para acessar as configurações da conta.",
   "app__sendSubmarineSwap_apple": "Transferência submarina",
   "app__sendInitiatingSwap_apple": "Iniciando transferência…",
   "app__sendSwapDetails_apple": "Detalhes da transferência",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnemônico de transferência",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Excluir mnemônico de transferência?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Isso remove a chave mestra de transferência do armazenamento seguro. Ela será derivada novamente da seed da sua carteira na próxima vez que o app precisar dela, com a mesma impressão digital. As transferências em andamento não são afetadas.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Mnemônico de transferência",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Excluir mnemônico de transferência?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Configurações de transferência automática",
   "settings__settingsExchangeTitle_apple": "Conta",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Transferência automática",
-  "settings__settingsPayjoinExchangeSection_apple": "Com a conta Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Com a conta Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Conta",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Recursos da conta",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Desativar os recursos da conta?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Não foi possível ler as credenciais da sua conta. Tente novamente ou redefina o acesso à conta.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Não foi possível ler as configurações de acesso à conta. Tente novamente ou redefina as configurações.",
+  "bull_exchange__exchangeAccessReset_apple": "Redefinir o acesso à conta",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "A saída da conta não foi concluída. Termine de sair antes de ativar os recursos da conta."
 }

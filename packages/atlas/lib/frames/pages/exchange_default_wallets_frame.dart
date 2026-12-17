@@ -14,8 +14,7 @@ class ExchangeDefaultWalletsFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => ExchangeDefaultWalletsPage(
       title: 'Default Bitcoin Wallets',
-      onBack: () =>
-          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       editor: const ExchangeDefaultWalletsEditor(
         description:

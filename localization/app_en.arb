@@ -2045,10 +2045,6 @@
   "@okButton": {
     "description": "Button to dismiss coming soon message"
   },
-  "notLoggedInMessage": "Please log in to your Bull Bitcoin account to access exchange settings.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
-  },
   "loginButton": "LOGIN",
   "@loginButton": {
     "description": "Button to navigate to login screen"
@@ -4215,14 +4211,6 @@
   "@viewerPaymentUriTab": {
     "description": "Segment label to show/copy the BIP21 payment URI in the address viewer dialog"
   },
-  "logoutConfirmationCancel": "Cancel",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
-  },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appInitErrorTitle": "App failed to start",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
@@ -4879,10 +4867,6 @@
   },
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "@exchangeAccessSettingsTitle": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
-  "exchangeAccessSettingsDescription": "Show Buy, Sell and Pay on the home screen. Swap remains available.",
-  "@exchangeAccessSettingsDescription": {
     "description": "Optional exchange access or wallet quick action setting."
   },
   "exchangeAccessSignIn": "Sign in or create an account",

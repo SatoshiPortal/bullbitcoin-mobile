@@ -1213,7 +1213,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Faça login na sua conta Bull Bitcoin para acessar as configurações de troca.",
   "swapTotalFees": "Taxas totais ",
   "receiveContinue": "Continue",
   "testBackupLastKnownVault": "Última criptografia conhecida Vault: {timestamp}",
@@ -1341,8 +1340,6 @@
   "autoswapSelectWallet": "Selecione uma carteira Bitcoin",
   "autoswapRecipientWalletRequired": "*",
   "importWatchOnlyCancel": "Cancelar",
-  "logoutConfirmationCancel": "Cancelar",
-  "logoutConfirmationLogout": "Sair",
   "autoswapInfoSettingsButton": "Configurar configurações.",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"

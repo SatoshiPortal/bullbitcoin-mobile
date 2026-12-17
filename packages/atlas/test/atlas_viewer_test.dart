@@ -317,7 +317,9 @@ void main() {
     );
     expect(
       find.text(
-        'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
+        atlasEntries
+            .singleWhere((entry) => entry.id == 'exchange-secure-upload')
+            .source,
       ),
       findsOneWidget,
     );

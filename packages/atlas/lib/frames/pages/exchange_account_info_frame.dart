@@ -16,8 +16,7 @@ class ExchangeAccountInfoFrame extends StatelessWidget {
       title: 'Account information',
       retryLabel: 'Retry',
       copyLabel: 'Copy',
-      onBack: () =>
-          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
       fields: [
         (label: 'User number', value: '•••• 0042', onCopy: () {}),
         (

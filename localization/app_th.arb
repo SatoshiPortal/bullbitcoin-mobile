@@ -776,10 +776,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "โลโก้",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "แอปไม่สามารถเริ่มต้นได้ ลองปิดแอปทั้งหมดแล้วเปิดใหม่อีกครั้ง หากยังมีปัญหา กรุณาติดต่อฝ่ายสนับสนุนและส่งบันทึกของคุณ",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1265,10 +1261,6 @@
   "importColdcardSuccess": "กระเป๋าสตางค์เย็น",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "ยกเลิก",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "การกู้คืนกระเป๋าสตางค์",
   "@testBackupRecoverWallet": {
@@ -3725,10 +3717,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "โปรดลงชื่อเข้าใช้บัญชี Bitcoin ของคุณไปยังการตั้งค่าอัตราแลกเปลี่ยน.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "ค่าธรรมเนียม ",
   "@swapTotalFees": {

@@ -68,10 +68,8 @@ void main() {
               : ExchangeSettingsHost(
                   networkOf: (_) => null,
                   isSuperuser: (_) => false,
-                  title: (_) => '',
-                  signedOutMessage: (_) => '',
-                  onOpenRecipients: (_) {},
-                  onOpenTransactions: (_) {},
+                  onOpenRecipients: (_) async {},
+                  onOpenTransactions: (_) async {},
                 ),
         );
         final children = AppRouter.settingsChildren(
@@ -123,10 +121,8 @@ void main() {
             ('price', 'price'),
             ('quickActions', 'quick-actions'),
             ('exchangeQuickActions', 'exchange-quick-actions'),
-            if (optional) ...[
-              ('defaultWallets', 'exchange-bitcoin-wallets'),
-              ('exchangeAccess', 'exchange-access'),
-            ],
+            if (optional) ('defaultWallets', 'exchange-bitcoin-wallets'),
+            ('exchangeAccess', 'exchange-access'),
             ('home', 'exchange-settings'),
             ('security', 'exchange-security'),
             ('referrals', 'exchange-referrals'),
