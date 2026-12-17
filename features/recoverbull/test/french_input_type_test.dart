@@ -39,4 +39,16 @@ void main() {
       }
     },
   );
+
+  test('the memorize warning only ever names a PIN or a password', () async {
+    // It is shown only when sealing a new backup, where the vault key cannot
+    // be chosen as input: both values are masculine, so "ce" stays correct.
+    final loc = await RecoverBullLocalizations.delegate.load(
+      const Locale('fr'),
+    );
+    for (final type in [loc.recoverbullPIN, loc.recoverbullPassword]) {
+      final warning = loc.recoverbullMemorizeWarning(type);
+      expect(warning, contains('ce $type'));
+    }
+  });
 }
