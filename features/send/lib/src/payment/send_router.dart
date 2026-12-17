@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart' show ImageProvider, Widget, BuildContext;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:primitives/primitives.dart' show SendRouteArgs;
 import 'package:send/src/send_localizations.dart';
 import 'package:swaps/order_swaps.dart' show OrderSwapRecord;
 import 'package:sync/sync.dart' show WalletKey;
@@ -9,12 +10,11 @@ import 'presentation/bloc/send_cubit.dart';
 import 'presentation/send_ark_cubit.dart';
 import 'public/send_psbt_handoff.dart';
 import 'public/send_route.dart';
-import 'public/send_route_args.dart';
 import 'views/send_view.dart';
 import 'send_payment_ui.dart';
 
 GoRoute paymentRoute({
-  required SendCubit Function(SendRouteArgs?, String?) createCubit,
+  required SendCubit Function(SendRouteArgs<WalletKey>?, String?) createCubit,
   required SendArkCubit Function() createArkCubit,
   required OpenSignedTransactionReader openSignedTransactionReader,
   required void Function(BuildContext) openHome,
@@ -26,7 +26,7 @@ GoRoute paymentRoute({
   path: SendRoute.send.path,
   builder: (context, state) {
     final args = switch (state.extra) {
-      final SendRouteArgs args => args,
+      final SendRouteArgs<WalletKey> args => args,
       _ => null,
     };
     return MultiBlocProvider(

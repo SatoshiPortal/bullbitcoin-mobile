@@ -3,7 +3,6 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 
 class SendReplaceByFeeFrame extends StatefulWidget {
@@ -49,7 +48,6 @@ class _SendReplaceByFeeFrameState extends State<SendReplaceByFeeFrame> {
               );
               return;
             }
-            context.go(AtlasLink.locationOf('home-wallet'));
           },
           options: (
             fastestTitle: 'Fastest',

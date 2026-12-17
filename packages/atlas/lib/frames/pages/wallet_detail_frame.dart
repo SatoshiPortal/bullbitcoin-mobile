@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
+import 'package:atlas/frames/send_demo.dart' show openDemoSend;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart'
@@ -11,6 +12,7 @@ import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show SendRouteArgs;
 
 /// Selected-wallet detail for the same public wallets shown on Wallet Home.
 class WalletDetailFrame extends StatefulWidget {
@@ -150,7 +152,9 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   AtlasLink.locationOf(receiveWallet.defaultEntry),
                   extra: receiveWallet,
                 ),
-          onSend: wallet == null || watchOnly ? null : () {},
+          onSend: wallet == null || watchOnly
+              ? null
+              : () => openDemoSend(context, SendRouteArgs(wallet: wallet)),
         );
       },
     ),

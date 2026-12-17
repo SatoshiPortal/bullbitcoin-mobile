@@ -3,6 +3,18 @@ import 'package:material_ui/material_ui.dart';
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
   static const labels = {
+    'send-payment': {
+      'address': 'Recipient',
+      'amount': 'Amount',
+      'invoice-amount': 'Invoice amount',
+      'confirm': 'Confirm',
+    },
+    'send-broadcast': {
+      'input': 'Transaction input',
+      'review': 'Review',
+      'success': 'Success',
+    },
+    'send-consolidation': {'review': 'Review', 'success': 'Success'},
     'move-swap': {
       'internal': 'Internal transfer',
       'external-valid': 'Recognized external address',

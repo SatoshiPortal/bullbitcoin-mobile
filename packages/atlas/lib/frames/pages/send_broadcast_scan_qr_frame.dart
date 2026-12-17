@@ -11,38 +11,14 @@ class SendBroadcastScanQrFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   @override
-  Widget build(BuildContext context) =>
-      AtlasNavigableFrame(entry: entry, builder: (_) => const _QrFixture());
-}
-
-class _QrFixture extends StatelessWidget {
-  const _QrFixture();
-
-  @override
-  Widget build(BuildContext context) => BroadcastScanQrPage(
-    scanner: ColoredBox(
-      color: context.bull.scrim,
-      child: Center(
-        child: Container(
-          width: 224,
-          height: 224,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: context.bull.onPrimary),
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-          ),
-          child: Text(
-            'Camera preview',
-            style: context.bullType.body.copyWith(
-              color: context.bull.onPrimary,
-            ),
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: entry,
+    builder: (context) => BroadcastScanQrPage(
+      scanner: ColoredBox(color: context.bull.scrim),
+      closeIcon: broadcastQrCloseIcon,
+      closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+      onClose: () => AtlasLink.back(context, fallbackEntryId: 'send-broadcast'),
+      progress: '2 / 5',
     ),
-    closeIcon: Icons.cancel_outlined,
-    closeLabel: 'Close',
-    onClose: () => AtlasLink.back(context, fallbackEntryId: 'send-broadcast'),
-    progress: '2 / 5',
   );
 }

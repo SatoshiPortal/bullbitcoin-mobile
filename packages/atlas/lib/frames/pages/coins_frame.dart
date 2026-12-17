@@ -1,13 +1,16 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
+import 'package:atlas/frames/send_demo.dart'
+    show openDemoSend, demoSendOutpoint;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show ConvertAmount, FormatAmount;
+import 'package:primitives/primitives.dart'
+    show ConvertAmount, FormatAmount, SendRouteArgs;
 
 class CoinsFrame extends StatefulWidget {
   const CoinsFrame({required this.entry, super.key});
@@ -131,6 +134,8 @@ class _CoinsFrameState extends State<CoinsFrame> {
         .fold(0, (sum, coin) => sum + coin.sats);
     final selected = coins.where((coin) => _selected.contains(coin.id));
     final selectedUnfrozen = selected.where((coin) => !isFrozen(coin.id));
+    final outpoints = selectedUnfrozen.map(demoSendOutpoint).toSet();
+    final wallet = demoWallet(walletId);
     final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
     final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);
     final selectedCount = '${_selected.length} selected';
@@ -221,7 +226,11 @@ class _CoinsFrameState extends State<CoinsFrame> {
               sweep: 'Sweep',
               freeze: 'Freeze',
               unfreeze: 'Unfreeze',
-              canSpend: canFreeze && !canUnfreeze,
+              canSpend:
+                  wallet != null &&
+                  !wallet.watchOnly &&
+                  canFreeze &&
+                  !canUnfreeze,
               canFreeze: canFreeze,
               canUnfreeze: canUnfreeze,
             ),
@@ -264,8 +273,20 @@ class _CoinsFrameState extends State<CoinsFrame> {
             visible.where((coin) => !isFrozen(coin.id)).map((coin) => coin.id),
           );
       }),
-      onSend: () {},
-      onSweep: () {},
+      onSend: () {
+        if (wallet == null || wallet.watchOnly || outpoints.isEmpty) return;
+        openDemoSend(
+          context,
+          SendRouteArgs.selected(wallet: wallet, outpoints: outpoints),
+        );
+      },
+      onSweep: () {
+        if (wallet == null || wallet.watchOnly || outpoints.isEmpty) return;
+        openDemoSend(
+          context,
+          SendRouteArgs.sweep(wallet: wallet, outpoints: outpoints),
+        );
+      },
       onFreeze: () =>
           _confirmFreeze(context, selectedUnfrozen.toList(), total - frozen),
       onUnfreeze: () => _setFrozen(
