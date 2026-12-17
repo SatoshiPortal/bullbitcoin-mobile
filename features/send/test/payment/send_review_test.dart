@@ -11,6 +11,7 @@ import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:send/src/review_presentation.dart';
 import 'package:spend/testing.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
@@ -37,6 +38,70 @@ PayjoinSenderSession _sender() => PayjoinSenderSession(
 );
 
 void main() {
+  testWidgets(
+    'review semantics mask amounts and signs until preferences load',
+    (tester) async {
+      Future<void> pumpAmounts(BullAmountSnapshot? snapshot) async {
+        final amounts = Builder(
+          builder: (context) {
+            final money = ReviewMoney(context);
+            return Column(
+              children: [
+                Text(money.sats(123456, sign: BullAmountSign.debit)),
+                Text(money.sats(123456, sign: BullAmountSign.credit)),
+                Text(money.magnitude(123456, BitcoinUnit.btc)),
+              ],
+            );
+          },
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            home: Scaffold(
+              body: snapshot == null
+                  ? amounts
+                  : BullAmountScope(
+                      snapshot: snapshot,
+                      writeUnit: (_) async => true,
+                      child: amounts,
+                    ),
+            ),
+          ),
+        );
+      }
+
+      for (final snapshot in [
+        null,
+        const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: false,
+          isReady: false,
+        ),
+        const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: true,
+          isReady: true,
+        ),
+      ]) {
+        await pumpAmounts(snapshot);
+        expect(
+          find.bySemanticsLabel(RegExp(r'[+−]|123,456|0\.00123456')),
+          findsNothing,
+        );
+      }
+      await pumpAmounts(
+        const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+      );
+      expect(find.bySemanticsLabel('−123,456 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('+123,456 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('0.00123456'), findsOneWidget);
+    },
+  );
+
   Future<void> pumpFacts(
     WidgetTester tester,
     SendState state, {

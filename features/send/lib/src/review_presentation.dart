@@ -1,7 +1,6 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart';
 
@@ -9,26 +8,25 @@ import 'send_localizations.dart';
 
 /// Resolved display preferences shared by the send and signed-tx review.
 final class ReviewMoney {
-  final NumberFormat _sats;
-  final NumberFormat _bitcoin;
+  final String _locale;
   final String _hiddenAmount;
   final bool hidden;
 
   ReviewMoney(BuildContext context)
-    : _sats = NumberFormat.decimalPattern(bullDateLocale(context)),
-      _bitcoin = NumberFormat.decimalPattern(bullDateLocale(context))
-        ..maximumFractionDigits = BitcoinUnit.btc.decimals,
+    : _locale = bullDateLocale(context),
       _hiddenAmount = BullUiLocalizations.of(context).amountHidden,
       hidden = switch (BullAmountScope.maybeOf(context)?.snapshot) {
         BullAmountSnapshot(isReady: true, hideAmounts: false) => false,
         _ => true,
       };
 
-  String magnitude(int sats, BitcoinUnit unit) => hidden
-      ? _hiddenAmount
-      : unit == BitcoinUnit.sats
-      ? _sats.format(sats.abs())
-      : _bitcoin.format(ConvertAmount.satsToBtc(sats.abs()));
+  String magnitude(int sats, BitcoinUnit unit) => FormatAmount.reviewMagnitude(
+    sats,
+    unit,
+    locale: _locale,
+    showAmount: !hidden,
+    hiddenAmount: _hiddenAmount,
+  );
 
   String sats(int value, {BullAmountSign sign = BullAmountSign.none}) =>
       '${bullSignedAmount(magnitude(value, BitcoinUnit.sats), hidden ? BullAmountSign.none : sign)} ${BitcoinUnit.sats.code}';

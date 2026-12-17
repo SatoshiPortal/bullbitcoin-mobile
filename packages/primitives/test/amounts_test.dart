@@ -1,4 +1,5 @@
-import 'package:primitives/primitives.dart' show ConvertAmount, FormatAmount;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 import 'package:test/test.dart';
 
 void main() {
@@ -59,6 +60,103 @@ void main() {
   });
 
   group('FormatAmount', () {
+    test('review magnitude is unsigned, localized, and unpadded', () {
+      String magnitude(int sats, BitcoinUnit unit) =>
+          FormatAmount.reviewMagnitude(
+            sats,
+            unit,
+            locale: 'fr',
+            showAmount: true,
+            hiddenAmount: 'hidden',
+          );
+
+      expect(magnitude(-123456, BitcoinUnit.sats), '123\u202f456');
+      expect(magnitude(-50000000, BitcoinUnit.btc), '0,5');
+      expect(magnitude(1, BitcoinUnit.btc), '0,00000001');
+      expect(magnitude(0, BitcoinUnit.btc), '0');
+    });
+
+    for (final (currency, expected) in [
+      ('USD', '1,234.57 USD'),
+      ('EUR', '1,234.57 EUR'),
+      ('JPY', '1,235 JPY'),
+      ('KWD', '1,234.568 KWD'),
+    ]) {
+      test('review fiat rounds directly to $currency precision', () {
+        expect(
+          FormatAmount.reviewFiat(
+            100000000,
+            currency,
+            rate: 1234.56789,
+            locale: 'en',
+            showAmount: true,
+          ),
+          expected,
+        );
+      });
+    }
+
+    test('review fiat preserves the sign and uses an explicit locale', () {
+      expect(
+        FormatAmount.reviewFiat(
+          -100000000,
+          'EUR',
+          rate: 12.345,
+          locale: 'fr',
+          showAmount: true,
+        ),
+        '-12,35 EUR',
+      );
+    });
+
+    test('review fiat does not double-round before currency formatting', () {
+      expect(
+        FormatAmount.reviewFiat(
+          100000000,
+          'JPY',
+          rate: 12.499,
+          locale: 'en',
+          showAmount: true,
+        ),
+        '12 JPY',
+      );
+    });
+
+    test('review does not expose unavailable or hidden amounts', () {
+      for (final showAmount in [null, false]) {
+        expect(
+          FormatAmount.reviewMagnitude(
+            -123456,
+            BitcoinUnit.sats,
+            locale: 'en',
+            showAmount: showAmount,
+            hiddenAmount: 'hidden',
+          ),
+          'hidden',
+        );
+        expect(
+          FormatAmount.reviewFiat(
+            123456,
+            'USD',
+            rate: 10000,
+            locale: 'en',
+            showAmount: showAmount,
+          ),
+          isNull,
+        );
+      }
+      expect(
+        FormatAmount.reviewFiat(
+          123456,
+          'USD',
+          rate: null,
+          locale: 'en',
+          showAmount: true,
+        ),
+        isNull,
+      );
+    });
+
     test('formatSats', () {
       expect(FormatAmount.sats(1000), '1,000 sats');
       expect(FormatAmount.sats(1000000), '1,000,000 sats');
