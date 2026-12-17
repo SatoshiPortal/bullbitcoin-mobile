@@ -47,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
       final sheet = find.byType(BullBottomSheet);
       expect(sheet, findsOneWidget);
-      expect(find.text(loc.settingsDevModeWarningTitle), findsOneWidget);
+      expect(find.text(loc.appSettingsDevModeTitle), findsOneWidget);
       verifyNever(() => settings.toggleDevMode(true));
 
       await tester.tapAt(const Offset(10, 10));

@@ -12,7 +12,7 @@ class DevModeSwitch extends StatelessWidget {
     final confirmed = await confirmSettingsChangeInSheet(
       context,
       title: enable
-          ? loc.settingsDevModeWarningTitle
+          ? loc.appSettingsDevModeTitle
           : loc.settingsExperimentalOffTitle,
       message: enable
           ? loc.settingsDevModeWarningMessage
