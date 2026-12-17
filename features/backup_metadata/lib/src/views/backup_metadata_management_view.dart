@@ -1,6 +1,7 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/pages.dart'
+    show BackupMetadataManagementState, TransactionDetailsViewRow;
 import 'package:material_ui/material_ui.dart'
     show FilledButton, RoundedRectangleBorder, Size;
 
@@ -55,63 +56,144 @@ class BackupMetadataManagementView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
+    final colors = context.bull;
     final place = backupPlaceLabel(l10n, destination, accountName);
     final when = lastVerified ?? l10n.factNone;
     final account = accountName?.trim();
-    return BackupMetadataManagementPage(
-      data: BackupMetadataManagementData(
-        title: l10n.metadataBackupBar,
-        state: state,
-        headline: switch (state) {
-          .upToDate => l10n.statusUpToDate,
-          .waiting => l10n.statusWaiting(walletsWaiting),
-          .backingUp => l10n.statusBackingUp,
-          .unavailable => l10n.statusUnavailable,
-          .accessRemoved || .sharedKey => l10n.actionNeeded,
-        },
-        notice: switch (state) {
-          .upToDate => null,
-          .waiting => l10n.barWaiting(walletsWaiting, when),
-          .backingUp => l10n.barBackingUp,
-          .unavailable => l10n.barUnavailable(place, when),
-          .accessRemoved => l10n.barAccessRemoved(place),
-          .sharedKey => l10n.barSharedKey(sharedKeyWallet ?? ''),
-        },
-        excludedNotice: excluded > 0 ? l10n.excludedRecords(excluded) : null,
-        facts: [
-          (label: l10n.factLocation, value: place),
-          if (destination != BackupDestination.folder &&
-              account != null &&
-              account.isNotEmpty)
-            (label: l10n.factAccount, value: account),
-          (label: l10n.factLastVerified, value: when),
-          (label: l10n.factWallets, value: wallets.join(', ')),
+    final headline = switch (state) {
+      .upToDate => l10n.statusUpToDate,
+      .waiting => l10n.statusWaiting(walletsWaiting),
+      .backingUp => l10n.statusBackingUp,
+      .unavailable => l10n.statusUnavailable,
+      .accessRemoved || .sharedKey => l10n.actionNeeded,
+    };
+    final notice = switch (state) {
+      .upToDate => null,
+      .waiting => l10n.barWaiting(walletsWaiting, when),
+      .backingUp => l10n.barBackingUp,
+      .unavailable => l10n.barUnavailable(place, when),
+      .accessRemoved => l10n.barAccessRemoved(place),
+      .sharedKey => l10n.barSharedKey(sharedKeyWallet ?? ''),
+    };
+    final headlineColor = switch (state) {
+      .upToDate => colors.success,
+      .unavailable || .accessRemoved || .sharedKey => colors.warning,
+      .waiting || .backingUp => colors.text,
+    };
+    final facts = [
+      (label: l10n.factLocation, value: place),
+      if (destination != BackupDestination.folder &&
+          account != null &&
+          account.isNotEmpty)
+        (label: l10n.factAccount, value: account),
+      (label: l10n.factLastVerified, value: when),
+      (label: l10n.factWallets, value: wallets.join(', ')),
+    ];
+    final errorState = switch (state) {
+      .unavailable || .accessRemoved || .sharedKey => true,
+      _ => false,
+    };
+    final footer = switch (state) {
+      .backingUp => null,
+      .accessRemoved => BullButton.primary(
+        label: destination == BackupDestination.folder
+            ? l10n.chooseFolderAgain
+            : l10n.reconnect(place),
+        uppercase: true,
+        onPressed: onChooseAgain,
+      ),
+      .sharedKey => BullButton.primary(
+        label: l10n.changeWallets,
+        uppercase: true,
+        onPressed: onChangeWallets,
+      ),
+      _ => BullButton.primary(
+        label: state == .upToDate ? l10n.backUpNow : l10n.retry,
+        uppercase: true,
+        onPressed: onBackUpNow,
+      ),
+    };
+    return BullPageShell(
+      title: l10n.metadataBackupBar,
+      onBack: onBack,
+      footer: footer,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.sm),
+          Semantics(
+            header: true,
+            label: headline,
+            excludeSemantics: true,
+            child: Text(
+              headline.toUpperCase(),
+              style: context.bullType.pageTitle.copyWith(color: headlineColor),
+            ),
+          ),
+          if (notice != null) ...[
+            const Gap(BullSpacing.xs),
+            Text(
+              notice,
+              style: context.bullType.body.copyWith(color: colors.textMuted),
+            ),
+          ],
+          const Gap(BullSpacing.md),
+          for (final fact in facts)
+            TransactionDetailsViewRow(
+              label: fact.label,
+              value: Text(
+                fact.value,
+                textAlign: TextAlign.end,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          if (excluded > 0) ...[
+            const Gap(BullSpacing.md),
+            BullNotice(
+              tone: BullNoticeTone.warning,
+              body: l10n.excludedRecords(excluded),
+            ),
+          ],
+          if (state != .backingUp) ...[
+            const Gap(BullSpacing.md),
+            if (!errorState) ...[
+              BullListGroup(
+                children: [
+                  BullListRow(
+                    icon: BullIcons.accountBalanceWallet,
+                    title: l10n.changeWallets,
+                    onTap: onChangeWallets,
+                  ),
+                  BullListRow(
+                    icon: BullIcons.accountTree,
+                    title: l10n.changeLocation,
+                    onTap: onChangeLocation,
+                  ),
+                  BullListRow(
+                    icon: BullIcons.history,
+                    title: l10n.restore,
+                    onTap: onRestore,
+                  ),
+                ],
+              ),
+              const Gap(BullSpacing.sm),
+            ],
+            if (state == .sharedKey) ...[
+              BullDisclosureLink(
+                label: l10n.learnMore,
+                semanticLabel: l10n.learnMore,
+                title: l10n.sharedKeyTitle,
+                body: l10n.sharedKeyBody,
+                closeLabel: l10n.close,
+              ),
+              const Gap(BullSpacing.sm),
+            ],
+            BullTextLink(text: l10n.turnOff, onTap: onTurnOff),
+          ],
         ],
       ),
-      backUpLabel: state == .upToDate ? l10n.backUpNow : l10n.retry,
-      reconnectLabel: destination == BackupDestination.folder
-          ? l10n.chooseFolderAgain
-          : l10n.reconnect(place),
-      changeWalletsLabel: l10n.changeWallets,
-      changeLocationLabel: l10n.changeLocation,
-      restoreLabel: l10n.restore,
-      turnOffLabel: l10n.turnOff,
-      onBack: onBack,
-      onBackUpNow: onBackUpNow,
-      onChooseAgain: onChooseAgain,
-      onChangeWallets: onChangeWallets,
-      onChangeLocation: onChangeLocation,
-      onRestore: onRestore,
-      onTurnOff: onTurnOff,
-      sharedKeyHelp: state == .sharedKey
-          ? BullDisclosureLink(
-              label: l10n.learnMore,
-              semanticLabel: l10n.learnMore,
-              title: l10n.sharedKeyTitle,
-              body: l10n.sharedKeyBody,
-              closeLabel: l10n.close,
-            )
-          : null,
     );
   }
 }

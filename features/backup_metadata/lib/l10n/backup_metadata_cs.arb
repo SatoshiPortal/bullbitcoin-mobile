@@ -172,5 +172,6 @@
   "failurePickBusy": "Jiné okno BULL vybírá umístění. Zkuste to za chvíli znovu.",
   "failureBusy": "Jiné okno BULL zálohuje data. Zkuste to za chvíli znovu.",
   "metadataBackupAlertTitle": "Zálohování metadat vyžaduje pozornost",
-  "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu."
+  "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu.",
+  "statusOff": "Vypnuto"
 }

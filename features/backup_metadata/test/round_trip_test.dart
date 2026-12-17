@@ -688,8 +688,8 @@ void main() {
       }
 
       await pumpFlowOver(tester, second);
-      await settleUntil(find.text('Restore a backup'));
-      await tester.tap(find.text('Restore a backup'));
+      await settleUntil(find.text('RESTORE A BACKUP'));
+      await tester.tap(find.text('RESTORE A BACKUP'));
       await settleUntil(find.text('Google Drive'));
       await tester.tap(find.text('Google Drive'));
       await tester.pump();

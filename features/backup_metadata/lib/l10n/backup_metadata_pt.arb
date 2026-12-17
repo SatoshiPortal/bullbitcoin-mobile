@@ -172,5 +172,6 @@
   "failurePickBusy": "Outra janela do BULL está escolhendo um local. Tente novamente em instantes.",
   "failureBusy": "Outra janela do BULL está fazendo backup dos dados. Tente novamente em instantes.",
   "metadataBackupAlertTitle": "O backup de metadados precisa de atenção",
-  "metadataBackupAlertBody": "O BULL não conseguiu guardar os dados mais recentes da sua carteira. Abra o BULL para revisar seu backup."
+  "metadataBackupAlertBody": "O BULL não conseguiu guardar os dados mais recentes da sua carteira. Abra o BULL para revisar seu backup.",
+  "statusOff": "Desativado"
 }

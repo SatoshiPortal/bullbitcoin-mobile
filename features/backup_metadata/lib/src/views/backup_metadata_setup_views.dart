@@ -35,25 +35,63 @@ class BackupMetadataIntroView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    return BackupMetadataIntroPage(
-      data: BackupMetadataIntroData(
-        title: l10n.metadataBackupBar,
-        whatIsSaved: l10n.whatIsSaved,
-        labels: l10n.labels,
-        labelsDescription: l10n.labelsDescription,
-        walletNames: l10n.walletNames,
-        derivedAccounts: l10n.derivedAccounts,
-        neverSaved: l10n.neverSaved,
-        recoveryPhrase: l10n.recoveryPhrase,
-        keepPhysicalBackup: l10n.keepPhysicalBackup,
-        whoCanRead: l10n.whoCanRead,
-        privacy: l10n.privacy,
-        createLabel: l10n.createBackup,
-        restoreLabel: l10n.restoreBackup,
-      ),
+    final colors = context.bull;
+    return BullPageShell(
+      title: l10n.metadataBackupBar,
       onBack: onBack,
-      onCreate: onCreate,
-      onRestore: onRestore,
+      footerActions: [
+        BullButton.primary(
+          label: l10n.createBackup,
+          uppercase: true,
+          onPressed: onCreate,
+        ),
+        BullButton.secondary(
+          label: l10n.restoreBackup,
+          uppercase: true,
+          onPressed: onRestore,
+        ),
+      ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.sm),
+          Semantics(
+            header: true,
+            label: l10n.statusOff,
+            excludeSemantics: true,
+            child: Text(
+              l10n.statusOff.toUpperCase(),
+              style: context.bullType.pageTitle.copyWith(color: colors.text),
+            ),
+          ),
+          BullSectionHeader(title: l10n.whatIsSaved),
+          BullListGroup(
+            children: [
+              BullListRow(
+                icon: BullIcons.sell,
+                title: l10n.labels,
+                subtitle: l10n.labelsDescription,
+              ),
+              BullListRow(
+                icon: BullIcons.accountBalanceWallet,
+                title: l10n.walletNames,
+              ),
+              BullListRow(
+                icon: BullIcons.accountTree,
+                title: l10n.derivedAccounts,
+              ),
+            ],
+          ),
+          BullSectionHeader(title: l10n.neverSaved),
+          BullListRow(
+            icon: BullIcons.lockOpen,
+            title: l10n.recoveryPhrase,
+            subtitle: l10n.keepPhysicalBackup,
+          ),
+          BullSectionHeader(title: l10n.whoCanRead),
+          Text(l10n.privacy, style: context.bullType.body),
+        ],
+      ),
     );
   }
 }
