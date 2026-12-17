@@ -22,7 +22,6 @@ flowchart TD
   pkg_bull_ark["bull_ark"]
   pkg_bull_exchange["bull_exchange"]
   pkg_bull_logs["bull_logs"]
-  pkg_bull_quick_actions["bull_quick_actions"]
   pkg_bull_recoverbull["bull_recoverbull"]
   pkg_coins["coins"]
   pkg_fees_feature["fees_feature"]
@@ -37,6 +36,7 @@ flowchart TD
   pkg_scanning["scanning"]
   pkg_send["send"]
   pkg_settings["settings"]
+  pkg_shortcuts["shortcuts"]
   pkg_signers["signers"]
   pkg_silent["silent"]
   pkg_startup["startup"]
@@ -69,7 +69,7 @@ flowchart TD
   pkg_onboarding --> pkg_mnemonic_entry
   pkg_onboarding --> pkg_wallet_import
   pkg_overview --> pkg_bitcoin_price
-  pkg_overview --> pkg_bull_quick_actions
+  pkg_overview --> pkg_shortcuts
   pkg_overview --> pkg_silent
   pkg_overview --> pkg_startup
   pkg_overview --> pkg_swap_feature
@@ -296,7 +296,6 @@ flowchart TD
 | [`bull_ark`](features/ark/pubspec.yaml) | `ark`, `background_tasks`, `bull_logger`, `bull_pricer`, `bull_ui`, `fees`, `legacy_storage`, `notifications`, `preferences`, `primitives`, `secrets`, `spend`, `sync` | — |
 | [`bull_exchange`](features/bull_exchange/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `exchange`, `fees`, `file_system`, `labels`, `preferences`, `primitives`, `satoshifier`, `secrets`, `spend`, `sync` | `bbx_api` |
 | [`bull_logs`](features/logs/pubspec.yaml) | `bull_logger`, `bull_ui`, `primitives` | — |
-| [`bull_quick_actions`](features/quick_actions/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`bull_recoverbull`](features/recoverbull/pubspec.yaml) | `backup_storage`, `bull_logger`, `bull_tor`, `bull_ui`, `file_system`, `legacy_storage`, `preferences`, `primitives`, `provisioning`, `recoverbull`, `screen_awake`, `screen_privacy`, `secrets` | — |
 | [`coins`](features/coins/pubspec.yaml) | `bull_logger`, `bull_ui`, `labels`, `preferences`, `primitives`, `secrets`, `sync` | — |
 | [`fees_feature`](features/fees/pubspec.yaml) | `bull_ui`, `fees`, `primitives` | — |
@@ -311,6 +310,7 @@ flowchart TD
 | [`scanning`](features/scanning/pubspec.yaml) | `bull_logger`, `bull_ui` | — |
 | [`send`](features/send/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_ui`, `electrum`, `fees`, `labels`, `preferences`, `primitives`, `rust_bindings`, `satoshifier`, `secrets`, `spend`, `swaps`, `sync` | `ark` |
 | [`settings`](features/settings/pubspec.yaml) | `background_tasks`, `bull_logger`, `bull_payjoin`, `bull_pricer`, `bull_reporting`, `bull_tor`, `bull_ui`, `electrum`, `exchange`, `notifications`, `preferences`, `primitives`, `screen_privacy`, `secrets`, `swaps`, `sync` | `legacy_storage` |
+| [`shortcuts`](features/shortcuts/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`signers`](features/signers/pubspec.yaml) | `bitbox_transport`, `bull_logger`, `bull_ui`, `legacy_storage`, `primitives`, `rust_bindings`, `satoshifier`, `screen_awake`, `secrets`, `sync` | — |
 | [`silent`](features/silent/pubspec.yaml) | `bull_logger`, `bull_ui`, `mempool`, `preferences`, `primitives`, `rust_bindings`, `secrets` | — |
 | [`startup`](features/startup/pubspec.yaml) | `bull_logger`, `bull_payjoin`, `bull_tor`, `bull_ui`, `legacy_storage`, `preferences`, `primitives`, `provisioning`, `screen_privacy`, `secrets`, `swaps`, `sync` | — |

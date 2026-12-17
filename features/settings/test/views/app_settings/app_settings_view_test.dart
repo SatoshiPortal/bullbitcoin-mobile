@@ -161,7 +161,7 @@ void main() {
         'Language',
         'Currency',
         'Enter amounts in',
-        'Quick Actions',
+        'Shortcuts',
         'Security PIN',
         'Tor Settings',
         'Dark Mode',

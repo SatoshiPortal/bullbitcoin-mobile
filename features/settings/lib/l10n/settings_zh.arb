@@ -160,5 +160,7 @@
   "permissionsTitle": "权限",
   "settingsSearchPermissionsKeywords": "通知|后台任务|电池|提醒",
   "errorReportingConsentTitle": "发送错误报告",
-  "errorReportingConsentDescription": "发送匿名化的错误报告和诊断日志，帮助修复问题。"
+  "errorReportingConsentDescription": "发送匿名化的错误报告和诊断日志，帮助修复问题。",
+  "settingsSearchShortcutsKeywords": "快速操作",
+  "quickActionsSettingsTitle": "快捷方式"
 }

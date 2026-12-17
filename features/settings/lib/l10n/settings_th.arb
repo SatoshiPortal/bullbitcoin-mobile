@@ -313,5 +313,7 @@
   "permissionsTitle": "สิทธิ์",
   "settingsSearchPermissionsKeywords": "การแจ้งเตือน|งานเบื้องหลัง|แบตเตอรี่|การเตือน",
   "errorReportingConsentTitle": "ส่งรายงานข้อผิดพลาด",
-  "errorReportingConsentDescription": "ส่งรายงานข้อผิดพลาดและบันทึกการวินิจฉัยที่ไม่ระบุตัวตนเพื่อช่วยแก้ไขปัญหา"
+  "errorReportingConsentDescription": "ส่งรายงานข้อผิดพลาดและบันทึกการวินิจฉัยที่ไม่ระบุตัวตนเพื่อช่วยแก้ไขปัญหา",
+  "settingsSearchShortcutsKeywords": "การดำเนินการด่วน",
+  "quickActionsSettingsTitle": "ทางลัด"
 }

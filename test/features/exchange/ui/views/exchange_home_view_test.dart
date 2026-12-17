@@ -107,7 +107,7 @@ ExchangeHomeView _dashboard({
   onHomeRefresh: onHomeRefresh,
   onOpenSettings: onOpenSettings,
   // The host's row; Wallet Home's quick actions are tested in their feature.
-  quickActions: (_) => const SizedBox.shrink(),
+  shortcuts: (_) => const SizedBox.shrink(),
   onExit: onExit,
 );
 
