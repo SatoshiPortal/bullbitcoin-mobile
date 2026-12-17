@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:settings/testing.dart';
@@ -104,6 +107,55 @@ void main() {
     ];
     expect(positions, orderedEquals([...positions]..sort()));
   });
+
+  testWidgets(
+    'keeps the last fee value until a same-context refresh completes',
+    (tester) async {
+      final next = Completer<String?>();
+      var reads = 0;
+      when(() => settingsCubit.state).thenReturn(_settingsState());
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<SettingsCubit>.value(
+              value: settingsCubit,
+              child: WalletSettingsView(
+                readFeeSourceLabel: (_) =>
+                    ++reads == 1 ? Future.value('Mempool') : next.future,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/fee',
+            name: 'bitcoinFeeSource',
+            builder: (_, _) => const SizedBox(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: settingsTestLocalizationsDelegates,
+          supportedLocales: SettingsLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Mempool'), findsOneWidget);
+      await tester.tap(find.text('Fee estimates'));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(reads, 2);
+      expect(find.text('Mempool'), findsOneWidget);
+      next.complete('Electrum');
+      await tester.pumpAndSettle();
+      expect(find.text('Mempool'), findsNothing);
+      expect(find.text('Electrum'), findsOneWidget);
+    },
+  );
 
   for (final label in ['Mempool', 'Electrum', null]) {
     testWidgets('Wallet displays the effective fee value: $label', (

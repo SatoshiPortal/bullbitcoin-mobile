@@ -66,23 +66,23 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
             ))
               if (item.id == SettingsItemId.feeSource)
                 FutureBuilder<String?>(
+                  key: ValueKey(feeSourceContext),
                   future: _feeSource,
                   builder: (context, snapshot) => SettingsListRow(
                     icon: item.icon,
                     title: item.title,
-                    status: snapshot.connectionState == ConnectionState.done
-                        ? snapshot.data
-                        : null,
+                    status: snapshot.data,
                     onTap: () async {
                       await FeesNavigation.openSettings(context);
                       if (!mounted || _feeSourceContext != feeSourceContext) {
                         return;
                       }
-                      setState(
-                        () => _feeSource = widget.readFeeSourceLabel?.call(
-                          loc.localeName,
-                        ),
+                      final next = widget.readFeeSourceLabel?.call(
+                        loc.localeName,
                       );
+                      setState(() {
+                        _feeSource = next;
+                      });
                     },
                   ),
                 )
