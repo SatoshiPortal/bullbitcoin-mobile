@@ -6,38 +6,80 @@ import 'package:material_ui/material_ui.dart';
 import 'test_app.dart';
 
 void main() {
+  Widget compactRow(String status) => BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: false,
+      isReady: true,
+    ),
+    writeUnit: (_) async => true,
+    child: BullTransactionListItem(
+      BullTransactionListItemData(
+        icon: Icons.arrow_downward,
+        iconBackgroundColor: testBullTheme.surface,
+        iconBorderColor: testBullTheme.border,
+        amount: BullAmount.signedSats(42000),
+        labels: const [],
+        networkLabel: 'SP',
+        networkColor: testBullTheme.surface,
+        status: BullTransactionStatusRow(label: status),
+        onTap: () {},
+      ),
+    ),
+  );
+
   testWidgets('long status and amount fit side by side on a narrow phone', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const status = '2 hours ago (Verifying)';
-    await tester.pumpWidget(
-      wrapWithTheme(
-        BullTransactionListItem(
-          BullTransactionListItemData(
-            icon: Icons.arrow_downward,
-            iconBackgroundColor: testBullTheme.surface,
-            iconBorderColor: testBullTheme.border,
-            amount: const Text('42,000 sats'),
-            labels: const [],
-            networkLabel: 'SP',
-            networkColor: testBullTheme.surface,
-            status: const BullTransactionStatusRow(label: status),
-            onTap: () {},
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(wrapWithTheme(compactRow(status)));
 
     expect(tester.takeException(), isNull);
     final row = tester.getRect(find.byType(BullTransactionListItem));
-    final amount = tester.getRect(find.text('42,000 sats'));
+    final amount = tester.getRect(find.byType(BullAmount));
     final caption = tester.getRect(find.text(status));
     expect(row.contains(caption.topLeft), isTrue);
     expect(caption.right, lessThan(row.right));
     expect(amount.right, lessThan(caption.left));
   });
+
+  for (final (status, expected) in [
+    ('Confirmed', const Rect.fromLTRB(476, 48, 584, 64)),
+    ('2 hours ago (Verifying)', const Rect.fromLTRB(308, 48, 584, 64)),
+  ]) {
+    testWidgets('fitting status keeps develop geometry: $status', (
+      tester,
+    ) async {
+      const width = 600.0;
+      await tester.binding.setSurfaceSize(const Size(width, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(wrapWithTheme(compactRow(status)));
+
+      // The unconstrained develop row ends 16 dp inside the row padding.
+      // Measure that same row on a wider surface as an additional check that
+      // the fitting status kept its natural width and centre-line position.
+      final statusText = find.text(status);
+      final amount = find.byType(BullAmount);
+      final row = find.byType(BullTransactionListItem);
+      final atPhone = tester.getRect(statusText);
+      final amountAtPhone = tester.getRect(amount);
+      final rowAtPhone = tester.getRect(row);
+      expect(atPhone, expected);
+      expect(amountAtPhone, const Rect.fromLTRB(74, 16, 239, 64));
+      await tester.binding.setSurfaceSize(const Size(900, 640));
+      await tester.pump();
+      final atWide = tester.getRect(statusText);
+      final rowAtWide = tester.getRect(row);
+      expect(atPhone.size, atWide.size);
+      expect(rowAtPhone.right - atPhone.right, 16);
+      expect(rowAtWide.right - atWide.right, 16);
+      expect(atPhone.top - rowAtPhone.top, atWide.top - rowAtWide.top);
+      expect(amountAtPhone, tester.getRect(amount));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('keeps the row, amount and status actions independent', (
     tester,
