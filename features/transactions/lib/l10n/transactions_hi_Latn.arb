@@ -819,5 +819,16 @@
   "txDetailsNetworkFee": "Network fees",
   "txDetailsLockupAmount": "Lock ki gayi rashi",
   "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
-  "txDetailsFeeAdjustment": "Fees ka samayojan"
+  "txDetailsFeeAdjustment": "Fees ka samayojan",
+  "activityTitle": "Gatividhi",
+  "activityFilters": "Filter",
+  "activityWallet": "Wallet ki gatividhi",
+  "activityOrders": "Exchange orders",
+  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
+  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
+  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
+  "activityReset": "Reset",
+  "activityApply": "Apply karo",
+  "activityReceive": "Prapt Karo",
+  "activityExchangeRail": "Exchange"
 }

@@ -359,5 +359,16 @@
   "txDetailsNetworkFee": "ქსელის საკომისიო",
   "txDetailsLockupAmount": "დაბლოკილი თანხა",
   "txDetailsUnconfidentialAddress": "არაკონფიდენციალური მისამართი",
-  "txDetailsFeeAdjustment": "საკომისიოს კორექტირება"
+  "txDetailsFeeAdjustment": "საკომისიოს კორექტირება",
+  "activityTitle": "აქტივობა",
+  "activityFilters": "ფილტრები",
+  "activityWallet": "საფულის აქტივობა",
+  "activityOrders": "ბირჟის შეკვეთები",
+  "activityEmptyTitle": "აქტივობა ჯერ არ არის",
+  "activityEmptyBody": "აქ გამოჩნდება თქვენ მიერ გაგზავნილი და მიღებული გადახდები და ბირჟის შეკვეთები.",
+  "activityNoMatches": "ამ ფილტრს არცერთი ტრანზაქცია არ შეესაბამება.",
+  "activityReset": "გადატვირთვა",
+  "activityApply": "გამოყენება",
+  "activityReceive": "მიღება",
+  "activityExchangeRail": "გაცვლა"
 }

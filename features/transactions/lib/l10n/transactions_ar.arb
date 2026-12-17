@@ -793,5 +793,16 @@
   "txDetailsNetworkFee": "رسوم الشبكة",
   "txDetailsLockupAmount": "مبلغ القفل",
   "txDetailsUnconfidentialAddress": "عنوان غير سري",
-  "txDetailsFeeAdjustment": "تسوية الرسوم"
+  "txDetailsFeeAdjustment": "تسوية الرسوم",
+  "activityTitle": "النشاط",
+  "activityFilters": "عوامل التصفية",
+  "activityWallet": "نشاط المحفظة",
+  "activityOrders": "طلبات التداول",
+  "activityEmptyTitle": "لا يوجد نشاط بعد",
+  "activityEmptyBody": "تظهر هنا المدفوعات التي ترسلها وتتلقاها، وكذلك طلبات التداول الخاصة بك.",
+  "activityNoMatches": "لا توجد معاملات تطابق عامل التصفية هذا.",
+  "activityReset": "إعادة تعيين",
+  "activityApply": "تطبيق",
+  "activityReceive": "الاستلام",
+  "activityExchangeRail": "الصرف"
 }

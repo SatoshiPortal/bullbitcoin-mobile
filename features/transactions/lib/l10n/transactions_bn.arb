@@ -819,5 +819,16 @@
   "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
   "txDetailsLockupAmount": "লকআপের পরিমাণ",
   "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা",
-  "txDetailsFeeAdjustment": "ফি সমন্বয়"
+  "txDetailsFeeAdjustment": "ফি সমন্বয়",
+  "activityTitle": "কার্যকলাপ",
+  "activityFilters": "ফিল্টার",
+  "activityWallet": "ওয়ালেটের কার্যকলাপ",
+  "activityOrders": "এক্সচেঞ্জ অর্ডার",
+  "activityEmptyTitle": "এখনও কোনো কার্যকলাপ নেই",
+  "activityEmptyBody": "আপনি যে পেমেন্ট পাঠান ও গ্রহণ করেন এবং আপনার এক্সচেঞ্জ অর্ডার এখানে দেখা যাবে।",
+  "activityNoMatches": "এই ফিল্টারের সঙ্গে কোনো লেনদেন মেলেনি।",
+  "activityReset": "রিসেট",
+  "activityApply": "প্রয়োগ করুন",
+  "activityReceive": "গ্রহণ করুন",
+  "activityExchangeRail": "বিনিময়"
 }

@@ -804,5 +804,16 @@
   "txDetailsNetworkFee": "नेटवर्क शुल्क",
   "txDetailsLockupAmount": "लॉक की गई राशि",
   "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
-  "txDetailsFeeAdjustment": "शुल्क समायोजन"
+  "txDetailsFeeAdjustment": "शुल्क समायोजन",
+  "activityTitle": "गतिविधि",
+  "activityFilters": "फ़िल्टर",
+  "activityWallet": "वॉलेट की गतिविधि",
+  "activityOrders": "एक्सचेंज ऑर्डर",
+  "activityEmptyTitle": "अभी कोई गतिविधि नहीं है",
+  "activityEmptyBody": "आपके भेजे और प्राप्त किए गए भुगतान और आपके एक्सचेंज ऑर्डर यहाँ दिखेंगे।",
+  "activityNoMatches": "इस फ़िल्टर से कोई लेनदेन मेल नहीं खाता।",
+  "activityReset": "रीसेट करें",
+  "activityApply": "लागू करें",
+  "activityReceive": "प्राप्त करें",
+  "activityExchangeRail": "विनिमय"
 }

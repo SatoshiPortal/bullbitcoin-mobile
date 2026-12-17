@@ -1392,5 +1392,27 @@
   "txDetailsFeeAdjustment": "Fee adjustment",
   "@txDetailsFeeAdjustment": {
     "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
-  }
+  },
+  "activityTitle": "Activity",
+  "@activityTitle": {},
+  "activityFilters": "Filters",
+  "@activityFilters": {},
+  "activityWallet": "Wallet activity",
+  "@activityWallet": {},
+  "activityOrders": "Exchange orders",
+  "@activityOrders": {},
+  "activityEmptyTitle": "No activity yet",
+  "@activityEmptyTitle": {},
+  "activityEmptyBody": "Payments you send and receive, and your exchange orders, show here.",
+  "@activityEmptyBody": {},
+  "activityNoMatches": "No transactions match this filter.",
+  "@activityNoMatches": {},
+  "activityReset": "Reset",
+  "@activityReset": {},
+  "activityApply": "Apply",
+  "@activityApply": {},
+  "activityReceive": "Receive",
+  "@activityReceive": {},
+  "activityExchangeRail": "Exchange",
+  "@activityExchangeRail": {}
 }

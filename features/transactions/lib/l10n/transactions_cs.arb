@@ -794,5 +794,16 @@
   "txDetailsNetworkFee": "Síťové poplatky",
   "txDetailsLockupAmount": "Uzamčená částka",
   "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
-  "txDetailsFeeAdjustment": "Úprava poplatků"
+  "txDetailsFeeAdjustment": "Úprava poplatků",
+  "activityTitle": "Aktivita",
+  "activityFilters": "Filtry",
+  "activityWallet": "Aktivita peněženky",
+  "activityOrders": "Příkazy na burze",
+  "activityEmptyTitle": "Zatím žádná aktivita",
+  "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
+  "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
+  "activityReset": "Obnovit",
+  "activityApply": "Použít",
+  "activityReceive": "Čeština",
+  "activityExchangeRail": "Čeština"
 }

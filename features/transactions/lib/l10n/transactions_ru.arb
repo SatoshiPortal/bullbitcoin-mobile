@@ -292,5 +292,16 @@
   "txDetailsNetworkFee": "Сетевые сборы",
   "txDetailsLockupAmount": "Заблокированная сумма",
   "txDetailsUnconfidentialAddress": "Неконфиденциальный адрес",
-  "txDetailsFeeAdjustment": "Корректировка комиссий"
+  "txDetailsFeeAdjustment": "Корректировка комиссий",
+  "activityTitle": "Активность",
+  "activityFilters": "Фильтры",
+  "activityWallet": "Активность кошелька",
+  "activityOrders": "Биржевые ордера",
+  "activityEmptyTitle": "Пока нет активности",
+  "activityEmptyBody": "Здесь отображаются отправленные и полученные платежи, а также ваши биржевые ордера.",
+  "activityNoMatches": "Нет транзакций, соответствующих этому фильтру.",
+  "activityReset": "Сбросить",
+  "activityApply": "Применить",
+  "activityReceive": "Получить",
+  "activityExchangeRail": "Обмен"
 }

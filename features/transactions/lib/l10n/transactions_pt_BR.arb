@@ -794,5 +794,16 @@
   "txDetailsNetworkFee": "Taxas de rede",
   "txDetailsLockupAmount": "Valor bloqueado",
   "txDetailsUnconfidentialAddress": "Endereço não confidencial",
-  "txDetailsFeeAdjustment": "Ajuste de taxas"
+  "txDetailsFeeAdjustment": "Ajuste de taxas",
+  "activityTitle": "Atividade",
+  "activityFilters": "Filtros",
+  "activityWallet": "Atividade da carteira",
+  "activityOrders": "Ordens de câmbio",
+  "activityEmptyTitle": "Ainda não há atividade",
+  "activityEmptyBody": "Os pagamentos que você envia e recebe e suas ordens de câmbio aparecem aqui.",
+  "activityNoMatches": "Nenhuma transação corresponde a este filtro.",
+  "activityReset": "Redefinir",
+  "activityApply": "Aplicar",
+  "activityReceive": "Receber",
+  "activityExchangeRail": "Troca"
 }

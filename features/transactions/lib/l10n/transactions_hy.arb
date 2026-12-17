@@ -287,5 +287,16 @@
   "txDetailsNetworkFee": "Ցանցի վճարներ",
   "txDetailsLockupAmount": "Կողպված գումար",
   "txDetailsUnconfidentialAddress": "Ոչ գաղտնի հասցե",
-  "txDetailsFeeAdjustment": "Միջնորդավճարների ճշգրտում"
+  "txDetailsFeeAdjustment": "Միջնորդավճարների ճշգրտում",
+  "activityTitle": "Գործունեություն",
+  "activityFilters": "Զտիչներ",
+  "activityWallet": "Դրամապանակի գործունեություն",
+  "activityOrders": "Բորսայի պատվերներ",
+  "activityEmptyTitle": "Դեռ գործունեություն չկա",
+  "activityEmptyBody": "Այստեղ կերևան ձեր ուղարկած և ստացած վճարումները, ինչպես նաև բորսայի պատվերները։",
+  "activityNoMatches": "Այս զտիչին համապատասխանող գործարքներ չկան։",
+  "activityReset": "Վերակայել",
+  "activityApply": "Կիրառել",
+  "activityReceive": "Ստանալ",
+  "activityExchangeRail": "Փոխանակում"
 }

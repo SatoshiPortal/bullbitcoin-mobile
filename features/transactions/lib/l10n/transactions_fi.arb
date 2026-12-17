@@ -291,5 +291,16 @@
   "txDetailsNetworkFee": "Verkkokulut",
   "txDetailsLockupAmount": "Lukittu summa",
   "txDetailsUnconfidentialAddress": "Ei-luottamuksellinen osoite",
-  "txDetailsFeeAdjustment": "Kuluoikaisu"
+  "txDetailsFeeAdjustment": "Kuluoikaisu",
+  "activityTitle": "Toiminta",
+  "activityFilters": "Suodattimet",
+  "activityWallet": "Lompakon toiminta",
+  "activityOrders": "Pörssitoimeksiannot",
+  "activityEmptyTitle": "Ei vielä toimintaa",
+  "activityEmptyBody": "Lähettämäsi ja vastaanottamasi maksut sekä pörssitoimeksiantosi näkyvät täällä.",
+  "activityNoMatches": "Mikään tapahtuma ei vastaa tätä suodatinta.",
+  "activityReset": "Nollaa",
+  "activityApply": "Käytä",
+  "activityReceive": "Vastaanota",
+  "activityExchangeRail": "Pörssi"
 }

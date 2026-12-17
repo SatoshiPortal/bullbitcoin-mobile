@@ -299,5 +299,16 @@
   "txDetailsNetworkFee": "Netzwerkgebühren",
   "txDetailsLockupAmount": "Gesperrter Betrag",
   "txDetailsUnconfidentialAddress": "Nicht vertrauliche Adresse",
-  "txDetailsFeeAdjustment": "Gebührenkorrektur"
+  "txDetailsFeeAdjustment": "Gebührenkorrektur",
+  "activityTitle": "Aktivität",
+  "activityFilters": "Filter",
+  "activityWallet": "Wallet-Aktivität",
+  "activityOrders": "Börsenaufträge",
+  "activityEmptyTitle": "Noch keine Aktivität",
+  "activityEmptyBody": "Hier siehst du deine gesendeten und empfangenen Zahlungen sowie deine Börsenaufträge.",
+  "activityNoMatches": "Keine Transaktionen entsprechen diesem Filter.",
+  "activityReset": "Zurücksetzen",
+  "activityApply": "Anwenden",
+  "activityReceive": "Empfangen",
+  "activityExchangeRail": "Handel"
 }

@@ -792,5 +792,16 @@
   "txDetailsNetworkFee": "Network ücretleri",
   "txDetailsLockupAmount": "Kilitlenen tutar",
   "txDetailsUnconfidentialAddress": "Gizli olmayan adres",
-  "txDetailsFeeAdjustment": "Ücret düzeltmesi"
+  "txDetailsFeeAdjustment": "Ücret düzeltmesi",
+  "activityTitle": "Etkinlik",
+  "activityFilters": "Filtreler",
+  "activityWallet": "Cüzdan etkinliği",
+  "activityOrders": "Borsa emirleri",
+  "activityEmptyTitle": "Henüz etkinlik yok",
+  "activityEmptyBody": "Gönderdiğin ve aldığın ödemeler ile borsa emirlerin burada görünür.",
+  "activityNoMatches": "Bu filtreye uyan işlem yok.",
+  "activityReset": "Sıfırla",
+  "activityApply": "Uygula",
+  "activityReceive": "Kabul Kabul Al",
+  "activityExchangeRail": "Exchange"
 }

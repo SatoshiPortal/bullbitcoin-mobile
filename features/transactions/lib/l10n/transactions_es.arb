@@ -352,5 +352,16 @@
   "txDetailsNetworkFee": "Comisiones de red",
   "txDetailsLockupAmount": "Importe bloqueado",
   "txDetailsUnconfidentialAddress": "Dirección no confidencial",
-  "txDetailsFeeAdjustment": "Ajuste de comisiones"
+  "txDetailsFeeAdjustment": "Ajuste de comisiones",
+  "activityTitle": "Actividad",
+  "activityFilters": "Filtros",
+  "activityWallet": "Actividad de la billetera",
+  "activityOrders": "Órdenes de intercambio",
+  "activityEmptyTitle": "Aún no hay actividad",
+  "activityEmptyBody": "Aquí verás los pagos que envías y recibes, y tus órdenes de intercambio.",
+  "activityNoMatches": "No hay transacciones que coincidan con este filtro.",
+  "activityReset": "Restablecer",
+  "activityApply": "Aplicar",
+  "activityReceive": "Recibir",
+  "activityExchangeRail": "Intercambio"
 }

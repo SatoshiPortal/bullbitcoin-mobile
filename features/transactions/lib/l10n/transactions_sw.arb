@@ -287,5 +287,16 @@
   "txDetailsNetworkFee": "Ada za mtandao",
   "txDetailsLockupAmount": "Kiasi kilichofungwa",
   "txDetailsUnconfidentialAddress": "Anwani isiyo ya siri",
-  "txDetailsFeeAdjustment": "Marekebisho ya ada"
+  "txDetailsFeeAdjustment": "Marekebisho ya ada",
+  "activityTitle": "Shughuli",
+  "activityFilters": "Vichujio",
+  "activityWallet": "Shughuli za pochi",
+  "activityOrders": "Maagizo ya kubadilisha fedha",
+  "activityEmptyTitle": "Bado hakuna shughuli",
+  "activityEmptyBody": "Malipo unayotuma na kupokea, pamoja na maagizo yako ya kubadilisha fedha, yanaonekana hapa.",
+  "activityNoMatches": "Hakuna miamala inayolingana na kichujio hiki.",
+  "activityReset": "Weka upya",
+  "activityApply": "Tumia",
+  "activityReceive": "Pokea",
+  "activityExchangeRail": "Exchange"
 }
