@@ -187,5 +187,18 @@
   "sendTotalDebited": "Débito total",
   "copiedToClipboard": "Copiado para a área de transferência",
   "txDetailsShare": "Compartilhar",
-  "viewerViewInExplorer": "Ver no explorador"
+  "viewerViewInExplorer": "Ver no explorador",
+  "sendTo": "Para",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "A partir de",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Consolidar a carteira"
 }

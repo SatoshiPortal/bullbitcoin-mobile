@@ -93,5 +93,9 @@
   "sendTotalDebited": "Débito total",
   "copiedToClipboard": "Copiado para a área de transferência",
   "txDetailsShare": "Partilhar",
-  "viewerViewInExplorer": "Ver no explorador"
+  "viewerViewInExplorer": "Ver no explorador",
+  "sendTo": "Para",
+  "sendFrom": "A partir de",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Consolidar a carteira"
 }

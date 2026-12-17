@@ -190,5 +190,18 @@
   "sendTotalDebited": "Kul debit",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "txDetailsShare": "Share karein",
-  "viewerViewInExplorer": "Explorer mein dekho"
+  "viewerViewInExplorer": "Explorer mein dekho",
+  "sendTo": "Ko",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "Se",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Wallet samekit karein"
 }

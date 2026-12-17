@@ -186,5 +186,18 @@
   "sendTotalDebited": "Celková odepsaná částka",
   "copiedToClipboard": "Zkopírováno do schránky",
   "txDetailsShare": "Sdílet",
-  "viewerViewInExplorer": "Zobrazit v prohlížeči"
+  "viewerViewInExplorer": "Zobrazit v prohlížeči",
+  "sendTo": "V",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "Odhlásit se",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "ČEŠTINA",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Konsolidovat peněženku"
 }

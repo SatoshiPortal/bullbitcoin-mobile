@@ -95,5 +95,9 @@
   "sendTotalDebited": "Addebito totale",
   "copiedToClipboard": "Copiato negli appunti",
   "txDetailsShare": "Condividi",
-  "viewerViewInExplorer": "Visualizza nell'explorer"
+  "viewerViewInExplorer": "Visualizza nell'explorer",
+  "sendTo": "A",
+  "sendFrom": "Da",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Consolida il portafoglio"
 }

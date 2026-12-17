@@ -85,5 +85,9 @@
   "sendTotalDebited": "Jumla ya kiasi kitakachokatwa",
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
   "txDetailsShare": "Shiriki",
-  "viewerViewInExplorer": "Tazama kwenye kivinjari"
+  "viewerViewInExplorer": "Tazama kwenye kivinjari",
+  "sendTo": "Kwenda",
+  "sendFrom": "Kutoka",
+  "swapMax": "KIWANGO CHA JUU",
+  "consolidationRequiredTitle": "Unganisha pochi"
 }

@@ -186,5 +186,18 @@
   "sendTotalDebited": "총 출금액",
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "txDetailsShare": "공유",
-  "viewerViewInExplorer": "탐색기에서 보기"
+  "viewerViewInExplorer": "탐색기에서 보기",
+  "sendTo": "으로",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "내 계정",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "최대",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "지갑 통합"
 }

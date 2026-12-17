@@ -94,5 +94,9 @@
   "sendTotalDebited": "Gesamtbelastung",
   "copiedToClipboard": "In die Zwischenablage kopiert",
   "txDetailsShare": "Teilen",
-  "viewerViewInExplorer": "Im Explorer anzeigen"
+  "viewerViewInExplorer": "Im Explorer anzeigen",
+  "sendTo": "An",
+  "sendFrom": "Von",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Wallet konsolidieren"
 }

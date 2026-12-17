@@ -167,5 +167,12 @@
   "sendTotalDebited": "Débito total",
   "copiedToClipboard": "Copiado al portapapeles",
   "txDetailsShare": "Compartir",
-  "viewerViewInExplorer": "Ver en explorador"
+  "viewerViewInExplorer": "Ver en explorador",
+  "sendTo": "A",
+  "sendEdit": "Editar",
+  "sendAmountSetByRequest": "Monto fijado por la solicitud de pago",
+  "sendBalance": "Saldo",
+  "sendFrom": "Desde",
+  "swapMax": "MÁX",
+  "consolidationRequiredTitle": "Consolidar la billetera"
 }

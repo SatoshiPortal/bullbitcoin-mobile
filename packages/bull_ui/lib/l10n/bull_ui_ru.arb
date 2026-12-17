@@ -93,5 +93,9 @@
   "sendTotalDebited": "Общая сумма списания",
   "copiedToClipboard": "Скопировано в буфер обмена",
   "txDetailsShare": "Поделиться",
-  "viewerViewInExplorer": "Посмотреть в обозревателе"
+  "viewerViewInExplorer": "Посмотреть в обозревателе",
+  "sendTo": "В",
+  "sendFrom": "Из",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Консолидировать кошелёк"
 }

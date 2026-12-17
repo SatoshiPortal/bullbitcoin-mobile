@@ -91,5 +91,9 @@
   "sendTotalDebited": "ჯამური ჩამოჭრა",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
   "txDetailsShare": "გაზიარება",
-  "viewerViewInExplorer": "Დათვალიერება ექსპლორერში"
+  "viewerViewInExplorer": "Დათვალიერება ექსპლორერში",
+  "sendTo": "სად",
+  "sendFrom": "საიდან",
+  "swapMax": "მაქს.",
+  "consolidationRequiredTitle": "საფულის კონსოლიდაცია"
 }

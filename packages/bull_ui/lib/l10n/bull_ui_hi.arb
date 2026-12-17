@@ -187,5 +187,18 @@
   "sendTotalDebited": "कुल डेबिट",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
   "txDetailsShare": "शेयर करें",
-  "viewerViewInExplorer": "एक्सप्लोरर में देखें"
+  "viewerViewInExplorer": "एक्सप्लोरर में देखें",
+  "sendTo": "को",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "से",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "मैक्स",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "वॉलेट समेकित करें"
 }

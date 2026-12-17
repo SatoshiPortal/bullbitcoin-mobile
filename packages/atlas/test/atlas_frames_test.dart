@@ -2150,41 +2150,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Send Amount gates Continue on the current entry', (
+  testWidgets('Send Amount is read-only and Continue selects a fixture', (
     tester,
   ) async {
-    await pumpVariant(tester, 'send-payment', 'amount');
-    final field = find.byType(TextField);
-    bool enabled() =>
-        tester
-            .widget<SendPaymentPage>(find.byType(SendPaymentPage))
-            .onContinue !=
-        null;
-    expect(enabled(), isTrue);
-    for (final input in ['', '0']) {
-      await tester.enterText(field, input);
-      await tester.pump();
-      expect(enabled(), isFalse, reason: 'entry "$input"');
-    }
-    await tester.enterText(field, '12500');
-    await tester.pump();
-    expect(enabled(), isTrue);
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: 'not an amount',
-        composing: TextRange(start: 0, end: 13),
-        selection: TextSelection.collapsed(offset: 13),
+    final entry = entryOf('send-payment');
+    (String, String)? selected;
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: {entry.id: 'amount'},
+        onSelected: (id, value) => selected = (id, value),
+        child: frameOf(entry.id)(entry),
       ),
     );
-    await tester.pump();
-    expect(enabled(), isFalse);
-    await tester.enterText(field, '25000');
-    await tester.pump();
-    expect(enabled(), isTrue);
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    expect(selected, ('send-payment', 'confirm'));
+    expect(_location(tester), entry.path);
   });
 
-  for (final variant in ['amount', 'invoice-amount']) {
-    testWidgets('Send $variant offers and selects eligible sources', (
+  for (final variant in ['amount', 'amount-liquid', 'invoice-amount']) {
+    testWidgets('Send $variant presents a fixed wallet and amount', (
       tester,
     ) async {
       await pumpVariant(tester, 'send-payment', variant);
@@ -2195,16 +2181,14 @@ void main() {
         demoBitcoinWalletId,
         demoLiquidWalletId,
       ]);
-      expect(picker().value, demoBitcoinWalletId);
-      expect(picker().onChanged, isNotNull);
-      await tester.tap(dropdown);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Instant payments').last);
-      await tester.pumpAndSettle();
-      expect(picker().value, demoLiquidWalletId);
+      expect(
+        picker().value,
+        variant == 'amount-liquid' ? demoLiquidWalletId : demoBitcoinWalletId,
+      );
+      expect(picker().onChanged, isNull);
       final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
-      expect(page.showSettings, isFalse);
-      expect(page.onContinue, isNotNull);
+      expect(page.showSettings, variant == 'amount');
+      expect(page.onContinue != null, variant == 'amount');
     });
   }
 
@@ -2396,7 +2380,7 @@ void main() {
         );
         expect(page.recipientReady, isTrue);
         expect(page.showMax, variant == 'amount');
-        expect(page.onContinue, isNotNull);
+        expect(page.onContinue != null, variant == 'amount');
       }
       expect(_location(tester), '/send');
       expect(tester.takeException(), isNull);

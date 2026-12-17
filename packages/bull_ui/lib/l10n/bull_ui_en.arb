@@ -699,5 +699,29 @@
   "viewerViewInExplorer": "View in explorer",
   "@viewerViewInExplorer": {
     "description": "Button to open address or transaction in block explorer"
+  },
+  "sendTo": "To",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendEdit": "Edit",
+  "@sendEdit": {},
+  "sendAmountSetByRequest": "Amount set by the payment request",
+  "@sendAmountSetByRequest": {
+    "description": "Send payment form"
+  },
+  "sendBalance": "Balance",
+  "@sendBalance": {},
+  "sendFrom": "From",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Consolidate the wallet",
+  "@consolidationRequiredTitle": {
+    "description": "Title of the message prompting the user to consolidate their Liquid wallet"
   }
 }

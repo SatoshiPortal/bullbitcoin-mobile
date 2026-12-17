@@ -8,6 +8,7 @@ abstract final class AtlasFixtureVariants {
       'address-recognized': 'Recognized recipient',
       'address-invalid': 'Invalid recipient',
       'amount': 'Amount',
+      'amount-liquid': 'Liquid wallet amount',
       'invoice-amount': 'Invoice amount',
       'confirm': 'Confirm',
     },

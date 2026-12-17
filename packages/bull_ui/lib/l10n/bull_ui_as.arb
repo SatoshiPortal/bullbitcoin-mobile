@@ -163,5 +163,12 @@
   "sendTotalDebited": "মুঠ ডেবিট",
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "txDetailsShare": "শ্বেয়াৰ কৰক",
-  "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক"
+  "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
+  "sendTo": "লৈ",
+  "sendFrom": "পৰা",
+  "swapMax": "সৰ্বোচ্চ",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "ৱালেট একত্ৰিত কৰক"
 }

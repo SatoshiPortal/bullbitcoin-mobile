@@ -92,5 +92,9 @@
   "sendTotalDebited": "Kokonaisveloitus",
   "copiedToClipboard": "Kopioitu leikepöydälle",
   "txDetailsShare": "Jaa",
-  "viewerViewInExplorer": "Näytä selaimessa"
+  "viewerViewInExplorer": "Näytä selaimessa",
+  "sendTo": "Vastaanottaja",
+  "sendFrom": "Lähettäjä",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Yhdistä lompakko"
 }

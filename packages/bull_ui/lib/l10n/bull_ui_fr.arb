@@ -168,5 +168,12 @@
   "sendTotalDebited": "Débit total",
   "copiedToClipboard": "Copié dans le presse-papiers",
   "txDetailsShare": "Partager",
-  "viewerViewInExplorer": "Voir dans l'explorateur"
+  "viewerViewInExplorer": "Voir dans l'explorateur",
+  "sendTo": "À",
+  "sendEdit": "Modifier",
+  "sendAmountSetByRequest": "Montant fixé par la demande de paiement",
+  "sendBalance": "Solde",
+  "sendFrom": "De",
+  "swapMax": "MAX",
+  "consolidationRequiredTitle": "Consolider le portefeuille"
 }

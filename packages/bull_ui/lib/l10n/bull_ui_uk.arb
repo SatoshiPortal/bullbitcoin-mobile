@@ -93,5 +93,9 @@
   "sendTotalDebited": "Загальна сума списання",
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "txDetailsShare": "Поділитися",
-  "viewerViewInExplorer": "Переглянути в оглядачі"
+  "viewerViewInExplorer": "Переглянути в оглядачі",
+  "sendTo": "До",
+  "sendFrom": "З",
+  "swapMax": "МАКС",
+  "consolidationRequiredTitle": "Консолідувати гаманець"
 }

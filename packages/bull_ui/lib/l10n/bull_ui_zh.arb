@@ -92,5 +92,9 @@
   "sendTotalDebited": "总扣款",
   "copiedToClipboard": "已复制到剪贴板",
   "txDetailsShare": "分享",
-  "viewerViewInExplorer": "在浏览器中查看"
+  "viewerViewInExplorer": "在浏览器中查看",
+  "sendTo": "致",
+  "sendFrom": "摘自",
+  "swapMax": "最大",
+  "consolidationRequiredTitle": "整合钱包"
 }

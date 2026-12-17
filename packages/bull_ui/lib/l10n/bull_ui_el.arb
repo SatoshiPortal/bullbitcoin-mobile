@@ -186,5 +186,18 @@
   "sendTotalDebited": "Συνολική χρέωση",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "txDetailsShare": "Κοινοποίηση",
-  "viewerViewInExplorer": "Προβολή στον εξερευνητή"
+  "viewerViewInExplorer": "Προβολή στον εξερευνητή",
+  "sendTo": "Για να",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "Από",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Ενοποίηση πορτοφολιού"
 }

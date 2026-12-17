@@ -187,5 +187,18 @@
   "sendTotalDebited": "মোট ডেবিট",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "txDetailsShare": "শেয়ার করুন",
-  "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন"
+  "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
+  "sendTo": "প্রাপক",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "প্রেরক",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "সর্বোচ্চ",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "ওয়ালেট একত্রিত করুন"
 }

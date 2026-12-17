@@ -186,5 +186,18 @@
   "sendTotalDebited": "Toplam borç",
   "copiedToClipboard": "Panoya kopyalandı",
   "txDetailsShare": "Paylaş",
-  "viewerViewInExplorer": "Gezginde görüntüle"
+  "viewerViewInExplorer": "Gezginde görüntüle",
+  "sendTo": "To",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "From",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Cüzdanı birleştir"
 }

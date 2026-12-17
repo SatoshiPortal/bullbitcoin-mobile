@@ -85,5 +85,9 @@
   "sendTotalDebited": "Tổng ghi nợ",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
   "txDetailsShare": "Chia sẻ",
-  "viewerViewInExplorer": "Xem trong trình duyệt"
+  "viewerViewInExplorer": "Xem trong trình duyệt",
+  "sendTo": "Đến",
+  "sendFrom": "Từ",
+  "swapMax": "TỐI ĐA",
+  "consolidationRequiredTitle": "Hợp nhất ví"
 }

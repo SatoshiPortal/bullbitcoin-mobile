@@ -86,5 +86,9 @@
   "sendTotalDebited": "Ընդհանուր գանձում",
   "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
   "txDetailsShare": "Կիսվել",
-  "viewerViewInExplorer": "Դիտել հետախույզում"
+  "viewerViewInExplorer": "Դիտել հետախույզում",
+  "sendTo": "Ում",
+  "sendFrom": "Ումից",
+  "swapMax": "ԱՌԱՎԵԼԱԳՈՒՅՆ",
+  "consolidationRequiredTitle": "Համախմբել դրամապանակը"
 }

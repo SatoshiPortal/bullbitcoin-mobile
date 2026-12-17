@@ -147,5 +147,15 @@
   "sendTotalDebited": "Обща сума за дебитиране",
   "copiedToClipboard": "Копирано в клипборда",
   "txDetailsShare": "Споделяне",
-  "viewerViewInExplorer": "Виж в експлорър"
+  "viewerViewInExplorer": "Виж в експлорър",
+  "sendTo": "До",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "От",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "МАКС",
+  "consolidationRequiredTitle": "Консолидиране на портфейла"
 }

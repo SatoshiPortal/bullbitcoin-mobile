@@ -187,5 +187,18 @@
   "sendTotalDebited": "مجموع برداشت",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "txDetailsShare": "اشتراک‌گذاری",
-  "viewerViewInExplorer": "مشاهده در اکسپلورر"
+  "viewerViewInExplorer": "مشاهده در اکسپلورر",
+  "sendTo": "برای",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "از",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "تجمیع کیف پول"
 }
