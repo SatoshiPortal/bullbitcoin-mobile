@@ -961,6 +961,13 @@ void main() {
       expect(tester.widget<Switch>(toggle).value, isTrue);
       if (!enabled) await tap(toggle);
       await tap(back);
+      final nudge = find.byType(SpScanNudgeCard);
+      expect(nudge, enabled ? findsNothing : findsOneWidget);
+      if (!enabled) {
+        expect(find.text('Last scanned 8 hours ago'), findsOneWidget);
+        await tap(find.descendant(of: nudge, matching: find.text('Scan')));
+        expect(_location(tester), wallet.path);
+      }
       await tap(find.text('Receive'));
       expect(
         find.text(

@@ -8,6 +8,7 @@ const spDemoElectrum = 'ssl://electrum.example.invalid:50002';
 const spDemoMinBirthday = 709632;
 const spDemoTip = 970000;
 const spDemoLastScanned = spDemoTip - 48;
+const spDemoScanAge = Duration(minutes: (spDemoTip - spDemoLastScanned) * 10);
 const _blocksPerDay = 144;
 
 final List<SpScanHeightTick> spDemoScanTicks = List.unmodifiable([

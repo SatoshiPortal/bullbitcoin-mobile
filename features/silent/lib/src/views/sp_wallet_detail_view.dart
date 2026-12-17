@@ -3,10 +3,7 @@ import 'dart:async';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
-        BullButtonSize,
         BullFadingLinearProgress,
-        BullShapesX,
         BullThemeX,
         BullTypographyX,
         Gap,
@@ -252,46 +249,10 @@ class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
       chainTip: widget.chainTip,
     ).lastScannedEstimate();
     final ago = bullTimeAgo(context, estimate ?? DateTime.now());
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: context.bull.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.silentLoc.silentLastScannedAgo(ago),
-                  // onSurface, not outline: the card sits on a grey surface and
-                  // the muted colour disappeared into it. This reads near-white
-                  // in dark and dark in light, unlike a hardcoded white.
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                ),
-              ),
-              const Gap(8),
-              // A filled pill, deliberately unlike the outlined Receive and
-              // Send actions: this is a prompt, not a peer of them. It starts
-              // the scan here rather than routing away: the user stays on the
-              // activity list and the card gives way to the progress strip.
-              BullButton.primary(
-                size: BullButtonSize.small,
-                compact: true,
-                label: context.silentLoc.silentScan,
-                onPressed: () => context.read<SpCubit>().scan(),
-                textStyle: context.bullType.label,
-              ),
-            ],
-          ),
-        ),
-      ),
+    return SpScanNudgeCard(
+      description: context.silentLoc.silentLastScannedAgo(ago),
+      scanLabel: context.silentLoc.silentScan,
+      onScan: () => context.read<SpCubit>().scan(),
     );
   }
 }

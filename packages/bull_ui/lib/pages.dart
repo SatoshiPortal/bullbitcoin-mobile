@@ -487,6 +487,7 @@ export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
         SpActivityRow,
         SpActivityStatus,
+        SpScanNudgeCard,
         SpWalletDetailCopy,
         SpWalletDetailPage,
         spActivityItemData;

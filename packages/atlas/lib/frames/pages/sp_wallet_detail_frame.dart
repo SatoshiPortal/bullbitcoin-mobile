@@ -90,6 +90,15 @@ Widget _wallet(BuildContext context) {
     ),
     isLoading: false,
     scanStatus: display.silentHasScanned ? 'Scan behind' : 'Scan needed',
+    scanNudge: display.silentHasScanned && !display.silentAutoScan
+        ? SpScanNudgeCard(
+            description:
+                'Last scanned ${bullTimeAgo(context, display.clock.subtract(spDemoScanAge), clock: display.clock)}',
+            scanLabel: 'Scan',
+            // The Atlas has no live scanner.
+            onScan: () {},
+          )
+        : null,
     validation: SpHeaderValidationCard(
       title: spDemoHeaderStatus,
       failed: false,

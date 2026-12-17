@@ -69,6 +69,55 @@ class SpActivityStatus extends StatelessWidget {
   }
 }
 
+class SpScanNudgeCard extends StatelessWidget {
+  final String description;
+  final String scanLabel;
+  final VoidCallback onScan;
+
+  const SpScanNudgeCard({
+    super.key,
+    required this.description,
+    required this.scanLabel,
+    required this.onScan,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    child: Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: context.bull.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.bullShapes.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                description,
+                style: context.bullType.body.copyWith(
+                  color: context.bull.onSurface,
+                ),
+              ),
+            ),
+            const Gap(8),
+            BullButton.primary(
+              size: BullButtonSize.small,
+              compact: true,
+              label: scanLabel,
+              onPressed: onScan,
+              textStyle: context.bullType.label,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
   final Widget balance;
