@@ -4468,5 +4468,8 @@
   "walletSpendBusy": "ওয়ালেট ব্যস্ত। একটু পরে আবার চেষ্টা করুন।",
   "walletTypeBitcoinNetwork": "বিটকয়েন নেটওয়ার্ক",
   "walletTypeWatchOnly": "শুধু পর্যবেক্ষণ",
-  "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী"
+  "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
+  "walletDetailLiquidNote": "খরচের জন্য। আপনার সঞ্চয় বিটকয়েনে রাখুন।",
+  "walletDetailLiquidWhy": "কেন?",
+  "walletDetailConsolidationHint": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থিতিশীল করতে পারে।"
 }
