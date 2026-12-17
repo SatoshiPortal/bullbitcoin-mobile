@@ -29,7 +29,12 @@ export 'pages/activity/pending_transaction_page.dart'
         TransactionPaymentStatus,
         transactionSwapProgress;
 export 'pages/ark/ark_account_page.dart'
-    show ArkAccountCopy, ArkAccountData, ArkAccountPage;
+    show
+        ArkAccountCopy,
+        ArkAccountData,
+        ArkAccountPage,
+        ArkFiatEquivalent,
+        ArkWalletArtwork;
 export 'pages/ark/ark_activity_page.dart'
     show
         ArkActivityCopy,
@@ -45,6 +50,8 @@ export 'pages/ark/ark_board_page.dart'
     show ArkBoardData, ArkBoardReviewData, ArkBoardPage;
 export 'pages/ark/ark_claim_recovery_page.dart'
     show ArkClaimRecoveryCopy, ArkClaimRecoveryData, ArkClaimRecoveryPage;
+export 'pages/ark/ark_details_amount_hero.dart' show ArkDetailsAmountHero;
+export 'pages/ark/ark_exit_details_page.dart' show ArkExitDetailsPage;
 export 'pages/ark/ark_exit_request_page.dart'
     show
         ArkExitChoiceData,
@@ -82,7 +89,16 @@ export 'pages/ark/ark_payment_page.dart'
 export 'pages/ark/ark_receive_page.dart'
     show ArkReceiveAmountField, ArkReceiveCopy, ArkReceiveData, ArkReceivePage;
 export 'pages/ark/ark_review_facts.dart'
-    show ArkReviewFact, ArkReviewFacts, ArkReviewHeader;
+    show
+        ArkReviewAddressRow,
+        ArkReviewAmount,
+        ArkReviewCopyRow,
+        ArkReviewFact,
+        ArkReviewFacts,
+        ArkReviewFeeRow,
+        ArkReviewHeader,
+        ArkReviewRow,
+        ArkReviewTable;
 export 'pages/ark/ark_settings_page.dart'
     show ArkNextRoundCard, ArkSettingsCopy, ArkSettingsData, ArkSettingsPage;
 export 'pages/ark/ark_unavailable_page.dart'
