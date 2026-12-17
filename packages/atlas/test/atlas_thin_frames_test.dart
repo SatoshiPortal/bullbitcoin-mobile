@@ -104,8 +104,6 @@ const Set<_Violation> _allowedViolations = {
   ),
   ('backup_seed_viewer_frame.dart', 'BullConfirmDialog', 'bull-composition'),
   ('backup_settings_frame.dart', 'BullSettingsEntryItem', 'bull-composition'),
-  ('exchange_dashboard_frame.dart', 'BullQuickAction', 'bull-composition'),
-  ('exchange_dashboard_frame.dart', 'BullQuickActionBar', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
   ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('exchange_default_wallets_frame.dart', 'BullButton', 'bull-composition'),

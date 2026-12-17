@@ -62,8 +62,8 @@ import 'package:bb_mobile/router.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkFacade, ArkAccountId;
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullTopBar, bullUiLocalizationsDelegate;
@@ -130,7 +130,7 @@ class _Silent extends Mock implements Silent {}
 
 class Wallets extends Mock implements RecoverBullWalletPort {}
 
-class Memory implements QuickActionsStorage {
+class Memory implements ShortcutsStorage {
   @override
   Future<String?> read(String key) async => null;
   @override
@@ -268,7 +268,7 @@ void main() {
       final exchange = _ExchangeAccess();
       final wallets = Wallets();
       var promptFactories = 0;
-      final quickActions = QuickActionsFeature.mount(
+      final shortcuts = ShortcutsFeature.mount(
         storage: Memory(),
         warning: (_) {},
         isIOS: false,
@@ -287,8 +287,8 @@ void main() {
           listAnnouncements: (_) async => const Ok([]),
         ),
       );
-      locator.registerSingleton<QuickActionsFeature>(
-        quickActions,
+      locator.registerSingleton<ShortcutsFeature>(
+        shortcuts,
         dispose: (owner) => owner.close(),
       );
       FakeSecureStoragePlatform().install();
@@ -545,7 +545,7 @@ void main() {
         await locator.unregister<SignersFeature>();
         await signerServices.reset();
         await locator.unregister<Exchange>();
-        await locator.unregister<QuickActionsFeature>();
+        await locator.unregister<ShortcutsFeature>();
         await locator.unregister<RecoverBullFeature>();
         await locator.unregister<NetworkFeature>();
         await locator.unregister<FeesFeature>();
@@ -754,7 +754,7 @@ void main() {
               routerConfig: router,
               theme: ThemeData(extensions: testBullExtensions),
               localizationsDelegates: const [
-                QuickActionsLocalizations.delegate,
+                ShortcutsLocalizations.delegate,
                 bullUiLocalizationsDelegate,
                 ...appLocalizationsDelegates,
               ],

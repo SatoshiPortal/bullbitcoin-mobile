@@ -178,7 +178,7 @@
   "settingsPayjoinMinutesUnit": "min",
   "electrumRegtest": "Regtest",
   "networkSelectorTitle": "Réseau",
-  "quickActionsSettingsTitle": "Actions rapides",
+  "quickActionsSettingsTitle": "Raccourcis",
   "bitcoinSettingsAutoTransferTitle": "Échange automatique",
   "settingsDarkModeTitle": "Mode sombre",
   "settingsSourceCodeTitle": "Code source",
@@ -207,5 +207,6 @@
   "networkRestartDialogTitle": "Redémarrage requis",
   "networkRestartDialogAction": "Fermer l’application",
   "errorReportingConsentTitle": "Envoyer des rapports d’erreur",
-  "errorReportingConsentDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes."
+  "errorReportingConsentDescription": "Envoyez des rapports d’erreur et des journaux de diagnostic anonymisés pour aider à corriger les problèmes.",
+  "settingsSearchShortcutsKeywords": "Actions rapides"
 }

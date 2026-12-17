@@ -23,9 +23,9 @@ Widget walletHomeUseCase(BuildContext context) {
         onRefresh: () async {},
         headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
         header: WalletHomeTopSection(
-          actions: BullQuickActionBar(
+          actions: BullShortcutBar(
             children: [
-              BullQuickAction(
+              BullShortcut(
                 label: 'Swap',
                 icon: Icons.swap_horiz,
                 onPressed: () {},

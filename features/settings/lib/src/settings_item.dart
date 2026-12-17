@@ -34,7 +34,7 @@ import 'settings_menu.dart';
 enum SettingsItemId {
   exchange,
   exchangeAccountSettings,
-  quickActions,
+  shortcuts,
   backup,
   startBackup,
   recoverbull,
@@ -239,7 +239,7 @@ List<SettingsItem> buildSettingsItems({
       title: appSection,
       path: path(SettingsItemSection.root, appSection),
       icon: Icons.app_settings_alt,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchAppSettingsKeywords,
         english.settingsSearchAppSettingsKeywords,
@@ -330,7 +330,8 @@ List<SettingsItem> buildSettingsItems({
       title: walletSection,
       path: path(SettingsItemSection.root, walletSection),
       icon: Icons.currency_bitcoin,
-      open: (context) => context.pushNamed(SettingsRoute.walletSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.walletSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchWalletSettingsKeywords,
         english.settingsSearchWalletSettingsKeywords,
@@ -488,7 +489,8 @@ List<SettingsItem> buildSettingsItems({
         localization.bitcoinSettingsPayjoinTitle,
       ),
       icon: Icons.compare_arrows,
-      open: (context) => context.pushNamed(SettingsRoute.payjoinSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.payjoinSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPayjoinKeywords,
         english.settingsSearchPayjoinKeywords,
@@ -646,7 +648,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.settingsLanguageTitle,
       path: path(SettingsItemSection.app, localization.settingsLanguageTitle),
       icon: Icons.language,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchLanguageKeywords,
         english.settingsSearchLanguageKeywords,
@@ -660,7 +662,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.settingsCurrencyTitle,
       path: path(SettingsItemSection.app, localization.settingsCurrencyTitle),
       icon: Icons.attach_money,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchCurrencyKeywords,
         english.settingsSearchCurrencyKeywords,
@@ -669,7 +671,7 @@ List<SettingsItem> buildSettingsItems({
       isInlineControl: true,
     ),
     SettingsItem(
-      id: SettingsItemId.quickActions,
+      id: SettingsItemId.shortcuts,
       section: SettingsItemSection.app,
       title: localization.quickActionsSettingsTitle,
       path: path(
@@ -677,11 +679,12 @@ List<SettingsItem> buildSettingsItems({
         localization.quickActionsSettingsTitle,
       ),
       icon: Icons.tune,
-      open: (context) => context.pushNamed(SettingsRoute.quickActions.name),
-      keywords: [
-        localization.quickActionsSettingsTitle,
-        english.quickActionsSettingsTitle,
-      ],
+      open: (context) => context.pushNamed(SettingsRoute.shortcuts.routeName),
+      keywords: _keywords(
+        localization.settingsSearchShortcutsKeywords,
+        english.settingsSearchShortcutsKeywords,
+        [english.quickActionsSettingsTitle],
+      ),
     ),
     SettingsItem(
       id: SettingsItemId.securityPin,
@@ -719,7 +722,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.settingsDarkModeTitle,
       path: path(SettingsItemSection.app, localization.settingsDarkModeTitle),
       icon: Icons.palette,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchThemeKeywords,
         english.settingsSearchThemeKeywords,
@@ -740,7 +743,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsScreenPrivacyTitle,
       ),
       icon: Icons.screenshot_monitor,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchScreenPrivacyKeywords,
         english.settingsSearchScreenPrivacyKeywords,
@@ -758,7 +761,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsPaymentAnimationsTitle,
       ),
       icon: Icons.animation,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPaymentAnimationsKeywords,
         english.settingsSearchPaymentAnimationsKeywords,
@@ -775,7 +778,7 @@ List<SettingsItem> buildSettingsItems({
         localization.errorReportingConsentTitle,
       ),
       icon: Icons.bug_report_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
         english.settingsSearchErrorReportingKeywords,
@@ -791,7 +794,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.permissionsTitle,
       path: path(SettingsItemSection.app, localization.permissionsTitle),
       icon: Icons.verified_user_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchPermissionsKeywords,
         english.settingsSearchPermissionsKeywords,
@@ -808,7 +811,8 @@ List<SettingsItem> buildSettingsItems({
           localization.appSettingsDevModeTitle,
         ),
         icon: Icons.logo_dev,
-        open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.appSettings.routeName),
         keywords: _keywords(
           localization.settingsSearchDevModeKeywords,
           english.settingsSearchDevModeKeywords,
@@ -824,7 +828,8 @@ List<SettingsItem> buildSettingsItems({
         title: localization.networkSelectorTitle,
         path: path(SettingsItemSection.app, localization.networkSelectorTitle),
         icon: Icons.science,
-        open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.appSettings.routeName),
         keywords: _keywords(
           localization.settingsSearchTestnetModeKeywords,
           english.settingsSearchTestnetModeKeywords,

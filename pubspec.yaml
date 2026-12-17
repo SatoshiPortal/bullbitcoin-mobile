@@ -75,7 +75,7 @@ workspace:
   - features/btc_map
   - packages/novlang
   - features/logs
-  - features/quick_actions
+  - features/shortcuts
   - features/recoverbull
   - features/backup_metadata
   - features/physical_backup_verification
@@ -153,7 +153,7 @@ dependencies:
   backup_metadata:
   bull_logs:
   swaps:
-  bull_quick_actions:
+  shortcuts:
   flutter_bloc: ^9.1.1
   get_it: ^9.1.1
   flutter_svg: ^2.4.0

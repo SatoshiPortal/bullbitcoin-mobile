@@ -16,7 +16,7 @@ void main() {
         homePath: '/',
         onExit: (_) {},
         onOpenSettings: (_) {},
-        quickActions: (_) => const SizedBox.shrink(),
+        shortcuts: (_) => const SizedBox.shrink(),
         purchases: (
           displayPreferences: _unexpected,
           inventory: _unexpected,
