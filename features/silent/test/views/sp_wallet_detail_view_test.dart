@@ -2,8 +2,8 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullRefreshIndicator,
         BullRefreshIndicatorState,
-        BullTransactionListItem,
         bullUiLocalizationsDelegate;
+import 'package:bull_ui/pages.dart' show TransactionHistoryRow;
 
 import 'dart:async';
 
@@ -18,7 +18,9 @@ import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:silent/src/sp_router.dart';
 
 import '../sp_cubit_harness.dart';
 import '../sp_test_streams.dart';
@@ -42,6 +44,14 @@ SpWalletData _walletData({
   chainTip: chainTip,
 );
 
+Widget _walletView(SpCubit cubit) => BlocProvider.value(
+  value: cubit,
+  child: SpWalletDetailView(
+    exitRedirectPath: '/exit-target',
+    balanceBuilder: (context, amount) => Text('host balance $amount'),
+  ),
+);
+
 Widget _buildPage({required SpCubit cubit}) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
@@ -49,13 +59,7 @@ Widget _buildPage({required SpCubit cubit}) => MaterialApp(
     ...SilentLocalizations.localizationsDelegates,
   ],
   supportedLocales: SilentLocalizations.supportedLocales,
-  home: BlocProvider.value(
-    value: cubit,
-    child: SpWalletDetailView(
-      exitRedirectPath: '/exit-target',
-      balanceBuilder: (context, amount) => Text('host balance $amount'),
-    ),
-  ),
+  home: _walletView(cubit),
 );
 
 void main() {
@@ -85,7 +89,7 @@ void main() {
   testWidgets('renders wallet title', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('Silent Payment Wallet'), findsOneWidget);
+    expect(find.bySemanticsLabel('Silent Payment Wallet'), findsOneWidget);
   });
 
   testWidgets('renders bottom action buttons', (tester) async {
@@ -174,12 +178,12 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.byType(BullTransactionListItem), findsOneWidget);
+    expect(find.byType(TransactionHistoryRow), findsOneWidget);
   });
 
   // The flag itself is computed by LoadSpWalletDataUsecase (see its test); the
   // screen only has to render it.
-  testWidgets('shows SP badge when a payment is flagged as an SP output', (
+  testWidgets('wallet rows identify direction without a redundant rail badge', (
     tester,
   ) async {
     final txid = 'aa' * 32;
@@ -202,7 +206,8 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.text('SP'), findsOneWidget);
+    expect(find.text('SP'), findsNothing);
+    expect(find.text('Received'), findsOneWidget);
   });
 
   testWidgets('shows verifying payment status', (tester) async {
@@ -237,14 +242,11 @@ void main() {
     expect(find.textContaining('Block 800000'), findsNothing);
   });
 
-  testWidgets('shows verified payment time ago with confirmation icon', (
+  testWidgets('shows local time and keeps confirmation in semantics', (
     tester,
   ) async {
     final timestamp = BigInt.from(
-      DateTime.now()
-              .subtract(const Duration(hours: 2))
-              .millisecondsSinceEpoch ~/
-          1000,
+      DateTime(2026, 12, 17, 19, 8).millisecondsSinceEpoch ~/ 1000,
     );
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
@@ -266,12 +268,13 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.textContaining('ago'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.text('7:08 PM'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'\bConfirmed\b')), findsOneWidget);
     expect(find.textContaining('Block 800000'), findsNothing);
   });
 
-  testWidgets('shows failed verification with error background', (
+  testWidgets('shows a separate action for failed verification', (
     tester,
   ) async {
     when(() => loadUsecase.execute()).thenAnswer(
@@ -292,8 +295,11 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.text('Verification failed'), findsOneWidget);
-    expect(find.byType(BullTransactionListItem), findsOneWidget);
+    expect(
+      find.widgetWithText(TextButton, 'Verification failed'),
+      findsOneWidget,
+    );
+    expect(find.byType(TransactionHistoryRow), findsOneWidget);
   });
 
   testWidgets('a confirmed payment with no time sits under Verifying', (
@@ -318,7 +324,7 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.text('Verifying'), findsOneWidget);
+    expect(find.text('VERIFYING'), findsOneWidget);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Pending'), findsNothing);
   });
@@ -359,7 +365,28 @@ void main() {
     when(() => harness.watchUsecase.execute())
         .thenAnswer((_) => notifications.stream);
     await cubit.load();
-    await pumpPage(tester);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => _walletView(cubit)),
+        GoRoute(
+          path: SpRoute.spSettings.path,
+          name: SpRoute.spSettings.name,
+          builder: (_, _) => const Scaffold(body: Text('Settings destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ...SilentLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: SilentLocalizations.supportedLocales,
+      ),
+    );
 
     notifications.add(const SpHeaderCheckpointMismatch());
     await tester.pump();
@@ -372,6 +399,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('Electrum server sends a wrong chain')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Settings destination'), findsOneWidget);
   });
 
   testWidgets('shows scan strip when scanning', (tester) async {
@@ -385,6 +417,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LinearProgressIndicator), findsWidgets);
+    expect(find.text('Scanning'), findsOneWidget);
+    expect(find.bySemanticsLabel('Scan'), findsOneWidget);
+    expect(find.textContaining('null'), findsNothing);
   });
 
   testWidgets('a pull shows just one line during scan and header validation', (
@@ -401,6 +436,7 @@ void main() {
     );
     await cubit.load();
     await pumpPage(tester);
+    notifications.add(const SpScanStarted(800000, 801000));
     notifications.add(
       const SpHeaderProgressStarted(
         phase: SpHeaderValidationPhase.initialSync,

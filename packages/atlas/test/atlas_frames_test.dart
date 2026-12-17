@@ -1037,7 +1037,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      final validation = find.widgetWithText(SpActivityStatus, 'Verifying');
+      final validation = find.widgetWithText(TextButton, 'Verifying');
       await tester.ensureVisible(validation);
       await tester.tap(validation);
       await tester.pumpAndSettle();
@@ -1083,13 +1083,12 @@ void main() {
       }
       final row = find.byKey(ValueKey(payment.id));
       await tester.ensureVisible(row);
-      final status = find.descendant(
-        of: row,
-        matching: find.byType(SpActivityStatus),
-      );
       expect(
-        tester.widget<SpActivityStatus>(status).label,
-        date == null ? 'Verifying' : '2 hours ago (Verifying)',
+        find.widgetWithText(
+          TextButton,
+          date == null ? 'Verifying' : '2 hours ago (Verifying)',
+        ),
+        findsOneWidget,
       );
       await tester.tap(row);
       await tester.pumpAndSettle();
