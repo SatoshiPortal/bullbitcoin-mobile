@@ -411,5 +411,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Abrir outra carteira? Ela provavelmente está vazia. Isso não recupera a carteira do seu backup.",
   "recoverbullPassphraseVerify": "Verificar",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Baralhar os dígitos a cada toque"
+  "recoverbullScrambleKeypadHint": "Baralhar os dígitos a cada toque",
+  "recoverbullVaultIntroTitle": "Cofre encriptado",
+  "recoverbullNotSetUp": "Não configurado",
+  "recoverbullVaultIntroDescription": "Uma cópia encriptada da sua carteira na sua própria nuvem. Abrem-na o seu PIN e uma chave do servidor de chaves da Bull Bitcoin. Nenhum dos dois funciona sozinho.",
+  "recoverbullKeyServerSection": "Servidor de chaves",
+  "recoverbullKeyServerChange": "Alterar",
+  "recoverbullKeyServerStatus": "Estado",
+  "recoverbullServerUrl": "URL do servidor",
+  "recoverbullKeyServerUnreachableTitle": "Servidor de chaves inacessível",
+  "recoverbullKeyServerUnreachableBody": "A ligação através do Tor falhou. Verifique a sua ligação, mude de servidor ou tente novamente mais tarde.",
+  "recoverbullSetUpVault": "Configurar cofre"
 }

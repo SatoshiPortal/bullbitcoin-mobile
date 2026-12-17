@@ -306,5 +306,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Mở một ví khác? Ví đó có thể trống. Việc này không khôi phục ví trong bản sao lưu của bạn.",
   "recoverbullPassphraseVerify": "Xác minh",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Xáo trộn các chữ số sau mỗi lần chạm"
+  "recoverbullScrambleKeypadHint": "Xáo trộn các chữ số sau mỗi lần chạm",
+  "recoverbullVaultIntroTitle": "Kho lưu trữ mã hóa",
+  "recoverbullNotSetUp": "Chưa thiết lập",
+  "recoverbullVaultIntroDescription": "Bản sao được mã hóa của ví bạn trong đám mây của chính bạn. PIN của bạn và một khóa từ máy chủ khóa của Bull Bitcoin mở nó. Không cái nào dùng được một mình.",
+  "recoverbullKeyServerSection": "Máy chủ khóa",
+  "recoverbullKeyServerChange": "Đổi",
+  "recoverbullKeyServerStatus": "Trạng thái",
+  "recoverbullServerUrl": "URL máy chủ",
+  "recoverbullKeyServerUnreachableTitle": "Không thể kết nối tới máy chủ khóa",
+  "recoverbullKeyServerUnreachableBody": "Kết nối qua Tor thất bại. Kiểm tra kết nối, đổi máy chủ hoặc thử lại sau.",
+  "recoverbullSetUpVault": "Thiết lập kho lưu trữ"
 }
