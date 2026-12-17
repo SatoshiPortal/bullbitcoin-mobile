@@ -186,6 +186,8 @@ jobs:
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
+        with:
+          cargo-cache: 'true'
 
       - name: Select impacted unit test packages
         id: unit-tests
@@ -221,14 +223,19 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          # Match the build_runner cache's source suffixes, and let Git
-          # exclude tracked files. Dart and Cargo intermediates stay here.
+          # Match build_runner outputs plus gen-l10n and novlang_bridge outputs
+          # so artifact consumers skip both build_runner and make translations.
           git ls-files --others --ignored --exclude-standard -z -- \
             '*.g.dart' '*.freezed.dart' '*.drift.dart' '*.mocks.dart' \
             '*.gen.dart' '*.gr.dart' '*.config.dart' \
+            'lib/generated/l10n/**' 'lib/generated/novlang/**' \
+            'features/*/lib/generated/l10n/**' 'features/*/lib/generated/novlang/**' \
+            'packages/*/lib/generated/l10n/**' 'packages/*/lib/generated/novlang/**' \
             ':(exclude,glob)**/.dart_tool/**' ':(exclude,glob)**/build/**' \
             > "$RUNNER_TEMP/flutter-codegen-files"
           test -s "$RUNNER_TEMP/flutter-codegen-files"
+          test -f lib/generated/l10n/localization.dart
+          find lib/generated/novlang -maxdepth 1 -name '*.dart' | grep -q .
           # Preserve the hook records and libraries at their original paths.
           native_files=(
             .dart_tool/hooks_runner/*/*/*.json
@@ -413,6 +420,8 @@ jobs:
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
         with:
+          cargo-cache: 'true'
+        with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
       - name: Multiple-view tests must pass
@@ -444,6 +453,8 @@ jobs:
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
+        with:
+          cargo-cache: 'true'
         with:
           cargo-cache: 'true'
 
