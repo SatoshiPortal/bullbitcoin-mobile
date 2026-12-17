@@ -26,7 +26,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
         : (
             sats: receiveFixtureSats,
             note: 'Lunch',
-            entryWallet: ReceiveEntryWallet.liquid,
+            entryWallet: ReceiveEntryWallet.instant,
           );
     final payload = receiveInvoicePayload(draft.sats);
     final highFees = AtlasFixtureVariants.of(context, entry.id) == 'high-fees';
@@ -112,27 +112,25 @@ class ReceiveLightningQrFrame extends StatelessWidget {
         },
         onShowFees: () => ReceiveFeesSection.show(
           context,
-          child: AtlasAmountPreferences(
-            child: Builder(
-              builder: (sheetContext) => ReceiveFeesSection(
-                title: 'Fees',
-                onClose: () => Navigator.of(sheetContext).pop(),
-                pending: false,
-                fees: [
-                  (label: 'Total fee', amount: receiveFixtureAmount(totalFee)),
-                  (
-                    label: 'Network fee',
-                    amount: receiveFixtureAmount(_networkFee),
-                  ),
-                  (label: 'Swap fee', amount: receiveFixtureAmount(swapFee)),
-                ],
-                explanation: 'This fee will be deducted from the amount sent',
-                referenceLabel: 'Swap',
-                reference: _reference,
-                copyLabel: 'Copy',
-                onCopyReference: () =>
-                    copyReceiveFixture(sheetContext, _reference),
-              ),
+          child: Builder(
+            builder: (sheetContext) => ReceiveFeesSection(
+              title: 'Fees',
+              onClose: () => Navigator.of(sheetContext).pop(),
+              pending: false,
+              fees: [
+                (label: 'Total fee', amount: receiveFixtureAmount(totalFee)),
+                (
+                  label: 'Network fee',
+                  amount: receiveFixtureAmount(_networkFee),
+                ),
+                (label: 'Swap fee', amount: receiveFixtureAmount(swapFee)),
+              ],
+              explanation: 'This fee will be deducted from the amount sent',
+              referenceLabel: 'Swap',
+              reference: _reference,
+              copyLabel: 'Copy',
+              onCopyReference: () =>
+                  copyReceiveFixture(sheetContext, _reference),
             ),
           ),
         ),

@@ -24,9 +24,9 @@ class WalletDetailPage extends StatelessWidget {
     this.scopeHistory = _unscoped,
     required this.onRefresh,
     required this.balanceCard,
-    this.consolidation,
-    this.coinsEntry,
-    this.liquidDisclosure,
+    required this.consolidation,
+    required this.coinsEntry,
+    required this.liquidDisclosure,
     required this.history,
     required this.receiveLabel,
     required this.sendLabel,
@@ -41,9 +41,9 @@ class WalletDetailPage extends StatelessWidget {
   final Widget Function(Widget child) scopeHistory;
   final Future<void> Function(BuildContext context) onRefresh;
   final WidgetBuilder balanceCard;
-  final WidgetBuilder? consolidation;
-  final WidgetBuilder? coinsEntry;
-  final WidgetBuilder? liquidDisclosure;
+  final WidgetBuilder consolidation;
+  final WidgetBuilder coinsEntry;
+  final WidgetBuilder liquidDisclosure;
   final WidgetBuilder history;
   final String receiveLabel;
   final String sendLabel;
@@ -68,14 +68,11 @@ class WalletDetailPage extends StatelessWidget {
                 slowPlane: balanceCard(context),
                 slivers: [
                   if (wallet.isLiquid)
-                    if (consolidation case final banner?)
-                      SliverToBoxAdapter(child: banner(context)),
+                    SliverToBoxAdapter(child: consolidation(context)),
                   const SliverToBoxAdapter(child: Gap(8)),
-                  if (coinsEntry case final coins?)
-                    SliverToBoxAdapter(child: coins(context)),
+                  SliverToBoxAdapter(child: coinsEntry(context)),
                   if (wallet.isLiquid)
-                    if (liquidDisclosure case final disclosure?)
-                      SliverToBoxAdapter(child: disclosure(context)),
+                    SliverToBoxAdapter(child: liquidDisclosure(context)),
                   const SliverToBoxAdapter(child: Gap(16)),
                   history(context),
                 ],
@@ -92,6 +89,14 @@ class WalletDetailPage extends StatelessWidget {
       null => const SizedBox.shrink(),
     },
   );
+}
+
+/// Zero-height content for a wallet slot that is not available.
+class WalletEmptySlot extends StatelessWidget {
+  const WalletEmptySlot({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// The pinned payment buttons used by both wallet screens.

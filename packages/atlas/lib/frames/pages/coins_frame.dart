@@ -1,21 +1,13 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
-
-typedef _Coin = ({
-  String id,
-  int sats,
-  String address,
-  String label,
-  int depth,
-  bool isReceive,
-});
+import 'package:primitives/primitives.dart' show ConvertAmount, FormatAmount;
 
 class CoinsFrame extends StatefulWidget {
   const CoinsFrame({required this.entry, super.key});
@@ -27,47 +19,9 @@ class CoinsFrame extends StatefulWidget {
 }
 
 class _CoinsFrameState extends State<CoinsFrame> {
-  static const _walletCoins = <_Coin>[
-    (
-      id: 'sample-savings',
-      sats: 1178000,
-      address: 'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4f3',
-      label: 'Savings',
-      depth: 12,
-      isReceive: true,
-    ),
-    (
-      id: 'sample-change',
-      sats: 52000,
-      address: 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswd',
-      label: 'Change',
-      depth: 0,
-      isReceive: false,
-    ),
-    (
-      id: 'sample-reserve',
-      sats: 18000,
-      address: 'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4desz8',
-      label: 'Reserve',
-      depth: 6,
-      isReceive: true,
-    ),
-  ];
-  static const _coldCoins = <_Coin>[
-    (
-      id: 'sample-cold',
-      sats: 42000,
-      address: 'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gx',
-      label: 'Cold storage',
-      depth: 36,
-      isReceive: true,
-    ),
-  ];
-
   static const _keychains = ['All', 'Receive', 'Change'];
   static const _frozenStates = ['All', 'Unfrozen', 'Frozen'];
   final _changes = ValueNotifier(0);
-  final _frozen = {'sample-reserve'};
   final _selected = <String>{};
   bool _selecting = false;
   CoinsSortFilterChoice _filter = (sort: 0, keychain: 0, frozen: 0, labels: {});
@@ -88,18 +42,20 @@ class _CoinsFrameState extends State<CoinsFrame> {
   void _clearFilters() =>
       _apply((sort: _filter.sort, keychain: 0, frozen: 0, labels: {}));
 
-  Iterable<_Coin> _visible(List<_Coin> coins) => coins.where((coin) {
+  Iterable<DemoCoin> _visible(
+    List<DemoCoin> coins,
+    bool Function(String) isFrozen,
+  ) => coins.where((coin) {
     final chain = _filter.keychain;
     final frozen = _filter.frozen;
-    final isFrozen = _frozen.contains(coin.id);
     return (chain == 0 || (chain == 1) == coin.isReceive) &&
-        (frozen == 0 || (frozen == 2) == isFrozen) &&
+        (frozen == 0 || (frozen == 2) == isFrozen(coin.id)) &&
         (_filter.labels.isEmpty || _filter.labels.contains(coin.label));
   });
 
-  int _compare(_Coin a, _Coin b) {
-    final aFrozen = _frozen.contains(a.id);
-    final bFrozen = _frozen.contains(b.id);
+  int _compare(DemoCoin a, DemoCoin b, bool Function(String) isFrozen) {
+    final aFrozen = isFrozen(a.id);
+    final bFrozen = isFrozen(b.id);
     if (aFrozen != bFrozen) return aFrozen ? 1 : -1;
     final primary = switch (_filter.sort) {
       1 => a.sats.compareTo(b.sats),
@@ -124,17 +80,10 @@ class _CoinsFrameState extends State<CoinsFrame> {
     required bool exitSelection,
   }) {
     if (ids.isEmpty) return;
-    _update(() {
-      if (freeze) {
-        _frozen.addAll(ids);
-      } else {
-        _frozen.removeAll(ids);
-      }
-      if (exitSelection) {
-        _selected.clear();
-        _selecting = false;
-      }
-    });
+    final session = AtlasWalletScope.of(context);
+    final walletId = _walletId(context);
+    session.setFrozen(walletId, ids, frozen: freeze);
+    if (exitSelection) _leaveSelection();
     final count = ids.length;
     final subject = count == 1 ? '1 coin' : '$count coins';
     CoinsPage.showFreezeResult(
@@ -145,13 +94,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
       frozen: freeze,
       actionLabel: !freeze || !exitSelection ? 'Undo' : null,
       onAction: !freeze || !exitSelection
-          ? () => _update(() {
-              if (freeze) {
-                _frozen.removeAll(ids);
-              } else {
-                _frozen.addAll(ids);
-              }
-            })
+          ? () => session.setFrozen(walletId, ids, frozen: !freeze)
           : null,
     );
   }
@@ -165,20 +108,30 @@ class _CoinsFrameState extends State<CoinsFrame> {
     ),
   );
 
+  String _walletId(BuildContext context) {
+    final wallet = GoRouterState.of(context).extra;
+    return wallet is String ? wallet : demoBitcoinWalletId;
+  }
+
   Widget _page(BuildContext context) {
-    final coins = GoRouterState.of(context).extra == 'atlas-cold'
-        ? _coldCoins
-        : _walletCoins;
-    final visible = _visible(coins).toList()..sort(_compare);
+    final session = AtlasWalletScope.of(context);
+    final walletId = _walletId(context);
+    final coins = demoCoins[walletId] ?? const <DemoCoin>[];
+    bool isFrozen(String id) => session.isFrozen(walletId, id);
+    String format(int sats) => session.hideAmounts
+        ? '••••'
+        : session.unit == .btc
+        ? FormatAmount.btc(ConvertAmount.satsToBtc(sats))
+        : FormatAmount.sats(sats);
+    final visible = _visible(coins, isFrozen).toList()
+      ..sort((a, b) => _compare(a, b, isFrozen));
     final total = coins.fold(0, (sum, coin) => sum + coin.sats);
     final frozen = coins
-        .where((coin) => _frozen.contains(coin.id))
+        .where((coin) => isFrozen(coin.id))
         .fold(0, (sum, coin) => sum + coin.sats);
     final selected = coins.where((coin) => _selected.contains(coin.id));
-    final selectedUnfrozen = selected.where(
-      (coin) => !_frozen.contains(coin.id),
-    );
-    final selectedFrozen = selected.where((coin) => _frozen.contains(coin.id));
+    final selectedUnfrozen = selected.where((coin) => !isFrozen(coin.id));
+    final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
     final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);
     final selectedCount = '${_selected.length} selected';
     final canFreeze = selectedUnfrozen.isNotEmpty;
@@ -245,23 +198,25 @@ class _CoinsFrameState extends State<CoinsFrame> {
       ),
       summary: (
         totalLabel: coins.length == 1 ? '1 coin' : '${coins.length} coins',
-        total: FormatAmount.sats(total),
-        fiat: CoinsFiatLine(
-          fiat: demoWalletQuote(total, 'USD'),
-          summary: true,
-          hidden: false,
-        ),
+        total: format(total),
+        fiat: session.hideAmounts
+            ? null
+            : CoinsFiatLine(
+                fiat: demoWalletQuote(total, session.currency),
+                summary: true,
+                hidden: session.hideAmounts,
+              ),
         frozenLabel: 'Frozen',
-        frozen: frozen == 0 ? '—' : FormatAmount.sats(frozen),
+        frozen: frozen == 0 ? '—' : format(frozen),
         frozenSubtitle: frozen == 0
             ? 'None frozen'
-            : '${FormatAmount.sats(total - frozen)} spendable',
+            : '${format(total - frozen)} spendable',
         hasFrozen: frozen > 0,
       ),
       selection: !_selecting || _selected.isEmpty
           ? null
           : (
-              summary: '$selectedCount · ${FormatAmount.sats(selectedSat)}',
+              summary: '$selectedCount · ${format(selectedSat)}',
               send: 'Send',
               sweep: 'Sweep',
               freeze: 'Freeze',
@@ -275,11 +230,11 @@ class _CoinsFrameState extends State<CoinsFrame> {
           (
             id: coin.id,
             amountSat: BigInt.from(coin.sats),
-            amountText: FormatAmount.sats(coin.sats),
+            amountText: session.hideAmounts ? '••••••' : format(coin.sats),
             fiat: CoinsFiatLine(
-              fiat: demoWalletQuote(coin.sats, 'USD'),
+              fiat: demoWalletQuote(coin.sats, session.currency),
               summary: false,
-              hidden: false,
+              hidden: session.hideAmounts,
             ),
             address: coin.address,
             labels: [coin.label],
@@ -288,7 +243,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
             confirmations: coin.depth,
             isPending: coin.depth == 0,
             status: coin.depth == 0 ? 'Pending' : '${coin.depth} confs',
-            isFrozen: _frozen.contains(coin.id),
+            isFrozen: isFrozen(coin.id),
             selected: _selected.contains(coin.id),
           ),
       ],
@@ -303,14 +258,14 @@ class _CoinsFrameState extends State<CoinsFrame> {
       onClearFilters: _clearFilters,
       onExitSelect: _leaveSelection,
       onSelectAll: () => _update(() {
-        _selected.addAll(
-          visible
-              .where((coin) => !_frozen.contains(coin.id))
-              .map((coin) => coin.id),
-        );
+        _selected
+          ..clear()
+          ..addAll(
+            visible.where((coin) => !isFrozen(coin.id)).map((coin) => coin.id),
+          );
       }),
-      onSend: () => AtlasLink.open(context, 'send-payment'),
-      onSweep: () => AtlasLink.open(context, 'send-payment'),
+      onSend: () {},
+      onSweep: () {},
       onFreeze: () =>
           _confirmFreeze(context, selectedUnfrozen.toList(), total - frozen),
       onUnfreeze: () => _setFrozen(
@@ -329,7 +284,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
       onCoinFreezeToggle: (context, id) => _setFrozen(
         context,
         {id},
-        freeze: !_frozen.contains(id),
+        freeze: !isFrozen(id),
         exitSelection: false,
       ),
       onAddressCopied: (context) => CoinsPage.showAddressCopied(
@@ -342,7 +297,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
 
   Future<void> _confirmFreeze(
     BuildContext context,
-    List<_Coin> selected,
+    List<DemoCoin> selected,
     int spendable,
   ) async {
     if (selected.isEmpty) return;
@@ -374,7 +329,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
     );
   }
 
-  Future<void> _showSortFilter(BuildContext context, List<_Coin> coins) =>
+  Future<void> _showSortFilter(BuildContext context, List<DemoCoin> coins) =>
       CoinsSortFilterPanel.show(
         context,
         child: CoinsSortFilterPanel(

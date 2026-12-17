@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
@@ -9,137 +10,114 @@ import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wallet Home with the default action order and public fixture balances.
-class WalletHomeFrame extends StatefulWidget {
+class WalletHomeFrame extends StatelessWidget {
   const WalletHomeFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
   @override
-  State<WalletHomeFrame> createState() => _WalletHomeFrameState();
-}
-
-class _WalletHomeFrameState extends State<WalletHomeFrame> {
-  final _display = ValueNotifier((hideAmounts: false, currency: 'USD'));
-
-  @override
-  void dispose() {
-    _display.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => ValueListenableBuilder(
-      valueListenable: _display,
-      builder: (context, display, _) {
-        final total = demoWallets.fold(0, (sum, wallet) => sum + wallet.sats);
-        return AtlasAmountPreferences(
-          hideAmounts: display.hideAmounts,
-          currency: display.currency,
-          child: WalletHomeScaffold(
-            appBar: WalletHomeAppBar(
-              settingsTooltip: 'Settings',
-              onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
-              logoActivation: (label: 'Bull Bitcoin', onActivated: () {}),
-            ),
-            body: WalletHomePage(
-              waitForRefresh: () async {},
-              onRefresh: simulateAtlasRefresh,
-              headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
-              header: WalletHomeTopSection(
-                actions: WalletQuickActionsCard(
-                  actions: [
-                    _link(
-                      context,
-                      'History',
-                      BullIcons.history,
-                      'activity-list',
-                    ),
-                    // `QuickAction.transfer` is displayed as “Swap” in English.
-                    _link(context, 'Swap', BullIcons.swapHoriz, 'move-swap'),
-                    _link(
-                      context,
-                      'Support',
-                      BullIcons.supportAgent,
-                      'exchange-support-chat',
-                    ),
-                  ],
-                  moreLabel: 'More',
-                  showMore: true,
-                  loading: false,
-                  moreBadgeCount: 0,
-                  onMore: () => _showMore(context),
-                  onCustomize: () => _customize(context),
+    entry: entry,
+    builder: (context) {
+      final display = AtlasWalletScope.of(context);
+      final total = demoWallets.fold(0, (sum, wallet) => sum + wallet.sats);
+      return WalletHomeScaffold(
+        appBar: WalletHomeAppBar(
+          settingsTooltip: 'Settings',
+          onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
+          logoActivation: (label: 'Bull Bitcoin', onActivated: () {}),
+        ),
+        body: WalletHomePage(
+          waitForRefresh: () async {},
+          onRefresh: simulateAtlasRefresh,
+          headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
+          header: WalletHomeTopSection(
+            actions: WalletQuickActionsCard(
+              actions: [
+                _link(context, 'History', BullIcons.history, 'activity-list'),
+                // `QuickAction.transfer` is displayed as “Swap” in English.
+                _link(context, 'Swap', BullIcons.swapHoriz, 'move-swap'),
+                _link(
+                  context,
+                  'Support',
+                  BullIcons.supportAgent,
+                  'exchange-support-chat',
                 ),
-                background: const AssetImage('assets/backgrounds/bg-red.png'),
-                totalSat: total,
-                isLoading: false,
-                hideAmounts: display.hideAmounts,
-                fiat: WalletFiatBalance(
-                  formattedAmount: demoWalletQuote(total, display.currency),
-                  hideAmounts: display.hideAmounts,
-                  tooltip: 'Default fiat currency',
-                  currency: display.currency,
-                  currencies: demoWalletCurrencies,
-                  onCurrencyChanged: (currency) => _display.value = (
+              ],
+              moreLabel: 'More',
+              showMore: true,
+              loading: false,
+              moreBadgeCount: 0,
+              onMore: () => _showMore(context, display),
+              onCustomize: () => _customize(context),
+            ),
+            background: const AssetImage('assets/backgrounds/bg-red.png'),
+            totalSat: total,
+            isLoading: false,
+            hideAmounts: display.hideAmounts,
+            fiat: WalletFiatBalance(
+              formattedAmount: demoWalletQuote(total, display.currency),
+              hideAmounts: display.hideAmounts,
+              tooltip: 'Default fiat currency',
+              currency: display.currency,
+              currencies: demoWalletCurrencies,
+              onCurrencyChanged: (currency) => display.currency = currency,
+            ),
+            showChart: false,
+            chart: const WalletEmptySlot(),
+            onCloseChart: () {},
+            closeChartLabel: MaterialLocalizations.of(context)
+                .backButtonTooltip,
+          ),
+          wallets: WalletCardList(
+            unavailableLabel: demoWalletUnavailable,
+            rows: [
+              for (final wallet in demoWallets)
+                (
+                  tagColor: wallet.watchOnly
+                      ? context.appColors.secondary
+                      : wallet.liquid
+                      ? context.appColors.tertiary
+                      : context.appColors.onTertiary,
+                  title: wallet.title,
+                  description: wallet.description,
+                  balanceSat: wallet.sats,
+                  isSyncing: false,
+                  fiat: (_, style, color) => WalletFiatAmount(
+                    formattedAmount: demoWalletQuote(
+                      wallet.sats,
+                      display.currency,
+                    ),
                     hideAmounts: display.hideAmounts,
-                    currency: currency,
+                    style: style,
+                    color: color,
                   ),
                 ),
-                showChart: false,
-                onCloseChart: () {},
-                closeChartLabel: MaterialLocalizations.of(context)
-                    .backButtonTooltip,
-              ),
-              wallets: WalletCardList(
-                unavailableLabel: demoWalletUnavailable,
-                rows: [
-                  for (final wallet in demoWallets)
-                    (
-                      tagColor: wallet.watchOnly
-                          ? context.appColors.secondary
-                          : wallet.liquid
-                          ? context.appColors.tertiary
-                          : context.appColors.onTertiary,
-                      title: wallet.title,
-                      description: wallet.description,
-                      balanceSat: wallet.sats,
-                      isSyncing: false,
-                      fiat: (_, style, color) => WalletFiatAmount(
-                        formattedAmount: demoWalletQuote(
-                          wallet.sats,
-                          display.currency,
-                        ),
-                        hideAmounts: display.hideAmounts,
-                        style: style,
-                        color: color,
-                      ),
-                    ),
-                ],
-                onSelectWallet: (index) => AtlasLink.open(
-                  context,
-                  'accounts-wallet',
-                  pathParameters: {'walletId': demoWallets[index].id},
-                ),
-              ),
-              bottomActions: WalletPaymentActions(
-                receiveLabel: 'Receive',
-                sendLabel: 'Send',
-                onReceive: () => AtlasLink.open(context, 'receive-bitcoin'),
-                onSend: () => AtlasLink.open(context, 'send-payment'),
-              ),
+            ],
+            onSelectWallet: (index) => AtlasLink.open(
+              context,
+              'accounts-wallet',
+              pathParameters: {'walletId': demoWallets[index].id},
             ),
           ),
-        );
-      },
-    ),
+          bottomActions: WalletPaymentActions(
+            receiveLabel: 'Receive',
+            sendLabel: 'Send',
+            onReceive: () => AtlasLink.open(context, 'receive-bitcoin'),
+            onSend: null,
+          ),
+        ),
+      );
+    },
   );
 
   void _customize(BuildContext context) =>
       AtlasLink.open(context, 'settings-quick-actions');
 
-  Future<void> _showMore(BuildContext context) async {
+  Future<void> _showMore(
+    BuildContext context,
+    AtlasWalletSession display,
+  ) async {
     final action = await WalletQuickActionsMoreSheet.show<VoidCallback>(
       context: context,
       child: Builder(
@@ -171,16 +149,13 @@ class _WalletHomeFrameState extends State<WalletHomeFrame> {
                 'exchange-dashboard',
               ),
               _action(
-                _display.value.hideAmounts ? 'Show' : 'Hide',
+                display.hideAmounts ? 'Show' : 'Hide',
                 BullIcons.currencyBitcoin,
                 () => Navigator.pop(
                   sheetContext,
-                  () => _display.value = (
-                    hideAmounts: !_display.value.hideAmounts,
-                    currency: _display.value.currency,
-                  ),
+                  () => display.hideAmounts = !display.hideAmounts,
                 ),
-                semanticLabel: _display.value.hideAmounts
+                semanticLabel: display.hideAmounts
                     ? 'Show amounts'
                     : 'Hide amounts',
               ),

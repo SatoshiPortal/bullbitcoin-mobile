@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_payjoin_demo.dart';
-import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountInputValue, BullTypographyX;
 import 'package:bull_ui/pages.dart';
@@ -50,33 +50,57 @@ Widget receiveFixtureScaffold(
   required ReceiveEntryWallet entryWallet,
   required String backEntryId,
   required Widget child,
-}) => AtlasAmountPreferences(
-  child: ReceiveScaffoldPage(
-    title: 'Receive',
-    onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
-    loading: false,
-    networkSelection: ReceiveNetworkPage(
-      labels: switch (entryWallet) {
-        .bitcoin => const {'Bitcoin', 'Lightning'},
-        .liquid => const {'Lightning', 'Liquid'},
-      },
-      selectedLabel: method,
-      onSelected: (label) {
-        if (label == method) return;
-        final entry = switch (label) {
-          'Bitcoin' => 'receive-bitcoin',
-          'Lightning' => 'receive-lightning',
-          'Liquid' => 'receive-liquid',
-          _ => throw StateError('Unknown receive method: $label'),
-        };
-        context.replace(AtlasLink.locationOf(entry), extra: entryWallet);
-      },
-    ),
-    child: child,
+}) => ReceiveScaffoldPage(
+  title: 'Receive',
+  onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
+  loading: false,
+  networkSelection: ReceiveNetworkPage(
+    labels: entryWallet.methods,
+    selectedLabel: method,
+    onSelected: (label) {
+      if (label == method) return;
+      final entry = switch (label) {
+        'Bitcoin' => 'receive-bitcoin',
+        'Lightning' => 'receive-lightning',
+        'Liquid' => 'receive-liquid',
+        _ => throw StateError('Unknown receive method: $label'),
+      };
+      context.replace(AtlasLink.locationOf(entry), extra: entryWallet);
+    },
   ),
+  child: child,
 );
 
-enum ReceiveEntryWallet { bitcoin, liquid }
+class ReceiveEntryWallet {
+  const ReceiveEntryWallet({
+    required this.liquid,
+    required this.signsLocally,
+    this.walletId,
+  });
+
+  factory ReceiveEntryWallet.selected(DemoWallet wallet) => ReceiveEntryWallet(
+    walletId: wallet.id,
+    liquid: wallet.liquid,
+    signsLocally: !wallet.watchOnly,
+  );
+
+  static const bitcoin = ReceiveEntryWallet(liquid: false, signsLocally: true);
+  static const instant = ReceiveEntryWallet(liquid: true, signsLocally: true);
+
+  final String? walletId;
+  final bool liquid;
+  final bool signsLocally;
+
+  String get defaultEntry => liquid
+      ? (signsLocally ? 'receive-lightning' : 'receive-liquid')
+      : 'receive-bitcoin';
+
+  Set<String> get methods => liquid
+      ? {if (signsLocally) 'Lightning', 'Liquid'}
+      : {'Bitcoin', if (signsLocally) 'Lightning'};
+
+  bool get allowsPayjoin => !liquid && signsLocally;
+}
 
 typedef ReceiveLightningDraft = ({
   int sats,
@@ -110,7 +134,7 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
     final extra = GoRouterState.of(context).extra;
     final entryWallet = extra is ReceiveEntryWallet
         ? extra
-        : ReceiveEntryWallet.liquid;
+        : ReceiveEntryWallet.instant;
     return receiveFixtureScaffold(
       context,
       method: 'Lightning',
@@ -138,7 +162,7 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
             'Enter no more than 1,000,000 sats',
           _ => null,
         },
-        settlement: 'Arrives as L-BTC on Liquid.',
+        settlement: entryWallet.liquid ? 'Arrives as L-BTC on Liquid.' : null,
         advancedSettings: ReceiveSettingsFixture(
           note: _note,
           onMessageChanged: (message) => setState(() => _note = message),
@@ -329,14 +353,14 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   bool _fresh = false;
 
   // Mainnet shape and length, with intentionally invalid checksums.
-  String get _address => switch ((widget.liquid, _fresh)) {
+  String get _sampleAddress => switch ((widget.liquid, _fresh)) {
     (true, false) => 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2q',
     (true, true) => 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2p',
     (false, false) => 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdp',
     (false, true) => 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mda',
   };
 
-  String _payload({required bool payjoinEnabled}) {
+  String _payload(String address, {required bool payjoinEnabled}) {
     final amount = _confirmedSats.value;
     final params = <String, String>{
       if (amount != null && amount > 0)
@@ -347,10 +371,10 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
       if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
     };
     return params.isEmpty
-        ? _address
+        ? address
         : Uri(
             scheme: widget.liquid ? 'liquidnetwork' : 'bitcoin',
-            path: _address,
+            path: address,
             queryParameters: params,
           ).toString();
   }
@@ -384,9 +408,24 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
   @override
   Widget build(BuildContext context) {
     final liquid = widget.liquid;
-    final address = _address;
-    final payjoin = !liquid && AtlasPayjoinScope.of(context).receiveEnabled;
-    final payload = _payload(payjoinEnabled: payjoin);
+    final extra = GoRouterState.of(context).extra;
+    final wallet = extra is ReceiveEntryWallet
+        ? extra
+        : liquid
+        ? ReceiveEntryWallet.instant
+        : ReceiveEntryWallet.bitcoin;
+    final addresses = demoAddresses(wallet.walletId, receive: true);
+    String selectedAddress() {
+      if (addresses.isEmpty) return _sampleAddress;
+      final nextUnused = addresses.where((address) => !address.used);
+      return (_fresh ? nextUnused.lastOrNull : nextUnused.firstOrNull)?.value ??
+          addresses.first.value;
+    }
+
+    final address = selectedAddress();
+    final payjoin =
+        wallet.allowsPayjoin && AtlasPayjoinScope.of(context).receiveEnabled;
+    final payload = _payload(address, payjoinEnabled: payjoin);
     void copyAddress() => copyReceiveFixture(context, payload);
     void openAddress() => ReceiveAddressDetailDialog.show(
       context,
@@ -420,15 +459,13 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
     );
 
     String displayQrData() => _amountValid && _amountConfirmed
-        ? _payload(payjoinEnabled: payjoin)
+        ? _payload(address, payjoinEnabled: payjoin)
         : '';
 
     return receiveFixtureScaffold(
       context,
       method: liquid ? 'Liquid' : 'Bitcoin',
-      entryWallet: liquid
-          ? ReceiveEntryWallet.liquid
-          : ReceiveEntryWallet.bitcoin,
+      entryWallet: wallet,
       backEntryId: 'home-wallet',
       child: ReceiveQrPage(
         isLightning: false,
@@ -454,7 +491,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
                   builder: (_, _) => ReceiveEnlargedQrPage(
                     data: displayQrData(),
                     caption:
-                        '${liquid ? 'Instant payments' : 'Secure Bitcoin'} · ${StringFormatting.truncateMiddle(address)}',
+                        '${demoWallet(wallet.walletId)?.title ?? (liquid ? 'Instant payments' : 'Secure Bitcoin')} · ${StringFormatting.truncateMiddle(address)}',
                     closeLabel: 'Close',
                     onClose: () => Navigator.of(dialogContext).pop(),
                   ),
@@ -477,9 +514,9 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
           address: address,
           onNewAddress: () {
             setState(() => _fresh = !_fresh);
-            return _address;
+            return selectedAddress();
           },
-          showPayjoin: !liquid,
+          showPayjoin: wallet.allowsPayjoin,
         ),
       ),
     );

@@ -6,7 +6,19 @@ import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-const accountsFixtureWalletId = 'atlas-savings';
+const accountsFixtureWalletId = demoSavingsWalletId;
+
+/// Display-only Base58-shaped public keys with intentionally invalid checksums.
+String _publicKey(String? id) {
+  final prefix = switch (id) {
+    demoBitcoinWalletId => 'xpub6Cm',
+    demoLiquidWalletId => 'xpub6Zn',
+    demoColdWalletId => 'xpub6Kp',
+    _ => 'xpub6Dt',
+  };
+  return '${prefix}X7kZD3rWpQ8uMt4AdSjF5vhG2BceNUaxnr9TLaYKmj36sPKZ'
+      'X7kZD3rWpQ8uMt4AdSjF5vhG2BceNUaxnr9TLaYKmj36sPKZX7kZD3rW';
+}
 
 class AccountsWalletDetailsFrame extends StatelessWidget {
   const AccountsWalletDetailsFrame({required this.entry, super.key});
@@ -23,6 +35,9 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
           .where((wallet) => wallet.id == walletId)
           .firstOrNull;
       final liquid = wallet?.liquid ?? false;
+      final xpub = _publicKey(walletId);
+      final coinType = liquid ? 1776 : 0;
+      final script = liquid ? 'elwpkh' : 'wpkh';
       final deletable =
           walletId == accountsFixtureWalletId || wallet?.watchOnly == true;
       return WalletDetailsPage(
@@ -34,10 +49,10 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
         copiedMessage: 'Copied to clipboard',
         fields: [
           (label: 'Wallet fingerprint', value: 'b011b011', copyable: false),
-          (label: 'Pubkey', value: 'DEMO_PUBLIC_KEY_NOT_VALID', copyable: true),
+          (label: 'Pubkey', value: xpub, copyable: true),
           (
             label: 'Descriptor',
-            value: 'DEMO_DESCRIPTOR_NOT_VALID',
+            value: "$script([b011b011/84'/$coinType'/0']$xpub/0/*)",
             copyable: true,
           ),
           (

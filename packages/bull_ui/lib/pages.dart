@@ -227,6 +227,7 @@ export 'pages/overview/wallet_detail_page.dart'
     show
         WalletDetailData,
         WalletDetailPage,
+        WalletEmptySlot,
         WalletLiquidDisclosure,
         WalletPaymentActions;
 export 'pages/overview/wallet_fiat_balance.dart'

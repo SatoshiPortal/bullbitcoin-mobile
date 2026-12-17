@@ -1,0 +1,119 @@
+import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/wallet_demo.dart';
+import 'package:bull_ui/bull_ui.dart' show BullThemeX, bullTimeAgo;
+import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart';
+
+typedef DemoTransaction = ({
+  String id,
+  String txId,
+  String walletId,
+  int sats,
+  DateTime? confirmedAt,
+  String address,
+});
+
+List<DemoTransaction> demoTransactions(DateTime clock) {
+  var index = 0;
+  DemoTransaction tx(
+    String id,
+    String walletId,
+    int sats,
+    Duration? age,
+    String address,
+  ) => (
+    id: id,
+    txId: (++index).toRadixString(16).padLeft(64, 'a'),
+    walletId: walletId,
+    sats: sats,
+    confirmedAt: age == null ? null : clock.subtract(age),
+    address: address,
+  );
+  const external = 'bc1qdemorecipient80x09rz369jmr5l5';
+  return [
+    tx('sample-pending', demoBitcoinWalletId, -24000, null, external),
+    tx(
+      'sample-receive',
+      demoBitcoinWalletId,
+      125000,
+      const Duration(hours: 2),
+      external,
+    ),
+    tx(
+      'sample-send',
+      demoBitcoinWalletId,
+      -56000,
+      const Duration(hours: 4),
+      external,
+    ),
+    for (final (walletId, coins) in demoCoins.entries.map(
+      (entry) => (entry.key, entry.value),
+    ))
+      if (walletId != demoSavingsWalletId)
+        for (final (i, coin) in coins.indexed)
+          tx(
+            coin.id,
+            walletId,
+            coin.sats,
+            coin.depth == 0 ? null : Duration(hours: 6 + i),
+            coin.address,
+          ),
+    tx(
+      'sample-earlier-spend',
+      demoBitcoinWalletId,
+      -45000,
+      const Duration(days: 1),
+      external,
+    ),
+  ];
+}
+
+Map<int, List<DemoTransaction>> groupDemoTransactions(
+  Iterable<DemoTransaction> transactions,
+  DateTime clock,
+) {
+  final sorted = transactions.toList()
+    ..sort(
+      (a, b) => (b.confirmedAt ?? clock).compareTo(a.confirmedAt ?? clock),
+    );
+  return <int, List<DemoTransaction>>{
+    for (final day in sorted.map((tx) => _day(tx, clock)).toSet())
+      day: sorted.where((tx) => _day(tx, clock) == day).toList(),
+  };
+}
+
+int _day(DemoTransaction tx, DateTime clock) {
+  final date = tx.confirmedAt;
+  return (date == null
+          ? DateTime(clock.year, clock.month, clock.day + 1)
+          : DateTime(date.year, date.month, date.day))
+      .millisecondsSinceEpoch;
+}
+
+TransactionHistoryRowData demoTransactionRow(
+  BuildContext context,
+  DemoTransaction tx,
+  DateTime clock,
+) {
+  final liquid = tx.walletId == demoLiquidWalletId;
+  final date = tx.confirmedAt;
+  return TransactionHistoryRowData(
+    key: ValueKey(tx.id),
+    direction: tx.sats < 0 ? .outgoing : .incoming,
+    networkLabel: liquid ? 'Liquid' : 'Bitcoin',
+    networkColor: liquid ? context.bull.tertiary : context.bull.onTertiary,
+    signedSats: tx.sats,
+    status: date == null
+        ? const TransactionHistoryStatusData('Pending')
+        : TransactionHistoryStatusData(
+            bullTimeAgo(context, date, clock: clock),
+            icon: Icons.check_circle,
+            stateLabel: 'Confirmed',
+          ),
+    onTap: () => AtlasLink.open(
+      context,
+      'activity-transaction',
+      pathParameters: {'txId': tx.id},
+    ),
+  );
+}

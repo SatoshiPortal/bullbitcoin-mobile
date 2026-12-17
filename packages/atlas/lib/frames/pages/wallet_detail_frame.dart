@@ -1,11 +1,13 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart'
     show atlasLiquidRiskDisclosureBody;
+import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
+import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,15 +23,11 @@ class WalletDetailFrame extends StatefulWidget {
 }
 
 class _WalletDetailFrameState extends State<WalletDetailFrame> {
-  final _display = ValueNotifier((
-    hideAmounts: false,
-    refreshing: false,
-    currency: 'USD',
-  ));
+  final _refreshing = ValueNotifier(false);
 
   @override
   void dispose() {
-    _display.dispose();
+    _refreshing.dispose();
     super.dispose();
   }
 
@@ -39,152 +37,128 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
     initialParentEntryId: 'home-wallet',
     initialPathParameters: const {'walletId': 'atlas-btc'},
     builder: (context) => ValueListenableBuilder(
-      valueListenable: _display,
-      builder: (context, display, _) {
+      valueListenable: _refreshing,
+      builder: (context, refreshing, _) {
         final id = GoRouterState.of(context).pathParameters['walletId'];
-        final wallet = demoWallets
-            .where((wallet) => wallet.id == id)
-            .firstOrNull;
+        final wallet = demoWallet(id);
+        final receiveWallet = wallet == null
+            ? null
+            : ReceiveEntryWallet.selected(wallet);
+        final display = AtlasWalletScope.of(context);
         final liquid = wallet?.liquid ?? false;
         final watchOnly = wallet?.watchOnly ?? false;
         final sats = wallet?.sats;
-        return AtlasAmountPreferences(
-          hideAmounts: display.hideAmounts,
-          currency: display.currency,
-          child: WalletDetailPage(
-            wallet: (
-              name: wallet?.title ?? '',
-              balanceSat: sats,
-              isLoading: false,
-              isLiquid: liquid,
-              watchOnly: watchOnly,
+        final coins = demoCoins[id] ?? const <DemoCoin>[];
+        final frozen = coins.fold(
+          0,
+          (sum, coin) => id != null && display.isFrozen(id, coin.id)
+              ? sum + coin.sats
+              : sum,
+        );
+        return WalletDetailPage(
+          wallet: (
+            name: wallet?.title ?? '',
+            balanceSat: sats,
+            isLoading: false,
+            isLiquid: liquid,
+            watchOnly: watchOnly,
+          ),
+          unavailableMessage: demoWalletUnavailable,
+          settingsTooltip: 'Wallet Settings',
+          onSettings: wallet == null
+              ? null
+              : () => AtlasLink.open(
+                  context,
+                  'accounts-settings-wallet',
+                  pathParameters: {'walletId': wallet.id},
+                ),
+          onRefresh: (_) => _refresh(),
+          balanceCard: (_) => WalletDetailBalanceCard(
+            background: AssetImage(
+              liquid
+                  ? 'assets/backgrounds/bg_instant_wallet.png'
+                  : 'assets/backgrounds/bg_secure_wallet.png',
             ),
-            unavailableMessage: demoWalletUnavailable,
-            settingsTooltip: 'Wallet Settings',
-            onSettings: wallet == null
-                ? null
-                : () => AtlasLink.open(
-                    context,
-                    'accounts-settings-wallet',
-                    pathParameters: {'walletId': wallet.id},
-                  ),
-            onRefresh: (_) => _refresh(),
-            balanceCard: (_) => WalletDetailBalanceCard(
-              background: AssetImage(
-                liquid
-                    ? 'assets/backgrounds/bg_instant_wallet.png'
-                    : 'assets/backgrounds/bg_secure_wallet.png',
-              ),
-              isLiquid: liquid,
-              signsLocally: !watchOnly,
-              watchOnly: watchOnly,
-              balanceText: WalletDetailBalanceAmount(balanceSat: sats ?? 0),
-              eyeToggle: EyeToggle(
-                hideAmounts: display.hideAmounts,
-                showLabel: 'Show amounts',
-                hideLabel: 'Hide amounts',
-                onChanged: (hide) => _setDisplay(hideAmounts: hide),
-              ),
-              fiatBalance: WalletFiatBalance(
-                formattedAmount: sats == null
-                    ? null
-                    : demoWalletQuote(sats, display.currency),
-                hideAmounts: display.hideAmounts,
-                tooltip: 'Default fiat currency',
-                currency: display.currency,
-                currencies: demoWalletCurrencies,
-                onCurrencyChanged: (currency) =>
-                    _setDisplay(currency: currency),
-              ),
-              syncingIndicator: WalletHistorySyncIndicator(
-                isSyncing: display.refreshing,
-              ),
+            isLiquid: liquid,
+            signsLocally: !watchOnly,
+            watchOnly: watchOnly,
+            balanceText: WalletDetailBalanceAmount(balanceSat: sats ?? 0),
+            eyeToggle: EyeToggle(
+              hideAmounts: display.hideAmounts,
+              showLabel: 'Show amounts',
+              hideLabel: 'Hide amounts',
+              onChanged: (hide) => display.hideAmounts = hide,
             ),
-            coinsEntry: liquid
-                ? null
-                : (_) => CoinsEntryCard(
-                    label: 'Coins',
-                    subtitle: CoinsEntrySubtitleText(
-                      count: watchOnly ? '1 UTXO' : '3 UTXOs',
-                      frozenSat: watchOnly ? BigInt.zero : BigInt.from(18000),
-                      frozenPrefix: '',
-                      frozenSuffix: ' frozen',
-                    ),
-                    onOpen: () => context.push(
-                      AtlasLink.locationOf('accounts-coins'),
-                      extra: id,
-                    ),
-                  ),
-            liquidDisclosure: (_) => const WalletLiquidDisclosure(
-              label: 'These funds are Liquid L-BTC (not BTC). Learn more.',
-              semanticLabel: 'Open Liquid Bitcoin risk disclosure',
-              title: 'Instant Payments Wallet Liquid Bitcoin Risk Disclosure',
-              body: atlasLiquidRiskDisclosureBody,
-              closeLabel: 'Close',
+            fiatBalance: WalletFiatBalance(
+              formattedAmount: sats == null
+                  ? null
+                  : demoWalletQuote(sats, display.currency),
+              hideAmounts: display.hideAmounts,
+              tooltip: 'Default fiat currency',
+              currency: display.currency,
+              currencies: demoWalletCurrencies,
+              onCurrencyChanged: (currency) => display.currency = currency,
             ),
-            history: (_) => WalletDetailHistory<int>(
-              itemsByDay: {
-                if (sats != null)
-                  DateTime(2026, 12, 15).millisecondsSinceEpoch: [sats],
-              },
-              itemBuilder: (context, amount) => TransactionHistoryRow(
-                TransactionHistoryRowData(
-                  key: ValueKey(id),
-                  direction: .incoming,
-                  signedSats: amount,
-                  networkLabel: liquid ? 'Liquid' : 'Bitcoin',
-                  networkColor: liquid
-                      ? context.bull.tertiary
-                      : context.bull.onTertiary,
-                  status: const TransactionHistoryStatusData(
-                    'Dec 15, 2026',
-                    icon: Icons.check_circle,
-                    stateLabel: 'Confirmed',
+            syncingIndicator: WalletHistorySyncIndicator(isSyncing: refreshing),
+          ),
+          consolidation: (_) => const WalletEmptySlot(),
+          coinsEntry: (_) => liquid || wallet == null
+              ? const WalletEmptySlot()
+              : CoinsEntryCard(
+                  label: 'Coins',
+                  subtitle: CoinsEntrySubtitleText(
+                    count: coins.length == 1
+                        ? '1 UTXO'
+                        : '${coins.length} UTXOs',
+                    frozenSat: BigInt.from(frozen),
+                    frozenPrefix: '',
+                    frozenSuffix: ' frozen',
                   ),
-                  onTap: () => AtlasLink.open(
-                    context,
-                    'activity-transaction',
-                    pathParameters: {'txId': 'wallet-funding-${id ?? 'demo'}'},
+                  onOpen: () => context.push(
+                    AtlasLink.locationOf('accounts-coins'),
+                    extra: wallet.id,
                   ),
                 ),
-              ),
-              loadingMessage: 'Loading transactions…',
-              pendingLabel: 'Pending',
-              todayLabel: 'Today',
-              yesterdayLabel: 'Yesterday',
-              emptyMessage: 'No transactions yet.',
-              header: null,
-              errorMessage: null,
-            ),
-            receiveLabel: 'Receive',
-            sendLabel: 'Send',
-            onReceive: wallet == null
-                ? null
-                : () => AtlasLink.open(
-                    context,
-                    liquid ? 'receive-liquid' : 'receive-bitcoin',
-                  ),
-            onSend: wallet == null || watchOnly
-                ? null
-                : () => AtlasLink.open(context, 'send-payment'),
+          liquidDisclosure: (_) => const WalletLiquidDisclosure(
+            label: 'These funds are Liquid L-BTC (not BTC). Learn more.',
+            semanticLabel: 'Open Liquid Bitcoin risk disclosure',
+            title: 'Instant Payments Wallet Liquid Bitcoin Risk Disclosure',
+            body: atlasLiquidRiskDisclosureBody,
+            closeLabel: 'Close',
           ),
+          history: (_) => WalletDetailHistory<DemoTransaction>(
+            itemsByDay: groupDemoTransactions(
+              display.transactions.where((tx) => tx.walletId == id),
+              display.clock,
+            ),
+            itemBuilder: (context, tx) => TransactionHistoryRow(
+              demoTransactionRow(context, tx, display.clock),
+            ),
+            loadingMessage: 'Loading transactions…',
+            pendingLabel: 'Pending',
+            todayLabel: 'Today',
+            yesterdayLabel: 'Yesterday',
+            emptyMessage: 'No transactions yet.',
+            header: null,
+            errorMessage: null,
+          ),
+          receiveLabel: 'Receive',
+          sendLabel: 'Send',
+          onReceive: receiveWallet == null
+              ? null
+              : () => context.push(
+                  AtlasLink.locationOf(receiveWallet.defaultEntry),
+                  extra: receiveWallet,
+                ),
+          onSend: null,
         );
       },
     ),
   );
 
-  void _setDisplay({bool? hideAmounts, bool? refreshing, String? currency}) {
-    final previous = _display.value;
-    _display.value = (
-      hideAmounts: hideAmounts ?? previous.hideAmounts,
-      refreshing: refreshing ?? previous.refreshing,
-      currency: currency ?? previous.currency,
-    );
-  }
-
   Future<void> _refresh() async {
-    _setDisplay(refreshing: true);
+    _refreshing.value = true;
     await simulateAtlasRefresh();
-    if (mounted) _setDisplay(refreshing: false);
+    if (mounted) _refreshing.value = false;
   }
 }
