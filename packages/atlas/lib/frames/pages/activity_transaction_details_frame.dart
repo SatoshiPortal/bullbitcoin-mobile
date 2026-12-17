@@ -70,15 +70,12 @@ class _ActivityTransactionDetailsFrameState
                     }.contains(linkId);
           final pending = tx != null
               ? date == null
-              : fallback ||
-                    linkId == 'sample-pending' ||
-                    linkId == 'sample-change';
+              : fallback || linkId == 'sample-pending';
           final sats =
               tx?.sats.abs() ??
               switch (linkId) {
                 'sample-receive' || 'sample-savings' => 125000,
                 'sample-reserve' => 18000,
-                'sample-change' => 52000,
                 'sample-pending' => 24000,
                 'sample-send' => 56000,
                 _ =>

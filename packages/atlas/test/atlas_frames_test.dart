@@ -13,6 +13,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
+import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:bull_ui/pages.dart';
@@ -56,6 +57,57 @@ void main() {
     await (FontLoader(
       'Golos Text',
     )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
+  });
+
+  test('wallet fixtures only expose known non-payable addresses', () {
+    final addresses = {
+      for (final id in demoCoins.keys)
+        for (final receive in [true, false])
+          for (final address in demoAddresses(id, receive: receive))
+            address.value,
+    };
+    // Verified against Bech32/Bech32m and Blech32/Blech32m checksums.
+    expect(addresses, {
+      'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4fq',
+      'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswq',
+      'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4deszq',
+      'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gq',
+      'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
+      'bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y2q',
+      'bc1qqszqgpqyqszqgpqyqszqgpqyqszqgpqy5dl50q',
+      'bc1qq5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg94a749q',
+      'bc1qpg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs269vppq',
+      'bc1qqurswpc8qurswpc8qurswpc8qurswpc89fe3yq',
+      'bc1qpv9skzctpv9skzctpv9skzctpv9skzctm4dqtq',
+      for (final suffix in ['q', 'p', 'r'])
+        'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2$suffix',
+    });
+  });
+
+  test('wallet history keeps change in Coins and receives to the wallet', () {
+    final clock = DateTime.utc(2026, 12, 17);
+    final transactions = demoTransactions(clock);
+    final receive = transactions.singleWhere((tx) => tx.id == 'sample-receive');
+    expect(receive.sats, 125000);
+    expect(
+      demoAddresses(
+        demoBitcoinWalletId,
+        receive: true,
+      ).map((address) => address.value),
+      contains(receive.address),
+    );
+    expect(
+      transactions.where((tx) => tx.sats < 0).map((tx) => tx.address),
+      isNot(contains(receive.address)),
+    );
+    expect(
+      transactions.where((tx) => tx.id == 'sample-change' || tx.sats == 52000),
+      isEmpty,
+    );
+    expect(
+      demoCoins[demoBitcoinWalletId],
+      contains(isA<DemoCoin>().having((coin) => coin.sats, 'sats', 52000)),
+    );
   });
 
   AtlasEntry entryOf(String id) {
@@ -1023,6 +1075,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Home Receive keeps all mainnet methods without a selected wallet',
+    (tester) async {
+      final entry = entryOf('home-wallet');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      Set<String> methods() => tester
+          .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
+          .labels;
+
+      await tester.tap(find.text('Receive'));
+      await tester.pumpAndSettle();
+      const allMethods = {'Bitcoin', 'Lightning', 'Liquid'};
+      expect(_location(tester), '/receive/bitcoin');
+      expect(methods(), allMethods);
+      await tester.tap(find.text('Lightning'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/receive/lightning');
+      expect(methods(), allMethods);
+      await tester.enterText(find.byType(EditableText), '25000');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create invoice'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/receive/lightning/qr');
+      expect(methods(), allMethods);
+      await tester.tap(find.text('Liquid'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/receive/liquid');
+      expect(methods(), allMethods);
+    },
+  );
+
   testWidgets('wallet home uses the app action order, balances and geometry', (
     tester,
   ) async {
@@ -1845,7 +1928,7 @@ void main() {
       (widget) => widget is ReceiveAddressText && widget.data == value,
     );
     final receiveAddress = address(
-      'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9q4',
+      'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
     );
     expect(receiveAddress, findsOneWidget);
     await tester.tap(receiveAddress);
@@ -1860,7 +1943,7 @@ void main() {
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(
-      address('bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y25'),
+      address('bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y2q'),
       findsOneWidget,
     );
 

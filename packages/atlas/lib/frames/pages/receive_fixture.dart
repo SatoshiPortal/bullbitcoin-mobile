@@ -76,6 +76,7 @@ class ReceiveEntryWallet {
     required this.liquid,
     required this.signsLocally,
     this.walletId,
+    this.unselected = false,
   });
 
   factory ReceiveEntryWallet.selected(DemoWallet wallet) => ReceiveEntryWallet(
@@ -86,16 +87,24 @@ class ReceiveEntryWallet {
 
   static const bitcoin = ReceiveEntryWallet(liquid: false, signsLocally: true);
   static const instant = ReceiveEntryWallet(liquid: true, signsLocally: true);
+  static const home = ReceiveEntryWallet(
+    liquid: false,
+    signsLocally: true,
+    unselected: true,
+  );
 
   final String? walletId;
   final bool liquid;
   final bool signsLocally;
+  final bool unselected;
 
   String get defaultEntry => liquid
       ? (signsLocally ? 'receive-lightning' : 'receive-liquid')
       : 'receive-bitcoin';
 
-  Set<String> get methods => liquid
+  Set<String> get methods => unselected
+      ? {'Bitcoin', 'Lightning', 'Liquid'}
+      : liquid
       ? {if (signsLocally) 'Lightning', 'Liquid'}
       : {'Bitcoin', if (signsLocally) 'Lightning'};
 
@@ -162,7 +171,9 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
             'Enter no more than 1,000,000 sats',
           _ => null,
         },
-        settlement: entryWallet.liquid ? 'Arrives as L-BTC on Liquid.' : null,
+        settlement: entryWallet.liquid || entryWallet.unselected
+            ? 'Arrives as L-BTC on Liquid.'
+            : null,
         advancedSettings: ReceiveSettingsFixture(
           note: _note,
           onMessageChanged: (message) => setState(() => _note = message),
@@ -423,8 +434,9 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
     }
 
     final address = selectedAddress();
+    final allowsPayjoin = !liquid && wallet.allowsPayjoin;
     final payjoin =
-        wallet.allowsPayjoin && AtlasPayjoinScope.of(context).receiveEnabled;
+        allowsPayjoin && AtlasPayjoinScope.of(context).receiveEnabled;
     final payload = _payload(address, payjoinEnabled: payjoin);
     void copyAddress() => copyReceiveFixture(context, payload);
     void openAddress() => ReceiveAddressDetailDialog.show(
@@ -516,7 +528,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
             setState(() => _fresh = !_fresh);
             return selectedAddress();
           },
-          showPayjoin: wallet.allowsPayjoin,
+          showPayjoin: allowsPayjoin,
         ),
       ),
     );

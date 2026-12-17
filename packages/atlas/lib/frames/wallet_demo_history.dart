@@ -29,7 +29,7 @@ List<DemoTransaction> demoTransactions(DateTime clock) {
     confirmedAt: age == null ? null : clock.subtract(age),
     address: address,
   );
-  const external = 'bc1qdemorecipient80x09rz369jmr5l5';
+  const external = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdz';
   return [
     tx('sample-pending', demoBitcoinWalletId, -24000, null, external),
     tx(
@@ -37,7 +37,7 @@ List<DemoTransaction> demoTransactions(DateTime clock) {
       demoBitcoinWalletId,
       125000,
       const Duration(hours: 2),
-      external,
+      demoBitcoinSavingsAddress,
     ),
     tx(
       'sample-send',
@@ -51,13 +51,14 @@ List<DemoTransaction> demoTransactions(DateTime clock) {
     ))
       if (walletId != demoSavingsWalletId)
         for (final (i, coin) in coins.indexed)
-          tx(
-            coin.id,
-            walletId,
-            coin.sats,
-            coin.depth == 0 ? null : Duration(hours: 6 + i),
-            coin.address,
-          ),
+          if (coin.isReceive)
+            tx(
+              coin.id,
+              walletId,
+              coin.sats,
+              coin.depth == 0 ? null : Duration(hours: 6 + i),
+              coin.address,
+            ),
     tx(
       'sample-earlier-spend',
       demoBitcoinWalletId,

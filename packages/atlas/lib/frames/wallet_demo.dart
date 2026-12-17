@@ -65,12 +65,15 @@ const demoLiquidWalletId = 'atlas-lbtc';
 const demoColdWalletId = 'atlas-cold';
 const demoSavingsWalletId = 'atlas-savings';
 
+// These display-only mainnet-shaped addresses have invalid checksums.
+const demoBitcoinSavingsAddress = 'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4fq';
+
 const demoCoins = <String, List<DemoCoin>>{
   demoBitcoinWalletId: [
     (
       id: 'sample-savings',
       sats: 1178000,
-      address: 'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4f3',
+      address: demoBitcoinSavingsAddress,
       label: 'Savings',
       depth: 12,
       isReceive: true,
@@ -78,7 +81,7 @@ const demoCoins = <String, List<DemoCoin>>{
     (
       id: 'sample-change',
       sats: 52000,
-      address: 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswd',
+      address: 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswq',
       label: 'Change',
       depth: 0,
       isReceive: false,
@@ -86,7 +89,7 @@ const demoCoins = <String, List<DemoCoin>>{
     (
       id: 'sample-reserve',
       sats: 18000,
-      address: 'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4desz8',
+      address: 'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4deszq',
       label: 'Reserve',
       depth: 6,
       isReceive: true,
@@ -96,7 +99,7 @@ const demoCoins = <String, List<DemoCoin>>{
     (
       id: 'sample-cold',
       sats: 42000,
-      address: 'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gx',
+      address: 'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gq',
       label: 'Cold storage',
       depth: 36,
       isReceive: true,
@@ -116,7 +119,7 @@ const demoCoins = <String, List<DemoCoin>>{
     (
       id: 'sample-imported',
       sats: 125000,
-      address: 'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9q4',
+      address: 'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
       label: 'Savings',
       depth: 10,
       isReceive: true,
@@ -124,7 +127,7 @@ const demoCoins = <String, List<DemoCoin>>{
     (
       id: 'sample-imported-change',
       sats: 21000,
-      address: 'bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y25',
+      address: 'bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y2q',
       label: 'Change',
       depth: 3,
       isReceive: false,
@@ -150,15 +153,15 @@ List<DemoAddress> demoAddresses(String? walletId, {required bool receive}) {
     if (receive)
       for (final value in switch (walletId) {
         demoBitcoinWalletId => const [
-          'bc1qqszqgpqyqszqgpqyqszqgpqyqszqgpqy5dl506',
-          'bc1qq5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg94a749m',
+          'bc1qqszqgpqyqszqgpqyqszqgpqyqszqgpqy5dl50q',
+          'bc1qq5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg94a749q',
         ],
         demoSavingsWalletId => const [
-          'bc1qpg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs269vppz',
+          'bc1qpg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs269vppq',
         ],
         demoColdWalletId => const [
-          'bc1qqurswpc8qurswpc8qurswpc8qurswpc89fe3yv',
-          'bc1qpv9skzctpv9skzctpv9skzctpv9skzctm4dqtr',
+          'bc1qqurswpc8qurswpc8qurswpc8qurswpc89fe3yq',
+          'bc1qpv9skzctpv9skzctpv9skzctpv9skzctm4dqtq',
         ],
         demoLiquidWalletId => const [
           'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2p',
