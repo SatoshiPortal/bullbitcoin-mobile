@@ -14,12 +14,14 @@ class BullReceiveSendButtons extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.sendIcon = Icons.crop_free,
   });
 
   final String receiveLabel;
   final String sendLabel;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
+  final IconData sendIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class BullReceiveSendButtons extends StatelessWidget {
         const Gap(BullSpacing.xxs),
         Expanded(
           child: _ActionButton(
-            iconData: Icons.crop_free,
+            iconData: sendIcon,
             label: sendLabel,
             onPressed: onSend,
           ),

@@ -69,8 +69,15 @@ class TransactionHistoryFilterData {
 
 class TransactionHistoryRow extends StatelessWidget {
   final TransactionHistoryRowData data;
+  final String? flatTitle;
+  final String? flatSubtitle;
 
-  const TransactionHistoryRow(this.data, {super.key});
+  const TransactionHistoryRow(
+    this.data, {
+    super.key,
+    this.flatTitle,
+    this.flatSubtitle,
+  });
 
   static String _maskFiatLabel(String label, String hidden) {
     final space = label.lastIndexOf(' ');
@@ -80,6 +87,7 @@ class TransactionHistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (flatTitle case final title?) return _buildFlat(context, title);
     final status = BullTransactionStatusRow(
       label: data.status.label,
       icon: data.status.icon,
@@ -129,6 +137,83 @@ class TransactionHistoryRow extends StatelessWidget {
     );
     // Keep each action separate from the shared day heading and other rows.
     return Semantics(container: true, child: row);
+  }
+
+  Widget _buildFlat(BuildContext context, String title) {
+    final colors = context.bull;
+    final hidden =
+        BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true;
+    final style = context.bullType.body.copyWith(fontWeight: FontWeight.w700);
+    final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {
+      (final child?, _, _) => child,
+      (_, final sats?, _) => BullAmount.signedSats(
+        sats,
+        interactive: false,
+        showPositiveSign: true,
+        style: style.copyWith(
+          color: sats > 0 && !hidden ? colors.success : colors.text,
+        ),
+      ),
+      (_, _, final label?) => BullText(
+        hidden
+            ? _maskFiatLabel(
+                label,
+                BullUiLocalizations.of(context).amountHidden,
+              )
+            : label,
+        style: style,
+      ),
+      _ => const SizedBox.shrink(),
+    };
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: data.onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: style),
+                          Semantics(
+                            label: data.status.stateLabel,
+                            child: Text(
+                              flatSubtitle ?? data.status.label,
+                              style: context.bullType.caption.copyWith(
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ),
+                          ...data.labels,
+                        ],
+                      ),
+                    ),
+                    const Gap(8),
+                    Expanded(
+                      child: FittedBox(
+                        alignment: AlignmentDirectional.centerEnd,
+                        fit: BoxFit.scaleDown,
+                        child: amount,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
