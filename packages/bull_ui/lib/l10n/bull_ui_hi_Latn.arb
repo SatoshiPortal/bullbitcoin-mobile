@@ -1,0 +1,4 @@
+{
+  "@@locale": "hi_Latn",
+  "paymentStepsLeft": "{count, plural, =0{Poora hua} one{{count} charan baaki hai} other{{count} charan baaki hain}}"
+}

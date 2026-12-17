@@ -1,0 +1,4 @@
+{
+  "@@locale": "hi",
+  "paymentStepsLeft": "{count, plural, =0{पूरा हुआ} one{{count} चरण बाकी है} other{{count} चरण बाकी हैं}}"
+}

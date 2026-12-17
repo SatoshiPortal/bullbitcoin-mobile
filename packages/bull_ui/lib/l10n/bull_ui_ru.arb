@@ -1,0 +1,4 @@
+{
+  "@@locale": "ru",
+  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Остался {count} шаг} few{Осталось {count} шага} many{Осталось {count} шагов} other{Осталось {count} шага}}"
+}

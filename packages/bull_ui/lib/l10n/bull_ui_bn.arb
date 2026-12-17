@@ -1,0 +1,4 @@
+{
+  "@@locale": "bn",
+  "paymentStepsLeft": "{count, plural, =0{সম্পন্ন} one{{count}টি ধাপ বাকি} other{{count}টি ধাপ বাকি}}"
+}

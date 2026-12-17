@@ -1,0 +1,4 @@
+{
+  "@@locale": "fa",
+  "paymentStepsLeft": "{count, plural, =0{تکمیل شد} one{{count} مرحله باقی مانده است} other{{count} مرحله باقی مانده است}}"
+}

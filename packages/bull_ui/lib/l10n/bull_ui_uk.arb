@@ -1,0 +1,4 @@
+{
+  "@@locale": "uk",
+  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Залишився {count} крок} few{Залишилося {count} кроки} many{Залишилося {count} кроків} other{Залишилося {count} кроку}}"
+}
