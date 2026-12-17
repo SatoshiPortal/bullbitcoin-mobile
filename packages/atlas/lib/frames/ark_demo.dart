@@ -1,10 +1,18 @@
 import 'package:atlas/frames/pages/receive_fixture.dart'
     show receiveInvoicePayload;
+import 'package:primitives/primitives.dart' show FormatAmount;
 
-/// Ark is only enabled on regtest. Both destinations have regtest prefixes and
-/// deliberately invalid checksums; neither one can be scanned and paid.
+/// Ark is only enabled on regtest. These destinations have regtest prefixes
+/// and deliberately invalid checksums; they cannot be scanned and paid.
 const demoArkAddress =
     'tark1pwh9vsmezqqpharv69q4z8m6x364d5m5prnmcalcalq9pdmzw0y7mpveck4pcfhezqypczkrrj3lkx5ue4qrf4jc7ztpt9htdttmh2judhqnu7aue8p0y9mqqqqqqq';
+const demoArkBitcoinAddress = 'bcrt1qqszqgpqyqszqgpqyqszqgpqyqszqgpqy5dl50q';
+
+// The regtest Bark policy rejects Ark-bound amounts below this net amount.
+const demoArkMinimumNet = 330;
+const demoArkLightningReceiveFee = 40;
+
+String demoArkFiat(int sats) => FormatAmount.fiat(sats / 1000, 'USD');
 
 String demoArkInvoice(int sats) {
   final candidate = receiveInvoicePayload(sats)

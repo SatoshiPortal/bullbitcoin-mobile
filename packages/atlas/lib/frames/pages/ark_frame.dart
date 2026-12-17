@@ -35,6 +35,14 @@ class ArkRouteFixture extends StatefulWidget {
 
 class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   static const _balance = '150,000 sats';
+  static const _boardAvailable = 250000;
+  static const _boardMinerFee = 500;
+  static const _boardArkFee = 40;
+  static const _paymentFee = 40;
+  static const _renewalThresholdBlocks = 1008;
+  static const _vtxoBlocksLeft = 288;
+  static const _vtxoExpiryHeight = 720;
+  static const _blocksPerDay = 144;
   static const _vtxo =
       '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
   static const _copied = 'Copied to clipboard';
@@ -42,6 +50,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   bool _selectedOnly = false;
   bool _selected = false;
   bool _boardReview = false;
+  bool _boardQuoteInsufficient = false;
   bool _vtxoDetails = false;
   bool _exitDetails = false;
   int _filter = 0;
@@ -160,7 +169,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
               failed: false,
               kind: 'Board',
               amount: '150,000',
-              unit: 'sats',
+              unit: 'SATS',
               rows: [
                 ArkMovementDetailRowData(
                   label: 'To wallet',
@@ -205,9 +214,9 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             loadingLabel: 'Loading Ark…',
             busy: false,
             review: ArkBoardReviewData(
-              amount: FormatAmount.satsApprox(_enteredSats),
+              amount: FormatAmount.satsApprox(_enteredSats - _boardArkFee),
               unit: 'sats',
-              fiat: '~${_fiat(_enteredSats)}',
+              fiat: '~${demoArkFiat(_enteredSats - _boardArkFee)}',
               confirm: 'Confirm',
               failure: null,
             ),
@@ -215,13 +224,16 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
           facts: [
             const ArkReviewRow(label: 'From', value: 'Secure Bitcoin'),
             const ArkReviewRow(label: 'To', value: 'Ark'),
-            _reviewFees('−540 sats', const [
-              (label: 'Network fees', value: '−500 sats'),
-              (label: 'Ark boarding fee', value: '−40 sats'),
-            ]),
+            _reviewFees(
+              '−${FormatAmount.sats(_boardMinerFee + _boardArkFee)}',
+              const [
+                (label: 'Network fees', value: '−$_boardMinerFee sats'),
+                (label: 'Ark boarding fee', value: '−$_boardArkFee sats'),
+              ],
+            ),
             ArkReviewRow(
               label: 'Total debit',
-              value: '−${FormatAmount.sats(_enteredSats + 540)}',
+              value: '−${FormatAmount.sats(_enteredSats + _boardMinerFee)}',
             ),
           ],
           onBack: () => AtlasLink.back(context),
@@ -229,11 +241,14 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         )
       : ArkBoardAmountPage(
           data: ArkBoardAmountData(
-            available: '250,000 sats',
+            available: FormatAmount.sats(_boardAvailable),
             amount: _amount,
             amountError: switch (_enteredSats) {
               <= 0 when _amount.isNotEmpty => 'Enter a positive whole amount in sats within the Bitcoin supply limit.',
-              > 249460 => 'Insufficient funds, including fees.',
+              _
+                  when _enteredSats > _boardAvailable ||
+                      _boardQuoteInsufficient =>
+                'Insufficient funds, including fees.',
               _ => null,
             },
             minimumText: 'Minimum: 1,000 sats',
@@ -256,20 +271,26 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
           fiat: _enteredSats <= 0
               ? null
               : ArkFiatEquivalent(
-                  value: _fiat(_enteredSats),
+                  value: demoArkFiat(_enteredSats),
                   color: null,
                   chip: false,
                 ),
           onBack: () => AtlasLink.back(context),
-          onContinue: _enteredSats < 1000 || _enteredSats + 540 > 250000
+          onContinue: _enteredSats < 1000 || _enteredSats > _boardAvailable
               ? null
-              : () => setState(() => _boardReview = true),
-          onEdit: (amount) => setState(() => _amount = amount),
+              : _prepareBoard,
+          onEdit: (amount) => setState(() {
+            _amount = amount;
+            _boardQuoteInsufficient = false;
+          }),
         );
 
   int get _enteredSats => int.tryParse(_amount) ?? 0;
 
-  String _fiat(int sats) => FormatAmount.fiat(sats / 1000, 'USD');
+  void _prepareBoard() => setState(() {
+    _boardQuoteInsufficient = _enteredSats + _boardMinerFee > _boardAvailable;
+    _boardReview = !_boardQuoteInsufficient;
+  });
 
   Widget _exitRequest(BuildContext context) {
     final hasSelection = !_selectedOnly || _selected;
@@ -287,7 +308,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
           ArkExitChoiceData(
             id: _vtxo,
             amount: _balance,
-            expiry: 'Expires in 288 blocks',
+            expiry: 'Expires in $_vtxoBlocksLeft blocks',
             selected: _selected,
           ),
         ],
@@ -296,7 +317,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
           failure: null,
           total: hasSelection ? '1,200 sats' : null,
           breakdown: hasSelection
-              ? (broadcast: '800 sats', claim: '400 sats', net: '148,800 sats')
+              ? (broadcast: '800 sats', claim: '400 sats', net: '149,600 sats')
               : null,
         ),
       ),
@@ -433,9 +454,9 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   );
 
   Widget _info(BuildContext context) => ArkInformationPage(
-    data: const ArkInformationData(
+    data: ArkInformationData(
       sections: [
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Ark server',
           rows: [
             ArkInformationRowData(
@@ -445,7 +466,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             ),
           ],
         ),
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Blockchain data',
           footer: 'Ark connects directly without Tor. The configured Ark and Esplora providers can see your IP and wallet queries. The fallback is used only if the primary cannot be reached and has the same privacy exposure.',
           rows: [
@@ -456,17 +477,17 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             ),
           ],
         ),
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Keys',
           rows: [
             ArkInformationRowData(
               label: 'Server public key',
-              displayValue: '0279be66…f81798',
+              displayValue: '0279be…f81798',
               copyValue: '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
             ),
           ],
         ),
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Boarding limits',
           rows: [
             ArkInformationRowData(
@@ -486,17 +507,18 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         ArkInformationSectionData(
           title: 'Timing',
           rows: [
-            ArkInformationRowData(
+            const ArkInformationRowData(
               label: 'VTXO lifetime',
               displayValue: '4,320 blocks (~30 days)',
             ),
-            ArkInformationRowData(
+            const ArkInformationRowData(
               label: 'Round interval',
               displayValue: '60 sec (1 min)',
             ),
             ArkInformationRowData(
               label: 'Auto-renew before expiry',
-              displayValue: '144 blocks (~1 day)',
+              displayValue:
+                  '${FormatAmount.satsApprox(_renewalThresholdBlocks)} blocks (~${_renewalThresholdBlocks ~/ _blocksPerDay} days)',
             ),
           ],
         ),
@@ -551,47 +573,13 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       fiat: _enteredSats <= 0
           ? null
           : ArkFiatEquivalent(
-              value: '~${_fiat(_enteredSats)}',
+              value: '~${demoArkFiat(_enteredSats)}',
               color: null,
               chip: false,
             ),
-      review: [
-        if (_paymentStep == ArkPaymentPageStep.review) ...[
-          ArkReviewAmount(
-            amount: FormatAmount.satsApprox(_enteredSats),
-            unit: 'sats',
-            sign: BullAmountSign.debit,
-            fiat: '~${_fiat(_enteredSats)}',
-          ),
-          ArkReviewTable(
-            items: [
-              const ArkReviewRow(label: 'From', value: 'Ark'),
-              if (_destination == demoArkAddress)
-                ArkReviewAddressRow(
-                  label: 'To',
-                  address: _destination,
-                  copyLabel: 'Copy',
-                  copiedMessage: _copied,
-                  shareLabel: 'Share',
-                  onShare: () {},
-                )
-              else
-                ArkReviewCopyRow(
-                  label: 'To',
-                  value: _destination,
-                  copiedMessage: _copied,
-                ),
-              _reviewFees('−40 sats', const [
-                (label: 'Network fees', value: '−40 sats'),
-              ], explanation: 'Fee amounts shown are for this payment.'),
-              ArkReviewRow(
-                label: 'Total debit',
-                value: '−${FormatAmount.sats(_enteredSats + 40)}',
-              ),
-            ],
-          ),
-        ],
-      ],
+      review: _paymentStep == ArkPaymentPageStep.review
+          ? _paymentReview(_enteredSats, _destination)
+          : const [],
       onBack: () => _backPayment(context),
       onRetry: () => setState(() => _paymentFailure = null),
       onPaste: () async {
@@ -625,7 +613,8 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     final destination = _destination.trim();
     final amount = _enteredSats;
     if (amount <= 0 ||
-        amount + 40 > 150000 ||
+        (destination == demoArkAddress && amount < demoArkMinimumNet) ||
+        amount + _paymentFee > 150000 ||
         (destination != demoArkAddress &&
             destination != demoArkInvoice(amount))) {
       _paymentFailure = 'Check the destination and amount.';
@@ -651,43 +640,62 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   }
 
   Widget _review(BuildContext context) => ArkOperationReviewPage(
-    data: ArkOperationReviewData(
+    data: const ArkOperationReviewData(
       loading: false,
       unavailable: false,
       canConfirm: true,
       failure: null,
-      rows: [
-        const ArkReviewRow(label: 'Amount in sats', value: '150,000 sats'),
-        _reviewFees('−40 sats', const [
-          (label: 'Fee (sats)', value: '−40 sats'),
-        ]),
-        const ArkReviewCopyRow(
-          label: 'Identifier',
-          value: _vtxo,
-          copiedMessage: _copied,
-        ),
-      ],
+      rows: [],
     ),
     copy: const ArkOperationReviewCopy(
       confirm: 'Confirm',
-      title: 'Review',
+      title: 'Send',
       review: 'Review',
       unavailable: 'Ark is unavailable. Try again.',
       loadingLabel: 'Loading Ark…',
     ),
-    header: const [
-      ArkReviewAmount(
-        amount: '149,960',
-        unit: 'sats',
-        sign: BullAmountSign.none,
-        status: 'Net amount (sats)',
-        fiat: '149.96 USD',
-      ),
-    ],
+    // The internal transfer opens Ark's payment review, not a renewal quote.
+    header: _paymentReview(25000, demoArkBitcoinAddress),
     onBack: () => AtlasLink.back(context),
     onRetry: null,
     onConfirm: () {},
   );
+
+  List<Widget> _paymentReview(int net, String destination) => [
+    ArkReviewAmount(
+      amount: FormatAmount.satsApprox(net),
+      unit: 'sats',
+      sign: BullAmountSign.debit,
+      fiat: '~${demoArkFiat(net)}',
+    ),
+    ArkReviewTable(
+      items: [
+        const ArkReviewRow(label: 'From', value: 'Ark'),
+        if (destination.startsWith('lnbcrt'))
+          ArkReviewCopyRow(
+            label: 'To',
+            value: destination,
+            copiedMessage: _copied,
+          )
+        else
+          ArkReviewAddressRow(
+            label: 'To',
+            address: destination,
+            copyLabel: 'Copy',
+            copiedMessage: _copied,
+            shareLabel: 'Share',
+            onShare: () {},
+          ),
+        _reviewFees('−$_paymentFee sats', const [
+          (label: 'Network fees', value: '−$_paymentFee sats'),
+        ], explanation: 'Fee amounts shown are for this payment.'),
+        ArkReviewRow(
+          label: 'Total debit',
+          value: '−${FormatAmount.sats(net + _paymentFee)}',
+        ),
+      ],
+    ),
+  ];
 
   Widget _reviewFees(
     String value,
@@ -717,8 +725,8 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       filters: [
         for (final (index, label) in [
           'All 1',
-          'Active 1',
-          'Expiring 0',
+          'Active 0',
+          'Expiring 1',
           'Expired 0',
           'Locked 0',
         ].indexed)
@@ -733,13 +741,13 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         detail: '1 VTXO · Next expiry in ~2 days',
       ),
       rows: [
-        if (_filter < 2)
+        if (_filter == 0 || _filter == 2)
           const ArkVtxoRowData(
             id: _vtxo,
             amount: _balance,
-            status: 'Expires in ~2 days',
-            semantics: '150,000 sats, Expires in ~2 days. Show details',
-            tone: ArkVtxoTone.normal,
+            status: 'Expiring · in ~2 days',
+            semantics: '150,000 sats, Expiring · in ~2 days. Show details',
+            tone: ArkVtxoTone.expiring,
           ),
       ],
     ),
@@ -753,27 +761,33 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         ? ArkVtxoDetailsPage(
             data: const ArkVtxoDetailsData(
               amount: _balance,
-              headline: 'Expires in ~2 days',
+              headline: 'Expiring',
               warning: null,
-              note: 'Ark funds have an expiry date. The app renews them for you automatically, as long as you open it during the last day. You can also renew them yourself at any time, for a fee.',
-              noteWarning: false,
+              note:
+                  'Less than $_renewalThresholdBlocks blocks left. Renew now so this VTXO does not expire.',
+              noteWarning: true,
               canRenew: true,
-              tone: ArkVtxoDetailTone.active,
+              tone: ArkVtxoDetailTone.expiring,
               rows: [
                 ArkVtxoDetailRowData(label: 'State', displayValue: 'Spendable'),
                 ArkVtxoDetailRowData(
                   label: 'Expires',
-                  displayValue: 'Block 720',
+                  displayValue: 'Block $_vtxoExpiryHeight',
                 ),
                 ArkVtxoDetailRowData(
                   label: 'Blocks left',
-                  displayValue: '288 (~2 days)',
+                  displayValue: '$_vtxoBlocksLeft (~2 days)',
                 ),
                 ArkVtxoDetailRowData(
                   label: 'VTXO ID',
-                  displayValue: '9f52dc08…074ef1:0',
+                  displayValue: '9f52dc08…4ef1:0',
                   copyValue: _vtxo,
                   copiedMessage: 'VTXO ID copied',
+                ),
+                ArkVtxoDetailRowData(
+                  label: 'Anchor point',
+                  displayValue: 'Unknown',
+                  copiedMessage: 'Anchor point copied',
                 ),
               ],
             ),

@@ -42,6 +42,7 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
     final requested = _requested;
     final entered = int.tryParse(_amount);
     final invoice = _lightning && requested != null;
+    final minimum = demoArkMinimumNet + demoArkLightningReceiveFee;
     return ArkReceivePage(
       data: ArkReceiveData(
         lightning: _lightning,
@@ -71,9 +72,7 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
           ? ArkReceiveAmountField(
               controller: _controller,
               readOnly: false,
-              equivalent: entered == null
-                  ? ''
-                  : '~${receiveFixtureAmount(entered).fiat}',
+              equivalent: entered == null ? '' : '~${demoArkFiat(entered)}',
               onAmountChanged: (text) => setState(() {
                 _amount = text;
                 _requested = null;
@@ -83,14 +82,15 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
       facts: invoice
           ? ArkReviewFacts(
               children: [
-                const ArkReviewFact(label: 'Fee (sats)', value: '40'),
+                const ArkReviewFact(
+                  label: 'Fee (sats)',
+                  value: '$demoArkLightningReceiveFee',
+                ),
                 ArkReviewFact(
                   label: 'Net amount (sats)',
-                  value: '${requested - 40}',
-                ),
-                const ArkReviewFact(
-                  label: 'Invoice expires',
-                  value: '2026-12-16 12:15:00.000',
+                  value: '${requested - demoArkLightningReceiveFee}',
+                  detail:
+                      '~${demoArkFiat(requested - demoArkLightningReceiveFee)}',
                 ),
               ],
             )
@@ -102,7 +102,7 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
         _requested = null;
       }),
       onCopy: (value) => copyReceiveFixture(context, value),
-      onGenerate: entered == null || entered <= 40
+      onGenerate: entered == null || entered < minimum
           ? null
           : () => setState(() => _requested = entered),
     );
