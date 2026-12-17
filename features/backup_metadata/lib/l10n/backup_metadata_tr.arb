@@ -173,5 +173,6 @@
   "failureBusy": "Başka bir BULL penceresi veri yedekliyor. Birazdan tekrar deneyin.",
   "metadataBackupAlertTitle": "Meta veri yedekleme ilgi bekliyor",
   "metadataBackupAlertBody": "BULL en son cüzdan verilerinizi kaydedemedi. Yedeğinizi gözden geçirmek için BULL'u açın.",
-  "statusOff": "Kapalı"
+  "statusOff": "Kapalı",
+  "restoreUnmatchedAccounts": "{count, plural, other{Bu arşivdeki {count} hesap bu telefondaki hiçbir cüzdanla eşleşmiyor ve geri yüklenmedi.}}"
 }

@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "Dados não restaurados",
   "recoverbullDriveRestoreAction": "Restaurar do backup de metadados",
   "recoverbullDriveRestoreSkipped": "Abra o backup de metadados e escolha Restaurar para procurar uma cópia correspondente.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia no Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "A tua carteira foi restaurada a partir do teu cofre encriptado.",
   "recoverbullDriveBackupChangeNotApplied": "A alteração à cópia de segurança dos metadados não foi aplicada",
   "recoverbullAttemptMonitoringServicePressureTitle": "Serviço de backup sobrecarregado",
@@ -421,5 +420,18 @@
   "recoverbullSetUpVault": "Configurar cofre",
   "recoverbullServerDefaultValue": "Padrão",
   "recoverbullServerCustomValue": "Personalizado",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Escolhe ou cria uma pasta, por exemplo Bull Backup.",
+  "recoverbullFolderBackupNotOn": "A cópia de segurança dos metadados não está ativa para esta pasta",
+  "recoverbullSaveVaultFile": "Guardar como ficheiro",
+  "recoverbullFolderBackupDetail": "A cópia de segurança dos metadados fica na mesma pasta. A BULL guarda as 3 cópias mais recentes.",
+  "recoverbullFolderBackupMove": "Ativa esta opção para mover a cópia de segurança dos metadados para esta pasta.",
+  "recoverbullFolderVaultFound": "Cofre encontrado",
+  "recoverbullOpenVaultFile": "Abrir um ficheiro de cofre",
+  "recoverbullFolderNoVault": "Nenhum cofre encontrado nesta pasta",
+  "recoverbullOtherLocation": "Outra localização",
+  "recoverbullChooseAnotherFolderCopy": "Escolher outra cópia",
+  "recoverbullFolderRestoringData": "A restaurar os dados a partir desta pasta…",
+  "recoverbullChangeFolderVault": "Alterar",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia em {location}."
 }

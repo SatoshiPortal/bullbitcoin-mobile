@@ -1128,14 +1128,17 @@
   "@recoverbullDriveRestoreAction": {},
   "recoverbullDriveRestoreSkipped": "Open Metadata backup and choose Restore to look for a matching copy.",
   "@recoverbullDriveRestoreSkipped": {},
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} label} other{{labels} labels}} and {walletNames, plural, one{{walletNames} wallet name} other{{walletNames} wallet names}}, from the latest copy in Google Drive.",
-  "@recoverbullDriveRestoreCounts": {
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} label} other{{labels} labels}} and {walletNames, plural, one{{walletNames} wallet name} other{{walletNames} wallet names}}, from the latest copy in {location}.",
+  "@recoverbullRestoreCounts": {
     "placeholders": {
       "labels": {
         "type": "int"
       },
       "walletNames": {
         "type": "int"
+      },
+      "location": {
+        "type": "String"
       }
     }
   },
@@ -1162,5 +1165,29 @@
   "recoverbullServerCustomValue": "Custom",
   "@recoverbullServerCustomValue": {},
   "recoverbullServerUrlRow": "URL",
-  "@recoverbullServerUrlRow": {}
+  "@recoverbullServerUrlRow": {},
+  "recoverbullFolderGuide": "Pick or create a folder, for example Bull Backup.",
+  "@recoverbullFolderBackupNotOn": {},
+  "recoverbullFolderBackupNotOn": "Metadata backup is not on for this folder",
+  "recoverbullSaveVaultFile": "Save as a file instead",
+  "@recoverbullFolderBackupDetail": {},
+  "recoverbullFolderBackupDetail": "Metadata backup goes in the same folder. BULL keeps the 3 latest copies.",
+  "@recoverbullFolderBackupMove": {},
+  "recoverbullFolderBackupMove": "Turn this on to move your metadata backup to this folder.",
+  "@recoverbullFolderGuide": {},
+  "@recoverbullSaveVaultFile": {},
+  "@recoverbullFolderRestoringData": {},
+  "recoverbullFolderVaultFound": "Vault found",
+  "@recoverbullChooseAnotherFolderCopy": {},
+  "@recoverbullFolderNoVault": {},
+  "recoverbullOpenVaultFile": "Open a vault file",
+  "@recoverbullFolderVaultFound": {},
+  "recoverbullFolderNoVault": "No vault found in this folder",
+  "recoverbullOtherLocation": "Other location",
+  "@recoverbullChangeFolderVault": {},
+  "@recoverbullOtherLocation": {},
+  "recoverbullChooseAnotherFolderCopy": "Choose another copy",
+  "recoverbullFolderRestoringData": "Restoring data from this folder…",
+  "recoverbullChangeFolderVault": "Change",
+  "@recoverbullOpenVaultFile": {}
 }

@@ -332,7 +332,6 @@
   "recoverbullDriveRestoreFailed": "Tietoja ei palautettu",
   "recoverbullDriveRestoreAction": "Palauta metatietojen varmuuskopiosta",
   "recoverbullDriveRestoreSkipped": "Avaa Metatietojen varmuuskopiointi ja etsi vastaava kopio valitsemalla Palauta.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta Google Driveissa.",
   "recoverbullDriveRestoreWalletDetail": "Lompakkosi on palautettu salatusta holvistasi.",
   "recoverbullDriveBackupChangeNotApplied": "Metatietojen varmuuskopioinnin muutosta ei otettu käyttöön",
   "recoverbullAttemptMonitoringServicePressureTitle": "Varmuuskopiointipalvelu on kuormittunut",
@@ -421,5 +420,18 @@
   "recoverbullSetUpVault": "Ota holvi käyttöön",
   "recoverbullServerDefaultValue": "Oletus",
   "recoverbullServerCustomValue": "Oma",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Valitse tai luo kansio, esimerkiksi Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Metatietojen varmuuskopiointi ei ole käytössä tässä kansiossa",
+  "recoverbullSaveVaultFile": "Tallenna sen sijaan tiedostona",
+  "recoverbullFolderBackupDetail": "Metatietojen varmuuskopio tallennetaan samaan kansioon. BULL säilyttää 3 uusinta kopiota.",
+  "recoverbullFolderBackupMove": "Ota tämä käyttöön, jos haluat siirtää metatietojen varmuuskopioinnin tähän kansioon.",
+  "recoverbullFolderVaultFound": "Holvi löytyi",
+  "recoverbullOpenVaultFile": "Avaa holvitiedosto",
+  "recoverbullFolderNoVault": "Tästä kansiosta ei löytynyt holvia",
+  "recoverbullOtherLocation": "Muu sijainti",
+  "recoverbullChooseAnotherFolderCopy": "Valitse toinen kopio",
+  "recoverbullFolderRestoringData": "Palautetaan tietoja tästä kansiosta…",
+  "recoverbullChangeFolderVault": "Vaihda",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta sijainnissa {location}."
 }

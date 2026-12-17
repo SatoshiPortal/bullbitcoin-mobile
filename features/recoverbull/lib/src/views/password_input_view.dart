@@ -11,6 +11,7 @@ import '../l10n/context_localizations.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
+import '../widgets/folder_vault_summary.dart';
 import 'fetch_vault_key_view.dart';
 import 'vault_provider_selection_view.dart';
 
@@ -228,16 +229,29 @@ class _PasswordInputViewState extends State<PasswordInputView>
                           child: Column(
                             crossAxisAlignment: .stretch,
                             children: [
+                              if (context.read<VaultFlowCubit>().hasReadFolder)
+                                FolderVaultSummary(
+                                  onChanged: _inputController.clear,
+                                ),
                               if (flow == RecoverBullFlow.recoverVault &&
-                                  context
-                                      .read<VaultFlowCubit>()
-                                      .offersDriveRestore)
+                                  (context
+                                          .read<VaultFlowCubit>()
+                                          .offersDriveRestore ||
+                                      (_inputType != InputType.vaultKey &&
+                                          context
+                                              .read<VaultFlowCubit>()
+                                              .offersFolderRestore)))
                                 BullListRow(
                                   title:
                                       context.loc.recoverbullDriveRestoreSwitch,
-                                  subtitle: context
-                                      .loc
-                                      .recoverbullDriveRestoreSwitchDetail,
+                                  subtitle:
+                                      context
+                                          .read<VaultFlowCubit>()
+                                          .hasReadFolder
+                                      ? null
+                                      : context
+                                            .loc
+                                            .recoverbullDriveRestoreSwitchDetail,
                                   trailing: BullSwitch(
                                     value: state.restoreDriveData,
                                     semanticLabel: context

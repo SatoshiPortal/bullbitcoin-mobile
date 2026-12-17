@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "ข้อมูลไม่ถูกกู้คืน",
   "recoverbullDriveRestoreAction": "กู้คืนจากการสำรองข้อมูลเมตา",
   "recoverbullDriveRestoreSkipped": "เปิดการสำรองข้อมูลเมตาและเลือกคืนค่าเพื่อค้นหาสำเนาที่ตรงกัน",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน Google Drive",
   "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว",
   "recoverbullDriveBackupChangeNotApplied": "ไม่ได้ใช้การเปลี่ยนแปลงการสำรองข้อมูลเมตา",
   "recoverbullAttemptMonitoringServicePressureTitle": "บริการสำรองข้อมูลมีภาระสูง",
@@ -739,5 +738,18 @@
   "recoverbullSetUpVault": "ตั้งค่า Vault",
   "recoverbullServerDefaultValue": "ค่าเริ่มต้น",
   "recoverbullServerCustomValue": "กำหนดเอง",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "เลือกหรือสร้างโฟลเดอร์ เช่น Bull Backup",
+  "recoverbullFolderBackupNotOn": "ยังไม่ได้เปิดการสำรองข้อมูลเมตาสำหรับโฟลเดอร์นี้",
+  "recoverbullSaveVaultFile": "บันทึกเป็นไฟล์แทน",
+  "recoverbullFolderBackupDetail": "ข้อมูลเมตาสำรองจะอยู่ในโฟลเดอร์เดียวกัน BULL เก็บสำเนาล่าสุด 3 ชุด",
+  "recoverbullFolderBackupMove": "เปิดตัวเลือกนี้เพื่อย้ายการสำรองข้อมูลเมตามาที่โฟลเดอร์นี้",
+  "recoverbullFolderVaultFound": "พบตู้นิรภัย",
+  "recoverbullOpenVaultFile": "เปิดไฟล์ตู้นิรภัย",
+  "recoverbullFolderNoVault": "ไม่พบตู้นิรภัยในโฟลเดอร์นี้",
+  "recoverbullOtherLocation": "ตำแหน่งอื่น",
+  "recoverbullChooseAnotherFolderCopy": "เลือกสำเนาอื่น",
+  "recoverbullFolderRestoringData": "กำลังกู้คืนข้อมูลจากโฟลเดอร์นี้…",
+  "recoverbullChangeFolderVault": "เปลี่ยน",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน {location}"
 }

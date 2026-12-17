@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "Data nebyla obnovena",
   "recoverbullDriveRestoreAction": "Obnovit ze zálohy metadat",
   "recoverbullDriveRestoreSkipped": "Otevřete Zálohování metadat a zvolte Obnovit a vyhledejte odpovídající kopii.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} štítek} other{{labels} štítků}} a {walletNames, plural, one{{walletNames} název peněženky} other{{walletNames} jmen peněženek}}, z nejnovější kopie v Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Tvoje peněženka byla obnovena ze zašifrovaného trezoru.",
   "recoverbullDriveBackupChangeNotApplied": "Změna zálohování metadat se neprovedla",
   "recoverbullAttemptMonitoringServicePressureTitle": "Záložní služba je přetížená",
@@ -739,5 +738,18 @@
   "recoverbullSetUpVault": "Nastavit trezor",
   "recoverbullServerDefaultValue": "Výchozí",
   "recoverbullServerCustomValue": "Vlastní",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Vyber nebo vytvoř složku, například Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Zálohování metadat není pro tuto složku zapnuté",
+  "recoverbullSaveVaultFile": "Místo toho uložit jako soubor",
+  "recoverbullFolderBackupDetail": "Záloha metadat se ukládá do stejné složky. BULL uchovává 3 nejnovější kopie.",
+  "recoverbullFolderBackupMove": "Zapnutím přesuneš zálohování metadat do této složky.",
+  "recoverbullFolderVaultFound": "Trezor nalezen",
+  "recoverbullOpenVaultFile": "Otevřít soubor trezoru",
+  "recoverbullFolderNoVault": "V této složce nebyl nalezen žádný trezor",
+  "recoverbullOtherLocation": "Jiné umístění",
+  "recoverbullChooseAnotherFolderCopy": "Vybrat jinou kopii",
+  "recoverbullFolderRestoringData": "Obnovují se data z této složky…",
+  "recoverbullChangeFolderVault": "Změnit",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} štítek} other{{labels} štítků}} a {walletNames, plural, one{{walletNames} název peněženky} other{{walletNames} jmen peněženek}}, z nejnovější kopie v {location}."
 }

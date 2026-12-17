@@ -650,7 +650,6 @@
   "recoverbullDriveRestoreFailed": "Veriler geri yüklenmedi",
   "recoverbullDriveRestoreAction": "Meta veri yedeklemesinden geri yükleme",
   "recoverbullDriveRestoreSkipped": "Meta veri yedeklemeyi açın ve eşleşen bir kopya aramak için Geri Yükle'yi seçin.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, Google Drive'teki en son kopyadan.",
   "recoverbullDriveRestoreWalletDetail": "Cüzdanın şifreli kasandan geri yüklendi.",
   "recoverbullDriveBackupChangeNotApplied": "Meta veri yedekleme değişikliği uygulanmadı",
   "recoverbullAttemptMonitoringServicePressureTitle": "Yedekleme hizmeti yük altında",
@@ -739,5 +738,18 @@
   "recoverbullSetUpVault": "Kasayı kur",
   "recoverbullServerDefaultValue": "Varsayılan",
   "recoverbullServerCustomValue": "Özel",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Bir klasör seç veya oluştur, örneğin Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Bu klasör için meta veri yedeklemesi açık değil",
+  "recoverbullSaveVaultFile": "Bunun yerine dosya olarak kaydet",
+  "recoverbullFolderBackupDetail": "Meta veri yedeği aynı klasöre kaydedilir. BULL en son 3 kopyayı saklar.",
+  "recoverbullFolderBackupMove": "Meta veri yedeklemesini bu klasöre taşımak için bunu aç.",
+  "recoverbullFolderVaultFound": "Kasa bulundu",
+  "recoverbullOpenVaultFile": "Bir kasa dosyası aç",
+  "recoverbullFolderNoVault": "Bu klasörde kasa bulunamadı",
+  "recoverbullOtherLocation": "Başka konum",
+  "recoverbullChooseAnotherFolderCopy": "Başka bir kopya seç",
+  "recoverbullFolderRestoringData": "Bu klasörden veriler geri yükleniyor…",
+  "recoverbullChangeFolderVault": "Değiştir",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, {location} konumundaki en son kopyadan."
 }

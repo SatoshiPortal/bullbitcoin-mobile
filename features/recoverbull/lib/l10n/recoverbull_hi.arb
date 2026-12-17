@@ -692,7 +692,6 @@
   "recoverbullDriveRestoreFailed": "डेटा पुनर्स्थापित नहीं किया गया",
   "recoverbullDriveRestoreAction": "मेटाडेटा बैकअप से पुनर्स्थापित करें",
   "recoverbullDriveRestoreSkipped": "मेटाडेटा बैकअप खोलें और मिलान प्रतिलिपि देखने के लिए रीस्टोर चुनें।",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, Google Drive की नवीनतम प्रति से।",
   "recoverbullDriveRestoreWalletDetail": "आपका वॉलेट आपकी एन्क्रिप्टेड वॉल्ट से बहाल हो गया है।",
   "recoverbullDriveBackupChangeNotApplied": "मेटाडेटा बैकअप में बदलाव लागू नहीं हुआ",
   "recoverbullAttemptMonitoringServicePressureTitle": "बैकअप सेवा पर भार है",
@@ -781,5 +780,18 @@
   "recoverbullSetUpVault": "वॉल्ट सेट अप करें",
   "recoverbullServerDefaultValue": "डिफ़ॉल्ट",
   "recoverbullServerCustomValue": "कस्टम",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "कोई फ़ोल्डर चुनें या बनाएँ, जैसे Bull Backup।",
+  "recoverbullFolderBackupNotOn": "इस फ़ोल्डर के लिए मेटाडेटा बैकअप चालू नहीं है",
+  "recoverbullSaveVaultFile": "इसके बजाय फ़ाइल के रूप में सहेजें",
+  "recoverbullFolderBackupDetail": "मेटाडेटा बैकअप उसी फ़ोल्डर में रखा जाता है। BULL नवीनतम 3 प्रतियाँ रखता है।",
+  "recoverbullFolderBackupMove": "मेटाडेटा बैकअप इस फ़ोल्डर में ले जाने के लिए इसे चालू करें।",
+  "recoverbullFolderVaultFound": "वॉल्ट मिला",
+  "recoverbullOpenVaultFile": "वॉल्ट फ़ाइल खोलें",
+  "recoverbullFolderNoVault": "इस फ़ोल्डर में कोई वॉल्ट नहीं मिला",
+  "recoverbullOtherLocation": "अन्य स्थान",
+  "recoverbullChooseAnotherFolderCopy": "दूसरी प्रति चुनें",
+  "recoverbullFolderRestoringData": "इस फ़ोल्डर से डेटा बहाल हो रहा है…",
+  "recoverbullChangeFolderVault": "बदलें",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, {location} की नवीनतम प्रति से।"
 }

@@ -3,13 +3,17 @@ import 'dart:typed_data';
 
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/data/backup_folder_grant_store.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/domain/entities/drive_restore_scope.dart';
 import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_folder_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/restore_from_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/restore_from_folder_usecase.dart';
 import 'package:backup_storage/backup_storage.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labels/backup.dart';
 import 'package:labels/testing.dart';
@@ -22,6 +26,7 @@ import 'package:secrets/storage.dart' show multiViewSupported;
 import 'package:secrets/testing.dart' show failWalletNamesAfterFirstForTesting;
 
 import 'support/memory_backup_storage.dart';
+import 'support/fake_folder_platform.dart';
 import 'support/open_inventory.dart';
 import 'support/round_trip_support.dart';
 
@@ -370,6 +375,235 @@ void main() {
       );
     });
   });
+
+  group('reactivating the data backup of a folder after a restore', () {
+    const vaultName = '2026-12-13_example_encrypted_vault.json';
+
+    Future<
+      ({
+        Engine engine,
+        Fingerprint parent,
+        List<String> groups,
+        FolderBackupStorage backend,
+        FakeFolderPlatform platform,
+      })
+    >
+    twoGroups() async {
+      final target = await phone();
+      final first = await seed(target);
+      await wallet(target, first, 'first');
+      final second = await seed(target, passphrase: 'second');
+      await wallet(target, second, 'second', passphrase: 'second');
+      final engine = Engine(target, storage);
+      final backend = FolderBackupStorage(BackupFolderGrantStore(engine.store));
+      engine.folder = backend;
+      final groups = [for (final group in await engine.groups()) group.id];
+      final platform = FakeFolderPlatform();
+      platform.files(platform.tree)[vaultName] = Uint8List.fromList([1, 2]);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+      messenger.setMockMethodCallHandler(channel, platform.invoke);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      return (
+        engine: engine,
+        parent: first,
+        groups: groups,
+        backend: backend,
+        platform: platform,
+      );
+    }
+
+    Future<FolderSelection> readVault(
+      FolderBackupStorage backend, {
+      required bool writable,
+    }) async {
+      final folder = valueOf(
+        await backend.selectVaultFolder(writable: writable),
+      );
+      addTearDown(folder.close);
+      final object = valueOf(await folder.listVaults()).objects.single;
+      valueOf(await folder.read(object, maxBytes: 16));
+      return folder;
+    }
+
+    BackUpToFolderUsecase usecase(Engine engine) => BackUpToFolderUsecase(
+      engine.repository,
+      RunBackupUsecase(engine.repository, engine.secretsPort),
+    );
+
+    test(
+      'a promoted folder takes every eligible wallet as a first copy',
+      () async {
+        final target = await twoGroups();
+        final folder = await readVault(target.backend, writable: true);
+        valueOf(target.backend.promoteAfterVerifiedRead(folder));
+        final session = valueOf(
+          await target.engine.phone.inventory.backupSession(),
+        );
+        final plan = valueOf(
+          await usecase(target.engine)
+              .inspect(folder, provisioningSession: session),
+        );
+        expect(plan.eligible, target.groups.toSet());
+
+        final result = await usecase(target.engine)
+            .execute(plan, folder, afterRun: () async {});
+        expect(valueOf(result), isA<DriveBackupCopiesVerified>());
+        final status = valueOf(await target.engine.repository.status());
+        expect(status.destination, BackupDestination.folder);
+        expect(status.groups.where((group) => group.included), hasLength(2));
+      },
+    );
+
+    test('a narrower selection of the same folder is kept', () async {
+      final target = await twoGroups();
+      final folder = await readVault(target.backend, writable: true);
+      valueOf(target.backend.promoteAfterVerifiedRead(folder));
+      final view = valueOf(await target.engine.secretsPort.session()).view;
+      await target.engine.store.locked((state) async {
+        state.configure(
+          destination: BackupDestination.folder,
+          account: folder.account.id,
+          groups: {target.groups.first},
+        );
+      }, view: view);
+      final session = valueOf(
+        await target.engine.phone.inventory.backupSession(),
+      );
+      final plan = valueOf(
+        await usecase(target.engine)
+            .inspect(folder, provisioningSession: session),
+      );
+      expect(plan.eligible, {target.groups.first});
+    });
+
+    test('a folder read without write access configures nothing', () async {
+      final target = await twoGroups();
+      final folder = await readVault(target.backend, writable: false);
+      expect(
+        target.backend.promoteAfterVerifiedRead(folder),
+        isA<Err<void, BackupStorageFailure>>(),
+      );
+      final session = valueOf(
+        await target.engine.phone.inventory.backupSession(),
+      );
+      final plan = valueOf(
+        await usecase(target.engine)
+            .inspect(folder, provisioningSession: session),
+      );
+      final result = await usecase(target.engine)
+          .execute(plan, folder, afterRun: () async {});
+      expect(
+        result.fold((value) => value, (failure) => failure),
+        isNot(isA<DriveBackupCopiesVerified>()),
+      );
+      expect(target.platform.persisted, isEmpty);
+    });
+  });
+
+  test('folder copies with no provable newest require a choice in the same recovery scope', () async {
+    final one = await writeCopy(label: 'First copy');
+    final two = await writeCopy(label: 'Second copy');
+    final target = await recovered();
+    final platform = FakeFolderPlatform();
+    final files = platform.files(platform.tree);
+    for (final (index, object) in [one, two].indexed) {
+      final bytes = storage.objects[object];
+      if (bytes == null) fail('Expected a test copy');
+      files['bull-data-$index.bullmeta'] = bytes;
+    }
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    messenger.setMockMethodCallHandler(channel, platform.invoke);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final backend = FolderBackupStorage(
+      BackupFolderGrantStore(target.engine.store),
+    );
+    final folder = valueOf(await backend.selectVaultFolder(writable: false));
+    addTearDown(folder.close);
+    final restoreFolder = RestoreFromFolderUsecase(
+      target.engine.repository,
+      restoreUsecase(target.engine),
+    );
+    final provisioningSession = valueOf(
+      await target.engine.phone.inventory.backupSession(),
+    );
+    final found = valueOf(
+      await restoreFolder.execute(
+        folder: folder,
+        recoveredParent: target.parent,
+        network: network,
+        provisioningSession: provisioningSession,
+      ),
+    );
+    expect(found.copies, hasLength(2));
+    expect(found.outcome, isNull);
+    expect(target.engine.labels.entries, isEmpty);
+    await folder.close();
+    expect(found.copies.every((copy) => !copy.scope.isCurrent), isTrue);
+    expect(platform.persisted, isEmpty);
+  });
+
+  for (final newestIsOurs in [true, false]) {
+    test(
+      'a folder with more than 32 copies of other groups is '
+      '${newestIsOurs ? 'restored from the newest copy' : 'reported incomplete when ours may be unread'}',
+      () async {
+        final copy = await writeCopy(label: 'Ours');
+        final target = await recovered();
+        final platform = FakeFolderPlatform();
+        final files = platform.files(platform.tree);
+        final bytes = storage.objects[copy];
+        if (bytes == null) fail('Expected a test copy');
+        files['bull-data-ours.bullmeta'] = bytes;
+        platform.modifiedMs['bull-data-ours.bullmeta'] = newestIsOurs
+            ? 1700000100000
+            : 1600000000000;
+        for (var i = 0; i < 32; i++) {
+          files['bull-data-other-$i.bullmeta'] = Uint8List.fromList([i, 1, 2]);
+          platform.modifiedMs['bull-data-other-$i.bullmeta'] = 1700000000000;
+        }
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+        messenger.setMockMethodCallHandler(channel, platform.invoke);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        final backend = FolderBackupStorage(
+          BackupFolderGrantStore(target.engine.store),
+        );
+        final folder = valueOf(
+          await backend.selectVaultFolder(writable: false),
+        );
+        addTearDown(folder.close);
+        final restoreFolder = RestoreFromFolderUsecase(
+          target.engine.repository,
+          restoreUsecase(target.engine),
+        );
+        final provisioningSession = valueOf(
+          await target.engine.phone.inventory.backupSession(),
+        );
+        final result = await restoreFolder.execute(
+          folder: folder,
+          recoveredParent: target.parent,
+          network: network,
+          provisioningSession: provisioningSession,
+        );
+        if (newestIsOurs) {
+          expect(
+            result.fold((value) => value.copies.length, (failure) => failure),
+            1,
+          );
+        } else {
+          expect(
+            result.fold((_) => null, (failure) => failure),
+            isA<BackupMetadataScanIncompleteFailure>(),
+          );
+        }
+      },
+    );
+  }
 
   for (final belongsToRecoveredParent in [true, false]) {
     test(
@@ -917,9 +1151,11 @@ final class _FilteredFieldRepository implements DriveBackupRepository {
   Future<Result<DriveBackupPlan, BackupMetadataFailure>> inspectDriveBackup(
     String account, {
     BackupSession? provisioningSession,
+    BackupDestination destination = BackupDestination.googleDrive,
   }) => _inner.inspectDriveBackup(
     account,
     provisioningSession: provisioningSession,
+    destination: destination,
   );
 
   @override

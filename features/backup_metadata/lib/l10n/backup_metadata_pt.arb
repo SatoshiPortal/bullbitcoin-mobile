@@ -173,5 +173,6 @@
   "failureBusy": "Outra janela do BULL está fazendo backup dos dados. Tente novamente em instantes.",
   "metadataBackupAlertTitle": "O backup de metadados precisa de atenção",
   "metadataBackupAlertBody": "O BULL não conseguiu guardar os dados mais recentes da sua carteira. Abra o BULL para revisar seu backup.",
-  "statusOff": "Desativado"
+  "statusOff": "Desativado",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conta deste ficheiro não corresponde a nenhuma carteira deste telemóvel e não foi restaurada.} other{{count} contas deste ficheiro não correspondem a nenhuma carteira deste telemóvel e não foram restauradas.}}"
 }

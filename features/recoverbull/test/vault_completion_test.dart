@@ -1,8 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:backup_metadata/backup_metadata.dart' show DriveBackupState;
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:backup_metadata/backup_metadata.dart'
+    show DriveBackupState, FolderBackupState;
+import 'package:backup_storage/backup_storage.dart'
+    show
+        BackupDestination,
+        FolderBackupStorage,
+        FolderGrantStore,
+        StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
@@ -18,6 +24,7 @@ import 'package:file_system/file_system.dart';
 import 'package:bull_recoverbull/src/data/mappers/encrypted_vault_mapper.dart';
 import 'package:bull_recoverbull/src/domain/usecases/complete_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/back_up_folder_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.dart';
@@ -29,6 +36,7 @@ import 'package:bull_recoverbull/src/domain/usecases/manage_vault_session_usecas
 import 'package:bull_recoverbull/src/domain/usecases/open_key_server_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/pick_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/read_drive_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/read_folder_vaults_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/save_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
@@ -108,10 +116,198 @@ void main() {
   });
   tearDown(() => database.close());
 
+  test(
+    'folder vault scan orders valid vaults and rejects an all-corrupt folder',
+    () async {
+      const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final docs = <String, Uint8List>{};
+      for (final (name, digit, day) in [
+        ('one', 'c', 10),
+        ('two', 'b', 11),
+        ('three', 'a', 11),
+      ]) {
+        final vault = EncryptedVault(
+          id: digit * 64,
+          salt: 'a' * 32,
+          ciphertext: List.filled(64, 0),
+          createdAt: DateTime.utc(2026, 12, day),
+        );
+        docs['${name}_encrypted_vault.json'] = utf8.encode(
+          EncryptedVaultMapper.fromEntity(vault).toFile(),
+        );
+      }
+      var truncated = false;
+      var reads = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final args = call.arguments as Map<Object?, Object?>;
+        switch (call.method) {
+          case 'pickVaultFolder':
+            return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+          case 'listBounded':
+            return {
+              'objects': [
+                for (final (index, id) in docs.keys.indexed)
+                  {'id': id, 'name': id, 'modifiedMs': 1700000000000 - index},
+              ],
+              'truncated': truncated,
+            };
+          case 'read':
+            reads++;
+            return docs[args['id']];
+          case 'closeSelection':
+            return null;
+          default:
+            throw StateError('Unexpected folder operation');
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final folder = ok(
+        await FolderBackupStorage(_NoGrantWrites())
+            .selectVaultFolder(writable: false),
+      );
+      addTearDown(folder.close);
+      const usecase = ReadFolderVaultsUsecase();
+      final vaults = ok(await usecase.execute(folder));
+      expect(vaults.map((vault) => vault.id), ['a' * 64, 'b' * 64, 'c' * 64]);
+      truncated = true;
+      expect(await usecase.execute(folder), isA<Err>());
+      expect(reads, 3);
+
+      truncated = false;
+      final valid = docs.values.last;
+      docs
+        ..clear()
+        ..['broken_encrypted_vault.json'] = utf8.encode('{"version":')
+        ..['good_encrypted_vault.json'] = valid;
+      expect(ok(await usecase.execute(folder)).single.id, 'a' * 64);
+      docs.remove('good_encrypted_vault.json');
+      expect(
+        await usecase.execute(folder),
+        isA<Err<List<EncryptedVault>, RecoverBullFailure>>().having(
+          (result) => result.failure,
+          'localized invalid-vault failure',
+          isA<VaultInvalidFailure>(),
+        ),
+      );
+    },
+  );
+
+  test('a folder of 33 valid vaults restores the 32 most recent', () async {
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final docs = <String, Uint8List>{};
+    for (var index = 0; index < 33; index++) {
+      final vault = EncryptedVault(
+        id: index.toRadixString(16).padLeft(2, '0') * 32,
+        salt: 'a' * 32,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2026, 12, 1).add(Duration(hours: 33 - index)),
+      );
+      docs['v${index.toString().padLeft(2, '0')}_encrypted_vault.json'] = utf8
+          .encode(EncryptedVaultMapper.fromEntity(vault).toFile());
+    }
+    var reads = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = call.arguments as Map<Object?, Object?>;
+      switch (call.method) {
+        case 'pickVaultFolder':
+          return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+        case 'listBounded':
+          // Listed oldest first: only the modification time orders them.
+          return {
+            'objects': [
+              for (final (index, id) in docs.keys.toList().reversed.indexed)
+                {'id': id, 'name': id, 'modifiedMs': 1700000000000 + index},
+            ],
+            'truncated': false,
+          };
+        case 'read':
+          reads++;
+          return docs[args['id']];
+        case 'closeSelection':
+          return null;
+        default:
+          throw StateError('Unexpected folder operation');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final folder = ok(
+      await FolderBackupStorage(_NoGrantWrites())
+          .selectVaultFolder(writable: false),
+    );
+    addTearDown(folder.close);
+    final vaults = ok(await const ReadFolderVaultsUsecase().execute(folder));
+    expect(vaults, hasLength(32));
+    expect(reads, 32);
+    expect(vaults.first.id, '00' * 32);
+    expect(vaults.any((vault) => vault.id == '20' * 32), isFalse);
+  });
+
+  test(
+    'a failed folder readback keeps the sealed vault and file name for retry',
+    () async {
+      const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final documents = <String, Uint8List>{};
+      var readbacks = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final args = call.arguments as Map<Object?, Object?>;
+        return switch (call.method) {
+          'pickVaultFolder' => {
+            'id': 'directory',
+            'token': 'tree',
+            'lease': 'first',
+          },
+          'listBounded' => {
+            'objects': [
+              for (final id in documents.keys) {'id': id, 'name': id},
+            ],
+            'truncated': false,
+          },
+          'create' => {'id': _putVaultFile(documents, args)},
+          'read' when readbacks++ == 0 => throw PlatformException(
+            code: 'unavailable',
+          ),
+          'read' => documents[args['id']],
+          'closeSelection' => null,
+          _ => throw StateError('Unexpected folder operation'),
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final folder = ok(
+        await FolderBackupStorage(_NoGrantWrites())
+            .selectVaultFolder(writable: true),
+      );
+      addTearDown(folder.close);
+      final first = await create.execute(
+        settings: settings,
+        server: server,
+        provider: VaultProvider.customLocation,
+        password: 'example',
+        folder: folder,
+      );
+      expect(first, isA<Err>());
+      expect(create.hasPendingFolderSave, isTrue);
+      expect(documents, hasLength(1));
+      final completion = ok(await create.retryFolderSave(folder));
+      expect(server.stores, 1);
+      expect(documents, hasLength(1));
+      expect(
+        EncryptedVaultMapper.parse(utf8.decode(documents.values.single)).id,
+        completion.vault.id,
+      );
+    },
+  );
+
   VaultFlowCubit setupDrive(
     _Drive drive,
-    BackUpDriveVaultDataUsecase data, {
+    BackUpDriveVaultDataUsecase? data, {
     bool Function()? dataAvailable,
+    BackUpFolderVaultDataUsecase? folderData,
   }) => VaultFlowCubit(
     ManageBackupSettingsUsecase(metadata, const VaultStorageFailure()),
     (
@@ -138,6 +334,7 @@ void main() {
     unavailable: const VaultStorageFailure(),
     driveDataBackup: data,
     dataAvailable: dataAvailable,
+    folderDataBackup: folderData,
   );
 
   Future<void> pumpProviderRoutes(
@@ -182,13 +379,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> selectDrive(WidgetTester tester) async {
-    await tester.tap(find.text('Choose destination'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Google Drive'));
-    await tester.pumpAndSettle();
-  }
-
   Future<void> Function() continueDrive(WidgetTester tester) {
     final callback = tester
         .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
@@ -197,11 +387,154 @@ void main() {
     fail('Expected asynchronous Continue callback');
   }
 
+  testWidgets('Continue preserves displayed OFF for the configured folder', (
+    tester,
+  ) async {
+    const channel = MethodChannel('com.bullbitcoin.backup_storage/folder');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final grants = _MemoryFolderGrants();
+    final storage = FolderBackupStorage(grants);
+    final documents = <String, Uint8List>{};
+    const tree = {'id': 'directory', 'token': 'tree'};
+    var persisted = false;
+    var dataWrites = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = call.arguments as Map<Object?, Object?>;
+      switch (call.method) {
+        case 'pick':
+          persisted = true;
+          return tree;
+        case 'inspect' when persisted:
+          return tree;
+        case 'pickVaultFolder':
+          return {...tree, 'lease': 'vault-choice'};
+        case 'listBounded':
+          return {
+            'objects': [
+              for (final id in documents.keys) {'id': id, 'name': id},
+            ],
+            'truncated': false,
+          };
+        case 'create':
+          return {'id': _putVaultFile(documents, args)};
+        case 'read':
+          return documents[args['id']];
+        case 'closeSelection':
+          return null;
+        case 'release':
+          persisted = false;
+          return null;
+        default:
+          throw StateError('Unexpected folder operation: ${call.method}');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    late String account;
+    await tester.runAsync(() async {
+      final picked = ok(await storage.authorize(interactive: true));
+      picked.dispose();
+      account = picked.account.id;
+      final pick = picked.account.pendingPick;
+      if (pick == null) fail('Expected the pending folder choice');
+      ok(await storage.commitAuthorization(pick: pick));
+      ok(await storage.reconcileAuthorization(selectedAccount: account));
+    });
+    final originalGrant = grants.state;
+    final cubit = setupDrive(
+      _Drive(),
+      null,
+      folderData: BackUpFolderVaultDataUsecase(
+        () async => BackupDestination.folder,
+        ({required writable}) async =>
+            Ok(ok(await storage.selectVaultFolder(writable: writable))),
+        (folder) async {
+          expect(folder.account.id, account);
+          return (
+            folder: folder,
+            state: FolderBackupState.sameFolder,
+            previousDestination: BackupDestination.folder,
+            save: () async {
+              dataWrites++;
+              documents['bull-data-extra.bullmeta'] = Uint8List.fromList([1]);
+              return DriveVaultDataBackup.verified;
+            },
+          );
+        },
+      ),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    await tester.tap(find.text('Choose destination'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other location'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    await tester.runAsync(continueDrive(tester));
+    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    expect(dataWrites, 0);
+    expect(documents.keys.single, endsWith('_encrypted_vault.json'));
+    expect(grants.state, originalGrant);
+    await tester.runAsync(() async {
+      final configured = ok(await storage.authorize(interactive: false));
+      expect(configured.account.id, account);
+      configured.dispose();
+    });
+  });
+
+  Future<void> selectDrive(WidgetTester tester) async {
+    await tester.tap(find.text('Choose destination'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google Drive'));
+    await tester.pumpAndSettle();
+  }
+
   DriveVaultDataChoice driveChoice({bool differentAccount = false}) => (
     state: differentAccount ? DriveBackupState.elsewhere : DriveBackupState.off,
     differentDriveAccount: differentAccount,
     save: (_) async => DriveVaultDataBackup.verified,
   );
+
+  testWidgets('Test Recovery is the primary action pinned at the bottom', (
+    tester,
+  ) async {
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => driveChoice(),
+        readLocalDefault: () async => DriveBackupState.off,
+      ),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pumpAndSettle();
+    await selectDrive(tester);
+    await tester.runAsync(continueDrive(tester));
+    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    final action = find.widgetWithText(BullButton, 'Test Recovery');
+    expect(action, findsOneWidget);
+    final fills = tester
+        .widgetList<Container>(
+          find.descendant(of: action, matching: find.byType(Container)),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((decoration) => decoration.color)
+        .whereType<Color>()
+        .where((color) => color.a > 0);
+    expect(fills, isNotEmpty, reason: 'a primary button is filled');
+    expect(
+      find.ancestor(of: action, matching: find.byType(Scrollable)),
+      findsNothing,
+      reason: 'the action stays outside the scrolling notices',
+    );
+    final rect = tester.getRect(action);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(rect.top, greaterThanOrEqualTo(0));
+    expect(rect.bottom, lessThanOrEqualTo(screen.height));
+    expect(rect.bottom, greaterThan(screen.height - 40));
+  });
 
   testWidgets('popping during Drive inspection never writes a vault', (
     tester,
@@ -371,6 +704,77 @@ void main() {
     expect(drive.connections, 0);
     expect(cubit.state.driveOffer, isNull);
   });
+
+  test(
+    'a folder is read with write access only for a live data backup',
+    () async {
+      final drive = _Drive();
+      final data = BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => null,
+        readLocalDefault: () async => DriveBackupState.off,
+      );
+      final folder = BackUpFolderVaultDataUsecase(
+        () async => null,
+        ({required writable}) async => const Err(VaultStorageFailure()),
+        (_) async => null,
+      );
+      var available = true;
+      final cubit = setupDrive(
+        drive,
+        data,
+        folderData: folder,
+        dataAvailable: () => available,
+      );
+      addTearDown(cubit.close);
+      expect(cubit.readFolderAsDataBackup, isTrue);
+      available = false;
+      expect(cubit.readFolderAsDataBackup, isFalse);
+      final without = setupDrive(drive, data, dataAvailable: () => true);
+      addTearDown(without.close);
+      expect(without.readFolderAsDataBackup, isFalse);
+    },
+  );
+
+  test(
+    'the folder choice is the one of before data backup while the flag is off',
+    () async {
+      var selects = 0;
+      var inspections = 0;
+      var available = false;
+      final cubit = setupDrive(
+        _Drive(),
+        null,
+        dataAvailable: () => available,
+        folderData: BackUpFolderVaultDataUsecase(
+          () async => null,
+          ({required writable}) async {
+            selects++;
+            return const Err(VaultStorageFailure());
+          },
+          (_) async {
+            inspections++;
+            return null;
+          },
+        ),
+      );
+      addTearDown(cubit.close);
+      expect(cubit.offersFolderData, isFalse);
+      expect(cubit.offersFolderRestore, isFalse);
+      expect(cubit.canChooseFolderCopy, isFalse);
+      expect(await cubit.selectVaultFolder(writable: true), isA<Err>());
+      expect(selects, 0);
+
+      available = true;
+      expect(cubit.offersFolderData, isTrue);
+      expect(await cubit.selectVaultFolder(writable: true), isA<Err>());
+      expect(selects, 1);
+
+      available = false;
+      expect(cubit.offersFolderData, isFalse);
+      expect(inspections, 0);
+    },
+  );
 
   testWidgets('a declined Drive connection is not cached and can be retried', (
     tester,
@@ -1233,6 +1637,41 @@ void main() {
       expect(ok(await metadata.status(context)).isVerified, isFalse);
     },
   );
+}
+
+String _putVaultFile(
+  Map<String, Uint8List> documents,
+  Map<Object?, Object?> args,
+) {
+  final name = args['name'] as String;
+  documents[name] = args['bytes'] as Uint8List;
+  return name;
+}
+
+final class _NoGrantWrites implements FolderGrantStore {
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) =>
+      throw StateError('Vault-only access must not enter the grant store');
+
+  @override
+  Future<String?> read() => throw StateError('No grant read expected');
+
+  @override
+  Future<void> write(String? state) =>
+      throw StateError('No grant write expected');
+}
+
+final class _MemoryFolderGrants implements FolderGrantStore {
+  String? state;
+
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) => operation();
+
+  @override
+  Future<String?> read() async => state;
+
+  @override
+  Future<void> write(String? state) async => this.state = state;
 }
 
 T ok<T, F extends Failure>(Result<T, F> result) => (result as Ok<T, F>).value;

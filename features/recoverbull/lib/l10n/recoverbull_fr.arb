@@ -410,7 +410,6 @@
   "recoverbullDriveRestoreFailed": "Données non restaurées",
   "recoverbullDriveRestoreAction": "Restaurer à partir d'une sauvegarde de métadonnées",
   "recoverbullDriveRestoreSkipped": "Ouvrez la sauvegarde des métadonnées et choisissez Restaurer pour rechercher une copie correspondante.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Ton portefeuille a été restauré depuis ton coffre chiffré.",
   "recoverbullDriveBackupChangeNotApplied": "La modification de la sauvegarde des métadonnées n’a pas été appliquée",
   "recoverbullVaultIntroTitle": "Coffre chiffré",
@@ -424,5 +423,18 @@
   "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez.",
   "recoverbullServerDefaultValue": "Par défaut",
   "recoverbullServerCustomValue": "Personnalisé",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Choisis ou crée un dossier, par exemple Bull Backup.",
+  "recoverbullFolderBackupNotOn": "La sauvegarde des métadonnées n’est pas activée pour ce dossier",
+  "recoverbullSaveVaultFile": "Enregistrer plutôt dans un fichier",
+  "recoverbullFolderBackupDetail": "La sauvegarde des métadonnées va dans le même dossier. BULL conserve les 3 dernières copies.",
+  "recoverbullFolderBackupMove": "Active cette option pour déplacer la sauvegarde de tes métadonnées vers ce dossier.",
+  "recoverbullFolderVaultFound": "Coffre trouvé",
+  "recoverbullOpenVaultFile": "Ouvrir un fichier de coffre",
+  "recoverbullFolderNoVault": "Aucun coffre trouvé dans ce dossier",
+  "recoverbullOtherLocation": "Autre emplacement",
+  "recoverbullChooseAnotherFolderCopy": "Choisir une autre copie",
+  "recoverbullFolderRestoringData": "Restauration des données depuis ce dossier…",
+  "recoverbullChangeFolderVault": "Changer",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans {location}."
 }

@@ -227,7 +227,6 @@
   "recoverbullDriveRestoreFailed": "მონაცემები არ არის აღდგენილი",
   "recoverbullDriveRestoreAction": "აღდგენა მეტამონაცემთა სარეზერვოდან",
   "recoverbullDriveRestoreSkipped": "გახსენით მეტამონაცემთა სარეზერვო ასლი და აირჩიეთ აღდგენა შესაბამისი ასლის მოსაძებნად.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} ეტიკეტი} other{{labels} ეტიკეტი}} და {walletNames, plural, one{{walletNames} საფულის სახელი} other{{walletNames} საფულის სახელი}}, Google Drive-ის უახლესი ასლიდან.",
   "recoverbullDriveRestoreWalletDetail": "თქვენი საფულე დაშიფრული საცავიდან აღდგა.",
   "recoverbullDriveBackupChangeNotApplied": "მეტამონაცემთა სარეზერვო ასლის პარამეტრების ცვლილება არ გამოყენებულა",
   "recoverbullAttemptMonitoringServicePressureTitle": "სარეზერვო სერვისი გადატვირთულია",
@@ -316,5 +315,18 @@
   "recoverbullSetUpVault": "საცავის გამართვა",
   "recoverbullServerDefaultValue": "ნაგულისხმევი",
   "recoverbullServerCustomValue": "მორგებული",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "აირჩიე ან შექმენი საქაღალდე, მაგალითად Bull Backup.",
+  "recoverbullFolderBackupNotOn": "ამ საქაღალდისთვის მეტამონაცემების სარეზერვო ასლის შექმნა ჩართული არ არის",
+  "recoverbullSaveVaultFile": "ამის ნაცვლად ფაილად შენახვა",
+  "recoverbullFolderBackupDetail": "მეტამონაცემების სარეზერვო ასლი იმავე საქაღალდეში ინახება. BULL ინახავს ბოლო 3 ასლს.",
+  "recoverbullFolderBackupMove": "ჩართე ეს პარამეტრი მეტამონაცემების სარეზერვო ასლის ამ საქაღალდეში გადასატანად.",
+  "recoverbullFolderVaultFound": "საცავი მოიძებნა",
+  "recoverbullOpenVaultFile": "საცავის ფაილის გახსნა",
+  "recoverbullFolderNoVault": "ამ საქაღალდეში საცავი ვერ მოიძებნა",
+  "recoverbullOtherLocation": "სხვა მდებარეობა",
+  "recoverbullChooseAnotherFolderCopy": "სხვა ასლის არჩევა",
+  "recoverbullFolderRestoringData": "მონაცემები ამ საქაღალდიდან აღდგება…",
+  "recoverbullChangeFolderVault": "შეცვლა",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ეტიკეტი} other{{labels} ეტიკეტი}} და {walletNames, plural, one{{walletNames} საფულის სახელი} other{{walletNames} საფულის სახელი}}, {location}-ის უახლესი ასლიდან."
 }

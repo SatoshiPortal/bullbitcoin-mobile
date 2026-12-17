@@ -333,7 +333,6 @@
   "recoverbullDriveRestoreFailed": "Dati non ripristinati",
   "recoverbullDriveRestoreAction": "Ripristina dal backup dei metadati",
   "recoverbullDriveRestoreSkipped": "Apri Backup metadati e scegli Ripristina per cercare una copia corrispondente.",
-  "recoverbullDriveRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in Google Drive.",
   "recoverbullDriveRestoreWalletDetail": "Il tuo portafoglio è stato ripristinato dal tuo vault crittografato.",
   "recoverbullDriveBackupChangeNotApplied": "La modifica al backup dei metadati non è stata applicata",
   "recoverbullAttemptMonitoringServicePressureTitle": "Servizio di backup sotto carico",
@@ -421,5 +420,18 @@
   "recoverbullSetUpVault": "Configura la cassaforte",
   "recoverbullServerDefaultValue": "Predefinito",
   "recoverbullServerCustomValue": "Personalizzato",
-  "recoverbullServerUrlRow": "URL"
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Scegli o crea una cartella, ad esempio Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Il backup dei metadati non è attivo per questa cartella",
+  "recoverbullSaveVaultFile": "Salva invece come file",
+  "recoverbullFolderBackupDetail": "Il backup dei metadati va nella stessa cartella. BULL conserva le 3 copie più recenti.",
+  "recoverbullFolderBackupMove": "Attiva questa opzione per spostare il backup dei metadati in questa cartella.",
+  "recoverbullFolderVaultFound": "Caveau trovato",
+  "recoverbullOpenVaultFile": "Apri un file del caveau",
+  "recoverbullFolderNoVault": "Nessun caveau trovato in questa cartella",
+  "recoverbullOtherLocation": "Altra posizione",
+  "recoverbullChooseAnotherFolderCopy": "Scegli un’altra copia",
+  "recoverbullFolderRestoringData": "Ripristino dei dati da questa cartella…",
+  "recoverbullChangeFolderVault": "Cambia",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etichetta} other{{labels} etichette}} e {walletNames, plural, one{{walletNames} nome del portafoglio} other{{walletNames} nomi di portafogli}}, dall'ultima copia in {location}."
 }
