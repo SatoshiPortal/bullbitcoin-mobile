@@ -274,6 +274,8 @@ class Preferences implements domain.SettingsRepository {
     if (!_environmentTransitions.isClosed) _environmentTransitions.add(true);
     try {
       await _settingsDatasource.setEnvironment(env);
+    } on PreferencesEnvironmentUnauthorizedException {
+      return const Err(PreferencesEnvironmentUnauthorizedFailure());
     } on PreferencesMissingRowException {
       return const Err(PreferencesMissingFailure());
     } on Exception catch (e, st) {

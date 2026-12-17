@@ -24,6 +24,11 @@ final class PreferencesContextChangedFailure extends PreferencesFailure {
   const PreferencesContextChangedFailure();
 }
 
+final class PreferencesEnvironmentUnauthorizedFailure
+    extends PreferencesFailure {
+  const PreferencesEnvironmentUnauthorizedFailure();
+}
+
 final class PreferencesStorageFailure extends PreferencesFailure {
   final bool deferred;
   const PreferencesStorageFailure({this.deferred = false});

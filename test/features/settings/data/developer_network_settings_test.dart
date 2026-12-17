@@ -40,13 +40,15 @@ void main() {
     expect(writes.read<int>('count'), 1);
   });
 
-  test('startup read repairs a persisted unauthorized network', () async {
+  test('startup read uses mainnet without repairing storage', () async {
     await database.customStatement(
       'UPDATE settings SET is_dev_mode_enabled = 0 WHERE id = 1',
     );
     final settings = await datasource.fetch();
     expect(settings.environment.name, 'mainnet');
     expect(settings.isDevModeEnabled, isFalse);
+    final row = await database.managers.ownerSettings.getSingle();
+    expect(row.environment, 'testnet');
   });
 
   for (final environment in ['testnet', 'regtest']) {
@@ -57,16 +59,28 @@ void main() {
       );
       await datasource.setIsSuperuser(false);
 
+      final row = await database.managers.ownerSettings.getSingle();
+      expect(row.environment, 'mainnet');
+      expect(row.isDevModeEnabled, isFalse);
+
       final settings = await datasource.fetch();
       expect(settings.environment.name, 'mainnet');
       expect(settings.isSuperuser, isFalse);
       expect(settings.isDevModeEnabled, isFalse);
-
-      final row = await database.managers.ownerSettings.getSingle();
-      expect(row.environment, 'mainnet');
-      expect(row.isDevModeEnabled, isFalse);
     });
   }
+
+  test('revoking superuser on mainnet leaves Experimental unchanged', () async {
+    await database.customStatement(
+      "UPDATE settings SET environment = 'mainnet' WHERE id = 1",
+    );
+    await datasource.setIsSuperuser(false);
+
+    final row = await database.managers.ownerSettings.getSingle();
+    expect(row.environment, 'mainnet');
+    expect(row.isSuperuser, isFalse);
+    expect(row.isDevModeEnabled, isTrue);
+  });
 
   test('an authorized testnet read does not rewrite settings', () async {
     final settings = await datasource.fetch();
