@@ -4,6 +4,7 @@ import 'package:send/src/payment/domain/usecases/read_send_payment_animations_us
 import 'domain/usecases/watch_send_settlement_usecase.dart';
 
 import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'domain/usecases/recognize_ark_address_usecase.dart';
 import 'presentation/send_ark_cubit.dart';
@@ -197,6 +198,10 @@ SendCubit createPaymentCubit({
   );
 }
 
-SendArkCubit createPaymentArkCubit(ArkAccountsFacade? accounts) => SendArkCubit(
+SendArkCubit createPaymentArkCubit(
+  ArkAccountsFacade? accounts, {
+  ValueListenable<bool>? availability,
+}) => SendArkCubit(
   accounts == null ? null : RecognizeArkAddressUsecase(accounts),
+  availability: availability,
 );

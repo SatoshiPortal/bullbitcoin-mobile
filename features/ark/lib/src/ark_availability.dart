@@ -9,20 +9,45 @@ import 'domain/ark_failure.dart';
 
 /// Global permission to show Ark and start new work. Per-account preferences
 /// still apply, and protective background maintenance does not use this gate.
-final class ArkAvailability extends ChangeNotifier {
+abstract interface class ArkAvailability implements Listenable {
+  bool get showSwitch;
+  bool? get enabled;
+  bool get busy;
+  ValueListenable<bool> get effective;
+
+  static bool visible(NetworkEnv? network, bool superuser, bool experimental) =>
+      superuser &&
+      experimental &&
+      BitcoinNetwork.values.any(
+        (bitcoin) =>
+            bitcoin.env == network &&
+            NetworkCapabilities.supports(bitcoin, NetworkCapability.ark),
+      );
+}
+
+/// Setup-only owner of the persisted opt-out.
+final class ArkExperimental extends ChangeNotifier implements ArkAvailability {
   static const _key = 'ark.experimental.enabled';
   final SharedPreferencesAsync _flags;
   final ValueNotifier<bool> _effective = ValueNotifier(false);
+  final bool _profileAdmitted;
   StreamSubscription<Object?>? _consent;
   DeveloperEnvironmentPreferences? _developer;
   bool? _enabled;
   bool _busy = false;
   bool _closed = false;
 
-  ArkAvailability._(this._flags);
+  ArkExperimental._(this._flags, this._profileAdmitted);
 
-  static Future<ArkAvailability> open(Preferences preferences) async {
-    final value = ArkAvailability._(SharedPreferencesAsync());
+  static Future<ArkExperimental> open(
+    Preferences preferences, {
+    required bool profileAdmitted,
+    SharedPreferencesAsync? store,
+  }) async {
+    final value = ArkExperimental._(
+      store ?? SharedPreferencesAsync(),
+      profileAdmitted,
+    );
     value._developer = (await preferences.readDeveloperEnvironment()).fold(
       (settings) => settings,
       (_) => null,
@@ -40,21 +65,23 @@ final class ArkAvailability extends ChangeNotifier {
     return value;
   }
 
-  static bool visible(NetworkEnv? network, bool superuser, bool experimental) =>
-      superuser && experimental && network == NetworkEnv.regtest;
-
+  @override
   bool get showSwitch {
     final settings = _developer;
-    return settings != null &&
-        visible(
+    return _profileAdmitted &&
+        settings != null &&
+        ArkAvailability.visible(
           settings.environment.networkEnv,
           settings.isSuperuser == true,
           settings.isDevModeEnabled == true,
         );
   }
 
+  @override
   bool? get enabled => _enabled;
+  @override
   bool get busy => _busy;
+  @override
   ValueListenable<bool> get effective => _effective;
 
   Future<Result<void, ArkFailure>> setEnabled(bool value) async {

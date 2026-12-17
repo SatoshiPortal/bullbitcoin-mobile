@@ -1,6 +1,5 @@
 import 'package:ark/ark.dart';
 import 'package:meta/meta.dart';
-import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_failure.dart';
@@ -13,12 +12,12 @@ import '../domain/ark_failure.dart';
 final class ArkAccountsFacade {
   final Future<Result<List<ArkAccountId>, ArkFailure>> Function(BitcoinNetwork)
   _listEnabled;
-  final ValueListenable<bool>? availability;
-  const ArkAccountsFacade(this._listEnabled, {this.availability});
+  final bool Function()? _isAvailable;
+  const ArkAccountsFacade(this._listEnabled, {this._isAvailable});
   @useResult
   Future<Result<List<ArkAccountId>, ArkFailure>> listEnabled(
     BitcoinNetwork network,
-  ) => availability?.value == false
+  ) => _isAvailable?.call() == false
       ? Future.value(const Ok([]))
       : _listEnabled(network);
 }

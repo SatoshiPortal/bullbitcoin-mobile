@@ -40,6 +40,11 @@ import 'dart:async';
 import 'package:provider/single_child_widget.dart';
 import 'package:silent/silent.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
+import 'package:bull_ark/ark_foreground_setup.dart' show ArkExperimental;
+import 'package:silent/setup.dart' show SilentExperimental;
+
+import 'domain/usecases/set_ark_experimental_usecase.dart';
+
 import 'package:preferences/preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:exchange/exchange.dart';
@@ -112,7 +117,7 @@ class Settings {
   final List<WidgetBuilder> _developerSwitches;
   final ArkAvailability? _arkAvailability;
   final SilentAvailability? _silentAvailability;
-  final Silent _silent;
+  final Listenable _experimentalChanges;
   SettingsCubit? _state;
 
   Settings._(
@@ -126,8 +131,10 @@ class Settings {
     this._developerSwitches,
     this._arkAvailability,
     this._silentAvailability,
-    this._silent,
-  );
+  ) : _experimentalChanges = Listenable.merge([
+        _arkAvailability,
+        _silentAvailability,
+      ]);
 
   static Settings open({
     required Preferences preferences,
@@ -138,8 +145,8 @@ class Settings {
     required BackgroundSchedule backgroundSchedule,
     required String notificationChannelId,
     List<WidgetBuilder> developerSwitches = const [],
-    ArkAvailability? arkAvailability,
-    SilentAvailability? silentAvailability,
+    ArkExperimental? arkExperimental,
+    SilentExperimental? silentExperimental,
   }) {
     final disclaimer = PayjoinDisclaimerRepositoryImpl();
     final setPayjoinEnabled = SetPayjoinEnabledUsecase(
@@ -182,7 +189,13 @@ class Settings {
         setThemeModeUsecase: SetThemeModeUsecase(
           settingsRepository: preferences,
         ),
-        revokeSpWalletUsecase: RevokeSpWalletForSettingsUsecase(silent: silent),
+        revokeSpWalletUsecase: RevokeSpWalletForSettingsUsecase(
+          silent: silent,
+          setExperimental: silentExperimental?.setEnabled,
+        ),
+        setArkExperimentalUsecase: arkExperimental == null
+            ? null
+            : SetArkExperimentalUsecase(arkExperimental.setEnabled),
         checkSpWalletSetupUsecase: CheckSpWalletSetupForSettingsUsecase(
           silent: silent,
         ),
@@ -217,9 +230,8 @@ class Settings {
       setDevMode,
       setSuperuser,
       developerSwitches,
-      arkAvailability,
-      silentAvailability,
-      silent,
+      arkExperimental,
+      silentExperimental,
     );
   }
 
@@ -269,7 +281,7 @@ class Settings {
       switches: _developerSwitches,
       ark: _arkAvailability,
       silent: _silentAvailability,
-      silentWallet: _silent,
+      notifier: _experimentalChanges,
       child: child,
     ),
   );

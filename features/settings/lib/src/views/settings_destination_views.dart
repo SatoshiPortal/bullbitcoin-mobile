@@ -2,9 +2,7 @@ import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkNavigation, arkLocalizationsOf;
-import 'package:primitives/primitives.dart' show Err;
-import 'package:silent/silent.dart' show SilentNavigation;
+import 'package:bull_ark/ark_ui.dart' show arkLocalizationsOf;
 
 import '../developer_switches.dart';
 import '../l10n.dart';
@@ -62,8 +60,14 @@ class _DangerZoneViewState extends State<DangerZoneView> {
     final switches = DeveloperSwitchesScope.of(context);
     final ark = switches?.ark;
     final silent = switches?.silent;
-    final wallet = switches?.silentWallet;
     final arkTitle = arkLocalizationsOf(context).title;
+    VoidCallback? openFeature(SettingsItemId id) {
+      for (final item in items) {
+        if (item.id == id) return () => item.open(context);
+      }
+      return null;
+    }
+
     return BlocListener<SettingsCubit, SettingsState>(
       listenWhen: (previous, current) =>
           !previous.revokeSpFailed && current.revokeSpFailed,
@@ -96,24 +100,12 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                       title: arkTitle,
                       openLabel: loc.settingsOpenExperimentalFeature(arkTitle),
                       enabled: ark.enabled == true,
-                      onOpen: ark.effective.value
-                          ? () => ArkNavigation.open(context)
-                          : null,
+                      onOpen: openFeature(SettingsItemId.ark),
                       onChanged: ark.busy
                           ? null
-                          : (enabled) async {
-                              if (await ark.setEnabled(enabled) case Err()) {
-                                if (context.mounted) {
-                                  BullSnackBar.show(
-                                    context,
-                                    message: loc.oopsSomethingWentWrong,
-                                  );
-                                }
-                              }
-                            },
+                          : context.read<SettingsCubit>().setArkExperimental,
                     ),
                   if (silent != null &&
-                      wallet != null &&
                       silent.showSwitch &&
                       silent.enabled != null)
                     SettingsExperimentalFeatureRow(
@@ -123,18 +115,7 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                         loc.settingsSilentPaymentsTitle,
                       ),
                       enabled: silent.enabled == true,
-                      onOpen: silent.effective.value
-                          ? () async {
-                              final cubit = context.read<SettingsCubit>();
-                              await SilentNavigation.openSettings(
-                                context,
-                                isSetUp: cubit.state.isSpWalletSetup,
-                              );
-                              if (context.mounted) {
-                                await cubit.checkSpWalletSetup();
-                              }
-                            }
-                          : null,
+                      onOpen: openFeature(SettingsItemId.sp),
                       onChanged: silent.busy
                           ? null
                           : (enabled) async {
@@ -152,19 +133,9 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                                 return;
                               }
                               if (!context.mounted) return;
-                              final cubit = context.read<SettingsCubit>();
-                              final result = await silent.setEnabled(
-                                enabled,
-                                revoke: wallet.revoke,
-                              );
-                              if (!context.mounted) return;
-                              if (result case Err()) {
-                                BullSnackBar.show(
-                                  context,
-                                  message: loc.oopsSomethingWentWrong,
-                                );
-                              }
-                              await cubit.checkSpWalletSetup();
+                              await context
+                                  .read<SettingsCubit>()
+                                  .setSilentExperimental(enabled);
                             },
                     ),
                   for (final build

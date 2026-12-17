@@ -12,6 +12,9 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:silent/src/data/bwk_sp_account_repository.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
+import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/retire_sp_session_usecase.dart';
+import 'package:silent/src/domain/sp_session_guard.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
@@ -38,6 +41,9 @@ final class SilentFeature {
   bool _stopFailed = false;
   bool _restartWatchers = false;
   Future<void>? _suspending;
+  Future<void>? _retiringSession;
+  bool _lastAvailable = false;
+  bool _lastAvailabilityBusy = false;
 
   SilentFeature._(
     this._services,
@@ -50,9 +56,8 @@ final class SilentFeature {
   SilentFeature.forTesting(GetIt services)
     : this._(services, '/', (_) => throw UnimplementedError(), const []);
 
-  static SilentFeature mount({
+  static Future<SilentFeature> mount({
     required Preferences preferences,
-    SilentAvailability? availability,
     required Secrets secrets,
     required ReadSilentFingerprint readDefaultFingerprint,
     required SilentRouteAccess Function(BuildContext) readRouteAccess,
@@ -62,12 +67,16 @@ final class SilentFeature {
     BullShareIdentifier? shareIdentifier,
     String? Function(BuildContext, int)? watchFiat,
     bool startForegroundWatchers = false,
-  }) {
+  }) async {
     final services = GetIt.asNewInstance();
     services.registerSingleton(preferences);
     services.registerSingleton(secrets);
-    if (availability != null) services.registerSingleton(availability);
     SilentGraph.setup(services, readDefaultFingerprint: readDefaultFingerprint);
+    final availability = await SilentExperimental.open(
+      preferences,
+      revoke: services<RevokeSpWalletUsecase>(),
+    );
+    services.registerSingleton(availability);
     final feature = SilentFeature._(
       services,
       walletHomePath,
@@ -88,7 +97,8 @@ final class SilentFeature {
         ),
       ]),
     );
-    availability?.effective.addListener(feature._availabilityChanged);
+    feature._lastAvailable = availability.effective.value;
+    availability.addListener(feature._availabilityChanged);
     if (startForegroundWatchers) feature.startForegroundWatchers();
     return feature;
   }
@@ -106,22 +116,37 @@ final class SilentFeature {
 
   Silent get silent => _services<SilentCapability>();
 
+  SilentExperimental? get experimental =>
+      _services.maybeGet<SilentExperimental>();
+
   void _availabilityChanged() {
+    final availability = experimental;
+    if (availability == null) return;
+    final available = availability.effective.value;
+    final changed = available != _lastAvailable;
+    final settled = _lastAvailabilityBusy && !availability.busy;
+    _lastAvailable = available;
+    _lastAvailabilityBusy = availability.busy;
+    if (!changed && !settled) return;
+
     final account = _services<BwkSpAccountRepository>();
-    account.notifySetupChanged();
-    final availability = _services.maybeGet<SilentAvailability>();
-    if (availability != null &&
-        !availability.effective.value &&
-        !availability.busy) {
+    if (changed) account.notifySetupChanged();
+    if (!available && !availability.busy) {
       // A switch-off closes through revoke. Other consent losses retire the
-      // live session without deleting the wallet.
-      unawaited(
-        account.dispose().then((result) {
-          if (result case Err()) {
-            log.warning('Silent session did not close after consent changed');
-          }
-        }),
-      );
+      // live session without deleting the wallet. Recheck at settlement if
+      // consent was lost while a switch change was running.
+      final retiring =
+          RetireSpSessionUsecase(
+            _services<SpSessionGuard>(),
+            account,
+            () => account.hasSessionOrOpening,
+          ).execute().then((result) {
+            if (result case Err()) {
+              log.warning('Silent session did not close after consent changed');
+            }
+          });
+      _retiringSession = retiring;
+      unawaited(retiring);
     }
   }
 
@@ -133,10 +158,7 @@ final class SilentFeature {
       environment: access.environment,
       isSuperuser: access.isSuperuser,
       isDevModeEnabled: access.isDevModeEnabled,
-      effectiveAvailability: _services
-          .maybeGet<SilentAvailability>()
-          ?.effective
-          .value,
+      effectiveAvailability: experimental?.effective.value,
       isSpWalletSetup: _services<SilentCapability>().isSetUpNow,
       gateClosedRedirectPath: _walletHomePath,
     );
@@ -187,9 +209,10 @@ final class SilentFeature {
   }
 
   Future<Result<void, SilentFailure>> close() async {
-    _services.maybeGet<SilentAvailability>()?.effective.removeListener(
-      _availabilityChanged,
-    );
+    final availability = experimental;
+    availability?.removeListener(_availabilityChanged);
+    await availability?.close();
+    await _retiringSession;
     if (_foregroundWatchers) {
       await _services<SpTipWatcher>().dispose();
       await _services<SpElectrumReconnectWatcher>().dispose();

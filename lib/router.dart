@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:address_view/routes.dart';
 import 'package:all_seed_view/setup.dart' show AllSeedViewFeature;
-import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade, ArkAvailability;
+import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
 import 'package:receive/receive.dart' show Receive;
 import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:signers/storage.dart' show SignerDevices;
-import 'package:silent/silent.dart' show Silent, SilentAvailability;
+import 'package:silent/silent.dart' show Silent;
 import 'package:swaps/swaps.dart' show SwapStore, Swaps;
 import 'package:sync/setup.dart'
     show ElectrumSync, ForegroundWalletSynchronization, WalletCatalogPort;
@@ -157,13 +157,12 @@ class AppRouter {
     return null;
   }
 
-  static SilentFeature mountSilent({
+  static Future<SilentFeature> mountSilent({
     required GetIt locator,
     required ReadSilentFingerprint readDefaultFingerprint,
     BullShareIdentifier? shareIdentifier,
   }) => SilentFeature.mount(
     preferences: locator(),
-    availability: locator.maybeGet<SilentAvailability>(),
     secrets: locator(),
     readDefaultFingerprint: readDefaultFingerprint,
     readRouteAccess: (context) {
@@ -338,7 +337,7 @@ class AppRouter {
     }
   }
 
-  static final _exchangeFeature = BullExchangeFeature.mount(
+  static BullExchangeFeature _mountExchange() => BullExchangeFeature.mount(
     exchange: () => locator<Exchange>(),
     preferences: () => locator<Preferences>(),
     isSuperuser: (context) => Settings.readEnvironment(context).isSuperuser,
@@ -381,16 +380,17 @@ class AppRouter {
     router.goNamed(WalletRoute.walletHome.name);
   }
 
-  static final _announcements = AnnouncementsFeature.mount(
-    dismissals: locator<AnnouncementDismissals>(),
-    isAppUpdateRequired: () => locator<OrderSwaps>().isAppUpdateRequired,
-    watchAppUpdateRequired: () =>
-        locator<OrderSwaps>().watchAppUpdateRequired(),
-    openPayjoinSettings: (context) =>
-        context.pushNamed(SettingsRoute.payjoinSettings.routeName),
-  );
+  static AnnouncementsFeature _mountAnnouncements() =>
+      AnnouncementsFeature.mount(
+        dismissals: locator<AnnouncementDismissals>(),
+        isAppUpdateRequired: () => locator<OrderSwaps>().isAppUpdateRequired,
+        watchAppUpdateRequired: () =>
+            locator<OrderSwaps>().watchAppUpdateRequired(),
+        openPayjoinSettings: (context) =>
+            context.pushNamed(SettingsRoute.payjoinSettings.routeName),
+      );
 
-  static final _sendRoutes = SendFeature.mount(
+  static SendRoutes _mountSend() => SendFeature.mount(
     spend: locator<Spend>(),
     fees: locator<Fees>(),
     electrum: locator<Electrum>(),
@@ -420,16 +420,35 @@ class AppRouter {
     arkAccounts: () => locator.isRegistered<ArkAccountsFacade>()
         ? locator<ArkAccountsFacade>()
         : null,
+    arkAvailability: () => locator.maybeGet<ArkForegroundHost>()?.availability,
     allowSilentPayments: () =>
-        locator.maybeGet<SilentAvailability>()?.effective.value ?? false,
+        locator<SilentFeature>().experimental?.effective.value ?? false,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
   );
 
-  static final GoRouter router = GoRouter(
+  static GoRouter get router {
+    if (!locator.isRegistered<GoRouter>()) {
+      locator.registerLazySingleton<GoRouter>(
+        () => _createRouter(
+          exchange: _mountExchange(),
+          announcements: _mountAnnouncements(),
+          send: _mountSend(),
+        ),
+        dispose: (router) => router.dispose(),
+      );
+    }
+    return locator<GoRouter>();
+  }
+
+  static GoRouter _createRouter({
+    required BullExchangeFeature exchange,
+    required AnnouncementsFeature announcements,
+    required SendRoutes send,
+  }) => GoRouter(
     refreshListenable: Listenable.merge([
-      locator.maybeGet<ArkAvailability>()?.effective,
-      locator.maybeGet<SilentAvailability>()?.effective,
+      locator.maybeGet<ArkExperimental>()?.effective,
+      locator<SilentFeature>().experimental?.effective,
     ]),
     navigatorKey: rootNavigatorKey,
     onEnter: ExchangeRouteGuard(
@@ -449,7 +468,7 @@ class AppRouter {
     redirect: (context, state) {
       final path = state.uri.path;
       if (arkHostPaths.contains(path) &&
-          locator.maybeGet<ArkAvailability>()?.effective.value == false) {
+          locator.maybeGet<ArkExperimental>()?.effective.value == false) {
         return WalletRoute.walletHome.path;
       }
       return locator<SilentFeature>().redirect(context, path);
@@ -497,14 +516,14 @@ class AppRouter {
             watchUnreadSupportMessages:
                 ExchangeSessionScope.watchUnreadSupportMessages,
             networkWalletProvisioning: locator.call<NetworkWalletProvisioning>,
-            announcements: () => _announcements.carousel(),
+            announcements: () => announcements.carousel(),
           ),
-          ?_exchangeFeature.dashboardRoute,
-          ..._exchangeFeature.routes,
+          ?exchange.dashboardRoute,
+          ...exchange.routes,
         ],
       ),
-      ?_exchangeFeature.authRoute,
-      ?_exchangeFeature.supportChatRoute,
+      ?exchange.authRoute,
+      ?exchange.supportChatRoute,
       locator<OnboardingFeature>().route,
       ...locator<AccessFeature>().routes.root,
       ...locator<ViewsFeature>().routes,
@@ -513,7 +532,7 @@ class AppRouter {
         loadCoinSummary: (id) => locator<Coins>().summary(id),
         onOpenCoins: (context, key) => CoinsNavigation.open(context, key),
       ),
-      _sendRoutes.consolidation,
+      send.consolidation,
       SettingsFeature.mount(
         exchange: locator.call<Exchange>,
         settings: locator.call<Settings>,
@@ -532,7 +551,7 @@ class AppRouter {
           addressRoutes: [locator<AddressViewFeature>().route],
           accessRoutes: locator<AccessFeature>().routes.settings,
           seedViewRoute: locator<AllSeedViewFeature>().route,
-          exchangeSettingsRoutes: _exchangeFeature.settingsRoutes,
+          exchangeSettingsRoutes: exchange.settingsRoutes,
           backupRoutes: [
             BackupsFeature.mount(
               secrets: () => locator<Secrets>(),
@@ -586,21 +605,21 @@ class AppRouter {
       ).route,
       ...locator<TransactionsFeature>().routes,
       locator<ReceiveFeature>().route,
-      _sendRoutes.payment,
+      send.payment,
       locator<CoinsFeature>().route,
       ...locator<SwapFeature>().routes,
-      ..._exchangeFeature.buyRoutes,
-      ..._exchangeFeature.fundingRoutes,
-      ?_exchangeFeature.sellRoute,
-      ?_exchangeFeature.withdrawalRoute,
-      ?_exchangeFeature.payRoute,
-      _sendRoutes.broadcastSignedTx,
+      ...exchange.buyRoutes,
+      ...exchange.fundingRoutes,
+      ?exchange.sellRoute,
+      ?exchange.withdrawalRoute,
+      ?exchange.payRoute,
+      send.broadcastSignedTx,
       ...locator<SignersFeature>().routes,
-      ?_exchangeFeature.dcaRoute,
-      ?_exchangeFeature.autoBuy,
-      ?_exchangeFeature.limitOrderCreate,
-      ?_exchangeFeature.limitOrderDetails,
-      _sendRoutes.replaceByFee,
+      ?exchange.dcaRoute,
+      ?exchange.autoBuy,
+      ?exchange.limitOrderCreate,
+      ?exchange.limitOrderDetails,
+      send.replaceByFee,
       locator<Bip85Feature>().route,
       ...locator<NetworkFeature>().routes.root,
       ...locator<FeesFeature>().routes,

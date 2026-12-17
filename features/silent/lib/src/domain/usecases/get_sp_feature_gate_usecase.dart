@@ -3,19 +3,18 @@ import 'package:preferences/preferences.dart';
 import 'package:silent/src/domain/entities/sp_backend_config.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
-import 'package:silent/src/silent_availability.dart';
 
 /// Admits SP only for the active network and the exact captured configuration.
 /// Missing configuration permits setup, never a live snapshot on its own.
 class GetSpFeatureGateUsecase {
   final Preferences _settingsRepository;
   final SpBackendConfigRepository _configRepository;
-  final SilentAvailability? _availability;
+  final bool Function()? _featureEnabled;
 
   GetSpFeatureGateUsecase({
     required this._settingsRepository,
     required this._configRepository,
-    this._availability,
+    this._featureEnabled,
   });
 
   Future<bool> execute({
@@ -43,11 +42,12 @@ class GetSpFeatureGateUsecase {
     final active = BitcoinNetwork.values.firstWhere(
       (network) => network.env == settings.environment.networkEnv,
     );
-    if (_availability?.allowsOperations == false ||
-        !SilentAvailability.visible(
-          active.env,
-          settings.isSuperuser == true,
-          settings.isDevModeEnabled == true,
+    if (_featureEnabled?.call() == false ||
+        settings.isSuperuser != true ||
+        settings.isDevModeEnabled != true ||
+        !NetworkCapabilities.supports(
+          active,
+          NetworkCapability.silentPayments,
         ) ||
         (network != null && network != active) ||
         (config != null && config.network != active)) {
@@ -71,7 +71,7 @@ class GetSpFeatureGateUsecase {
       return const Err(SilentUnexpected('Silent preferences read failed'));
     }
     return Ok(
-      _availability?.allowsOperations != false &&
+      _featureEnabled?.call() != false &&
           current.isSuperuser == true &&
           current.isDevModeEnabled == true &&
           current.environment == settings.environment,

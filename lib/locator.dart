@@ -2,7 +2,7 @@ import 'dart:io' show File;
 
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
-import 'package:bull_ark/bull_ark.dart' show ArkAvailability, ArkTransferFacade;
+import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
 import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
     show
@@ -279,6 +279,7 @@ class AppLocator {
     bool startAutoswapWatcher = true,
     String? arkFundingDatabasePath,
     bool initializeArkFunding = false,
+    bool arkProfileAdmitted = false,
     RegtestElectrumProfile? regtestProfile,
     Future<Result<void, Failure>> Function(
       Preferences,
@@ -539,14 +540,13 @@ class AppLocator {
       initializeNew: initializeArkFunding && installation.wasNeverProvisioned,
     );
     locator.registerSingleton(
-      await ArkAvailability.open(locator<Preferences>()),
+      await ArkExperimental.open(
+        locator<Preferences>(),
+        profileAdmitted: arkProfileAdmitted,
+      ),
       dispose: (availability) => availability.close(),
     );
-    locator.registerSingleton(
-      await SilentAvailability.open(locator<Preferences>()),
-      dispose: (availability) => availability.close(),
-    );
-    final silent = AppRouter.mountSilent(
+    final silent = await AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
       shareIdentifier: BullIdentifierShare.share,
@@ -592,8 +592,8 @@ class AppLocator {
         payjoin: locator<PayjoinPolicyAccess>(),
         backgroundSchedule: locator<BackgroundSchedule>(),
         notificationChannelId: PaymentNotifications.channelId,
-        arkAvailability: locator<ArkAvailability>(),
-        silentAvailability: locator<SilentAvailability>(),
+        arkExperimental: locator<ArkExperimental>(),
+        silentExperimental: silent.experimental,
         developerSwitches: [
           (context) => locator.isRegistered<BackupMetadataFeature>()
               ? locator<BackupMetadataFeature>().developerSwitch(context)

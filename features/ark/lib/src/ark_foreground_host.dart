@@ -157,7 +157,7 @@ final class ArkForegroundHost {
           Err(:final failure) => Err(failure),
           Ok(:final value) => value.feature.facade.listEnabledAccounts(network),
         };
-      }, availability: availability?.effective),
+      }, isAvailable: () => host.isAvailable),
     );
     await host.prepare();
   }

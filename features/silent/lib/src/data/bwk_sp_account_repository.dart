@@ -184,6 +184,8 @@ class BwkSpAccountRepository
   @override
   bool get hasSession => _ffi.hasSession;
 
+  bool get hasSessionOrOpening => hasSession || _pendingOpen != null;
+
   @override
   bool get teardownInProgress => _closing || _teardownDepth > 0;
 

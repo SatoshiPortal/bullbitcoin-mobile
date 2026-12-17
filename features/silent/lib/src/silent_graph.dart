@@ -155,7 +155,7 @@ abstract final class SilentGraph {
         ffi: locator<BwkSpAccountDatasource>(),
         files: locator<SpAccountFilesDatasource>(),
         allowScan: () =>
-            locator.maybeGet<SilentAvailability>()?.effective.value ?? true,
+            locator.maybeGet<SilentExperimental>()?.effective.value ?? true,
         allowAutomaticScan: () =>
             _isForegroundNow() && locator<SpAutoScanRepository>().isEnabledNow,
       ),
@@ -238,13 +238,14 @@ abstract final class SilentGraph {
       () => GetSpFeatureGateUsecase(
         configRepository: locator<SpBackendConfigRepository>(),
         settingsRepository: locator<Preferences>(),
-        availability: locator.maybeGet<SilentAvailability>(),
+        featureEnabled: () =>
+            locator.maybeGet<SilentExperimental>()?.allowsOperations ?? true,
       ),
     );
     // Singleton: the two use cases holding it are factories, so the exclusion
     // only works if they share one guard.
     locator.registerLazySingleton<SpSessionGuard>(SpSessionGuard.new);
-    locator.registerFactory<RevokeSpWalletUsecase>(
+    locator.registerLazySingleton<RevokeSpWalletUsecase>(
       () => RevokeSpWalletUsecase(
         repository: locator<SpAccountRepository>(),
         files: locator<SpAccountFilesPort>(),
@@ -388,7 +389,8 @@ abstract final class SilentGraph {
     );
     locator.registerFactory<CreateSpWalletUsecase>(
       () => CreateSpWalletUsecase(
-        availability: locator.maybeGet<SilentAvailability>(),
+        featureEnabled: () =>
+            locator.maybeGet<SilentExperimental>()?.allowsOperations ?? true,
         guard: locator<SpSessionGuard>(),
         getSpSecretUsecase: locator<GetSpSecretUsecase>(),
         settingsRepository: locator<Preferences>(),

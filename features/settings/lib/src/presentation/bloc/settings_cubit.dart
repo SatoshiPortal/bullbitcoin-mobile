@@ -10,6 +10,7 @@ import 'package:screen_privacy/screen_privacy.dart';
 import 'package:settings/src/domain/usecases/check_sp_wallet_setup_for_settings_usecase.dart';
 import 'package:settings/src/domain/settings_failure.dart';
 import 'package:settings/src/domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
+import 'package:settings/src/domain/usecases/set_ark_experimental_usecase.dart';
 import 'package:settings/src/domain/usecases/set_bitcoin_unit_usecase.dart';
 import 'package:settings/src/domain/usecases/set_error_reporting_usecase.dart';
 import 'package:settings/src/domain/usecases/set_currency_usecase.dart';
@@ -52,6 +53,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     required this._setIsDevModeUsecase,
     required this._setThemeModeUsecase,
     required this._revokeSpWalletUsecase,
+    this._setArkExperimentalUsecase,
     required this._checkSpWalletSetupUsecase,
     required this._setErrorReportingUsecase,
     required this._setScreenCaptureProtectionUsecase,
@@ -83,6 +85,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SetThemeModeUsecase _setThemeModeUsecase;
   final SetIsDevModeUsecase _setIsDevModeUsecase;
   final RevokeSpWalletForSettingsUsecase _revokeSpWalletUsecase;
+  final SetArkExperimentalUsecase? _setArkExperimentalUsecase;
   final CheckSpWalletSetupForSettingsUsecase _checkSpWalletSetupUsecase;
   final SetErrorReportingUsecase _setErrorReportingUsecase;
   final SetScreenCaptureProtectionUsecase _setScreenCaptureProtectionUsecase;
@@ -375,6 +378,30 @@ class SettingsCubit extends Cubit<SettingsState> {
     // A revoke (on toggle-off) drops the SP wallet, so re-read the setup flag.
     await checkSpWalletSetup();
   }
+
+  Future<void> setArkExperimental(bool enabled) async {
+    final usecase = _setArkExperimentalUsecase;
+    if (usecase == null || !_canChangeExperimental) return;
+    final result = await usecase.execute(enabled);
+    if (isClosed) return;
+    if (result case Err(:final failure)) {
+      emit(state.copyWith(failure: failure));
+    }
+  }
+
+  Future<void> setSilentExperimental(bool enabled) async {
+    if (!_canChangeExperimental) return;
+    final result = await _revokeSpWalletUsecase.setExperimental(enabled);
+    if (isClosed) return;
+    if (result case Err(:final failure)) {
+      emit(state.copyWith(failure: failure));
+    }
+    // If persisting the flag failed after revocation, Setup still changed.
+    if (!enabled) await checkSpWalletSetup();
+  }
+
+  bool get _canChangeExperimental =>
+      !isClosed && state.isSuperuser == true && state.isDevModeEnabled == true;
 
   Future<void> setExchangeTestnetBasicAuth({
     String? username,
