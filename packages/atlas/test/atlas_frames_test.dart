@@ -164,6 +164,13 @@ void main() {
         ),
       );
 
+  Future<void> pumpScannerTransition(WidgetTester tester) async {
+    // The viewfinder keeps scheduling frames after the route has settled.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+  }
+
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
     testWidgets('KYC has the exchange scaffold in $theme', (tester) async {
       await pumpFrame(
@@ -1846,11 +1853,11 @@ void main() {
     expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
 
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
 
     await tester.tap(find.text('NFC'));
@@ -2041,20 +2048,26 @@ void main() {
     expect(input, findsOneWidget);
   });
 
-  testWidgets('Broadcast QR shows inert scanner controls', (tester) async {
+  testWidgets('Broadcast QR animates the viewfinder without camera controls', (
+    tester,
+  ) async {
     final entry = entryOf('send-broadcast-scan-qr');
     await pumpFrame(tester, frameOf(entry.id)(entry));
+
+    final viewfinder = tester.widget<BullQrViewfinder>(
+      find.byType(BullQrViewfinder),
+    );
+    final searchTime = viewfinder.controller.searchTime;
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(viewfinder.controller.searchTime, greaterThan(searchTime));
 
     for (final icon in [
       Icons.flash_off,
       Icons.photo_library,
       Icons.switch_camera,
     ]) {
-      final control = find.widgetWithIcon(IconButton, icon);
-      expect(control, findsOneWidget);
-      expect(tester.widget<IconButton>(control).onPressed, isNull);
+      expect(find.widgetWithIcon(IconButton, icon), findsNothing);
     }
-    expect(find.byType(BullQrViewfinder), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
   });
 
@@ -2066,10 +2079,10 @@ void main() {
     expect(_location(tester), entry.path);
     expect(find.text('2 / 5'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast').path);
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
   });
 
