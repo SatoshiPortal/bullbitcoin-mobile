@@ -10,6 +10,8 @@ class AtlasWalletSession extends ChangeNotifier {
   BitcoinUnit _unit = .sats;
   bool _hideAmounts = false;
   String _currency = 'USD';
+  bool _silentAutoScan = true;
+  bool _silentHasScanned = true;
   final _frozen = <String, Set<String>>{
     demoBitcoinWalletId: {'sample-reserve'},
   };
@@ -17,6 +19,20 @@ class AtlasWalletSession extends ChangeNotifier {
   BitcoinUnit get unit => _unit;
   bool get hideAmounts => _hideAmounts;
   String get currency => _currency;
+  bool get silentAutoScan => _silentAutoScan;
+  bool get silentHasScanned => _silentHasScanned;
+
+  set silentAutoScan(bool value) {
+    if (_silentAutoScan == value) return;
+    _silentAutoScan = value;
+    notifyListeners();
+  }
+
+  set silentHasScanned(bool value) {
+    if (_silentHasScanned == value) return;
+    _silentHasScanned = value;
+    notifyListeners();
+  }
 
   set unit(BitcoinUnit value) {
     if (_unit == value) return;

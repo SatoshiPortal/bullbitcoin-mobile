@@ -5,7 +5,9 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SpWalletDetailFrame extends StatelessWidget {
@@ -20,6 +22,42 @@ class SpWalletDetailFrame extends StatelessWidget {
 
 Widget _wallet(BuildContext context) {
   final display = AtlasWalletScope.of(context);
+  final payments = display.silentHasScanned
+      ? spDemoPayments
+      : <SpDemoPayment>[];
+  final balance = payments.fold(0, (total, payment) => total + payment.sats);
+  const verifyingGroup = 8640000000000000 - 1;
+  final history = <int, List<SpActivityRow>>{};
+  for (final payment in payments) {
+    final date = spDemoPaymentDate(payment, display.clock);
+    final day = date == null
+        ? verifyingGroup
+        : DateUtils.dateOnly(date).millisecondsSinceEpoch;
+    (history[day] ??= []).add((
+      id: payment.id,
+      buildData: (context) => spActivityItemData(
+        context,
+        incoming: true,
+        signedSats: payment.sats,
+        networkLabel: 'SP',
+        isSilentPayment: true,
+        status: SpActivityStatus(
+          label: date == null
+              ? 'Verifying'
+              : '${bullTimeAgo(context, date, clock: display.clock)} (Verifying)',
+          failed: false,
+          showConfirmedIcon: false,
+          onOpenValidation: () =>
+              AtlasLink.open(context, 'tools-sp-header-validation'),
+        ),
+        onTap: () => AtlasLink.open(
+          context,
+          'tools-sp-transaction',
+          queryParameters: {'payment': payment.id},
+        ),
+      ),
+    ));
+  }
   return SpWalletDetailPage(
     copy: const (
       title: 'Silent Payment Wallet',
@@ -34,7 +72,7 @@ Widget _wallet(BuildContext context) {
     ),
     balance: SilentWalletBalance(
       background: const AssetImage('assets/backgrounds/bg_secure_wallet.png'),
-      balanceSat: 42000,
+      balanceSat: balance,
       eyeToggle: EyeToggle(
         hideAmounts: display.hideAmounts,
         showLabel: 'Show amounts',
@@ -42,7 +80,7 @@ Widget _wallet(BuildContext context) {
         onChanged: (hidden) => display.hideAmounts = hidden,
       ),
       fiatBalance: WalletFiatBalance(
-        formattedAmount: demoWalletQuote(42000, display.currency),
+        formattedAmount: demoWalletQuote(balance, display.currency),
         hideAmounts: display.hideAmounts,
         tooltip: 'Default fiat currency',
         currency: display.currency,
@@ -51,35 +89,24 @@ Widget _wallet(BuildContext context) {
       ),
     ),
     isLoading: false,
-    scanStatus: 'Scan behind',
-    historyByDay: {
-      0: [
-        (
-          id: spDemoTxId,
-          buildData: (context) => spActivityItemData(
-            context,
-            incoming: true,
-            signedSats: 42000,
-            networkLabel: 'SP',
-            isSilentPayment: true,
-            status: SpActivityStatus(
-              label: 'Verifying',
-              failed: false,
-              showConfirmedIcon: false,
-              onOpenValidation: () =>
-                  AtlasLink.open(context, 'tools-sp-header-validation'),
-            ),
-            onTap: () => AtlasLink.open(context, 'tools-sp-transaction'),
-          ),
-        ),
-      ],
-    },
-    dayLabel: (_) => 'Today',
+    scanStatus: display.silentHasScanned ? 'Scan behind' : 'Scan needed',
+    validation: SpHeaderValidationCard(
+      title: spDemoHeaderStatus,
+      failed: false,
+      failureDetail: null,
+      progress: spDemoHeaderProgress,
+      percentLabel: spDemoHeaderPercent,
+      progressLabel: spDemoHeaderProgressLabel,
+      onTap: () => AtlasLink.open(context, 'tools-sp-header-validation'),
+    ),
+    historyByDay: history,
+    dayLabel: (key) => key == verifyingGroup ? 'Verifying' : null,
     onRefresh: simulateAtlasRefresh,
-    onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+    onBack: () => context.go(AtlasLink.locationOf('home-wallet')),
     onSettings: () => AtlasLink.open(context, 'tools-sp-settings'),
     onScan: () => AtlasLink.open(context, 'tools-sp-scan'),
     onReceive: () => AtlasLink.open(context, 'tools-sp-receive'),
-    onSend: () => AtlasLink.open(context, 'send-payment'),
+    // The Atlas has no Silent Payments address-entry step.
+    onSend: () {},
   );
 }

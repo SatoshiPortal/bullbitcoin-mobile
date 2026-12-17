@@ -1,5 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:bull_ui/pages.dart';
@@ -17,8 +18,8 @@ class SpSetupFrame extends StatelessWidget {
 }
 
 Widget _setup(BuildContext context) {
-  var blindbit = spDemoBlindbit;
-  var electrum = spDemoElectrum;
+  final blindbit = SpDemoBackend('Blindbit URL', spDemoBlindbit);
+  final electrum = SpDemoBackend('Electrum URL', spDemoElectrum);
   var history = 0;
   return StatefulBuilder(
     builder: (context, setState) => SpSetupPage(
@@ -29,16 +30,8 @@ Widget _setup(BuildContext context) {
           label: 'Network',
           network: 'mainnet',
         ),
-        blindbit: spDemoBackend(
-          label: 'Blindbit URL',
-          value: blindbit,
-          onChanged: (value) => setState(() => blindbit = value),
-        ),
-        electrum: spDemoBackend(
-          label: 'Electrum URL',
-          value: electrum,
-          onChanged: (value) => setState(() => electrum = value),
-        ),
+        blindbit: blindbit.field(setState),
+        electrum: electrum.field(setState),
         testLabel: 'Test',
         isBusy: false,
         extraFields: SpScanStartOptions(
@@ -60,15 +53,18 @@ Widget _setup(BuildContext context) {
         submit: SpBackendSubmit(
           label: 'Create',
           // Demonstrate the successful destination without creating a wallet.
-          onPressed: () {
-            final router = GoRouter.of(context);
-            if (history == 0) {
-              router.go(AtlasLink.locationOf('home-wallet'));
-            } else {
-              router.go(AtlasLink.locationOf('tools-sp-wallet-detail'));
-              router.push<void>(AtlasLink.locationOf('tools-sp-scan'));
-            }
-          },
+          onPressed: blindbit.connected && electrum.connected
+              ? () {
+                  final router = GoRouter.of(context);
+                  AtlasWalletScope.of(context).silentHasScanned = history == 0;
+                  if (history == 0) {
+                    router.go(AtlasLink.locationOf('home-wallet'));
+                  } else {
+                    router.go(AtlasLink.locationOf('tools-sp-wallet-detail'));
+                    router.push<void>(AtlasLink.locationOf('tools-sp-scan'));
+                  }
+                }
+              : null,
         ),
       ),
     ),
