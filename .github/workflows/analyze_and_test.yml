@@ -239,6 +239,7 @@ jobs:
           )
           test "${#native_files[@]}" -gt 0
           printf '%s\0' "${native_files[@]}" >> "$RUNNER_TEMP/flutter-codegen-files"
+          python3 tools/verify_packed_native_assets.py --manifest "$RUNNER_TEMP/flutter-codegen-files"
           tar --format=pax -czf "$RUNNER_TEMP/flutter-codegen.tar.gz" \
             --null -T "$RUNNER_TEMP/flutter-codegen-files"
 
@@ -395,9 +396,9 @@ jobs:
           TRACE_ACCESS_SHARD: ${{ matrix.package == 'access' && '1' || '0' }}
           TRACE_ACCESS_HOOKS: '1'
           TEST_PACKAGES: ${{ matrix.package }}
-        # FVM adds its SDK directory to PATH for each nested invocation.
-        # Keep Access aligned with the single FVM invocation in prepare-x64.
-        run: ACCESS_UNIT_TEST_PATH="$PATH" make unit-test TEST_RUN_MULTIVIEW=0 TEST_TOTAL_SHARDS=${{ matrix.shards }} TEST_SHARD_INDEX=${{ matrix.shard }}
+        # Make captures UNIT_TEST_HOST_PATH before launching the outer FVM/Melos runner.
+        # Keep every unit-test member aligned with the single FVM invocation in prepare-x64.
+        run: make unit-test TEST_RUN_MULTIVIEW=0 TEST_TOTAL_SHARDS=${{ matrix.shards }} TEST_SHARD_INDEX=${{ matrix.shard }}
 
   unit-multiview:
     needs: prepare-x64

@@ -13,9 +13,9 @@ shift
 total=${TEST_TOTAL_SHARDS:-1}
 index=${TEST_SHARD_INDEX:-0}
 
-# Match the PATH used by prepare-x64 before the outer FVM/Melos invocation.
-if [[ ${MELOS_PACKAGE_NAME:-} == access && -n ${ACCESS_UNIT_TEST_PATH:-} ]]; then
-  export PATH="$ACCESS_UNIT_TEST_PATH"
+# Match the PATH seen before the outer FVM/Melos invocation so every member runs with one FVM layer.
+if [[ -n ${UNIT_TEST_HOST_PATH:-} ]]; then
+  export PATH="$UNIT_TEST_HOST_PATH"
 fi
 
 trace_access_tests() {
