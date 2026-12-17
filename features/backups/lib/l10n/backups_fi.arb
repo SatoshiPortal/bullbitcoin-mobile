@@ -14,7 +14,7 @@
   "backupSettingsNotTested": "Ei testattu",
   "backupSettingsTestBackup": "Testaa varmuuskopio",
   "backupSettingsStartBackup": "Aloita varmuuskopiointi",
-  "backupSettingsViewVaultKey": "Näytä holviavain",
+  "backupSettingsViewVaultKey": "Holvin avain",
   "backupSettingsLabelsButton": "Tunnisteet",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. Varmuuskopiointi on ehdottoman tärkeää.",

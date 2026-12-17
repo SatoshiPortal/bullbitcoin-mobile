@@ -23,6 +23,7 @@ import 'package:network/network.dart' show NoDefaultWalletFailure;
 import 'package:network/testing.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:settings/settings.dart';
+import 'package:settings/testing.dart' show settingsTestLocalizationsDelegates;
 
 GoRoute _marker(String route) => GoRoute(
   name: route,
@@ -57,7 +58,41 @@ final class _Storage implements ShortcutsStorage {
 
 class _Consolidation extends Mock implements Consolidation {}
 
+class _LockedSettings extends Fake implements Settings {
+  @override
+  bool get isSuperuser => false;
+}
+
 void main() {
+  testWidgets('direct Danger Zone navigation redirects a locked user', (
+    tester,
+  ) async {
+    final hub = SettingsFeature.mount(
+      menuOf: (_) => (entries: [], appVersion: null),
+      settings: _LockedSettings.new,
+      status: networkStatusForTest(
+        () async => const Err(NoDefaultWalletFailure()),
+      ),
+      childRoutes: [],
+    );
+    final router = GoRouter(
+      initialLocation: '/settings/experimental-settings',
+      routes: [hub.route],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: settingsTestLocalizationsDelegates,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/settings');
+    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('DANGER ZONE'), findsNothing);
+  });
+
   for (final optional in [false, true]) {
     test(
       'Settings preserves the real route composition (options: $optional)',

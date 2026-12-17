@@ -166,7 +166,7 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "Vault 보기 이름 *",
+  "backupSettingsViewVaultKey": "금고 키",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

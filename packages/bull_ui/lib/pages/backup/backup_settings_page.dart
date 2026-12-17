@@ -27,8 +27,8 @@ class BackupSettingsPage extends StatelessWidget {
   final String title;
   final String moneySection;
   final String dataSection;
-  final ({String label, String status, VoidCallback onOpen}) phrase;
-  final ({String label, String status, VoidCallback onOpen}) vault;
+  final ({String label, String? status, VoidCallback onOpen}) phrase;
+  final ({String label, String? status, VoidCallback onOpen}) vault;
   final String testLabel;
   final String vaultKeyLabel;
   final String labelsLabel;

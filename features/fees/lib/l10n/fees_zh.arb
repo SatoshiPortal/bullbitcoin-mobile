@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "选择网络收费",
   "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。",
   "electrumDescription": "来自你的 Electrum 服务器的费用估算。",
-  "mempoolDescription": "来自你的 Mempool 服务器的实时费率 (Wallet › 服务器).",
+  "mempoolDescription": "来自你的 Mempool 服务器的实时费率 (钱包 › 服务器).",
   "feeSourceCaption": "仅用于比特币。Liquid 费用固定；Regtest 始终使用 Electrum。",
   "mempoolDefault": "默认",
   "settingsTitle": "费用估算来源"

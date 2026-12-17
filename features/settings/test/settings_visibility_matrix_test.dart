@@ -48,6 +48,20 @@ void main() {
       ),
       'On',
     );
+    expect(
+      SettingsHubBindings.exchangeStatus(
+        loc,
+        const ExchangeAccessExpiring(session),
+      ),
+      'On',
+    );
+    expect(
+      SettingsHubBindings.exchangeStatus(
+        loc,
+        const ExchangeAccessSignOutIncomplete(),
+      ),
+      isNull,
+    );
   });
 
   for (final superuser in [false, true]) {

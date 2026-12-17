@@ -60,7 +60,7 @@
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "backupSettingsViewVaultKey": "Δείτε Vault Key Key Key",
+  "backupSettingsViewVaultKey": "Κλειδί θησαυροφυλακίου",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

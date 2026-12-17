@@ -75,7 +75,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Kitazamaji cha Mbegu",
-  "torSettingsTitle": "Mipangilio ya Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Kuripoti makosa",
   "errorReportingProgramTitle": "Mpango wa Kuripoti Makosa",
   "errorReportingProgramDescriptionP1": "Tusaidie kuboresha Bull kwa kushiriki katika mpango wetu wa kuripoti makosa.",
@@ -160,7 +160,7 @@
   "bitcoinSettingsMempoolServerTitle": "Seva ya Mempool",
   "networkSelectorTitle": "Mtandao",
   "settingsBackupTitle": "Nakala rudufu",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Soko la kubadilishana",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Vitendo vya haraka",
@@ -172,5 +172,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Makadirio ya ada",
   "settingsHubExchangeOn": "Imewashwa",
-  "settingsHubExchangeOff": "Imezimwa"
+  "settingsHubExchangeOff": "Imezimwa",
+  "settingsSearchFeeSourceKeywords": "chanzo cha ada"
 }

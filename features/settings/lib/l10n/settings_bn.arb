@@ -243,7 +243,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "টর সেটিংস",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -371,7 +371,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool সার্ভার",
   "networkSelectorTitle": "নেটওয়ার্ক",
   "settingsBackupTitle": "ব্যাকআপ",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "এক্সচেঞ্জ",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "দ্রুত অ্যাকশন",
@@ -383,5 +383,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "আনুমানিক ফি",
   "settingsHubExchangeOn": "চালু",
-  "settingsHubExchangeOff": "বন্ধ"
+  "settingsHubExchangeOff": "বন্ধ",
+  "settingsSearchFeeSourceKeywords": "ফির উৎস"
 }

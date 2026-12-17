@@ -119,7 +119,7 @@ final class BackupMetadataFeature {
   final List<BackupDestination> _destinations;
   final BackupMetadataTrigger trigger;
   final BackupMetadata capability;
-  final GetBackupSummaryUsecase _summary;
+  final BackupMetadataEntrySummary _summary;
   final DataBackupAvailability _availability;
 
   /// Whether Data backup is offered in the app's screens. Only screens depend
@@ -139,6 +139,7 @@ final class BackupMetadataFeature {
   Future<void> dispose() async {
     await trigger.dispose();
     await _availability.dispose();
+    _summary.dispose();
   }
 
   /// The one switch that offers Data backup, for the developer settings.
@@ -147,7 +148,7 @@ final class BackupMetadataFeature {
 
   /// What the entry shows: off, or on with the last durable backup. Updated
   /// after every run and every change of the journey.
-  final ValueNotifier<BackupSummary> summary = ValueNotifier(BackupSummary.off);
+  ValueListenable<BackupSummary?> get summary => _summary;
 
   BackupMetadataFeature._(
     this._locator,
@@ -159,21 +160,21 @@ final class BackupMetadataFeature {
   );
 
   /// Localized state and destination details for the Backup settings row.
-  ({String status, String? detail}) settingsSummary(BuildContext context) =>
-      backupSummaryRow(
-        BackupMetadataLocalizations.of(context),
-        summary.value,
-        Localizations.localeOf(context).toString(),
-      );
+  ({String status, String? detail})? settingsSummary(BuildContext context) =>
+      switch (_summary.value) {
+        final value? => backupSummaryRow(
+          BackupMetadataLocalizations.of(context),
+          value,
+          Localizations.localeOf(context).toString(),
+        ),
+        null => null,
+      };
 
-  /// Reads the journal only, never a storage, and only once it exists.
-  Future<void> refreshSummary() async {
-    final read = await _summary.execute();
-    if (read case Ok(:final value)) summary.value = value;
-  }
+  /// Observes the local journal without opening a backup destination.
+  Future<void> refreshSummary() => _summary.refresh();
 
-  /// Composes the member over its owners. Nothing is read, written or
-  /// scheduled until the user turns the feature on.
+  /// Composes the member over its owners. Observations do not create a
+  /// journal or access a backup destination.
   static BackupMetadataFeature open({
     required GetIt locator,
     required SecretsInventory inventory,
@@ -276,11 +277,11 @@ final class BackupMetadataFeature {
         summary,
         () => feature.refreshSummary(),
       ),
-      summary,
+      BackupMetadataEntrySummary(summary.execute),
       availability,
     );
     unawaited(availability.load());
-    if (journal.existsSync()) unawaited(feature.refreshSummary());
+    unawaited(feature.refreshSummary());
     return feature;
   }
 

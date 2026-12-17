@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "Chagua ada ya mtandao",
   "sendSubSatVbyteWarning": "Miamala ya chini ya sat/vB 1 huenda ikachukua muda mrefu zaidi kuthibitishwa na huenda isifikie nodi zote.",
   "electrumDescription": "Makadirio ya ada kutoka kwa seva yako ya Electrum.",
-  "mempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Wallet › Seva).",
+  "mempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Pochi › Seva).",
   "feeSourceCaption": "Kwa Bitcoin pekee. Ada za Liquid ni za kudumu; Regtest hutumia Electrum kila wakati.",
   "mempoolDefault": "Chaguomsingi",
   "settingsTitle": "Chanzo cha makadirio ya ada"

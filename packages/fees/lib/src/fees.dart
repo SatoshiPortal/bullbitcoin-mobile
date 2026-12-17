@@ -55,24 +55,45 @@ class Fees {
     required BitcoinNetwork network,
   }) async => (await _selectSource(network)).map((choice) => choice.source);
 
-  Future<Result<_SourceSelection, FeesFailure>> _selectSource(
-    BitcoinNetwork network,
-  ) async {
-    const electrum = Ok<_SourceSelection, FeesFailure>((
-      source: FeeSource.electrum,
-      base: null,
-    ));
-    final String? saved;
+  /// The selected source and the network default, even if they differ.
+  @useResult
+  Future<Result<({FeeSource selected, FeeSource defaultSource}), FeesFailure>>
+  readSourceSettings({required BitcoinNetwork network}) async {
+    switch (await _readSavedSource()) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final saved):
+        final defaultSource = (await _defaultSelection(network)).source;
+        return Ok((
+          selected: saved ?? defaultSource,
+          defaultSource: defaultSource,
+        ));
+    }
+  }
+
+  Future<Result<FeeSource?, FeesFailure>> _readSavedSource() async {
     try {
-      saved = await _readPreference(_sourceKey);
+      final saved = await _readPreference(_sourceKey);
+      return Ok(switch (saved) {
+        null => null,
+        final value when value == FeeSource.mempool.name => FeeSource.mempool,
+        _ => FeeSource.electrum,
+      });
     } on Exception {
       return const Err(FeeSourceReadFailure());
     }
-    if (saved != null) {
-      return saved == FeeSource.mempool.name
-          ? const Ok((source: FeeSource.mempool, base: null))
-          : electrum;
-    }
+  }
+
+  Future<Result<_SourceSelection, FeesFailure>> _selectSource(
+    BitcoinNetwork network,
+  ) async => switch (await _readSavedSource()) {
+    Ok(value: final source?) => Ok((source: source, base: null)),
+    Ok() => Ok(await _defaultSelection(network)),
+    Err(:final failure) => Err(failure),
+  };
+
+  Future<_SourceSelection> _defaultSelection(BitcoinNetwork network) async {
+    const electrum = (source: FeeSource.electrum, base: null);
     if (!NetworkCapabilities.supports(
       network,
       NetworkCapability.publicFeeEstimates,
@@ -83,7 +104,7 @@ class Fees {
       if (!await _allowsDirectFees(network)) return electrum;
       if (await _mempool.servers.activeBase(network: network)
           case Ok(:final value) when !_isOnion(value)) {
-        return Ok((source: FeeSource.mempool, base: value));
+        return (source: FeeSource.mempool, base: value);
       }
     } on Exception {
       // Unknown routing must not turn an unsaved choice into direct HTTP.

@@ -807,5 +807,9 @@
   "settingsHubExchangeOff": "Off",
   "@settingsHubExchangeOff": {
     "description": "Short Exchange setting value: Off"
+  },
+  "settingsSearchFeeSourceKeywords": "fee source|Bitcoin fee source",
+  "@settingsSearchFeeSourceKeywords": {
+    "description": "Search aliases for the fee source, separated by |; retain former localized settings titles"
   }
 }

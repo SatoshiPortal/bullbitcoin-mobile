@@ -243,7 +243,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "ปุ่ม",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -340,7 +340,7 @@
   "bitcoinSettingsMempoolServerTitle": "เซิร์ฟเวอร์ Mempool",
   "networkSelectorTitle": "เครือข่าย",
   "settingsBackupTitle": "การสำรองข้อมูล",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "บริการซื้อขาย",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "การดำเนินการด่วน",
@@ -352,5 +352,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "ค่าธรรมเนียมโดยประมาณ",
   "settingsHubExchangeOn": "เปิด",
-  "settingsHubExchangeOff": "ปิด"
+  "settingsHubExchangeOff": "ปิด",
+  "settingsSearchFeeSourceKeywords": "แหล่งข้อมูลค่าธรรมเนียม"
 }

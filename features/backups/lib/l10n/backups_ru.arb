@@ -52,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "testBackupDoNotShare": "НЕ С КЕМ БЫ ТО НИ БЫЛО",
-  "backupSettingsViewVaultKey": "Посмотреть хранилище Ключ",
+  "backupSettingsViewVaultKey": "Ключ хранилища",
   "testBackupSuccessButton": "Понял",
   "testBackupStoreItSafe": "Храни его где-нибудь в безопасности.",
   "testBackupWhatIsWordNumber": "Что такое число слов {number}?",

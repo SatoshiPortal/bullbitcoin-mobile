@@ -215,6 +215,13 @@ class _Fees implements Fees {
   }
 
   @override
+  Future<Result<({FeeSource selected, FeeSource defaultSource}), FeesFailure>>
+  readSourceSettings({required BitcoinNetwork network}) async =>
+      (await readSource(
+        network: network,
+      )).map((source) => (selected: source, defaultSource: FeeSource.mempool));
+
+  @override
   Future<Result<void, FeesFailure>> saveSource(FeeSource source) async {
     if (failWrite) {
       failWrite = false;

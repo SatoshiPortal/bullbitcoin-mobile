@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "নেটওয়ার্ক ফি নির্বাচন করুন",
   "sendSubSatVbyteWarning": "1 sat/vB-এর কম হারের লেনদেন নিশ্চিত হতে বেশি সময় নিতে পারে এবং সব নোডে ছড়িয়ে নাও পড়তে পারে।",
   "electrumDescription": "আপনার Electrum সার্ভার থেকে ফির আনুমানিক হিসাব।",
-  "mempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার। (Wallet › সার্ভার).",
+  "mempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার। (ওয়ালেট › সার্ভার).",
   "feeSourceCaption": "শুধু বিটকয়েনের জন্য। Liquid-এর ফি নির্দিষ্ট; Regtest সবসময় Electrum ব্যবহার করে।",
   "mempoolDefault": "ডিফল্ট",
   "settingsTitle": "ফি অনুমানের উৎস"

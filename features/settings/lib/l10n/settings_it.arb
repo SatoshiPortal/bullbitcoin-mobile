@@ -66,7 +66,7 @@
   "settingsScreenTitle": "Impostazioni",
   "bitcoinSettingsBip85EntropiesTitle": "Entropie deterministiche BIP85",
   "autoswapSettingsTitle": "Impostazioni Auto Swap",
-  "torSettingsTitle": "Impostazioni Tor",
+  "torSettingsTitle": "Tor",
   "backupSettingsStartBackup": "Avvia il backup",
   "settingsErrorReportingTitle": "Segnalazione errori",
   "@settingsErrorReportingTitle": {
@@ -219,5 +219,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Stime delle commissioni",
   "settingsHubExchangeOn": "Attivo",
-  "settingsHubExchangeOff": "Disattivato"
+  "settingsHubExchangeOff": "Disattivato",
+  "settingsSearchFeeSourceKeywords": "fonte delle commissioni"
 }

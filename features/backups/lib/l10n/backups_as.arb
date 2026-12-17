@@ -38,7 +38,7 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsViewVaultKey": "Vault কী চাওক",
+  "backupSettingsViewVaultKey": "ভল্টৰ চাবি",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

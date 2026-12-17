@@ -70,7 +70,8 @@ final class BackupsFeature {
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
     Widget Function(BuildContext, {required bool restore})? dataBackup,
-    ({String status, String? detail}) Function(BuildContext)? dataBackupSummary,
+    ({String status, String? detail})? Function(BuildContext)?
+    dataBackupSummary,
     Listenable? dataBackupChanges,
     ValueListenable<bool>? dataBackupAvailable,
   }) {

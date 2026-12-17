@@ -1,12 +1,13 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:flutter/widgets.dart' show BuildContext, VoidCallback;
 
 export '../src/domain/logs_failure.dart';
 
 export 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:primitives/primitives.dart';
 
+import '../generated/l10n/logs_localizations.dart';
 import '../src/logs_locator.dart';
 import '../src/logs_router.dart';
 import '../src/domain/logs_failure.dart';
@@ -25,6 +26,13 @@ final class LogsFeature {
   }
 
   GoRoute get route => LogsRouter.route;
+
+  static ({String label, VoidCallback onOpen}) settingsEntry(
+    BuildContext context,
+  ) => (
+    label: LogsLocalizations.of(context).logSettingsLogsTitle,
+    onOpen: () => open(context),
+  );
 
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(LogsRouter.routeName);

@@ -71,7 +71,7 @@
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
-  "torSettingsTitle": "Tor կարգավորումներ",
+  "torSettingsTitle": "Tor",
   "errorReportingCancelButton": "Չեղարկել",
   "allSeedViewTitle": "Սերմերի դիտիչ",
   "settingsErrorReportingTitle": "Սխալների զեկուցում",
@@ -157,7 +157,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool սերվեր",
   "networkSelectorTitle": "Ցանց",
   "settingsBackupTitle": "Պահուստ",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Բորսա",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Արագ գործողություններ",
@@ -169,5 +169,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Միջնորդավճարների գնահատումներ",
   "settingsHubExchangeOn": "Միացված",
-  "settingsHubExchangeOff": "Անջատված"
+  "settingsHubExchangeOff": "Անջատված",
+  "settingsSearchFeeSourceKeywords": "միջնորդավճարի աղբյուր"
 }

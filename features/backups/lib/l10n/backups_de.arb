@@ -52,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "testBackupDoNotShare": "ZEIGE SIE NIEMANDEM",
-  "backupSettingsViewVaultKey": "Tresor-Schlüssel anzeigen",
+  "backupSettingsViewVaultKey": "Tresorschlüssel",
   "testBackupSuccessButton": "Verstanden",
   "testBackupStoreItSafe": "Lagere sie an einem sicheren Ort.",
   "testBackupWhatIsWordNumber": "Was ist Wort Nummer {number}?",

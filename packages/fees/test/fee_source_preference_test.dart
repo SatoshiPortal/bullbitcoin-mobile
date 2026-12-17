@@ -130,6 +130,22 @@ void main() {
     verifyNever(() => servers.activeBase(network: BitcoinNetwork.mainnet));
   });
 
+  test(
+    'keeps the guarded default separate from a saved Mempool choice',
+    () async {
+      allowsDirect = false;
+      stored[key] = FeeSource.mempool.name;
+      expect(
+        await open().readSourceSettings(network: BitcoinNetwork.mainnet),
+        isA<Ok>().having((result) => result.value, 'settings', (
+          selected: FeeSource.mempool,
+          defaultSource: FeeSource.electrum,
+        )),
+      );
+      verifyNever(() => servers.activeBase(network: BitcoinNetwork.mainnet));
+    },
+  );
+
   test('an unsaved preference keeps Electrum for an onion base', () async {
     when(() => servers.activeBase(network: BitcoinNetwork.mainnet))
         .thenAnswer((_) async => Ok(Uri.http('example.onion')));

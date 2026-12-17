@@ -20,7 +20,7 @@ class _MempoolServers extends Mock implements MempoolServerSettings {}
 void main() {
   for (final (direct, selected, selectedLabel) in [
     (true, 'Mempool', 'Mempool, Default'),
-    (false, 'Electrum', 'Electrum'),
+    (false, 'Electrum', 'Electrum, Default'),
   ]) {
     testWidgets('settings select $selected without a saved source', (
       tester,
@@ -77,6 +77,8 @@ void main() {
               .isSelected,
           Tristate.isTrue,
         );
+        final other = direct ? 'Electrum' : 'Mempool';
+        expect(find.bySemanticsLabel('$other, Default'), findsNothing);
       } finally {
         semantics.dispose();
       }

@@ -72,7 +72,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Trình xem Seed",
-  "torSettingsTitle": "Cài đặt Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Báo cáo lỗi",
   "errorReportingProgramTitle": "Chương trình báo cáo lỗi",
   "errorReportingProgramDescriptionP1": "Giúp chúng tôi cải thiện Bull bằng cách tham gia chương trình báo cáo lỗi của chúng tôi.",
@@ -157,7 +157,7 @@
   "bitcoinSettingsMempoolServerTitle": "Máy chủ Mempool",
   "networkSelectorTitle": "Mạng",
   "settingsBackupTitle": "Sao lưu",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Sàn giao dịch",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Thao tác nhanh",
@@ -169,5 +169,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Ước tính phí",
   "settingsHubExchangeOn": "Bật",
-  "settingsHubExchangeOff": "Tắt"
+  "settingsHubExchangeOff": "Tắt",
+  "settingsSearchFeeSourceKeywords": "nguồn phí"
 }

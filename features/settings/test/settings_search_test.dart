@@ -29,12 +29,16 @@ void main() {
           environment: environment,
           localization: SettingsLocalizationsFr(),
         );
-        final results = searchSettings(
-          items,
+        for (final alias in [
           'source des estimations de frais',
-        );
-        expect(results.first.id, SettingsItemId.feeSource);
-        expect(results.first.section, SettingsItemSection.payments);
+          'source des frais',
+          'Source des frais Bitcoin',
+          'fee source',
+        ]) {
+          final result = searchSettings(items, alias).first;
+          expect(result.id, SettingsItemId.feeSource, reason: alias);
+          expect(result.section, SettingsItemSection.payments);
+        }
       }
 
       final regtest = buildSettingsItems(
@@ -46,6 +50,31 @@ void main() {
         isFalse,
       );
     });
+
+    test(
+      'finds the local and English fee source aliases in every locale',
+      () async {
+        for (final locale in SettingsLocalizations.supportedLocales) {
+          final localization = await SettingsLocalizations.delegate.load(
+            locale,
+          );
+          final items = buildSettingsItems(
+            environment: NetworkEnv.mainnet,
+            localization: localization,
+          );
+          for (final alias in [
+            ...localization.settingsSearchFeeSourceKeywords.split('|'),
+            'fee source',
+          ]) {
+            expect(
+              searchSettings(items, alias).map((result) => result.id),
+              contains(SettingsItemId.feeSource),
+              reason: '$locale: $alias',
+            );
+          }
+        }
+      },
+    );
 
     test('matches a dedicated English keyword', () {
       final results = searchSettings(_englishItems(), 'block explorer');

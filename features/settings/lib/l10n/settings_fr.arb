@@ -39,7 +39,7 @@
   "settingsAppSettingsTitle": "Paramètres de l'application",
   "settingsTermsOfServiceTitle": "Conditions d'utilisation",
   "settingsAppVersionLabel": "Version de l'application : ",
-  "settingsServiceStatusTitle": "État des services",
+  "settingsServiceStatusTitle": "Statut",
   "settingsLanguageTitle": "Langue",
   "settingsThemeTitle": "Thème",
   "settingsDevModeWarningTitle": "Mode développeur",
@@ -71,7 +71,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Visualiseur de Graines",
-  "torSettingsTitle": "Paramètres Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Signalement d'erreurs",
   "@settingsErrorReportingTitle": {
     "description": "Title for error reporting setting in app settings"
@@ -234,5 +234,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Estimations de frais",
   "settingsHubExchangeOn": "Activé",
-  "settingsHubExchangeOff": "Désactivé"
+  "settingsHubExchangeOff": "Désactivé",
+  "settingsSearchFeeSourceKeywords": "source des frais|Source des frais Bitcoin"
 }

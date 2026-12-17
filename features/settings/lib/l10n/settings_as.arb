@@ -101,7 +101,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "Tor ছেটিংছ",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -220,7 +220,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool ছাৰ্ভাৰ",
   "networkSelectorTitle": "নেটৱৰ্ক",
   "settingsBackupTitle": "বেকআপ",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "এক্সচেঞ্জ",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "দ্ৰুত কাৰ্য",
@@ -232,5 +232,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "মাচুলৰ অনুমান",
   "settingsHubExchangeOn": "চালু",
-  "settingsHubExchangeOff": "বন্ধ"
+  "settingsHubExchangeOff": "বন্ধ",
+  "settingsSearchFeeSourceKeywords": "মাচুলৰ উৎস"
 }

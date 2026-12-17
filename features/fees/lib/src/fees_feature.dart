@@ -26,7 +26,7 @@ final class FeesFeature {
     readBitcoinNetwork,
   }) {
     Future<Result<FeeSource, FeeSourceSettingsFailure>> load() =>
-        LoadFeeSourceUsecase(fees(), readBitcoinNetwork).execute();
+        LoadFeeSourceUsecase(fees().readSource, readBitcoinNetwork).execute();
     return FeesFeature._(
       List.unmodifiable([
         GoRoute(
@@ -37,7 +37,7 @@ final class FeesFeature {
               final capability = fees();
               return FeeSourceCubit(
                 loadSource: LoadFeeSourceUsecase(
-                  capability,
+                  capability.readSourceSettings,
                   readBitcoinNetwork,
                 ),
                 saveSource: SaveFeeSourceUsecase(capability),

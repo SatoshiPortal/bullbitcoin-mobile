@@ -243,7 +243,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "Tor 설정",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -340,7 +340,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool 서버",
   "networkSelectorTitle": "네트워크",
   "settingsBackupTitle": "백업",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "거래소",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "빠른 작업",
@@ -352,5 +352,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "예상 수수료",
   "settingsHubExchangeOn": "켜짐",
-  "settingsHubExchangeOff": "꺼짐"
+  "settingsHubExchangeOff": "꺼짐",
+  "settingsSearchFeeSourceKeywords": "수수료 출처"
 }

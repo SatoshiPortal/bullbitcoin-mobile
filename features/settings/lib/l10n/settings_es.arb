@@ -71,7 +71,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Visualizador de Semillas",
-  "torSettingsTitle": "Configuración de Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Informe de errores",
   "@settingsErrorReportingTitle": {
     "description": "Title for error reporting setting in app settings"
@@ -234,5 +234,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Estimaciones de comisiones",
   "settingsHubExchangeOn": "Activado",
-  "settingsHubExchangeOff": "Desactivado"
+  "settingsHubExchangeOff": "Desactivado",
+  "settingsSearchFeeSourceKeywords": "fuente de comisiones|Fuente de comisiones de Bitcoin"
 }
