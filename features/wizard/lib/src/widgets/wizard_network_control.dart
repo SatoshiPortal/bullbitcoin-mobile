@@ -189,6 +189,7 @@ class WizardSuperuserOptions extends StatelessWidget {
                     icon: Icons.cloud_upload_outlined,
                     title: dataBackupTitle,
                     subtitle: dataBackupDetail,
+                    subtitleMaxLines: 4,
                     contentPadding: EdgeInsets.zero,
                     trailing: BullSwitch(
                       value: dataBackup,

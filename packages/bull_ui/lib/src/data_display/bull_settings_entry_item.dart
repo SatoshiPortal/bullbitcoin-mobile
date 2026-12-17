@@ -23,6 +23,7 @@ class BullSettingsEntryItem extends StatelessWidget {
     this.trailing,
     this.contentPadding,
     this.leading,
+    this.subtitleMaxLines = 2,
   });
 
   /// Leading icon glyph.
@@ -59,6 +60,9 @@ class BullSettingsEntryItem extends StatelessWidget {
   /// Leading widget drawn instead of [icon], for a glyph no icon font has.
   final Widget? leading;
 
+  /// Lines [subtitle] may take before it is cut with an ellipsis.
+  final int subtitleMaxLines;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -88,7 +92,7 @@ class BullSettingsEntryItem extends StatelessWidget {
           ? null
           : Text(
               subtitle!,
-              maxLines: 2,
+              maxLines: subtitleMaxLines,
               overflow: TextOverflow.ellipsis,
               style: context.bullType.caption.copyWith(color: colors.textMuted),
             ),

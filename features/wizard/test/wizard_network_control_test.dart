@@ -7,12 +7,14 @@ import 'package:bull_ui/bull_ui.dart'
         BullPickerChip,
         BullSevenTapAction,
         BullSwitch;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/src/widgets/wizard_network_control.dart';
@@ -364,6 +366,36 @@ void main() {
       await _revealSuperuserRows(tester);
       expect(find.text('Network'), findsOneWidget);
       expect(find.text('Metadata backup'), findsNothing);
+    });
+
+    testWidgets('shows its whole French detail on a small screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fr = await WizardLocalizations.delegate.load(const Locale('fr'));
+      await pumpWizard(
+        tester,
+        Scaffold(
+          body: WizardSuperuserOptions(
+            title: 'Superuser',
+            screenPrivacy: true,
+            network: Environment.testnet,
+            onScreenPrivacyPicked: (_) {},
+            onNetworkPicked: (_) {},
+            allowDeveloperNetwork: true,
+            dataBackup: false,
+            onDataBackupPicked: (_) {},
+            dataBackupTitle: fr.wizardDataBackupTitle,
+            dataBackupDetail: fr.wizardDataBackupDetail,
+          ),
+        ),
+      );
+      final detail = tester.renderObject<RenderParagraph>(
+        find.text(fr.wizardDataBackupDetail),
+      );
+      expect(detail.didExceedMaxLines, isFalse);
     });
 
     testWidgets('scrolls into view above the pinned continue button', (
