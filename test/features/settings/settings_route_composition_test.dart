@@ -118,6 +118,8 @@ void main() {
             ('payjoinSettings', 'payjoin-settings'),
             ('payjoinAdvancedSettings', 'payjoin-advanced-settings'),
             ('appSettings', 'app-settings'),
+            ('about', 'about'),
+            ('experimental', 'experimental-settings'),
             ('price', 'price'),
             ('quickActions', 'quick-actions'),
             ('exchangeQuickActions', 'exchange-quick-actions'),
