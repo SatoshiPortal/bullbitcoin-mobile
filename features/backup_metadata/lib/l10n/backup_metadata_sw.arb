@@ -172,5 +172,6 @@
   "failurePickBusy": "Dirisha lingine la BULL linachagua mahali. Jaribu tena baada ya muda mfupi.",
   "failureBusy": "Dirisha lingine la BULL linahifadhi data. Jaribu tena baada ya muda mfupi.",
   "metadataBackupAlertTitle": "Hifadhi nakala ya data inahitaji uangalifu",
-  "metadataBackupAlertBody": "BULL imeshindwa kuhifadhi data ya hivi karibuni ya pochi. Fungua BULL ili kukagua nakala rudufu yako."
+  "metadataBackupAlertBody": "BULL imeshindwa kuhifadhi data ya hivi karibuni ya pochi. Fungua BULL ili kukagua nakala rudufu yako.",
+  "restoreUnmatchedAccounts": "{count, plural, one{akaunti 1 katika kumbukumbu hii hailingani na pochi yoyote ya simu hii na haikurejeshwa.} other{akaunti {count} katika kumbukumbu hii hazilingani na pochi yoyote ya simu hii na hazikurejeshwa.}}"
 }

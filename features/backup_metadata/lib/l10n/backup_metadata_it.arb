@@ -172,5 +172,6 @@
   "failurePickBusy": "Un'altra finestra di BULL sta scegliendo una posizione. Riprova tra un momento.",
   "failureBusy": "Un'altra finestra di BULL sta salvando i dati. Riprova tra un momento.",
   "metadataBackupAlertTitle": "Il backup dei dati richiede attenzione",
-  "metadataBackupAlertBody": "BULL non è riuscito a salvare i dati più recenti del portafoglio. Apri BULL per controllare il backup."
+  "metadataBackupAlertBody": "BULL non è riuscito a salvare i dati più recenti del portafoglio. Apri BULL per controllare il backup.",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 conto di questo archivio non corrisponde a nessun portafoglio su questo telefono e non è stato ripristinato.} other{{count} conti di questo archivio non corrispondono a nessun portafoglio su questo telefono e non sono stati ripristinati.}}"
 }

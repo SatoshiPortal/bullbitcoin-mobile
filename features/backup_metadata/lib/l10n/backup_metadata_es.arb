@@ -172,5 +172,6 @@
   "failurePickBusy": "Otra ventana de BULL está eligiendo una ubicación. Inténtelo de nuevo en un momento.",
   "failureBusy": "Otra ventana de BULL está copiando datos. Inténtelo de nuevo en un momento.",
   "metadataBackupAlertTitle": "La copia de seguridad de datos requiere atención",
-  "metadataBackupAlertBody": "BULL no pudo guardar los datos más recientes de su cartera. Abra BULL para revisar su copia."
+  "metadataBackupAlertBody": "BULL no pudo guardar los datos más recientes de su cartera. Abra BULL para revisar su copia.",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 cuenta de este archivo no coincide con ninguna cartera de este teléfono y no se restauró.} other{{count} cuentas de este archivo no coinciden con ninguna cartera de este teléfono y no se restauraron.}}"
 }
