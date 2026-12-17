@@ -26,5 +26,22 @@
   "sendErrorUnsupportedQrCodeFormat": "Չաջակցվող QR կոդ ձևաչափ",
   "sendErrorInvalidAddressOrInvoice": "Անվավեր Bitcoin վճարման հասցե կամ ապրանքագիր",
   "sendContinue": "Շարունակել",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Հեռարձակել",
+  "replaceByFeeErrorFeeRateTooLow": "Դուք պետք է բարձրացնեք վճարի դրույքաչափն առնվազն 1 sat/vbyte-ով՝ սկզբնական գործարքի համեմատ",
+  "replaceByFeeErrorNoFeeRateSelected": "Խնդրում ենք ընտրել վճարի դրույքաչափ",
+  "replaceByFeeFastestDescription": "Մոտավոր առաքում ~ 10 րոպե",
+  "replaceByFeeFastestTitle": "Ամենաարագը",
+  "replaceByFeeFeeRateDisplay": "Վճարի դրույքաչափ․ {feeRate} sat/vbyte",
+  "replaceByFeeOriginalTransactionTitle": "Սկզբնական գործարք",
+  "replaceByFeeScreenTitle": "Փոխարինել վճարով (RBF)",
+  "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
+  "doneButton": "Պատրաստ է",
+  "walletSpendBusy": "Դրամապանակը զբաղված է։ Կրկին փորձեք մի փոքր ուշ։",
+  "walletSpendAwaitingObservation": "Ծախսելն անհասանելի է, մինչև այս դրամապանակը համաժամեցվի և ցանցում տեսնի իր նախորդ վճարումները։ Թարմացրեք դրամապանակը կամ օգտագործեք «Սկանավորել բացակայող գործարքները», ապա կրկին փորձեք։",
+  "sendCustomFee": "Հատուկ վճար",
+  "sendEnterRelativeFee": "Մուտքագրեք հարաբերական վճարը sats/vB-ով",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Վճարի դրույքաչափը պետք է լինի առնվազն 0.1 sat/vB։",
+  "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։"
 }

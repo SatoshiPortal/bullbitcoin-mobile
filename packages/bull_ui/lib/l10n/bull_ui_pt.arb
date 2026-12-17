@@ -26,5 +26,29 @@
   "sendErrorUnsupportedQrCodeFormat": "Formato de código QR não suportado",
   "sendErrorInvalidAddressOrInvoice": "Endereço de pagamento Bitcoin inválido ou fatura",
   "sendContinue": "Continue",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Transmissão",
+  "replaceByFeeErrorFeeRateTooLow": "Você precisa aumentar a taxa de taxa em pelo menos 1 sat/vbyte em comparação com a transação original",
+  "replaceByFeeErrorNoFeeRateSelected": "Por favor, selecione uma taxa de taxa",
+  "replaceByFeeFastestDescription": "Entrega estimada ~ 10 minutos",
+  "replaceByFeeFastestTitle": "Mais rápido",
+  "replaceByFeeFeeRateDisplay": "Taxa de Taxa: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transação original",
+  "replaceByFeeScreenTitle": "Substituir por taxa",
+  "oopsSomethingWentWrong": "Oops! Algo correu mal",
+  "doneButton": "Feito",
+  "walletSpendBusy": "A carteira está ocupada. Tente novamente dentro de momentos.",
+  "walletSpendAwaitingObservation": "Não é possível gastar até esta carteira estar sincronizada e ter visto os seus pagamentos anteriores na rede. Atualize a carteira ou use \"Procurar transações em falta\" e tente novamente.",
+  "sendCustomFee": "Taxas personalizadas",
+  "sendEnterRelativeFee": "Insira taxa relativa em sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "A taxa tem de ser de, pelo menos, 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Transações com menos de 1 sat/vB podem demorar mais tempo a confirmar e podem não se propagar por todos os nós da rede."
 }

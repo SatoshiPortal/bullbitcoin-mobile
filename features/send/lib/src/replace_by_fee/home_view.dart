@@ -1,7 +1,6 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSupportButton;
 import 'package:fees/fees.dart';
-import 'package:fees_feature/fee_ui.dart' show feesCopy;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,9 +8,7 @@ import 'package:send/src/replace_by_fee/domain/fee_entity.dart';
 import 'package:send/src/replace_by_fee/domain/replace_by_fee_failure.dart';
 import 'package:send/src/replace_by_fee/domain/replacement_target.dart';
 import 'package:send/src/replace_by_fee/presentation/cubit.dart';
-import 'package:send/src/replace_by_fee/presentation/replace_by_fee_failure_l10n.dart';
 import 'package:send/src/replace_by_fee/presentation/state.dart';
-import 'package:send/src/send_localizations.dart';
 
 class ReplaceByFeeHomeView extends StatefulWidget {
   final ReplacementTarget tx;
@@ -46,10 +43,6 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
     return BlocBuilder<ReplaceByFeeCubit, ReplaceByFeeState>(
       builder: (context, state) {
         final cubit = context.read<ReplaceByFeeCubit>();
-        final loc = context.loc;
-        final feeCopy = feesCopy(
-          Localizations.localeOf(context).toLanguageTag(),
-        );
         final failure = state.failure;
         final selected = state.newFeeRate;
         final fastest = state.fastestFeeRate;
@@ -65,56 +58,32 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
             rate.aboveMinRelay(floorSatPerKwu: state.minRelay?.satPerKwu);
 
         return ReplaceByFeePage(
-          title: loc.replaceByFeeScreenTitle,
-          doneLabel: loc.doneButton,
-          originalTitle: loc.replaceByFeeOriginalTransactionTitle,
-          originalRate: loc.replaceByFeeFeeRateDisplay(
-            (widget.tx.feeSat / widget.tx.vsize).toStringAsFixed(1),
-          ),
-          broadcastLabel: loc.replaceByFeeBroadcastButton,
-          backLabel: MaterialLocalizations.of(context).backButtonTooltip,
+          originalSatPerVbyte: widget.tx.feeSat / widget.tx.vsize,
           onBack: () => context.pop(),
           loading: selected == null && failure == null,
           options: selected == null || fastest == null
               ? null
               : (
-                  fastestTitle: loc.replaceByFeeFastestTitle,
-                  fastestDescription: loc.replaceByFeeFastestDescription,
-                  fastestRate: loc.replaceByFeeFeeRateDisplay(
-                    fastest.feeRate.satPerVbyte.toStringAsFixed(1),
-                  ),
+                  fastestSatPerVbyte: fastest.feeRate.satPerVbyte,
                   fastestSelected: selected.type == FeeType.fastest,
                   onSelectFastest: () => cubit.onChangeFee(fastest),
                   customFee: (
-                    title: feeCopy.sendCustomFee,
-                    hint: feeCopy.sendEnterRelativeFee,
-                    suffix: feeCopy.sendSatsPerVB,
                     initialValue: selected.feeRate.satPerVbyte
                         .toStringAsFixed(2)
                         .replaceFirst(RegExp(r'\.?0+$'), ''),
                     selected: selected.type == FeeType.custom,
                     focusNode: _feeNode,
-                    previewRateFor: (input) {
-                      final rate = parseRate(input);
-                      return rate == null
-                          ? null
-                          : '${rate.satPerVbyte} ${feeCopy.sendSatsPerVB}';
-                    },
-                    warningFor: (input) {
+                    previewFor: (input) {
                       final rate = parseRate(input);
                       if (rate == null) return null;
-                      if (!clearsFloor(rate)) {
-                        return (
-                          message: feeCopy.sendBelowMinFeeRateError,
-                          belowFloor: true,
-                        );
-                      }
-                      return rate.satPerKwu < 250
-                          ? (
-                              message: feeCopy.sendSubSatVbyteWarning,
-                              belowFloor: false,
-                            )
-                          : null;
+                      return (
+                        satPerVbyte: rate.satPerVbyte,
+                        warning: !clearsFloor(rate)
+                            ? ReplaceByFeeRateWarning.belowFloor
+                            : rate.satPerKwu < 250
+                            ? ReplaceByFeeRateWarning.subSatoshi
+                            : null,
+                      );
                     },
                     onChanged: (raw) {
                       final rate = parseRate(raw);
@@ -129,14 +98,27 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                   ),
                 ),
           onBroadcast: cubit.broadcast,
-          error:
-              failure?.toTranslated(context) ??
-              (selected != null && fastest == null
-                  ? loc.oopsSomethingWentWrong
-                  : null),
+          error: switch (failure) {
+            ReplaceByFeeSpendBlockedFailure(busy: true) =>
+              ReplaceByFeeIssue.busy,
+            ReplaceByFeeSpendBlockedFailure() =>
+              ReplaceByFeeIssue.awaitingObservation,
+            ReplaceByFeeNoFeeRateSelectedFailure() =>
+              ReplaceByFeeIssue.noRateSelected,
+            ReplaceByFeeFeeRateTooLowFailure() => ReplaceByFeeIssue.rateTooLow,
+            ReplaceByFeeManipulatedTransactionFailure() =>
+              ReplaceByFeeIssue.manipulated,
+            ReplaceByFeeUnverifiableTransactionFailure() =>
+              ReplaceByFeeIssue.unverifiable,
+            ReplaceByFeeNetworkFeesFailure() ||
+            ReplaceByFeeUnexpectedFailure() => ReplaceByFeeIssue.unexpected,
+            null when selected != null && fastest == null =>
+              ReplaceByFeeIssue.unexpected,
+            null => null,
+          },
           support: failure is ReplaceByFeeManipulatedTransactionFailure
-              ? BullSupportButton.big(
-                  label: loc.replaceByFeeReportToSupport,
+              ? (label) => BullSupportButton.big(
+                  label: label,
                   message: _manipulatedTxSupportMessage(),
                 )
               : null,

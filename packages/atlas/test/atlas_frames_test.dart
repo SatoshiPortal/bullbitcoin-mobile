@@ -2110,68 +2110,54 @@ void main() {
     expect(find.byType(WalletHomePage), findsOneWidget);
   });
 
-  testWidgets(
-    'fee replacement rejects invalid input and keeps broadcast inert',
-    (tester) async {
-      final entry = entryOf('send-replace-by-fee');
-      await pumpFrame(tester, frameOf(entry.id)(entry));
+  testWidgets('fee replacement previews fixed custom and fastest states', (
+    tester,
+  ) async {
+    final entry = entryOf('send-replace-by-fee');
+    final page = find.byType(ReplaceByFeePage);
+    final field = find.byType(TextField);
+    final broadcast = find.widgetWithText(BullButton, 'Broadcast');
+    for (final (variant, rate, issue) in [
+      ('custom', '3', null),
+      ('fastest', '3', null),
+      ('below-floor', '0.05', ReplaceByFeeIssue.rateTooLow),
+    ]) {
+      await pumpVariant(tester, entry.id, variant);
       expect(_location(tester), entry.path);
-      expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-      final field = find.byType(TextField);
-      expect(tester.widget<TextField>(field).controller?.text, '3');
-      await tester.enterText(field, '0.05');
-      await tester.pumpAndSettle();
-      expect(find.text('0.052 sat/vB'), findsOneWidget);
+      expect(tester.widget<TextField>(field).controller?.text, rate);
+      expect(tester.widget<TextField>(field).readOnly, isTrue);
+      expect(tester.widget<ReplaceByFeePage>(page).error, issue);
       expect(
-        find.text('Fee rate must be at least 0.1 sat/vB.'),
-        findsOneWidget,
+        tester.widget<ReplaceByFeePage>(page).options?.fastestSelected,
+        variant == 'fastest',
       );
-      final broadcast = find.widgetWithText(BullButton, 'Broadcast');
-      await tester.ensureVisible(broadcast);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(find.textContaining('increase the fee rate'), findsOneWidget);
-      await tester.enterText(field, '4');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(broadcast);
-      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      final page = find.byType(ReplaceByFeePage);
-      expect(tester.widget<ReplaceByFeePage>(page).error, isNull);
-      await tester.ensureVisible(find.text('Fastest'));
-      await tester.tap(find.text('Fastest'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
-      await tester.ensureVisible(broadcast);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(find.byType(ReplaceByFeePage), findsOneWidget);
+      expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+    }
+    expect(find.text('0.052 sat/vB'), findsOneWidget);
+    expect(find.text('Fee rate must be at least 0.1 sat/vB.'), findsOneWidget);
+  });
 
-      final history = entryOf('activity-list');
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpFrame(tester, frameOf(history.id)(history));
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is TransactionHistoryRow &&
-              widget.key == const ValueKey('sample-pending'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final callerPath = _location(tester);
-      expect(callerPath, '/transaction/sample-pending');
-      await tester.tap(find.text('SPEED UP'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), callerPath);
-    },
-  );
+  testWidgets('fee replacement returns to its activity caller', (tester) async {
+    final entry = entryOf('send-replace-by-fee');
+    final history = entryOf('activity-list');
+    await pumpFrame(tester, frameOf(history.id)(history));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TransactionHistoryRow &&
+            widget.key == const ValueKey('sample-pending'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final callerPath = _location(tester);
+    expect(callerPath, '/transaction/sample-pending');
+    await tester.tap(find.text('SPEED UP'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), callerPath);
+  });
 
   testWidgets('send-payment defaults to Recipient at its manifest path', (
     tester,

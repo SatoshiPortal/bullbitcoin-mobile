@@ -62,5 +62,57 @@
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  }
+  },
+  "replaceByFeeBroadcastButton": "Broadcast Karo",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "Original transaction se kam se kam 1 sat/vbyte zyaada fee rate rakhni hogi",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "Kripya fee rate select karo",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "Estimated delivery ~ 10 minute",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "Sabse Tez",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "Fee Rate: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Original transaction",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "Replace by fee",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "Ho Gaya",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
+  "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
+  "sendCustomFee": "Custom Fee",
+  "sendEnterRelativeFee": "Relative fee sats/vB mein daalo",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Fee rate kam se kam 0.1 sat/vB honi chahiye.",
+  "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte."
 }

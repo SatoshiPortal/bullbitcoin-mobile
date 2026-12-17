@@ -62,5 +62,57 @@
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  }
+  },
+  "replaceByFeeBroadcastButton": "Transmissão",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "Você precisa aumentar a taxa de taxa em pelo menos 1 sat/vbyte em comparação com a transação original",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "Por favor, selecione uma taxa de taxa",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "Entrega estimada ~ 10 minutos",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "Mais rápido",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "Taxa de Taxa: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transação original",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "Substituir por taxa",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "Oops! Algo correu mal",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "Feito",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
+  "walletSpendAwaitingObservation": "Não é possível gastar até que esta carteira esteja sincronizada e tenha visto seus pagamentos anteriores na rede. Atualize a carteira ou use \"Buscar transações ausentes\" e tente novamente.",
+  "sendCustomFee": "Taxas personalizadas",
+  "sendEnterRelativeFee": "Insira taxa relativa em sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "A taxa deve ser de pelo menos 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós."
 }

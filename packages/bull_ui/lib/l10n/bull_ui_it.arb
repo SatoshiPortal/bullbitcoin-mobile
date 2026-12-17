@@ -25,5 +25,32 @@
   "sendErrorUnsupportedQrCodeFormat": "Formato codice QR non supportato",
   "sendErrorInvalidAddressOrInvoice": "Indirizzo di pagamento Bitcoin o fattura Lightning non validi",
   "sendContinue": "Continua",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Trasmetti",
+  "replaceByFeeErrorFeeRateTooLow": "Devi aumentare il tasso di commissioni di rete di almeno 1 sat/vbyte rispetto alla transazione originale",
+  "replaceByFeeErrorNoFeeRateSelected": "Seleziona un tasso di commissioni",
+  "replaceByFeeFastestDescription": "Consegna stimata ~ 10 minuti",
+  "replaceByFeeFastestTitle": "Più veloce",
+  "replaceByFeeFeeRateDisplay": "Tasso di commissione: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transazione originale",
+  "replaceByFeeScreenTitle": "Replace-By-Fee (RBF)",
+  "replaceByFeeManipulatedTransaction": "Le firme di questa transazione non sono valide. Molto probabilmente il tuo server Electrum l'ha sostituita con una copia manipolata, creata per dirottare i tuoi fondi se la acceleri. Non accelerarla e non fidarti di questo server. Segnalalo all'assistenza.",
+  "replaceByFeeReportToSupport": "Segnala all'assistenza",
+  "replaceByFeeUnverifiableTransaction": "Non è ancora stato possibile verificare questa transazione, quindi l'accelerazione è disattivata. Attendi che il portafoglio finisca la sincronizzazione.",
+  "oopsSomethingWentWrong": "Ops! Qualcosa non va",
+  "doneButton": "Fatto",
+  "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento.",
+  "walletSpendAwaitingObservation": "Non puoi spendere finché questo portafoglio non è sincronizzato e non ha rilevato i suoi pagamenti precedenti sulla rete. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova.",
+  "sendCustomFee": "Commissione personalizzata",
+  "sendEnterRelativeFee": "Inserisci la commissione relativa in sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Il tasso di commissione deve essere almeno 0,1 sat/vB.",
+  "sendSubSatVbyteWarning": "Le transazioni sotto 1 sat/vB potrebbero impiegare più tempo per essere confermate e potrebbero non propagarsi a tutti i nodi."
 }

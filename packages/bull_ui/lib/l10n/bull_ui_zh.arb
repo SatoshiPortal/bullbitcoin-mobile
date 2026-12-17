@@ -25,5 +25,29 @@
   "sendErrorUnsupportedQrCodeFormat": "不支持的二维码格式",
   "sendErrorInvalidAddressOrInvoice": "Invalid Pay Address or Invoice",
   "sendContinue": "继续",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "广播",
+  "replaceByFeeErrorFeeRateTooLow": "您需要将收费率提高到至少1分之一的CO/vbyte,而不是原来的交易",
+  "replaceByFeeErrorNoFeeRateSelected": "请选择收费率",
+  "replaceByFeeFastestDescription": "大约10分钟",
+  "replaceByFeeFastestTitle": "快速",
+  "replaceByFeeFeeRateDisplay": "Fee rate: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "原始交易",
+  "replaceByFeeScreenTitle": "收费",
+  "oopsSomethingWentWrong": "Oops! 某些错误",
+  "doneButton": "Done",
+  "walletSpendBusy": "钱包正忙。请稍后重试。",
+  "walletSpendAwaitingObservation": "在此钱包完成同步并在网络上看到之前的付款之前，无法进行支出。请刷新钱包或使用“扫描缺失的交易”，然后重试。",
+  "sendCustomFee": "习俗税",
+  "sendEnterRelativeFee": "服扎/vB的相对收费",
+  "sendSatsPerVB": "注",
+  "sendBelowMinFeeRateError": "费率必须至少为 0.1 sat/vB。",
+  "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。"
 }

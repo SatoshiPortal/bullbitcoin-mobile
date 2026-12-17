@@ -275,29 +275,19 @@ void main() {
     var fastest = 0;
     Widget page({required bool selected, VoidCallback? broadcast}) =>
         ReplaceByFeePage(
-          title: 'Replace-by-fee',
-          doneLabel: 'Done',
-          backLabel: 'Back to transaction',
-          originalTitle: 'Original transaction',
-          originalRate: 'Fee Rate: 2.0 sat/vbyte',
-          broadcastLabel: 'Broadcast',
+          originalSatPerVbyte: 2.0,
           onBack: () => backs++,
           loading: false,
           options: (
-            fastestTitle: 'Fastest',
-            fastestDescription: 'Estimated delivery ~ 10 minutes',
-            fastestRate: 'Fee Rate: 8.5 sat/vbyte',
+            fastestSatPerVbyte: 8.5,
             fastestSelected: selected,
             onSelectFastest: () => fastest++,
             customFee: (
-              title: 'Custom fee',
-              hint: 'Enter relative fee in sats/vB',
-              suffix: 'sat/vB',
               initialValue: '3',
               selected: !selected,
               focusNode: null,
-              previewRateFor: (input) => '${double.parse(input)} sat/vB',
-              warningFor: (_) => null,
+              previewFor: (input) =>
+                  (satPerVbyte: double.parse(input), warning: null),
               onChanged: (_) {},
             ),
           ),
@@ -335,7 +325,7 @@ void main() {
         hasFocusAction: true,
       ),
     );
-    await tester.tap(find.byTooltip('Back to transaction'));
+    await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await _expectAccessible(tester);
     semantics.dispose();

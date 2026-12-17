@@ -368,7 +368,13 @@ export 'pages/signers/signer_action_layout.dart'
         SignerWalletType,
         SignerWalletTypeSheet;
 export 'pages/send/replace_by_fee_page.dart'
-    show ReplaceByFeeCustomFeeData, ReplaceByFeeOptionsData, ReplaceByFeePage;
+    show
+        ReplaceByFeeCustomFeeData,
+        ReplaceByFeeIssue,
+        ReplaceByFeeOptionsData,
+        ReplaceByFeePage,
+        ReplaceByFeeRatePreview,
+        ReplaceByFeeRateWarning;
 export 'pages/settings/log_settings_page.dart'
     show
         LogLine,

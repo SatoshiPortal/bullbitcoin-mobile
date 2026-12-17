@@ -25,5 +25,22 @@
   "sendErrorUnsupportedQrCodeFormat": "Muundo wa msimbo wa QR haujaamuliwa",
   "sendErrorInvalidAddressOrInvoice": "Anwani ya Malipo ya Bitcoin au Ankara Batili",
   "sendContinue": "Endelea",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Tangaza",
+  "replaceByFeeErrorFeeRateTooLow": "Unahitaji kuongeza kiwango cha ada kwa angalau sat/vbyte 1 ikilinganishwa na muamala asilia",
+  "replaceByFeeErrorNoFeeRateSelected": "Tafadhali chagua kiwango cha ada",
+  "replaceByFeeFastestDescription": "Muda uliokadiriwa wa kuwasili ~ dakika 10",
+  "replaceByFeeFastestTitle": "Haraka Zaidi",
+  "replaceByFeeFeeRateDisplay": "Kiwango cha Ada: sat/vbyte {feeRate}",
+  "replaceByFeeOriginalTransactionTitle": "Muamala asilia",
+  "replaceByFeeScreenTitle": "Badilisha kwa ada",
+  "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
+  "doneButton": "Imekamilika",
+  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
+  "walletSpendAwaitingObservation": "Matumizi hayapatikani hadi pochi hii isawazishwe na ione malipo yake ya awali kwenye mtandao. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu tena.",
+  "sendCustomFee": "Ada Maalum",
+  "sendEnterRelativeFee": "Weka ada linganifu kwa sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Kiwango cha ada lazima kiwe angalau sat/vB 0.1.",
+  "sendSubSatVbyteWarning": "Miamala ya chini ya sat/vB 1 huenda ikachukua muda mrefu zaidi kuthibitishwa na huenda isifikie nodi zote."
 }

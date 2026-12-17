@@ -62,5 +62,57 @@
   "broadcastSignedTxNfcTitle": "एनएफसी",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  }
+  },
+  "replaceByFeeBroadcastButton": "प्रसारण",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "आपको मूल लेन-देन की तुलना में कम से कम 1 sat/vbyte द्वारा शुल्क दर बढ़ाने की आवश्यकता है",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "कृपया शुल्क दर का चयन करें",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "अनुमानित प्रसव ~ 10 मिनट",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "सबसे तेज़",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "शुल्क दर: {feeRate}",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "मूल लेनदेन",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "शुल्क द्वारा बदलें",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "दान",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
+  "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
+  "sendCustomFee": "कस्टम शुल्क",
+  "sendEnterRelativeFee": "सत्स/vB में सापेक्ष शुल्क दर्ज करें",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "शुल्क दर कम से कम 0.1 sat/vB होनी चाहिए।",
+  "sendSubSatVbyteWarning": "1 sat/vB से कम वाले लेनदेन की पुष्टि होने में अधिक समय लग सकता है और हो सकता है कि वे सभी नोड्स तक प्रसारित न हों।"
 }

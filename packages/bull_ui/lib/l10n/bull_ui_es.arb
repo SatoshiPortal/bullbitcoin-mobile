@@ -96,5 +96,32 @@
   "sendContinue": "Continuar",
   "silentScan": "Escanear",
   "silentClearButton": "Borrar",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Transmitir",
+  "replaceByFeeErrorFeeRateTooLow": "Necesita aumentar la tasa de tarifa en al menos 1 sat/vbyte en comparación con la transacción original",
+  "replaceByFeeErrorNoFeeRateSelected": "Por favor seleccione una tasa de tarifa",
+  "replaceByFeeFastestDescription": "Entrega estimada ~ 10 minutos",
+  "replaceByFeeFastestTitle": "Más rápido",
+  "replaceByFeeFeeRateDisplay": "Tasa de tarifa: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transacción original",
+  "replaceByFeeScreenTitle": "Reemplazo por tarifa",
+  "replaceByFeeManipulatedTransaction": "Las firmas de esta transacción no son válidas. Lo más probable es que tu servidor Electrum la haya sustituido por una copia manipulada para desviar tus fondos si la aceleras. No la aceleres y no confíes en este servidor. Informa de ello a soporte.",
+  "replaceByFeeReportToSupport": "Informar a soporte",
+  "replaceByFeeUnverifiableTransaction": "Aún no se ha podido verificar esta transacción, así que la aceleración está desactivada. Espera a que la billetera termine de sincronizarse.",
+  "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
+  "doneButton": "Hecho",
+  "walletSpendBusy": "La cartera está ocupada. Vuelve a intentarlo en un momento.",
+  "walletSpendAwaitingObservation": "Los gastos no están disponibles hasta que esta cartera esté sincronizada y haya visto sus pagos anteriores en la red. Actualiza la cartera o busca transacciones faltantes y vuelve a intentarlo.",
+  "sendCustomFee": "Comisión personalizada",
+  "sendEnterRelativeFee": "Ingrese la comisión relativa en sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "La comisión debe ser de al menos 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse y podrían no propagarse a todos los nodos."
 }

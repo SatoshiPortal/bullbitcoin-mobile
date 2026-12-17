@@ -3,23 +3,34 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef ReplaceByFeeCustomFeeData = ({
-  String title,
-  String hint,
-  String suffix,
   String initialValue,
   bool selected,
   FocusNode? focusNode,
-  String? Function(String) previewRateFor,
-  ({String message, bool belowFloor})? Function(String) warningFor,
-  ValueChanged<String> onChanged,
+  ReplaceByFeeRatePreview? Function(String) previewFor,
+  ValueChanged<String>? onChanged,
 });
 
+typedef ReplaceByFeeRatePreview = ({
+  double satPerVbyte,
+  ReplaceByFeeRateWarning? warning,
+});
+
+enum ReplaceByFeeRateWarning { belowFloor, subSatoshi }
+
+enum ReplaceByFeeIssue {
+  busy,
+  awaitingObservation,
+  noRateSelected,
+  rateTooLow,
+  manipulated,
+  unverifiable,
+  unexpected,
+}
+
 typedef ReplaceByFeeOptionsData = ({
-  String fastestTitle,
-  String fastestDescription,
-  String fastestRate,
+  double fastestSatPerVbyte,
   bool fastestSelected,
-  VoidCallback onSelectFastest,
+  VoidCallback? onSelectFastest,
   ReplaceByFeeCustomFeeData customFee,
 });
 
@@ -28,12 +39,7 @@ typedef ReplaceByFeeOptionsData = ({
 class ReplaceByFeePage extends StatelessWidget {
   const ReplaceByFeePage({
     super.key,
-    required this.title,
-    required this.doneLabel,
-    required this.originalTitle,
-    required this.originalRate,
-    required this.broadcastLabel,
-    required this.backLabel,
+    required this.originalSatPerVbyte,
     required this.onBack,
     required this.loading,
     this.onBroadcast,
@@ -42,25 +48,20 @@ class ReplaceByFeePage extends StatelessWidget {
     this.support,
   });
 
-  final String title;
-  final String doneLabel;
-  final String originalTitle;
-  final String originalRate;
-  final String broadcastLabel;
-  final String backLabel;
+  final double originalSatPerVbyte;
   final VoidCallback onBack;
   final bool loading;
   final VoidCallback? onBroadcast;
   final ReplaceByFeeOptionsData? options;
-  final String? error;
-  final Widget? support;
+  final ReplaceByFeeIssue? error;
+  final Widget Function(String label)? support;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(title),
+      title: Text(BullUiLocalizations.of(context).replaceByFeeScreenTitle),
       leading: IconButton(
-        tooltip: backLabel,
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: onBack,
         icon: const Icon(Icons.arrow_back),
       ),
@@ -74,7 +75,7 @@ class ReplaceByFeePage extends StatelessWidget {
       ),
     ),
     body: BullKeyboardActions(
-      doneText: doneLabel,
+      doneText: BullUiLocalizations.of(context).doneButton,
       disableScroll: true,
       child: switch ((options, error)) {
         (final data?, _) => _review(context, data),
@@ -84,18 +85,24 @@ class ReplaceByFeePage extends StatelessWidget {
     ),
   );
 
-  Widget _blockingError(BuildContext context, String message) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _errorText(context, message),
-          if (support case final action?) ...[const Gap(24), action],
-        ],
-      ),
-    ),
-  );
+  Widget _blockingError(BuildContext context, ReplaceByFeeIssue issue) =>
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _errorText(context, issue),
+              if (support case final action?) ...[
+                const Gap(24),
+                action(
+                  BullUiLocalizations.of(context).replaceByFeeReportToSupport,
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
 
   Widget _review(BuildContext context, ReplaceByFeeOptionsData data) =>
       SingleChildScrollView(
@@ -123,14 +130,38 @@ class ReplaceByFeePage extends StatelessWidget {
                 _errorText(context, message),
                 const Gap(16),
               ],
-              BullButton.primary(label: broadcastLabel, onPressed: onBroadcast),
+              BullButton.primary(
+                label: BullUiLocalizations.of(context)
+                    .replaceByFeeBroadcastButton,
+                onPressed: onBroadcast,
+              ),
             ],
           ),
         ),
       );
 
-  Widget _errorText(BuildContext context, String message) => BullText(
-    message,
+  Widget _errorText(BuildContext context, ReplaceByFeeIssue issue) => BullText(
+    switch (issue) {
+      ReplaceByFeeIssue.busy => BullUiLocalizations.of(context).walletSpendBusy,
+      ReplaceByFeeIssue.awaitingObservation => BullUiLocalizations.of(
+        context,
+      ).walletSpendAwaitingObservation,
+      ReplaceByFeeIssue.noRateSelected => BullUiLocalizations.of(
+        context,
+      ).replaceByFeeErrorNoFeeRateSelected,
+      ReplaceByFeeIssue.rateTooLow => BullUiLocalizations.of(
+        context,
+      ).replaceByFeeErrorFeeRateTooLow,
+      ReplaceByFeeIssue.manipulated => BullUiLocalizations.of(
+        context,
+      ).replaceByFeeManipulatedTransaction,
+      ReplaceByFeeIssue.unverifiable => BullUiLocalizations.of(
+        context,
+      ).replaceByFeeUnverifiableTransaction,
+      ReplaceByFeeIssue.unexpected => BullUiLocalizations.of(
+        context,
+      ).oopsSomethingWentWrong,
+    },
     style: context.bullType.body,
     color: context.appColors.error,
   );
@@ -147,13 +178,19 @@ class ReplaceByFeePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BullText(
-            originalTitle,
+            BullUiLocalizations.of(context)
+                .replaceByFeeOriginalTransactionTitle,
             style: context.bullType.subtitle.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const Gap(16),
-          BullText(originalRate, style: context.bullType.caption),
+          BullText(
+            BullUiLocalizations.of(context).replaceByFeeFeeRateDisplay(
+              originalSatPerVbyte.toStringAsFixed(1),
+            ),
+            style: context.bullType.caption,
+          ),
         ],
       ),
     ),
@@ -171,9 +208,12 @@ class _FastestTile extends StatelessWidget {
     selected: data.fastestSelected,
     child: InkWell(
       radius: 2,
-      onTap: () {
-        FocusScope.of(context).unfocus();
-        data.onSelectFastest();
+      onTap: switch (data.onSelectFastest) {
+        final select? => () {
+          FocusScope.of(context).unfocus();
+          select();
+        },
+        null => null,
       },
       child: Material(
         elevation: data.fastestSelected ? 4 : 1,
@@ -192,18 +232,25 @@ class _FastestTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     BullText(
-                      data.fastestTitle,
+                      BullUiLocalizations.of(context).replaceByFeeFastestTitle,
                       style: context.bullType.subtitle.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const Gap(4),
                     BullText(
-                      data.fastestDescription,
+                      BullUiLocalizations.of(context)
+                          .replaceByFeeFastestDescription,
                       style: context.bullType.caption,
                     ),
                     const Gap(2),
-                    BullText(data.fastestRate, style: context.bullType.caption),
+                    BullText(
+                      BullUiLocalizations.of(context)
+                          .replaceByFeeFeeRateDisplay(
+                            data.fastestSatPerVbyte.toStringAsFixed(1),
+                          ),
+                      style: context.bullType.caption,
+                    ),
                   ],
                 ),
               ),
@@ -247,7 +294,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
 
   void _selectAndValidate() {
     _focusNode.requestFocus();
-    widget.data.onChanged(_controller.text);
+    widget.data.onChanged?.call(_controller.text);
   }
 
   @override
@@ -258,16 +305,16 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
 
   Widget _buildTile(BuildContext context) {
     final data = widget.data;
+    final copy = BullUiLocalizations.of(context);
     final selected = data.selected || _focusNode.hasFocus;
-    final warning = data.warningFor(_controller.text);
-    final preview = data.previewRateFor(_controller.text);
+    final preview = data.previewFor(_controller.text);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(context.bullShapes.input),
       borderSide: BorderSide(color: context.bull.border),
     );
     return InkWell(
       radius: 2,
-      onTap: _selectAndValidate,
+      onTap: data.onChanged == null ? null : _selectAndValidate,
       child: Material(
         elevation: selected ? 4 : 1,
         borderRadius: BorderRadius.circular(context.bullShapes.card),
@@ -289,7 +336,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                         Semantics(
                           selected: selected,
                           child: BullText(
-                            data.title,
+                            copy.sendCustomFee,
                             style: context.bullType.subtitle.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -297,7 +344,10 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                         ),
                         if (preview != null) ...[
                           const Gap(2),
-                          BullText(preview, style: context.bullType.caption),
+                          BullText(
+                            '${preview.satPerVbyte} ${copy.sendSatsPerVB}',
+                            style: context.bullType.caption,
+                          ),
                         ],
                       ],
                     ),
@@ -331,11 +381,11 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                     ),
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  hintText: data.hint,
+                  hintText: copy.sendEnterRelativeFee,
                   hintStyle: context.bullType.body.copyWith(
                     color: context.bull.onSurface,
                   ),
-                  suffixText: data.suffix,
+                  suffixText: copy.sendSatsPerVB,
                   suffixStyle: context.bullType.body.copyWith(
                     color: context.bull.onSurface,
                   ),
@@ -343,15 +393,21 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                onTap: _selectAndValidate,
+                readOnly: data.onChanged == null,
+                onTap: data.onChanged == null ? null : _selectAndValidate,
                 onChanged: data.onChanged,
               ),
-              if (warning case (:final message, :final belowFloor)) ...[
+              if (preview?.warning case final warning?) ...[
                 const Gap(8),
                 BullText(
-                  message,
+                  switch (warning) {
+                    ReplaceByFeeRateWarning.belowFloor =>
+                      copy.sendBelowMinFeeRateError,
+                    ReplaceByFeeRateWarning.subSatoshi =>
+                      copy.sendSubSatVbyteWarning,
+                  },
                   style: context.bullType.caption.copyWith(
-                    color: belowFloor
+                    color: warning == ReplaceByFeeRateWarning.belowFloor
                         ? context.bull.error
                         : context.bull.warning,
                   ),

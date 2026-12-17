@@ -25,5 +25,29 @@
   "sendErrorUnsupportedQrCodeFormat": "Ei-tuettu QR-koodimuoto",
   "sendErrorInvalidAddressOrInvoice": "Virheellinen Bitcoin-maksuosoite tai lasku",
   "sendContinue": "Jatka",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Lähetä",
+  "replaceByFeeErrorFeeRateTooLow": "Sinun on nostettava kulutasoa vähintään 1 sat/vbyte verrattuna alkuperäiseen transaktioon",
+  "replaceByFeeErrorNoFeeRateSelected": "Valitse kulutaso",
+  "replaceByFeeFastestDescription": "Arvioitu toimitusaika ~ 10 minuuttia",
+  "replaceByFeeFastestTitle": "Nopein",
+  "replaceByFeeFeeRateDisplay": "Kulutaso: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Alkuperäinen transaktio",
+  "replaceByFeeScreenTitle": "Replace-by-Fee",
+  "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
+  "doneButton": "Valmis",
+  "walletSpendBusy": "Lompakko on varattu. Yritä hetken kuluttua uudelleen.",
+  "walletSpendAwaitingObservation": "Kuluttaminen ei ole mahdollista, ennen kuin tämä lompakko on synkronoitu ja nähnyt aiemmat maksunsa verkossa. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä sitten uudelleen.",
+  "sendCustomFee": "Mukautettu kulutaso",
+  "sendEnterRelativeFee": "Anna suhteellinen kulu sat/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Kulutason on oltava vähintään 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Alle 1 sat/vB -transaktioiden vahvistuminen voi kestää kauemmin, eivätkä ne välttämättä leviä kaikkiin solmuihin."
 }

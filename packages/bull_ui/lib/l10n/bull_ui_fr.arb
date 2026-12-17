@@ -97,5 +97,32 @@
   "sendContinue": "Continuer",
   "silentScan": "Analyser",
   "silentClearButton": "Effacer",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Diffuser",
+  "replaceByFeeErrorFeeRateTooLow": "Vous devez augmenter le taux de frais d'au moins 1 sat/vbyte par rapport à la transaction originale",
+  "replaceByFeeErrorNoFeeRateSelected": "Veuillez sélectionner un taux de frais",
+  "replaceByFeeFastestDescription": "Livraison estimée ~ 10 minutes",
+  "replaceByFeeFastestTitle": "Le plus rapide",
+  "replaceByFeeFeeRateDisplay": "Taux de frais : {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transaction originale",
+  "replaceByFeeScreenTitle": "Remplacement par frais",
+  "replaceByFeeManipulatedTransaction": "Les signatures de cette transaction sont invalides. Votre serveur Electrum l’a probablement remplacée par une copie modifiée qui redirigerait vos fonds si vous accélériez la transaction. Ne l’accélérez pas et ne faites pas confiance à ce serveur. Signalez le problème à l’assistance.",
+  "replaceByFeeReportToSupport": "Signaler à l’assistance",
+  "replaceByFeeUnverifiableTransaction": "Cette transaction n’a pas encore pu être vérifiée. L’accélération est donc désactivée. Attendez la fin de la synchronisation du portefeuille.",
+  "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
+  "doneButton": "Terminé",
+  "walletSpendBusy": "Le portefeuille est occupé. Réessayez dans un instant.",
+  "walletSpendAwaitingObservation": "Les dépenses sont indisponibles tant que ce portefeuille n’est pas synchronisé et n’a pas vu ses paiements précédents sur le réseau. Actualisez le portefeuille ou recherchez les transactions manquantes, puis réessayez.",
+  "sendCustomFee": "Frais personnalisés",
+  "sendEnterRelativeFee": "Entrer les frais relatifs en sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Les frais doivent être d'au moins 0,1 sat/vo.",
+  "sendSubSatVbyteWarning": "Les transactions à moins de 1 sat/vo peuvent prendre plus de temps à se confirmer et ne pas se propager à tous les nœuds."
 }

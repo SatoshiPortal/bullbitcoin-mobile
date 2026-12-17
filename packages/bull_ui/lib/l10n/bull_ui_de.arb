@@ -27,5 +27,29 @@
   "sendContinue": "Fortfahren",
   "silentScan": "Scannen",
   "silentClearButton": "Löschen",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Senden",
+  "replaceByFeeErrorFeeRateTooLow": "Du musst den Gebührensatz um mindestens 1 sat/vbyte gegenüber der ursprünglichen Transaktion erhöhen.",
+  "replaceByFeeErrorNoFeeRateSelected": "Bitte wähle einen Gebührensatz.",
+  "replaceByFeeFastestDescription": "Geschätzte Ausführung ~ 10 Minuten",
+  "replaceByFeeFastestTitle": "Schnellste",
+  "replaceByFeeFeeRateDisplay": "Gebührensatz: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Ursprüngliche Transaktion",
+  "replaceByFeeScreenTitle": "Gebühr erhöhen",
+  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
+  "doneButton": "Fertig",
+  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal.",
+  "walletSpendAwaitingObservation": "Ausgaben sind nicht möglich, bis diese Wallet synchronisiert ist und ihre früheren Zahlungen im Netzwerk gesehen hat. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und versuche es dann erneut.",
+  "sendCustomFee": "Benutzerdefinierte Gebühren",
+  "sendEnterRelativeFee": "Relative Gebühr in sats/vB eingeben",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Die Gebührenrate muss mindestens 0,1 sat/vB betragen.",
+  "sendSubSatVbyteWarning": "Transaktionen mit weniger als 1 sat/vB können länger zur Bestätigung benötigen und werden möglicherweise nicht an alle Nodes weitergeleitet."
 }

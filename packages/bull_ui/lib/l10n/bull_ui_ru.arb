@@ -26,5 +26,29 @@
   "sendErrorUnsupportedQrCodeFormat": "Неподдерживаемый формат QR-кода",
   "sendErrorInvalidAddressOrInvoice": "Неверный адрес оплаты Bitcoin или счет",
   "sendContinue": "Продолжить",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Broadcast",
+  "replaceByFeeErrorFeeRateTooLow": "Вы должны увеличить ставку сбора как минимум на 1 атт/вбайт по сравнению с первоначальной транзакцией",
+  "replaceByFeeErrorNoFeeRateSelected": "Пожалуйста, выберите ставку сбора",
+  "replaceByFeeFastestDescription": "Предполагаемая доставка ~ 10 минут",
+  "replaceByFeeFastestTitle": "Самый быстрый",
+  "replaceByFeeFeeRateDisplay": "Ставка: {feeRate}",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Первоначальная сделка",
+  "replaceByFeeScreenTitle": "Заменить:",
+  "oopsSomethingWentWrong": "Упс! Что-то не так",
+  "doneButton": "Дон",
+  "walletSpendBusy": "Кошелёк занят. Повторите попытку через минуту.",
+  "walletSpendAwaitingObservation": "Расходы недоступны, пока этот кошелёк не синхронизирован и не увидел свои предыдущие платежи в сети. Обновите кошелёк или используйте «Поиск пропущенных транзакций», затем повторите попытку.",
+  "sendCustomFee": "Пользовательские феи",
+  "sendEnterRelativeFee": "Введите относительную плату в sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Ставка комиссии должна быть не менее 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети."
 }

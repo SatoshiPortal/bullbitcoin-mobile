@@ -17,6 +17,11 @@ abstract final class AtlasFixtureVariants {
       'success': 'Success',
     },
     'send-consolidation': {'review': 'Review', 'success': 'Success'},
+    'send-replace-by-fee': {
+      'custom': 'Custom fee',
+      'fastest': 'Fastest',
+      'below-floor': 'Below the relay floor',
+    },
     'move-swap': {
       'internal': 'Internal transfer',
       'external-valid': 'Recognized external address',

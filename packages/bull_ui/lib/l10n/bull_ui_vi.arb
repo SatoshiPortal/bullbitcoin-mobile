@@ -25,5 +25,22 @@
   "sendErrorUnsupportedQrCodeFormat": "Định dạng mã QR không được hỗ trợ",
   "sendErrorInvalidAddressOrInvoice": "Địa chỉ thanh toán Bitcoin hoặc hóa đơn không hợp lệ",
   "sendContinue": "Tiếp tục",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Phát",
+  "replaceByFeeErrorFeeRateTooLow": "Bạn cần tăng mức phí lên ít nhất 1 sat/vbyte so với giao dịch gốc",
+  "replaceByFeeErrorNoFeeRateSelected": "Vui lòng chọn một mức phí",
+  "replaceByFeeFastestDescription": "Thời gian ước tính ~ 10 phút",
+  "replaceByFeeFastestTitle": "Nhanh nhất",
+  "replaceByFeeFeeRateDisplay": "Mức phí: {feeRate} sat/vbyte",
+  "replaceByFeeOriginalTransactionTitle": "Giao dịch gốc",
+  "replaceByFeeScreenTitle": "Thay thế bằng phí",
+  "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
+  "doneButton": "Xong",
+  "walletSpendBusy": "Ví đang bận. Hãy thử lại sau giây lát.",
+  "walletSpendAwaitingObservation": "Không thể chi tiêu cho đến khi ví này được đồng bộ và thấy các khoản thanh toán trước đó trên mạng. Hãy làm mới ví hoặc dùng Quét giao dịch bị thiếu, rồi thử lại.",
+  "sendCustomFee": "Phí tùy chỉnh",
+  "sendEnterRelativeFee": "Nhập phí tương đối theo sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "Mức phí phải tối thiểu 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận và có thể không lan truyền đến tất cả các node."
 }

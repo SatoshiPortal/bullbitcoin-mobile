@@ -25,5 +25,25 @@
   "sendErrorUnsupportedQrCodeFormat": "QR კოდის ფორმატი მხარდაჭერილი არ არის",
   "sendErrorInvalidAddressOrInvoice": "არასწორი Bitcoin გადახდის მისამართი ან ინვოისი",
   "sendContinue": "გაგრძელება",
-  "broadcastSignedTxNfcTitle": "NFC"
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "ტრანსლაცია",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "თქვენ უნდა გაზარდოთ საკომისიოს განაკვეთი მინიმუმ 1 sat/vbyte-ით, თავდაპირველ ტრანზაქციასთან შედარებით",
+  "replaceByFeeErrorNoFeeRateSelected": "გთხოვთ, აირჩიოთ საკომისიოს განაკვეთი",
+  "replaceByFeeFastestDescription": "სავარაუდო მიწოდება ~ 10 წუთი",
+  "replaceByFeeFastestTitle": "ყველაზე სწრაფი",
+  "replaceByFeeFeeRateDisplay": "საკომისიოს განაკვეთი: {feeRate} sat/vbyte",
+  "replaceByFeeOriginalTransactionTitle": "თავდაპირველი ტრანზაქცია",
+  "replaceByFeeScreenTitle": "Replace by fee",
+  "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
+  "doneButton": "დასრულდა",
+  "walletSpendBusy": "საფულე დაკავებულია. სცადეთ ცოტა ხანში.",
+  "walletSpendAwaitingObservation": "ხარჯვა მიუწვდომელია, სანამ ეს საფულე არ სინქრონიზდება და ქსელში არ დაინახავს წინა გადახდებს. განაახლეთ საფულე ან გამოიყენეთ „გამოტოვებული ტრანზაქციების სკანირება“, შემდეგ სცადეთ ხელახლა.",
+  "sendCustomFee": "მორგებული საკომისიო",
+  "sendEnterRelativeFee": "შეიყვანეთ ფარდობითი საკომისიო sats/vB-ში",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "საკომისიოს განაკვეთი უნდა იყოს მინიმუმ 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "1 sat/vB-ზე ნაკლები ტრანზაქციების დადასტურებას მეტი დრო შეიძლება დასჭირდეს და შესაძლოა ყველა კვანძამდე არ გავრცელდეს."
 }

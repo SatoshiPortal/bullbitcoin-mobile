@@ -26,5 +26,29 @@
   "sendErrorUnsupportedQrCodeFormat": "Непідтримуваний формат QR-коду",
   "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
   "sendContinue": "Продовжити",
-  "broadcastSignedTxNfcTitle": "НФК"
+  "broadcastSignedTxNfcTitle": "НФК",
+  "replaceByFeeBroadcastButton": "Радіоканал",
+  "replaceByFeeErrorFeeRateTooLow": "Ви повинні збільшити плату за принаймні 1 sat/vbyte порівняно з оригінальною угодою",
+  "replaceByFeeErrorNoFeeRateSelected": "Оберіть тариф",
+  "replaceByFeeFastestDescription": "Орієнтовна доставка ~ 10 хвилин",
+  "replaceByFeeFastestTitle": "Швидке",
+  "replaceByFeeFeeRateDisplay": "{feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Оригінальна угода",
+  "replaceByFeeScreenTitle": "Замінити платіж",
+  "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
+  "doneButton": "Сонце",
+  "walletSpendBusy": "Гаманець зайнятий. Повторіть спробу за мить.",
+  "walletSpendAwaitingObservation": "Витрати недоступні, доки цей гаманець не синхронізовано і він не побачив свої попередні платежі в мережі. Оновіть гаманець або скористайтеся «Пошуком пропущених транзакцій», потім повторіть спробу.",
+  "sendCustomFee": "Спеціальний Fee",
+  "sendEnterRelativeFee": "Введіть відносну плату в sats/vB",
+  "sendSatsPerVB": "сати/ВБ",
+  "sendBelowMinFeeRateError": "Комісія має становити щонайменше 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Транзакції з комісією менше 1 sat/vB можуть підтверджуватися довше і можуть не поширитися на всі вузли."
 }
