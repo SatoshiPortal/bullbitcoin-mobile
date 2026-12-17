@@ -8,6 +8,11 @@ ROOT = Path(__file__).resolve().parents[2]
 ACTION_YML = ROOT / ".github" / "actions" / "flutter-setup" / "action.yml"
 WARMER_YML = ROOT / ".github" / "workflows" / "cache-warmer.yml"
 ANALYZE_YML = ROOT / ".github" / "workflows" / "analyze_and_test.yml"
+READINESS_YML = ROOT / ".github" / "workflows" / "pr-readiness.yml"
+READINESS_FEEDBACK_YML = ROOT / ".github" / "workflows" / "pr-readiness-feedback.yml"
+CUSTODY_REVIEW_YML = ROOT / ".github" / "workflows" / "pr-custody-review.yml"
+DOCS_SITE_YML = ROOT / ".github" / "workflows" / "docs-site.yml"
+BUILD_ANDROID_YML = ROOT / ".github" / "workflows" / "build-android.yml"
 
 
 def _extract_block(text: str, header: str) -> str:
@@ -43,7 +48,16 @@ class CiCacheKeysTest(unittest.TestCase):
             return
         import yaml
 
-        for path in (ACTION_YML, WARMER_YML, ANALYZE_YML):
+        for path in (
+            ACTION_YML,
+            WARMER_YML,
+            ANALYZE_YML,
+            READINESS_YML,
+            READINESS_FEEDBACK_YML,
+            CUSTODY_REVIEW_YML,
+            DOCS_SITE_YML,
+            BUILD_ANDROID_YML,
+        ):
             parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
             self.assertIsInstance(parsed, dict)
 
@@ -154,6 +168,31 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/develop'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-hit != 'true'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-primary-key", save)
+
+    def test_governance_docs_and_android_workflow_invariants(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        concurrency = _extract_block(analyze_text, "concurrency:")
+        self.assertIn("github.event.pull_request.head.repo.full_name || github.repository", concurrency)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", concurrency)
+
+        readiness_text = READINESS_YML.read_text(encoding="utf-8")
+        self.assertIn("name: PR readiness check", readiness_text)
+        self.assertIn("require('./tools/pr_governance/policy')", readiness_text)
+        self.assertIn("github.event.repository.default_branch", readiness_text)
+        self.assertIn("github.event.pull_request.draft == false", readiness_text)
+
+        for wf in (READINESS_FEEDBACK_YML, CUSTODY_REVIEW_YML):
+            self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", wf.read_text(encoding="utf-8"))
+
+        docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
+        flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")
+        self.assertNotIn("docs-flutter-pub", flutter_surfaces)
+        self.assertIn("key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}", flutter_surfaces)
+        self.assertIn("tools/docs_site/flutter_sdk.sha256", flutter_surfaces)
+
+        android_text = BUILD_ANDROID_YML.read_text(encoding="utf-8")
+        self.assertNotIn("jlumbroso/free-disk-space", android_text)
+        self.assertIn("/usr/local/lib/android", android_text)
 
 
 if __name__ == "__main__":
