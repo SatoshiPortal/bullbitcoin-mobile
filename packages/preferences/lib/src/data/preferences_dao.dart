@@ -1,6 +1,5 @@
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:drift/drift.dart';
-import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
 
 import '../domain/settings_entity.dart';
@@ -19,6 +18,14 @@ import 'settings_model.dart';
 )
 class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     with $PreferencesDaoMixin {
+  static const _developerAuthorized =
+      'is_superuser = 1 AND is_dev_mode_enabled = 1';
+  static const _environmentAfterAuthorizationWrite =
+      'CASE WHEN ? AND ($_developerAuthorized) THEN environment ELSE ? END';
+  static final _knownEnvironments = Environment.values
+      .map((environment) => "'${environment.name}'")
+      .join(', ');
+
   PreferencesDao(super.attachedDatabase);
 
   Stream<OwnerSettingsRow?> watchSettings() => (select(
@@ -52,24 +59,25 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
   }
 
   /// Records consent for [serverUrl] only while [environment] is still the
-  /// active one; regtest additionally requires the developer authorization.
+  /// effective environment, using the same authorization rule as [fetch].
   Future<bool> setRecoverBullPermission(
     bool permission, {
     required String serverUrl,
     required Environment environment,
   }) async {
-    final developer = environment == Environment.regtest;
     final updated = await customUpdate(
       'INSERT INTO recoverbull_permission_overrides '
       '(server_url, is_permission_granted, revision) SELECT ?, ?, 1 '
-      'WHERE EXISTS (SELECT 1 FROM settings WHERE id = 1 AND environment = ?'
-      '${developer ? ' AND is_superuser = 1 AND is_dev_mode_enabled = 1' : ''}) '
+      'WHERE EXISTS (SELECT 1 FROM settings WHERE id = 1 '
+      'AND environment IN ($_knownEnvironments) '
+      'AND CASE WHEN ($_developerAuthorized) THEN environment ELSE ? END = ?) '
       'ON CONFLICT (server_url) DO UPDATE SET '
       'is_permission_granted = excluded.is_permission_granted, '
       'revision = recoverbull_permission_overrides.revision + 1',
       variables: [
         Variable(serverUrl),
         Variable(permission ? 1 : 0),
+        Variable(Environment.mainnet.name),
         Variable(environment.name),
       ],
       updates: {recoverbullPermissionOverrides},
@@ -77,28 +85,27 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
     return updated == 1;
   }
 
-  /// Repair persisted developer authorization before exposing the active network.
-  /// The transaction prevents a concurrent settings write between read and repair.
-  Future<SettingsModel> fetch() => transaction(() async {
-    var row = await managers.ownerSettings
-        .filter((f) => f.id(1))
-        .getSingleOrNull();
+  /// Projects the effective network without changing the stored settings.
+  Future<SettingsModel> fetch() async {
+    final row = await (select(
+      ownerSettings,
+    )..where((row) => row.id.equals(1))).getSingleOrNull();
     if (row == null) throw const PreferencesMissingRowException();
-    if (row.environment != Environment.mainnet.name &&
-        (!row.isSuperuser || !row.isDevModeEnabled)) {
-      await setIsDevMode(false);
-      row = await managers.ownerSettings
-          .filter((f) => f.id(1))
-          .getSingleOrNull();
-      if (row == null) throw const PreferencesMissingRowException();
-      log.warning('Active network restored category=developerAuthorization');
-    }
-    if (!Environment.values.any((value) => value.name == row?.environment) ||
-        !BitcoinUnit.values.any((value) => value.name == row?.bitcoinUnit)) {
+    if (!Environment.values.any((value) => value.name == row.environment) ||
+        !BitcoinUnit.values.any((value) => value.name == row.bitcoinUnit)) {
       throw const FormatException('Invalid stored preferences');
     }
+    if (row.environment != Environment.mainnet.name &&
+        (!row.isSuperuser || !row.isDevModeEnabled)) {
+      return SettingsModel.fromSqlite(
+        row.copyWith(
+          environment: Environment.mainnet.name,
+          isDevModeEnabled: false,
+        ),
+      );
+    }
     return SettingsModel.fromSqlite(row);
-  });
+  }
 
   Future<void> _requireUpdated(Future<int> pending) async {
     if (await pending != 1) throw const PreferencesMissingRowException();
@@ -157,28 +164,42 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
   }
 
   Future<void> setIsSuperuser(bool isSuperuser) async {
+    final mainnet = Environment.mainnet.name;
     await _requireUpdated(
-      managers.ownerSettings
-          .filter((row) => row.id(1))
-          .update(
-            (f) => f(id: const Value(1), isSuperuser: Value(isSuperuser)),
-          ),
+      customUpdate(
+        'UPDATE settings SET is_superuser = ?, '
+        'is_dev_mode_enabled = CASE WHEN environment != ? '
+        'AND NOT (? AND ($_developerAuthorized)) '
+        'THEN 0 ELSE is_dev_mode_enabled END, '
+        'environment = $_environmentAfterAuthorizationWrite WHERE id = 1',
+        variables: [
+          Variable(isSuperuser),
+          Variable(mainnet),
+          Variable(isSuperuser),
+          Variable(isSuperuser),
+          Variable(mainnet),
+        ],
+        updates: {ownerSettings},
+        updateKind: UpdateKind.update,
+      ),
     );
   }
 
   Future<void> setIsDevMode(bool isEnabled) async {
+    // Granting a flag must not activate a previously blocked saved network.
+    // The expression uses the authorization from before this UPDATE.
     await _requireUpdated(
-      managers.ownerSettings
-          .filter((row) => row.id(1))
-          .update(
-            (f) => f(
-              id: const Value(1),
-              isDevModeEnabled: Value(isEnabled),
-              environment: isEnabled
-                  ? const Value.absent()
-                  : Value(Environment.mainnet.name),
-            ),
-          ),
+      customUpdate(
+        'UPDATE settings SET is_dev_mode_enabled = ?, '
+        'environment = $_environmentAfterAuthorizationWrite WHERE id = 1',
+        variables: [
+          Variable(isEnabled),
+          Variable(isEnabled),
+          Variable(Environment.mainnet.name),
+        ],
+        updates: {ownerSettings},
+        updateKind: UpdateKind.update,
+      ),
     );
   }
 
