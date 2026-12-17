@@ -126,6 +126,7 @@ const Map<String, Type> _expectedPages = {
   // Swaps & move
   'move-swap': SwapPage,
   'move-swap-confirm': SwapConfirmPage,
+  'activity-swap': TransactionDetailsStatusSwitcher,
   'move-swap-settings': SwapSettingsPage,
   'move-swap-rescue': SwapRescuePage,
   'move-swap-restore': SwapRestorePage,
@@ -212,7 +213,12 @@ void main() {
       if (build == null) return;
 
       await pumpFrame(tester, build(entryOf(id)));
-      if (id == 'tools-sp-receive' || id == 'accounts-wallet') {
+      if (const {
+        'accounts-wallet',
+        'tools-sp-receive',
+        'move-swap',
+        'move-swap-confirm',
+      }.contains(id)) {
         await tester.pumpAndSettle();
       }
 

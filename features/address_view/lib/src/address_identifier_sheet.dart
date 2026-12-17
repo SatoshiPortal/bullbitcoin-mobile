@@ -31,16 +31,26 @@ abstract final class AddressIdentifierSheet {
       copyLabel: copyLabel,
       copiedMessage: copiedMessage,
       shareLabel: shareLabel,
-      onShare: () async {
-        if (await BullIdentifierShare.share(context, address) case Err()
-            when context.mounted) {
-          BullSnackBar.show(context, message: failureMessage);
-        }
-      },
+      onShare: shareAction(
+        context,
+        address: address,
+        failureMessage: failureMessage,
+      ),
       explorerLabel: onExplorer == null ? null : explorerLabel,
       onExplorer: onExplorer,
     );
   }
+
+  static VoidCallback shareAction(
+    BuildContext context, {
+    required String address,
+    required String failureMessage,
+  }) => () async {
+    if (await BullIdentifierShare.share(context, address) case Err()
+        when context.mounted) {
+      BullSnackBar.show(context, message: failureMessage);
+    }
+  };
 
   static VoidCallback? explorerAction(
     BuildContext context, {

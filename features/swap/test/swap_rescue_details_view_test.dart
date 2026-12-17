@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountScope, BullAmountSnapshot, BullButton, BullNotice;
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,7 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.byType(SwapRescuePage), findsOneWidget);
     return tester.widget<BullButton>(find.byType(BullButton));
   }
 
