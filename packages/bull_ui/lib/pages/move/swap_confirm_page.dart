@@ -12,6 +12,15 @@ typedef SwapFeeDetails = ({
   String explanation,
 });
 
+typedef SwapConfirmDestination = ({
+  String address,
+  String copyLabel,
+  String shareLabel,
+  VoidCallback onShare,
+  String explorerLabel,
+  VoidCallback? onExplorer,
+});
+
 typedef SwapConfirmInternalReview = ({
   String? amount,
   String unit,
@@ -45,7 +54,7 @@ class SwapConfirmPage extends StatelessWidget {
   final ({String label, VoidCallback onPressed})? secondary;
   final SwapConfirmInternalReview? internalReview;
   final BullAmountSign reviewSign;
-  final Widget? reviewDestination;
+  final SwapConfirmDestination? reviewDestination;
   final List<Widget> reviewExtraRows;
 
   const SwapConfirmPage({
@@ -129,7 +138,7 @@ class SwapConfirmPage extends StatelessWidget {
                 BullDetailsTableItem(
                   label: review.toLabel,
                   mutedLabel: true,
-                  displayWidget: destination,
+                  displayWidget: _destinationLink(context, review, destination),
                 )
               else
                 _reviewRow(context, review.toLabel, review.destination),
@@ -201,6 +210,32 @@ class SwapConfirmPage extends StatelessWidget {
           if (secondary case final action?)
             BullStackAction(label: action.label, onPressed: action.onPressed),
         ],
+      ),
+    );
+  }
+
+  Widget _destinationLink(
+    BuildContext context,
+    SwapConfirmInternalReview review,
+    SwapConfirmDestination destination,
+  ) {
+    final short = bullShortIdentifier(destination.address);
+    return BullTextLink(
+      text: short,
+      textAlign: .end,
+      semanticsLabel: '${review.toLabel}: $short',
+      onTap: () => BullIdentifierSheet.show(
+        context,
+        title: review.toLabel,
+        value: destination.address,
+        copyLabel: destination.copyLabel,
+        copiedMessage: review.copiedMessage,
+        shareLabel: destination.shareLabel,
+        onShare: destination.onShare,
+        explorerLabel: destination.onExplorer == null
+            ? null
+            : destination.explorerLabel,
+        onExplorer: destination.onExplorer,
       ),
     );
   }

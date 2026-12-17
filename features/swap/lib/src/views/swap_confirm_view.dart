@@ -246,30 +246,32 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
     );
   }
 
-  Widget? _externalDestination(BuildContext context, TransferState state) {
+  SwapConfirmDestination? _externalDestination(
+    BuildContext context,
+    TransferState state,
+  ) {
     if (!state.sendToExternal) return null;
     final copy = context.swapCopyForLocale;
     final address = state.swap?.receiveAddress;
     final from = state.fromWallet;
     if (address == null || address.isEmpty || from == null) return null;
-    final label = copy.coreScreensToLabel;
-    final text = bullShortIdentifier(address);
     final Network? network = from.isLiquid
         ? BitcoinNetwork.tryFromName(from.network.env.name)
         : LiquidNetwork.tryFromName(from.network.env.name);
-    return BullTextLink(
-      text: text,
-      textAlign: .end,
-      semanticsLabel: '$label: $text',
-      onTap: () => AddressIdentifierSheet.show(
+    return (
+      address: address,
+      copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+      shareLabel: copy.swapReviewShare,
+      onShare: AddressIdentifierSheet.shareAction(
         context,
-        title: label,
+        address: address,
+        failureMessage: copy.oopsSomethingWentWrong,
+      ),
+      explorerLabel: copy.swapReviewViewInExplorer,
+      onExplorer: AddressIdentifierSheet.explorerAction(
+        context,
         address: address,
         network: network,
-        copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-        copiedMessage: copy.copiedToClipboard,
-        shareLabel: copy.swapReviewShare,
-        explorerLabel: copy.swapReviewViewInExplorer,
         failureMessage: copy.oopsSomethingWentWrong,
       ),
     );

@@ -5,6 +5,7 @@ import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 class SwapConfirmFrame extends StatelessWidget {
@@ -43,10 +44,7 @@ class SwapConfirmFrame extends StatelessWidget {
           fromLabel: 'From ${quote.fromLabel}',
           debit: swapDemoDebit(quote.debit),
           toLabel: 'To',
-          destination: switch (quote.externalAddress) {
-            final address? => bullShortIdentifier(address),
-            null => quote.destinationWallet,
-          },
+          destination: quote.destinationWallet,
           idLabel: 'Transfer ID',
           id: 'demo-btc-liquid',
           copiedMessage: 'Copied to clipboard',
@@ -77,6 +75,17 @@ class SwapConfirmFrame extends StatelessWidget {
           warnings: [],
         ),
         reviewSign: quote.external ? .debit : .credit,
+        reviewDestination: switch (quote.externalAddress) {
+          final address? => (
+            address: address,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+            shareLabel: 'Share',
+            onShare: () {},
+            explorerLabel: 'View in explorer',
+            onExplorer: () {},
+          ),
+          null => null,
+        },
         actionLabel: 'Confirm',
         onAction: () => context.go(
           Uri.parse(

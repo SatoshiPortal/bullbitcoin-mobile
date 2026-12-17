@@ -196,6 +196,7 @@ export 'pages/move/payment_destination_content.dart'
     show PaymentDestinationContent;
 export 'pages/move/swap_confirm_page.dart'
     show
+        SwapConfirmDestination,
         SwapConfirmInternalReview,
         SwapConfirmPage,
         SwapFeeDetails,
