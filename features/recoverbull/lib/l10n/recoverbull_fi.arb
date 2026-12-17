@@ -411,5 +411,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Avataanko toinen lompakko? Se on todennäköisesti tyhjä. Tämä ei palauta varmuuskopiosi lompakkoa.",
   "recoverbullPassphraseVerify": "Vahvista",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Sekoita numerot joka napautuksella"
+  "recoverbullScrambleKeypadHint": "Sekoita numerot joka napautuksella",
+  "recoverbullVaultIntroTitle": "Salattu holvi",
+  "recoverbullNotSetUp": "Ei käyttöönotettu",
+  "recoverbullVaultIntroDescription": "Salattu kopio lompakostasi omassa pilvessäsi. Sen avaavat PIN-koodisi ja avain Bull Bitcoinin avainpalvelimelta. Kumpikaan ei toimi yksin.",
+  "recoverbullKeyServerSection": "Avainpalvelin",
+  "recoverbullKeyServerChange": "Vaihda",
+  "recoverbullKeyServerStatus": "Tila",
+  "recoverbullServerUrl": "Palvelimen URL",
+  "recoverbullKeyServerUnreachableTitle": "Avainpalvelin ei ole tavoitettavissa",
+  "recoverbullKeyServerUnreachableBody": "Yhteys Torin kautta epäonnistui. Tarkista yhteytesi, vaihda palvelinta tai yritä myöhemmin uudelleen.",
+  "recoverbullSetUpVault": "Ota holvi käyttöön"
 }

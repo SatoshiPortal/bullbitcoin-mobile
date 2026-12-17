@@ -729,5 +729,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "Otevřít jinou peněženku? Pravděpodobně je prázdná. Tím se peněženka z vaší zálohy neobnoví.",
   "recoverbullPassphraseVerify": "Ověřit",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "Zamíchat číslice při každém dotyku"
+  "recoverbullScrambleKeypadHint": "Zamíchat číslice při každém dotyku",
+  "recoverbullVaultIntroTitle": "Šifrovaný trezor",
+  "recoverbullNotSetUp": "Není nastaveno",
+  "recoverbullVaultIntroDescription": "Šifrovaná kopie vaší peněženky ve vašem vlastním cloudu. Otevírá ji váš PIN a klíč z klíčového serveru Bull Bitcoin. Ani jedno nefunguje samo.",
+  "recoverbullKeyServerSection": "Klíčový server",
+  "recoverbullKeyServerChange": "Změnit",
+  "recoverbullKeyServerStatus": "Stav",
+  "recoverbullServerUrl": "URL serveru",
+  "recoverbullKeyServerUnreachableTitle": "Klíčový server není dostupný",
+  "recoverbullKeyServerUnreachableBody": "Připojení přes Tor selhalo. Zkontrolujte připojení, změňte server nebo to zkuste později.",
+  "recoverbullSetUpVault": "Nastavit trezor"
 }

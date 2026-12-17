@@ -306,5 +306,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "გავხსნათ სხვა საფულე? ის ალბათ ცარიელია. ეს არ აღადგენს თქვენი სარეზერვო ასლის საფულეს.",
   "recoverbullPassphraseVerify": "შემოწმება",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "ციფრების არევა ყოველ შეხებაზე"
+  "recoverbullScrambleKeypadHint": "ციფრების არევა ყოველ შეხებაზე",
+  "recoverbullVaultIntroTitle": "დაშიფრული საცავი",
+  "recoverbullNotSetUp": "არ არის კონფიგურირებული",
+  "recoverbullVaultIntroDescription": "თქვენი საფულის დაშიფრული ასლი თქვენსავე ღრუბელში. მას ხსნის თქვენი PIN და Bull Bitcoin-ის გასაღების სერვერიდან მიღებული გასაღები. არც ერთი მათგანი ცალკე არ მუშაობს.",
+  "recoverbullKeyServerSection": "გასაღების სერვერი",
+  "recoverbullKeyServerChange": "შეცვლა",
+  "recoverbullKeyServerStatus": "მდგომარეობა",
+  "recoverbullServerUrl": "სერვერის URL",
+  "recoverbullKeyServerUnreachableTitle": "გასაღების სერვერი მიუწვდომელია",
+  "recoverbullKeyServerUnreachableBody": "Tor-ის მეშვეობით კავშირი ვერ დამყარდა. შეამოწმეთ კავშირი, შეცვალეთ სერვერი ან სცადეთ ხელახლა მოგვიანებით.",
+  "recoverbullSetUpVault": "საცავის გამართვა"
 }
