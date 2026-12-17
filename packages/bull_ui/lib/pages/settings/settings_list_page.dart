@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/inputs/picker_choice.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,26 +75,6 @@ class SettingsListRow extends StatelessWidget {
   }
 }
 
-class SettingsLanguageControl<T> extends StatelessWidget {
-  final T value;
-  final List<PickerChoice<T>> languages;
-  final ValueChanged<T> onChanged;
-
-  const SettingsLanguageControl({
-    super.key,
-    required this.value,
-    required this.languages,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullLanguagePicker<T>(
-    value: value,
-    languages: pickerItemsOf(languages),
-    onChanged: onChanged,
-  );
-}
-
 class SettingsPickerControl<T> extends StatelessWidget {
   final T value;
   final String tooltip;
@@ -129,6 +111,151 @@ class SettingsSwitchControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BullSwitch(value: value, onChanged: onChanged);
+}
+
+/// Presents a single-choice bottom sheet aligned with the onboarding wizard.
+Future<T?> showSettingsPickerSheet<T>({
+  required BuildContext context,
+  required String title,
+  required List<PickerChoice<T>> options,
+  required T? selected,
+}) => BullBottomSheet.show<T>(
+  context: context,
+  child: BullPickerSheet<PickerChoice<T>>(
+    title: title,
+    options: options,
+    isSelected: (option) => option.value == selected,
+    label: (option) => option.label,
+    onSelected: (sheetContext, option) =>
+        Navigator.pop(sheetContext, option.value),
+  ),
+);
+
+/// Settings row hosting a compact proportional [BullSegmented] inline, falling
+/// back to a stacked full-width control when narrow or scaled up.
+class SettingsSegmentedRow<T> extends StatelessWidget {
+  static const double _minInlineWidth = 120.0;
+  static const double _inlineTrackExtraWidth = 6.0;
+  static const double _segmentHorizontalPadding = 16.0;
+  static const double _leadingWidth = 22.0 + BullSpacing.sm + BullSpacing.xs;
+  static const double _minInlineTitleWidth = 132.0;
+
+  final IconData icon;
+  final String title;
+  final T value;
+  final List<PickerChoice<T>> options;
+  final ValueChanged<T> onChanged;
+  final bool enabled;
+
+  const SettingsSegmentedRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.enabled = true,
+  });
+
+  double _computeControlWidth(BuildContext context) {
+    final baseStyle = context.bullType.label;
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    var maxLabelWidth = 0.0;
+    for (final option in options) {
+      for (final weight in [FontWeight.w500, FontWeight.w700]) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: option.label,
+            style: baseStyle.copyWith(fontWeight: weight),
+          ),
+          textDirection: textDirection,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        maxLabelWidth = math.max(maxLabelWidth, painter.width);
+        painter.dispose();
+      }
+    }
+    final minSegmentWidth = math.max(
+      BullSizes.touchTarget,
+      maxLabelWidth + _segmentHorizontalPadding,
+    );
+    return math.max(
+      _minInlineWidth,
+      minSegmentWidth * options.length + _inlineTrackExtraWidth,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keys = <String>{for (var i = 0; i < options.length; i++) '$i'};
+    final selectedIndex = options.indexWhere((option) => option.value == value);
+    final initialKey = selectedIndex >= 0 ? '$selectedIndex' : '0';
+    final control = BullSegmented(
+      compact: true,
+      items: keys,
+      initialValue: initialKey,
+      disabledItems: enabled ? const {} : keys,
+      labelBuilder: (key) => options[int.parse(key)].label,
+      onSelected: (key) => onChanged(options[int.parse(key)].value),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final controlWidth = _computeControlWidth(context);
+        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+        final minTitleWidth =
+            _minInlineTitleWidth * math.max(1.0, textScale * 0.85);
+        final fitsInline =
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth -
+                    _leadingWidth -
+                    BullSpacing.sm -
+                    controlWidth >=
+                minTitleWidth;
+
+        if (fitsInline) {
+          return SettingsListRow(
+            icon: icon,
+            title: title,
+            density: BullListRowDensity.compact,
+            enabled: enabled,
+            trailing: SizedBox(width: controlWidth, child: control),
+          );
+        }
+
+        final colors = context.bull;
+        final row = Padding(
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 22, color: colors.text),
+                  const Gap(BullSpacing.sm + BullSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: context.bullType.body.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(BullSpacing.xxs),
+              control,
+            ],
+          ),
+        );
+        return enabled ? row : Opacity(opacity: 0.5, child: row);
+      },
+    );
+  }
 }
 
 /// A feature's independent navigation and opt-in controls in a single row.

@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "Gizli araçlar",
   "settingsSecuritySection": "Güvenlik",
   "settingsServersSection": "Sunucular",
-  "amountInputTitle": "Varsayılan tutar girişi",
+  "amountInputTitle": "Tutar girişi",
   "settingsAppTitle": "Uygulama",
   "settingsWalletTitle": "Cüzdan",
   "bitcoinSettingsElectrumServerTitle": "Electrum sunucuları",

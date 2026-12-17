@@ -3609,7 +3609,7 @@ void main() {
         'Language',
         'Currency',
         'Bitcoin unit',
-        'Default amount input',
+        'Amount input',
         'Shortcuts',
         'Security PIN',
         'Screen Privacy',

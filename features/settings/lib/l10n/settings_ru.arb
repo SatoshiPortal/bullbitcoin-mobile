@@ -183,7 +183,7 @@
   "settingsSecretToolsSection": "Секретные инструменты",
   "settingsSecuritySection": "Безопасность",
   "settingsServersSection": "Серверы",
-  "amountInputTitle": "Ввод суммы по умолчанию",
+  "amountInputTitle": "Ввод суммы",
   "settingsAppTitle": "Приложение",
   "settingsWalletTitle": "Кошелёк",
   "bitcoinSettingsElectrumServerTitle": "Серверы Electrum",

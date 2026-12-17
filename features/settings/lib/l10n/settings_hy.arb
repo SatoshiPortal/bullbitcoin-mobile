@@ -153,7 +153,7 @@
   "settingsSecretToolsSection": "Գաղտնի գործիքներ",
   "settingsSecuritySection": "Անվտանգություն",
   "settingsServersSection": "Սերվերներ",
-  "amountInputTitle": "Գումարի լռելյայն մուտքագրում",
+  "amountInputTitle": "Գումարի մուտքագրում",
   "settingsAppTitle": "Հավելված",
   "settingsWalletTitle": "Դրամապանակ",
   "bitcoinSettingsElectrumServerTitle": "Electrum սերվերներ",

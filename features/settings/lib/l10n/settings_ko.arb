@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "비밀 도구",
   "settingsSecuritySection": "보안",
   "settingsServersSection": "서버",
-  "amountInputTitle": "기본 금액 입력 방식",
+  "amountInputTitle": "금액 입력",
   "settingsAppTitle": "앱",
   "settingsWalletTitle": "지갑",
   "bitcoinSettingsElectrumServerTitle": "Electrum 서버",
