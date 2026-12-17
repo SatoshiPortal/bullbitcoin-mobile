@@ -117,14 +117,7 @@ class CoinsEntrySubtitle extends StatelessWidget {
     final parts = loc.walletCoinsEntryFrozen(_marker).split(_marker);
     return CoinsEntrySubtitleText(
       count: loc.walletCoinsEntryUtxoCount(utxoCount),
-      frozenAmount: frozenSat <= BigInt.zero
-          ? null
-          : (style) => BullAmount(
-              magnitude: Sats(frozenSat),
-              interactive: false,
-              style: style,
-              color: style.color,
-            ),
+      frozenSat: frozenSat,
       frozenPrefix: parts.first,
       frozenSuffix: parts.length > 1 ? parts.last : '',
     );

@@ -112,6 +112,7 @@ void main() {
     );
     final router = await pumpHome(tester, h);
     await tester.pump();
+    expect(find.byType(WalletHomePage), findsOneWidget);
     expect(find.text('backup'), findsOneWidget);
     h.controller.dismissBackupWarning();
     await tester.pump();

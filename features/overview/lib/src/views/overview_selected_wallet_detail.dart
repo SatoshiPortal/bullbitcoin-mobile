@@ -101,17 +101,14 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
               ? const SizedBox.shrink()
               : balanceCard(context, wallet),
           consolidation: (context) => wallet == null
-              ? const SizedBox.shrink()
+              ? const WalletEmptySlot()
               : consolidation(context, wallet),
           coinsEntry: (context) => wallet == null || liquid
-              ? const SizedBox.shrink()
+              ? const WalletEmptySlot()
               : coinsEntry(context, wallet),
           liquidDisclosure: (context) => wallet == null
               ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: liquidDisclosure(context, wallet),
-                ),
+              : liquidDisclosure(context, wallet),
           history: (context) => wallet == null
               ? const SliverToBoxAdapter()
               : history(context, wallet),

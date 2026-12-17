@@ -214,6 +214,7 @@ void main() {
 
       await pumpFrame(tester, build(entryOf(id)));
       if (const {
+        'accounts-wallet',
         'tools-sp-receive',
         'move-swap',
         'move-swap-confirm',

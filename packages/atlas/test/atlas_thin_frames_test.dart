@@ -87,14 +87,6 @@ typedef _Violation = (String file, String symbol, String rule);
 /// - Removing an existing violation also fails until its entry is deleted from
 ///   this set.
 const Set<_Violation> _allowedViolations = {
-  ('accounts_addresses_frame.dart', 'BullText', 'bull-composition'),
-  ('accounts_addresses_frame.dart', 'Align', 'direct-layout-widget'),
-  (
-    'accounts_addresses_frame.dart',
-    '_AddressesFixture',
-    'private-visual-class',
-  ),
-  ('accounts_wallet_details_frame.dart', 'BullButton', 'bull-composition'),
   ('activity_pending_frame.dart', 'BullPaymentProgress', 'bull-composition'),
   (
     'activity_transaction_details_frame.dart',
@@ -124,10 +116,6 @@ const Set<_Violation> _allowedViolations = {
   ),
   ('backup_seed_viewer_frame.dart', 'BullConfirmDialog', 'bull-composition'),
   ('backup_settings_frame.dart', 'BullSettingsEntryItem', 'bull-composition'),
-  ('coins_frame.dart', 'CoinsPage.onOpenCoin', 'atlas-only-usage'),
-  ('coins_frame.dart', 'BullDialog', 'bull-composition'),
-  ('coins_frame.dart', 'BullSnackBar', 'bull-composition'),
-  ('coins_frame.dart', '_CoinsFixture', 'private-visual-class'),
   ('exchange_dashboard_frame.dart', 'BullQuickAction', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'BullQuickActionBar', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
@@ -289,24 +277,6 @@ const Set<_Violation> _allowedViolations = {
   ('tools_map_frame.dart', 'Stack', 'direct-layout-widget'),
   ('tools_map_frame.dart', '_Blocks', 'private-visual-class'),
   ('tools_map_frame.dart', '_OfflineMap', 'private-visual-class'),
-  ('wallet_detail_frame.dart', 'WalletDetailPage.onBack', 'atlas-only-usage'),
-  ('wallet_detail_frame.dart', 'BullAmountScope', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'BullAmountSnapshot', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'BullDisclosureLink', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'BullFadingLinearProgress', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'BullSettingsEntryTile', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'BullTransactionsByDayList', 'bull-composition'),
-  ('wallet_detail_frame.dart', 'Padding', 'direct-layout-widget'),
-  ('wallet_detail_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('wallet_detail_frame.dart', 'Text', 'direct-layout-widget'),
-  ('wallet_detail_frame.dart', '_WalletDetailFixture', 'private-visual-class'),
-  ('wallet_home_frame.dart', 'BullAmountScope', 'bull-composition'),
-  ('wallet_home_frame.dart', 'BullAmountSnapshot', 'bull-composition'),
-  ('wallet_home_frame.dart', 'BullQuickAction', 'bull-composition'),
-  ('wallet_home_frame.dart', 'BullQuickActionBar', 'bull-composition'),
-  ('wallet_home_frame.dart', 'BullReceiveSendButtons', 'bull-composition'),
-  ('wallet_home_frame.dart', 'Scaffold', 'direct-layout-widget'),
-  ('wallet_home_frame.dart', 'SizedBox', 'direct-layout-widget'),
 };
 
 void main() {

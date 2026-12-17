@@ -120,8 +120,8 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    final visibleFiat = tester.widget<FiatAmountText>(
-      find.byType(FiatAmountText),
+    final visibleFiat = tester.widget<WalletFiatAmount>(
+      find.byType(WalletFiatAmount),
     );
     expect(find.text('12,345 sats'), findsOneWidget);
     expect(visibleFiat.hideAmounts, isFalse);
@@ -132,7 +132,9 @@ void main() {
       expect(find.text('12,345 sats'), findsNothing);
       expect(find.text(quote), findsNothing);
       expect(
-        tester.widget<FiatAmountText>(find.byType(FiatAmountText)).hideAmounts,
+        tester
+            .widget<WalletFiatAmount>(find.byType(WalletFiatAmount))
+            .hideAmounts,
         isTrue,
       );
       expect(

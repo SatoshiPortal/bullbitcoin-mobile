@@ -1,11 +1,13 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
+import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 
 class TransactionHistoryFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -18,11 +20,6 @@ class TransactionHistoryFrame extends StatefulWidget {
 }
 
 class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
-  static const _fixtures = [
-    (id: 'sample-pending', sats: -24000, status: 'Pending', pending: true),
-    (id: 'sample-receive', sats: 125000, status: '2 hours ago', pending: false),
-    (id: 'sample-send', sats: -56000, status: '4 hours ago', pending: false),
-  ];
   static const _filters = [
     'All',
     'Send',
@@ -44,36 +41,13 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final pendingDay = DateTime(now.year, now.month, now.day + 1);
-        final byDay = <int, List<TransactionHistoryRowBuilder>>{};
-        for (final fixture in _fixtures) {
-          final outgoing = fixture.sats < 0;
-          if (_filter != 0 && _filter != (outgoing ? 1 : 2)) continue;
-          final day = fixture.pending ? pendingDay : today;
-          (byDay[day.millisecondsSinceEpoch] ??= []).add(
-            (context) => TransactionHistoryRowData(
-              key: ValueKey(fixture.id),
-              direction: outgoing
-                  ? TransactionHistoryDirection.outgoing
-                  : TransactionHistoryDirection.incoming,
-              networkLabel: 'Bitcoin',
-              networkColor: context.bull.onTertiary,
-              signedSats: fixture.sats,
-              status: TransactionHistoryStatusData(
-                fixture.status,
-                icon: fixture.pending ? null : Icons.check_circle,
-                stateLabel: fixture.pending ? null : 'Confirmed',
-              ),
-              onTap: () => AtlasLink.open(
-                context,
-                'activity-transaction',
-                pathParameters: {'txId': fixture.id},
-              ),
-            ),
-          );
-        }
+        final session = AtlasWalletScope.of(context);
+        final byDay = groupDemoTransactions(
+          session.transactions.where(
+            (tx) => _filter == 0 || _filter == (tx.sats < 0 ? 1 : 2),
+          ),
+          session.clock,
+        );
         return TransactionHistoryPage(
           title: 'Transactions',
           exportLabel: 'Export CSV',
@@ -90,7 +64,13 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
                 onTap: () => setPageState(() => _filter = i),
               ),
           ],
-          itemsByDay: byDay,
+          itemsByDay: {
+            for (final entry in byDay.entries)
+              entry.key: [
+                for (final tx in entry.value)
+                  (context) => demoTransactionRow(context, tx, session.clock),
+              ],
+          },
           onBack: () => context.go('/wallet'),
           onExport: () => AtlasLink.open(context, 'activity-export'),
           onRefresh: simulateAtlasRefresh,

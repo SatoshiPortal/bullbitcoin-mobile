@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_ui/bull_ui.dart' show BullQuickAction, BullQuickActionBar;
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,7 @@ void main() {
     );
     await mount(tester, facade, onCustomize: () => edits++);
     await tester.pumpAndSettle();
+    expect(find.byType(WalletQuickActionsCard), findsOneWidget);
     final buttons = find.byType(BullQuickAction);
     expect(buttons, findsNWidgets(4));
     final width = tester.getSize(buttons.first).width;
@@ -116,6 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    expect(find.byType(WalletQuickActionsMoreSheet), findsOneWidget);
     expect(find.text('Edit'), findsOneWidget);
     expect(find.text('Show'), findsOneWidget);
     expect(find.text('Map'), findsOneWidget);
