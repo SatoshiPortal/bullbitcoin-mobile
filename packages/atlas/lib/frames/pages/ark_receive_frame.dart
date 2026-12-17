@@ -28,6 +28,7 @@ class ArkReceiveFixture extends StatefulWidget {
 class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
   final _controller = TextEditingController();
   bool _lightning = false;
+  bool _requestRejected = false;
   int? _requested;
   String _amount = '';
 
@@ -42,12 +43,11 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
     final requested = _requested;
     final entered = int.tryParse(_amount);
     final invoice = _lightning && requested != null;
-    final minimum = demoArkMinimumNet + demoArkLightningReceiveFee;
     return ArkReceivePage(
       data: ArkReceiveData(
         lightning: _lightning,
         loading: false,
-        failure: null,
+        failure: _requestRejected ? 'Check the destination and amount.' : null,
         destination: !_lightning
             ? demoArkAddress
             : invoice
@@ -76,6 +76,7 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
               onAmountChanged: (text) => setState(() {
                 _amount = text;
                 _requested = null;
+                _requestRejected = false;
               }),
             )
           : null,
@@ -100,11 +101,16 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
         if (_lightning == value) return;
         _lightning = value;
         _requested = null;
+        _requestRejected = false;
       }),
       onCopy: (value) => copyReceiveFixture(context, value),
-      onGenerate: entered == null || entered < minimum
+      onGenerate: _amount.isEmpty
           ? null
-          : () => setState(() => _requested = entered),
+          : () => setState(() {
+              final minimum = demoArkMinimumNet + demoArkLightningReceiveFee;
+              _requestRejected = entered == null || entered < minimum;
+              _requested = _requestRejected ? null : entered;
+            }),
     );
   }
 }

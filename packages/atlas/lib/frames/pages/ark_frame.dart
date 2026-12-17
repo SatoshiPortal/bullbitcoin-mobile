@@ -51,6 +51,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   bool _selected = false;
   bool _boardReview = false;
   bool _boardQuoteInsufficient = false;
+  int _boardEditingRevision = 0;
   bool _vtxoDetails = false;
   bool _exitDetails = false;
   int _filter = 0;
@@ -240,6 +241,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
           onConfirm: () {},
         )
       : ArkBoardAmountPage(
+          key: ValueKey(_boardEditingRevision),
           data: ArkBoardAmountData(
             available: FormatAmount.sats(_boardAvailable),
             amount: _amount,
@@ -290,6 +292,10 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   void _prepareBoard() => setState(() {
     _boardQuoteInsufficient = _enteredSats + _boardMinerFee > _boardAvailable;
     _boardReview = !_boardQuoteInsufficient;
+    if (_boardQuoteInsufficient) {
+      _amount = '';
+      _boardEditingRevision++;
+    }
   });
 
   Widget _exitRequest(BuildContext context) {

@@ -43,10 +43,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<BullButton>(_button('Create request')).disabled,
-      isTrue,
+      isFalse,
+    );
+    await tester.tap(_button('Create request'));
+    await tester.pumpAndSettle();
+    final rejected = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
+    expect(rejected.data.destination, isNull);
+    expect(find.text('Check the destination and amount.'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '369',
     );
     await tester.enterText(find.byType(EditableText), '370');
     await tester.pumpAndSettle();
+    expect(find.text('Check the destination and amount.'), findsNothing);
     expect(
       tester.widget<BullButton>(_button('Create request')).disabled,
       isFalse,
@@ -88,6 +98,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ArkBoardAmountPage), findsOneWidget);
       expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        isEmpty,
+      );
+      expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
       await tester.enterText(find.byType(EditableText), '25000');
       await tester.pumpAndSettle();
       await tester.tap(_button('Continue'));
