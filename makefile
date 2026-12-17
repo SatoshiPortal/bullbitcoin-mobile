@@ -550,7 +550,7 @@ rustc-pins-test:
 	@python3 -m unittest tools.testing.test_verify_rustc_pins
 
 unit-test-shard-test:
-	@python3 -m unittest tools.testing.test_unit_test_shard tools.testing.test_impacted_unit_tests tools.testing.test_unit_test_makefile tools.testing.test_unit_test_matrix tools.testing.test_verify_packed_native_assets tools.testing.test_local_regtest_env
+	@python3 -m unittest tools.testing.test_unit_test_shard tools.testing.test_impacted_unit_tests tools.testing.test_unit_test_makefile tools.testing.test_unit_test_matrix tools.testing.test_verify_packed_native_assets tools.testing.test_local_regtest_env tools.testing.test_ci_cache_keys
 
 unit-test-matrix-test:
 	@python3 -m unittest tools.testing.test_unit_test_matrix

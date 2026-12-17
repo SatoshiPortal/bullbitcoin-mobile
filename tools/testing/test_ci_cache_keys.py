@@ -1,0 +1,140 @@
+import importlib.util
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ACTION_YML = ROOT / ".github" / "actions" / "flutter-setup" / "action.yml"
+WARMER_YML = ROOT / ".github" / "workflows" / "cache-warmer.yml"
+ANALYZE_YML = ROOT / ".github" / "workflows" / "analyze_and_test.yml"
+
+
+def _extract_block(text: str, header: str) -> str:
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        if line.strip() == header:
+            indent = len(line) - len(line.lstrip())
+            collected = [line]
+            for nxt in lines[idx + 1 :]:
+                stripped = nxt.strip()
+                if stripped and not stripped.startswith("#"):
+                    nxt_indent = len(nxt) - len(nxt.lstrip())
+                    if nxt_indent <= indent and not nxt.lstrip().startswith("- "):
+                        break
+                    if nxt_indent == indent and nxt.lstrip().startswith("- "):
+                        break
+                collected.append(nxt)
+            return "\n".join(collected)
+    raise AssertionError(f"Missing block header: {header!r}")
+
+
+def _extract_top_job(text: str, job_id: str) -> str:
+    pattern = re.compile(rf"^  {re.escape(job_id)}:\n((?:    .*\n|\s*\n)*)", re.MULTILINE)
+    match = pattern.search(text)
+    if not match:
+        raise AssertionError(f"Missing job {job_id!r}")
+    return match.group(0)
+
+
+class CiCacheKeysTest(unittest.TestCase):
+    def test_all_modified_yaml_files_parse_when_pyyaml_present(self):
+        if not importlib.util.find_spec("yaml"):
+            return
+        import yaml
+
+        for path in (ACTION_YML, WARMER_YML, ANALYZE_YML):
+            parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
+            self.assertIsInstance(parsed, dict)
+
+    def test_flutter_setup_exposes_content_addressed_and_daily_keys(self):
+        text = ACTION_YML.read_text(encoding="utf-8")
+        outputs_block = _extract_block(text, "outputs:")
+        for expected in (
+            "pub-cache-key:",
+            "pub-cache-hit:",
+            "cargo-cache-key:",
+            "cargo-cache-hit:",
+            "buildrunner-cache-key:",
+            "buildrunner-cache-hit:",
+            "hooks-cache-key:",
+            "hooks-cache-hit:",
+        ):
+            self.assertIn(expected, outputs_block)
+
+        rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
+        self.assertNotIn("clippy", rust_step)
+        self.assertNotIn("rustfmt", rust_step)
+
+        cargo_step = _extract_block(text, "- name: Restore Cargo cache (FRB native crates)")
+        self.assertIn("id: cargo-cache", cargo_step)
+        self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
+
+        buildrunner_step = _extract_block(text, "- name: Restore build_runner cache")
+        self.assertIn("id: buildrunner-cache", buildrunner_step)
+        key_line = next(line for line in buildrunner_step.splitlines() if line.strip().startswith("key:"))
+        self.assertIn("steps.cache-date.outputs.utc", key_line)
+        self.assertIn("runner.os", key_line)
+        self.assertIn("runner.arch", key_line)
+        self.assertNotIn("github.sha", key_line)
+
+        hooks_step = _extract_block(text, "- name: Restore Native Assets hook outputs")
+        self.assertIn("id: hooks-cache", hooks_step)
+        hooks_key = next(line for line in hooks_step.splitlines() if line.strip().startswith("key:"))
+        for token in (
+            ".fvmrc",
+            "runner.os",
+            "runner.arch",
+            "pubspec.lock",
+            "packages/rust_bindings/rust/Cargo.lock",
+            "packages/onion/rust/Cargo.lock",
+            "packages/ark/rust/Cargo.lock",
+        ):
+            self.assertIn(token, hooks_key)
+        self.assertNotIn("github.sha", hooks_key)
+
+        translations_step = _extract_block(text, "- name: Generate translations")
+        self.assertIn("inputs.codegen-artifact == ''", translations_step)
+
+    def test_cache_warmer_reuses_setup_keys_and_guards_saves_on_hit(self):
+        text = WARMER_YML.read_text(encoding="utf-8")
+        setup_step = _extract_block(text, "- name: Flutter setup")
+        self.assertIn("id: setup", setup_step)
+        self.assertIn("cargo-cache: 'true'", setup_step)
+
+        for step_header, prefix in (
+            ("- name: Save pub cache", "pub-cache"),
+            ("- name: Save Cargo cache", "cargo-cache"),
+            ("- name: Save build_runner cache", "buildrunner-cache"),
+            ("- name: Save Native Assets hook outputs", "hooks-cache"),
+        ):
+            step = _extract_block(text, step_header)
+            self.assertIn(f"steps.setup.outputs.{prefix}-key", step)
+            self.assertIn(f"steps.setup.outputs.{prefix}-hit != 'true'", step)
+
+    def test_analyze_and_test_enables_prepare_cargo_cache_and_packs_l10n(self):
+        text = ANALYZE_YML.read_text(encoding="utf-8")
+        prepare_job = _extract_top_job(text, "prepare-x64")
+        prepare_setup = _extract_block(prepare_job, "- name: Flutter setup")
+        self.assertIn("cargo-cache: 'true'", prepare_setup)
+
+        pack_step = _extract_block(prepare_job, "- name: Pack generated code and Native Assets")
+        for pattern in (
+            "'lib/generated/l10n/**'",
+            "'lib/generated/novlang/**'",
+            "'features/*/lib/generated/l10n/**'",
+            "'features/*/lib/generated/novlang/**'",
+            "'packages/*/lib/generated/l10n/**'",
+            "'packages/*/lib/generated/novlang/**'",
+        ):
+            self.assertIn(pattern, pack_step)
+
+        for job_id in ("checks", "unit-tests", "unit-multiview"):
+            job = _extract_top_job(text, job_id)
+            setup = _extract_block(job, "- name: Flutter setup")
+            self.assertIn("codegen-artifact:", setup)
+            self.assertNotIn("cargo-cache:", setup)
+
+
+if __name__ == "__main__":
+    unittest.main()
