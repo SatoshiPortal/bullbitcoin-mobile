@@ -6,6 +6,39 @@ import 'package:material_ui/material_ui.dart';
 import 'test_app.dart';
 
 void main() {
+  testWidgets('long status and amount fit side by side on a narrow phone', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const status = '2 hours ago (Verifying)';
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullTransactionListItem(
+          BullTransactionListItemData(
+            icon: Icons.arrow_downward,
+            iconBackgroundColor: testBullTheme.surface,
+            iconBorderColor: testBullTheme.border,
+            amount: const Text('42,000 sats'),
+            labels: const [],
+            networkLabel: 'SP',
+            networkColor: testBullTheme.surface,
+            status: const BullTransactionStatusRow(label: status),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final row = tester.getRect(find.byType(BullTransactionListItem));
+    final amount = tester.getRect(find.text('42,000 sats'));
+    final caption = tester.getRect(find.text(status));
+    expect(row.contains(caption.topLeft), isTrue);
+    expect(caption.right, lessThan(row.right));
+    expect(amount.right, lessThan(caption.left));
+  });
+
   testWidgets('keeps the row, amount and status actions independent', (
     tester,
   ) async {

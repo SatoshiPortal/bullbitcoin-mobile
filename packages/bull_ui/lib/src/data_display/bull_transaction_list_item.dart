@@ -45,24 +45,30 @@ class BullTransactionListItem extends StatelessWidget {
 
   /// Without a note: one line, the network chip and the status stacked at
   /// the end, everything centred on the amount.
-  Widget _compactRow(BuildContext context) => Row(
-    children: [
-      _directionIcon(context),
-      const Gap(16.0),
-      Expanded(
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: data.amount,
+  Widget _compactRow(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Row(
+      children: [
+        _directionIcon(context),
+        const Gap(16.0),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: data.amount,
+          ),
         ),
-      ),
-      const Gap(8.0),
-      Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .end,
-        children: [_networkChip(context), const Gap(4.0), data.status],
-      ),
-    ],
+        const Gap(8.0),
+        ConstrainedBox(
+          // Let a long status wrap instead of consuming the amount's space.
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth * .45),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .end,
+            children: [_networkChip(context), const Gap(4.0), data.status],
+          ),
+        ),
+      ],
+    ),
   );
 
   /// With a note: two lines, the amount beside the network chip, then the
@@ -193,12 +199,16 @@ class BullTransactionStatusRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: .min,
       children: [
-        BullText(
-          label,
-          style: context.bullType.caption.copyWith(
-            color: textColor ?? context.bull.textMuted,
-            decoration: decoration,
+        Flexible(
+          child: BullText(
+            label,
+            textAlign: TextAlign.end,
+            style: context.bullType.caption.copyWith(
+              color: textColor ?? context.bull.textMuted,
+              decoration: decoration,
+            ),
           ),
         ),
         if (icon != null) ...[
