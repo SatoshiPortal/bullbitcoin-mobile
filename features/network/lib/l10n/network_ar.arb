@@ -339,7 +339,7 @@
   "@electrumDelete": {
     "description": "Delete button label in delete dialog"
   },
-  "statusCheckTitle": "الخدمة",
+  "statusCheckTitle": "الحالة",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },

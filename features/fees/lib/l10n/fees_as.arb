@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "নেটৱৰ্ক মাচুল বাছক",
   "sendSubSatVbyteWarning": "1 sat/vB তকৈ কম হাৰৰ লেনদেন নিশ্চিত হ'বলৈ বেছি সময় ল'ব পাৰে আৰু সকলো node লৈ প্ৰচাৰিত নহ'বও পাৰে।",
   "electrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
-  "mempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ।"
+  "mempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (Wallet › ছাৰ্ভাৰ).",
+  "feeSourceCaption": "কেৱল বিটকইনৰ বাবে। Liquid-ৰ মাচুল নিৰ্দিষ্ট; Regtest-এ সদায় Electrum ব্যৱহাৰ কৰে।",
+  "mempoolDefault": "ডিফল্ট",
+  "settingsTitle": "মাচুলৰ অনুমানৰ উৎস"
 }

@@ -121,7 +121,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "تاریخچه تراکنش‌ها",
-  "backupSettingsPhysicalBackup": "پشتیبانی فیزیکی",
+  "backupSettingsPhysicalBackup": "عبارت بازیابی",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -216,7 +216,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "رمزگذاری Vault",
+  "backupSettingsEncryptedVault": "گاوصندوق رمزگذاری‌شده",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "همین حالا از کیف پول خود پشتیبان بگیرید",
   "backupSettingsAutomaticBackup": "پشتیبان گیری از داده ها",
   "backupSettingsMoneySection": "پشتیبان‌گیری از دارایی",
-  "backupSettingsDataSection": "پشتیبان گیری از داده ها",
+  "backupSettingsDataSection": "یادداشت‌ها و تاریخچه",
   "settingsBackupTitle": "پشتیبان",
   "screenPrivacyUnavailable": "محافظت از صفحه روشن نشد، بنابراین این راز پنهان می‌ماند.",
   "passphraseShow": "نمایش عبارت عبور",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "فاصله‌های ابتدا یا انتها بخشی از عبارت عبور شما هستند.",
   "passphraseBackupPrompt": "برای تأیید پشتیبان خود عبارت عبور را وارد کنید.",
   "passphraseIncorrect": "عبارت عبور نادرست است.",
-  "passphraseWordsIncompleteWarning": "این واژه‌ها به‌تنهایی نمی‌توانند این کیف پول را بازیابی کنند. عبارت عبور را جداگانه نگه دارید."
+  "passphraseWordsIncompleteWarning": "این واژه‌ها به‌تنهایی نمی‌توانند این کیف پول را بازیابی کنند. عبارت عبور را جداگانه نگه دارید.",
+  "backupSettingsRequiresPin": "نیاز به پین دارد"
 }

@@ -8,7 +8,7 @@
   "passphraseLabel": "Suojaussana",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "closeDialogButton": "Sulje",
-  "backupSettingsPhysicalBackup": "Fyysinen varmuuskopio",
+  "backupSettingsPhysicalBackup": "Palautuslause",
   "backupSettingsEncryptedVault": "Salattu holvi",
   "backupSettingsTested": "Testattu",
   "backupSettingsNotTested": "Ei testattu",
@@ -99,7 +99,7 @@
   "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT",
   "backupSettingsAutomaticBackup": "Tietojen varmuuskopiointi",
   "backupSettingsMoneySection": "Varojen varmuuskopiointi",
-  "backupSettingsDataSection": "Tietojen varmuuskopiointi",
+  "backupSettingsDataSection": "Muistiinpanot ja historia",
   "settingsBackupTitle": "Varmuuskopio",
   "screenPrivacyUnavailable": "Näytönsuojausta ei voitu ottaa käyttöön, joten tämä salaisuus pysyy piilossa.",
   "passphraseShow": "Näytä suojaussana",
@@ -107,5 +107,6 @@
   "passphraseWhitespaceWarning": "Alussa tai lopussa olevat välilyönnit ovat osa suojaussanaasi.",
   "passphraseBackupPrompt": "Anna suojaussanasi vahvistaaksesi varmuuskopion.",
   "passphraseIncorrect": "Väärä suojaussana.",
-  "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen."
+  "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen.",
+  "backupSettingsRequiresPin": "Vaatii PIN-koodin"
 }

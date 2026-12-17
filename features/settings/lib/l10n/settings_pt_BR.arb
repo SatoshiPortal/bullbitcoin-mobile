@@ -128,7 +128,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "Estado dos serviços",
+  "settingsServiceStatusTitle": "Status",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +168,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Modo de desenvolvimento",
-  "exchangeTestnetBasicAuthTitle": "Credenciais da exchange testnet",
+  "appSettingsDevModeTitle": "Recursos experimentais",
+  "exchangeTestnetBasicAuthTitle": "Credenciais de Exchange na Testnet",
   "exchangeTestnetBasicAuthDescription": "Autenticação básica HTTP para as páginas web da exchange testnet (login e KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Nome de usuário",
   "exchangeTestnetBasicAuthPasswordLabel": "Senha",
@@ -313,5 +313,27 @@
   "permissionsTitle": "Permissões",
   "settingsSearchPermissionsKeywords": "notificações|tarefas em segundo plano|bateria|alertas",
   "errorReportingConsentTitle": "Enviar relatórios de erros",
-  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas."
+  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas.",
+  "settingsAboutTitle": "Sobre",
+  "settingsAppearanceSection": "Aparência",
+  "settingsBitcoinUnitTitle": "Unidade de Bitcoin",
+  "settingsDangerZoneTitle": "Zona de perigo",
+  "settingsDataBackupTitle": "Backup de dados",
+  "settingsDeveloperNetworkSection": "Rede de desenvolvimento",
+  "settingsEncryptedVaultTitle": "Cofre criptografado",
+  "settingsExperimentalOffMessage": "O app retorna à Mainnet. Silent Payments será revogado. Suas outras escolhas são mantidas.",
+  "settingsExperimentalOffTitle": "Desativar recursos experimentais?",
+  "settingsExperimentalSection": "Experimental",
+  "settingsExperimentalSubtitle": "Desbloqueia recursos experimentais e ferramentas de rede.",
+  "settingsExperimentalTurnOff": "Desativar",
+  "settingsGeneralSection": "Geral",
+  "settingsMoneyBackupSection": "Backup dos fundos",
+  "settingsNotesHistorySection": "Notas e histórico",
+  "settingsPaymentsSection": "Pagamentos",
+  "settingsRecoveryPhraseTitle": "Frase de recuperação",
+  "settingsRequiresPin": "Requer PIN",
+  "settingsSecretToolsSection": "Ferramentas secretas",
+  "settingsSecuritySection": "Segurança",
+  "settingsServersSection": "Servidores",
+  "amountInputTitle": "Entrada de valor padrão"
 }

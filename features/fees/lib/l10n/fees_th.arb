@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "เลือกค่าธรรมเนียมเครือข่าย",
   "sendSubSatVbyteWarning": "ธุรกรรมที่มีอัตราค่าธรรมเนียมต่ำกว่า 1 sat/vB อาจใช้เวลานานขึ้นในการยืนยัน และอาจไม่กระจายไปยังทุกโหนด",
   "electrumDescription": "ค่าธรรมเนียมโดยประมาณจากเซิร์ฟเวอร์ Electrum ของคุณ",
-  "mempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ"
+  "mempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ (Wallet › เซิร์ฟเวอร์).",
+  "feeSourceCaption": "ใช้กับบิตคอยน์เท่านั้น ค่าธรรมเนียม Liquid คงที่ ส่วน Regtest ใช้ Electrum เสมอ",
+  "mempoolDefault": "ค่าเริ่มต้น",
+  "settingsTitle": "แหล่งประมาณค่าธรรมเนียม"
 }

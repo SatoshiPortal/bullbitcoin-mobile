@@ -122,7 +122,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "История на транзакциите",
-  "backupSettingsPhysicalBackup": "Физическо резервно копие",
+  "backupSettingsPhysicalBackup": "Фраза за възстановяване",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -213,7 +213,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Зашифровано хранилище",
+  "backupSettingsEncryptedVault": "Шифрован трезор",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -242,7 +242,7 @@
   "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА",
   "backupSettingsAutomaticBackup": "Архивиране на данни",
   "backupSettingsMoneySection": "Резервно копие на средствата",
-  "backupSettingsDataSection": "Архивиране на данни",
+  "backupSettingsDataSection": "Бележки и история",
   "settingsBackupTitle": "Резервно копие",
   "screenPrivacyUnavailable": "Защитата на екрана не можа да бъде включена, затова тази тайна остава скрита.",
   "passphraseShow": "Покажи паролната фраза",
@@ -250,5 +250,6 @@
   "passphraseWhitespaceWarning": "Интервалите в началото или в края са част от паролната ви фраза.",
   "passphraseBackupPrompt": "Въведете паролната си фраза, за да проверите резервното копие.",
   "passphraseIncorrect": "Грешна паролна фраза.",
-  "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно."
+  "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно.",
+  "backupSettingsRequiresPin": "Изисква ПИН"
 }

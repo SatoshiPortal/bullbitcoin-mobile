@@ -31,7 +31,7 @@
   "testBackupNext": "Про нас",
   "testBackupScreenshot": "Скріншоти",
   "transactionHistoryTitle": "Історія транзакцій",
-  "backupSettingsPhysicalBackup": "Фізичний фон",
+  "backupSettingsPhysicalBackup": "Фраза відновлення",
   "backupWalletHowToDecide": "Як вирішити?",
   "testBackupConfirm": "Підтвердження",
   "testBackupLastBackupTest": "Останнє оновлення: {timestamp}",
@@ -71,7 +71,7 @@
   "testBackupSuccessMessage": "Ви можете відновити доступ до втраченого біткойн-гаманця",
   "backupSettingsTestBackup": "Тест резервного копіювання",
   "backupWalletPhysicalBackupTitle": "Фізична резервна копія",
-  "backupSettingsEncryptedVault": "Зашифрований Vault",
+  "backupSettingsEncryptedVault": "Зашифроване сховище",
   "backupSettingsStartBackup": "Початок резервного копіювання",
   "retry": "Птиця",
   "@retry": {
@@ -98,7 +98,7 @@
   "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ",
   "backupSettingsAutomaticBackup": "Резервне копіювання даних",
   "backupSettingsMoneySection": "Резервна копія коштів",
-  "backupSettingsDataSection": "Резервне копіювання даних",
+  "backupSettingsDataSection": "Нотатки й історія",
   "settingsBackupTitle": "Резервна копія",
   "screenPrivacyUnavailable": "Не вдалося ввімкнути захист екрана, тому цей секрет залишається прихованим.",
   "passphraseShow": "Показати парольну фразу",
@@ -106,5 +106,6 @@
   "passphraseWhitespaceWarning": "Пробіли на початку або в кінці входять до вашої парольної фрази.",
   "passphraseBackupPrompt": "Введіть парольну фразу, щоб перевірити резервну копію.",
   "passphraseIncorrect": "Неправильна парольна фраза.",
-  "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо."
+  "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо.",
+  "backupSettingsRequiresPin": "Потрібен PIN-код"
 }

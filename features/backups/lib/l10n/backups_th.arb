@@ -121,7 +121,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "ประวัติธุรกรรม",
-  "backupSettingsPhysicalBackup": "การสํารองข้อมูลทางกายภาพ",
+  "backupSettingsPhysicalBackup": "วลีกู้คืน",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -216,7 +216,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "การเข้ารหัส",
+  "backupSettingsEncryptedVault": "ตู้นิรภัยเข้ารหัส",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "สำรองกระเป๋าสตางค์ของคุณตอนนี้",
   "backupSettingsAutomaticBackup": "การสำรองข้อมูล",
   "backupSettingsMoneySection": "การสำรองข้อมูลเงิน",
-  "backupSettingsDataSection": "การสำรองข้อมูล",
+  "backupSettingsDataSection": "บันทึกและประวัติ",
   "settingsBackupTitle": "การสำรองข้อมูล",
   "screenPrivacyUnavailable": "ไม่สามารถเปิดการป้องกันหน้าจอได้ ความลับนี้จึงยังถูกซ่อนอยู่",
   "passphraseShow": "แสดงพาสเฟรส",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "ช่องว่างต้นหรือท้ายเป็นส่วนหนึ่งของพาสเฟรสของคุณ",
   "passphraseBackupPrompt": "ป้อนพาสเฟรสของคุณเพื่อตรวจสอบการสำรองข้อมูล",
   "passphraseIncorrect": "พาสเฟรสไม่ถูกต้อง",
-  "passphraseWordsIncompleteWarning": "คำเหล่านี้เพียงอย่างเดียวไม่สามารถกู้คืนกระเป๋าเงินนี้ได้ โปรดเก็บพาสเฟรสแยกไว้"
+  "passphraseWordsIncompleteWarning": "คำเหล่านี้เพียงอย่างเดียวไม่สามารถกู้คืนกระเป๋าเงินนี้ได้ โปรดเก็บพาสเฟรสแยกไว้",
+  "backupSettingsRequiresPin": "ต้องใช้ PIN"
 }

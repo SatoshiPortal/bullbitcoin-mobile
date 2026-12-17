@@ -10,8 +10,8 @@
   "continueButton": "Tiếp tục",
   "passphraseLabel": "Cụm mật khẩu (Passphrase)",
   "closeDialogButton": "Đóng",
-  "backupSettingsPhysicalBackup": "Sao lưu vật lý",
-  "backupSettingsEncryptedVault": "Kho lưu trữ mã hóa",
+  "backupSettingsPhysicalBackup": "Cụm từ khôi phục",
+  "backupSettingsEncryptedVault": "Két mã hóa",
   "backupSettingsTested": "Đã kiểm tra",
   "backupSettingsNotTested": "Chưa kiểm tra",
   "backupSettingsTestBackup": "Kiểm tra sao lưu",
@@ -74,7 +74,7 @@
   "backupWarningTitle": "SAO LƯU VÍ CỦA BẠN NGAY",
   "backupSettingsAutomaticBackup": "Sao lưu dữ liệu",
   "backupSettingsMoneySection": "Sao lưu tiền",
-  "backupSettingsDataSection": "Sao lưu dữ liệu",
+  "backupSettingsDataSection": "Ghi chú và lịch sử",
   "settingsBackupTitle": "Sao lưu",
   "screenPrivacyUnavailable": "Không thể bật bảo vệ màn hình, nên bí mật này vẫn bị ẩn.",
   "passphraseShow": "Hiện cụm mật khẩu",
@@ -82,5 +82,6 @@
   "passphraseWhitespaceWarning": "Khoảng trắng ở đầu hoặc cuối là một phần của cụm mật khẩu.",
   "passphraseBackupPrompt": "Nhập cụm mật khẩu để xác minh bản sao lưu của bạn.",
   "passphraseIncorrect": "Cụm mật khẩu không đúng.",
-  "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng."
+  "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng.",
+  "backupSettingsRequiresPin": "Cần mã PIN"
 }

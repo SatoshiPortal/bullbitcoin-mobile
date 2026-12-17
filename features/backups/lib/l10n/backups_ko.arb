@@ -121,7 +121,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "거래 내역",
-  "backupSettingsPhysicalBackup": "물리적 백업",
+  "backupSettingsPhysicalBackup": "복구 구문",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -216,7 +216,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "암호화된 Vault",
+  "backupSettingsEncryptedVault": "암호화된 금고",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "지금 바로 지갑을 백업하세요",
   "backupSettingsAutomaticBackup": "데이터 백업",
   "backupSettingsMoneySection": "자금 백업",
-  "backupSettingsDataSection": "데이터 백업",
+  "backupSettingsDataSection": "메모 및 기록",
   "settingsBackupTitle": "백업",
   "screenPrivacyUnavailable": "화면 보호를 켜지 못해 이 비밀은 계속 숨겨집니다.",
   "passphraseShow": "패스프레이즈 표시",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "앞이나 뒤의 공백도 패스프레이즈의 일부입니다.",
   "passphraseBackupPrompt": "백업을 확인하려면 패스프레이즈를 입력하세요.",
   "passphraseIncorrect": "패스프레이즈가 올바르지 않습니다.",
-  "passphraseWordsIncompleteWarning": "이 단어만으로는 이 지갑을 복구할 수 없습니다. 패스프레이즈는 따로 보관하세요."
+  "passphraseWordsIncompleteWarning": "이 단어만으로는 이 지갑을 복구할 수 없습니다. 패스프레이즈는 따로 보관하세요.",
+  "backupSettingsRequiresPin": "PIN 필요"
 }

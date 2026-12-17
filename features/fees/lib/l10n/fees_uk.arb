@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "Оберіть послугу",
   "sendSubSatVbyteWarning": "Транзакції з комісією менше 1 sat/vB можуть підтверджуватися довше і можуть не поширитися на всі вузли.",
   "electrumDescription": "Оцінка комісії з вашого сервера Electrum.",
-  "mempoolDescription": "Актуальні ставки комісії з вашого сервера Mempool."
+  "mempoolDescription": "Актуальні ставки комісії з вашого сервера Mempool (Wallet › Сервери).",
+  "feeSourceCaption": "Лише для біткоїна. Комісії Liquid фіксовані; Regtest завжди використовує Electrum.",
+  "mempoolDefault": "Типово",
+  "settingsTitle": "Джерело оцінок комісій"
 }

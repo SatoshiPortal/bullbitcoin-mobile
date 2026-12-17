@@ -430,7 +430,7 @@
   "@statusCheckSilentPayments": {
     "description": "Status label for the configured Silent Payments scan server"
   },
-  "statusCheckTitle": "Service Status",
+  "statusCheckTitle": "Status",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },

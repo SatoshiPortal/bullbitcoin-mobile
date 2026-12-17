@@ -128,7 +128,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "서비스 상태",
+  "settingsServiceStatusTitle": "상태",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +168,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev 모드",
-  "exchangeTestnetBasicAuthTitle": "Testnet 거래소 자격 증명",
+  "appSettingsDevModeTitle": "실험 기능",
+  "exchangeTestnetBasicAuthTitle": "Testnet용 Exchange 인증 정보",
   "exchangeTestnetBasicAuthDescription": "Testnet 거래소 웹 페이지(로그인 및 KYC)를 위한 HTTP 기본 인증.",
   "exchangeTestnetBasicAuthUsernameLabel": "사용자 이름",
   "exchangeTestnetBasicAuthPasswordLabel": "비밀번호",
@@ -313,5 +313,27 @@
   "permissionsTitle": "권한",
   "settingsSearchPermissionsKeywords": "알림|백그라운드 작업|배터리|경고",
   "errorReportingConsentTitle": "오류 보고서 보내기",
-  "errorReportingConsentDescription": "문제 해결에 도움이 되도록 익명 처리된 오류 보고서와 진단 로그를 보냅니다."
+  "errorReportingConsentDescription": "문제 해결에 도움이 되도록 익명 처리된 오류 보고서와 진단 로그를 보냅니다.",
+  "settingsAboutTitle": "앱 정보",
+  "settingsAppearanceSection": "화면 표시",
+  "settingsBitcoinUnitTitle": "비트코인 단위",
+  "settingsDangerZoneTitle": "위험 구역",
+  "settingsDataBackupTitle": "데이터 백업",
+  "settingsDeveloperNetworkSection": "개발자 네트워크",
+  "settingsEncryptedVaultTitle": "암호화된 금고",
+  "settingsExperimentalOffMessage": "앱이 Mainnet으로 돌아갑니다. Silent Payments가 취소됩니다. 다른 선택은 유지됩니다.",
+  "settingsExperimentalOffTitle": "실험 기능을 끄시겠습니까?",
+  "settingsExperimentalSection": "실험용",
+  "settingsExperimentalSubtitle": "실험 기능과 네트워크 도구를 사용할 수 있습니다.",
+  "settingsExperimentalTurnOff": "끄기",
+  "settingsGeneralSection": "일반",
+  "settingsMoneyBackupSection": "자금 백업",
+  "settingsNotesHistorySection": "메모 및 기록",
+  "settingsPaymentsSection": "결제",
+  "settingsRecoveryPhraseTitle": "복구 구문",
+  "settingsRequiresPin": "PIN 필요",
+  "settingsSecretToolsSection": "비밀 도구",
+  "settingsSecuritySection": "보안",
+  "settingsServersSection": "서버",
+  "amountInputTitle": "기본 금액 입력 방식"
 }

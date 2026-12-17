@@ -128,7 +128,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "Υπηρεσίες status",
+  "settingsServiceStatusTitle": "Κατάσταση",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +168,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
-  "exchangeTestnetBasicAuthTitle": "Διαπιστευτήρια ανταλλακτηρίου testnet",
+  "appSettingsDevModeTitle": "Πειραματικές λειτουργίες",
+  "exchangeTestnetBasicAuthTitle": "Διαπιστευτήρια Exchange για το Testnet",
   "exchangeTestnetBasicAuthDescription": "HTTP basic auth για τις ιστοσελίδες του ανταλλακτηρίου testnet (σύνδεση και KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Όνομα χρήστη",
   "exchangeTestnetBasicAuthPasswordLabel": "Κωδικός πρόσβασης",
@@ -313,5 +313,27 @@
   "permissionsTitle": "Άδειες",
   "settingsSearchPermissionsKeywords": "ειδοποιήσεις|εργασίες παρασκηνίου|μπαταρία|ειδοποιήσεις πληρωμών",
   "errorReportingConsentTitle": "Αποστολή αναφορών σφαλμάτων",
-  "errorReportingConsentDescription": "Στείλτε ανωνυμοποιημένες αναφορές σφαλμάτων και αρχεία καταγραφής διαγνωστικών για να βοηθήσετε στη διόρθωση προβλημάτων."
+  "errorReportingConsentDescription": "Στείλτε ανωνυμοποιημένες αναφορές σφαλμάτων και αρχεία καταγραφής διαγνωστικών για να βοηθήσετε στη διόρθωση προβλημάτων.",
+  "settingsAboutTitle": "Σχετικά",
+  "settingsAppearanceSection": "Εμφάνιση",
+  "settingsBitcoinUnitTitle": "Μονάδα Bitcoin",
+  "settingsDangerZoneTitle": "Ζώνη κινδύνου",
+  "settingsDataBackupTitle": "Αντίγραφα ασφαλείας δεδομένων",
+  "settingsDeveloperNetworkSection": "Δίκτυο ανάπτυξης",
+  "settingsEncryptedVaultTitle": "Κρυπτογραφημένο θησαυροφυλάκιο",
+  "settingsExperimentalOffMessage": "Η εφαρμογή επιστρέφει στο Mainnet. Το Silent Payments θα ανακληθεί. Οι άλλες επιλογές παραμένουν.",
+  "settingsExperimentalOffTitle": "Να απενεργοποιηθούν οι πειραματικές λειτουργίες;",
+  "settingsExperimentalSection": "Πειραματικά",
+  "settingsExperimentalSubtitle": "Ξεκλειδώνει πειραματικές λειτουργίες και εργαλεία δικτύου.",
+  "settingsExperimentalTurnOff": "Απενεργοποίηση",
+  "settingsGeneralSection": "Γενικά",
+  "settingsMoneyBackupSection": "Αντίγραφο ασφαλείας χρημάτων",
+  "settingsNotesHistorySection": "Σημειώσεις και ιστορικό",
+  "settingsPaymentsSection": "Πληρωμές",
+  "settingsRecoveryPhraseTitle": "Φράση ανάκτησης",
+  "settingsRequiresPin": "Απαιτεί PIN",
+  "settingsSecretToolsSection": "Μυστικά εργαλεία",
+  "settingsSecuritySection": "Ασφάλεια",
+  "settingsServersSection": "Διακομιστές",
+  "amountInputTitle": "Προεπιλεγμένη εισαγωγή ποσού"
 }

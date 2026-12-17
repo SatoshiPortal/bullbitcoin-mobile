@@ -162,7 +162,7 @@
   "torSettingsStatusConnecting": "Wird verbunden…",
   "electrumDeletePrivacyNotice": "Datenschutzerklärung:\n\nDurch die Verwendung deiner eigenen Node wird sichergestellt, dass keine Dritten deine IP-Adresse mit deinen Transaktionen in Verbindung bringen können. Durch das Löschen deines letzten benutzerdefinierten Servers stellst du eine Verbindung zu einem Bull Bitcoin-Server her.\n",
   "electrumDelete": "Löschen",
-  "statusCheckTitle": "Servicestatus",
+  "statusCheckTitle": "Status",
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "doneButton": "Fertig",
   "electrumNetworkBitcoin": "Bitcoin",

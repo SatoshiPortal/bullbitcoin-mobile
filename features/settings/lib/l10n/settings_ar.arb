@@ -128,7 +128,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "الخدمات",
+  "settingsServiceStatusTitle": "الحالة",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +168,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
-  "exchangeTestnetBasicAuthTitle": "بيانات اعتماد منصة تبادل testnet",
+  "appSettingsDevModeTitle": "الميزات التجريبية",
+  "exchangeTestnetBasicAuthTitle": "بيانات اعتماد Exchange على Testnet",
   "exchangeTestnetBasicAuthDescription": "مصادقة HTTP الأساسية لصفحات ويب منصة تبادل testnet (تسجيل الدخول و KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "اسم المستخدم",
   "exchangeTestnetBasicAuthPasswordLabel": "كلمة المرور",
@@ -313,5 +313,27 @@
   "permissionsTitle": "الأذونات",
   "settingsSearchPermissionsKeywords": "الإشعارات|المهام في الخلفية|البطارية|التنبيهات",
   "errorReportingConsentTitle": "إرسال تقارير الأخطاء",
-  "errorReportingConsentDescription": "أرسل تقارير أخطاء وسجلات تشخيصية مجهولة الهوية للمساعدة في إصلاح المشكلات."
+  "errorReportingConsentDescription": "أرسل تقارير أخطاء وسجلات تشخيصية مجهولة الهوية للمساعدة في إصلاح المشكلات.",
+  "settingsAboutTitle": "حول التطبيق",
+  "settingsAppearanceSection": "المظهر",
+  "settingsBitcoinUnitTitle": "وحدة بيتكوين",
+  "settingsDangerZoneTitle": "منطقة الخطر",
+  "settingsDataBackupTitle": "النسخ الاحتياطي للبيانات",
+  "settingsDeveloperNetworkSection": "شبكة التطوير",
+  "settingsEncryptedVaultTitle": "الخزنة المشفرة",
+  "settingsExperimentalOffMessage": "سيعود التطبيق إلى Mainnet. سيتم إلغاء Silent Payments. ستبقى خياراتك الأخرى.",
+  "settingsExperimentalOffTitle": "هل تريد إيقاف الميزات التجريبية؟",
+  "settingsExperimentalSection": "تجريبي",
+  "settingsExperimentalSubtitle": "يتيح الميزات التجريبية وأدوات الشبكة.",
+  "settingsExperimentalTurnOff": "إيقاف",
+  "settingsGeneralSection": "عام",
+  "settingsMoneyBackupSection": "نسخة احتياطية للأموال",
+  "settingsNotesHistorySection": "الملاحظات والسجل",
+  "settingsPaymentsSection": "المدفوعات",
+  "settingsRecoveryPhraseTitle": "عبارة الاسترداد",
+  "settingsRequiresPin": "يتطلب رمز PIN",
+  "settingsSecretToolsSection": "الأدوات السرية",
+  "settingsSecuritySection": "الأمان",
+  "settingsServersSection": "الخوادم",
+  "amountInputTitle": "إدخال المبلغ الافتراضي"
 }

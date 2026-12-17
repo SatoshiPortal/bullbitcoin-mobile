@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "Ընտրեք ցանցի վճարը",
   "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։",
   "electrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
-  "mempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։"
+  "mempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Wallet › Սերվերներ).",
+  "feeSourceCaption": "Միայն բիթքոինի համար։ Liquid-ի վճարները հաստատուն են, իսկ Regtest-ը միշտ օգտագործում է Electrum։",
+  "mempoolDefault": "Լռելյայն",
+  "settingsTitle": "Վճարի գնահատման աղբյուր"
 }

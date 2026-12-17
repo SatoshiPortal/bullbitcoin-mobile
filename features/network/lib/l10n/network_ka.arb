@@ -107,7 +107,7 @@
   "electrumServerOffline": "ხაზგარეშეა",
   "cancel": "გაუქმება",
   "delete": "წაშლა",
-  "statusCheckTitle": "სერვისის სტატუსი",
+  "statusCheckTitle": "სტატუსი",
   "statusCheckLastChecked": "ბოლო შემოწმება: {time}",
   "statusCheckOnline": "აქტიური",
   "statusCheckOffline": "გამორთული",

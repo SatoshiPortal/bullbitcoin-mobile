@@ -141,7 +141,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "settingsServiceStatusTitle": "Services Status",
+  "settingsServiceStatusTitle": "Sthiti",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -193,8 +193,8 @@
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
-  "exchangeTestnetBasicAuthTitle": "Testnet exchange credentials",
+  "appSettingsDevModeTitle": "Prayogaatmak suvidhayein",
+  "exchangeTestnetBasicAuthTitle": "Testnet ke liye Exchange credentials",
   "exchangeTestnetBasicAuthDescription": "Testnet exchange web pages ke liye HTTP basic auth (login aur KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Username",
   "exchangeTestnetBasicAuthPasswordLabel": "Password",
@@ -344,5 +344,27 @@
   "permissionsTitle": "Anumatiyan",
   "settingsSearchPermissionsKeywords": "notifications|background kaam|battery|alerts",
   "errorReportingConsentTitle": "Error reports bhejein",
-  "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein."
+  "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein.",
+  "settingsAboutTitle": "App ke baare mein",
+  "settingsAppearanceSection": "Dikhawat",
+  "settingsBitcoinUnitTitle": "Bitcoin ikai",
+  "settingsDangerZoneTitle": "Khatre ka kshetra",
+  "settingsDataBackupTitle": "Data backup",
+  "settingsDeveloperNetworkSection": "Developer network",
+  "settingsEncryptedVaultTitle": "Encrypted vault",
+  "settingsExperimentalOffMessage": "App Mainnet par lautega. Silent Payments radd ho jayega. Aapki baaki pasand bani rahengi.",
+  "settingsExperimentalOffTitle": "Prayogaatmak suvidhayein band karein?",
+  "settingsExperimentalSection": "Prayogaatmak",
+  "settingsExperimentalSubtitle": "Prayogaatmak suvidhayein aur network tools kholta hai.",
+  "settingsExperimentalTurnOff": "Band karein",
+  "settingsGeneralSection": "Saamanya",
+  "settingsMoneyBackupSection": "Dhan ka backup",
+  "settingsNotesHistorySection": "Notes aur itihaas",
+  "settingsPaymentsSection": "Bhugtaan",
+  "settingsRecoveryPhraseTitle": "Recovery vakyansh",
+  "settingsRequiresPin": "PIN zaroori hai",
+  "settingsSecretToolsSection": "Gupt upkaran",
+  "settingsSecuritySection": "Suraksha",
+  "settingsServersSection": "Server",
+  "amountInputTitle": "Rakam darj karne ka default tareeqa"
 }

@@ -167,7 +167,7 @@
   "torSettingsStatusConnecting": "Conectando...",
   "electrumDeletePrivacyNotice": "Aviso de privacidade:\n\nUsar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP com suas transações. Ao excluir seu último servidor personalizado, você estará se conectando a um servidor BullBitcoin.\n.\n",
   "electrumDelete": "Excluir",
-  "statusCheckTitle": "Estado de serviço",
+  "statusCheckTitle": "Estado",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "doneButton": "Feito",
   "electrumNetworkBitcoin": "Bitcoin",

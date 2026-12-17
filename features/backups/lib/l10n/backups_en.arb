@@ -1,6 +1,6 @@
 {
   "backupSettingsMoneySection": "Money backup",
-  "backupSettingsDataSection": "Data backup",
+  "backupSettingsDataSection": "Notes & history",
   "backupSettingsAutomaticBackup": "Data backup",
   "@@locale": "en",
   "walletDetailsUnnamedWalletFallback": "Unnamed Wallet",
@@ -35,11 +35,11 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "backupSettingsPhysicalBackup": "Physical Backup",
+  "backupSettingsPhysicalBackup": "Recovery phrase",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "backupSettingsEncryptedVault": "Encrypted Vault",
+  "backupSettingsEncryptedVault": "Encrypted vault",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -332,5 +332,9 @@
   "backupWarningTitle": "BACKUP YOUR WALLET NOW",
   "@backupWarningTitle": {
     "description": "Title for the backup warning bottom sheet"
+  },
+  "backupSettingsRequiresPin": "Requires PIN",
+  "@backupSettingsRequiresPin": {
+    "description": "Settings page copy: Requires PIN"
   }
 }

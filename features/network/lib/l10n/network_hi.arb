@@ -340,7 +340,7 @@
   "@electrumDelete": {
     "description": "Delete button label in delete dialog"
   },
-  "statusCheckTitle": "सेवा की स्थिति",
+  "statusCheckTitle": "स्थिति",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },

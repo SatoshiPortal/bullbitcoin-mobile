@@ -129,7 +129,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "সেবার স্ট্যাটাস",
+  "settingsServiceStatusTitle": "স্থিতি",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -169,8 +169,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "ডেভ মোড",
-  "exchangeTestnetBasicAuthTitle": "Testnet এক্সচেঞ্জ শংসাপত্র",
+  "appSettingsDevModeTitle": "পরীক্ষামূলক ফিচার",
+  "exchangeTestnetBasicAuthTitle": "Testnet-এর জন্য Exchange পরিচয়পত্র",
   "exchangeTestnetBasicAuthDescription": "Testnet এক্সচেঞ্জ ওয়েব পৃষ্ঠার জন্য HTTP বেসিক অথ (লগইন এবং KYC)।",
   "exchangeTestnetBasicAuthUsernameLabel": "ব্যবহারকারীর নাম",
   "exchangeTestnetBasicAuthPasswordLabel": "পাসওয়ার্ড",
@@ -344,5 +344,27 @@
   "permissionsTitle": "অনুমতি",
   "settingsSearchPermissionsKeywords": "বিজ্ঞপ্তি|ব্যাকগ্রাউন্ড কাজ|ব্যাটারি|সতর্কতা",
   "errorReportingConsentTitle": "ত্রুটির প্রতিবেদন পাঠান",
-  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।"
+  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।",
+  "settingsAboutTitle": "অ্যাপ সম্পর্কে",
+  "settingsAppearanceSection": "চেহারা",
+  "settingsBitcoinUnitTitle": "বিটকয়েন একক",
+  "settingsDangerZoneTitle": "বিপদ অঞ্চল",
+  "settingsDataBackupTitle": "ডেটা ব্যাকআপ",
+  "settingsDeveloperNetworkSection": "ডেভেলপার নেটওয়ার্ক",
+  "settingsEncryptedVaultTitle": "এনক্রিপ্ট করা ভল্ট",
+  "settingsExperimentalOffMessage": "অ্যাপ Mainnet-এ ফিরে যাবে। Silent Payments বাতিল হবে। আপনার অন্যান্য পছন্দ অক্ষুণ্ণ থাকবে।",
+  "settingsExperimentalOffTitle": "পরীক্ষামূলক ফিচার বন্ধ করবেন?",
+  "settingsExperimentalSection": "পরীক্ষামূলক",
+  "settingsExperimentalSubtitle": "পরীক্ষামূলক ফিচার ও নেটওয়ার্কের সরঞ্জাম চালু করে।",
+  "settingsExperimentalTurnOff": "বন্ধ করুন",
+  "settingsGeneralSection": "সাধারণ",
+  "settingsMoneyBackupSection": "তহবিলের ব্যাকআপ",
+  "settingsNotesHistorySection": "নোট ও ইতিহাস",
+  "settingsPaymentsSection": "পেমেন্ট",
+  "settingsRecoveryPhraseTitle": "পুনরুদ্ধারের বাক্যাংশ",
+  "settingsRequiresPin": "PIN প্রয়োজন",
+  "settingsSecretToolsSection": "গোপন সরঞ্জাম",
+  "settingsSecuritySection": "নিরাপত্তা",
+  "settingsServersSection": "সার্ভার",
+  "amountInputTitle": "পরিমাণ লেখার ডিফল্ট পদ্ধতি"
 }

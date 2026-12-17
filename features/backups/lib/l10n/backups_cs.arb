@@ -113,7 +113,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "Historie transakcí",
-  "backupSettingsPhysicalBackup": "Fyzické zálohování",
+  "backupSettingsPhysicalBackup": "Obnovovací fráze",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -200,7 +200,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Šifrovaný Vault",
+  "backupSettingsEncryptedVault": "Šifrovaný trezor",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "ZÁLOHUJTE SVOU PENĚŽENKU HNED TEĎ",
   "backupSettingsAutomaticBackup": "Zálohování dat",
   "backupSettingsMoneySection": "Záloha prostředků",
-  "backupSettingsDataSection": "Zálohování dat",
+  "backupSettingsDataSection": "Poznámky a historie",
   "settingsBackupTitle": "Záloha",
   "screenPrivacyUnavailable": "Ochranu obrazovky se nepodařilo zapnout, takže toto tajemství zůstává skryté.",
   "passphraseShow": "Zobrazit heslovou frázi",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "Mezery na začátku nebo na konci jsou součástí vaší heslové fráze.",
   "passphraseBackupPrompt": "Zadejte heslovou frázi pro ověření zálohy.",
   "passphraseIncorrect": "Nesprávná heslová fráze.",
-  "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť."
+  "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť.",
+  "backupSettingsRequiresPin": "Vyžaduje PIN"
 }

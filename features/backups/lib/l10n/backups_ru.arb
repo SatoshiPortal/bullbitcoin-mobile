@@ -30,7 +30,7 @@
   "testBackupScreenshot": "Скриншот",
   "backupWalletTitle": "Назад ваш кошелек",
   "transactionHistoryTitle": "История транзакций",
-  "backupSettingsPhysicalBackup": "Физическая поддержка",
+  "backupSettingsPhysicalBackup": "Фраза восстановления",
   "backupWalletHowToDecide": "Как решить?",
   "testBackupConfirm": "Подтверждение",
   "testBackupLastBackupTest": "Последний тест резервного копирования: {timestamp}",
@@ -98,7 +98,7 @@
   "backupWarningTitle": "СДЕЛАЙТЕ РЕЗЕРВНУЮ КОПИЮ КОШЕЛЬКА СЕЙЧАС",
   "backupSettingsAutomaticBackup": "Резервное копирование данных",
   "backupSettingsMoneySection": "Резервная копия средств",
-  "backupSettingsDataSection": "Резервное копирование данных",
+  "backupSettingsDataSection": "Заметки и история",
   "settingsBackupTitle": "Резервная копия",
   "screenPrivacyUnavailable": "Защиту экрана не удалось включить, поэтому этот секрет остаётся скрытым.",
   "passphraseShow": "Показать парольную фразу",
@@ -106,5 +106,6 @@
   "passphraseWhitespaceWarning": "Пробелы в начале или в конце входят в вашу парольную фразу.",
   "passphraseBackupPrompt": "Введите парольную фразу, чтобы проверить резервную копию.",
   "passphraseIncorrect": "Неверная парольная фраза.",
-  "passphraseWordsIncompleteWarning": "Одни эти слова не восстановят этот кошелёк. Храните парольную фразу отдельно."
+  "passphraseWordsIncompleteWarning": "Одни эти слова не восстановят этот кошелёк. Храните парольную фразу отдельно.",
+  "backupSettingsRequiresPin": "Требуется PIN-код"
 }

@@ -8,8 +8,8 @@
   "passphraseLabel": "Frase de contraseña",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "closeDialogButton": "Cerrar",
-  "backupSettingsPhysicalBackup": "Respaldo Físico",
-  "backupSettingsEncryptedVault": "Bóveda Cifrada",
+  "backupSettingsPhysicalBackup": "Frase de recuperación",
+  "backupSettingsEncryptedVault": "Bóveda cifrada",
   "backupSettingsTested": "Probado",
   "backupSettingsNotTested": "No Probado",
   "backupSettingsTestBackup": "Probar Respaldo",
@@ -96,7 +96,7 @@
   "backupCardTitle": "Protege tus bitcoins.",
   "backupCardSubtitle": "Haz una copia de seguridad de tu billetera ahora.",
   "backupSettingsMoneySection": "Copia de seguridad de los fondos",
-  "backupSettingsDataSection": "Copia de seguridad de los datos",
+  "backupSettingsDataSection": "Notas e historial",
   "backupWarningBackupLater": "NO, ENTIENDO EL RIESGO",
   "backupWarningBackupNow": "SÍ",
   "backupWarningDescription": "Sin una copia de seguridad, perderás el acceso a tus bitcoin si:",
@@ -107,5 +107,6 @@
   "backupWarningLoseReasonLostPhone": "Pierdes tu teléfono",
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
   "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
-  "backupSettingsAutomaticBackup": "Copia de seguridad de datos"
+  "backupSettingsAutomaticBackup": "Copia de seguridad de datos",
+  "backupSettingsRequiresPin": "Requiere PIN"
 }

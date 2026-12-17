@@ -1,6 +1,6 @@
 {
   "backupSettingsMoneySection": "Sauvegarde des fonds",
-  "backupSettingsDataSection": "Sauvegarde des données",
+  "backupSettingsDataSection": "Notes et historique",
   "backupSettingsAutomaticBackup": "Sauvegarde des données",
   "globalDefaultBitcoinWalletLabel": "Bitcoin sécurisé",
   "@@locale": "fr",
@@ -11,8 +11,8 @@
   "passphraseLabel": "Passphrase",
   "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
   "closeDialogButton": "Fermer",
-  "backupSettingsPhysicalBackup": "Sauvegarde physique",
-  "backupSettingsEncryptedVault": "Coffre-fort chiffré",
+  "backupSettingsPhysicalBackup": "Phrase de récupération",
+  "backupSettingsEncryptedVault": "Coffre chiffré",
   "backupSettingsTested": "Testé",
   "backupSettingsNotTested": "Non testé",
   "backupSettingsTestBackup": "Tester la sauvegarde",
@@ -107,5 +107,6 @@
   "backupWarningLoseReasonKeystore": "Votre appareil invalide le keystore lorsque vous modifiez l'authentification de l'écran de verrouillage ou de l'appareil",
   "backupWarningLoseReasonLostPhone": "Vous perdez votre téléphone",
   "backupWarningNoRecovery": "Il n'existe aucun moyen de récupérer votre portefeuille sans sauvegarde.",
-  "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT"
+  "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT",
+  "backupSettingsRequiresPin": "Code PIN requis"
 }

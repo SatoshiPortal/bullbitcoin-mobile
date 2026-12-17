@@ -129,7 +129,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "सेवाओं की स्थिति",
+  "settingsServiceStatusTitle": "स्थिति",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -169,8 +169,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev मोड",
-  "exchangeTestnetBasicAuthTitle": "Testnet एक्सचेंज क्रेडेंशियल",
+  "appSettingsDevModeTitle": "प्रयोगात्मक सुविधाएँ",
+  "exchangeTestnetBasicAuthTitle": "Testnet के लिए Exchange क्रेडेंशियल",
   "exchangeTestnetBasicAuthDescription": "Testnet एक्सचेंज वेब पेजों के लिए HTTP बेसिक ऑथ (लॉगिन और KYC)।",
   "exchangeTestnetBasicAuthUsernameLabel": "उपयोगकर्ता नाम",
   "exchangeTestnetBasicAuthPasswordLabel": "पासवर्ड",
@@ -344,5 +344,27 @@
   "permissionsTitle": "अनुमतियाँ",
   "settingsSearchPermissionsKeywords": "सूचनाएँ|बैकग्राउंड कार्य|बैटरी|अलर्ट",
   "errorReportingConsentTitle": "गड़बड़ी की रिपोर्ट भेजें",
-  "errorReportingConsentDescription": "समस्याएँ ठीक करने में मदद के लिए पहचान हटाकर गड़बड़ी की रिपोर्ट और डायग्नोस्टिक लॉग भेजें।"
+  "errorReportingConsentDescription": "समस्याएँ ठीक करने में मदद के लिए पहचान हटाकर गड़बड़ी की रिपोर्ट और डायग्नोस्टिक लॉग भेजें।",
+  "settingsAboutTitle": "ऐप के बारे में",
+  "settingsAppearanceSection": "दिखावट",
+  "settingsBitcoinUnitTitle": "बिटकॉइन इकाई",
+  "settingsDangerZoneTitle": "ख़तरे का क्षेत्र",
+  "settingsDataBackupTitle": "डेटा बैकअप",
+  "settingsDeveloperNetworkSection": "डेवलपर नेटवर्क",
+  "settingsEncryptedVaultTitle": "एन्क्रिप्टेड वॉल्ट",
+  "settingsExperimentalOffMessage": "ऐप Mainnet पर लौटेगा। Silent Payments रद्द हो जाएगा। आपकी बाकी पसंद बनी रहेंगी।",
+  "settingsExperimentalOffTitle": "प्रयोगात्मक सुविधाएँ बंद करें?",
+  "settingsExperimentalSection": "प्रयोगात्मक",
+  "settingsExperimentalSubtitle": "प्रयोगात्मक सुविधाएँ और नेटवर्क उपकरण खोलता है।",
+  "settingsExperimentalTurnOff": "बंद करें",
+  "settingsGeneralSection": "सामान्य",
+  "settingsMoneyBackupSection": "धन का बैकअप",
+  "settingsNotesHistorySection": "नोट्स और इतिहास",
+  "settingsPaymentsSection": "भुगतान",
+  "settingsRecoveryPhraseTitle": "रिकवरी वाक्यांश",
+  "settingsRequiresPin": "PIN ज़रूरी है",
+  "settingsSecretToolsSection": "गुप्त उपकरण",
+  "settingsSecuritySection": "सुरक्षा",
+  "settingsServersSection": "सर्वर",
+  "amountInputTitle": "राशि दर्ज करने का डिफ़ॉल्ट तरीका"
 }

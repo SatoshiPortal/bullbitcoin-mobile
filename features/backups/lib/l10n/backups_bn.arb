@@ -121,7 +121,7 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "backupSettingsPhysicalBackup": "শারীরিক ব্যাকআপ",
+  "backupSettingsPhysicalBackup": "পুনরুদ্ধারের বাক্যাংশ",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -216,7 +216,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "এনক্রিপ্টেড ভল্ট",
+  "backupSettingsEncryptedVault": "এনক্রিপ্ট করা ভল্ট",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -246,7 +246,7 @@
   "backupWarningTitle": "এখনই আপনার ওয়ালেট ব্যাকআপ করুন",
   "backupSettingsAutomaticBackup": "ডেটা ব্যাকআপ",
   "backupSettingsMoneySection": "অর্থের ব্যাকআপ",
-  "backupSettingsDataSection": "ডেটা ব্যাকআপ",
+  "backupSettingsDataSection": "নোট ও ইতিহাস",
   "settingsBackupTitle": "ব্যাকআপ",
   "screenPrivacyUnavailable": "স্ক্রিন সুরক্ষা চালু করা যায়নি, তাই এই গোপন তথ্য লুকানোই থাকে।",
   "passphraseShow": "পাসফ্রেজ দেখান",
@@ -254,5 +254,6 @@
   "passphraseWhitespaceWarning": "শুরু বা শেষের ফাঁকা স্থান আপনার পাসফ্রেজের অংশ।",
   "passphraseBackupPrompt": "আপনার ব্যাকআপ যাচাই করতে পাসফ্রেজ দিন।",
   "passphraseIncorrect": "ভুল পাসফ্রেজ।",
-  "passphraseWordsIncompleteWarning": "একা এই শব্দগুলো এই ওয়ালেট পুনরুদ্ধার করতে পারে না। আপনার পাসফ্রেজ আলাদাভাবে রাখুন।"
+  "passphraseWordsIncompleteWarning": "একা এই শব্দগুলো এই ওয়ালেট পুনরুদ্ধার করতে পারে না। আপনার পাসফ্রেজ আলাদাভাবে রাখুন।",
+  "backupSettingsRequiresPin": "PIN প্রয়োজন"
 }

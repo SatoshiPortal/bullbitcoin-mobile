@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "Selecione a taxa de rede",
   "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós.",
   "electrumDescription": "Estimativa da taxa do seu servidor Electrum.",
-  "mempoolDescription": "Taxas em tempo real do seu servidor Mempool."
+  "mempoolDescription": "Taxas em tempo real do seu servidor Mempool (Wallet › Servidores).",
+  "feeSourceCaption": "Só para Bitcoin. As taxas da Liquid são fixas; Regtest sempre usa Electrum.",
+  "mempoolDefault": "Padrão",
+  "settingsTitle": "Fonte da estimativa de taxas"
 }

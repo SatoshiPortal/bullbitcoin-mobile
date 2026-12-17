@@ -162,7 +162,7 @@
   "electrumServerOffline": "Hors ligne",
   "cancel": "Annuler",
   "delete": "Supprimer",
-  "statusCheckTitle": "État des Services",
+  "statusCheckTitle": "État des services",
   "statusCheckLastChecked": "Dernière vérification : {time}",
   "@statusCheckLastChecked": {
     "placeholders": {

@@ -109,7 +109,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "سجل المعاملات",
-  "backupSettingsPhysicalBackup": "الدعم المادي",
+  "backupSettingsPhysicalBackup": "عبارة الاسترداد",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن",
   "backupSettingsAutomaticBackup": "النسخ الاحتياطي للبيانات",
   "backupSettingsMoneySection": "النسخ الاحتياطي للأموال",
-  "backupSettingsDataSection": "النسخ الاحتياطي للبيانات",
+  "backupSettingsDataSection": "الملاحظات والسجل",
   "settingsBackupTitle": "النسخ الاحتياطي",
   "screenPrivacyUnavailable": "تعذّر تشغيل حماية الشاشة، لذلك يبقى هذا السر مخفيًا.",
   "passphraseShow": "إظهار عبارة المرور",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "المسافات في البداية أو النهاية جزء من عبارة المرور.",
   "passphraseBackupPrompt": "أدخل عبارة المرور للتحقق من نسختك الاحتياطية.",
   "passphraseIncorrect": "عبارة المرور غير صحيحة.",
-  "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة."
+  "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة.",
+  "backupSettingsRequiresPin": "يتطلب رمز PIN"
 }

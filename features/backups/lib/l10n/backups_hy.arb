@@ -10,7 +10,7 @@
   "continueButton": "Շարունակել",
   "passphraseLabel": "Passphrase",
   "closeDialogButton": "Փակել",
-  "backupSettingsPhysicalBackup": "Ֆիզիկական պահուստ",
+  "backupSettingsPhysicalBackup": "Վերականգնման արտահայտություն",
   "backupSettingsEncryptedVault": "Գաղտնագրված պահոց",
   "backupSettingsTested": "Ստուգված",
   "backupSettingsNotTested": "Չստուգված",
@@ -74,7 +74,7 @@
   "backupWarningTitle": "ՀԻՄԱ ՊԱՀՈՒՍՏԱՎՈՐԵՔ ՁԵՐ ԴՐԱՄԱՊԱՆԱԿԸ",
   "backupSettingsAutomaticBackup": "Տվյալների կրկնօրինակում",
   "backupSettingsMoneySection": "Միջոցների պահուստավորում",
-  "backupSettingsDataSection": "Տվյալների կրկնօրինակում",
+  "backupSettingsDataSection": "Նշումներ և պատմություն",
   "settingsBackupTitle": "Պահուստ",
   "screenPrivacyUnavailable": "Էկրանի պաշտպանությունը չհաջողվեց միացնել, ուստի այս գաղտնիքը մնում է թաքնված։",
   "passphraseShow": "Ցուցադրել փասֆրազը",
@@ -82,5 +82,6 @@
   "passphraseWhitespaceWarning": "Սկզբի կամ վերջի բացատները ձեր փասֆրազի մասն են։",
   "passphraseBackupPrompt": "Մուտքագրեք ձեր փասֆրազը՝ պահուստը ստուգելու համար։",
   "passphraseIncorrect": "Սխալ փասֆրազ։",
-  "passphraseWordsIncompleteWarning": "Միայն այս բառերը չեն կարող վերականգնել այս դրամապանակը։ Պահեք փասֆրազը առանձին։"
+  "passphraseWordsIncompleteWarning": "Միայն այս բառերը չեն կարող վերականգնել այս դրամապանակը։ Պահեք փասֆրազը առանձին։",
+  "backupSettingsRequiresPin": "Պահանջվում է PIN"
 }

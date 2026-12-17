@@ -129,7 +129,7 @@
       }
     }
   },
-  "backupSettingsPhysicalBackup": "Backup físico",
+  "backupSettingsPhysicalBackup": "Frase de recuperação",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -207,7 +207,7 @@
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
   },
-  "backupSettingsEncryptedVault": "Vault criptografado",
+  "backupSettingsEncryptedVault": "Cofre criptografado",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA",
   "backupSettingsAutomaticBackup": "Backup de dados",
   "backupSettingsMoneySection": "Backup do dinheiro",
-  "backupSettingsDataSection": "Backup de dados",
+  "backupSettingsDataSection": "Notas e histórico",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "A proteção de tela não pôde ser ativada, por isso este segredo fica oculto.",
   "passphraseShow": "Mostrar passphrase",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "Espaços no início ou no fim fazem parte da sua passphrase.",
   "passphraseBackupPrompt": "Digite sua passphrase para verificar seu backup.",
   "passphraseIncorrect": "Passphrase incorreta.",
-  "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente."
+  "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente.",
+  "backupSettingsRequiresPin": "Requer PIN"
 }

@@ -252,7 +252,7 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "statusCheckTitle": "সার্ভিসের অবস্থা",
+  "statusCheckTitle": "স্থিতি",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },

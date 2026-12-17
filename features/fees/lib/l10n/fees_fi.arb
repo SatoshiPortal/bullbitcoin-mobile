@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "Valitse verkkokulujen taso",
   "sendSubSatVbyteWarning": "Alle 1 sat/vB -transaktioiden vahvistuminen voi kestää kauemmin, eivätkä ne välttämättä leviä kaikkiin solmuihin.",
   "electrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
-  "mempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi."
+  "mempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Wallet › Palvelimet).",
+  "feeSourceCaption": "Vain Bitcoinille. Liquidin kulut ovat kiinteät; Regtest käyttää aina Electrumia.",
+  "mempoolDefault": "Oletus",
+  "settingsTitle": "Maksuarvion lähde"
 }

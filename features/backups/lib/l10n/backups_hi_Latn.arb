@@ -33,11 +33,11 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "backupSettingsPhysicalBackup": "Physical Backup",
+  "backupSettingsPhysicalBackup": "Recovery vakyansh",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "backupSettingsEncryptedVault": "Encrypted Vault",
+  "backupSettingsEncryptedVault": "Encrypted vault",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -246,7 +246,7 @@
   "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
   "backupSettingsAutomaticBackup": "Data backup",
   "backupSettingsMoneySection": "Money backup",
-  "backupSettingsDataSection": "Data backup",
+  "backupSettingsDataSection": "Notes aur itihaas",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "Screen protection on nahi ho saki, isliye yeh secret chhipa rehta hai.",
   "passphraseShow": "Passphrase dikhayein",
@@ -254,5 +254,6 @@
   "passphraseWhitespaceWarning": "Shuru ya aakhir ki spaces aapke Passphrase ka hissa hain.",
   "passphraseBackupPrompt": "Apna backup verify karne ke liye apna Passphrase enter karein.",
   "passphraseIncorrect": "Galat Passphrase.",
-  "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein."
+  "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein.",
+  "backupSettingsRequiresPin": "PIN zaroori hai"
 }

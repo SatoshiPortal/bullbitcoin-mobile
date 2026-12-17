@@ -121,7 +121,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "İşlem geçmişi",
-  "backupSettingsPhysicalBackup": "Fiziksel yedekleme",
+  "backupSettingsPhysicalBackup": "Kurtarma ifadesi",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -216,7 +216,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Encrypted Vault",
+  "backupSettingsEncryptedVault": "Şifreli kasa",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -245,7 +245,7 @@
   "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN",
   "backupSettingsAutomaticBackup": "Veri yedekleme",
   "backupSettingsMoneySection": "Para yedekleme",
-  "backupSettingsDataSection": "Veri yedekleme",
+  "backupSettingsDataSection": "Notlar ve geçmiş",
   "settingsBackupTitle": "Yedekleme",
   "screenPrivacyUnavailable": "Ekran koruması açılamadı, bu yüzden bu gizli değer gizli kalıyor.",
   "passphraseShow": "Parolayı göster",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "Baştaki veya sondaki boşluklar parolanızın parçasıdır.",
   "passphraseBackupPrompt": "Yedeğinizi doğrulamak için parolanızı girin.",
   "passphraseIncorrect": "Parola yanlış.",
-  "passphraseWordsIncompleteWarning": "Bu sözcükler tek başına bu cüzdanı geri yükleyemez. Parolanızı ayrı yerde saklayın."
+  "passphraseWordsIncompleteWarning": "Bu sözcükler tek başına bu cüzdanı geri yükleyemez. Parolanızı ayrı yerde saklayın.",
+  "backupSettingsRequiresPin": "PIN gerekli"
 }

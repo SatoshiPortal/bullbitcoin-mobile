@@ -49,7 +49,7 @@
     "description": "AppBar title for main backup options screen"
   },
   "transactionHistoryTitle": "Ιστορικό συναλλαγών",
-  "backupSettingsPhysicalBackup": "Φυσικό Backup",
+  "backupSettingsPhysicalBackup": "Φράση ανάκτησης",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -85,7 +85,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Κατακρυπτόμενος Vault",
+  "backupSettingsEncryptedVault": "Κρυπτογραφημένο θησαυροφυλάκιο",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -243,9 +243,9 @@
   "backupWarningLoseReasonLostPhone": "Χάσετε το τηλέφωνό σας",
   "backupWarningNoRecovery": "Δεν υπάρχει τρόπος να ανακτήσετε το πορτοφόλι σας χωρίς αντίγραφο ασφαλείας.",
   "backupWarningTitle": "ΔΗΜΙΟΥΡΓΗΣΤΕ ΑΝΤΙΓΡΑΦΟ ΑΣΦΑΛΕΙΑΣ ΤΩΡΑ",
-  "backupSettingsAutomaticBackup": "Δημιουργία αντιγράφων ασφαλείας δεδομένων",
+  "backupSettingsAutomaticBackup": "Αντίγραφα ασφαλείας δεδομένων",
   "backupSettingsMoneySection": "Αντίγραφο κεφαλαίων",
-  "backupSettingsDataSection": "Αντίγραφα ασφαλείας δεδομένων",
+  "backupSettingsDataSection": "Σημειώσεις και ιστορικό",
   "settingsBackupTitle": "Αντίγραφα ασφαλείας",
   "screenPrivacyUnavailable": "Δεν ήταν δυνατή η ενεργοποίηση της προστασίας οθόνης, οπότε αυτό το μυστικό παραμένει κρυφό.",
   "passphraseShow": "Εμφάνιση φράσης πρόσβασης",
@@ -253,5 +253,6 @@
   "passphraseWhitespaceWarning": "Τα κενά στην αρχή ή στο τέλος είναι μέρος της φράσης πρόσβασής σας.",
   "passphraseBackupPrompt": "Εισαγάγετε τη φράση πρόσβασής σας για να επαληθεύσετε το αντίγραφό σας.",
   "passphraseIncorrect": "Λανθασμένη φράση πρόσβασης.",
-  "passphraseWordsIncompleteWarning": "Αυτές οι λέξεις μόνες τους δεν μπορούν να επαναφέρουν αυτό το πορτοφόλι. Κρατήστε τη φράση πρόσβασης ξεχωριστά."
+  "passphraseWordsIncompleteWarning": "Αυτές οι λέξεις μόνες τους δεν μπορούν να επαναφέρουν αυτό το πορτοφόλι. Κρατήστε τη φράση πρόσβασης ξεχωριστά.",
+  "backupSettingsRequiresPin": "Απαιτεί PIN"
 }

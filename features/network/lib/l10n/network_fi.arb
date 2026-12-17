@@ -162,7 +162,7 @@
   "electrumServerOffline": "Poissa käytöstä",
   "cancel": "Peruuta",
   "delete": "Poista",
-  "statusCheckTitle": "Palvelun tila",
+  "statusCheckTitle": "Tila",
   "statusCheckLastChecked": "Viimeksi tarkistettu: {time}",
   "@statusCheckLastChecked": {
     "placeholders": {

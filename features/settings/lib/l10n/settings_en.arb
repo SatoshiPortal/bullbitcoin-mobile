@@ -160,7 +160,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "settingsServiceStatusTitle": "Service Status",
+  "settingsServiceStatusTitle": "Status",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -212,11 +212,11 @@
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
+  "appSettingsDevModeTitle": "Experimental features",
   "@appSettingsDevModeTitle": {
     "description": "Title for the developer mode toggle in app settings"
   },
-  "exchangeTestnetBasicAuthTitle": "Testnet exchange credentials",
+  "exchangeTestnetBasicAuthTitle": "Exchange testnet credentials",
   "@exchangeTestnetBasicAuthTitle": {
     "description": "Title for the testnet exchange basic auth credentials tile and dialog"
   },
@@ -686,7 +686,7 @@
   },
   "amountInputBitcoin": "Bitcoin",
   "@amountInputBitcoin": {},
-  "amountInputTitle": "Enter amounts in",
+  "amountInputTitle": "Default amount input",
   "@amountInputTitle": {},
   "statisticsConsentTitle": "Share usage statistics",
   "@statisticsConsentTitle": {},
@@ -699,5 +699,89 @@
   "errorReportingConsentTitle": "Send error reports",
   "@errorReportingConsentTitle": {},
   "errorReportingConsentDescription": "Send anonymized error reports and diagnostic logs to help fix issues.",
-  "@errorReportingConsentDescription": {}
+  "@errorReportingConsentDescription": {},
+  "settingsAboutTitle": "About",
+  "@settingsAboutTitle": {
+    "description": "Settings page copy: About"
+  },
+  "settingsAppearanceSection": "Appearance",
+  "@settingsAppearanceSection": {
+    "description": "Settings page copy: Appearance"
+  },
+  "settingsBitcoinUnitTitle": "Bitcoin unit",
+  "@settingsBitcoinUnitTitle": {
+    "description": "Settings page copy: Bitcoin unit"
+  },
+  "settingsDangerZoneTitle": "Danger Zone",
+  "@settingsDangerZoneTitle": {
+    "description": "Settings page copy: Danger Zone"
+  },
+  "settingsDataBackupTitle": "Data backup",
+  "@settingsDataBackupTitle": {
+    "description": "Settings page copy: Data backup"
+  },
+  "settingsDeveloperNetworkSection": "Developer network",
+  "@settingsDeveloperNetworkSection": {
+    "description": "Settings page copy: Developer network"
+  },
+  "settingsEncryptedVaultTitle": "Encrypted vault",
+  "@settingsEncryptedVaultTitle": {
+    "description": "Settings page copy: Encrypted vault"
+  },
+  "settingsExperimentalOffMessage": "The app returns to Mainnet. Silent Payments will be revoked. Your other choices are kept.",
+  "@settingsExperimentalOffMessage": {
+    "description": "Settings page copy: The app returns to Mainnet. Silent Payments will be revoked. Your other choices are kept."
+  },
+  "settingsExperimentalOffTitle": "Turn off experimental features?",
+  "@settingsExperimentalOffTitle": {
+    "description": "Settings page copy: Turn off experimental features?"
+  },
+  "settingsExperimentalSection": "Experimental",
+  "@settingsExperimentalSection": {
+    "description": "Settings page copy: Experimental"
+  },
+  "settingsExperimentalSubtitle": "Unlocks experimental features and network tools.",
+  "@settingsExperimentalSubtitle": {
+    "description": "Settings page copy: Unlocks experimental features and network tools."
+  },
+  "settingsExperimentalTurnOff": "Turn off",
+  "@settingsExperimentalTurnOff": {
+    "description": "Settings page copy: Turn off"
+  },
+  "settingsGeneralSection": "General",
+  "@settingsGeneralSection": {
+    "description": "Settings page copy: General"
+  },
+  "settingsMoneyBackupSection": "Money backup",
+  "@settingsMoneyBackupSection": {
+    "description": "Settings page copy: Money backup"
+  },
+  "settingsNotesHistorySection": "Notes & history",
+  "@settingsNotesHistorySection": {
+    "description": "Settings page copy: Notes & history"
+  },
+  "settingsPaymentsSection": "Payments",
+  "@settingsPaymentsSection": {
+    "description": "Settings page copy: Payments"
+  },
+  "settingsRecoveryPhraseTitle": "Recovery phrase",
+  "@settingsRecoveryPhraseTitle": {
+    "description": "Settings page copy: Recovery phrase"
+  },
+  "settingsRequiresPin": "Requires PIN",
+  "@settingsRequiresPin": {
+    "description": "Settings page copy: Requires PIN"
+  },
+  "settingsSecretToolsSection": "Secret tools",
+  "@settingsSecretToolsSection": {
+    "description": "Settings page copy: Secret tools"
+  },
+  "settingsSecuritySection": "Security",
+  "@settingsSecuritySection": {
+    "description": "Settings page copy: Security"
+  },
+  "settingsServersSection": "Servers",
+  "@settingsServersSection": {
+    "description": "Settings page copy: Servers"
+  }
 }

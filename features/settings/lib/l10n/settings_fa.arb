@@ -136,7 +136,7 @@
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "خدمات وضعیت",
+  "settingsServiceStatusTitle": "وضعیت",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -176,8 +176,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Mode",
-  "exchangeTestnetBasicAuthTitle": "اعتبارنامه‌های صرافی testnet",
+  "appSettingsDevModeTitle": "ویژگی‌های آزمایشی",
+  "exchangeTestnetBasicAuthTitle": "اعتبارنامهٔ Exchange در Testnet",
   "exchangeTestnetBasicAuthDescription": "احراز هویت پایه HTTP برای صفحات وب صرافی testnet (ورود و KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "نام کاربری",
   "exchangeTestnetBasicAuthPasswordLabel": "گذرواژه",
@@ -313,5 +313,27 @@
   "permissionsTitle": "مجوزها",
   "settingsSearchPermissionsKeywords": "اعلان‌ها|وظایف پس‌زمینه|باتری|هشدارها",
   "errorReportingConsentTitle": "ارسال گزارش‌های خطا",
-  "errorReportingConsentDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید."
+  "errorReportingConsentDescription": "برای کمک به رفع مشکلات، گزارش‌های خطا و گزارش‌های تشخیصی ناشناس ارسال کنید.",
+  "settingsAboutTitle": "درباره",
+  "settingsAppearanceSection": "ظاهر",
+  "settingsBitcoinUnitTitle": "واحد بیت‌کوین",
+  "settingsDangerZoneTitle": "ناحیهٔ خطر",
+  "settingsDataBackupTitle": "پشتیبان گیری از داده ها",
+  "settingsDeveloperNetworkSection": "شبکهٔ توسعه",
+  "settingsEncryptedVaultTitle": "گاوصندوق رمزگذاری‌شده",
+  "settingsExperimentalOffMessage": "برنامه به Mainnet برمی‌گردد. Silent Payments لغو می‌شود. سایر انتخاب‌ها حفظ می‌شوند.",
+  "settingsExperimentalOffTitle": "ویژگی‌های آزمایشی خاموش شوند؟",
+  "settingsExperimentalSection": "آزمایشی",
+  "settingsExperimentalSubtitle": "ویژگی‌های آزمایشی و ابزارهای شبکه را فعال می‌کند.",
+  "settingsExperimentalTurnOff": "خاموش کردن",
+  "settingsGeneralSection": "عمومی",
+  "settingsMoneyBackupSection": "پشتیبان دارایی",
+  "settingsNotesHistorySection": "یادداشت‌ها و تاریخچه",
+  "settingsPaymentsSection": "پرداخت‌ها",
+  "settingsRecoveryPhraseTitle": "عبارت بازیابی",
+  "settingsRequiresPin": "نیاز به پین دارد",
+  "settingsSecretToolsSection": "ابزارهای محرمانه",
+  "settingsSecuritySection": "امنیت",
+  "settingsServersSection": "سرورها",
+  "amountInputTitle": "ورود پیش‌فرض مبلغ"
 }

@@ -1,9 +1,9 @@
 {
-  "settingsTitle": "Bitcoin fee source",
+  "settingsTitle": "Fee estimates source",
   "electrumLabel": "Electrum",
   "mempoolLabel": "Mempool",
   "electrumDescription": "Fee estimate from your Electrum server.",
-  "mempoolDescription": "Live fee rates from your Mempool server.",
+  "mempoolDescription": "Live fee rates from your Mempool server (Wallet › Servers).",
   "loadError": "Could not load the fee source.",
   "saveError": "Could not save this choice. Your previous source is still active.",
   "retry": "Retry",
@@ -82,5 +82,13 @@
   "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions may take longer to confirm and may not propagate to all nodes.",
   "@sendSubSatVbyteWarning": {
     "description": "Warning shown under the custom fee input when the user picks a fee rate between 0.1 and 1 sat/vByte"
+  },
+  "feeSourceCaption": "Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.",
+  "@feeSourceCaption": {
+    "description": "Settings page copy: Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum."
+  },
+  "mempoolDefault": "Default",
+  "@mempoolDefault": {
+    "description": "Settings page copy: Default"
   }
 }

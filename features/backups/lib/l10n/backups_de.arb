@@ -30,7 +30,7 @@
   "testBackupScreenshot": "Screenshot",
   "backupWalletTitle": "Sichere deine Wallet",
   "transactionHistoryTitle": "Transaktionsverlauf",
-  "backupSettingsPhysicalBackup": "Physische Sicherung",
+  "backupSettingsPhysicalBackup": "Wiederherstellungsphrase",
   "backupWalletHowToDecide": "Wie entscheiden?",
   "testBackupConfirm": "Bestätigen",
   "testBackupLastBackupTest": "Letzter Sicherungstest: {timestamp}",
@@ -102,9 +102,10 @@
   "backupWarningTitle": "SICHERE DEINE WALLET JETZT",
   "backupSettingsAutomaticBackup": "Datensicherung",
   "backupSettingsMoneySection": "Geldsicherung",
-  "backupSettingsDataSection": "Datensicherung",
+  "backupSettingsDataSection": "Notizen und Verlauf",
   "passphraseWhitespaceWarning": "Leerzeichen am Anfang oder Ende gehören zu deiner Passphrase.",
   "passphraseBackupPrompt": "Gib deine Passphrase ein, um deine Sicherung zu prüfen.",
   "passphraseIncorrect": "Falsche Passphrase.",
-  "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf."
+  "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf.",
+  "backupSettingsRequiresPin": "PIN erforderlich"
 }

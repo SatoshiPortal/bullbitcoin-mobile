@@ -10,8 +10,8 @@
   "continueButton": "Endelea",
   "passphraseLabel": "Passphrase",
   "closeDialogButton": "Funga",
-  "backupSettingsPhysicalBackup": "Nakala Rudufu ya Kimwili",
-  "backupSettingsEncryptedVault": "Hifadhi Iliyosimbwa",
+  "backupSettingsPhysicalBackup": "Maneno ya urejeshaji",
+  "backupSettingsEncryptedVault": "Hifadhi iliyosimbwa",
   "backupSettingsTested": "Imejaribiwa",
   "backupSettingsNotTested": "Haijajaribiwa",
   "backupSettingsTestBackup": "Jaribu Nakala Rudufu",
@@ -74,7 +74,7 @@
   "backupWarningTitle": "HIFADHI NAKALA YA POCHI YAKO SASA",
   "backupSettingsAutomaticBackup": "Hifadhi nakala ya data",
   "backupSettingsMoneySection": "Nakala rudufu ya fedha",
-  "backupSettingsDataSection": "Hifadhi nakala ya data",
+  "backupSettingsDataSection": "Madokezo na historia",
   "settingsBackupTitle": "Nakala rudufu",
   "screenPrivacyUnavailable": "Ulinzi wa skrini haukuweza kuwashwa, kwa hiyo siri hii inabaki imefichwa.",
   "passphraseShow": "Onyesha kifungu cha siri",
@@ -82,5 +82,6 @@
   "passphraseWhitespaceWarning": "Nafasi za mwanzo au mwisho ni sehemu ya kifungu chako cha siri.",
   "passphraseBackupPrompt": "Weka kifungu chako cha siri ili kuthibitisha nakala rudufu yako.",
   "passphraseIncorrect": "Kifungu cha siri si sahihi.",
-  "passphraseWordsIncompleteWarning": "Maneno haya pekee hayawezi kurejesha pochi hii. Hifadhi kifungu chako cha siri kando."
+  "passphraseWordsIncompleteWarning": "Maneno haya pekee hayawezi kurejesha pochi hii. Hifadhi kifungu chako cha siri kando.",
+  "backupSettingsRequiresPin": "PIN inahitajika"
 }
