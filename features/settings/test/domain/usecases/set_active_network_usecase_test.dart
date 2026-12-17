@@ -154,6 +154,36 @@ void main() {
     expect(result.failure.logMessage, isNot(contains('storage details')));
   });
 
+  test(
+    'authorization lost between the read and write is a consent failure',
+    () async {
+      when(repository.fetch).thenAnswer(
+        (_) async => const Ok(
+          SettingsEntity(
+            environment: Environment.mainnet,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'CAD',
+            isSuperuser: true,
+            isDevModeEnabled: true,
+          ),
+        ),
+      );
+      when(() => repository.setEnvironment(Environment.testnet)).thenAnswer(
+        (_) async => const Err(PreferencesEnvironmentUnauthorizedFailure()),
+      );
+
+      expect(
+        await usecase.execute(NetworkEnv.testnet),
+        isA<Err<void, SettingsFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<SettingsConsentFailure>(),
+        ),
+      );
+      verify(() => repository.setEnvironment(Environment.testnet)).called(1);
+    },
+  );
+
   test('historical settings project to primitives without renaming values', () {
     for (final environment in Environment.values) {
       final settings = SettingsEntity(

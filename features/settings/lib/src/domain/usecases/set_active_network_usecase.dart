@@ -78,7 +78,10 @@ class SetActiveNetworkUsecase {
         log.config('Active network saved network=${network.name}');
         return const Ok(null);
       },
-      (_) {
+      (failure) {
+        if (failure is PreferencesEnvironmentUnauthorizedFailure) {
+          return const Err(SettingsConsentFailure());
+        }
         return const Err(SettingsStorageFailure());
       },
     );

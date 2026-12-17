@@ -289,14 +289,26 @@ class SettingsCubit extends Cubit<SettingsState> {
     final settings = state.storedSettings;
     log.config('Superuser mode toggled: $active was ${settings?.isSuperuser}');
     final result = await _setIsSuperuserUsecase.execute(active);
+    if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(state.copyWith(failure: failure));
       return;
     }
 
+    final currentSettings = state.storedSettings;
+    if (currentSettings == null) return;
+    final resetsNetwork = !active && !currentSettings.environment.isMainnet;
     emit(
       state.copyWith(
-        storedSettings: state.storedSettings?.copyWith(isSuperuser: active),
+        storedSettings: currentSettings.copyWith(
+          isSuperuser: active,
+          environment: resetsNetwork
+              ? Environment.mainnet
+              : currentSettings.environment,
+          isDevModeEnabled: resetsNetwork
+              ? false
+              : currentSettings.isDevModeEnabled,
+        ),
       ),
     );
   }
