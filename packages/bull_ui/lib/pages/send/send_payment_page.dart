@@ -84,6 +84,7 @@ Widget sendFixedAmountField(
 Widget sendBalanceLine(BuildContext context, String label, Widget balance) =>
     Wrap(
       spacing: BullSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           label,
@@ -97,12 +98,23 @@ Widget sendBalanceValue(String text, TextStyle style, VoidCallback onTap) =>
     Semantics(
       button: true,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Text(
-          text,
-          textAlign: TextAlign.end,
-          style: style.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BullSizes.touchTarget,
+            minHeight: BullSizes.touchTarget,
+          ),
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              text,
+              textAlign: TextAlign.end,
+              style: style.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
         ),
       ),
