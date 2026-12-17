@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Amount: High se Low",
+  "coinsSort": "Kram",
+  "coinsSortAmountDesc": "Sabse bade",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Amount: Low se High",
+  "coinsSortAmountAsc": "Sabse chhote",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Date: Sabse naya",
+  "coinsSortDateNew": "Naye",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Date: Sabse purana",
+  "coinsSortDateOld": "Purane",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Frozen status",
+  "coinsFrozenStatus": "Sthiti",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Frozen coins aapke wallet mein rehte hain lekin jab tak aap unhe unfreeze nahi karte, tab tak spending se bahar rehte hain.",
+  "coinsFreezeConfirmBody": "Bhejte samay freeze kiye gaye coins istemal nahin hote. Kabhi bhi unfreeze karein.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Freeze karne ke liye coin swipe karo · select karne ke liye long-press karo",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Chunne ke liye coins par tap karein, phir koi action chunein",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Aapke coins load nahi ho sake. Dobara try karne ke liye pull to refresh karo.",
   "@coinsErrorLoadFailed": {

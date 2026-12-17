@@ -25,9 +25,7 @@ typedef CoinsPageCopy = ({
   String clearFilters,
   String error,
   String retry,
-  String swipeHint,
-  String freeze,
-  String unfreeze,
+  String selectHint,
   String frozen,
 });
 
@@ -49,10 +47,9 @@ class CoinsPage extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onSweep;
   final VoidCallback onFreeze;
-  final VoidCallback onUnfreeze;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onToggle;
-  final void Function(BuildContext context, String id) onCoinFreezeToggle;
+  final VoidCallback onUnfreeze;
   final ValueChanged<BuildContext> onAddressCopied;
   final Future<void> Function() onRefresh;
 
@@ -74,10 +71,9 @@ class CoinsPage extends StatelessWidget {
     required this.onSend,
     required this.onSweep,
     required this.onFreeze,
-    required this.onUnfreeze,
     required this.onSelect,
     required this.onToggle,
-    required this.onCoinFreezeToggle,
+    required this.onUnfreeze,
     required this.onAddressCopied,
     required this.onRefresh,
   });
@@ -129,10 +125,9 @@ class CoinsPage extends StatelessWidget {
                   Column(
                     children: [
                       if (summary != null) CoinsSummaryBar(data: summary),
-                      if (!selecting && _ready) _SubHeader(view: this),
+                      if (_ready) _SubHeader(view: this),
                       Expanded(child: _Body(view: this)),
-                      if (!selecting && _ready)
-                        _FooterHint(text: copy.swipeHint),
+                      if (_ready) _FooterHint(text: copy.selectHint),
                     ],
                   ),
                   // Paint on top of the opaque summary, not behind it.
@@ -197,13 +192,20 @@ class _SelectionTopBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
+            // Prototype `wa-coins` bar title: tracked uppercase.
             child: Semantics(
               header: true,
-              child: Text(
-                view.copy.selectedCount,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(fontWeight: FontWeight.w600, color: colors.text),
+              label: view.copy.selectedCount,
+              child: ExcludeSemantics(
+                child: Text(
+                  view.copy.selectedCount.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: context.bullType.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                    color: colors.text,
+                  ),
+                ),
               ),
             ),
           ),
@@ -213,8 +215,8 @@ class _SelectionTopBar extends StatelessWidget {
             child: Text(
               view.copy.selectAll,
               style: context.bullType.label.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.primary,
+                fontWeight: FontWeight.w700,
+                color: colors.primaryText,
               ),
             ),
           ),
@@ -254,7 +256,7 @@ class _SubHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: filtered
                         ? colors.primary.withValues(alpha: 0.08)
-                        : colors.surface,
+                        : colors.background,
                     borderRadius: BorderRadius.circular(
                       context.bullShapes.button,
                     ),
@@ -271,9 +273,11 @@ class _SubHeader extends StatelessWidget {
                         color: filtered ? colors.primary : colors.text,
                       ),
                       const SizedBox(width: 6),
+                      // Prototype `.chip`: tracked uppercase.
                       Text(
-                        view.copy.sortFilter,
+                        view.copy.sortFilter.toUpperCase(),
                         style: context.bullType.caption.copyWith(
+                          letterSpacing: 1,
                           color: filtered ? colors.primary : colors.text,
                           fontWeight: FontWeight.w700,
                         ),
@@ -291,8 +295,9 @@ class _SubHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Flexible(
+              const SizedBox(width: 12),
+              // The count takes all the room the button leaves.
+              Expanded(
                 child: Text(
                   view.copy.resultCount,
                   textAlign: TextAlign.end,
@@ -374,14 +379,13 @@ class _UtxoList extends StatelessWidget {
           return UtxoTile(
             key: ValueKey(coin.id),
             data: coin,
-            selecting: view.selecting,
+            // Prototype `wa-coins`: every coin carries its checkbox, and
+            // [CoinsPage.selecting] only says whether any is ticked.
+            selecting: true,
             selectLabel: view.copy.selectCoin,
-            freezeLabel: view.copy.freeze,
-            unfreezeLabel: view.copy.unfreeze,
             frozenLabel: view.copy.frozen,
             onLongPress: () => view.onSelect(coin.id),
             onToggle: () => view.onToggle(coin.id),
-            onSwipeAction: () => view.onCoinFreezeToggle(context, coin.id),
             onCopied: () => view.onAddressCopied(context),
           );
         },
@@ -581,16 +585,14 @@ class _FooterHint extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            BullIcon(BullIcons.swipe, size: 16, color: colors.textMuted),
-            const SizedBox(width: 6),
             Flexible(
               child: Text(
                 text,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                // Prototype `.cap`.
                 style: context.bullType.caption.copyWith(
-                  fontWeight: FontWeight.w500,
                   color: colors.textMuted,
                 ),
               ),

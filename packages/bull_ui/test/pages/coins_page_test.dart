@@ -52,8 +52,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final selected = <String>[];
-    final frozen = <String>[];
     final toggled = <String>[];
     var exits = 0;
     var selectAlls = 0;
@@ -65,9 +63,7 @@ void main() {
       selecting: selecting,
       onExitSelect: () => exits++,
       onSelectAll: () => selectAlls++,
-      onSelect: selected.add,
       onToggle: toggled.add,
-      onFreezeToggle: frozen.add,
       onRefresh: () async {
         refreshes++;
       },
@@ -103,8 +99,10 @@ void main() {
       );
     }
 
-    performAction(first, 'Select');
-    performAction(second, 'Unfreeze');
+    // Every row, a frozen one included, is ticked by a tap: there is no
+    // swipe, the bar below offers Freeze or Unfreeze.
+    tester.semantics.tap(first);
+    tester.semantics.tap(second);
     final refresh = CustomSemanticsAction.getIdentifier(
       const CustomSemanticsAction(label: 'Refresh'),
     );
@@ -119,9 +117,9 @@ void main() {
       'Refresh',
     );
     await tester.pumpAndSettle();
-    expect(selected, ['first']);
-    expect(frozen, ['second']);
+    expect(toggled, ['first', 'second']);
     expect(refreshes, 1);
+    toggled.clear();
 
     await mount(selecting: true);
     await tester.pumpAndSettle();
@@ -290,9 +288,7 @@ const CoinsPageCopy _copy = (
   clearFilters: 'Clear filters',
   error: 'Could not load coins',
   retry: 'Retry',
-  swipeHint: 'Swipe a coin to freeze · long-press to select',
-  freeze: 'Freeze',
-  unfreeze: 'Unfreeze',
+  selectHint: 'Tap coins to select them, then choose an action',
   frozen: 'Frozen',
 );
 
@@ -312,7 +308,6 @@ Future<void> _mountCoins(
   VoidCallback onSelectAll = _noop,
   ValueChanged<String> onSelect = _ignoreCoin,
   ValueChanged<String> onToggle = _ignoreCoin,
-  ValueChanged<String> onFreezeToggle = _ignoreCoin,
   Future<void> Function() onRefresh = _noopRefresh,
 }) => tester.pumpWidget(
   MaterialApp(
@@ -339,10 +334,9 @@ Future<void> _mountCoins(
       onSend: _noop,
       onSweep: _noop,
       onFreeze: _noop,
-      onUnfreeze: _noop,
       onSelect: onSelect,
       onToggle: onToggle,
-      onCoinFreezeToggle: (_, id) => onFreezeToggle(id),
+      onUnfreeze: _noop,
       onAddressCopied: (_) {},
       onRefresh: onRefresh,
     ),

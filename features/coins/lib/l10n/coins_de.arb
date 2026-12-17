@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Betrag: Hoch nach Niedrig",
+  "coinsSort": "Sortieren",
+  "coinsSortAmountDesc": "Größte",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Betrag: Niedrig nach Hoch",
+  "coinsSortAmountAsc": "Kleinste",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Datum: Neueste",
+  "coinsSortDateNew": "Neueste",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Datum: Älteste",
+  "coinsSortDateOld": "Älteste",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Eingefrorene Coins bleiben in deiner Wallet, können aber nicht ausgegeben werden, bis du sie freigibst.",
+  "coinsFreezeConfirmBody": "Eingefrorene Coins werden beim Senden nicht verwendet. Du kannst sie jederzeit freigeben.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Wischen zum Einfrieren · Lange drücken zum Auswählen",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Tippe auf Coins, um sie auszuwählen, und wähle dann eine Aktion",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Deine Coins konnten nicht geladen werden. Zum Aktualisieren ziehen, um es erneut zu versuchen.",
   "@coinsErrorLoadFailed": {
