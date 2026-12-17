@@ -1,5 +1,6 @@
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show ArkFiatEquivalent;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
@@ -180,25 +181,6 @@ class ArkFiatAmount extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = arkFiatText(context, amount, price, approximate: approximate);
     if (text == null) return const SizedBox.shrink();
-    final foreground = color ?? context.bull.textMuted;
-    if (!chip) {
-      return BullText(
-        text,
-        role: BullTextRole.label,
-        color: foreground,
-        textAlign: TextAlign.center,
-      );
-    }
-    // Same pill as the fiat balance on the app's wallet cards.
-    final fill = context.bull.border.withValues(alpha: 0.3);
-    return BullBadge(
-      label: text,
-      background: fill,
-      foreground: foreground,
-      border: Border.all(color: fill),
-      radius: context.bullShapes.button,
-      textStyle: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    );
+    return ArkFiatEquivalent(value: text, color: color, chip: chip);
   }
 }

@@ -1,5 +1,52 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show SliverToBoxAdapter;
+import 'package:material_ui/material_ui.dart'
+    show BoxFit, Image, ImageProvider, SliverToBoxAdapter;
+
+class ArkWalletArtwork extends StatelessWidget {
+  final ImageProvider image;
+
+  const ArkWalletArtwork({super.key, required this.image});
+
+  @override
+  Widget build(BuildContext context) => Image(image: image, fit: BoxFit.cover);
+}
+
+/// An already formatted fiat equivalent; pricing and privacy stay in the view.
+class ArkFiatEquivalent extends StatelessWidget {
+  final String value;
+  final Color? color;
+  final bool chip;
+
+  const ArkFiatEquivalent({
+    super.key,
+    required this.value,
+    required this.color,
+    required this.chip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = color ?? context.bull.textMuted;
+    if (!chip) {
+      return BullText(
+        value,
+        role: BullTextRole.label,
+        color: foreground,
+        textAlign: TextAlign.center,
+      );
+    }
+    final fill = context.bull.border.withValues(alpha: 0.3);
+    return BullBadge(
+      label: value,
+      background: fill,
+      foreground: foreground,
+      border: Border.all(color: fill),
+      radius: context.bullShapes.button,
+      textStyle: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    );
+  }
+}
 
 final class ArkAccountData {
   final bool enabled;
