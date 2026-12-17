@@ -13,11 +13,9 @@ import 'package:bull_ui/bull_ui.dart'
         bullShortIdentifier,
         copyWithFeedback;
 import 'package:bull_ui/pages.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinUnit, FormatAmount, SendRouteArgs;
+import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
 
 const _steps = ['Recipient', 'Amount', 'Confirm'];
 String _stepLabel(int index, String label) => '${index + 1}: $label';
@@ -60,64 +58,61 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
         'amount' => _amountPage(invoice: false),
         'invoice-amount' => _amountPage(invoice: true),
         'confirm' => _confirm(context),
-        _ => _recipient(const SendRouteArgs()),
+        final variant => _recipient(const SendRouteArgs(), variant: variant),
       };
     },
   );
 
-  Widget _recipient(SendRouteArgs<DemoWallet> args) {
-    var raw = '';
+  Widget _recipient(
+    SendRouteArgs<DemoWallet> args, {
+    String variant = 'address',
+  }) {
     final classic = demoSendUsesClassicAddress(args);
-    return StatefulBuilder(
-      builder: (context, update) {
-        void input(String value) => update(() => raw = value);
-        final sample = raw.trim();
-        final invoice = !args.isSpMode && sample == sendDemoInvoice;
-        final recognized = args.isSpMode
-            ? sample == spDemoReusableAddress
-            : sample == sendDemoBitcoinAddress || invoice;
+    return Builder(
+      builder: (context) {
+        final sample = switch (variant) {
+          'address-recognized' when args.isSpMode => spDemoReusableAddress,
+          'address-recognized' => sendDemoBitcoinAddress,
+          'address-invalid' => 'invalid-address',
+          _ => '',
+        };
+        final recognized = variant == 'address-recognized';
+        final error = variant == 'address-invalid'
+            ? SendDestinationError.invalid
+            : null;
+        final onContinue = recognized
+            ? () => AtlasFixtureVariants.select(
+                context,
+                widget.entry.id,
+                'amount',
+              )
+            : null;
         final address = SendAddressInput(
-          label: classic ? "Recipient's address" : null,
-          value: raw,
+          showLabel: classic,
+          value: sample,
           enabled: true,
-          hint: 'Paste a payment address or invoice',
-          onInput: input,
-          pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
-          scanLabel: 'Scan',
-          clearLabel: 'Clear',
-          onPaste: () async {
-            final data = await Clipboard.getData(Clipboard.kTextPlain);
-            if (data?.text case final text? when context.mounted) input(text);
-          },
+          onInput: null,
+          onPaste: _inert,
           onScan: _inert,
           validAddress: recognized ? _addressText(context, sample) : null,
-          error: sample.isEmpty || recognized
-              ? null
-              : 'Invalid Bitcoin Payment Address or Invoice',
+          error: error,
           kind: args.isSpMode
-              ? 'Silent payment address'
-              : invoice
-              ? 'Lightning invoice · ${FormatAmount.sats(sendDemoInvoiceSats)}'
-              : 'Bitcoin Address',
+              ? SendDestinationKind.silentPayment
+              : SendDestinationKind.bitcoin,
+          amountSat: null,
         );
         if (classic) {
           return SendAddressPage(
-            title: args.isSweep ? 'Sweep coins' : 'Send',
-            stepLabels: _steps,
-            stepSemanticLabel: _stepLabel,
+            isSweep: args.isSweep,
             loading: false,
             recipient: address,
             additionalRecipients: const WalletEmptySlot(),
             errors: const WalletEmptySlot(),
-            settingsLabel: 'Advanced settings',
             onSettings:
                 !args.isSpMode && recognized && args.wallet?.liquid != true
                 ? _inert
                 : null,
-            footer: SendAddressContinue(
-              label: 'Continue',
-              onContinue: sample.isEmpty ? null : _inert,
-            ),
+            footer: SendAddressContinue(onContinue: onContinue),
             onBack: () =>
                 AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
           );
@@ -126,9 +121,9 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
           context,
           recipient: address,
           ready: false,
-          invoice: invoice,
-          showSettings: recognized && !invoice,
-          onRecipientContinue: recognized ? _inert : null,
+          invoice: false,
+          showSettings: recognized,
+          onRecipientContinue: onContinue,
         );
       },
     );

@@ -12,5 +12,50 @@
   "consolidationInProgress": "Konsolidace…",
   "consolidationSuccessTitle": "Konsolidace zahájena",
   "consolidationSuccessBody": "Vaše mince se slučují. Dokončí se, jakmile to síť potvrdí.",
-  "consolidationDone": "Hotovo"
+  "consolidationDone": "Hotovo",
+  "sendTitle": "Odeslat",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "Množství",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Odeslat",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Pokročilé nastavení",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Adresa příjemce",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Vložte platební adresu nebo fakturu",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "Blesková adresa",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin adresa",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "Liquid adresa",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "Nepodporovaný formát QR kódu",
+  "sendErrorInvalidAddressOrInvoice": "Neplatný Bitcoin Platební adresa nebo faktura",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "Pokračovat",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

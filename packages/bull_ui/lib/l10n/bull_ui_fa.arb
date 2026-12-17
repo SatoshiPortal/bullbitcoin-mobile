@@ -13,5 +13,50 @@
   "consolidationInProgress": "در حال تجمیع…",
   "consolidationSuccessTitle": "تجمیع آغاز شد",
   "consolidationSuccessBody": "سکه‌های شما در حال ترکیب هستند. پس از تأیید شبکه کامل می‌شود.",
-  "consolidationDone": "تمام"
+  "consolidationDone": "تمام",
+  "sendTitle": "ارسال",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "مبلغ",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "تایید",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "تنظیمات پیشرفته",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "آدرس Recipient",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "یک آدرس پرداخت یا فاکتور",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "آدرس Lightning",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin Address",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "آدرس مایع",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "فرمت کد QR پشتیبانی نمی‌شود",
+  "sendErrorInvalidAddressOrInvoice": "آدرس پرداخت Bitcoin یا Invoice",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "ادامه",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

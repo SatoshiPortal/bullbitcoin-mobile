@@ -12,5 +12,17 @@
   "consolidationInProgress": "Yhdistetään…",
   "consolidationSuccessTitle": "Yhdistäminen aloitettu",
   "consolidationSuccessBody": "Kolikoitasi yhdistetään. Tämä valmistuu, kun verkko vahvistaa sen.",
-  "consolidationDone": "Valmis"
+  "consolidationDone": "Valmis",
+  "sendTitle": "Lähetä",
+  "sendAmount": "Määrä",
+  "sendConfirm": "Vahvista",
+  "sendAdvancedSettings": "Lisäasetukset",
+  "sendRecipientAddress": "Vastaanottajan osoite",
+  "sendPasteAddressOrInvoice": "Liitä maksun osoite tai lasku",
+  "exchangeDcaAddressLabelLightning": "Lightning-osoite",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin-osoite",
+  "exchangeDcaAddressLabelLiquid": "Liquid-osoite",
+  "sendErrorUnsupportedQrCodeFormat": "Ei-tuettu QR-koodimuoto",
+  "sendErrorInvalidAddressOrInvoice": "Virheellinen Bitcoin-maksuosoite tai lasku",
+  "sendContinue": "Jatka"
 }

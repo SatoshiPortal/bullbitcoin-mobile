@@ -2223,12 +2223,30 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Send$')));
     await tester.pumpAndSettle();
     final page = find.byType(SendAddressPage);
-    tester
-        .widget<SendAddressInput>(find.byType(SendAddressInput))
-        .onInput(sendDemoBitcoinAddress);
-    await tester.pump();
-    expect(find.byType(ReceiveAddressText), findsOneWidget);
+    final input = tester.widget<SendAddressInput>(
+      find.byType(SendAddressInput),
+    );
+    expect(input.onInput, isNull);
+    expect(input.value, isEmpty);
     expect(tester.widget<SendAddressPage>(page).onSettings, isNull);
+  });
+
+  testWidgets('Send recipient states are selected as fixtures', (tester) async {
+    for (final (variant, recognized, hasError) in [
+      ('address', false, false),
+      ('address-recognized', true, false),
+      ('address-invalid', false, true),
+    ]) {
+      await pumpVariant(tester, 'send-payment', variant);
+      final input = tester.widget<SendAddressInput>(
+        find.byType(SendAddressInput),
+      );
+      expect(input.onInput, isNull);
+      expect(input.validAddress != null, recognized);
+      expect(input.error != null, hasError);
+      final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+      expect(page.onContinue != null, recognized);
+    }
   });
 
   testWidgets(

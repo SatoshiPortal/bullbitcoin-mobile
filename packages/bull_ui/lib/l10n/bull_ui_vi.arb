@@ -12,5 +12,17 @@
   "consolidationInProgress": "Đang hợp nhất…",
   "consolidationSuccessTitle": "Đã bắt đầu hợp nhất",
   "consolidationSuccessBody": "Các đồng coin của bạn đang được gộp lại. Sẽ hoàn tất khi mạng xác nhận.",
-  "consolidationDone": "Xong"
+  "consolidationDone": "Xong",
+  "sendTitle": "Gửi",
+  "sendAmount": "Số tiền",
+  "sendConfirm": "Xác nhận",
+  "sendAdvancedSettings": "Cài đặt nâng cao",
+  "sendRecipientAddress": "Địa chỉ người nhận",
+  "sendPasteAddressOrInvoice": "Dán địa chỉ thanh toán hoặc hóa đơn",
+  "exchangeDcaAddressLabelLightning": "Địa chỉ Lightning",
+  "exchangeDcaAddressLabelBitcoin": "Địa chỉ Bitcoin",
+  "exchangeDcaAddressLabelLiquid": "Địa chỉ Liquid",
+  "sendErrorUnsupportedQrCodeFormat": "Định dạng mã QR không được hỗ trợ",
+  "sendErrorInvalidAddressOrInvoice": "Địa chỉ thanh toán Bitcoin hoặc hóa đơn không hợp lệ",
+  "sendContinue": "Tiếp tục"
 }

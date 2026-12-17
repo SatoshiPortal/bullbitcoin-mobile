@@ -5,6 +5,8 @@ abstract final class AtlasFixtureVariants {
   static const labels = {
     'send-payment': {
       'address': 'Recipient',
+      'address-recognized': 'Recognized recipient',
+      'address-invalid': 'Invalid recipient',
       'amount': 'Amount',
       'invoice-amount': 'Invoice amount',
       'confirm': 'Confirm',

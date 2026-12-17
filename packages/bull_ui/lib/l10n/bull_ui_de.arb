@@ -12,5 +12,19 @@
   "consolidationInProgress": "Wird konsolidiert…",
   "consolidationSuccessTitle": "Konsolidierung gestartet",
   "consolidationSuccessBody": "Deine Coins werden zusammengefasst. Der Vorgang ist abgeschlossen, sobald die Transaktion vom Netzwerk bestätigt wurde.",
-  "consolidationDone": "Fertig"
+  "consolidationDone": "Fertig",
+  "sendTitle": "Senden",
+  "sendAmount": "Betrag",
+  "sendConfirm": "Bestätigen",
+  "sendAdvancedSettings": "Erweiterte Einstellungen",
+  "sendRecipientAddress": "Adresse des Empfängers",
+  "sendPasteAddressOrInvoice": "Zahlungsadresse oder Invoice einfügen",
+  "exchangeDcaAddressLabelLightning": "Lightning-Adresse",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin-Adresse",
+  "exchangeDcaAddressLabelLiquid": "Liquid-Adresse",
+  "sendErrorUnsupportedQrCodeFormat": "Nicht unterstütztes QR-Code-Format",
+  "sendErrorInvalidAddressOrInvoice": "Ungültige Bitcoin-Adresse oder Invoice.",
+  "sendContinue": "Fortfahren",
+  "silentScan": "Scannen",
+  "silentClearButton": "Löschen"
 }

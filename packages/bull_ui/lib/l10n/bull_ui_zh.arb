@@ -12,5 +12,17 @@
   "consolidationInProgress": "正在整合…",
   "consolidationSuccessTitle": "整合已开始",
   "consolidationSuccessBody": "你的币正在被合并。网络确认后将完成。",
-  "consolidationDone": "完成"
+  "consolidationDone": "完成",
+  "sendTitle": "修正",
+  "sendAmount": "数额",
+  "sendConfirm": "执 行",
+  "sendAdvancedSettings": "先进环境",
+  "sendRecipientAddress": "接收人的讲话",
+  "sendPasteAddressOrInvoice": "扣押付款地址或发票",
+  "exchangeDcaAddressLabelLightning": "照明地址",
+  "exchangeDcaAddressLabelBitcoin": "页: 1",
+  "exchangeDcaAddressLabelLiquid": "流动资金",
+  "sendErrorUnsupportedQrCodeFormat": "不支持的二维码格式",
+  "sendErrorInvalidAddressOrInvoice": "Invalid Pay Address or Invoice",
+  "sendContinue": "继续"
 }

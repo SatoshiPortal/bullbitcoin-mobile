@@ -12,5 +12,50 @@
   "consolidationInProgress": "กำลังรวม…",
   "consolidationSuccessTitle": "เริ่มการรวมแล้ว",
   "consolidationSuccessBody": "เหรียญของคุณกำลังถูกรวมเข้าด้วยกัน จะเสร็จสมบูรณ์เมื่อเครือข่ายยืนยัน",
-  "consolidationDone": "เสร็จสิ้น"
+  "consolidationDone": "เสร็จสิ้น",
+  "sendTitle": "ส่ง",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "จํานวน",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "ยืนยัน",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "การตั้งค่าขั้นสูง",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "ที่อยู่อีเมล",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "วางการชําระเงินหรือใบแจ้งหนี้",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "ที่อยู่",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "กล่องไม้",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "รูปแบบรหัส QR ที่ไม่รองรับ",
+  "sendErrorInvalidAddressOrInvoice": "บัญชี Bitcoin ชําระเงินหรือใบแจ้งหนี้",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "อ่านต่อ",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

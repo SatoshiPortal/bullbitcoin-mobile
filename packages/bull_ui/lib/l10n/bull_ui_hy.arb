@@ -13,5 +13,17 @@
   "consolidationInProgress": "Համախմբվում է…",
   "consolidationSuccessTitle": "Համախմբումը սկսվեց",
   "consolidationSuccessBody": "Ձեր մետաղադրամները միավորվում են։ Կավարտվի ցանցի հաստատումից հետո։",
-  "consolidationDone": "Պատրաստ է"
+  "consolidationDone": "Պատրաստ է",
+  "sendTitle": "Ուղարկել",
+  "sendAmount": "Գումար",
+  "sendConfirm": "Հաստատել",
+  "sendAdvancedSettings": "Ընդլայնված կարգավորումներ",
+  "sendRecipientAddress": "Ստացողի հասցեն",
+  "sendPasteAddressOrInvoice": "Փակցրեք վճարման հասցե կամ ապրանքագիր",
+  "exchangeDcaAddressLabelLightning": "Lightning հասցե",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin հասցե",
+  "exchangeDcaAddressLabelLiquid": "Liquid հասցե",
+  "sendErrorUnsupportedQrCodeFormat": "Չաջակցվող QR կոդ ձևաչափ",
+  "sendErrorInvalidAddressOrInvoice": "Անվավեր Bitcoin վճարման հասցե կամ ապրանքագիր",
+  "sendContinue": "Շարունակել"
 }

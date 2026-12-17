@@ -13,5 +13,17 @@
   "consolidationInProgress": "A consolidar…",
   "consolidationSuccessTitle": "Consolidação iniciada",
   "consolidationSuccessBody": "As tuas moedas estão a ser combinadas. Ficará concluído assim que a rede confirmar.",
-  "consolidationDone": "Concluído"
+  "consolidationDone": "Concluído",
+  "sendTitle": "Enviar",
+  "sendAmount": "Montante",
+  "sendConfirm": "Confirmação",
+  "sendAdvancedSettings": "Configurações avançadas",
+  "sendRecipientAddress": "Endereço do destinatário",
+  "sendPasteAddressOrInvoice": "Cole um endereço de pagamento ou fatura",
+  "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
+  "exchangeDcaAddressLabelBitcoin": "Endereço de Bitcoin",
+  "exchangeDcaAddressLabelLiquid": "Endereço líquido",
+  "sendErrorUnsupportedQrCodeFormat": "Formato de código QR não suportado",
+  "sendErrorInvalidAddressOrInvoice": "Endereço de pagamento Bitcoin inválido ou fatura",
+  "sendContinue": "Continue"
 }

@@ -12,5 +12,50 @@
   "consolidationInProgress": "통합 중…",
   "consolidationSuccessTitle": "통합 시작됨",
   "consolidationSuccessBody": "코인이 합쳐지고 있습니다. 네트워크가 확인되면 완료됩니다.",
-  "consolidationDone": "완료"
+  "consolidationDone": "완료",
+  "sendTitle": "지원하다",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "계정 정보",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "제품정보",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "고급 설정",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Recipient의 주소",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "결제 주소 또는 송장",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "연락처",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin 주소",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "액체 주소",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "지원되지 않는 QR 코드 형식",
+  "sendErrorInvalidAddressOrInvoice": "잘못된 Bitcoin 지불 주소 또는 청구서",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "계속하기",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

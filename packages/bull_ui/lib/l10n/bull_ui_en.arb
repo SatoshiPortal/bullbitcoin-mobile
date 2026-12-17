@@ -307,5 +307,98 @@
   "consolidationDone": "Done",
   "@consolidationDone": {
     "description": "Button that dismisses the consolidation success screen"
+  },
+  "coinsSweepTitle": "Sweep coins",
+  "@coinsSweepTitle": {
+    "description": "Title shown throughout the selected-coins sweep flow."
+  },
+  "sendTitle": "Send",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendRecipient": "Recipient",
+  "@sendRecipient": {},
+  "sendAmount": "Amount",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Confirm",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Advanced settings",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Recipient's address",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Paste a payment address or invoice",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "sendSilentPaymentAddress": "Silent payment address",
+  "@sendSilentPaymentAddress": {},
+  "sendPsbtRequest": "PSBT",
+  "@sendPsbtRequest": {
+    "description": "Interpreted type of a partially signed Bitcoin transaction in Send"
+  },
+  "sendLightningInvoice": "Lightning invoice",
+  "@sendLightningInvoice": {
+    "description": "Send payment form"
+  },
+  "exchangeDcaAddressLabelLightning": "Lightning address",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin address",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "Liquid address",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "Unsupported QR code format",
+  "@sendErrorUnsupportedQrCodeFormat": {
+    "description": "Error shown when a scanned QR code does not contain a recognisable Bitcoin payment request"
+  },
+  "sendErrorInvalidAddressOrInvoice": "Invalid Bitcoin Payment Address or Invoice",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "destinationAmountFromQr": "{type} · {amount} sats from the QR",
+  "@destinationAmountFromQr": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendLightningInvoiceAmount": "Lightning invoice · {amount} sats",
+  "@sendLightningInvoiceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendContinue": "Continue",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  },
+  "silentScan": "Scan",
+  "@silentScan": {
+    "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
+  },
+  "silentClearButton": "Clear",
+  "@silentClearButton": {
+    "description": "Silent Payments: clear notifications console button"
   }
 }

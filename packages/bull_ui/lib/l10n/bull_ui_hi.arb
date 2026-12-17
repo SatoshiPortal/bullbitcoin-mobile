@@ -13,5 +13,50 @@
   "consolidationInProgress": "समेकित किया जा रहा है…",
   "consolidationSuccessTitle": "समेकन प्रारंभ हुआ",
   "consolidationSuccessBody": "आपके सिक्के जोड़े जा रहे हैं। नेटवर्क पुष्टि करने पर यह पूरा होगा।",
-  "consolidationDone": "पूर्ण"
+  "consolidationDone": "पूर्ण",
+  "sendTitle": "भेजें",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "राशि",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "पुष्टि करें",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "उन्नत सेटिंग्स",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "प्राप्तकर्ता का पता",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "भुगतान पता या invoice पेस्ट करें",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "बिजली का पता",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin पता",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "तरल पता",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "असमर्थित QR कोड प्रारूप",
+  "sendErrorInvalidAddressOrInvoice": "Invalid Bitcoin भुगतान पता या चालान",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "जारी रखें",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

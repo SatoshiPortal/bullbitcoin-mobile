@@ -13,5 +13,50 @@
   "consolidationInProgress": "একত্রিত করা হচ্ছে…",
   "consolidationSuccessTitle": "একত্রীকরণ শুরু হয়েছে",
   "consolidationSuccessBody": "আপনার কয়েনগুলি একত্রিত করা হচ্ছে। নেটওয়ার্ক নিশ্চিত করলে এটি সম্পন্ন হবে।",
-  "consolidationDone": "সম্পন্ন"
+  "consolidationDone": "সম্পন্ন",
+  "sendTitle": "পাঠান",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "পরিমাণ",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "নিশ্চিত করুন",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "উন্নত সেটিংস",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "প্রাপকের ঠিকানা",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "একটি পেমেন্ট ঠিকানা বা ইনভয়েস পেস্ট করুন",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "বিটকয়েন ঠিকানা",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "লিকুইড ঠিকানা",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "অসমর্থিত QR কোড ফরম্যাট",
+  "sendErrorInvalidAddressOrInvoice": "বিটকয়েন পেমেন্ট ঠিকানা বা ইনভয়েস অবৈধ",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "চালিয়ে যান",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

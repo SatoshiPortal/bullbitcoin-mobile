@@ -13,5 +13,29 @@
   "consolidationInProgress": "একত্ৰিত কৰি থকা হৈছে…",
   "consolidationSuccessTitle": "একত্ৰীকৰণ আৰম্ভ হৈছে",
   "consolidationSuccessBody": "আপোনাৰ কইনসমূহ একত্ৰিত কৰা হৈছে। নেটৱৰ্কে নিশ্চিত কৰিলে সম্পূৰ্ণ হ'ব।",
-  "consolidationDone": "সম্পূৰ্ণ"
+  "consolidationDone": "সম্পূৰ্ণ",
+  "sendTitle": "প্ৰেৰণ কৰক",
+  "sendAmount": "পৰিমাণ",
+  "sendConfirm": "নিশ্চিত কৰক",
+  "sendAdvancedSettings": "উন্নত ছেটিংছ",
+  "sendRecipientAddress": "প্ৰাপকৰ ঠিকনা",
+  "sendPasteAddressOrInvoice": "পৰিশোধ ঠিকনা বা invoice পেষ্ট কৰক",
+  "exchangeDcaAddressLabelLightning": "Lightning ঠিকনা",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin ঠিকনা",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "Liquid ঠিকনা",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "অসমৰ্থিত QR ক'ড ফৰ্মেট",
+  "sendErrorInvalidAddressOrInvoice": "অবৈধ Bitcoin পেমেণ্ট ঠিকনা বা Invoice",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "অব্যাহত ৰাখক"
 }

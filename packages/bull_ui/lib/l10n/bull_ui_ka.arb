@@ -12,5 +12,17 @@
   "consolidationInProgress": "მიმდინარეობს კონსოლიდაცია…",
   "consolidationSuccessTitle": "კონსოლიდაცია დაიწყო",
   "consolidationSuccessBody": "თქვენი მონეტები ერთიანდება. დასრულდება ქსელის დადასტურების შემდეგ.",
-  "consolidationDone": "დასრულდა"
+  "consolidationDone": "დასრულდა",
+  "sendTitle": "გაგზავნა",
+  "sendAmount": "თანხა",
+  "sendConfirm": "დადასტურება",
+  "sendAdvancedSettings": "დამატებითი პარამეტრები",
+  "sendRecipientAddress": "მიმღების მისამართი",
+  "sendPasteAddressOrInvoice": "ჩასვით გადახდის მისამართი ან ინვოისი",
+  "exchangeDcaAddressLabelLightning": "Lightning მისამართი",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin მისამართი",
+  "exchangeDcaAddressLabelLiquid": "Liquid მისამართი",
+  "sendErrorUnsupportedQrCodeFormat": "QR კოდის ფორმატი მხარდაჭერილი არ არის",
+  "sendErrorInvalidAddressOrInvoice": "არასწორი Bitcoin გადახდის მისამართი ან ინვოისი",
+  "sendContinue": "გაგრძელება"
 }

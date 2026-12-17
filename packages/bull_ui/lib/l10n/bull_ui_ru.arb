@@ -13,5 +13,17 @@
   "consolidationInProgress": "Консолидация…",
   "consolidationSuccessTitle": "Консолидация начата",
   "consolidationSuccessBody": "Ваши монеты объединяются. Это завершится после подтверждения сетью.",
-  "consolidationDone": "Готово"
+  "consolidationDone": "Готово",
+  "sendTitle": "Отправить",
+  "sendAmount": "Сумма",
+  "sendConfirm": "Подтверждение",
+  "sendAdvancedSettings": "Дополнительные настройки",
+  "sendRecipientAddress": "Адрес получателя",
+  "sendPasteAddressOrInvoice": "Вставить адрес платежа или счет-фактуру",
+  "exchangeDcaAddressLabelLightning": "Адрес освещения",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin адрес",
+  "exchangeDcaAddressLabelLiquid": "Жидкий адрес",
+  "sendErrorUnsupportedQrCodeFormat": "Неподдерживаемый формат QR-кода",
+  "sendErrorInvalidAddressOrInvoice": "Неверный адрес оплаты Bitcoin или счет",
+  "sendContinue": "Продолжить"
 }

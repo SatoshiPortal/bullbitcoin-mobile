@@ -12,5 +12,17 @@
   "consolidationInProgress": "Consolidamento…",
   "consolidationSuccessTitle": "Consolidamento avviato",
   "consolidationSuccessBody": "Le tue monete sono in fase di consolidamento. L'operazione sarà completata quando la rete la confermerà.",
-  "consolidationDone": "Fatto"
+  "consolidationDone": "Fatto",
+  "sendTitle": "Invia",
+  "sendAmount": "Importo",
+  "sendConfirm": "Conferma",
+  "sendAdvancedSettings": "Impostazioni avanzate",
+  "sendRecipientAddress": "Indirizzo del destinatario",
+  "sendPasteAddressOrInvoice": "Incolla un indirizzo di pagamento o una fattura",
+  "exchangeDcaAddressLabelLightning": "Indirizzo Lightning",
+  "exchangeDcaAddressLabelBitcoin": "Indirizzo Bitcoin",
+  "exchangeDcaAddressLabelLiquid": "Indirizzo Liquid",
+  "sendErrorUnsupportedQrCodeFormat": "Formato codice QR non supportato",
+  "sendErrorInvalidAddressOrInvoice": "Indirizzo di pagamento Bitcoin o fattura Lightning non validi",
+  "sendContinue": "Continua"
 }

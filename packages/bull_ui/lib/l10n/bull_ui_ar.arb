@@ -12,5 +12,50 @@
   "consolidationInProgress": "جارٍ الدمج…",
   "consolidationSuccessTitle": "بدأ الدمج",
   "consolidationSuccessBody": "يتم دمج عملاتك. سيكتمل بمجرد تأكيد الشبكة.",
-  "consolidationDone": "تم"
+  "consolidationDone": "تم",
+  "sendTitle": "إرسال",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "المبلغ",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Confirm",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "المراحل المتقدمة",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "عنوان المتلقي",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "تقديم عنوان دفع أو فاتورة",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "عنوان البرق",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "عنوان بيتكوين",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "العنوان السائل",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "تنسيق رمز QR غير مدعوم",
+  "sendErrorInvalidAddressOrInvoice": "عنوان أو فواتير غير رسمي",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "استمر",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

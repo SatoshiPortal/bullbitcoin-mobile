@@ -12,5 +12,41 @@
   "consolidationInProgress": "Консолидиране…",
   "consolidationSuccessTitle": "Консолидацията започна",
   "consolidationSuccessBody": "Вашите монети се обединяват. Ще завърши след потвърждение от мрежата.",
-  "consolidationDone": "Готово"
+  "consolidationDone": "Готово",
+  "sendTitle": "Изпрати",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "Сума",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Потвърди",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Разширени настройки",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Адрес на получателя",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Поставете адрес за плащане или фактура",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "Lightning адрес",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin адрес",
+  "exchangeDcaAddressLabelLiquid": "Liquid адрес",
+  "sendErrorUnsupportedQrCodeFormat": "Неподдържан формат на QR код",
+  "sendErrorInvalidAddressOrInvoice": "Невалиден адрес за плащане на Биткойн или фактура",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "Продължи",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

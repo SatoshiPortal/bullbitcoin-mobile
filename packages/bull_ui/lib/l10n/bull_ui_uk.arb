@@ -13,5 +13,17 @@
   "consolidationInProgress": "Консолідація…",
   "consolidationSuccessTitle": "Консолідацію розпочато",
   "consolidationSuccessBody": "Ваші монети об’єднуються. Це завершиться після підтвердження мережею.",
-  "consolidationDone": "Готово"
+  "consolidationDone": "Готово",
+  "sendTitle": "Відправити",
+  "sendAmount": "Сума",
+  "sendConfirm": "Підтвердження",
+  "sendAdvancedSettings": "Розширені налаштування",
+  "sendRecipientAddress": "Адреса одержувача",
+  "sendPasteAddressOrInvoice": "Введіть адресу платежу або рахунок-фактуру",
+  "exchangeDcaAddressLabelLightning": "Адреса блискавки",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin адреса",
+  "exchangeDcaAddressLabelLiquid": "Контакти",
+  "sendErrorUnsupportedQrCodeFormat": "Непідтримуваний формат QR-коду",
+  "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
+  "sendContinue": "Продовжити"
 }

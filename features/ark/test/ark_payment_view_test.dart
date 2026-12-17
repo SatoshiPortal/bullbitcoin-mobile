@@ -79,7 +79,9 @@ BullButton action(WidgetTester tester, String label) {
     final field = tester.widget<BullPaymentDestinationInput>(
       find.byKey(const ValueKey('ark-payment-address')),
     );
-    return (value: field.value, onChanged: field.onChanged);
+    final onChanged = field.onChanged;
+    if (onChanged == null) throw StateError('Expected an editable destination');
+    return (value: field.value, onChanged: onChanged);
   }
   final field = tester.widget<BullInputText>(
     find.byKey(const ValueKey('ark-payment-amount')),

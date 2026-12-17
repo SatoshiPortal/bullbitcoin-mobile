@@ -12,5 +12,50 @@
   "consolidationInProgress": "Birleştiriliyor…",
   "consolidationSuccessTitle": "Birleştirme başladı",
   "consolidationSuccessBody": "Coinleriniz birleştiriliyor. Ağ onayladığında tamamlanacak.",
-  "consolidationDone": "Tamam"
+  "consolidationDone": "Tamam",
+  "sendTitle": "Send Send Send Gönder",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "$",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Onay Onay Onay Onaylandı",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Gelişmiş Ayarlar",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Recipient's address",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Bir ödeme adresi veya fatura",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "Lightning address",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin adresi",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "Sıvı Adres",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "Desteklenmeyen QR kodu formatı",
+  "sendErrorInvalidAddressOrInvoice": "Invalid Bitcoin Ödeme Adresi veya Fatura",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "Devam etmeye devam et",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  }
 }

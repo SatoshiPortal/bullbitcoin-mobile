@@ -12,5 +12,17 @@
   "consolidationInProgress": "Inaunganisha…",
   "consolidationSuccessTitle": "Uunganishaji umeanza",
   "consolidationSuccessBody": "Sarafu zako zinaunganishwa. Itakamilika mara mtandao utakapothibitisha.",
-  "consolidationDone": "Imekamilika"
+  "consolidationDone": "Imekamilika",
+  "sendTitle": "Tuma",
+  "sendAmount": "Kiasi",
+  "sendConfirm": "Thibitisha",
+  "sendAdvancedSettings": "Mipangilio ya Kina",
+  "sendRecipientAddress": "Anwani ya mpokeaji",
+  "sendPasteAddressOrInvoice": "Bandika anwani ya malipo au ankara",
+  "exchangeDcaAddressLabelLightning": "Anwani ya Lightning",
+  "exchangeDcaAddressLabelBitcoin": "Anwani ya Bitcoin",
+  "exchangeDcaAddressLabelLiquid": "Anwani ya Liquid",
+  "sendErrorUnsupportedQrCodeFormat": "Muundo wa msimbo wa QR haujaamuliwa",
+  "sendErrorInvalidAddressOrInvoice": "Anwani ya Malipo ya Bitcoin au Ankara Batili",
+  "sendContinue": "Endelea"
 }
