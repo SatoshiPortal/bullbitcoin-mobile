@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
     show Icon, MaterialLocalizations, TimeOfDay;
 import 'package:primitives/primitives.dart';
@@ -79,10 +80,10 @@ final class SendReview {
   BullAmountHero? hero({VoidCallback? onUnitTap}) {
     final recipient = amounts.recipient;
     if (recipient == null) return null;
-    return BullAmountHero(
+    return sendReviewHero(
       amount: money.magnitude(recipient, unit),
       unit: unit.code.toUpperCase(),
-      sign: money.hidden ? BullAmountSign.none : BullAmountSign.debit,
+      hidden: money.hidden,
       fiat: _fiat(recipient),
       unitTooltip: onUnitTap == null
           ? null
@@ -169,7 +170,7 @@ final class SendReview {
         : loc.coreScreensUnknown;
     return [
       if (wallet != null)
-        reviewText(loc.sendFrom, wallet.displayLabel(context)),
+        sendReviewText(loc.sendFrom, wallet.displayLabel(context)),
       if (state.hasMultipleRecipients)
         for (final (i, recipient) in state.recipientDrafts.indexed)
           reviewIdentifier(
@@ -230,22 +231,20 @@ final class SendReview {
           ),
         ),
       if (onNote != null)
-        BullDetailsTableItem(
-          label: loc.transactionNoteHint,
-          mutedLabel: true,
-          displayWidget: BullTextLink(
-            text: note.isEmpty ? loc.sendEdit : note,
-            semanticsLabel: note.isEmpty
+        sendReviewRow(
+          loc.transactionNoteHint,
+          sendReviewLink(
+            note.isEmpty ? loc.sendEdit : note,
+            note.isEmpty
                 ? '${loc.sendEdit}: ${loc.transactionNoteHint}'
                 : '${loc.sendEdit}: ${loc.transactionNoteHint}, $note',
-            textAlign: .end,
-            onTap: onNote,
+            onNote,
           ),
         )
       else if (note.isNotEmpty || showNote)
-        reviewText(loc.transactionNoteHint, note),
+        sendReviewText(loc.transactionNoteHint, note),
       if (state.selectedUtxos.isNotEmpty)
-        reviewText(
+        sendReviewText(
           loc.sendCoinControl,
           loc.coinsSelectedCount(state.selectedUtxos.length),
           detail: money.sats(state.selectedSpendableBalanceSat),
@@ -254,11 +253,11 @@ final class SendReview {
         context,
         fee == null
             ? null
-            : BullFeeSheet(
+            : sendReviewFeeSheet(
                 title: loc.txDetailsFeeDetails,
                 rows: [
                   for (final component in amounts.components)
-                    BullFeeLine(
+                    (
                       label: _feeLabel(component.kind),
                       value: money.sats(
                         component.sats,
@@ -266,7 +265,7 @@ final class SendReview {
                       ),
                     ),
                 ],
-                total: BullFeeLine(
+                total: (
                   label: amounts.estimated
                       ? loc.sendReviewEstimatedFees
                       : loc.txDetailsTotalFees,
@@ -281,14 +280,14 @@ final class SendReview {
         unavailable: unavailable,
       ),
       if (amounts.estimated)
-        reviewText(
+        sendReviewText(
           loc.sendReviewTotalOutputs,
           switch (amounts.preparedOutputTotal) {
             final total? => money.sats(total),
             null => unavailable,
           },
         ),
-      reviewText(
+      sendReviewText(
         amounts.estimated ? loc.sendReviewEstimatedDebit : loc.sendTotalDebited,
         debit == null
             ? unavailable

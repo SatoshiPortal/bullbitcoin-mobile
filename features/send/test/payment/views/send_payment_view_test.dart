@@ -1,5 +1,5 @@
 // Keep Send tests independent of the application namespace.
-import 'package:send/src/payment/views/send_payment_view.dart';
+import 'package:bull_ui/pages.dart' show SendPaymentPage;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -19,7 +19,7 @@ void main() {
     localizationsDelegates: bullUiLocalizationsDelegates,
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: Builder(
-      builder: (context) => SendPaymentView(
+      builder: (context) => SendPaymentPage(
         title: 'Send',
         stepLabels: const ['Recipient', 'Amount', 'Confirm'],
         stepSemanticLabel: (index, label) => 'Step ${index + 1}: $label',

@@ -1,10 +1,130 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show FocusScope;
+import 'package:material_ui/material_ui.dart'
+    show EdgeInsetsDirectional, FocusScope;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+Widget sendRecipientSummary({
+  required Widget address,
+  required String editLabel,
+  required VoidCallback? onEdit,
+}) => BullBorderedTile(
+  onTap: null,
+  padding: const EdgeInsetsDirectional.only(
+    start: BullSpacing.md,
+    top: BullSpacing.xs,
+    end: BullSpacing.xs,
+    bottom: BullSpacing.xs,
+  ),
+  child: Row(
+    children: [
+      Expanded(child: address),
+      const Gap(BullSpacing.sm),
+      BullFieldAction(
+        icon: BullIcons.edit,
+        label: editLabel,
+        onPressed: onEdit,
+      ),
+    ],
+  ),
+);
+
+Widget sendAmountField({
+  required BitcoinUnit canonicalUnit,
+  required TextEditingController amountController,
+  required BitcoinUnit bitcoinDisplayUnit,
+  required ValueChanged<BitcoinUnit> onBitcoinUnitChanged,
+  required String? defaultCurrencyCode,
+  required List<BullAmountCurrency> currencies,
+  required bool isLiquid,
+  required String? error,
+  bool readOnly = false,
+  FocusNode? focusNode,
+  ValueChanged<BullAmountInputValue>? onEntryChanged,
+  bool isMax = false,
+  bool maxLoading = false,
+  BigInt? maxAmountSat,
+}) => BullAmountInput(
+  inCard: true,
+  framed: true,
+  canonicalUnit: canonicalUnit,
+  amountController: amountController,
+  bitcoinDisplayUnit: bitcoinDisplayUnit,
+  onBitcoinUnitChanged: onBitcoinUnitChanged,
+  defaultCurrencyCode: defaultCurrencyCode,
+  currencies: currencies,
+  isLiquid: isLiquid,
+  error: error,
+  readOnly: readOnly,
+  focusNode: focusNode,
+  onEntryChanged: onEntryChanged,
+  isMax: isMax,
+  maxLoading: maxLoading,
+  maxAmountSat: maxAmountSat,
+);
+
+Widget sendFixedAmountField(
+  BuildContext context,
+  Widget field,
+  String message,
+) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    field,
+    const Gap(BullSpacing.xs),
+    Text(
+      message,
+      style: context.bullType.label.copyWith(
+        color: context.bull.textMuted,
+        fontWeight: FontWeight.w400,
+      ),
+    ),
+  ],
+);
+
+Widget sendBalanceLine(BuildContext context, String label, Widget balance) =>
+    Wrap(
+      spacing: BullSpacing.xxs,
+      children: [
+        Text(
+          label,
+          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+        ),
+        balance,
+      ],
+    );
+
+Widget sendBalanceValue(String text, TextStyle style, VoidCallback onTap) =>
+    Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Text(
+          text,
+          textAlign: TextAlign.end,
+          style: style.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    );
+
+Widget sendWalletPicker({
+  required String? value,
+  required List<({String id, String label})> wallets,
+  required ValueChanged<String>? onChanged,
+}) => BullDropdown<String>(
+  value: value,
+  items: [
+    for (final wallet in wallets)
+      BullPickerItem(value: wallet.id, label: wallet.label),
+  ],
+  onChanged: onChanged,
+);
 
 /// Recipient and amount share a page; the screen owner supplies verified views
 /// and callbacks without exposing wallet entities to the layout.
-class SendPaymentView extends StatelessWidget {
-  const SendPaymentView({
+class SendPaymentPage extends StatelessWidget {
+  const SendPaymentPage({
     super.key,
     required this.title,
     required this.stepLabels,

@@ -1,5 +1,6 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart';
@@ -33,15 +34,6 @@ final class ReviewMoney {
       '${bullSignedAmount(magnitude(value, BitcoinUnit.sats), hidden ? BullAmountSign.none : sign)} ${BitcoinUnit.sats.code}';
 }
 
-Widget reviewText(String label, String? value, {String? detail}) =>
-    BullDetailsTableItem(
-      label: label,
-      mutedLabel: true,
-      displayWidget: value == null
-          ? const BullShimmerLine()
-          : _reviewValue(Text(value, textAlign: .end), detail),
-    );
-
 Widget reviewIdentifier(
   BuildContext context, {
   required String label,
@@ -57,11 +49,10 @@ Widget reviewIdentifier(
   final link = value.isEmpty
       ? Text(loc.coreScreensUnknown, textAlign: .end)
       : kind == ReviewIdentifierKind.address
-      ? BullTextLink(
-          text: shortened,
-          textAlign: .end,
-          semanticsLabel: name,
-          onTap: () => openReviewAddress(context, label, value, network),
+      ? sendReviewLink(
+          shortened,
+          name,
+          () => openReviewAddress(context, label, value, network),
         )
       : kind == ReviewIdentifierKind.transactionId
       ? BullTextLink(
@@ -96,18 +87,15 @@ Widget reviewIdentifier(
           semanticsLabel: name,
           copiedMessage: loc.copiedToClipboard,
         );
-  return BullDetailsTableItem(
-    label: label,
-    mutedLabel: true,
-    displayWidget: _reviewValue(
-      amount == null
-          ? link
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [link, amount],
-            ),
-      detail,
-    ),
+  return sendReviewRow(
+    label,
+    amount == null
+        ? link
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [link, amount],
+          ),
+    detail: detail,
   );
 }
 
@@ -140,30 +128,12 @@ Widget reviewFees(
   bool approximate = false,
   String? unavailable,
 }) {
-  final label = context.loc.sendReviewFees;
-  if (sheet == null) return reviewText(label, unavailable);
-  final text = approximate ? '≈ ${sheet.total.value}' : sheet.total.value;
-  return BullDetailsTableItem(
-    label: label,
-    mutedLabel: true,
-    displayWidget: _reviewValue(
-      BullTextLink(
-        text: text,
-        semanticsLabel: '$label: $text',
-        textAlign: .end,
-        onTap: () => BullBottomSheet.show<void>(context: context, child: sheet),
-      ),
-      detail,
-    ),
+  return sendReviewFeeRow(
+    context,
+    label: context.loc.sendReviewFees,
+    sheet: sheet,
+    detail: detail,
+    approximate: approximate,
+    unavailable: unavailable,
   );
 }
-
-Widget _reviewValue(Widget value, String? detail) => detail == null
-    ? value
-    : Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          value,
-          Text(detail, textAlign: .end),
-        ],
-      );

@@ -1,6 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
+
+const broadcastQrCloseIcon = CupertinoIcons.xmark_circle;
 
 /// The overlays around a caller-provided QR scanner.
 class BroadcastScanQrPage extends StatelessWidget {

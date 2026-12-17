@@ -1,5 +1,113 @@
 import 'package:bull_ui/bull_ui.dart';
 
+BullAmountHero sendReviewHero({
+  required String amount,
+  required String unit,
+  required bool hidden,
+  required String? fiat,
+  required String? unitTooltip,
+  required VoidCallback? onUnitTap,
+}) => BullAmountHero(
+  amount: amount,
+  unit: unit,
+  sign: hidden ? BullAmountSign.none : BullAmountSign.debit,
+  fiat: fiat,
+  unitTooltip: unitTooltip,
+  onUnitTap: onUnitTap,
+);
+
+Widget sendReviewAction(String label, VoidCallback? onPressed) =>
+    BullActionStack(
+      primary: BullStackAction(label: label, onPressed: onPressed),
+    );
+
+Future<void> showPaymentReviewIdentifier(
+  BuildContext context, {
+  required String title,
+  required String value,
+  required String copyLabel,
+  required String copiedMessage,
+  required String? shareLabel,
+  required VoidCallback? onShare,
+  required String? explorerLabel,
+  required VoidCallback? onExplorer,
+}) => BullIdentifierSheet.show(
+  context,
+  title: title,
+  value: value,
+  copyLabel: copyLabel,
+  copiedMessage: copiedMessage,
+  shareLabel: shareLabel,
+  onShare: onShare,
+  explorerLabel: explorerLabel,
+  onExplorer: onExplorer,
+);
+
+Widget sendReviewRow(String label, Widget value, {String? detail}) =>
+    BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      displayWidget: detail == null
+          ? value
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                value,
+                Text(detail, textAlign: .end),
+              ],
+            ),
+    );
+
+Widget sendReviewText(String label, String? value, {String? detail}) =>
+    sendReviewRow(
+      label,
+      value == null ? const BullShimmerLine() : Text(value, textAlign: .end),
+      detail: value == null ? null : detail,
+    );
+
+Widget sendReviewLink(String text, String semanticsLabel, VoidCallback onTap) =>
+    BullTextLink(
+      text: text,
+      semanticsLabel: semanticsLabel,
+      textAlign: .end,
+      onTap: onTap,
+    );
+
+BullFeeSheet sendReviewFeeSheet({
+  required String title,
+  required List<({String label, String value})> rows,
+  required ({String label, String value}) total,
+  required String explanation,
+}) => BullFeeSheet(
+  title: title,
+  rows: [
+    for (final row in rows) BullFeeLine(label: row.label, value: row.value),
+  ],
+  total: BullFeeLine(label: total.label, value: total.value),
+  explanation: explanation,
+);
+
+Widget sendReviewFeeRow(
+  BuildContext context, {
+  required String label,
+  required BullFeeSheet? sheet,
+  String? detail,
+  bool approximate = false,
+  String? unavailable,
+}) {
+  if (sheet == null) return sendReviewText(label, unavailable);
+  final text = approximate ? '≈ ${sheet.total.value}' : sheet.total.value;
+  return sendReviewRow(
+    label,
+    sendReviewLink(
+      text,
+      '$label: $text',
+      () => BullBottomSheet.show<void>(context: context, child: sheet),
+    ),
+    detail: detail,
+  );
+}
+
 /// Payment review chrome shared by Send and the atlas. The caller resolves the
 /// facts, current action (including external signing), and recovery messages.
 class PaymentReviewPage extends StatelessWidget {

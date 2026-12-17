@@ -200,20 +200,12 @@ final class _SendPaymentSession {
     bool negative = false,
   }) => ValueListenableBuilder<BitcoinUnit>(
     valueListenable: unit,
-    builder: (_, value, _) => Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: () => unit.value = value == BitcoinUnit.btc
-            ? BitcoinUnit.sats
-            : BitcoinUnit.btc,
-        child: Text(
-          '${negative ? '− ' : ''}${value == BitcoinUnit.sats ? FormatAmount.sats(sats) : '${Sats.fromInt(sats).toBitcoinText(value)} ${value.code}'}',
-          textAlign: TextAlign.end,
-          style: (style ?? context.bullType.body).copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ),
+    builder: (_, value, _) => sendBalanceValue(
+      '${negative ? '− ' : ''}${value == BitcoinUnit.sats ? FormatAmount.sats(sats) : '${Sats.fromInt(sats).toBitcoinText(value)} ${value.code}'}',
+      style ?? context.bullType.body,
+      () => unit.value = value == BitcoinUnit.btc
+          ? BitcoinUnit.sats
+          : BitcoinUnit.btc,
     ),
   );
 
@@ -259,39 +251,20 @@ final class _SendPaymentSession {
             .where((v) => v.code == state.inputAmountCurrencyCode)
             .firstOrNull ??
         BitcoinUnit.btc;
-    return SendPaymentView(
+    return SendPaymentPage(
       title: context.loc.sendTitle,
       stepLabels: steps(context),
       stepSemanticLabel: (i, label) => '${i + 1}: $label',
       recipientLabel: context.loc.sendTo,
       recipient: ready
-          ? BullBorderedTile(
-              onTap: null,
-              // The text inset of the other fields; the edit action keeps
-              // the field's own small end inset.
-              padding: const EdgeInsetsDirectional.only(
-                start: BullSpacing.md,
-                top: BullSpacing.xs,
-                end: BullSpacing.xs,
-                bottom: BullSpacing.xs,
+          ? sendRecipientSummary(
+              address: AddressViewer(
+                state.paymentRequestAddress,
+                clipboardText: state.copiedRawPaymentRequest,
+                style: context.bullType.body,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AddressViewer(
-                      state.paymentRequestAddress,
-                      clipboardText: state.copiedRawPaymentRequest,
-                      style: context.bullType.body,
-                    ),
-                  ),
-                  const Gap(BullSpacing.sm),
-                  BullFieldAction(
-                    icon: BullIcons.edit,
-                    label: context.loc.sendEdit,
-                    onPressed: busy ? null : edit,
-                  ),
-                ],
-              ),
+              editLabel: context.loc.sendEdit,
+              onEdit: busy ? null : edit,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,43 +282,30 @@ final class _SendPaymentSession {
       amountLabel: context.loc.sendAmount,
       // The invoice sets the amount: the same field as a typed one, locked.
       amount: fixedInvoice
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ValueListenableBuilder<BitcoinUnit>(
-                  valueListenable: unit,
-                  builder: (_, displayUnit, _) => BullAmountInput(
-                    inCard: true,
-                    framed: true,
-                    readOnly: true,
-                    canonicalUnit: BitcoinUnit.sats,
-                    bitcoinDisplayUnit: displayUnit,
-                    onBitcoinUnitChanged: (value) => unit.value = value,
-                    amountController: fixedAmountController,
-                    defaultCurrencyCode: state.fiatCurrencyCode,
-                    currencies: amountCurrencies(state),
-                    isLiquid: wallet?.isLiquid == true,
-                    error: state.failure?.toTranslated(
-                      context,
-                      formattedFrozenBalance: state.frozenBalanceHint,
-                    ),
+          ? sendFixedAmountField(
+              context,
+              ValueListenableBuilder<BitcoinUnit>(
+                valueListenable: unit,
+                builder: (_, displayUnit, _) => sendAmountField(
+                  readOnly: true,
+                  canonicalUnit: BitcoinUnit.sats,
+                  bitcoinDisplayUnit: displayUnit,
+                  onBitcoinUnitChanged: (value) => unit.value = value,
+                  amountController: fixedAmountController,
+                  defaultCurrencyCode: state.fiatCurrencyCode,
+                  currencies: amountCurrencies(state),
+                  isLiquid: wallet?.isLiquid == true,
+                  error: state.failure?.toTranslated(
+                    context,
+                    formattedFrozenBalance: state.frozenBalanceHint,
                   ),
                 ),
-                const Gap(BullSpacing.xs),
-                Text(
-                  context.loc.sendAmountSetByRequest,
-                  style: context.bullType.label.copyWith(
-                    color: context.bull.textMuted,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
+              ),
+              context.loc.sendAmountSetByRequest,
             )
           : ValueListenableBuilder<BitcoinUnit>(
               valueListenable: unit,
-              builder: (_, displayUnit, _) => BullAmountInput(
-                inCard: true,
-                framed: true,
+              builder: (_, displayUnit, _) => sendAmountField(
                 canonicalUnit: canonical,
                 bitcoinDisplayUnit: displayUnit,
                 onBitcoinUnitChanged: (value) => unit.value = value,
@@ -376,29 +336,21 @@ final class _SendPaymentSession {
                 ),
               ),
             ),
-      balance: Wrap(
-        spacing: BullSpacing.xxs,
-        children: [
-          Text(
-            context.loc.sendBalance,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          ),
-          money(
-            context,
-            state.maxAvailableBalanceSat,
-            style: context.bullType.body,
-          ),
-        ],
+      balance: sendBalanceLine(
+        context,
+        context.loc.sendBalance,
+        money(
+          context,
+          state.maxAvailableBalanceSat,
+          style: context.bullType.body,
+        ),
       ),
       fromLabel: context.loc.sendFrom,
-      wallet: BullDropdown<String>(
+      wallet: sendWalletPicker(
         value: wallet?.id,
-        items: [
+        wallets: [
           for (final source in walletChoices(state))
-            BullPickerItem(
-              value: source.id,
-              label: source.displayLabel(context),
-            ),
+            (id: source.id, label: source.displayLabel(context)),
         ],
         onChanged:
             ready &&
@@ -1002,15 +954,9 @@ final class _SendPaymentSession {
           onBack: () {
             if (!awaitingSwapFallback) _backWithinSend(context);
           },
-          footer: BullActionStack(
-            primary: BullStackAction(
-              label: sending
-                  ? context.loc.sendSending
-                  : context.loc.sendConfirm,
-              onPressed: fee == null || sending || state.disableConfirmSend
-                  ? null
-                  : confirm,
-            ),
+          footer: sendReviewAction(
+            sending ? context.loc.sendSending : context.loc.sendConfirm,
+            fee == null || sending || state.disableConfirmSend ? null : confirm,
           ),
         );
       },

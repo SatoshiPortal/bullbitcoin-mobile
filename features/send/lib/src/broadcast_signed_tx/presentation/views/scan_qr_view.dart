@@ -2,7 +2,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:scanning/scanning.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
@@ -28,7 +27,7 @@ class ScanQrView extends StatelessWidget {
                 ? const Duration(milliseconds: 50)
                 : const Duration(milliseconds: 100),
           ),
-          closeIcon: CupertinoIcons.xmark_circle,
+          closeIcon: broadcastQrCloseIcon,
           closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
           onClose: () => context.pop(),
           progress: parts.isNotEmpty && options != null
