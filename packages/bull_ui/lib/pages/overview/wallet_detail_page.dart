@@ -308,10 +308,7 @@ class WalletLiquidDisclosure extends StatelessWidget {
                         ),
                       ],
                     ),
-                    style: context.bullType.body.copyWith(
-                      fontSize: 13.5,
-                      height: 1.45,
-                    ),
+                    style: context.bullType.walletDetailNote,
                   ),
                 ),
               ),
@@ -381,19 +378,14 @@ class WalletDetailConsolidationNotice extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: context.bullType.body.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
-                        ),
+                        style: context.bullType.walletDetailNoticeTitle
+                            .copyWith(fontWeight: FontWeight.w600, color: ink),
                       ),
                       const Gap(2),
                       Text(
                         subtitle,
-                        style: context.bullType.caption.copyWith(
-                          fontSize: 12.5,
-                          color: ink,
-                        ),
+                        style: context.bullType.walletDetailNoticeCaption
+                            .copyWith(color: ink),
                       ),
                     ],
                   ),

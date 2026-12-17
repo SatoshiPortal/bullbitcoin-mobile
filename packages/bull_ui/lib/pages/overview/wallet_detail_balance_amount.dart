@@ -25,19 +25,15 @@ class WalletDetailBalanceAmount extends StatelessWidget {
       contentBuilder: fieldManual
           ? (context, unit, hidden) {
               final colors = context.bull;
-              final style = context.bullType.transactionAmount.copyWith(
+              final style = context.bullType.walletDetailAmount.copyWith(
                 color: colors.onPrimary,
-                fontSize: 64,
-                height: .95,
-                letterSpacing: .5,
               );
-              final unitStyle = context.bullType.transactionUnit.copyWith(
+              final unitStyle = context.bullType.walletDetailUnit.copyWith(
                 color: Color.lerp(
                   colors.onSurfaceInkMuted,
                   colors.onPrimary,
                   .58,
                 ),
-                fontSize: 32,
               );
               final magnitude = bullSatsMagnitude(
                 balanceSat,
