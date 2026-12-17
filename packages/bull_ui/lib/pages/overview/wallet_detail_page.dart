@@ -72,10 +72,16 @@ class WalletDetailPage extends StatelessWidget {
               builder: (context) => WalletRefreshBody.pullOnly(
                 onRefresh: () => onRefresh(context),
                 slowPlane: fieldManual
-                    ? _WalletDetailHero(
-                        wallet: wallet,
+                    ? WalletDetailHero(
+                        title: wallet.name,
+                        tone: wallet.watchOnly
+                            ? BullPatternTone.ark
+                            : wallet.isLiquid
+                            ? BullPatternTone.instant
+                            : BullPatternTone.bitcoin,
                         settingsTooltip: settingsTooltip,
                         onSettings: onSettings,
+                        onBack: () => Navigator.maybePop(context),
                         child: balanceCard(context),
                       )
                     : balanceCard(context),
@@ -118,15 +124,21 @@ class WalletDetailPage extends StatelessWidget {
   );
 }
 
-class _WalletDetailHero extends StatelessWidget {
-  final WalletDetailData wallet;
+/// Patterned wallet heading and balance, with no assumptions about its owner.
+class WalletDetailHero extends StatelessWidget {
+  final String title;
+  final BullPatternTone tone;
   final String settingsTooltip;
+  final VoidCallback onBack;
   final VoidCallback? onSettings;
   final Widget child;
 
-  const _WalletDetailHero({
-    required this.wallet,
+  const WalletDetailHero({
+    super.key,
+    required this.title,
+    required this.tone,
     required this.settingsTooltip,
+    required this.onBack,
     required this.onSettings,
     required this.child,
   });
@@ -136,9 +148,11 @@ class _WalletDetailHero extends StatelessWidget {
     final colors = context.bull;
     final theme = Theme.of(context);
     final foreground = colors.onPrimary;
-    final stops = wallet.watchOnly
-        ? [.85, .45, .10]
-        : [.92, .55, wallet.isLiquid ? .12 : .15];
+    final stops = switch (tone) {
+      BullPatternTone.ark || BullPatternTone.arkBlue => [.85, .45, .10],
+      BullPatternTone.instant => [.92, .55, .12],
+      _ => [.92, .55, .15],
+    };
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarBrightness: Brightness.dark,
@@ -162,11 +176,7 @@ class _WalletDetailHero extends StatelessWidget {
                   ),
                 ),
                 child: BullPatternBackground(
-                  tone: wallet.watchOnly
-                      ? BullPatternTone.ark
-                      : wallet.isLiquid
-                      ? BullPatternTone.instant
-                      : BullPatternTone.bitcoin,
+                  tone: tone,
                   scrim: BullPatternScrim.none,
                 ),
               ),
@@ -187,8 +197,8 @@ class _WalletDetailHero extends StatelessWidget {
                     ],
                   ),
                   child: BullTopBar(
-                    title: wallet.name,
-                    onBack: () => Navigator.maybePop(context),
+                    title: title,
+                    onBack: onBack,
                     onAction: onSettings,
                     actionIcon: Icons.settings_outlined,
                     actionTooltip: settingsTooltip,
@@ -220,6 +230,7 @@ class WalletPaymentActions extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.receiveEnabled = true,
     this.sendIcon = Icons.crop_free,
   });
 
@@ -227,6 +238,7 @@ class WalletPaymentActions extends StatelessWidget {
   final String sendLabel;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
+  final bool receiveEnabled;
   final IconData sendIcon;
 
   @override
@@ -235,6 +247,7 @@ class WalletPaymentActions extends StatelessWidget {
     sendLabel: sendLabel,
     onReceive: onReceive,
     onSend: onSend,
+    receiveEnabled: receiveEnabled,
     sendIcon: sendIcon,
   );
 }

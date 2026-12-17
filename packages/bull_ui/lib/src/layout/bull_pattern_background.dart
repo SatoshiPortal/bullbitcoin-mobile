@@ -16,6 +16,9 @@ enum BullPatternTone {
 
   /// Ark dark slate pattern (defaults to [BullPatternScrim.top]).
   ark,
+
+  /// Ark account's blue pattern (defaults to [BullPatternScrim.top]).
+  arkBlue,
 }
 
 /// Vertical contrast scrim layered over [BullPatternBackground] so foreground
@@ -81,6 +84,12 @@ class BullPatternBackground extends StatelessWidget {
         colors.arkSlate,
         const Color(0xFF24252B),
         const Color(0xFF42454F),
+      ),
+      BullPatternTone.arkBlue => (
+        colors.arkBlue,
+        Color.lerp(colors.arkBlue, colors.onSurfaceFixed, .16) ??
+            colors.arkBlue,
+        Color.lerp(colors.arkBlue, colors.onPrimary, .055) ?? colors.arkBlue,
       ),
     };
 

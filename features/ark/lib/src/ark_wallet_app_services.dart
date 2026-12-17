@@ -19,7 +19,6 @@ import 'domain/ark_failure.dart';
 /// when a callback needs them. The host supplies artwork and navigation.
 ArkAppServices arkWalletAppServices(
   GetIt locator, {
-  Widget? walletBackground,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
 }) => ArkAppServices(
@@ -56,7 +55,6 @@ ArkAppServices arkWalletAppServices(
         Err(failure: WalletRegistrationNotFoundFailure()) => null,
         Err() => throw const _ArkWalletNameException(),
       },
-  walletBackground: walletBackground,
   confirmIcon: confirmIcon,
   onHome: onHome,
 );

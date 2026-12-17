@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import '../domain/ark_display_data_port.dart';
 import '../ark_amount.dart';
@@ -21,8 +22,6 @@ class ArkAccountView extends StatefulWidget {
   final ArkCubit cubit;
   final bool enabled;
 
-  /// Card artwork supplied by the host app; a dark surface without it.
-  final Widget? walletBackground;
   final VoidCallback onSend;
   final VoidCallback onReceive;
   final VoidCallback onVtxos;
@@ -35,7 +34,6 @@ class ArkAccountView extends StatefulWidget {
     this.displayData,
     required this.cubit,
     required this.enabled,
-    this.walletBackground,
     required this.onSend,
     required this.onReceive,
     required this.onVtxos,
@@ -124,6 +122,7 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         ? l10n.stale
         : null;
     final spendable = snapshot?.spendable;
+    final visible = arkAmountsVisible(context);
     final price = widget.displayData?.account == account
         ? widget.displayData?.price
         : null;
@@ -139,7 +138,15 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         enabled: widget.enabled,
         hasSnapshot: snapshot != null,
         loading: state is ArkLoading,
-        balance: formatArkObservedSats(context, spendable),
+        balance: !visible
+            ? '**'
+            : spendable == null
+            ? l10n.unknown
+            : formatArkSatsMagnitude(context, spendable),
+        unit: spendable == null && visible
+            ? null
+            : BitcoinUnit.sats.code.toUpperCase(),
+        hidden: !visible,
         qualifier: qualifier,
         attention: attention,
       ),
@@ -148,18 +155,13 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         send: l10n.send,
         title: l10n.title,
         walletArkSettings: l10n.walletArkSettings,
+        vtxos: l10n.vtxos,
         unavailable: l10n.unavailable,
         tryAgain: l10n.tryAgain,
       ),
-      walletBackground: widget.walletBackground,
       fiat: spendable == null
           ? null
-          : ArkFiatAmount(
-              amount: spendable,
-              price: price,
-              color: context.bull.onPrimary,
-              chip: true,
-            ),
+          : arkFiatText(context, spendable, price, withSymbol: true),
       activity: snapshot == null
           ? null
           : ArkActivityList(movements: snapshot.movements),

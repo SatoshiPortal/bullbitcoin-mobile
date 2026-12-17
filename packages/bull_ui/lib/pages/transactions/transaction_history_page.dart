@@ -71,12 +71,14 @@ class TransactionHistoryRow extends StatelessWidget {
   final TransactionHistoryRowData data;
   final String? flatTitle;
   final String? flatSubtitle;
+  final Color? flatStatusColor;
 
   const TransactionHistoryRow(
     this.data, {
     super.key,
     this.flatTitle,
     this.flatSubtitle,
+    this.flatStatusColor,
   });
 
   static String _maskFiatLabel(String label, String hidden) {
@@ -200,7 +202,7 @@ class TransactionHistoryRow extends StatelessWidget {
                             child: Text(
                               flatSubtitle ?? data.status.label,
                               style: context.bullType.caption.copyWith(
-                                color: colors.textMuted,
+                                color: flatStatusColor ?? colors.textMuted,
                               ),
                             ),
                           ),

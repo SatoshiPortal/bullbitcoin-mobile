@@ -136,7 +136,6 @@ final class ArkFeature {
 
   /// The host's wallet-card artwork, so the Ark wallet matches the app's
   /// other wallet cards; without it the card is a plain dark surface.
-  final Widget? _walletBackground;
 
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
@@ -173,7 +172,6 @@ final class ArkFeature {
     required ArkBoardFundingPort boardFunding,
     this._displayData,
     this._scanner,
-    this._walletBackground,
     this._onHome,
     this._confirmIcon,
     this._exitDestination,
@@ -885,7 +883,6 @@ class _ArkViewState extends State<_ArkView> {
         cubit: owner,
         displayData: displayData,
         enabled: _enabled,
-        walletBackground: widget.feature._walletBackground,
         onSend: () => _open(owner, _Kind.payment),
         onReceive: () => _open(owner, _Kind.receive),
         onVtxos: () => _open(owner, _Kind.vtxos),

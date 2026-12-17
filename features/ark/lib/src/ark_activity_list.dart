@@ -43,19 +43,33 @@ class ArkActivityList extends StatelessWidget {
     final l10n = context.loc;
     final groups = <String, List<ArkActivityRowData>>{};
     for (final (index, movement) in movements.indexed) {
-      final amount = formatArkObservedSats(context, movement.amount);
+      final magnitude = formatArkObservedSats(context, movement.amount);
+      final sign =
+          !arkAmountsVisible(context) ||
+              movement.amount == null ||
+              movement.amount?.value == BigInt.zero ||
+              movement.status != ArkMovementStatus.successful
+          ? BullAmountSign.none
+          : switch (movement.direction) {
+              ArkMovementDirection.incoming => BullAmountSign.credit,
+              ArkMovementDirection.outgoing => BullAmountSign.debit,
+              ArkMovementDirection.unknown => switch (movement.kind) {
+                ArkMovementKind.board ||
+                ArkMovementKind.lightningReceive => BullAmountSign.credit,
+                ArkMovementKind.exit => BullAmountSign.debit,
+                _ => BullAmountSign.none,
+              },
+            };
+      final amount = bullSignedAmount(magnitude, sign);
       final kind = movement.kind.toTranslated(context);
       final status = movement.status.toTranslated(context);
       final time = movement.createdAt;
-      final tone = switch (movement.status) {
-        ArkMovementStatus.successful when time != null =>
-          ArkActivityTone.settled,
-        ArkMovementStatus.failed => ArkActivityTone.failed,
-        _ => ArkActivityTone.neutral,
-      };
       final display = switch (movement.status) {
         ArkMovementStatus.failed || ArkMovementStatus.pending => status,
-        _ => time == null ? status : bullTimeAgo(context, time),
+        _ =>
+          time == null
+              ? status
+              : DateFormat.jm(bullDateLocale(context)).format(time.toLocal()),
       };
       groups
           .putIfAbsent(_day(context, movement.createdAt), () => [])
@@ -63,11 +77,11 @@ class ArkActivityList extends StatelessWidget {
             ArkActivityRowData(
               index: index,
               amount: amount,
-              kind: movement.kind == ArkMovementKind.payment ? null : kind,
+              kind: kind,
               status: display,
               semantics: '$amount, $kind, $status',
-              icon: arkMovementIcon(movement.kind),
-              tone: tone,
+              failed: movement.status == ArkMovementStatus.failed,
+              credit: sign == BullAmountSign.credit,
             ),
           );
     }
@@ -81,7 +95,6 @@ class ArkActivityList extends StatelessWidget {
       copy: ArkActivityCopy(
         empty: l10n.walletActivityEmptyTitle,
         hint: l10n.walletActivityShowDetails,
-        badge: l10n.title,
       ),
       onOpen: (index) => Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -91,13 +104,3 @@ class ArkActivityList extends StatelessWidget {
     );
   }
 }
-
-/// Payments merge sends and received Ark payments: their direction is unknown.
-IconData arkMovementIcon(ArkMovementKind kind) => switch (kind) {
-  ArkMovementKind.board ||
-  ArkMovementKind.lightningReceive => BullIcons.arrowDownward,
-  ArkMovementKind.exit => BullIcons.arrowUpward,
-  ArkMovementKind.payment => BullIcons.swapHoriz,
-  ArkMovementKind.renewal => BullIcons.sync,
-  ArkMovementKind.unknown => BullIcons.history,
-};

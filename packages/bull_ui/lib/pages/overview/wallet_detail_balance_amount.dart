@@ -23,56 +23,76 @@ class WalletDetailBalanceAmount extends StatelessWidget {
       ),
       interactive: true,
       contentBuilder: fieldManual
-          ? (context, unit, hidden) {
-              final colors = context.bull;
-              final style = context.bullType.walletDetailAmount.copyWith(
-                color: colors.onPrimary,
-              );
-              final unitStyle = context.bullType.walletDetailUnit.copyWith(
-                color: Color.lerp(
-                  colors.onSurfaceInkMuted,
-                  colors.onPrimary,
-                  .58,
-                ),
-              );
-              final magnitude = bullSatsMagnitude(
-                balanceSat,
-                unit,
-                bullDateLocale(context),
-              );
-              return FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    if (hidden)
-                      Transform.translate(
-                        offset: Offset(
-                          0,
-                          MediaQuery.textScalerOf(context).scale(20),
-                        ),
-                        child: Text('**', style: style),
-                      )
-                    else
-                      Text(magnitude, style: style),
-                    const Gap(6),
-                    CustomPaint(
-                      foregroundPainter: _UnitDots(
-                        colors.onPrimary.withValues(alpha: .4),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(unit.code.toUpperCase(), style: unitStyle),
-                      ),
+          ? (context, unit, hidden) => WalletDetailAmountText(
+              amount: hidden
+                  ? '**'
+                  : bullSatsMagnitude(
+                      balanceSat,
+                      unit,
+                      bullDateLocale(context),
                     ),
-                  ],
-                ),
-              );
-            }
+              unit: unit.code.toUpperCase(),
+              hidden: hidden,
+              underlineUnit: true,
+            )
           : null,
+    );
+  }
+}
+
+/// Field Manual typography for resolved balance text, without input handling.
+class WalletDetailAmountText extends StatelessWidget {
+  final String amount;
+  final String? unit;
+  final bool hidden;
+  final bool underlineUnit;
+
+  const WalletDetailAmountText({
+    super.key,
+    required this.amount,
+    required this.unit,
+    this.hidden = false,
+    this.underlineUnit = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final style = context.bullType.walletDetailAmount.copyWith(
+      color: colors.onPrimary,
+    );
+    final unitStyle = context.bullType.walletDetailUnit.copyWith(
+      color: Color.lerp(colors.onSurfaceInkMuted, colors.onPrimary, .58),
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          if (hidden)
+            Transform.translate(
+              offset: Offset(0, MediaQuery.textScalerOf(context).scale(20)),
+              child: Text(amount, style: style),
+            )
+          else
+            Text(amount, style: style),
+          if (unit case final unit?) ...[
+            const Gap(6),
+            CustomPaint(
+              foregroundPainter: underlineUnit
+                  ? _UnitDots(colors.onPrimary.withValues(alpha: .4))
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(unit, style: unitStyle),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

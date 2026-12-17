@@ -6,7 +6,6 @@ import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show Clipboard;
-import 'package:material_ui/material_ui.dart' show AssetImage;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// The Ark routes render from deterministic observations, never a native Ark
@@ -127,7 +126,8 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       enabled: true,
       hasSnapshot: true,
       loading: false,
-      balance: _balance,
+      balance: '150,000',
+      unit: 'SATS',
       qualifier: null,
       attention: null,
     ),
@@ -136,6 +136,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       send: 'Send',
       title: 'Ark',
       walletArkSettings: 'Ark settings',
+      vtxos: 'VTXOs',
       unavailable: 'Ark is unavailable. Try again.',
       tryAgain: 'Try again',
     ),
@@ -147,12 +148,12 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             rows: [
               ArkActivityRowData(
                 index: 0,
-                amount: _balance,
+                amount: '+150,000 sats',
                 kind: 'Board',
-                status: '2 hours ago',
-                semantics: '150,000 sats, Board, Completed',
-                icon: BullIcons.arrowDownward,
-                tone: ArkActivityTone.settled,
+                status: '7:08 PM',
+                semantics: '+150,000 sats, Board, Completed',
+                failed: false,
+                credit: true,
               ),
             ],
           ),
@@ -161,7 +162,6 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       copy: const ArkActivityCopy(
         empty: 'No transactions yet.',
         hint: 'Show details',
-        badge: 'Ark',
       ),
       onOpen: (_) => Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -192,14 +192,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         ),
       ),
     ),
-    fiat: ArkFiatEquivalent(
-      value: '150.00 USD',
-      color: context.bull.onPrimary,
-      chip: true,
-    ),
-    walletBackground: const ArkWalletArtwork(
-      image: AssetImage('assets/backgrounds/bg_secure_wallet.png'),
-    ),
+    fiat: r'$150.00 USD',
     onBack: () => AtlasLink.back(context),
     onSend: () => AtlasLink.open(context, 'ark-pay'),
     onReceive: () => AtlasLink.open(context, 'ark-receive'),

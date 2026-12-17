@@ -115,14 +115,22 @@ String? arkFiatText(
   Sats amount,
   BitcoinPrice? price, {
   bool approximate = false,
+  bool withSymbol = false,
 }) {
   if (price == null || !arkAmountsVisible(context)) return null;
   final value = price.fiatValueOf(amount.value);
   if (!value.isFinite) return null;
-  final formatted = NumberFormat(
-    '#,##0.00',
-    Localizations.localeOf(context).toString(),
-  ).format(value);
+  final locale = bullDateLocale(context);
+  final formatted = withSymbol
+      ? NumberFormat.simpleCurrency(
+          locale: locale,
+          name: price.currency.code,
+          decimalDigits: 2,
+        ).format(value)
+      : NumberFormat(
+          '#,##0.00',
+          Localizations.localeOf(context).toString(),
+        ).format(value);
   final fiat = context.loc.fiatAmount(formatted, price.currency.code);
   return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
 }

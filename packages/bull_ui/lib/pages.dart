@@ -29,12 +29,7 @@ export 'pages/activity/pending_transaction_page.dart'
         TransactionPaymentStatus,
         transactionSwapProgress;
 export 'pages/ark/ark_account_page.dart'
-    show
-        ArkAccountCopy,
-        ArkAccountData,
-        ArkAccountPage,
-        ArkFiatEquivalent,
-        ArkWalletArtwork;
+    show ArkAccountCopy, ArkAccountData, ArkAccountPage, ArkFiatEquivalent;
 export 'pages/ark/ark_activity_page.dart'
     show
         ArkActivityCopy,
@@ -42,7 +37,6 @@ export 'pages/ark/ark_activity_page.dart'
         ArkActivityGroupData,
         ArkActivityRowData,
         ArkActivityTile,
-        ArkActivityTone,
         ArkActivityPage;
 export 'pages/ark/ark_board_amount_page.dart'
     show ArkBoardAmountCopy, ArkBoardAmountData, ArkBoardAmountPage;

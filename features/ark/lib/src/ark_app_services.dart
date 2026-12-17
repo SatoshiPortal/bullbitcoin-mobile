@@ -25,7 +25,6 @@ final class ArkAppServices {
   final Future<ArkSourceWalletName?> Function(String walletId)? walletName;
 
   /// The Secure Bitcoin wallet card's artwork, for Ark's wallet card.
-  final Widget? walletBackground;
 
   /// The arrow the app's send confirmation shows.
   final Widget? confirmIcon;
@@ -37,7 +36,6 @@ final class ArkAppServices {
     this.nextReceiveAddress,
     this.send,
     this.walletName,
-    this.walletBackground,
     this.confirmIcon,
     this.onHome,
   });

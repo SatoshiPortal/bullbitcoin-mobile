@@ -31,7 +31,6 @@ import 'package:startup/startup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:bull_ui/pages.dart' show ArkWalletArtwork;
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
 import 'package:sync/sync.dart' show Sync, SyncReason;
@@ -40,7 +39,7 @@ import 'package:overview/routes.dart' show WalletRoute;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart' show Assets;
 import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:material_ui/material_ui.dart' show AssetImage, Image;
+import 'package:material_ui/material_ui.dart' show Image;
 import 'package:fees/fees.dart';
 import 'package:sync/setup.dart'
     show ForegroundWalletSynchronization, WalletCatalogPort;
@@ -573,9 +572,6 @@ Future<void> _setupArkRegtestProfile() async {
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,
-      walletBackground: ArkWalletArtwork(
-        image: AssetImage(Assets.backgrounds.bgSecureWallet.path),
-      ),
       confirmIcon: Image.asset(
         Assets.icons.rightArrow.path,
         height: 24,

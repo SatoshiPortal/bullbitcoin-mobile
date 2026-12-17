@@ -32,6 +32,7 @@ BullTheme _bullThemeFrom(AppColors colors) {
     liquidTeal: colors.liquidTeal,
     torPurple: colors.torPurple,
     arkSlate: colors.arkSlate,
+    arkBlue: colors.arkBlue,
     actionButton: colors.actionButton,
     onActionButton: colors.onActionButton,
     cardBorder: colors.cardBorder,
