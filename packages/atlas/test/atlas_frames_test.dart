@@ -832,6 +832,17 @@ void main() {
       await tester.tap(action);
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(id).path);
+      if (id == 'tools-sp-coins') {
+        final page = tester.widget<SpCoinsPage>(find.byType(SpCoinsPage));
+        expect(page.coins.map((coin) => coin.amount), [
+          '16,000 sats',
+          '42,000 sats',
+        ]);
+        expect(page.coins.map((coin) => coin.subtitle), [
+          for (final payment in spDemoPayments)
+            '0000000000…${payment.id.substring(payment.id.length - 6)}:0 · Block ${payment.height}',
+        ]);
+      }
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
@@ -1167,6 +1178,15 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-wallet-detail');
+    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
+    await tester.pumpAndSettle();
+    final coins = find.text('Coins');
+    await tester.ensureVisible(coins);
+    await tester.tap(coins);
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/sp-coins');
+    expect(tester.widget<SpCoinsPage>(find.byType(SpCoinsPage)).coins, isEmpty);
+    expect(find.text('No coins yet'), findsOneWidget);
   });
 
   testWidgets('Silent Payments identifier copies without external actions', (

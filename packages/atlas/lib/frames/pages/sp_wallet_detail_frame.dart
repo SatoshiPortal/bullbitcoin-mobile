@@ -22,9 +22,7 @@ class SpWalletDetailFrame extends StatelessWidget {
 
 Widget _wallet(BuildContext context) {
   final display = AtlasWalletScope.of(context);
-  final payments = display.silentHasScanned
-      ? spDemoPayments
-      : <SpDemoPayment>[];
+  final payments = spDemoScannedPayments(hasScanned: display.silentHasScanned);
   final balance = payments.fold(0, (total, payment) => total + payment.sats);
   const verifyingGroup = 8640000000000000 - 1;
   final history = <int, List<SpActivityRow>>{};

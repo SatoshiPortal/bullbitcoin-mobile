@@ -55,6 +55,9 @@ const List<SpDemoPayment> spDemoPayments = [
   ),
 ];
 
+List<SpDemoPayment> spDemoScannedPayments({required bool hasScanned}) =>
+    hasScanned ? spDemoPayments : const [];
+
 DateTime? spDemoPaymentDate(SpDemoPayment payment, DateTime clock) =>
     switch (payment.age) {
       final age? => clock.subtract(age),
