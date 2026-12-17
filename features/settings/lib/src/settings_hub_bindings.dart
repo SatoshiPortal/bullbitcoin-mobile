@@ -53,7 +53,12 @@ abstract final class SettingsHubBindings {
     ExchangeAccessExpiring() ||
     ExchangeAccessSignedOut() => loc.settingsHubExchangeOn,
     ExchangeAccessDisabled() => loc.settingsHubExchangeOff,
-    _ => null,
+    ExchangeAccessResolving() ||
+    ExchangeAccessUnreadable() ||
+    ExchangeAccessCredentialUnreadable() ||
+    // Pending credential cleanup blocks Exchange and may still fail.
+    ExchangeAccessSignOutIncomplete() ||
+    null => null,
   };
 
   static Iterable<SettingsEntry> exchangeSectionEntries(
