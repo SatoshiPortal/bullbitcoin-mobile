@@ -19,7 +19,10 @@ export 'pages/accounts/wallet_details_page.dart'
 export 'pages/activity/export_transactions_page.dart'
     show ExportDateFieldData, ExportTransactionsPage;
 export 'pages/activity/pending_transaction_page.dart'
-    show TransactionPaymentStatusData, TransactionPaymentStatus;
+    show
+        TransactionPaymentStatusData,
+        TransactionPaymentStatus,
+        transactionSwapProgress;
 export 'pages/ark/ark_account_page.dart'
     show ArkAccountCopy, ArkAccountData, ArkAccountPage;
 export 'pages/ark/ark_activity_page.dart'
@@ -185,15 +188,38 @@ export 'pages/import/import_script_type_page.dart'
 export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
+export 'pages/move/swap_advanced_options_content.dart'
+    show SwapAdvancedOptionsContent;
 export 'pages/move/autoswap_settings_page.dart'
     show AutoSwapFieldData, AutoSwapSettingsPage, AutoSwapWalletFieldData;
+export 'pages/move/payment_destination_content.dart'
+    show PaymentDestinationContent;
 export 'pages/move/swap_confirm_page.dart'
-    show SwapConfirmInternalReview, SwapConfirmPage;
-export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
+    show
+        SwapConfirmDestination,
+        SwapConfirmInternalReview,
+        SwapConfirmPage,
+        SwapFeeDetails,
+        SwapFeeLine;
+export 'pages/move/swap_rescue_page.dart'
+    show SwapRescueDetails, SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
-export 'pages/move/swap_settings_page.dart' show SwapSettingsPage;
-export 'pages/move/swap_page.dart' show SwapPage;
+export 'pages/move/swap_server_editor_content.dart'
+    show SwapServerEditorContent, SwapServerEditorField;
+export 'pages/move/swap_settings_page.dart'
+    show SwapServerTestContent, SwapSettingsPage;
+export 'pages/move/swap_page.dart'
+    show
+        SwapAmountField,
+        SwapAvailableBalance,
+        SwapCurrencyQuote,
+        SwapDestinationFields,
+        SwapExternalDestinationFields,
+        SwapFormErrorContent,
+        SwapPage,
+        SwapWalletField,
+        SwapWalletOption;
 export 'pages/onboarding/onboarding_physical_recovery_page.dart'
     show OnboardingPhysicalRecoveryPage;
 export 'pages/onboarding/onboarding_recover_options_page.dart'

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show SwapConfirmInternalReview;
+import 'package:bull_ui/pages.dart' show SwapConfirmInternalReview, SwapFeeLine;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -45,7 +45,7 @@ SwapConfirmInternalReview transferReview(
     return '$amount ${BitcoinUnit.sats.code}';
   }
 
-  BullFeeLine fee(String label, int value) => BullFeeLine(
+  SwapFeeLine fee(String label, int value) => (
     label: label,
     value: sats(
       value,
@@ -90,7 +90,7 @@ SwapConfirmInternalReview transferReview(
     feesLabel: copy.swapConfirmFees,
     fees: total == null && principal == null
         ? null
-        : BullFeeSheet(
+        : (
             title: copy.txDetailsFeeDetails,
             rows: [
               if (quote?.lockupFee case final value?)
@@ -107,7 +107,7 @@ SwapConfirmInternalReview transferReview(
                 fee(copy.swapReviewQuoteAdjustment, value),
             ],
             total: total == null
-                ? BullFeeLine(
+                ? (
                     label: copy.txDetailsTotalFees,
                     value: copy.swapRescueAmountUnknown,
                   )
@@ -116,9 +116,9 @@ SwapConfirmInternalReview transferReview(
               if (principal != null)
                 fee(copy.txDetailsOriginalFunding, principal),
               if (debit != null)
-                BullFeeLine(label: copy.swapReviewTotalDebit, value: debit),
+                (label: copy.swapReviewTotalDebit, value: debit),
               if (credit != null)
-                BullFeeLine(
+                (
                   label: state.sendToExternal
                       ? copy.coreScreensReceiveAmountLabel
                       : copy.txDetailsExpectedCredit,
@@ -135,22 +135,18 @@ SwapConfirmInternalReview transferReview(
     loadingLabel: copy.txDetailsLoading,
     warnings: [
       if (state.orderSwap == null && swap != null && swap.showFeeWarning())
-        BullNotice(
+        (
           title: copy.swapHighFeeWarning,
           body: copy.swapHighFeeWarningDescription(
             swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
           ),
-          tone: BullNoticeTone.warning,
-          tinted: true,
         ),
       if (state.orderSwap == null && swap != null && swap.isProviderFeeHigh)
-        BullNotice(
+        (
           title: copy.swapHighProviderFeeWarning,
           body: copy.swapHighProviderFeeWarningDescription(
             swap.providerFeePercent.toStringAsFixed(2),
           ),
-          tone: BullNoticeTone.warning,
-          tinted: true,
         ),
     ],
   );
