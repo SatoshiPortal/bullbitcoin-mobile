@@ -46,7 +46,17 @@ void main() {
         environment: environment.networkEnv,
       );
       var previousY = double.negativeInfinity;
-      for (final id in walletSettingsItemOrder) {
+      for (final id in [
+        SettingsItemId.importWallet,
+        SettingsItemId.broadcastTransaction,
+        SettingsItemId.feeSource,
+        SettingsItemId.payjoin,
+        SettingsItemId.ark,
+        SettingsItemId.sp,
+        SettingsItemId.swaps,
+        SettingsItemId.electrum,
+        SettingsItemId.mempool,
+      ]) {
         final available = items.where((item) => item.id == id);
         if (available.isNotEmpty) {
           final tile = find.text(available.single.title);

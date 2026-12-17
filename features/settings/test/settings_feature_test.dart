@@ -10,7 +10,6 @@ import 'package:network/testing.dart';
 import 'package:primitives/primitives.dart';
 import 'package:settings/settings.dart';
 
-const _searchBar = Key('settings-search-bar');
 const _searchField = Key('settings-search-field');
 
 void main() {
@@ -43,7 +42,7 @@ void main() {
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('SETTINGS'), findsOneWidget);
     expect(find.text('Version 1.2.3'), findsOneWidget);
     expect(find.text('Services'), findsOneWidget);
     expect(
@@ -52,14 +51,14 @@ void main() {
     );
     expect(find.text('Tor'), findsNothing);
     expect(find.byType(EditableText), findsNothing);
-    final search = find.byKey(_searchBar);
+    final search = find.byTooltip('Search settings');
     final semantics = tester.ensureSemantics();
     try {
       await tester.pump();
       final node = tester.getSemantics(search);
       expect(node.flagsCollection.isButton, isTrue);
       expect(node.flagsCollection.isTextField, isFalse);
-      expect(node.label, 'Search settings');
+      expect(node.getSemanticsData().tooltip, 'Search settings');
     } finally {
       semantics.dispose();
     }
@@ -93,24 +92,24 @@ void main() {
     await _mount(tester);
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    final search = find.byKey(_searchBar);
+    final search = find.byTooltip('Search settings');
     final semantics = tester.ensureSemantics();
     try {
       await tester.pump();
-      expect(find.bySemanticsLabel('Search settings'), findsOneWidget);
       expect(
         tester.getSemantics(search),
         matchesSemantics(
-          label: 'Search settings',
+          tooltip: 'Search settings',
           isButton: true,
           isFocusable: true,
           hasEnabledState: true,
           isEnabled: true,
           hasTapAction: true,
+          hasFocusAction: true,
         ),
       );
 
-      tester.semantics.tap(find.semantics.byLabel('Search settings'));
+      await tester.tap(search);
       await tester.pumpAndSettle();
     } finally {
       semantics.dispose();
@@ -163,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(checks, hasLength(1));
     expect(_serviceColor(tester), testBullTheme.textMuted);
-    await tester.tap(find.byKey(_searchBar));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();

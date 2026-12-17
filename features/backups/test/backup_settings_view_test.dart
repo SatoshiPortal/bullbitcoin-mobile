@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _BackupCubit extends Fake implements BackupSettingsCubit {
+  _BackupCubit(this.state);
+
   @override
-  BackupSettingsState get state => BackupSettingsState();
+  final BackupSettingsState state;
 
   @override
   Stream<BackupSettingsState> get stream => const Stream.empty();
@@ -26,6 +28,7 @@ void main() {
     VoidCallback? open,
     Locale? locale,
     ValueListenable<bool>? available,
+    BackupSettingsState? state,
   }) => tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -36,7 +39,7 @@ void main() {
         ...GlobalMaterialLocalizations.delegates,
       ],
       home: BlocProvider<BackupSettingsCubit>.value(
-        value: _BackupCubit(),
+        value: _BackupCubit(state ?? BackupSettingsState()),
         child: BackupSettingsView(
           onExportTransactions: () {},
           onOpenAutomaticBackup: open,
@@ -50,10 +53,48 @@ void main() {
     await pumpScreen(tester);
 
     expect(entryWithTitle('Data backup'), findsNothing);
-    expect(find.text('Money backup'), findsOneWidget);
-    expect(find.text('Data backup'), findsOneWidget);
+    expect(find.text('MONEY BACKUP'), findsOneWidget);
+    expect(find.text('NOTES & HISTORY'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
-    expect(find.text('Transaction History'), findsOneWidget);
+    expect(find.text('Transaction history'), findsOneWidget);
+  });
+
+  testWidgets('money backup actions follow the existing backup types', (
+    tester,
+  ) async {
+    final time = DateTime.utc(2026, 12, 16);
+    for (final (phrase, vault) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      await pumpScreen(
+        tester,
+        open: () {},
+        state: BackupSettingsState(
+          lastPhysicalBackup: phrase ? time : null,
+          lastEncryptedBackup: vault ? time : null,
+        ),
+      );
+      expect(
+        find.text('Test backup'),
+        phrase || vault ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Vault key'), vault ? findsOneWidget : findsNothing);
+      expect(find.text('Requires PIN'), vault ? findsOneWidget : findsNothing);
+      final rows = [
+        find.text('Recovery phrase'),
+        find.text('Encrypted vault'),
+        entryWithTitle('Data backup'),
+        if (vault) find.text('Vault key'),
+        if (phrase || vault) find.text('Test backup'),
+        find.text('Labels'),
+        find.text('Transaction history'),
+      ];
+      final centers = rows.map((row) => tester.getCenter(row).dy).toList();
+      expect(centers, orderedEquals([...centers]..sort()));
+    }
   });
 
   testWidgets('data backup follows its availability, live', (tester) async {

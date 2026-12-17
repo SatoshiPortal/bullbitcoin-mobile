@@ -18,8 +18,8 @@ void main() {
       final ark = items.where((item) => item.id == SettingsItemId.ark);
       expect(ark.isNotEmpty, network == NetworkEnv.regtest);
       if (ark.isNotEmpty) {
-        expect(ark.single.section, SettingsItemSection.wallet);
-        expect(ark.single.path, ['Settings', 'Wallet', 'Ark']);
+        expect(ark.single.section, SettingsItemSection.payments);
+        expect(ark.single.path, ['Settings', 'Wallet', 'Payments', 'Ark']);
         expect(searchRegistry(items, 'ark').first.id, SettingsItemId.ark);
       }
     });

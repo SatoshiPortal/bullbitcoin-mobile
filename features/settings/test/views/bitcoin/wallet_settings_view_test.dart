@@ -69,13 +69,13 @@ void main() {
       isSpWalletSetup: false,
     );
     final labels = [
+      'Add a wallet',
+      'Broadcast a transaction',
+      'Fee estimates source',
       'Payjoin',
       'Swaps',
-      'Import Wallet',
-      'Electrum Server',
-      'Mempool Server',
-      'Bitcoin fee source',
-      'Broadcast Transaction',
+      'Electrum servers',
+      'Mempool server',
     ];
     // Mainnet hides Ark, and Swaps owns the Auto swap and recovery entries.
     expect(find.text('Ark'), findsNothing);

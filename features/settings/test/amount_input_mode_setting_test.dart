@@ -122,7 +122,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('Enter amounts in'), findsOneWidget);
+        expect(find.text('Default amount input'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(BullPickerChip<bool>),

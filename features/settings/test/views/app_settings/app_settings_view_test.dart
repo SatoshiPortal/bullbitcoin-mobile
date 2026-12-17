@@ -30,6 +30,7 @@ SettingsState _settingsState({
 Widget _buildPage({
   required SettingsCubit settingsCubit,
   List<WidgetBuilder> switches = const [],
+  bool dangerZone = false,
 }) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
   localizationsDelegates: settingsTestLocalizationsDelegates,
@@ -47,7 +48,7 @@ Widget _buildPage({
         ],
         child: DeveloperSwitchesScope(
           switches: switches,
-          child: const AppSettingsView(),
+          child: dangerZone ? const DangerZoneView() : const AppSettingsView(),
         ),
       );
     },
@@ -71,19 +72,24 @@ void main() {
   });
 
   // Tall enough that the settings list lays out without overflowing.
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    bool dangerZone = false,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
+    await tester.pumpWidget(
+      _buildPage(settingsCubit: settingsCubit, dangerZone: dangerZone),
+    );
   }
 
   testWidgets('a failed silent payments revoke is surfaced', (tester) async {
     when(() => settingsCubit.stream)
         .thenAnswer((_) => Stream.value(_settingsState(revokeSpFailed: true)));
 
-    await pumpScreen(tester);
+    await pumpScreen(tester, dangerZone: true);
     when(() => settingsCubit.state)
         .thenReturn(_settingsState(revokeSpFailed: true));
     await tester.pump();
@@ -114,6 +120,7 @@ void main() {
       await tester.pumpWidget(
         _buildPage(
           settingsCubit: settingsCubit,
+          dangerZone: true,
           switches: [(_) => const Text('Owned switch')],
         ),
       );
@@ -165,6 +172,7 @@ void main() {
     final toggle = find.descendant(of: tile, matching: find.byType(Switch));
     expect(tester.widget<Switch>(toggle).value, isTrue);
 
+    await tester.ensureVisible(toggle);
     await tester.tap(toggle);
     verify(() => settingsCubit.toggleShowPaymentAnimations(false)).called(1);
   });
@@ -198,14 +206,15 @@ void main() {
       containsAllInOrder([
         'Language',
         'Currency',
-        'Enter amounts in',
+        'Bitcoin unit',
+        'Default amount input',
         'Quick Actions',
         'Security PIN',
-        'Tor Settings',
-        'Dark Mode',
         'Screen Privacy',
-        'Payment animations',
+        'Tor',
         'Permissions',
+        'Dark Mode',
+        'Payment animations',
       ]),
     );
     expect(find.text('Share usage statistics'), findsNothing);

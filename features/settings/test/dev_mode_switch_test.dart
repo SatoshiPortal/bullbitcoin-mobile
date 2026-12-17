@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 class _Settings extends Mock implements SettingsCubit {}
 
@@ -30,7 +32,7 @@ void main() {
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
     testWidgets('developer mode warning in ${theme.name}', (tester) async {
       final settings = _Settings();
-      when(() => settings.state).thenReturn(const SettingsState());
+      when(() => settings.state).thenReturn(_flags(experimental: false));
       when(() => settings.stream).thenAnswer((_) => const Stream.empty());
       when(() => settings.toggleDevMode(true)).thenAnswer((_) async {});
       final loc = await _pump(
@@ -61,7 +63,47 @@ void main() {
       verify(() => settings.toggleDevMode(true)).called(1);
     });
   }
+
+  testWidgets('turning off experimental features waits for confirmation', (
+    tester,
+  ) async {
+    final settings = _Settings();
+    when(() => settings.state).thenReturn(_flags(experimental: true));
+    when(() => settings.stream).thenAnswer((_) => const Stream.empty());
+    when(() => settings.toggleDevMode(false)).thenAnswer((_) async {});
+    final loc = await _pump(
+      tester,
+      AppThemeType.light,
+      const Scaffold(body: Center(child: DevModeSwitch())),
+      wrap: (child) =>
+          BlocProvider<SettingsCubit>.value(value: settings, child: child),
+    );
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text(loc.settingsExperimentalOffTitle), findsOneWidget);
+    expect(find.text(loc.settingsExperimentalOffMessage), findsOneWidget);
+    await tester.tap(find.text(loc.errorReportingCancelButton));
+    await tester.pumpAndSettle();
+    verifyNever(() => settings.toggleDevMode(false));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(loc.settingsExperimentalTurnOff));
+    await tester.pumpAndSettle();
+    verify(() => settings.toggleDevMode(false)).called(1);
+  });
 }
+
+SettingsState _flags({required bool experimental}) => SettingsState(
+  storedSettings: SettingsEntity(
+    environment: Environment.testnet,
+    bitcoinUnit: BitcoinUnit.sats,
+    currencyCode: 'USD',
+    isSuperuser: true,
+    isDevModeEnabled: experimental,
+  ),
+);
 
 Future<SettingsLocalizations> _pump(
   WidgetTester tester,
