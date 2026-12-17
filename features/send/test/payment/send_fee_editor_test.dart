@@ -23,18 +23,15 @@ void main() {
     VoidCallback? back,
   }) => SendCustomFeeEditor(
     title: 'Custom fee',
-    backLabel: 'Back',
-    closeLabel: 'Close',
-    modes: const {'Rate', 'Total'},
-    selectedMode: 'Rate',
+    switchLabel: 'Total (sats)',
     value: '',
     unit: 'sat/vB',
     help: 'Enter a fee',
     doneLabel: 'Done',
-    onMode: (_) {},
+    useLabel: 'Use this fee',
+    onSwitchMode: () {},
     onChanged: (_) {},
     onBack: back ?? () {},
-    onClose: () {},
     onSubmit: submit,
     focusNode: focus,
   );
@@ -126,5 +123,88 @@ void main() {
       expect(text.top, greaterThanOrEqualTo(box.top));
       expect(text.bottom, lessThanOrEqualTo(box.bottom));
     }
+  });
+
+  testWidgets('Use this fee applies the value and is inert without submit', (
+    tester,
+  ) async {
+    final values = <String>[];
+    await tester.pumpWidget(shell(editor(submit: values.add)));
+    final button = find.bySemanticsLabel('Use this fee');
+    expect(button, findsOneWidget);
+    await tester.tap(button);
+    await tester.pump();
+    expect(values, ['']);
+
+    await tester.pumpWidget(shell(editor()));
+    await tester.tap(find.bySemanticsLabel('Use this fee'));
+    await tester.pump();
+    expect(values, ['']);
+  });
+
+  testWidgets('outlined segments fit and keep their spoken names', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      shell(
+        BullSegmented(
+          outlined: true,
+          items: const {'Économique', 'Personnalisés', 'Rapide'},
+          initialValue: 'Économique',
+          onSelected: (_) {},
+          fitLabels: true,
+          height: 48,
+        ),
+        scale: 3,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final box = tester.getRect(find.byType(BullSegmented));
+    for (final label in ['ÉCONOMIQUE', 'PERSONNALISÉS', 'RAPIDE']) {
+      final text = tester.getRect(find.text(label));
+      expect(text.top, greaterThanOrEqualTo(box.top));
+      expect(text.bottom, lessThanOrEqualTo(box.bottom));
+    }
+    expect(find.bySemanticsLabel('Personnalisés'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the page opens with the fee field focused', (tester) async {
+    await tester.pumpWidget(shell(editor()));
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode?.hasFocus, isTrue);
+    expect(
+      tester.widget<BullTopBar>(find.byType(BullTopBar)).title,
+      'Custom fee',
+    );
+  });
+
+  testWidgets('the swap button switches the unit', (tester) async {
+    var switches = 0;
+    await tester.pumpWidget(
+      shell(
+        SendCustomFeeEditor(
+          title: 'Custom fee',
+          switchLabel: 'Total (sats)',
+          value: '',
+          unit: 'sat/vB',
+          help: '',
+          doneLabel: 'Done',
+          useLabel: 'Use this fee',
+          onSwitchMode: () => switches++,
+          onChanged: (_) {},
+          onBack: () {},
+          onSubmit: null,
+        ),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('Total (sats)'));
+    expect(switches, 1);
   });
 }

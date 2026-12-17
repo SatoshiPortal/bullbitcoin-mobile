@@ -8317,6 +8317,59 @@ void main() {
     });
   });
 
+  group('send to one of my wallets', () {
+    late _MockPrepareInternalRecipient prepare;
+    late Completer<Result<String, SendFailure>> pending;
+
+    _TestableSendCubit start() {
+      prepare = _MockPrepareInternalRecipient();
+      pending = Completer<Result<String, SendFailure>>();
+      when(
+        () => prepare.nextAddress(
+          walletId: 'destination',
+          wallets: any(named: 'wallets'),
+        ),
+      ).thenAnswer((_) => pending.future);
+      final cubit = buildCubit(prepareInternalRecipientUsecase: prepare);
+      cubit.setStateForTest(SendState(wallets: [_bitcoinLocalWallet()]));
+      addTearDown(cubit.close);
+      return cubit;
+    }
+
+    test('a receive failure is shown and the recipient stays empty', () async {
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      expect(cubit.state.loadingBestWallet, isTrue);
+      pending.complete(const Err(SendInvalidPaymentRequestFailure()));
+      await sending;
+      expect(cubit.state.loadingBestWallet, isFalse);
+      expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
+      expect(cubit.state.copiedRawPaymentRequest, isNot('fresh'));
+    });
+
+    test('a late address cannot alter another step', () async {
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      cubit.setStateForTest(cubit.state.copyWith(step: SendStep.amount));
+      pending.complete(const Ok('fresh'));
+      await sending;
+      expect(cubit.state.step, SendStep.amount);
+      expect(cubit.state.copiedRawPaymentRequest, isNot('fresh'));
+    });
+
+    test('asks for no address outside the recipient step', () async {
+      final cubit = start();
+      cubit.setStateForTest(cubit.state.copyWith(step: SendStep.amount));
+      await cubit.sendToOwnWallet('destination');
+      verifyNever(
+        () => prepare.nextAddress(
+          walletId: any(named: 'walletId'),
+          wallets: any(named: 'wallets'),
+        ),
+      );
+    });
+  });
+
   group('SP build and broadcast', () {
     late _MockValidateSpRecipientForSendUsecase validateRecipient;
     late _MockPrepareSpPaymentForSendUsecase prepare;

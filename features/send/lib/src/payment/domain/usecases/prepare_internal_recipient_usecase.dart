@@ -49,4 +49,30 @@ class PrepareInternalRecipientUsecase {
       ),
     };
   }
+
+  /// A new receive address of one of the user's own wallets, as the single
+  /// recipient of a payment ("Send to one of my wallets").
+  @useResult
+  Future<Result<String, SendFailure>> nextAddress({
+    required String walletId,
+    required List<SendSource> wallets,
+  }) async {
+    if (!wallets.any((wallet) => wallet.id == walletId)) {
+      return const Err(
+        SendAddressNetworkMismatchFailure('own wallet unavailable'),
+      );
+    }
+    final result = await _receive.nextUnusedAddress(
+      walletId,
+      excludedAddresses: const {},
+    );
+    return switch (result) {
+      Ok(:final value) when value.isNotEmpty => Ok(value),
+      _ => const Err(
+        SendInvalidPaymentRequestFailure(
+          logMessage: 'own wallet receive address unavailable',
+        ),
+      ),
+    };
+  }
 }

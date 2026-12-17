@@ -518,7 +518,6 @@
   "txDetailsFeeDetails": "Podrobnosti o poplatcích",
   "txDetailsTotalFees": "Celkové poplatky",
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
   "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
   "transactionLabelServerNetworkFees": "Server Síťové poplatky",
   "transactionDetailLabelTransferFee": "Poplatek za swap",
@@ -534,5 +533,14 @@
   "sendReviewTotalOutputs": "Celková hodnota výstupů",
   "sendReviewInput": "Vstup {number}",
   "sendReviewOutput": "Výstup {number}",
-  "sendReviewChange": "Vrácená částka"
+  "sendReviewChange": "Vrácená částka",
+  "sendToOneOfMyWallets": "Poslat do jedné z mých peněženek",
+  "sendAdvancedSettingsSummary": "Síťový poplatek, Replace-by-fee, více příjemců, mince",
+  "sendAdvancedSettingsSummaryAmount": "Síťový poplatek, Replace-by-fee, mince",
+  "sendMultipleRecipientsCaption": "Zaplať na více adres v jedné transakci",
+  "sendCoinsInsteadCaption": "Vyber mince k utracení",
+  "sendUseThisFee": "Použít tento poplatek",
+  "sendAvailableAmount": "{amount} k dispozici",
+  "sendToRecipient": "Komu: {recipient}",
+  "sendNext": "Další"
 }

@@ -169,4 +169,46 @@ void main() {
       }
     },
   );
+
+  test('own wallet next address comes from that wallet', () async {
+    final wallet = _wallet(BitcoinNetwork.mainnet);
+    final ids = <String>[];
+    final usecase = PrepareInternalRecipientUsecase(
+      _Receive((id, {excludedAddresses = const {}}) async {
+        ids.add(id);
+        return const Ok('own-fresh');
+      }),
+    );
+
+    final result = await usecase.nextAddress(
+      walletId: wallet.id,
+      wallets: [wallet],
+    );
+
+    expect(result, isA<Ok<String, SendFailure>>());
+    expect((result as Ok<String, SendFailure>).value, 'own-fresh');
+    expect(ids, [wallet.id]);
+  });
+
+  test('own wallet next address fails for unknown or empty wallets', () async {
+    final wallet = _wallet(BitcoinNetwork.mainnet);
+    var calls = 0;
+    final empty = PrepareInternalRecipientUsecase(
+      _Receive((id, {excludedAddresses = const {}}) async {
+        calls++;
+        return const Ok('');
+      }),
+    );
+
+    expect(
+      await empty.nextAddress(walletId: 'missing', wallets: [wallet]),
+      isA<Err<String, SendFailure>>(),
+    );
+    expect(calls, 0);
+    expect(
+      await empty.nextAddress(walletId: wallet.id, wallets: [wallet]),
+      isA<Err<String, SendFailure>>(),
+    );
+    expect(calls, 1);
+  });
 }

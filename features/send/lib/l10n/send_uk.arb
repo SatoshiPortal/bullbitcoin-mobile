@@ -205,7 +205,6 @@
   "txDetailsFeeDetails": "Деталі комісій",
   "txDetailsTotalFees": "Загальна вартість",
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
-  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
   "transactionLabelReceiveNetworkFee": "Отримувати Мережі",
   "transactionLabelServerNetworkFees": "Статус на сервери",
   "transactionDetailLabelTransferFee": "Комісія обміну",
@@ -221,5 +220,14 @@
   "sendReviewTotalOutputs": "Сума виходів",
   "sendReviewInput": "Вхід {number}",
   "sendReviewOutput": "Вихід {number}",
-  "sendReviewChange": "Решта"
+  "sendReviewChange": "Решта",
+  "sendToOneOfMyWallets": "Надіслати на один з моїх гаманців",
+  "sendAdvancedSettingsSummary": "Комісія мережі, Replace-by-fee, кілька отримувачів, монети",
+  "sendAdvancedSettingsSummaryAmount": "Комісія мережі, Replace-by-fee, монети",
+  "sendMultipleRecipientsCaption": "Оплата на кілька адрес однією транзакцією",
+  "sendCoinsInsteadCaption": "Виберіть монети для оплати",
+  "sendUseThisFee": "Використати цю комісію",
+  "sendAvailableAmount": "{amount} доступно",
+  "sendToRecipient": "Кому: {recipient}",
+  "sendNext": "Далі"
 }

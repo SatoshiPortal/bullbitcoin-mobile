@@ -458,7 +458,6 @@
   "txDetailsFeeDetails": "Подробности за таксите",
   "txDetailsTotalFees": "Общи такси",
   "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
-  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
   "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
   "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
   "transactionDetailLabelTransferFee": "Такса за обмен",
@@ -474,5 +473,14 @@
   "sendReviewTotalOutputs": "Обща сума на изходите",
   "sendReviewInput": "Вход {number}",
   "sendReviewOutput": "Изход {number}",
-  "sendReviewChange": "Ресто"
+  "sendReviewChange": "Ресто",
+  "sendToOneOfMyWallets": "Изпрати към един от моите портфейли",
+  "sendAdvancedSettingsSummary": "Мрежова такса, Replace-by-fee, няколко получатели, монети",
+  "sendAdvancedSettingsSummaryAmount": "Мрежова такса, Replace-by-fee, монети",
+  "sendMultipleRecipientsCaption": "Плати на няколко адреса в една транзакция",
+  "sendCoinsInsteadCaption": "Избери монетите за харчене",
+  "sendUseThisFee": "Използвай тази такса",
+  "sendAvailableAmount": "{amount} налични",
+  "sendToRecipient": "До {recipient}",
+  "sendNext": "Напред"
 }
