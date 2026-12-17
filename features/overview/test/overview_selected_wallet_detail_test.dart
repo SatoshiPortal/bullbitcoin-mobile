@@ -1,4 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/catalogue.dart';
@@ -36,6 +37,7 @@ void main() {
               external: 'wpkh(public)',
               internal: 'wpkh(change)',
               label: label,
+              signer: 'none',
             ),
           ),
         );
@@ -127,6 +129,11 @@ void main() {
         ),
       );
       expect(find.text(label), findsOneWidget);
+      final page = tester.widget<WalletDetailPage>(
+        find.byType(WalletDetailPage),
+      );
+      expect(page.wallet.name, label);
+      expect(page.wallet.watchOnly, isTrue);
       expect(scopedIds, [id]);
     }
     await tester.pumpWidget(const SizedBox.shrink());

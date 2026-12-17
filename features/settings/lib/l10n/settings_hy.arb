@@ -161,5 +161,7 @@
   "settingsBackupTitle": "Պահուստ",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Արագ գործողություններ",
+  "quickActionsSettingsTitle": "Դյուրանցումներ"
 }

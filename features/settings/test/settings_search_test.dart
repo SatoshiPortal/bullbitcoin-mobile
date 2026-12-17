@@ -167,13 +167,14 @@ void main() {
       expect(items.byId(SettingsItemId.mempool).title, 'Mempool server');
     });
 
-    test('lists quick actions and the dark mode switch in App Settings', () {
+    test('lists shortcuts and the dark mode switch in App Settings', () {
       final items = _englishItems();
 
       expect(
-        items.byId(SettingsItemId.quickActions).section,
+        items.byId(SettingsItemId.shortcuts).section,
         SettingsItemSection.general,
       );
+      expect(items.byId(SettingsItemId.shortcuts).title, 'Shortcuts');
       final theme = items.byId(SettingsItemId.theme);
       expect(theme.title, 'Dark Mode');
       expect(theme.isInlineControl, isTrue);
@@ -238,6 +239,27 @@ void main() {
         }
       },
     );
+    test('finds Shortcuts under its former names in every locale', () async {
+      expect(SettingsLocalizations.supportedLocales, hasLength(27));
+      for (final locale in SettingsLocalizations.supportedLocales) {
+        final localization = await SettingsLocalizations.delegate.load(locale);
+        final items = buildSettingsItems(
+          environment: NetworkEnv.mainnet,
+          localization: localization,
+        );
+        final item = items.byId(SettingsItemId.shortcuts);
+        final legacyTerms = localization.settingsSearchShortcutsKeywords.split(
+          '|',
+        );
+        for (final query in [item.title, 'quick actions', ...legacyTerms]) {
+          expect(
+            searchSettings(items, query).map((result) => result.id),
+            contains(SettingsItemId.shortcuts),
+            reason: '$locale: $query',
+          );
+        }
+      }
+    });
 
     test('groups developer controls in Danger Zone', () {
       final items = _englishItems(isSuperuser: true, isDevModeEnabled: true);

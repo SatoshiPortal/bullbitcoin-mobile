@@ -344,5 +344,7 @@
   "settingsBackupTitle": "پشتیبان",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "اقدام‌های سریع",
+  "quickActionsSettingsTitle": "میان‌برها"
 }

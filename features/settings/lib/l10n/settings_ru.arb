@@ -191,5 +191,7 @@
   "settingsBackupTitle": "Резервная копия",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Быстрые действия",
+  "quickActionsSettingsTitle": "Ярлыки"
 }

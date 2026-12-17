@@ -182,7 +182,7 @@
   "settingsPayjoinMinutesUnit": "min",
   "settingsSearchSwapsKeywords": "intercambios|swaps|boltz|proveedor de respaldo|proveedor de intercambios|lightning|liquid",
   "settingsSearchSwapRestoreKeywords": "restaurar intercambio|recuperar intercambio|rescatar intercambio|reembolso|intercambio bloqueado|boltz",
-  "quickActionsSettingsTitle": "Acciones rápidas",
+  "quickActionsSettingsTitle": "Atajos",
   "electrumRegtest": "Regtest",
   "networkSelectorTitle": "Red",
   "bitcoinSettingsAutoTransferTitle": "Intercambio automático",
@@ -228,5 +228,6 @@
   "settingsRequiresPin": "Requiere PIN",
   "settingsSecretToolsSection": "Herramientas secretas",
   "settingsSecuritySection": "Seguridad",
-  "settingsServersSection": "Servidores"
+  "settingsServersSection": "Servidores",
+  "settingsSearchShortcutsKeywords": "Acciones rápidas"
 }

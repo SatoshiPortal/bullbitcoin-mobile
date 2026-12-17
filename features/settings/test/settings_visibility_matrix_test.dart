@@ -71,7 +71,7 @@ void main() {
                   SettingsItemId.currency,
                   SettingsItemId.bitcoinUnit,
                   SettingsItemId.amountInput,
-                  SettingsItemId.quickActions,
+                  SettingsItemId.shortcuts,
                   SettingsItemId.securityPin,
                   SettingsItemId.tor,
                   SettingsItemId.screenPrivacy,

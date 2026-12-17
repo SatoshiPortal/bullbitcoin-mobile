@@ -375,5 +375,7 @@
   "settingsBackupTitle": "बैकअप",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "त्वरित कार्रवाइयाँ",
+  "quickActionsSettingsTitle": "शॉर्टकट"
 }

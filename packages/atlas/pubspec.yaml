@@ -37,10 +37,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/backgrounds/bg-red.png
     - assets/backgrounds/bg_instant_wallet.png
     - assets/backgrounds/bg_secure_wallet.png
     - assets/import/QR-Placeholder.png
     - assets/logos/bitcoin.png
+    - assets/logos/liquid.png
   # The brand fonts the bull_ui theme names. Declared here because this package
   # is its own Flutter root: the bundler does not follow the repository's
   # symlinked assets.

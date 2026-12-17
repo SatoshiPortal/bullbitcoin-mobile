@@ -344,5 +344,7 @@
   "settingsBackupTitle": "การสำรองข้อมูล",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "การดำเนินการด่วน",
+  "quickActionsSettingsTitle": "ทางลัด"
 }

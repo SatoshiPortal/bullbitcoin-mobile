@@ -632,9 +632,9 @@
   "@settingsSearchSwapRestoreKeywords": {
     "description": "Pipe-separated search keywords for the swap restore row"
   },
-  "quickActionsSettingsTitle": "Quick Actions",
+  "quickActionsSettingsTitle": "Shortcuts",
   "@quickActionsSettingsTitle": {
-    "description": "Optional exchange access or wallet quick action setting."
+    "description": "Settings entry for customizing the wallet shortcuts."
   },
   "electrumRegtest": "Regtest",
   "@electrumRegtest": {
@@ -783,5 +783,9 @@
   "settingsServersSection": "Servers",
   "@settingsServersSection": {
     "description": "Settings page copy: Servers"
+  },
+  "settingsSearchShortcutsKeywords": "quick actions",
+  "@settingsSearchShortcutsKeywords": {
+    "description": "Pipe-separated legacy names to find Shortcuts in Settings search."
   }
 }

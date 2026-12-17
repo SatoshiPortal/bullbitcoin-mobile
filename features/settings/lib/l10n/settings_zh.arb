@@ -191,5 +191,7 @@
   "settingsBackupTitle": "备份",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "快速操作",
+  "quickActionsSettingsTitle": "快捷方式"
 }

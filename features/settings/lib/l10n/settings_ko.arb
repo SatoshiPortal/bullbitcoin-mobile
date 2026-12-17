@@ -344,5 +344,7 @@
   "settingsBackupTitle": "백업",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "빠른 작업",
+  "quickActionsSettingsTitle": "바로가기"
 }

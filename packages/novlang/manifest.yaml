@@ -38,9 +38,10 @@ catalogues:
   app:
     path: .
     description: the root catalogue (localization/app_<lang>.arb)
+  # Keep this catalogue ID so the existing ARB override keys still resolve.
   quick_actions:
-    path: features/quick_actions
-    description: the quick actions feature catalogue (features/quick_actions/localization/app_<lang>.arb)
+    path: features/shortcuts
+    description: the shortcuts feature catalogue (features/shortcuts/localization/app_<lang>.arb)
   label_editor:
     path: features/label_editor
     description: the label editor catalogue (features/label_editor/lib/l10n/label_editor_<lang>.arb)

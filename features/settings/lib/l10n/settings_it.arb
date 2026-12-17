@@ -211,5 +211,7 @@
   "settingsServersSection": "Server",
   "amountInputTitle": "Inserimento importi predefinito",
   "networkSelectorTitle": "Rete",
-  "electrumRegtest": "Regtest"
+  "electrumRegtest": "Regtest",
+  "settingsSearchShortcutsKeywords": "Azioni rapide",
+  "quickActionsSettingsTitle": "Scorciatoie"
 }

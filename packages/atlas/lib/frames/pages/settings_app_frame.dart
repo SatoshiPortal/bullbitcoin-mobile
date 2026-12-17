@@ -114,8 +114,8 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               ),
               SettingsListRow(
                 icon: Icons.tune,
-                title: 'Quick Actions',
-                onTap: () => AtlasLink.open(context, 'settings-quick-actions'),
+                title: 'Shortcuts',
+                onTap: () => AtlasLink.open(context, 'settings-shortcuts'),
               ),
             ],
           ),

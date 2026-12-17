@@ -32,7 +32,7 @@ import 'settings_menu.dart';
 
 enum SettingsItemId {
   exchange,
-  quickActions,
+  shortcuts,
   backup,
   recoveryPhrase,
   encryptedVault,
@@ -808,7 +808,7 @@ List<SettingsItem> buildSettingsItems({
       isInlineControl: true,
     ),
     SettingsItem(
-      id: SettingsItemId.quickActions,
+      id: SettingsItemId.shortcuts,
       section: SettingsItemSection.general,
       title: localization.quickActionsSettingsTitle,
       path: path(
@@ -816,11 +816,12 @@ List<SettingsItem> buildSettingsItems({
         localization.quickActionsSettingsTitle,
       ),
       icon: Icons.tune,
-      open: (context) => context.pushNamed(SettingsRoute.quickActions.name),
-      keywords: [
-        localization.quickActionsSettingsTitle,
-        english.quickActionsSettingsTitle,
-      ],
+      open: (context) => context.pushNamed(walletShortcutsRouteName),
+      keywords: _keywords(
+        localization.settingsSearchShortcutsKeywords,
+        english.settingsSearchShortcutsKeywords,
+        [english.quickActionsSettingsTitle],
+      ),
     ),
     SettingsItem(
       id: SettingsItemId.securityPin,

@@ -176,7 +176,7 @@ class ExchangeDashboardTop extends StatelessWidget {
   static const double _balanceAreaHeight = 264 + 78;
 
   static double _actionsOverhang(BuildContext context) =>
-      BullQuickActionBar.heightOf(context) / 2;
+      BullShortcutBar.heightOf(context) / 2;
 
   @override
   Widget build(BuildContext context) {

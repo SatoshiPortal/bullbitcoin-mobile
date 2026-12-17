@@ -12,7 +12,7 @@ class ExchangeHomeTopSection extends StatelessWidget {
     super.key,
   });
 
-  /// The quick action card, straddling the bottom edge of the dark area.
+  /// The shortcuts card, straddling the bottom edge of the dark area.
   final Widget actions;
   final List<UserBalance> balances;
 

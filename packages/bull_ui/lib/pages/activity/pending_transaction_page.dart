@@ -2,6 +2,21 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Sats;
 
+/// Presentation data for a swap's ordered, observed milestones.
+BullPaymentProgress transactionSwapProgress({
+  required List<String> steps,
+  required int completed,
+  BullPaymentStepState currentState = BullPaymentStepState.active,
+  int? failedAt,
+  BullPaymentRefund? refund,
+}) => BullPaymentProgress(
+  steps: steps,
+  completed: completed,
+  currentState: currentState,
+  failedAt: failedAt,
+  refund: refund,
+);
+
 final class TransactionPaymentStatusData {
   const TransactionPaymentStatusData({
     required this.network,

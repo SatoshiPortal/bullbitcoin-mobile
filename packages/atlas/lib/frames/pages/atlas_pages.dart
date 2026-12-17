@@ -52,14 +52,14 @@ import 'package:atlas/frames/pages/send_replace_by_fee_frame.dart';
 import 'package:atlas/frames/pages/settings_app_frame.dart';
 import 'package:atlas/frames/pages/settings_destination_frames.dart';
 import 'package:atlas/frames/pages/settings_electrum_frame.dart';
-import 'package:atlas/frames/pages/settings_exchange_quick_actions_frame.dart';
+import 'package:atlas/frames/pages/settings_exchange_shortcuts_frame.dart';
 import 'package:atlas/frames/pages/settings_hub_frame.dart';
 import 'package:atlas/frames/pages/settings_logs_frame.dart';
 import 'package:atlas/frames/pages/settings_mempool_frame.dart';
 import 'package:atlas/frames/pages/settings_payjoin_advanced_frame.dart';
 import 'package:atlas/frames/pages/settings_payjoin_frame.dart';
 import 'package:atlas/frames/pages/settings_permissions_frame.dart';
-import 'package:atlas/frames/pages/settings_quick_actions_frame.dart';
+import 'package:atlas/frames/pages/settings_shortcuts_frame.dart';
 import 'package:atlas/frames/pages/settings_search_frame.dart';
 import 'package:atlas/frames/pages/settings_service_status_frame.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
@@ -80,6 +80,7 @@ import 'package:atlas/frames/pages/swap_frame.dart';
 import 'package:atlas/frames/pages/swap_rescue_frame.dart';
 import 'package:atlas/frames/pages/swap_restore_frame.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
+import 'package:atlas/frames/pages/swap_status_frame.dart';
 import 'package:atlas/frames/pages/tools_bip85_frame.dart';
 import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
 import 'package:atlas/frames/pages/tools_labels_frame.dart';
@@ -157,15 +158,15 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'settings-about': (entry) => SettingsAboutFrame(entry: entry),
   'settings-danger-zone': (entry) => SettingsDangerZoneFrame(entry: entry),
   'settings-electrum': (entry) => SettingsElectrumFrame(entry: entry),
-  'settings-exchange-quick-actions': (entry) =>
-      SettingsExchangeQuickActionsFrame(entry: entry),
+  'settings-exchange-shortcuts': (entry) =>
+      SettingsExchangeShortcutsFrame(entry: entry),
   'settings-logs': (entry) => SettingsLogsFrame(entry: entry),
   'settings-mempool': (entry) => SettingsMempoolFrame(entry: entry),
   'settings-payjoin-advanced': (entry) =>
       SettingsPayjoinAdvancedFrame(entry: entry),
   'settings-payjoin': (entry) => SettingsPayjoinFrame(entry: entry),
   'settings-permissions': (entry) => SettingsPermissionsFrame(entry: entry),
-  'settings-quick-actions': (entry) => SettingsQuickActionsFrame(entry: entry),
+  'settings-shortcuts': (entry) => SettingsShortcutsFrame(entry: entry),
   'settings-search': (entry) => SettingsSearchFrame(entry: entry),
   'settings-service-status': (entry) =>
       SettingsServiceStatusFrame(entry: entry),
@@ -185,6 +186,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'tools-sp-wallet-detail': (entry) => SpWalletDetailFrame(entry: entry),
   'move-swap': (entry) => SwapFrame(entry: entry),
   'move-swap-confirm': (entry) => SwapConfirmFrame(entry: entry),
+  'activity-swap': (entry) => SwapStatusFrame(entry: entry),
   'move-swap-settings': (entry) => SwapSettingsFrame(entry: entry),
   'move-swap-rescue': (entry) => SwapRescueFrame(entry: entry),
   'move-swap-restore': (entry) => SwapRestoreFrame(entry: entry),

@@ -344,5 +344,7 @@
   "settingsBackupTitle": "Yedekleme",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Hızlı işlemler",
+  "quickActionsSettingsTitle": "Kısayollar"
 }

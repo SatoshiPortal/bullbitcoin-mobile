@@ -178,7 +178,7 @@
   "settingsPayjoinMinutesUnit": "min",
   "electrumRegtest": "Regtest",
   "networkSelectorTitle": "Réseau",
-  "quickActionsSettingsTitle": "Actions rapides",
+  "quickActionsSettingsTitle": "Raccourcis",
   "bitcoinSettingsAutoTransferTitle": "Échange automatique",
   "settingsDarkModeTitle": "Mode sombre",
   "settingsSourceCodeTitle": "Code source",
@@ -228,5 +228,6 @@
   "settingsRequiresPin": "Code PIN requis",
   "settingsSecretToolsSection": "Outils secrets",
   "settingsSecuritySection": "Sécurité",
-  "settingsServersSection": "Serveurs"
+  "settingsServersSection": "Serveurs",
+  "settingsSearchShortcutsKeywords": "Actions rapides"
 }

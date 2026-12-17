@@ -161,5 +161,7 @@
   "settingsBackupTitle": "სარეზერვო ასლი",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "სწრაფი მოქმედებები",
+  "quickActionsSettingsTitle": "მალსახმობები"
 }

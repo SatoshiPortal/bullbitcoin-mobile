@@ -120,7 +120,7 @@ class AppSettingsView extends StatelessWidget {
               SettingsItemId.currency,
               SettingsItemId.bitcoinUnit,
               SettingsItemId.amountInput,
-              SettingsItemId.quickActions,
+              SettingsItemId.shortcuts,
             ],
           ),
           (

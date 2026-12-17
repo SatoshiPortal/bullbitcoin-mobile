@@ -181,5 +181,7 @@
   "settingsServersSection": "Server",
   "amountInputTitle": "Standard für die Betragseingabe",
   "networkSelectorTitle": "Netzwerk",
-  "electrumRegtest": "Regtest"
+  "electrumRegtest": "Regtest",
+  "settingsSearchShortcutsKeywords": "Schnellaktionen",
+  "quickActionsSettingsTitle": "Schnellzugriffe"
 }

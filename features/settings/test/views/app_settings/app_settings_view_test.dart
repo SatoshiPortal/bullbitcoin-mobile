@@ -208,7 +208,7 @@ void main() {
         'Currency',
         'Bitcoin unit',
         'Default amount input',
-        'Quick Actions',
+        'Shortcuts',
         'Security PIN',
         'Screen Privacy',
         'Tor',

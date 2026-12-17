@@ -232,8 +232,8 @@ const settingsCatalogue = [
     sections: _general,
   ),
   SettingsCatalogueEntry(
-    'settings-quick-actions',
-    'Quick Actions',
+    'settings-shortcuts',
+    'Shortcuts',
     Icons.tune,
     'quick actions',
     sections: _general,

@@ -2,6 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
 import 'package:atlas/frames/atlas_payjoin_demo.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -12,26 +13,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Provides the amount preferences that the real app installs above routes.
-/// Overlay content is mounted on a sibling route and needs its own scope.
-class AtlasAmountPreferences extends StatelessWidget {
-  const AtlasAmountPreferences({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => BullAmountScope(
-    snapshot: const BullAmountSnapshot(
-      unit: .sats,
-      hideAmounts: false,
-      isReady: true,
-      defaultCurrencyCode: 'USD',
-    ),
-    writeUnit: (_) async => true,
-    child: child,
-  );
-}
 
 /// Mounts a `bull_ui` page the way the app mounts its real route.
 ///
@@ -82,6 +63,7 @@ class AtlasNavigableFrame extends StatefulWidget {
 class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   bool _ownsRouter = false;
   final _payjoinDemo = AtlasPayjoinDemo();
+  late final AtlasWalletSession _walletSession = AtlasWalletSession();
   String? _reportedLocation;
   late final String _path = _pathOf(widget.entry);
   String get _initialTarget => widget.initialPathParameters.isEmpty
@@ -186,7 +168,10 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
   @override
   void dispose() {
     // A linked frame never creates a router of its own.
-    if (_ownsRouter) _router.dispose();
+    if (_ownsRouter) {
+      _router.dispose();
+      _walletSession.dispose();
+    }
     _payjoinDemo.dispose();
     super.dispose();
   }
@@ -209,13 +194,8 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
     }
     return AtlasPayjoinScope(
       demo: AtlasPayjoinScope.maybeOf(context) ?? _payjoinDemo,
-      child: BullAmountScope(
-        snapshot: const BullAmountSnapshot(
-          unit: .sats,
-          hideAmounts: false,
-          isReady: true,
-        ),
-        writeUnit: (_) async => false,
+      child: AtlasWalletScope(
+        session: _walletSession,
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: Theme.of(context),
@@ -223,6 +203,24 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
           localizationsDelegates: bullUiLocalizationsDelegates,
           supportedLocales: BullUiLocalizations.supportedLocales,
           routerConfig: _router,
+          builder: (context, router) {
+            final session = AtlasWalletScope.of(context);
+            return BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: session.unit,
+                hideAmounts: session.hideAmounts,
+                isReady: true,
+                defaultCurrencyCode: session.currency,
+              ),
+              writeUnit: (unit) async {
+                session.unit = unit;
+                return true;
+              },
+              overlayResolver: () =>
+                  _router.routerDelegate.navigatorKey.currentState?.overlay,
+              child: router ?? const SizedBox.shrink(),
+            );
+          },
         ),
       ),
     );

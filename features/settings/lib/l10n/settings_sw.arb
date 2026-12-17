@@ -164,5 +164,7 @@
   "settingsBackupTitle": "Nakala rudufu",
   "settingsExchangeTitle": "Exchange",
   "electrumRegtest": "Regtest",
-  "bitcoinSettingsPayjoinTitle": "Payjoin"
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Vitendo vya haraka",
+  "quickActionsSettingsTitle": "Njia za mkato"
 }
