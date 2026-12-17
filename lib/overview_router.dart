@@ -5,7 +5,6 @@ import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_quick_actions/bull_quick_actions.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink;
 import 'package:coins/coins.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -250,14 +249,14 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       syncCompletions: _syncCompletions,
       onOpen: (context, id) => widget.onOpenCoins(context, wallet.key),
     ),
-    liquidDisclosure: (context, wallet) => BullDisclosureLink(
+    liquidDisclosure: (context, wallet) => WalletLiquidDisclosure(
       label: context.loc.walletLiquidRiskDisclosureLabel,
       semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
       title: context.loc.liquidRiskDisclosureTitle,
       body: context.loc.liquidRiskDisclosureBody,
       closeLabel: context.loc.closeDialogButton,
     ),
-    history: (context, wallet) => const WalletDetailTxsList(sliver: true),
+    history: (context, wallet) => const WalletDetailTxsList(),
     receiveLabel: context.loc.walletButtonReceive,
     sendLabel: context.loc.walletButtonSend,
     onReceive: (target) => _openReceive(context, target),

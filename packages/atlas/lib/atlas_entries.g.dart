@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '82e7e371202ce6b5d923b3acba7c4c027ed4741fd323f8b2ba2f78cacf403958';
+    '94c5be481f401b3beda37770c4669aa7185f2e07d5eb267ad76ae84f738f1359';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -326,8 +326,9 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'swapTransactionDetails',
     path: '/transaction/swap/:swapId',
-    source: 'features/transactions/lib/src/transactions_router.dart:121',
+    source: 'features/transactions/lib/src/transactions_router.dart:146',
     status: 'covered',
+    note: 'Frames the shared transaction Status and Details for a cross-chain transfer.',
   ),
   AtlasEntry(
     id: 'activity-list',

@@ -1,9 +1,10 @@
 import '../../generated/l10n/settings_localizations.dart';
 
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BuildContext, StatelessWidget, VoidCallback, Widget;
+import 'package:bull_ui/pages.dart';
 
-/// Delete-wallet confirmation sheet, built on [BullBottomSheet] so it matches
-/// the app's other destructive prompts.
+/// Binds translated copy to the shared delete-wallet confirmation.
 class WalletDeletionConfirmationSheet extends StatelessWidget {
   const WalletDeletionConfirmationSheet({super.key, required this.onConfirm});
 
@@ -13,56 +14,21 @@ class WalletDeletionConfirmationSheet extends StatelessWidget {
     BuildContext context, {
     required VoidCallback onConfirm,
   }) {
-    return BullBottomSheet.show<void>(
-      context: context,
-      child: WalletDeletionConfirmationSheet(onConfirm: onConfirm),
+    return WalletDeletionSheet.show(
+      context,
+      builder: (_) => WalletDeletionConfirmationSheet(onConfirm: onConfirm),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     final loc = SettingsLocalizations.of(context);
-    final text = context.bullType;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(24),
-            BullIcon(BullIcons.deleteOutline, size: 36, color: colors.error),
-            const Gap(16),
-            Text(
-              loc.walletDeletionConfirmationTitle,
-              style: text.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(fontWeight: FontWeight.bold, color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(8),
-            Text(
-              loc.walletDeletionConfirmationMessage,
-              style: text.body.copyWith(color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(24),
-            BullButton.primary(
-              label: loc.walletDeletionConfirmationDeleteButton,
-              onPressed: () {
-                Navigator.of(context).pop();
-                onConfirm();
-              },
-            ),
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.walletDeletionConfirmationCancelButton,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      ),
+    return WalletDeletionSheet(
+      title: loc.walletDeletionConfirmationTitle,
+      message: loc.walletDeletionConfirmationMessage,
+      deleteLabel: loc.walletDeletionConfirmationDeleteButton,
+      cancelLabel: loc.walletDeletionConfirmationCancelButton,
+      onConfirm: onConfirm,
     );
   }
 }

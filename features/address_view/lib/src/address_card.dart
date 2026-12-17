@@ -1,6 +1,5 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmount, BullThemeX, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,11 +35,7 @@ class AddressCard extends StatelessWidget {
       style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
       color: context.bull.primary,
     ),
-    balance: BullAmount.signedSats(
-      balanceSat,
-      style: context.bullType.body.copyWith(color: context.bull.textMuted),
-      interactive: false,
-    ),
+    balance: AddressDetailBalance(balanceSat: balanceSat),
     labels: labels.isEmpty ? null : LabelsWidget(labels: labels),
   );
 }

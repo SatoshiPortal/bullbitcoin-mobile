@@ -7,6 +7,7 @@ import 'package:swaps/swaps.dart'
         SwapsBoltzUnavailableFailure,
         SwapsFailure;
 import 'package:bull_ui/bull_ui.dart' show BullBorderedTile;
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';
@@ -42,6 +43,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(SwapSettingsPage), findsOneWidget);
   }
 
   for (final environment in [null, ...NetworkEnv.values]) {
@@ -133,6 +135,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Testing…'), findsOneWidget);
+      expect(find.byType(SwapServerTestContent), findsOneWidget);
       expect(find.text(SwapServer.mainnetDefault.host), findsOneWidget);
 
       answer.complete(failure);

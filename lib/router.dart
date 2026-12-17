@@ -68,7 +68,8 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/pages.dart' show EyeToggle, WalletHomeAppBar;
+import 'package:bull_ui/pages.dart'
+    show EyeToggle, WalletHomeAppBar, WalletHomeScaffold;
 import 'package:overview/overview.dart'
     show
         OverviewHomeController,
@@ -464,11 +465,10 @@ class AppRouter {
               context.goNamed(WalletRoute.walletHome.name);
             },
             child: withBackupWarning(
-              Scaffold(
+              WalletHomeScaffold(
                 // The app bar of the exchange tab is rendered by the
                 // ExchangeHomeView itself, as an overlay.
                 appBar: tabIndex == 0 ? walletHomeAppBar() : null,
-                extendBodyBehindAppBar: true,
                 body: child,
               ),
             ),

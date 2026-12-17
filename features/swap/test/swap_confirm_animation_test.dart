@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,6 +153,7 @@ void main() {
         routerConfig: router,
       ),
     );
+    expect(find.byType(SwapConfirmPage), findsOneWidget);
     return (
       bloc: bloc,
       states: states,
@@ -226,6 +228,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.title, 'To');
+      expect(sheet.value, 'liquid-external-destination');
+      expect(sheet.onShare, isNotNull);
     },
   );
 

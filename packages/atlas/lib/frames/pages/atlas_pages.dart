@@ -79,6 +79,7 @@ import 'package:atlas/frames/pages/swap_frame.dart';
 import 'package:atlas/frames/pages/swap_rescue_frame.dart';
 import 'package:atlas/frames/pages/swap_restore_frame.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
+import 'package:atlas/frames/pages/swap_status_frame.dart';
 import 'package:atlas/frames/pages/tools_bip85_frame.dart';
 import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
 import 'package:atlas/frames/pages/tools_labels_frame.dart';
@@ -182,6 +183,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'tools-sp-wallet-detail': (entry) => SpWalletDetailFrame(entry: entry),
   'move-swap': (entry) => SwapFrame(entry: entry),
   'move-swap-confirm': (entry) => SwapConfirmFrame(entry: entry),
+  'activity-swap': (entry) => SwapStatusFrame(entry: entry),
   'move-swap-settings': (entry) => SwapSettingsFrame(entry: entry),
   'move-swap-rescue': (entry) => SwapRescueFrame(entry: entry),
   'move-swap-restore': (entry) => SwapRestoreFrame(entry: entry),
