@@ -6,20 +6,23 @@
   arrive without the keys that decrypt them, and the app can no longer read its
   own secure storage. Exclude all app data from both vectors so a new device
   starts clean and the user restores from their recovery phrase or backup.
+  Flutter keeps the databases in app_flutter/, which only "root" covers.
   allowBackup="false" already blocks these on Android 11 and below; these rules
   are what cover device transfer on Android 12+ (targetSdk 36).
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" />
-        <exclude domain="database" />
-        <exclude domain="file" />
-        <exclude domain="external" />
+        <exclude domain="root" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" />
-        <exclude domain="database" />
-        <exclude domain="file" />
-        <exclude domain="external" />
+        <exclude domain="root" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>
