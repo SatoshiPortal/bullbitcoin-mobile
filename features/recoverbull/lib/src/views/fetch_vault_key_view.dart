@@ -238,18 +238,17 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
             title: loc.recoverbullFailed,
             description: failure.toTranslated(context),
           );
-          _actions = [
-            BullButton.secondary(
-              label: loc.recoverbullRetry,
-              onPressed: () {
-                navigator.pop();
-                // Only the user can fix their own proxy, in Tor settings.
-                if (failure is ExternalTorProxyUnavailableFailure) {
-                  scope.onOpenTorSettings?.call();
-                }
-              },
-            ),
-          ];
+          _actions = const [];
+          _footer = BullButton.primary(
+            label: loc.recoverbullRetry,
+            onPressed: () {
+              navigator.pop();
+              // Only the user can fix their own proxy, in Tor settings.
+              if (failure is ExternalTorProxyUnavailableFailure) {
+                scope.onOpenTorSettings?.call();
+              }
+            },
+          );
         });
       case _InvalidKey():
         BullSnackBar.show(
@@ -340,7 +339,7 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
         buildWhen: (previous, current) =>
             previous.driveRestore != current.driveRestore ||
             previous.driveBackup != current.driveBackup,
-        builder: (context, _) => BullButton.secondary(
+        builder: (context, _) => BullButton.primary(
           label: loc.recoverbullGotIt,
           // The result is final only once the data operation has ended.
           onPressed: context.read<VaultFlowCubit>().dataOperationPending

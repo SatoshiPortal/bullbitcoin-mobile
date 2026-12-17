@@ -92,6 +92,10 @@ class _VaultProviderSelectionViewState
   BullVaultFailure? _failure;
   VaultCaption? _outcome;
   List<Widget> _actions = const [];
+
+  /// The single primary action, pinned below the scrolling notices.
+  Widget? _footer;
+  bool _finished = false;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -565,6 +569,8 @@ class _VaultProviderSelectionViewState
       _failure = null;
       _outcome = null;
       _actions = const [];
+      _footer = null;
+      _finished = false;
     });
     await work();
     if (!mounted) return;
@@ -594,12 +600,11 @@ class _VaultProviderSelectionViewState
         _actions = [
           ...vaultCompletionNotices(context, completion),
           const VaultDataBackupNotice(),
-          const Gap(16),
-          BullButton.secondary(
-            label: loc.recoverbullTestRecovery,
-            onPressed: scope.onTestVault,
-          ),
         ];
+        _footer = BullButton.primary(
+          label: loc.recoverbullTestRecovery,
+          onPressed: scope.onTestVault,
+        );
       });
       return;
     }
@@ -620,12 +625,11 @@ class _VaultProviderSelectionViewState
         title: loc.recoverbullFailed,
         description: failure.toTranslated(context),
       );
-      _actions = [
-        BullButton.secondary(
-          label: loc.recoverbullGotIt,
-          onPressed: () => setState(() => _animating = false),
-        ),
-      ];
+      _actions = const [];
+      _footer = BullButton.primary(
+        label: loc.recoverbullGotIt,
+        onPressed: () => setState(() => _animating = false),
+      );
     });
   }
 
@@ -645,6 +649,7 @@ class _VaultProviderSelectionViewState
     if (_animating) {
       final text = vaultAnimationText(context, BullVaultFlow.create);
       return VaultAnimationScaffold(
+        footer: _outcome != null && _finished ? _footer : null,
         child: ScreenAwakeScope(
           enabled: _creating,
           child: BullRecoverBullVault(
@@ -656,6 +661,9 @@ class _VaultProviderSelectionViewState
             outcome: _outcome,
             actions: _actions,
             resume: _resume,
+            onFinished: () {
+              if (mounted) setState(() => _finished = true);
+            },
           ),
         ),
       );

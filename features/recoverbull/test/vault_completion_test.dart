@@ -494,6 +494,48 @@ void main() {
     save: (_) async => DriveVaultDataBackup.verified,
   );
 
+  testWidgets('Test Recovery is the primary action pinned at the bottom', (
+    tester,
+  ) async {
+    final drive = _Drive();
+    final cubit = setupDrive(
+      drive,
+      BackUpDriveVaultDataUsecase(
+        drive.connect,
+        (_) async => driveChoice(),
+        readLocalDefault: () async => DriveBackupState.off,
+      ),
+    );
+    await pumpProviderRoutes(tester, cubit);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pumpAndSettle();
+    await selectDrive(tester);
+    await tester.runAsync(continueDrive(tester));
+    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    final action = find.widgetWithText(BullButton, 'Test Recovery');
+    expect(action, findsOneWidget);
+    final fills = tester
+        .widgetList<Container>(
+          find.descendant(of: action, matching: find.byType(Container)),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((decoration) => decoration.color)
+        .whereType<Color>()
+        .where((color) => color.a > 0);
+    expect(fills, isNotEmpty, reason: 'a primary button is filled');
+    expect(
+      find.ancestor(of: action, matching: find.byType(Scrollable)),
+      findsNothing,
+      reason: 'the action stays outside the scrolling notices',
+    );
+    final rect = tester.getRect(action);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(rect.top, greaterThanOrEqualTo(0));
+    expect(rect.bottom, lessThanOrEqualTo(screen.height));
+    expect(rect.bottom, greaterThan(screen.height - 40));
+  });
+
   testWidgets('popping during Drive inspection never writes a vault', (
     tester,
   ) async {
