@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Ouvrir {feature}",
+  "settingsSilentExperimentalOffTitle": "Désactiver Silent Payments ?",
+  "settingsSilentExperimentalOffMessage": "Votre portefeuille Silent Payments sera révoqué et l’analyse s’arrêtera.",
   "@@locale": "fr",
   "translationWarningTitle": "Traductions générées par IA",
   "translationWarningDescription": "La plupart des traductions de cette application ont été générées par IA et peuvent contenir des inexactitudes. Si vous remarquez des erreurs ou souhaitez aider à améliorer les traductions, vous pouvez soumettre une correction sur notre dépôt GitHub.",

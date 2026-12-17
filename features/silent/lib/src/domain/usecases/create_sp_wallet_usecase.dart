@@ -1,5 +1,6 @@
 import '../sp_session_guard.dart';
 import '../sp_config.dart';
+import '../../silent_availability.dart';
 
 import 'package:preferences/preferences.dart';
 import 'package:silent/src/domain/ports/sp_account_files_port.dart';
@@ -26,9 +27,11 @@ class CreateSpWalletUsecase {
   final ScanSpWalletUsecase _scanSpWalletUsecase;
 
   final SpSessionGuard _guard;
+  final SilentAvailability? _availability;
 
   CreateSpWalletUsecase({
     SpSessionGuard? guard,
+    this._availability,
     required this._getSpSecretUsecase,
     required this._settingsRepository,
     required this._repository,
@@ -72,7 +75,8 @@ class CreateSpWalletUsecase {
       if (settings.isSuperuser != true) {
         return const Err(SilentRequiresSuperuser());
       }
-      if (settings.isDevModeEnabled != true) {
+      if (settings.isDevModeEnabled != true ||
+          _availability?.allowsOperations == false) {
         return const Err(SilentRequiresDevMode());
       }
 
@@ -256,6 +260,7 @@ class CreateSpWalletUsecase {
     final settings = read.fold((value) => value, (_) => null);
     if (settings == null) return _preferencesReadFailure();
     final active =
+        _availability?.allowsOperations != false &&
         settings.isSuperuser == true &&
         settings.isDevModeEnabled == true &&
         network.env == settings.environment.networkEnv &&

@@ -161,7 +161,7 @@ void main() {
                   SettingsItemId.logs,
                   SettingsItemId.importWallet,
                   SettingsItemId.broadcastTransaction,
-                  if (!publicNetwork && superuser) SettingsItemId.ark,
+                  if (!publicNetwork && developer) SettingsItemId.ark,
                   if (publicNetwork && developer) SettingsItemId.sp,
                   SettingsItemId.payjoin,
                   SettingsItemId.swaps,

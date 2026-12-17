@@ -31,6 +31,7 @@ import 'package:startup/startup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 
 import 'package:bull_ark/ark_foreground_setup.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:bull_ui/pages.dart' show ArkWalletArtwork;
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
@@ -535,6 +536,7 @@ Future<void> _setupArkRegtestProfile() async {
   if (!_arkProfileAdmitted || arkUrl == null || esploraUrl == null) return;
   await ArkForegroundHost.setup(
     locator,
+    availability: locator<ArkAvailability>(),
     inventory: locator<SecretsInventory>(),
     boardFunding: () => arkBoardFundingBinding(
       authority: locator<SqliteArkFundingReservations>(),

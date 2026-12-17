@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "เปิด {feature}",
+  "settingsSilentExperimentalOffTitle": "ปิด Silent Payments หรือไม่",
+  "settingsSilentExperimentalOffMessage": "กระเป๋า Silent Payments ของคุณจะถูกเพิกถอนและการสแกนจะหยุดลง",
   "translationWarningContributeButton": "ความช่วยเหลือ",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

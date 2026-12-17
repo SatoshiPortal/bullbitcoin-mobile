@@ -1,4 +1,5 @@
 import 'package:bull_ark/bull_ark.dart';
+import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 
 import 'package:send/send.dart';
@@ -15,6 +16,8 @@ final class SendArkRequest {
 final class RecognizeArkAddressUsecase {
   final ArkAccountsFacade? _ark;
   const RecognizeArkAddressUsecase(this._ark);
+
+  ValueListenable<bool>? get availability => _ark?.availability;
   Future<Result<SendArkRequest?, SendFailure>> execute({
     required String input,
     required Network network,
@@ -37,6 +40,7 @@ final class RecognizeArkAddressUsecase {
   }
 
   bool recognizes(String input, Network network) =>
+      availability?.value != false &&
       isArkAddress(input.trim(), network: _network(network));
 
   static BitcoinNetwork _network(Network network) => switch (network) {

@@ -32,7 +32,23 @@ final class SendArkCubit extends Cubit<SendArkState> {
   int _epoch = 0;
   SendArkCubit(RecognizeArkAddressUsecase? recognize)
     : _recognize = recognize ?? const RecognizeArkAddressUsecase(null),
-      super(const SendArkHidden());
+      super(const SendArkHidden()) {
+    _recognize.availability?.addListener(_availabilityChanged);
+  }
+
+  void _availabilityChanged() {
+    if (_recognize.availability?.value == false) {
+      ++_epoch;
+      emit(const SendArkHidden());
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _recognize.availability?.removeListener(_availabilityChanged);
+    return super.close();
+  }
+
   Future<void> resolve({
     required String input,
     required Network? network,

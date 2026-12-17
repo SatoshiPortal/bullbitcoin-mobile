@@ -1,5 +1,8 @@
 import 'public/silent_metadata.dart';
 
+import 'dart:async';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
@@ -13,6 +16,7 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/silent.dart';
+import 'package:silent/src/silent_availability.dart';
 import 'package:silent/src/silent_graph.dart';
 import 'package:silent/src/sp_router.dart';
 import 'package:silent/src/watchers/sp_electrum_reconnect_watcher.dart';
@@ -48,6 +52,7 @@ final class SilentFeature {
 
   static SilentFeature mount({
     required Preferences preferences,
+    SilentAvailability? availability,
     required Secrets secrets,
     required ReadSilentFingerprint readDefaultFingerprint,
     required SilentRouteAccess Function(BuildContext) readRouteAccess,
@@ -61,6 +66,7 @@ final class SilentFeature {
     final services = GetIt.asNewInstance();
     services.registerSingleton(preferences);
     services.registerSingleton(secrets);
+    if (availability != null) services.registerSingleton(availability);
     SilentGraph.setup(services, readDefaultFingerprint: readDefaultFingerprint);
     final feature = SilentFeature._(
       services,
@@ -82,6 +88,7 @@ final class SilentFeature {
         ),
       ]),
     );
+    availability?.effective.addListener(feature._availabilityChanged);
     if (startForegroundWatchers) feature.startForegroundWatchers();
     return feature;
   }
@@ -99,6 +106,25 @@ final class SilentFeature {
 
   Silent get silent => _services<SilentCapability>();
 
+  void _availabilityChanged() {
+    final account = _services<BwkSpAccountRepository>();
+    account.notifySetupChanged();
+    final availability = _services.maybeGet<SilentAvailability>();
+    if (availability != null &&
+        !availability.effective.value &&
+        !availability.busy) {
+      // A switch-off closes through revoke. Other consent losses retire the
+      // live session without deleting the wallet.
+      unawaited(
+        account.dispose().then((result) {
+          if (result case Err()) {
+            log.warning('Silent session did not close after consent changed');
+          }
+        }),
+      );
+    }
+  }
+
   String? redirect(BuildContext context, String path) {
     if (!isSpPath(path)) return null;
     final access = _readRouteAccess(context);
@@ -107,6 +133,10 @@ final class SilentFeature {
       environment: access.environment,
       isSuperuser: access.isSuperuser,
       isDevModeEnabled: access.isDevModeEnabled,
+      effectiveAvailability: _services
+          .maybeGet<SilentAvailability>()
+          ?.effective
+          .value,
       isSpWalletSetup: _services<SilentCapability>().isSetUpNow,
       gateClosedRedirectPath: _walletHomePath,
     );
@@ -157,6 +187,9 @@ final class SilentFeature {
   }
 
   Future<Result<void, SilentFailure>> close() async {
+    _services.maybeGet<SilentAvailability>()?.effective.removeListener(
+      _availabilityChanged,
+    );
     if (_foregroundWatchers) {
       await _services<SpTipWatcher>().dispose();
       await _services<SpElectrumReconnectWatcher>().dispose();

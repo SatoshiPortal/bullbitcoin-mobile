@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Відкрити {feature}",
+  "settingsSilentExperimentalOffTitle": "Вимкнути Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Ваш гаманець Silent Payments буде відкликано, і сканування зупиниться.",
   "translationWarningTitle": "Переклади, створені ШІ",
   "translationWarningDescription": "Більшість перекладів у цьому додатку були створені за допомогою ШІ і можуть містити неточності. Якщо ви помітили помилки або хочете допомогти покращити переклади, ви можете надіслати виправлення в наш репозиторій на GitHub.",
   "translationWarningContributeButton": "Допомогти покращити переклади",

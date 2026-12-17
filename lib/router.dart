@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:address_view/routes.dart';
 import 'package:all_seed_view/setup.dart' show AllSeedViewFeature;
-import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade, ArkAvailability;
 import 'package:receive/receive.dart' show Receive;
 import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:signers/storage.dart' show SignerDevices;
-import 'package:silent/silent.dart' show Silent;
+import 'package:silent/silent.dart' show Silent, SilentAvailability;
 import 'package:swaps/swaps.dart' show SwapStore, Swaps;
 import 'package:sync/setup.dart'
     show ElectrumSync, ForegroundWalletSynchronization, WalletCatalogPort;
@@ -163,6 +163,7 @@ class AppRouter {
     BullShareIdentifier? shareIdentifier,
   }) => SilentFeature.mount(
     preferences: locator(),
+    availability: locator.maybeGet<SilentAvailability>(),
     secrets: locator(),
     readDefaultFingerprint: readDefaultFingerprint,
     readRouteAccess: (context) {
@@ -419,11 +420,17 @@ class AppRouter {
     arkAccounts: () => locator.isRegistered<ArkAccountsFacade>()
         ? locator<ArkAccountsFacade>()
         : null,
+    allowSilentPayments: () =>
+        locator.maybeGet<SilentAvailability>()?.effective.value ?? false,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
   );
 
   static final GoRouter router = GoRouter(
+    refreshListenable: Listenable.merge([
+      locator.maybeGet<ArkAvailability>()?.effective,
+      locator.maybeGet<SilentAvailability>()?.effective,
+    ]),
     navigatorKey: rootNavigatorKey,
     onEnter: ExchangeRouteGuard(
       navigatorKey: rootNavigatorKey,
@@ -439,8 +446,14 @@ class AppRouter {
     // performance/TTID instrumentation so we stay within the
     // error-reporting scope (consent-gated) rather than perf tracing.
     observers: [SentryNavigatorObserver(enableAutoTransactions: false)],
-    redirect: (context, state) =>
-        locator<SilentFeature>().redirect(context, state.uri.path),
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (arkHostPaths.contains(path) &&
+          locator.maybeGet<ArkAvailability>()?.effective.value == false) {
+        return WalletRoute.walletHome.path;
+      }
+      return locator<SilentFeature>().redirect(context, path);
+    },
     routes: [
       // An admitted regtest Ark profile serves the feature; others stay closed.
       ...(locator.isRegistered<ArkForegroundHost>()

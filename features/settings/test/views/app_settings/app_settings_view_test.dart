@@ -271,6 +271,18 @@ void main() {
           settingsCubit: settingsCubit,
           dangerZone: true,
           switches: [
+            (_) => SettingsExperimentalFeatureRow(
+              icon: environment == Environment.regtest
+                  ? Icons.account_balance_wallet_outlined
+                  : Icons.visibility_off_outlined,
+              title: environment == Environment.regtest
+                  ? 'Ark'
+                  : 'Silent Payments',
+              openLabel: 'Open feature',
+              enabled: true,
+              onOpen: () {},
+              onChanged: (_) {},
+            ),
             (_) => SettingsListRow(
               icon: Icons.cloud_sync_outlined,
               title: 'Data backup',

@@ -3457,6 +3457,27 @@ void main() {
     expect(_location(tester), entryOf(source).path);
   });
 
+  testWidgets('Danger Zone disables Ark navigation, not its switch', (
+    tester,
+  ) async {
+    const source = 'settings-danger-zone';
+    await pumpFrame(tester, frameOf(source)(entryOf(source)));
+    await tester.tap(find.byTooltip('Network'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Regtest'));
+    await tester.pumpAndSettle();
+    final toggle = find.byWidgetPredicate(
+      (widget) => widget is BullSwitch && widget.semanticLabel == 'Ark',
+    );
+    expect(toggle, findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(toggle).value, false);
+    await tester.tap(find.text('Ark'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf(source).path);
+  });
+
   for (final (fixture, target, page) in [
     ('silent-unconfigured', 'tools-sp-setup', SpSetupPage),
     ('silent-configured', 'tools-sp-settings', SpSettingsPage),

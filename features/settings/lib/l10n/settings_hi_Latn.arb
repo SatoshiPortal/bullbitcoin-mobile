@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} kholen",
+  "settingsSilentExperimentalOffTitle": "Silent Payments band karen?",
+  "settingsSilentExperimentalOffMessage": "Aapka Silent Payments wallet radd kar diya jayega aur scanning band ho jayegi.",
   "@@locale": "hi_Latn",
   "translationWarningTitle": "AI-Generated Anuvad",
   "@translationWarningTitle": {

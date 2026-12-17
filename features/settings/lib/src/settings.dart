@@ -39,6 +39,7 @@ import 'dart:async';
 
 import 'package:provider/single_child_widget.dart';
 import 'package:silent/silent.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:preferences/preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:exchange/exchange.dart';
@@ -109,6 +110,9 @@ class Settings {
   final SetIsDevModeUsecase _setDevMode;
   final SetIsSuperuserUsecase _setSuperuser;
   final List<WidgetBuilder> _developerSwitches;
+  final ArkAvailability? _arkAvailability;
+  final SilentAvailability? _silentAvailability;
+  final Silent _silent;
   SettingsCubit? _state;
 
   Settings._(
@@ -120,6 +124,9 @@ class Settings {
     this._setDevMode,
     this._setSuperuser,
     this._developerSwitches,
+    this._arkAvailability,
+    this._silentAvailability,
+    this._silent,
   );
 
   static Settings open({
@@ -131,6 +138,8 @@ class Settings {
     required BackgroundSchedule backgroundSchedule,
     required String notificationChannelId,
     List<WidgetBuilder> developerSwitches = const [],
+    ArkAvailability? arkAvailability,
+    SilentAvailability? silentAvailability,
   }) {
     final disclaimer = PayjoinDisclaimerRepositoryImpl();
     final setPayjoinEnabled = SetPayjoinEnabledUsecase(
@@ -208,6 +217,9 @@ class Settings {
       setDevMode,
       setSuperuser,
       developerSwitches,
+      arkAvailability,
+      silentAvailability,
+      silent,
     );
   }
 
@@ -253,7 +265,13 @@ class Settings {
       unawaited(cubit.init());
       return cubit;
     },
-    child: DeveloperSwitchesScope(switches: _developerSwitches, child: child),
+    child: DeveloperSwitchesScope(
+      switches: _developerSwitches,
+      ark: _arkAvailability,
+      silent: _silentAvailability,
+      silentWallet: _silent,
+      child: child,
+    ),
   );
 
   static SingleChildWidget failureListener({

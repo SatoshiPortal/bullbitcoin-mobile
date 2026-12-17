@@ -131,6 +131,40 @@ class SettingsSwitchControl extends StatelessWidget {
       BullSwitch(value: value, onChanged: onChanged);
 }
 
+/// A feature's independent navigation and opt-in controls in a single row.
+class SettingsExperimentalFeatureRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String openLabel;
+  final bool enabled;
+  final VoidCallback? onOpen;
+  final ValueChanged<bool>? onChanged;
+
+  const SettingsExperimentalFeatureRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.openLabel,
+    required this.enabled,
+    required this.onOpen,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullListRow(
+    icon: icon,
+    title: title,
+    onTap: enabled ? onOpen : null,
+    tapLabel: openLabel,
+    padding: const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
+    trailing: BullSwitch(
+      semanticLabel: title,
+      value: enabled,
+      onChanged: onChanged,
+    ),
+  );
+}
+
 class SettingsNamedControl extends StatelessWidget {
   final String label;
   final Widget child;

@@ -40,6 +40,7 @@ abstract final class SendFeature {
     required void Function(BuildContext, WalletKey) openCoins,
     required Widget Function(OrderSwapRecord) orderUnderReview,
     ArkAccountsFacade? Function()? arkAccounts,
+    bool Function()? allowSilentPayments,
   }) => (
     payment: paymentRoute(
       createCubit: (args, spWalletLabel) => createPaymentCubit(
@@ -51,6 +52,9 @@ abstract final class SendFeature {
         environment: environment,
       ),
       createArkCubit: () => createPaymentArkCubit(arkAccounts?.call()),
+      silentRedirect: allowSilentPayments == null
+          ? null
+          : () => allowSilentPayments() ? null : missingWalletRedirect,
       openSignedTransactionReader: (context, prepared, network) =>
           GoRouter.of(context).pushNamed<String>(
             BroadcastSignedTxRoute.broadcastHome.name,

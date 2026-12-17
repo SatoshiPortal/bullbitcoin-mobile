@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Abrir {feature}",
+  "settingsSilentExperimentalOffTitle": "Desativar Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Sua carteira Silent Payments será revogada e a varredura será interrompida.",
   "translationWarningContributeButton": "Melhorar as traduções",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

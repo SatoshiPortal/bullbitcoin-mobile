@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} öffnen",
+  "settingsSilentExperimentalOffTitle": "Silent Payments ausschalten?",
+  "settingsSilentExperimentalOffMessage": "Deine Silent-Payments-Wallet wird widerrufen und der Scan wird beendet.",
   "translationWarningTitle": "KI-generierte Übersetzungen",
   "translationWarningDescription": "Die meisten Übersetzungen in dieser App wurden mit KI erstellt und können Ungenauigkeiten enthalten. Wenn du Fehler bemerkst oder bei der Verbesserung der Übersetzungen helfen möchtest, kannst du eine Korrektur in unserem GitHub-Repository einreichen.",
   "translationWarningContributeButton": "Übersetzungen verbessern",

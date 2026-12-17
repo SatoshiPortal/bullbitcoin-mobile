@@ -2,7 +2,9 @@ import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_ark/ark_ui.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:settings/src/l10n.dart';
+import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/settings_links.dart';
 import 'package:backups/backups.dart';
 import 'package:bip85/bip85.dart';
@@ -188,6 +190,7 @@ extension SettingsItemsX on Iterable<SettingsItem> {
 /// so a screen-local approximation of these flags would show the wrong rows.
 List<SettingsItem> settingsItemsOf(BuildContext context) {
   final visibility = SettingsAvailabilityScope.of(context);
+  final experimental = DeveloperSwitchesScope.of(context);
   final isSuperuser = context.select(
     (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
   );
@@ -206,6 +209,8 @@ List<SettingsItem> settingsItemsOf(BuildContext context) {
     isSpWalletSetup: isSpWalletSetup,
     hasDataBackupFlag: visibility?.dataBackup != null,
     dataBackupAvailable: visibility?.dataBackup?.value ?? false,
+    arkEnabled: experimental?.ark?.effective.value ?? true,
+    silentEnabled: experimental?.silent?.effective.value ?? true,
     environment: context.select(
       (SettingsCubit cubit) => cubit.state.storedSettings?.activeNetwork,
     ),
@@ -219,6 +224,8 @@ List<SettingsItem> buildSettingsItems({
   bool isSpWalletSetup = false,
   bool hasDataBackupFlag = false,
   bool dataBackupAvailable = false,
+  bool arkEnabled = true,
+  bool silentEnabled = true,
   required NetworkEnv? environment,
 }) {
   final english = SettingsLocalizationsEn();
@@ -736,7 +743,8 @@ List<SettingsItem> buildSettingsItems({
         ),
         isSuperuser: true,
       ),
-    if (isSuperuser)
+    if (arkEnabled &&
+        ArkAvailability.visible(environment, isSuperuser, isDevModeEnabled))
       SettingsItem(
         id: SettingsItemId.ark,
         section: SettingsItemSection.experimental,
@@ -748,7 +756,8 @@ List<SettingsItem> buildSettingsItems({
       ),
     // One row either way: it offers to create the SP wallet until there is one,
     // then opens its settings.
-    if (isSuperuser && isDevModeEnabled)
+    if (silentEnabled &&
+        SilentAvailability.visible(environment, isSuperuser, isDevModeEnabled))
       SettingsItem(
         id: SettingsItemId.sp,
         section: SettingsItemSection.experimental,
@@ -1038,8 +1047,6 @@ List<SettingsItem> buildSettingsItems({
     final capability = switch (item.id) {
       SettingsItemId.exchange => NetworkCapability.exchange,
       SettingsItemId.payjoin => NetworkCapability.payjoin,
-      SettingsItemId.ark => NetworkCapability.ark,
-      SettingsItemId.sp => NetworkCapability.silentPayments,
       SettingsItemId.mempool ||
       SettingsItemId.feeSource => NetworkCapability.publicFeeEstimates,
       _ => null,

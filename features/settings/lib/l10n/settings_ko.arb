@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} 열기",
+  "settingsSilentExperimentalOffTitle": "Silent Payments를 끌까요?",
+  "settingsSilentExperimentalOffMessage": "Silent Payments 지갑이 취소되고 스캔이 중지됩니다.",
   "translationWarningContributeButton": "번역을 개선하는 데 도움이",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Otevřít {feature}",
+  "settingsSilentExperimentalOffTitle": "Vypnout Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Tvoje peněženka pro Silent Payments bude zrušena a skenování se zastaví.",
   "translationWarningTitle": "Poznámka k překladu",
   "@translationWarningTitle": {
     "description": "Title for the AI translation warning bottom sheet"
