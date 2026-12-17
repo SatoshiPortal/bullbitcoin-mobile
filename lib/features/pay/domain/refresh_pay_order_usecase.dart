@@ -19,7 +19,7 @@ class RefreshPayOrderUsecase {
   });
 
   @useResult
-  Future<Result<FiatPaymentOrder, PayFailure>> execute({
+  Future<Result<Order, PayFailure>> execute({
     required String orderId,
     required String? expectedDepositAddress,
   }) async {
@@ -69,7 +69,7 @@ class RefreshPayOrderUsecase {
 /// predicate rather than a throwing guard so each caller decides how to surface
 /// the refusal.
 bool payOrderDepositAddressMatches({
-  required FiatPaymentOrder order,
+  required Order order,
   required String? expectedDepositAddress,
 }) {
   if (expectedDepositAddress == null || expectedDepositAddress.isEmpty) {

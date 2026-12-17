@@ -5,6 +5,7 @@ import 'package:bb_mobile/core/exchange/data/models/api_key_model.dart';
 import 'package:bb_mobile/core/exchange/data/models/order_model.dart';
 import 'package:bb_mobile/core/exchange/data/repository/exchange_order_repository_impl.dart';
 import 'package:bb_mobile/core/exchange/data/services/exchange_clock_offset.dart';
+import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
 import 'package:bb_mobile/core/exchange/domain/entity/sepa_payment_processor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -190,6 +191,100 @@ void main() {
           paymentProcessor: SepaPaymentProcessor.confidential,
         ),
         throwsA(isA<BullBitcoinApiConfidentialSepaNotActivatedException>()),
+      );
+    });
+  });
+
+  group('a create to a recipient takes the type the exchange answers', () {
+    for (final orderType in ['Sell Bitcoin', 'Fiat Payment']) {
+      test('placeSellToRecipientOrderV2 accepts $orderType', () async {
+        when(
+          () => api.createSellOrder(
+            apiKey: any(named: 'apiKey'),
+            fiatCurrency: FiatCurrency.eur,
+            recipientId: 'recipient-1',
+            paymentProcessor: SepaPaymentProcessor.regular,
+            orderAmount: const FiatAmount(100),
+            network: OrderBitcoinNetwork.bitcoin,
+          ),
+        ).thenAnswer(
+          (_) async =>
+              OrderModel.fromJson(orderJsonFixture(orderType: orderType)),
+        );
+
+        final order = await repository.placeSellToRecipientOrderV2(
+          orderAmount: const FiatAmount(100),
+          recipientId: 'recipient-1',
+          paymentProcessor: SepaPaymentProcessor.regular,
+          network: OrderBitcoinNetwork.bitcoin,
+        );
+
+        expect(order.orderType.value, orderType);
+      });
+
+      test('placePayOrder accepts $orderType', () async {
+        when(
+          () => api.createPayOrder(
+            apiKey: any(named: 'apiKey'),
+            orderAmount: const FiatAmount(100),
+            recipientId: 'recipient-1',
+            network: OrderBitcoinNetwork.bitcoin,
+          ),
+        ).thenAnswer(
+          (_) async =>
+              OrderModel.fromJson(orderJsonFixture(orderType: orderType)),
+        );
+
+        final order = await repository.placePayOrder(
+          orderAmount: const FiatAmount(100),
+          recipientId: 'recipient-1',
+          network: OrderBitcoinNetwork.bitcoin,
+        );
+
+        expect(order.orderType.value, orderType);
+      });
+
+      test('refreshPayOrder accepts $orderType', () async {
+        when(
+          () => api.refreshOrder(
+            apiKey: any(named: 'apiKey'),
+            orderId: 'order-1',
+          ),
+        ).thenAnswer(
+          (_) async =>
+              OrderModel.fromJson(orderJsonFixture(orderType: orderType)),
+        );
+
+        expect(
+          (await repository.refreshPayOrder('order-1')).orderType.value,
+          orderType,
+        );
+      });
+    }
+
+    test('another order type is still refused', () async {
+      when(
+        () => api.createSellOrder(
+          apiKey: any(named: 'apiKey'),
+          fiatCurrency: FiatCurrency.eur,
+          recipientId: 'recipient-1',
+          paymentProcessor: SepaPaymentProcessor.regular,
+          orderAmount: const FiatAmount(100),
+          network: OrderBitcoinNetwork.bitcoin,
+        ),
+      ).thenAnswer(
+        (_) async =>
+            OrderModel.fromJson(orderJsonFixture(orderType: 'Buy Bitcoin')),
+      );
+
+      await expectLater(
+        repository.placeSellToRecipientOrderV2(
+          orderAmount: const FiatAmount(100),
+          recipientId: 'recipient-1',
+          paymentProcessor: SepaPaymentProcessor.regular,
+          network: OrderBitcoinNetwork.bitcoin,
+        ),
+        throwsA(isA<Exception>()),
       );
     });
   });

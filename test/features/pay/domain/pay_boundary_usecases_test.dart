@@ -35,6 +35,8 @@ class _MockLiquidWalletRepository extends Mock
 
 class _MockSellOrder extends Mock implements SellOrder {}
 
+class _MockBuyOrder extends Mock implements BuyOrder {}
+
 /// The shape these boundaries actually leak when left unwrapped.
 const _rawReason = 'DioException 500 apiKey=live_secret_abc';
 
@@ -68,7 +70,7 @@ void main() {
       ).execute(orderId: 'order-1');
 
       expect(
-        (result as Err<FiatPaymentOrder, PayFailure>).failure,
+        (result as Err<Order, PayFailure>).failure,
         isA<PayUnexpectedFailure>(),
       );
     });
@@ -79,18 +81,35 @@ void main() {
       final orders = _MockGetOrder();
       when(
         () => orders.execute(orderId: any(named: 'orderId')),
-      ).thenAnswer((_) async => _MockSellOrder());
+      ).thenAnswer((_) async => _MockBuyOrder());
 
       final result = await GetPayOrderUsecase(
         getOrderUsecase: orders,
       ).execute(orderId: 'order-1');
 
       expect(
-        (result as Err<FiatPaymentOrder, PayFailure>).failure,
+        (result as Err<Order, PayFailure>).failure,
         isA<PayUnexpectedFailure>(),
       );
     });
   });
+
+  test(
+    'GetPayOrderUsecase reads a payment the exchange filed as a sell',
+    () async {
+      final orders = _MockGetOrder();
+      final order = _MockSellOrder();
+      when(
+        () => orders.execute(orderId: any(named: 'orderId')),
+      ).thenAnswer((_) async => order);
+
+      final result = await GetPayOrderUsecase(
+        getOrderUsecase: orders,
+      ).execute(orderId: 'order-1');
+
+      expect((result as Ok<Order, PayFailure>).value, same(order));
+    },
+  );
 
   group('LoadPayNetworkFeesUsecase', () {
     test('an unreachable mempool is actionable, not a generic oops', () async {

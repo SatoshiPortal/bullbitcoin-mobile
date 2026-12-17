@@ -10,6 +10,7 @@ import 'package:bb_mobile/core/utils/amount_conversions.dart';
 import 'package:bull_logger/bull_logger.dart' show log;
 import 'package:bb_mobile/core/wallet/domain/entities/wallet.dart' hide Network;
 import 'package:bb_mobile/core/wallet/domain/entities/wallet_utxo.dart';
+import 'package:bb_mobile/features/pay/domain/pay_order_x.dart';
 import 'package:bb_mobile/features/pay/domain/broadcast_pay_payin_usecase.dart';
 import 'package:bb_mobile/features/pay/domain/calculate_pay_absolute_fees_usecase.dart';
 import 'package:bb_mobile/features/pay/domain/estimate_pay_payin_fees_usecase.dart';
@@ -314,7 +315,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
 
     if (!isCurrent()) return;
 
-    final FiatPaymentOrder createdPayOrder;
+    final Order createdPayOrder;
     switch (await _placePayOrderUsecase.execute(
       orderAmount: walletSelectionState.amount,
       recipientId: walletSelectionState.selectedRecipient.id,
@@ -701,7 +702,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
             payPaymentState.payOrder.confirmationDeadline;
         // Read once and keep it: the null check below promotes it, so the
         // payjoin branch needs no `!` to reach it.
-        final payjoinBip21 = payPaymentState.payOrder.bip21URI;
+        final payjoinBip21 = payPaymentState.payOrder.payjoinBip21;
         final payjoinWindow =
             payjoinBip21 == null || confirmationDeadline == null
             ? null
@@ -928,7 +929,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
       if (payPaymentState == null) return;
       final requestedOrderId = payPaymentState.payOrder.orderId;
 
-      final FiatPaymentOrder latestOrder;
+      final Order latestOrder;
       switch (await _getPayOrderUsecase.execute(orderId: requestedOrderId)) {
         case Err():
           // A poll that cannot read the order is not worth showing: the next
@@ -1247,7 +1248,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
     final paymentState = _currentPaymentState;
     if (paymentState == null) return;
 
-    final FiatPaymentOrder latestOrder;
+    final Order latestOrder;
     switch (await _getPayOrderUsecase.execute(
       orderId: paymentState.payOrder.orderId,
     )) {
@@ -1614,7 +1615,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
   /// The exchange's own verdict that the payment deadline passed with no payin
   /// seen. Whether a late payin can still be credited is the exchange's call,
   /// so the screen keeps watching instead of failing the order.
-  static bool _isPastDeadline(FiatPaymentOrder order) =>
+  static bool _isPastDeadline(Order order) =>
       (order.orderStatus == OrderStatus.expired ||
           order.orderStatus == OrderStatus.orderExpired) &&
       (order.payinStatus == OrderPayinStatus.notStarted ||
@@ -1623,7 +1624,7 @@ class PayBloc extends Bloc<PayEvent, PayState>
   void _reportPayinPastDeadline(
     Emitter<PayState> emit,
     PayPaymentState current,
-    FiatPaymentOrder latestOrder,
+    Order latestOrder,
   ) {
     if (!current.isPayinPastDeadline) {
       log.warning(

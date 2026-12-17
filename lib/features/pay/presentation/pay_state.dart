@@ -31,7 +31,7 @@ sealed class PayState with _$PayState {
     required FiatAmount amount,
     String? paymentDescription,
     Wallet? selectedWallet,
-    required FiatPaymentOrder payOrder,
+    required Order payOrder,
     @Default(false) bool isConfirmingPayment,
     @Default(false) bool isPolling,
     // Txid of the payin transaction once it is on the wire. Acts as a latch:
@@ -70,8 +70,7 @@ sealed class PayState with _$PayState {
     // as a rate for the relay-floor checks.
     int? bitcoinTxSize,
   }) = PayPaymentState;
-  const factory PayState.success({required FiatPaymentOrder payOrder}) =
-      PaySuccessState;
+  const factory PayState.success({required Order payOrder}) = PaySuccessState;
   const PayState._();
 
   UserSummary? get userSummary => switch (this) {
@@ -228,7 +227,7 @@ extension PayAmountInputStateX on PayAmountInputState {
 extension PayWalletSelectionStateX on PayWalletSelectionState {
   PayPaymentState toSendPaymentState({
     required Wallet selectedWallet,
-    required FiatPaymentOrder payOrder,
+    required Order payOrder,
     List<WalletUtxo>? utxos,
     int? absoluteFees,
     double? exchangeRateEstimate,
@@ -253,7 +252,7 @@ extension PayWalletSelectionStateX on PayWalletSelectionState {
   }
 
   PayPaymentState toReceivePaymentState({
-    required FiatPaymentOrder payOrder,
+    required Order payOrder,
     double? exchangeRateEstimate,
   }) {
     return PayPaymentState(
@@ -269,7 +268,7 @@ extension PayWalletSelectionStateX on PayWalletSelectionState {
 }
 
 extension PayPaymentStateX on PayPaymentState {
-  PaySuccessState toSuccessState({required FiatPaymentOrder payOrder}) {
+  PaySuccessState toSuccessState({required Order payOrder}) {
     return PaySuccessState(payOrder: payOrder);
   }
 

@@ -24,7 +24,7 @@ class PlacePayOrderUsecase {
   /// [usePayjoin] behaves as in CreateSellOrderUsecase: a payment is a sell to a
   /// recipient, and the request is resolved here against the same policy.
   @useResult
-  Future<Result<FiatPaymentOrder, PayFailure>> execute({
+  Future<Result<Order, PayFailure>> execute({
     required OrderAmount orderAmount,
     required String recipientId,
     required OrderBitcoinNetwork network,
@@ -60,7 +60,7 @@ class PlacePayOrderUsecase {
       );
       log.fine(
         'Pay Payjoin order response: requested=$resolvedUsePayjoin, '
-        'bip21Present=${order.bip21URI != null}',
+        'bip21Present=${order.payjoinBip21 != null}',
       );
 
       return Ok(order);

@@ -233,7 +233,7 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
   }
 
   @override
-  Future<SellOrder> placeSellOrder({
+  Future<Order> placeSellOrder({
     required OrderAmount orderAmount,
     required FiatCurrency currency,
     required OrderBitcoinNetwork network,
@@ -259,12 +259,13 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         usePayjoin: usePayjoin,
       );
 
-      final order =
-          orderModel.toEntity(
-                isTestnet: _isTestnet,
-                clockOffset: _clockOffset.offset,
-              )
-              as SellOrder;
+      final order = orderModel.toEntity(
+        isTestnet: _isTestnet,
+        clockOffset: _clockOffset.offset,
+      );
+      if (order is! SellOrder && order is! FiatPaymentOrder) {
+        throw UnexpectedOrderTypeException('SellOrder or FiatPaymentOrder');
+      }
 
       return order;
     } on BullBitcoinApiMinAmountException {
@@ -281,7 +282,7 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
   /// Temporary EUR Sell counterpart to [placePayOrder] while the broader exchange refactor is underway.
   /// The duplicate entry point deliberately isolates Confidential SEPA processor selection from Pay's current contract; the refactor will consolidate these order-creation paths.
   @override
-  Future<FiatPaymentOrder> placeSellToRecipientOrderV2({
+  Future<Order> placeSellToRecipientOrderV2({
     required OrderAmount orderAmount,
     required String recipientId,
     required SepaPaymentProcessor paymentProcessor,
@@ -310,12 +311,13 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         usePayjoin: usePayjoin,
       );
 
-      // The API classifies bank payouts as Fiat Payment, including own-account Sell.
+      // The API decides the type: a Sell for the user's own account, a Fiat
+      // Payment for someone else's.
       final order = orderModel.toEntity(
         isTestnet: _isTestnet,
         clockOffset: _clockOffset.offset,
       );
-      if (order is! FiatPaymentOrder) {
+      if (order is! SellOrder && order is! FiatPaymentOrder) {
         throw const FormatException('Invalid EUR sell payout order type');
       }
       return order;
@@ -338,7 +340,7 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
   }
 
   @override
-  Future<FiatPaymentOrder> placePayOrder({
+  Future<Order> placePayOrder({
     required OrderAmount orderAmount,
     required String recipientId,
     required OrderBitcoinNetwork network,
@@ -367,12 +369,13 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         usePayjoin: usePayjoin,
       );
 
-      final order =
-          orderModel.toEntity(
-                isTestnet: _isTestnet,
-                clockOffset: _clockOffset.offset,
-              )
-              as FiatPaymentOrder;
+      final order = orderModel.toEntity(
+        isTestnet: _isTestnet,
+        clockOffset: _clockOffset.offset,
+      );
+      if (order is! FiatPaymentOrder && order is! SellOrder) {
+        throw UnexpectedOrderTypeException('FiatPaymentOrder or SellOrder');
+      }
 
       return order;
     } on BullBitcoinApiMinAmountException {
@@ -513,7 +516,7 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
   }
 
   @override
-  Future<SellOrder> refreshSellOrder(String orderId) async {
+  Future<Order> refreshSellOrder(String orderId) async {
     try {
       final apiKeyModel = await _bullbitcoinApiKeyDatasource.get(
         isTestnet: _isTestnet,
@@ -541,10 +544,8 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         clockOffset: _clockOffset.offset,
       );
 
-      if (order is! SellOrder) {
-        throw Exception(
-          'Expected SellOrder but received a different order type',
-        );
+      if (order is! SellOrder && order is! FiatPaymentOrder) {
+        throw UnexpectedOrderTypeException('SellOrder or FiatPaymentOrder');
       }
 
       return order;
@@ -556,7 +557,7 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
   }
 
   @override
-  Future<FiatPaymentOrder> refreshPayOrder(String orderId) async {
+  Future<Order> refreshPayOrder(String orderId) async {
     try {
       final apiKeyModel = await _bullbitcoinApiKeyDatasource.get(
         isTestnet: _isTestnet,
@@ -580,8 +581,8 @@ class ExchangeOrderRepositoryImpl implements ExchangeOrderRepository {
         clockOffset: _clockOffset.offset,
       );
 
-      if (order is! FiatPaymentOrder) {
-        throw UnexpectedOrderTypeException('FiatPaymentOrder');
+      if (order is! FiatPaymentOrder && order is! SellOrder) {
+        throw UnexpectedOrderTypeException('FiatPaymentOrder or SellOrder');
       }
 
       return order;

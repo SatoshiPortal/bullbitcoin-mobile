@@ -17,20 +17,20 @@ abstract class ExchangeOrderRepository {
 
   /// [usePayjoin] asks the exchange to receive the payin through payjoin, which
   /// makes it publish a `bip21URI` on the returned order. Bitcoin on-chain only.
-  Future<SellOrder> placeSellOrder({
+  Future<Order> placeSellOrder({
     required OrderAmount orderAmount,
     required FiatCurrency currency,
     required OrderBitcoinNetwork network,
     bool usePayjoin = false,
   });
-  Future<FiatPaymentOrder> placeSellToRecipientOrderV2({
+  Future<Order> placeSellToRecipientOrderV2({
     required OrderAmount orderAmount,
     required String recipientId,
     required OrderBitcoinNetwork network,
     required SepaPaymentProcessor paymentProcessor,
     bool usePayjoin = false,
   });
-  Future<FiatPaymentOrder> placePayOrder({
+  Future<Order> placePayOrder({
     required OrderAmount orderAmount,
     required String recipientId,
     required OrderBitcoinNetwork network,
@@ -47,8 +47,8 @@ abstract class ExchangeOrderRepository {
   Future<BuyOrder> confirmBuyOrder(String orderId);
   Future<WithdrawOrder> confirmWithdrawOrder(String orderId);
   Future<BuyOrder> refreshBuyOrder(String orderId);
-  Future<SellOrder> refreshSellOrder(String orderId);
-  Future<FiatPaymentOrder> refreshPayOrder(String orderId);
+  Future<Order> refreshSellOrder(String orderId);
+  Future<Order> refreshPayOrder(String orderId);
   Future<BuyOrder> accelerateBuyOrder(String orderId);
   Future<Order> getOrder(String orderId);
   Future<Order?> getOrderByTxId(String txId);

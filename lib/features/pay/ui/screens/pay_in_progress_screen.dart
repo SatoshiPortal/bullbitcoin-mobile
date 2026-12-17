@@ -3,6 +3,7 @@ import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
 import 'package:bb_mobile/core/themes/app_theme.dart';
 import 'package:bb_mobile/core/utils/build_context_x.dart';
 import 'package:bb_mobile/features/exchange/ui/exchange_router.dart';
+import 'package:bb_mobile/features/pay/domain/pay_order_x.dart';
 import 'package:bb_mobile/features/pay/presentation/pay_bloc.dart';
 import 'package:bb_mobile/features/pay/ui/pay_router.dart';
 import 'package:bb_mobile/features/transactions/ui/transactions_router.dart';
@@ -36,8 +37,9 @@ class _PayInProgressScreenState extends State<PayInProgressScreen> {
     super.dispose();
   }
 
-  bool _isSinpeMovilOrder(FiatPaymentOrder order) {
-    return order.payoutMethod == OrderPaymentMethod.sinpe &&
+  bool _isSinpeMovilOrder(Order order) {
+    return order is FiatPaymentOrder &&
+        order.payoutMethod == OrderPaymentMethod.sinpe &&
         order.payoutCurrency == 'CRC';
   }
 
@@ -65,7 +67,7 @@ class _PayInProgressScreenState extends State<PayInProgressScreen> {
   /// The copy follows the polled order: once the payin is confirmed onchain the
   /// message says so, instead of asking the user to keep waiting for a
   /// confirmation that already happened.
-  String _description(BuildContext context, FiatPaymentOrder order) {
+  String _description(BuildContext context, Order order) {
     final amount = order.payoutAmountToDisplay;
     final recipient = order.recipientToDisplay ?? context.loc.payNotAvailable;
 

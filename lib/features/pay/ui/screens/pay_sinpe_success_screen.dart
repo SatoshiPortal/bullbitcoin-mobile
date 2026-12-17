@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
 import 'package:bb_mobile/core/themes/app_theme.dart';
 import 'package:bb_mobile/core/utils/build_context_x.dart';
 import 'package:bb_mobile/features/exchange/ui/exchange_router.dart';
@@ -54,7 +55,7 @@ class _PaySinpeSuccessScreenState extends State<PaySinpeSuccessScreen> {
           : null,
     );
 
-    if (order == null) {
+    if (order is! FiatPaymentOrder) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 

@@ -300,7 +300,7 @@ void main() {
     ).thenAnswer((_) async => Ok<FeeOptions, PayFailure>(feeOptions));
     when(
       () => getOrder.execute(orderId: any(named: 'orderId')),
-    ).thenAnswer((_) async => Ok<FiatPaymentOrder, PayFailure>(payOrder));
+    ).thenAnswer((_) async => Ok<Order, PayFailure>(payOrder));
     when(
       () => watchPayjoin.execute(any()),
     ).thenAnswer((_) => const Stream.empty());
@@ -657,7 +657,7 @@ void main() {
       'a post-broadcast failure never allows a second broadcast',
       () async {
         when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer(
-          (_) async => const Err<FiatPaymentOrder, PayFailure>(
+          (_) async => const Err<Order, PayFailure>(
             PayUnexpectedFailure('backend unavailable'),
           ),
         );
@@ -734,7 +734,7 @@ void main() {
     });
 
     test('a price refresh cannot overwrite a confirmation in flight', () async {
-      final refresh = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final refresh = Completer<Result<Order, PayFailure>>();
       when(
         () => refreshPayOrder.execute(
           orderId: any(named: 'orderId'),
@@ -745,7 +745,7 @@ void main() {
       bloc.add(const PayEvent.orderRefreshTimePassed());
       await Future<void>.delayed(const Duration(milliseconds: 50));
       bloc.seed(paymentState(isConfirmingPayment: true));
-      refresh.complete(Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      refresh.complete(Ok<Order, PayFailure>(payOrder));
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect((bloc.state as PayPaymentState).isConfirmingPayment, isTrue);
@@ -769,7 +769,7 @@ void main() {
     });
 
     test('an order poll spanning broadcast preserves the latch', () async {
-      final poll = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final poll = Completer<Result<Order, PayFailure>>();
       when(
         () => getOrder.execute(orderId: any(named: 'orderId')),
       ).thenAnswer((_) => poll.future);
@@ -784,7 +784,7 @@ void main() {
           isConfirmingPayment: true,
         ).copyWith(payinBroadcastTxid: expectedTxid),
       );
-      poll.complete(Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      poll.complete(Ok<Order, PayFailure>(payOrder));
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       final state = bloc.state as PayPaymentState;
@@ -793,7 +793,7 @@ void main() {
     });
 
     test('an old order poll cannot overwrite a replacement order', () async {
-      final poll = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final poll = Completer<Result<Order, PayFailure>>();
       when(
         () => getOrder.execute(orderId: any(named: 'orderId')),
       ).thenAnswer((_) => poll.future);
@@ -807,7 +807,7 @@ void main() {
       bloc.add(const PayEvent.pollOrderStatus());
       await untilCalled(() => getOrder.execute(orderId: 'order-1'));
       bloc.seed(paymentState().copyWith(payOrder: replacementOrder));
-      poll.complete(Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      poll.complete(Ok<Order, PayFailure>(payOrder));
       await pumpEventQueue();
 
       final state = bloc.state as PayPaymentState;
@@ -815,7 +815,7 @@ void main() {
     });
 
     test('poll and screen update share one in-flight order request', () async {
-      final request = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final request = Completer<Result<Order, PayFailure>>();
       var requestCount = 0;
       when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer((
         _,
@@ -832,7 +832,7 @@ void main() {
 
       expect(requestCount, 1);
 
-      request.complete(Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      request.complete(Ok<Order, PayFailure>(payOrder));
       await pumpEventQueue();
 
       expect(requestCount, 2);
@@ -1047,7 +1047,7 @@ void main() {
           orderId: any(named: 'orderId'),
           expectedDepositAddress: any(named: 'expectedDepositAddress'),
         ),
-      ).thenAnswer((_) async => Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      ).thenAnswer((_) async => Ok<Order, PayFailure>(payOrder));
       bloc.seed(paymentState().copyWith(isPayjoinEnabled: false));
 
       bloc.add(const PayEvent.sendPaymentConfirmed());
@@ -1069,11 +1069,10 @@ void main() {
   });
 
   group('PayBloc — quote refresh scheduling', () {
-    Future<Result<FiatPaymentOrder, PayFailure>> refreshCall() =>
-        refreshPayOrder.execute(
-          orderId: any(named: 'orderId'),
-          expectedDepositAddress: any(named: 'expectedDepositAddress'),
-        );
+    Future<Result<Order, PayFailure>> refreshCall() => refreshPayOrder.execute(
+      orderId: any(named: 'orderId'),
+      expectedDepositAddress: any(named: 'expectedDepositAddress'),
+    );
 
     setUp(() {
       when(
@@ -1081,7 +1080,7 @@ void main() {
       ).thenReturn(DateTime.now().subtract(const Duration(minutes: 1)));
       when(
         refreshCall,
-      ).thenAnswer((_) async => Ok<FiatPaymentOrder, PayFailure>(payOrder));
+      ).thenAnswer((_) async => Ok<Order, PayFailure>(payOrder));
     });
 
     // The scheduler's timers must be born inside the fake zone, so the bloc
@@ -1121,7 +1120,7 @@ void main() {
     }
 
     test('overlapping refresh requests send one call', () async {
-      final response = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final response = Completer<Result<Order, PayFailure>>();
       when(refreshCall).thenAnswer((_) => response.future);
       bloc.add(const PayEvent.orderRefreshTimePassed());
       bloc.add(const PayEvent.orderRefreshTimePassed());
@@ -1132,7 +1131,7 @@ void main() {
     });
 
     test('a late answer for a replaced order leaves the new one', () async {
-      final response = Completer<Result<FiatPaymentOrder, PayFailure>>();
+      final response = Completer<Result<Order, PayFailure>>();
       when(refreshCall).thenAnswer((_) => response.future);
       bloc.add(const PayEvent.orderRefreshTimePassed());
       await pumpEventQueue();
@@ -1157,7 +1156,7 @@ void main() {
       // The new order's lock lapsed while the old order's refresh was still
       // in flight, so its own refresh was dropped as overlapping.
       // Created inside the fake zone below, so completing it runs there.
-      late final Completer<Result<FiatPaymentOrder, PayFailure>> response;
+      late final Completer<Result<Order, PayFailure>> response;
       var calls = 0;
       when(refreshCall).thenAnswer((_) {
         calls++;
@@ -1288,7 +1287,7 @@ void main() {
         'paying again', () async {
       seedBroadcast();
       when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer(
-        (_) async => Ok<FiatPaymentOrder, PayFailure>(
+        (_) async => Ok<Order, PayFailure>(
           polled(
             status: OrderStatus.expired,
             payin: OrderPayinStatus.notStarted,
@@ -1316,7 +1315,7 @@ void main() {
       'a completion read for a replaced order cannot settle the new one',
       () async {
         seedBroadcast();
-        final read = Completer<Result<FiatPaymentOrder, PayFailure>>();
+        final read = Completer<Result<Order, PayFailure>>();
         when(
           () => getOrder.execute(orderId: any(named: 'orderId')),
         ).thenAnswer((_) => read.future);
@@ -1329,7 +1328,7 @@ void main() {
           (bloc.state as PayPaymentState).copyWith(payOrder: replacementOrder),
         );
         read.complete(
-          Ok<FiatPaymentOrder, PayFailure>(
+          Ok<Order, PayFailure>(
             polled(
               status: OrderStatus.inProgress,
               payin: OrderPayinStatus.inProgress,
@@ -1348,7 +1347,7 @@ void main() {
       () async {
         seedBroadcast();
         when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer(
-          (_) async => Ok<FiatPaymentOrder, PayFailure>(
+          (_) async => Ok<Order, PayFailure>(
             polled(
               status: OrderStatus.expired,
               payin: OrderPayinStatus.notStarted,
@@ -1384,9 +1383,7 @@ void main() {
         );
         var reads = 0;
         when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer(
-          (_) async => Ok<FiatPaymentOrder, PayFailure>(
-            reads++ == 0 ? expired : accepted,
-          ),
+          (_) async => Ok<Order, PayFailure>(reads++ == 0 ? expired : accepted),
         );
 
         bloc.add(const PayEvent.pollOrderStatus());
@@ -1755,9 +1752,8 @@ void main() {
           expectedDepositAddress: any(named: 'expectedDepositAddress'),
         ),
       ).thenAnswer(
-        (_) async => const Err<FiatPaymentOrder, PayFailure>(
-          PayDepositAddressChangedFailure(),
-        ),
+        (_) async =>
+            const Err<Order, PayFailure>(PayDepositAddressChangedFailure()),
       );
 
       bloc.add(const PayEvent.orderRefreshTimePassed());
@@ -1789,9 +1785,7 @@ void main() {
             orderId: any(named: 'orderId'),
             expectedDepositAddress: any(named: 'expectedDepositAddress'),
           ),
-        ).thenAnswer(
-          (_) async => Ok<FiatPaymentOrder, PayFailure>(refreshedOrder),
-        );
+        ).thenAnswer((_) async => Ok<Order, PayFailure>(refreshedOrder));
 
         bloc.add(const PayEvent.orderRefreshTimePassed());
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -1812,7 +1806,7 @@ void main() {
       ).thenReturn(OrderPayinStatus.awaitingPayment);
       when(
         () => getOrder.execute(orderId: any(named: 'orderId')),
-      ).thenAnswer((_) async => Ok<FiatPaymentOrder, PayFailure>(tampered));
+      ).thenAnswer((_) async => Ok<Order, PayFailure>(tampered));
 
       bloc.add(const PayEvent.pollOrderStatus());
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -1831,7 +1825,7 @@ void main() {
         ).thenReturn(OrderPayinStatus.inProgress);
         when(
           () => getOrder.execute(orderId: any(named: 'orderId')),
-        ).thenAnswer((_) async => Ok<FiatPaymentOrder, PayFailure>(tampered));
+        ).thenAnswer((_) async => Ok<Order, PayFailure>(tampered));
 
         bloc.add(const PayEvent.pollOrderStatus());
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -1852,9 +1846,8 @@ void main() {
           expectedDepositAddress: any(named: 'expectedDepositAddress'),
         ),
       ).thenAnswer(
-        (_) async => const Err<FiatPaymentOrder, PayFailure>(
-          PayDepositAddressChangedFailure(),
-        ),
+        (_) async =>
+            const Err<Order, PayFailure>(PayDepositAddressChangedFailure()),
       );
 
       bloc.add(const PayEvent.orderRefreshTimePassed());

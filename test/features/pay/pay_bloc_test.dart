@@ -195,7 +195,7 @@ void main() {
         expectedDepositAddress: any(named: 'expectedDepositAddress'),
       ),
     ).thenAnswer(
-      (_) async => Ok<FiatPaymentOrder, PayFailure>(
+      (_) async => Ok<Order, PayFailure>(
         _order(payinStatus: OrderPayinStatus.awaitingPayment),
       ),
     );
@@ -231,9 +231,9 @@ void main() {
     final postBroadcastOrder = _order(
       payinStatus: OrderPayinStatus.awaitingConfirmation,
     );
-    when(() => getOrder.execute(orderId: any(named: 'orderId'))).thenAnswer(
-      (_) async => Ok<FiatPaymentOrder, PayFailure>(postBroadcastOrder),
-    );
+    when(
+      () => getOrder.execute(orderId: any(named: 'orderId')),
+    ).thenAnswer((_) async => Ok<Order, PayFailure>(postBroadcastOrder));
 
     final bloc = buildBloc();
     addTearDown(bloc.close);

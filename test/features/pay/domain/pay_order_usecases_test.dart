@@ -65,7 +65,7 @@ void main() {
     settingsRepository: settings,
   );
 
-  Future<Result<FiatPaymentOrder, PayFailure>> place() => buildPlace().execute(
+  Future<Result<Order, PayFailure>> place() => buildPlace().execute(
     orderAmount: const FiatAmount(100),
     recipientId: 'recipient-1',
     network: OrderBitcoinNetwork.bitcoin,
@@ -138,7 +138,7 @@ void main() {
 
         final result = await place();
 
-        final failure = (result as Err<FiatPaymentOrder, PayFailure>).failure;
+        final failure = (result as Err<Order, PayFailure>).failure;
         expect(failure, isA<PayUnauthenticatedFailure>());
         expect(failure.logMessage, _rawReason);
       },
@@ -157,8 +157,7 @@ void main() {
         BullBitcoinApiMinAmountException(minAmount: 25.0, currency: 'CAD'),
       );
 
-      final failure =
-          (await place() as Err<FiatPaymentOrder, PayFailure>).failure;
+      final failure = (await place() as Err<Order, PayFailure>).failure;
 
       expect(failure, isA<PayBelowMinAmountFailure>());
       expect((failure as PayBelowMinAmountFailure).minAmount, 25.0);
@@ -176,8 +175,7 @@ void main() {
         ),
       ).thenThrow(Exception(_rawReason));
 
-      final failure =
-          (await place() as Err<FiatPaymentOrder, PayFailure>).failure;
+      final failure = (await place() as Err<Order, PayFailure>).failure;
 
       expect(failure, isA<PayUnexpectedFailure>());
       // The reason survives for the logs, and only for the logs.
@@ -197,7 +195,7 @@ void main() {
       );
 
       expect(
-        (result as Err<FiatPaymentOrder, PayFailure>).failure,
+        (result as Err<Order, PayFailure>).failure,
         isA<PayDepositAddressChangedFailure>(),
       );
     });
@@ -212,7 +210,7 @@ void main() {
         expectedDepositAddress: 'bc1qoriginal',
       );
 
-      expect((result as Ok<FiatPaymentOrder, PayFailure>).value, same(order));
+      expect((result as Ok<Order, PayFailure>).value, same(order));
     });
 
     test('a refresh failure is sanitized, reason kept for logs only', () async {
@@ -225,7 +223,7 @@ void main() {
                     orderId: 'order-1',
                     expectedDepositAddress: 'bc1qoriginal',
                   )
-                  as Err<FiatPaymentOrder, PayFailure>)
+                  as Err<Order, PayFailure>)
               .failure;
 
       expect(failure, isA<PayUnexpectedFailure>());

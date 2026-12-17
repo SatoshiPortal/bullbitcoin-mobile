@@ -1,4 +1,5 @@
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
+import 'package:bb_mobile/features/pay/domain/pay_order_x.dart';
 import 'package:bb_mobile/features/pay/presentation/pay_failure_l10n.dart';
 import 'package:bb_mobile/core/widgets/loading/payment_preparation_view.dart';
 import 'package:bb_mobile/core/exchange/domain/entity/order.dart';
@@ -339,7 +340,7 @@ class PayReceivePaymentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentInput(BuildContext context, FiatPaymentOrder order) {
+  Widget _buildPaymentInput(BuildContext context, Order order) {
     final fullText = switch (order.payinMethod) {
       OrderPaymentMethod.bitcoin => order.bitcoinAddress ?? '',
       OrderPaymentMethod.liquid => order.liquidAddress ?? '',
