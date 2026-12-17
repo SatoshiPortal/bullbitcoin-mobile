@@ -3144,8 +3144,8 @@ void main() {
     final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
     expect(review.transferLabel, 'External Swap');
     expect(
-      review.internalReview?.destination,
-      bullShortIdentifier(swapDemoLiquidAddress),
+      find.text(bullShortIdentifier(swapDemoLiquidAddress)),
+      findsOneWidget,
     );
     expect(review.internalReview?.fees?.afterTotal.last, (
       label: 'Receive Amount',
@@ -3184,6 +3184,84 @@ void main() {
       );
     });
   }
+
+  testWidgets('external swap review opens the exact address from its To link', (
+    tester,
+  ) async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channels = [
+      MethodChannel('dev.fluttercommunity.plus/share'),
+      MethodChannel('plugins.flutter.io/url_launcher'),
+    ];
+    final externalCalls = <MethodCall>[];
+    for (final channel in channels) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        externalCalls.add(call);
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    }
+    final copied = <Object?>[];
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    final entry = entryOf('move-swap');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: {entry.id: 'external-valid'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.pumpAndSettle();
+
+    final semantics = tester.ensureSemantics();
+    try {
+      final link = find.bySemanticsLabel(
+        'To: ${bullShortIdentifier(swapDemoLiquidAddress)}',
+      );
+      expect(link, findsOneWidget);
+      expect(
+        tester.getSemantics(link),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+    } finally {
+      semantics.dispose();
+    }
+    final sheet = find.byType(BullIdentifierSheet);
+    expect(sheet, findsOneWidget);
+    expect(tester.widget<BullIdentifierSheet>(sheet).title, 'To');
+    expect(find.text(swapDemoLiquidAddress), findsOneWidget);
+    Finder action(String label) => find.descendant(
+      of: sheet,
+      matching: find.textContaining(RegExp('^$label\$', caseSensitive: false)),
+    );
+    await tester.tap(action('Share'));
+    await tester.pumpAndSettle();
+    await tester.tap(action('View in explorer'));
+    await tester.pumpAndSettle();
+    expect(externalCalls, isEmpty);
+    expect(sheet, findsOneWidget);
+    await tester.tap(action('Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, [
+      {'text': swapDemoLiquidAddress},
+    ]);
+    expect(find.text('Copied to clipboard'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('wallet settings opens autoswap and Back pops it', (
     tester,
@@ -3577,6 +3655,45 @@ void main() {
       find.text('Maximum balance must be at least 2x the target balance'),
       findsNothing,
     );
+  });
+
+  testWidgets('autoswap strips non-digits from the maximum fee input', (
+    tester,
+  ) async {
+    final entry = entryOf('move-autoswap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final page = find.byType(AutoSwapSettingsPage);
+    final field = find
+        .descendant(of: page, matching: find.byType(EditableText))
+        .at(2);
+    await tester.enterText(field, 'a1.0%');
+    await tester.pump();
+    expect(tester.widget<AutoSwapSettingsPage>(page).maximumFee.value, '10');
+    expect(tester.widget<EditableText>(field).controller.text, '10');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Maximum fee threshold is 10%'), findsNothing);
+  });
+
+  testWidgets('autoswap rejects a maximum fee above 10 percent after editing', (
+    tester,
+  ) async {
+    final entry = entryOf('move-autoswap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final page = find.byType(AutoSwapSettingsPage);
+    final field = find
+        .descendant(of: page, matching: find.byType(EditableText))
+        .at(2);
+    final error = find.text('Maximum fee threshold is 10%');
+    await tester.enterText(field, '11');
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(error, findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(error, findsOneWidget);
+    await tester.enterText(field, '10');
+    await tester.pump();
+    expect(error, findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(error, findsNothing);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (

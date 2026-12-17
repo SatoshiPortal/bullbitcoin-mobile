@@ -228,6 +228,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.title, 'To');
+      expect(sheet.value, 'liquid-external-destination');
+      expect(sheet.onShare, isNotNull);
     },
   );
 
