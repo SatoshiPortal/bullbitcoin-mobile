@@ -25,5 +25,6 @@
   "exchangeDcaAddressLabelLiquid": "Liquid հասցե",
   "sendErrorUnsupportedQrCodeFormat": "Չաջակցվող QR կոդ ձևաչափ",
   "sendErrorInvalidAddressOrInvoice": "Անվավեր Bitcoin վճարման հասցե կամ ապրանքագիր",
-  "sendContinue": "Շարունակել"
+  "sendContinue": "Շարունակել",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

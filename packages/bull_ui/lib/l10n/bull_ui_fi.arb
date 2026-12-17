@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "Liquid-osoite",
   "sendErrorUnsupportedQrCodeFormat": "Ei-tuettu QR-koodimuoto",
   "sendErrorInvalidAddressOrInvoice": "Virheellinen Bitcoin-maksuosoite tai lasku",
-  "sendContinue": "Jatka"
+  "sendContinue": "Jatka",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

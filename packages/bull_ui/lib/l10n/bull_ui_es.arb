@@ -95,5 +95,6 @@
   "sendLightningInvoiceAmount": "Factura Lightning · {amount} sats",
   "sendContinue": "Continuar",
   "silentScan": "Escanear",
-  "silentClearButton": "Borrar"
+  "silentClearButton": "Borrar",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

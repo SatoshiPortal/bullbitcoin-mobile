@@ -37,5 +37,9 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendContinue": "অব্যাহত ৰাখক"
+  "sendContinue": "অব্যাহত ৰাখক",
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  }
 }

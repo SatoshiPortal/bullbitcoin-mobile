@@ -25,5 +25,6 @@
   "exchangeDcaAddressLabelLiquid": "Контакти",
   "sendErrorUnsupportedQrCodeFormat": "Непідтримуваний формат QR-коду",
   "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
-  "sendContinue": "Продовжити"
+  "sendContinue": "Продовжити",
+  "broadcastSignedTxNfcTitle": "НФК"
 }

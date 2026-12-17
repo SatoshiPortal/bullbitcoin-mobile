@@ -170,7 +170,6 @@ void main() {
     await tester.pumpWidget(
       wrapWithTheme(
         BroadcastScanNfcPage(
-          title: 'NFC',
           onBack: () => backs++,
           scanner: const Center(child: Text('Waiting for an NFC tag')),
         ),
@@ -196,16 +195,14 @@ void main() {
       wrapWithTheme(
         BroadcastScanQrPage(
           scanner: const Center(child: Text('Camera preview')),
-          closeIcon: Icons.cancel_outlined,
-          closeLabel: 'Close scanner',
           onClose: () => closes++,
-          progress: '2 / 5',
+          progress: (received: 2, total: 5),
         ),
       ),
     );
     expect(find.text('Camera preview'), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close scanner'));
+    await tester.tap(find.byTooltip('Close'));
     expect(closes, 1);
     await _expectAccessible(tester);
     semantics.dispose();

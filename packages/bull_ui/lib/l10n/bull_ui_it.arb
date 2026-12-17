@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "Indirizzo Liquid",
   "sendErrorUnsupportedQrCodeFormat": "Formato codice QR non supportato",
   "sendErrorInvalidAddressOrInvoice": "Indirizzo di pagamento Bitcoin o fattura Lightning non validi",
-  "sendContinue": "Continua"
+  "sendContinue": "Continua",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

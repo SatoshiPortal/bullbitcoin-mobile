@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 class BroadcastScanNfcPage extends StatelessWidget {
   const BroadcastScanNfcPage({
     super.key,
-    required this.title,
     required this.onBack,
     required this.scanner,
   });
 
-  final String title;
   final VoidCallback onBack;
   final Widget scanner;
 
@@ -19,7 +17,10 @@ class BroadcastScanNfcPage extends StatelessWidget {
     appBar: AppBar(
       forceMaterialTransparency: true,
       automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(title: title, onBack: onBack),
+      flexibleSpace: BullTopBar(
+        title: BullUiLocalizations.of(context).broadcastSignedTxNfcTitle,
+        onBack: onBack,
+      ),
     ),
     body: scanner,
   );

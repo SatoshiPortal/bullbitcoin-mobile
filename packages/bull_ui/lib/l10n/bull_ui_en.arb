@@ -400,5 +400,9 @@
   "silentClearButton": "Clear",
   "@silentClearButton": {
     "description": "Silent Payments: clear notifications console button"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
   }
 }

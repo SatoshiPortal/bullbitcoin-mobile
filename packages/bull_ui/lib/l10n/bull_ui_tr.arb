@@ -57,5 +57,9 @@
   "sendContinue": "Devam etmeye devam et",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
   }
 }

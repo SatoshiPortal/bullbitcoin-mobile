@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "Anwani ya Liquid",
   "sendErrorUnsupportedQrCodeFormat": "Muundo wa msimbo wa QR haujaamuliwa",
   "sendErrorInvalidAddressOrInvoice": "Anwani ya Malipo ya Bitcoin au Ankara Batili",
-  "sendContinue": "Endelea"
+  "sendContinue": "Endelea",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

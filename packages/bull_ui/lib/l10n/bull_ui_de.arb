@@ -26,5 +26,6 @@
   "sendErrorInvalidAddressOrInvoice": "Ungültige Bitcoin-Adresse oder Invoice.",
   "sendContinue": "Fortfahren",
   "silentScan": "Scannen",
-  "silentClearButton": "Löschen"
+  "silentClearButton": "Löschen",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

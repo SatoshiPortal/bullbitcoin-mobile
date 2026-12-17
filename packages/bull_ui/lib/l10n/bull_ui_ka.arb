@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "Liquid მისამართი",
   "sendErrorUnsupportedQrCodeFormat": "QR კოდის ფორმატი მხარდაჭერილი არ არის",
   "sendErrorInvalidAddressOrInvoice": "არასწორი Bitcoin გადახდის მისამართი ან ინვოისი",
-  "sendContinue": "გაგრძელება"
+  "sendContinue": "გაგრძელება",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

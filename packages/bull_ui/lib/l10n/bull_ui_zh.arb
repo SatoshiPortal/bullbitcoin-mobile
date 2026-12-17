@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "流动资金",
   "sendErrorUnsupportedQrCodeFormat": "不支持的二维码格式",
   "sendErrorInvalidAddressOrInvoice": "Invalid Pay Address or Invoice",
-  "sendContinue": "继续"
+  "sendContinue": "继续",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

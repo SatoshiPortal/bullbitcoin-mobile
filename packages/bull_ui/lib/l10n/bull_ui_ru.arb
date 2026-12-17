@@ -25,5 +25,6 @@
   "exchangeDcaAddressLabelLiquid": "Жидкий адрес",
   "sendErrorUnsupportedQrCodeFormat": "Неподдерживаемый формат QR-кода",
   "sendErrorInvalidAddressOrInvoice": "Неверный адрес оплаты Bitcoin или счет",
-  "sendContinue": "Продолжить"
+  "sendContinue": "Продолжить",
+  "broadcastSignedTxNfcTitle": "NFC"
 }

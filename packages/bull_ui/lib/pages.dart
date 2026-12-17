@@ -318,7 +318,7 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart'
-    show BroadcastScanQrPage, broadcastQrCloseIcon;
+    show BroadcastScanProgress, BroadcastScanQrPage;
 export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
     show NfcSessionPolling, NfcSessionSheet;

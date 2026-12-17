@@ -48,5 +48,6 @@
   "sendContinue": "Продължи",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  }
+  },
+  "broadcastSignedTxNfcTitle": "NFC"
 }

@@ -18,10 +18,8 @@ class SendBroadcastScanQrFrame extends StatelessWidget {
       scanner: QrScannerSurface(
         preview: ColoredBox(color: context.bull.onSurfaceFixed),
       ),
-      closeIcon: broadcastQrCloseIcon,
-      closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
       onClose: () => AtlasLink.back(context, fallbackEntryId: 'send-broadcast'),
-      progress: '2 / 5',
+      progress: (received: 2, total: 5),
     ),
   );
 }

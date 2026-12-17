@@ -58,5 +58,9 @@
   "sendContinue": "চালিয়ে যান",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
+  },
+  "broadcastSignedTxNfcTitle": "এনএফসি",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
   }
 }

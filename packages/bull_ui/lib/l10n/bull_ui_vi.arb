@@ -24,5 +24,6 @@
   "exchangeDcaAddressLabelLiquid": "Địa chỉ Liquid",
   "sendErrorUnsupportedQrCodeFormat": "Định dạng mã QR không được hỗ trợ",
   "sendErrorInvalidAddressOrInvoice": "Địa chỉ thanh toán Bitcoin hoặc hóa đơn không hợp lệ",
-  "sendContinue": "Tiếp tục"
+  "sendContinue": "Tiếp tục",
+  "broadcastSignedTxNfcTitle": "NFC"
 }
