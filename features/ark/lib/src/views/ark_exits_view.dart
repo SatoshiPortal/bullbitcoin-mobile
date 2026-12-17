@@ -440,13 +440,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     ];
     final amount = exit.amount == Sats.zero
         ? null
-        : Padding(
-            padding: const EdgeInsets.only(bottom: BullSpacing.lg),
-            child: ArkDetailsAmount(
-              amount: exit.amount,
-              sign: BullAmountSign.debit,
-            ),
-          );
+        : ArkDetailsAmount(amount: exit.amount, sign: BullAmountSign.debit);
     final account = widget.snapshot.account;
     return ArkExitDetailsPage(
       title: loc.exits,

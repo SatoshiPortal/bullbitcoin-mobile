@@ -1,6 +1,7 @@
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ArkFiatEquivalent;
+import 'package:bull_ui/pages.dart'
+    show ArkDetailsAmountHero, ArkFiatEquivalent;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
@@ -144,7 +145,7 @@ class ArkDetailsAmount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visible = arkAmountsVisible(context);
-    return BullAmountHero(
+    return ArkDetailsAmountHero(
       amount: visible
           ? NumberFormat.decimalPattern(bullDateLocale(context))
                 .format(amount.value.toInt())

@@ -37,6 +37,13 @@ class ArkExitDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final refresh = onRefresh;
+    final paddedAmount = switch (amount) {
+      final hero? => Padding(
+        padding: const EdgeInsets.only(bottom: BullSpacing.lg),
+        child: hero,
+      ),
+      null => null,
+    };
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -66,12 +73,12 @@ class ArkExitDetailsPage extends StatelessWidget {
       body: refresh == null
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [?amount, details],
+              children: [?paddedAmount, details],
             )
           : BullPullableBody(
               indicatorKey: key,
               onRefresh: refresh,
-              slowPlane: switch (amount) {
+              slowPlane: switch (paddedAmount) {
                 final hero? => Padding(
                   padding: const EdgeInsets.fromLTRB(
                     BullSpacing.page,

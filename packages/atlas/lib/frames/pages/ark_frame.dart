@@ -391,7 +391,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
 
   Widget _exitDetail(BuildContext context) => ArkExitDetailsPage(
     title: 'Emergency exit',
-    amount: const ArkReviewAmount(
+    amount: const ArkDetailsAmountHero(
       amount: '25,000',
       unit: 'SATS',
       sign: BullAmountSign.debit,

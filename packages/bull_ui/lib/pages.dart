@@ -50,6 +50,7 @@ export 'pages/ark/ark_board_page.dart'
     show ArkBoardData, ArkBoardReviewData, ArkBoardPage;
 export 'pages/ark/ark_claim_recovery_page.dart'
     show ArkClaimRecoveryCopy, ArkClaimRecoveryData, ArkClaimRecoveryPage;
+export 'pages/ark/ark_details_amount_hero.dart' show ArkDetailsAmountHero;
 export 'pages/ark/ark_exit_details_page.dart' show ArkExitDetailsPage;
 export 'pages/ark/ark_exit_request_page.dart'
     show
