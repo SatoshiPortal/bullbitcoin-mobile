@@ -106,7 +106,6 @@
   "passphraseBackupPrompt": "Anna suojaussanasi vahvistaaksesi varmuuskopion.",
   "passphraseIncorrect": "Väärä suojaussana.",
   "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen.",
-  "backupSettingsRequiresPin": "Vaatii PIN-koodin",
   "backupSettingsMetadataTitle": "Metatiedot",
   "backupSettingsTransactionsTitle": "Transaktiot"
 }

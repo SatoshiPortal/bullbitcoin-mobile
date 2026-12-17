@@ -72,7 +72,7 @@ void main() {
                   icon: Icons.warning_amber_rounded,
                   isSuperuser: title == 'Danger Zone',
                   status: switch (title) {
-                    'Exchange' => const SettingsInlineLabel('On · signed out'),
+                    'Exchange' => const SettingsInlineLabel('On'),
                     'Status' => const SettingsInlineLabel('Degraded'),
                     _ => null,
                   },
@@ -94,11 +94,11 @@ void main() {
       );
       expect(find.text('SUPERUSER'), findsNothing);
       expect(
-        tester.getTopRight(find.text('On · signed out')).dx,
+        tester.getTopRight(find.text('On')).dx,
         tester.getTopRight(find.text('Degraded')).dx,
       );
       expect(
-        tester.getTopLeft(find.text('On · signed out')).dx,
+        tester.getTopLeft(find.text('On')).dx,
         greaterThan(tester.getTopRight(find.text('Exchange')).dx),
       );
       if (unlocked) {

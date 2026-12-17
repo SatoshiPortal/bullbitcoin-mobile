@@ -166,13 +166,18 @@ void main() {
     expect(find.text('Payment animations'), findsOneWidget);
     expect(
       find.text('When off, payments open their details directly.'),
-      findsOneWidget,
+      findsNothing,
     );
     final tile = find.ancestor(
       of: find.text('Payment animations'),
       matching: find.byType(BullListRow),
     );
     final toggle = find.descendant(of: tile, matching: find.byType(Switch));
+    for (final row in tester.widgetList<BullListRow>(
+      find.byType(BullListRow),
+    )) {
+      expect(row.subtitle, isNull, reason: row.title);
+    }
     expect(tester.widget<Switch>(toggle).value, isTrue);
 
     await tester.ensureVisible(toggle);

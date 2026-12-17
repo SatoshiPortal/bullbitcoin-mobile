@@ -58,19 +58,11 @@ class SettingsHubFrame extends StatelessWidget {
                   'settings-service-status' => Icons.monitor_heart_outlined,
                   _ => item.icon,
                 },
-                subtitle: switch (item.id) {
-                  'settings-app' => 'Language, currency, PIN, Tor',
-                  'settings-wallet' => 'Payjoin, swaps, servers',
-                  'settings-about' => 'Source code and terms',
-                  _ => null,
-                },
                 status: switch (item.id) {
                   'settings-service-status' => const SettingsInlineLabel(
                     'Degraded',
                   ),
-                  'exchange-access' => SettingsInlineLabel(
-                    accountReady ? 'On · signed in' : 'On · signed out',
-                  ),
+                  'exchange-access' => const SettingsInlineLabel('On'),
                   _ => null,
                 },
                 onTap: () => item.open(context, accountReady: accountReady),
@@ -78,7 +70,6 @@ class SettingsHubFrame extends StatelessWidget {
           if (superuser)
             SettingsHubEntry(
               title: 'Danger Zone',
-              subtitle: 'Experimental features and developer tools',
               icon: Icons.warning_amber_rounded,
               isSuperuser: true,
               onTap: () => AtlasLink.open(

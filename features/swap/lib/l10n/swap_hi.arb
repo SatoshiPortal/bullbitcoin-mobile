@@ -478,13 +478,11 @@
   "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
   "transactionDetailLabelTransferFee": "स्वैप शुल्क",
   "swapConfirmFees": "शुल्क",
-  "swapSettingsSubtitle": "ऑटो स्वैप, रूटिंग, रिकवरी",
   "swapSettingsAutoSwap": "ऑटो स्वैप",
   "swapSettingsAutoSwapDescription": "बैलेंस बढ़ने पर Instant (Liquid) से बिटकॉइन में फ़ंड भेजें",
   "swapSettingsAutoSwapSummary": "{trigger} से ऊपर → {target} रखें · अधिकतम {fee} · {wallet}",
   "swapSettingsRouting": "रूटिंग",
   "swapSettingsProviderOverride": "प्रदाता तय करें",
   "swapSettingsRecovery": "रिकवरी",
-  "swapSettingsRecover": "स्वैप रिकवर करें",
-  "swapSettingsRoutingRecoverySubtitle": "रूटिंग, रिकवरी"
+  "swapSettingsRecover": "स्वैप रिकवर करें"
 }

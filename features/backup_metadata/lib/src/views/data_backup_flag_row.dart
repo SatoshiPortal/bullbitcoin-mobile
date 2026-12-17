@@ -45,7 +45,6 @@ class _DataBackupFlagRowState extends State<DataBackupFlagRow> {
               builder: (context, _, _) => SettingsListRow(
                 icon: Icons.cloud_sync_outlined,
                 title: l10n.dataBackupFlagTitle,
-                subtitle: l10n.dataBackupFlagDetail,
                 trailing: BullSwitch(
                   value: availability.enabled,
                   semanticLabel: l10n.dataBackupFlagTitle,

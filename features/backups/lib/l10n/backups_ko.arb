@@ -252,7 +252,6 @@
   "passphraseBackupPrompt": "백업을 확인하려면 패스프레이즈를 입력하세요.",
   "passphraseIncorrect": "패스프레이즈가 올바르지 않습니다.",
   "passphraseWordsIncompleteWarning": "이 단어만으로는 이 지갑을 복구할 수 없습니다. 패스프레이즈는 따로 보관하세요.",
-  "backupSettingsRequiresPin": "PIN 필요",
   "backupSettingsMetadataTitle": "메타데이터",
   "backupSettingsTransactionsTitle": "거래"
 }

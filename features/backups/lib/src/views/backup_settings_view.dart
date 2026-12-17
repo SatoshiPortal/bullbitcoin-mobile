@@ -82,7 +82,6 @@ class BackupSettingsView extends StatelessWidget {
                         : historical
                         ? copy.coreScreensUnknown
                         : copy.backupSettingsNotTested,
-                    destination: null,
                     onOpen: () async {
                       await RecoverBullFeature.open(
                         context,
@@ -102,7 +101,6 @@ class BackupSettingsView extends StatelessWidget {
                       : null,
                   testLabel: copy.backupSettingsTestBackup,
                   vaultKeyLabel: copy.backupSettingsViewVaultKey,
-                  requiresPin: copy.backupSettingsRequiresPin,
                   labelsLabel: copy.backupSettingsLabelsButton,
                   transactionsLabel: copy.backupSettingsTransactionsTitle,
                   onBack: () => context.pop(),

@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, other{已恢复 {count} 个钱包名称和日期}}",
   "registryRestored": "{count, plural, other{已恢复 {count} 个 BIP85 子项}}",
   "dataBackupFlagTitle": "数据备份",
-  "dataBackupFlagDetail": "提供数据备份，并将你的数据保存到加密 Vault 中。实验性功能。",
   "restoreFilteredFields": "{count, plural, other{读取此存档时有 {count} 个文本字段疑似密钥材料，已被过滤。}}普通备注也可能看起来像恢复短语。此数量不包含创建存档前已省略的字段。",
   "excludedRecords": "{count, plural, other{准备备份时有 {count} 个文本字段疑似密钥材料，已被过滤。}}普通备注也可能看起来像恢复短语。如有需要，请在下次备份前修改本地文本。",
   "labelsRejected": "{count, plural, other{有 {count} 个标签无法恢复。}}",

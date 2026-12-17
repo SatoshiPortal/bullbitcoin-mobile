@@ -328,10 +328,6 @@
   "@backupWarningTitle": {
     "description": "Title for the backup warning bottom sheet"
   },
-  "backupSettingsRequiresPin": "Requires PIN",
-  "@backupSettingsRequiresPin": {
-    "description": "Settings page copy: Requires PIN"
-  },
   "backupSettingsMetadataTitle": "Metadata",
   "@backupSettingsMetadataTitle": {
     "description": "Title of the encrypted metadata backup row"

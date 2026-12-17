@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 wallet ka naam aur date restore hui} other{{count} wallets ke naam aur dates restore hui}}",
   "registryRestored": "{count, plural, one{1 BIP85 child restore hua} other{{count} BIP85 children restore hue}}",
   "dataBackupFlagTitle": "Data backup",
-  "dataBackupFlagDetail": "Data backup aur aapka data encrypted Vault mein save karne ki suvidha deta hai. Experimental.",
   "restoreFilteredFields": "{count, plural, one{1 text field secret material jaisa laga aur is archive ko padhte waqt filter kar diya gaya.} other{{count} text fields secret material jaise lage aur is archive ko padhte waqt filter kar diye gaye.}} Ek normal note bhi recovery phrase jaisa lag sakta hai. Is count mein woh fields shamil nahi hain jo archive banne se pehle hata diye gaye the.",
   "excludedRecords": "{count, plural, one{1 text field secret material jaisa laga aur backup taiyar karte waqt filter kar diya gaya.} other{{count} text fields secret material jaise lage aur backup taiyar karte waqt filter kar diye gaye.}} Ek normal note bhi recovery phrase jaisa lag sakta hai. Zaroorat ho to agla backup lene se pehle local text edit karein.",
   "labelsRejected": "{count, plural, one{1 label restore nahi ho saka.} other{{count} labels restore nahi ho sake.}}",

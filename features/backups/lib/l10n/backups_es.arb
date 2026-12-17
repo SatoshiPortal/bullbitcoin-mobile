@@ -106,7 +106,6 @@
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
   "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
   "backupSettingsDataSection": "Copia de seguridad de datos",
-  "backupSettingsRequiresPin": "Requiere PIN",
   "backupSettingsMetadataTitle": "Metadatos",
   "backupSettingsTransactionsTitle": "Transacciones"
 }

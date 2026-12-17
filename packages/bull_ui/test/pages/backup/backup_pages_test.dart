@@ -52,12 +52,10 @@ void main() {
         vault: (
           label: 'Encrypted vault',
           status: 'Unknown',
-          destination: null,
           onOpen: () => actions.add('vault'),
         ),
         testLabel: 'Test Backup',
         vaultKeyLabel: 'View Vault Key',
-        requiresPin: 'Requires PIN',
         labelsLabel: 'Labels',
         transactionsLabel: 'Transactions',
         onBack: () => actions.add('back'),

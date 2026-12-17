@@ -105,7 +105,6 @@
   "passphraseBackupPrompt": "请输入密码短语以验证你的备份。",
   "passphraseIncorrect": "密码短语不正确。",
   "passphraseWordsIncompleteWarning": "仅凭这些词无法恢复此钱包。请单独保管密码短语。",
-  "backupSettingsRequiresPin": "需要 PIN",
   "backupSettingsMetadataTitle": "元数据",
   "backupSettingsTransactionsTitle": "交易"
 }

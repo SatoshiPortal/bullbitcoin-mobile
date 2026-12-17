@@ -105,7 +105,6 @@
   "passphraseBackupPrompt": "Gib deine Passphrase ein, um deine Sicherung zu prüfen.",
   "passphraseIncorrect": "Falsche Passphrase.",
   "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf.",
-  "backupSettingsRequiresPin": "PIN erforderlich",
   "backupSettingsMetadataTitle": "Metadaten",
   "backupSettingsTransactionsTitle": "Transaktionen"
 }

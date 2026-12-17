@@ -81,7 +81,6 @@
   "passphraseBackupPrompt": "Nhập cụm mật khẩu để xác minh bản sao lưu của bạn.",
   "passphraseIncorrect": "Cụm mật khẩu không đúng.",
   "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng.",
-  "backupSettingsRequiresPin": "Cần mã PIN",
   "backupSettingsMetadataTitle": "Siêu dữ liệu",
   "backupSettingsTransactionsTitle": "Giao dịch"
 }

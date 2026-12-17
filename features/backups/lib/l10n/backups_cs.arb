@@ -252,7 +252,6 @@
   "passphraseBackupPrompt": "Zadejte heslovou frázi pro ověření zálohy.",
   "passphraseIncorrect": "Nesprávná heslová fráze.",
   "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť.",
-  "backupSettingsRequiresPin": "Vyžaduje PIN",
   "backupSettingsMetadataTitle": "Metadata",
   "backupSettingsTransactionsTitle": "Transakce"
 }

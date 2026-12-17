@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
   "registryRestored": "{count, plural, one{1 enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
   "dataBackupFlagTitle": "Sauvegarde des données",
-  "dataBackupFlagDetail": "Propose la sauvegarde des données, et son ajout au coffre chiffré. Expérimental.",
   "restoreUnmatchedAccounts": "{count, plural, one{1 compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}",
   "restoreFilteredFields": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
   "excludedRecords": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifiez le texte local avant la prochaine sauvegarde.",

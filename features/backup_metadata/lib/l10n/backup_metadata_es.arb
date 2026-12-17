@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 nombre y fecha de cartera restaurados} other{{count} nombres y fechas de carteras restaurados}}",
   "registryRestored": "{count, plural, one{1 hijo BIP85 restaurado} other{{count} hijos BIP85 restaurados}}",
   "dataBackupFlagTitle": "Copia de seguridad de datos",
-  "dataBackupFlagDetail": "Ofrece la copia de seguridad de datos y el guardado de sus datos en una bóveda cifrada. Experimental.",
   "restoreFilteredFields": "{count, plural, one{1 campo de texto parecía material secreto y se filtró al leer este archivo.} other{{count} campos de texto parecían material secreto y se filtraron al leer este archivo.}} Una nota normal puede parecerse a una frase de recuperación. Este recuento no incluye los campos omitidos antes de crear el archivo.",
   "excludedRecords": "{count, plural, one{1 campo de texto parecía material secreto y se filtró al preparar la copia.} other{{count} campos de texto parecían material secreto y se filtraron al preparar la copia.}} Una nota normal puede parecerse a una frase de recuperación. Si procede, edite el texto local antes de la próxima copia.",
   "labelsRejected": "{count, plural, one{1 etiqueta no se pudo restaurar.} other{{count} etiquetas no se pudieron restaurar.}}",

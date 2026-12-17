@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 nome e data del portafoglio ripristinati} other{{count} nomi e date dei portafogli ripristinati}}",
   "registryRestored": "{count, plural, one{1 figlio BIP85 ripristinato} other{{count} figli BIP85 ripristinati}}",
   "dataBackupFlagTitle": "Backup dei dati",
-  "dataBackupFlagDetail": "Offre il backup dei dati e il salvataggio dei tuoi dati in una cassaforte crittografata. Sperimentale.",
   "restoreFilteredFields": "{count, plural, one{1 campo di testo sembrava materiale segreto ed è stato filtrato durante la lettura di questo archivio.} other{{count} campi di testo sembravano materiale segreto e sono stati filtrati durante la lettura di questo archivio.}} Una nota normale può somigliare a una frase di recupero. Questo conteggio non include i campi omessi prima della creazione dell'archivio.",
   "excludedRecords": "{count, plural, one{1 campo di testo sembrava materiale segreto ed è stato filtrato durante la preparazione del backup.} other{{count} campi di testo sembravano materiale segreto e sono stati filtrati durante la preparazione del backup.}} Una nota normale può somigliare a una frase di recupero. Se serve, modifica il testo locale prima del prossimo backup.",
   "labelsRejected": "{count, plural, one{1 etichetta non è stata ripristinata.} other{{count} etichette non sono state ripristinate.}}",

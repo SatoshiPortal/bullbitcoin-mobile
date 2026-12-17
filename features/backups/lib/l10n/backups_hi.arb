@@ -253,7 +253,6 @@
   "passphraseBackupPrompt": "अपना बैकअप सत्यापित करने के लिए अपना पैसफल दर्ज करें।",
   "passphraseIncorrect": "गलत पैसफल।",
   "passphraseWordsIncompleteWarning": "ये शब्द अकेले इस वॉलेट को पुनर्स्थापित नहीं कर सकते। अपना पैसफल अलग रखें।",
-  "backupSettingsRequiresPin": "PIN ज़रूरी है",
   "backupSettingsMetadataTitle": "मेटाडेटा",
   "backupSettingsTransactionsTitle": "लेनदेन"
 }

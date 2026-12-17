@@ -21,9 +21,7 @@
     }
   },
   "dataBackupFlagTitle": "Data backup",
-  "dataBackupFlagDetail": "Offer Data backup, and saving your data with an encrypted vault. Experimental.",
   "@dataBackupFlagTitle": {},
-  "@dataBackupFlagDetail": {},
   "restoreUnmatchedAccounts": "{count, plural, one{1 account in this archive does not match a wallet on this phone and was not restored.} other{{count} accounts in this archive do not match a wallet on this phone and were not restored.}}",
   "@restoreUnmatchedAccounts": {
     "placeholders": {

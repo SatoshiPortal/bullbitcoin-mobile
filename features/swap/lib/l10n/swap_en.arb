@@ -941,10 +941,6 @@
   "@swapReviewViewInExplorer": {
     "description": "Open transfer destination address in its block explorer"
   },
-  "swapSettingsSubtitle": "Auto swap, routing, recovery",
-  "@swapSettingsSubtitle": {
-    "description": "Subtitle of the Swaps row in Wallet settings"
-  },
   "swapSettingsAutoSwap": "Auto swap",
   "@swapSettingsAutoSwap": {
     "description": "Auto swap section and switch label, also the editor title"
@@ -986,9 +982,5 @@
   "swapSettingsRecover": "Recover a swap",
   "@swapSettingsRecover": {
     "description": "Link to the swap recovery screen"
-  },
-  "swapSettingsRoutingRecoverySubtitle": "Routing, recovery",
-  "@swapSettingsRoutingRecoverySubtitle": {
-    "description": "Wallet settings subtitle where automatic swaps are unavailable"
   }
 }

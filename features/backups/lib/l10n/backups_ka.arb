@@ -81,7 +81,6 @@
   "passphraseBackupPrompt": "შეიყვანეთ თქვენი საიდუმლო ფრაზა სარეზერვო ასლის შესამოწმებლად.",
   "passphraseIncorrect": "არასწორი საიდუმლო ფრაზა.",
   "passphraseWordsIncompleteWarning": "მხოლოდ ეს სიტყვები ვერ აღადგენს ამ საფულეს. შეინახეთ საიდუმლო ფრაზა ცალკე.",
-  "backupSettingsRequiresPin": "საჭიროა PIN",
   "backupSettingsMetadataTitle": "მეტამონაცემები",
   "backupSettingsTransactionsTitle": "ტრანზაქციები"
 }

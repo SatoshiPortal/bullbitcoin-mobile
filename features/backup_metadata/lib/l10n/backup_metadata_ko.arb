@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, other{지갑 이름과 날짜 {count}개를 복구했습니다}}",
   "registryRestored": "{count, plural, other{BIP85 하위 키 {count}개를 복구했습니다}}",
   "dataBackupFlagTitle": "데이터 백업",
-  "dataBackupFlagDetail": "데이터 백업을 제공하고 데이터를 암호화된 Vault에 저장합니다. 실험적 기능입니다.",
   "restoreFilteredFields": "{count, plural, other{이 아카이브를 읽는 동안 텍스트 필드 {count}개가 비밀 자료로 보여 필터링되었습니다.}} 일반 메모도 복구 문구처럼 보일 수 있습니다. 이 숫자는 아카이브를 만들기 전에 생략된 필드는 포함하지 않습니다.",
   "excludedRecords": "{count, plural, other{백업을 준비하는 동안 텍스트 필드 {count}개가 비밀 자료로 보여 필터링되었습니다.}} 일반 메모도 복구 문구처럼 보일 수 있습니다. 필요하면 다음 백업 전에 기기의 텍스트를 수정하세요.",
   "labelsRejected": "{count, plural, other{라벨 {count}개를 복구하지 못했습니다.}}",

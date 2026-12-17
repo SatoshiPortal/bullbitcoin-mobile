@@ -253,7 +253,6 @@
   "passphraseBackupPrompt": "আপনার ব্যাকআপ যাচাই করতে পাসফ্রেজ দিন।",
   "passphraseIncorrect": "ভুল পাসফ্রেজ।",
   "passphraseWordsIncompleteWarning": "একা এই শব্দগুলো এই ওয়ালেট পুনরুদ্ধার করতে পারে না। আপনার পাসফ্রেজ আলাদাভাবে রাখুন।",
-  "backupSettingsRequiresPin": "PIN প্রয়োজন",
   "backupSettingsMetadataTitle": "মেটাডেটা",
   "backupSettingsTransactionsTitle": "লেনদেনসমূহ"
 }

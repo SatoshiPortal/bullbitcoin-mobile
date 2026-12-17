@@ -175,7 +175,6 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               SettingsListRow(
                 icon: Icons.animation,
                 title: 'Payment animations',
-                subtitle: 'When off, payments open their details directly.',
                 trailing: SettingsNamedControl(
                   label: 'Payment animations',
                   child: SettingsSwitchControl(

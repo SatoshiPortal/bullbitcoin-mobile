@@ -10,7 +10,6 @@ final class SettingsHubEntry {
     required this.icon,
     required this.onTap,
     this.leading,
-    this.subtitle,
     this.status,
     this.isSuperuser = false,
   });
@@ -19,7 +18,6 @@ final class SettingsHubEntry {
   final IconData icon;
   final VoidCallback onTap;
   final Widget? leading;
-  final String? subtitle;
   final Widget? status;
   final bool isSuperuser;
 }
@@ -87,7 +85,6 @@ class SettingsHubPage extends StatelessWidget {
         iconColor: warningColor,
         title: entry.title,
         titleColor: warningColor,
-        subtitle: entry.subtitle,
         trailing: status == null
             ? null
             : ConstrainedBox(
@@ -102,9 +99,6 @@ class SettingsHubPage extends StatelessWidget {
                   child: status,
                 ),
               ),
-        density: entry.subtitle == null
-            ? BullListRowDensity.standard
-            : BullListRowDensity.tall,
         showChevron: true,
         onTap: entry.onTap,
       );

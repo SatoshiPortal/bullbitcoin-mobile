@@ -81,7 +81,6 @@
   "passphraseBackupPrompt": "Մուտքագրեք ձեր փասֆրազը՝ պահուստը ստուգելու համար։",
   "passphraseIncorrect": "Սխալ փասֆրազ։",
   "passphraseWordsIncompleteWarning": "Միայն այս բառերը չեն կարող վերականգնել այս դրամապանակը։ Պահեք փասֆրազը առանձին։",
-  "backupSettingsRequiresPin": "Պահանջվում է PIN",
   "backupSettingsMetadataTitle": "Մետատվյալներ",
   "backupSettingsTransactionsTitle": "Գործարքներ"
 }

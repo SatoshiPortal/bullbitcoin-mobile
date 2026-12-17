@@ -105,7 +105,6 @@
   "passphraseBackupPrompt": "Inserisci la tua passphrase per verificare il backup.",
   "passphraseIncorrect": "Passphrase errata.",
   "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente.",
-  "backupSettingsRequiresPin": "Richiede il PIN",
   "backupSettingsMetadataTitle": "Metadati",
   "backupSettingsTransactionsTitle": "Transazioni"
 }

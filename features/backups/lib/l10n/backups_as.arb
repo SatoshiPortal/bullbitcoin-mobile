@@ -234,7 +234,6 @@
   "passphraseBackupPrompt": "আপোনাৰ বেকআপ পৰীক্ষা কৰিবলৈ পাছফ্ৰেজ দিয়ক।",
   "passphraseIncorrect": "ভুল পাছফ্ৰেজ।",
   "passphraseWordsIncompleteWarning": "কেৱল এই শব্দবোৰে এই ৱালেট পুনৰুদ্ধাৰ কৰিব নোৱাৰে। আপোনাৰ পাছফ্ৰেজ সুকীয়াকৈ ৰাখক।",
-  "backupSettingsRequiresPin": "PIN লাগে",
   "backupSettingsMetadataTitle": "মেটাডেটা",
   "backupSettingsTransactionsTitle": "লেনদেনসমূহ"
 }

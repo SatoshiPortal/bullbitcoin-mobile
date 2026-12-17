@@ -98,7 +98,7 @@ void main() {
     expect(find.text('Auto Swap'), findsNothing);
     expect(find.text('SWAPS'), findsNothing);
     expect(find.text('Swap Restore'), findsNothing);
-    expect(find.text('Auto swap, routing, recovery'), findsOneWidget);
+    expect(find.text('Auto swap, routing, recovery'), findsNothing);
     final positions = [
       for (final label in labels) tester.getTopLeft(find.text(label)).dy,
     ];
@@ -162,20 +162,26 @@ void main() {
       verifyNever(settingsCubit.checkSpWalletSetup);
     });
 
-    testWidgets('not setup shows Create SP Wallet only', (tester) async {
-      await pumpScreen(
-        tester,
-        isSuperuser: true,
-        isDevModeEnabled: true,
-        isSpWalletSetup: false,
-        dangerZone: true,
-      );
+    testWidgets(
+      'not setup still shows the subtitle-free Silent Payments entry',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          isSuperuser: true,
+          isDevModeEnabled: true,
+          isSpWalletSetup: false,
+          dangerZone: true,
+        );
 
-      expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
-      expect(find.text('Silent Payments Wallet Settings'), findsNothing);
-    });
+        expect(find.text('Silent Payments'), findsOneWidget);
+        expect(find.text('Create Silent Payments Wallet'), findsNothing);
+        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
+      },
+    );
 
-    testWidgets('setup shows SP Wallet Settings only', (tester) async {
+    testWidgets('setup still shows the subtitle-free Silent Payments entry', (
+      tester,
+    ) async {
       await pumpScreen(
         tester,
         isSuperuser: true,
@@ -184,7 +190,8 @@ void main() {
         dangerZone: true,
       );
 
-      expect(find.text('Silent Payments Wallet Settings'), findsOneWidget);
+      expect(find.text('Silent Payments'), findsOneWidget);
+      expect(find.text('Silent Payments Wallet Settings'), findsNothing);
       expect(find.text('Create Silent Payments Wallet'), findsNothing);
     });
 
@@ -201,9 +208,7 @@ void main() {
     });
   });
 
-  group('gate off hides BOTH SP entries regardless of setup', () {
-    // Each false flag alone must hide both the create and settings entries, for
-    // both setup states, so a stale isSpWalletSetup can never leak an SP entry.
+  group('gate off hides Silent Payments regardless of setup', () {
     for (final isSpWalletSetup in [false, true]) {
       testWidgets('superuser off (setup=$isSpWalletSetup)', (tester) async {
         await pumpScreen(
@@ -214,8 +219,7 @@ void main() {
           dangerZone: true,
         );
 
-        expect(find.text('Create Silent Payments Wallet'), findsNothing);
-        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
+        expect(find.text('Silent Payments'), findsNothing);
       });
 
       testWidgets('dev mode off (setup=$isSpWalletSetup)', (tester) async {
@@ -227,8 +231,7 @@ void main() {
           dangerZone: true,
         );
 
-        expect(find.text('Create Silent Payments Wallet'), findsNothing);
-        expect(find.text('Silent Payments Wallet Settings'), findsNothing);
+        expect(find.text('Silent Payments'), findsNothing);
       });
     }
   });

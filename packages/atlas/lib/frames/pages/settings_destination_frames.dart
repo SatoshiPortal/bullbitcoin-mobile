@@ -20,16 +20,14 @@ class SettingsAboutFrame extends StatelessWidget {
       rows: [
         SettingsListGroup(
           rows: [
-            for (final (title, subtitle, icon, url) in [
+            for (final (title, icon, url) in [
               (
                 'Source code',
-                'GitHub',
                 Icons.code,
                 'https://github.com/SatoshiPortal/bullbitcoin-mobile',
               ),
               (
                 'Terms of service',
-                'Bull Bitcoin',
                 Icons.description_outlined,
                 'https://wallet.bullbitcoin.com/terms',
               ),
@@ -37,7 +35,6 @@ class SettingsAboutFrame extends StatelessWidget {
               SettingsListRow(
                 icon: icon,
                 title: title,
-                subtitle: subtitle,
                 external: true,
                 onTap: () => showAtlasNotice(context, url),
               ),
@@ -83,7 +80,6 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                 SettingsListRow(
                   icon: Icons.science_outlined,
                   title: 'Experimental features',
-                  subtitle: 'Unlocks experimental features and network tools.',
                   trailing: SettingsNamedControl(
                     label: 'Experimental features',
                     child: SettingsSwitchControl(
@@ -119,7 +115,6 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                   SettingsListRow(
                     icon: Icons.visibility_off_outlined,
                     title: 'Silent Payments',
-                    subtitle: 'Create Silent Payments Wallet',
                     onTap: () => AtlasLink.open(context, 'tools-sp-setup'),
                   ),
                 if (experimental)
@@ -175,7 +170,6 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                 SettingsListRow(
                   icon: Icons.vpn_key_outlined,
                   title: 'Seed Viewer',
-                  subtitle: 'Requires PIN',
                   onTap: () => AtlasLink.open(context, 'backup-seed-viewer'),
                 ),
                 if (experimental)

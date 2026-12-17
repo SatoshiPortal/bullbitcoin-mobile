@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, other{{count} cüzdan adı ve tarihi geri yüklendi}}",
   "registryRestored": "{count, plural, other{{count} BIP85 alt öğesi geri yüklendi}}",
   "dataBackupFlagTitle": "Veri yedekleme",
-  "dataBackupFlagDetail": "Veri yedeklemeyi ve verilerinizi şifrelenmiş bir kasaya kaydetmeyi sunar. Deneysel.",
   "restoreFilteredFields": "{count, plural, other{Bu arşiv okunurken {count} metin alanı gizli anahtar malzemesine benzediği için filtrelendi.}} Sıradan bir not kurtarma ifadesine benzeyebilir. Bu sayı, arşiv oluşturulmadan önce atlanan alanları içermez.",
   "excludedRecords": "{count, plural, other{Yedek hazırlanırken {count} metin alanı gizli anahtar malzemesine benzediği için filtrelendi.}} Sıradan bir not kurtarma ifadesine benzeyebilir. Uygunsa, bir sonraki yedekten önce yerel metni düzenleyin.",
   "labelsRejected": "{count, plural, other{{count} etiket geri yüklenemedi.}}",

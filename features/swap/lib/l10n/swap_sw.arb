@@ -158,13 +158,11 @@
   "transactionLabelServerNetworkFees": "Ada za Mtandao za Seva",
   "transactionDetailLabelTransferFee": "Ada ya Swap",
   "swapConfirmFees": "Ada",
-  "swapSettingsSubtitle": "Swap kiotomatiki, uelekezaji, urejeshaji",
   "swapSettingsAutoSwap": "Swap kiotomatiki",
   "swapSettingsAutoSwapDescription": "Hamisha fedha kutoka Instant (Liquid) hadi Bitcoin salio linapokuwa kubwa",
   "swapSettingsAutoSwapSummary": "Zaidi ya {trigger} → baki na {target} · juu ya yote {fee} · {wallet}",
   "swapSettingsRouting": "Uelekezaji",
   "swapSettingsProviderOverride": "Chagua mtoa huduma",
   "swapSettingsRecovery": "Urejeshaji",
-  "swapSettingsRecover": "Rejesha swap",
-  "swapSettingsRoutingRecoverySubtitle": "Uelekezaji, urejeshaji"
+  "swapSettingsRecover": "Rejesha swap"
 }

@@ -24,13 +24,6 @@ abstract final class SettingsHubBindings {
       entries: [
         for (final item in items)
           item.hubEntry(
-            homeSubtitle: switch (item.id) {
-              SettingsItemId.appSettings => loc.settingsHubAppSubtitle,
-              SettingsItemId.walletSettings => loc.settingsHubWalletSubtitle,
-              SettingsItemId.about => loc.settingsHubAboutSubtitle,
-              SettingsItemId.dangerZone => loc.settingsHubDangerSubtitle,
-              _ => null,
-            },
             homeStatus: item.id == SettingsItemId.exchange
                 ? exchangeStatus(loc, access)
                 : null,
@@ -57,8 +50,8 @@ abstract final class SettingsHubBindings {
     ExchangeAccess? access,
   ) => switch (access) {
     ExchangeAccessSignedIn() ||
-    ExchangeAccessExpiring() => loc.settingsHubExchangeIn,
-    ExchangeAccessSignedOut() => loc.settingsHubExchangeOut,
+    ExchangeAccessExpiring() ||
+    ExchangeAccessSignedOut() => loc.settingsHubExchangeOn,
     ExchangeAccessDisabled() => loc.settingsHubExchangeOff,
     _ => null,
   };

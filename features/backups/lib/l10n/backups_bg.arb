@@ -249,7 +249,6 @@
   "passphraseBackupPrompt": "Въведете паролната си фраза, за да проверите резервното копие.",
   "passphraseIncorrect": "Грешна паролна фраза.",
   "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно.",
-  "backupSettingsRequiresPin": "Изисква ПИН",
   "backupSettingsMetadataTitle": "Метаданни",
   "backupSettingsTransactionsTitle": "Транзакции"
 }

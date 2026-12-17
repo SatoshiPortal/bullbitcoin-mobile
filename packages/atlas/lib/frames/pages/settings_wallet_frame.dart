@@ -36,11 +36,6 @@ class SettingsWalletFrame extends StatelessWidget {
       icon: icon,
       title: label,
       status: status,
-      subtitle: id == 'move-swap-settings'
-          ? _supports(NetworkCapability.automaticSwaps)
-                ? 'Auto swap, routing, recovery'
-                : 'Routing, recovery'
-          : null,
       onTap: () => AtlasLink.open(
         context,
         id,

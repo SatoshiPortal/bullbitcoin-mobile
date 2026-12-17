@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 Wallet-Name und Datum wiederhergestellt} other{{count} Wallet-Namen und Daten wiederhergestellt}}",
   "registryRestored": "{count, plural, one{1 BIP85-Kind wiederhergestellt} other{{count} BIP85-Kinder wiederhergestellt}}",
   "dataBackupFlagTitle": "Datensicherung",
-  "dataBackupFlagDetail": "Biete die Datensicherung an und speichere deine Daten in einem verschlüsselten Tresor. Experimentell.",
   "restoreFilteredFields": "{count, plural, one{1 Textfeld ähnelte geheimem Material und wurde beim Lesen dieses Archivs herausgefiltert.} other{{count} Textfelder ähnelten geheimem Material und wurden beim Lesen dieses Archivs herausgefiltert.}} Eine gewöhnliche Notiz kann wie eine Wiederherstellungsphrase aussehen. Diese Zahl enthält keine Felder, die vor dem Erstellen des Archivs ausgelassen wurden.",
   "excludedRecords": "{count, plural, one{1 Textfeld ähnelte geheimem Material und wurde beim Vorbereiten der Sicherung herausgefiltert.} other{{count} Textfelder ähnelten geheimem Material und wurden beim Vorbereiten der Sicherung herausgefiltert.}} Eine gewöhnliche Notiz kann wie eine Wiederherstellungsphrase aussehen. Bearbeite den lokalen Text bei Bedarf vor der nächsten Sicherung.",
   "labelsRejected": "{count, plural, one{1 Bezeichnung konnte nicht wiederhergestellt werden.} other{{count} Bezeichnungen konnten nicht wiederhergestellt werden.}}",

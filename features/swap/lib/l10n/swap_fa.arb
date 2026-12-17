@@ -475,13 +475,11 @@
   "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
   "transactionDetailLabelTransferFee": "هزینه مبادله",
   "swapConfirmFees": "کارمزدها",
-  "swapSettingsSubtitle": "مبادلهٔ خودکار، مسیریابی، بازیابی",
   "swapSettingsAutoSwap": "مبادلهٔ خودکار",
   "swapSettingsAutoSwapDescription": "وقتی موجودی زیاد شد، وجوه را از Instant (Liquid) به بیت‌کوین منتقل کن",
   "swapSettingsAutoSwapSummary": "بیش از {trigger} ← نگه‌داشتن {target} · حداکثر {fee} · {wallet}",
   "swapSettingsRouting": "مسیریابی",
   "swapSettingsProviderOverride": "انتخاب اجباری ارائه‌دهنده",
   "swapSettingsRecovery": "بازیابی",
-  "swapSettingsRecover": "بازیابی مبادله",
-  "swapSettingsRoutingRecoverySubtitle": "مسیریابی، بازیابی"
+  "swapSettingsRecover": "بازیابی مبادله"
 }

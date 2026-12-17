@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, other{Đã khôi phục {count} tên và ngày của ví}}",
   "registryRestored": "{count, plural, other{Đã khôi phục {count} khóa con BIP85}}",
   "dataBackupFlagTitle": "Sao lưu dữ liệu",
-  "dataBackupFlagDetail": "Cung cấp tính năng Sao lưu dữ liệu và lưu dữ liệu của bạn trong một kho lưu trữ mã hóa. Thử nghiệm.",
   "restoreFilteredFields": "{count, plural, other{{count} trường văn bản trông giống tài liệu mật và đã bị lọc khi đọc kho lưu trữ này.}} Một ghi chú bình thường có thể trông giống cụm từ khôi phục. Con số này không bao gồm các trường bị bỏ qua trước khi tạo kho lưu trữ.",
   "excludedRecords": "{count, plural, other{{count} trường văn bản trông giống tài liệu mật và đã bị lọc khi chuẩn bị bản sao lưu.}} Một ghi chú bình thường có thể trông giống cụm từ khôi phục. Nếu cần, hãy sửa văn bản cục bộ trước lần sao lưu tiếp theo.",
   "labelsRejected": "{count, plural, other{Không thể khôi phục {count} nhãn.}}",

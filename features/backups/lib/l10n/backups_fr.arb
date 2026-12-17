@@ -106,7 +106,6 @@
   "backupWarningLoseReasonLostPhone": "Vous perdez votre téléphone",
   "backupWarningNoRecovery": "Il n'existe aucun moyen de récupérer votre portefeuille sans sauvegarde.",
   "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT",
-  "backupSettingsRequiresPin": "Code PIN requis",
   "backupSettingsMetadataTitle": "Métadonnées",
   "backupSettingsTransactionsTitle": "Transactions"
 }

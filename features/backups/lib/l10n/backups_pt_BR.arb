@@ -252,7 +252,6 @@
   "passphraseBackupPrompt": "Digite sua passphrase para verificar seu backup.",
   "passphraseIncorrect": "Passphrase incorreta.",
   "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente.",
-  "backupSettingsRequiresPin": "Requer PIN",
   "backupSettingsMetadataTitle": "Metadados",
   "backupSettingsTransactionsTitle": "Transações"
 }

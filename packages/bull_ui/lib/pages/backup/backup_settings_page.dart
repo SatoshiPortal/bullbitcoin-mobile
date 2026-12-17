@@ -13,7 +13,6 @@ class BackupSettingsPage extends StatelessWidget {
     required this.vault,
     required this.testLabel,
     required this.vaultKeyLabel,
-    required this.requiresPin,
     required this.labelsLabel,
     required this.transactionsLabel,
     required this.onBack,
@@ -29,16 +28,9 @@ class BackupSettingsPage extends StatelessWidget {
   final String moneySection;
   final String dataSection;
   final ({String label, String status, VoidCallback onOpen}) phrase;
-  final ({
-    String label,
-    String status,
-    String? destination,
-    VoidCallback onOpen,
-  })
-  vault;
+  final ({String label, String status, VoidCallback onOpen}) vault;
   final String testLabel;
   final String vaultKeyLabel;
-  final String requiresPin;
   final String labelsLabel;
   final String transactionsLabel;
   final VoidCallback onBack;
@@ -67,7 +59,6 @@ class BackupSettingsPage extends StatelessWidget {
             icon: Icons.lock_outline,
             title: vault.label,
             status: vault.status,
-            subtitle: vault.destination,
             onTap: vault.onOpen,
           ),
           ?historicalWarning,
@@ -75,7 +66,6 @@ class BackupSettingsPage extends StatelessWidget {
             SettingsListRow(
               icon: Icons.key_outlined,
               title: vaultKeyLabel,
-              subtitle: requiresPin,
               onTap: viewVaultKey,
             ),
           if (onTest case final test?)
@@ -93,13 +83,11 @@ class BackupSettingsPage extends StatelessWidget {
           SettingsListRow(
             icon: Icons.label_outline,
             title: labelsLabel,
-            subtitle: 'BIP329',
             onTap: onLabels,
           ),
           SettingsListRow(
             icon: Icons.file_download_outlined,
             title: transactionsLabel,
-            subtitle: 'CSV',
             onTap: onTransactions,
           ),
         ],

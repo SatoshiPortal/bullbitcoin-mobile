@@ -16,22 +16,37 @@ void main() {
     );
     expect(SettingsHubBindings.exchangeStatus(loc, null), isNull);
     expect(
+      SettingsHubBindings.exchangeStatus(loc, const ExchangeAccessResolving()),
+      isNull,
+    );
+    expect(
+      SettingsHubBindings.exchangeStatus(loc, const ExchangeAccessUnreadable()),
+      isNull,
+    );
+    expect(
+      SettingsHubBindings.exchangeStatus(
+        loc,
+        const ExchangeAccessCredentialUnreadable(environment),
+      ),
+      isNull,
+    );
+    expect(
       SettingsHubBindings.exchangeStatus(loc, const ExchangeAccessDisabled()),
-      'Off · signed out',
+      'Off',
     );
     expect(
       SettingsHubBindings.exchangeStatus(
         loc,
         const ExchangeAccessSignedOut(environment),
       ),
-      'On · signed out',
+      'On',
     );
     expect(
       SettingsHubBindings.exchangeStatus(
         loc,
         const ExchangeAccessSignedIn(session),
       ),
-      'On · signed in',
+      'On',
     );
   });
 

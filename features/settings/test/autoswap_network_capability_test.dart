@@ -22,12 +22,6 @@ void main() {
         environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet,
       );
       expect(swaps.keywords, contains('Recover a swap'));
-      expect(
-        swaps.subtitle,
-        environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet
-            ? 'Auto swap, routing, recovery'
-            : 'Routing, recovery',
-      );
       if (environment == NetworkEnv.regtest) {
         expect(
           NetworkCapabilities.supports(

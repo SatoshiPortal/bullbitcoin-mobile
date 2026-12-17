@@ -85,7 +85,9 @@ void main() {
         phrase || vault ? findsOneWidget : findsNothing,
       );
       expect(find.text('Vault key'), vault ? findsOneWidget : findsNothing);
-      expect(find.text('Requires PIN'), vault ? findsOneWidget : findsNothing);
+      expect(find.text('Requires PIN'), findsNothing);
+      expect(find.text('BIP329'), findsNothing);
+      expect(find.text('CSV'), findsNothing);
       final rows = [
         find.text('Recovery phrase'),
         find.text('Encrypted vault'),

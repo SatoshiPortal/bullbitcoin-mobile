@@ -32,12 +32,10 @@ class BackupSettingsFrame extends StatelessWidget {
       vault: (
         label: 'Encrypted vault',
         status: hasVault ? 'Not tested' : 'Not set up',
-        destination: hasVault ? 'Google Drive' : null,
         onOpen: () => AtlasLink.open(context, 'backup-recoverbull'),
       ),
       testLabel: 'Test backup',
       vaultKeyLabel: 'Vault key',
-      requiresPin: 'Requires PIN',
       labelsLabel: 'Labels',
       transactionsLabel: 'Transactions',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),

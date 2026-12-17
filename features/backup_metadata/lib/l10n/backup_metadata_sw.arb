@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{jina na tarehe 1 ya pochi imerejeshwa} other{majina na tarehe {count} ya pochi yamerejeshwa}}",
   "registryRestored": "{count, plural, one{ufunguo mdogo 1 wa BIP85 umerejeshwa} other{vifunguo vidogo {count} vya BIP85 vimerejeshwa}}",
   "dataBackupFlagTitle": "Hifadhi nakala ya data",
-  "dataBackupFlagDetail": "Hutoa Hifadhi nakala ya data na kuhifadhi data yako katika hifadhi iliyosimbwa. Ya kijaribio.",
   "restoreFilteredFields": "{count, plural, one{sehemu 1 ya maandishi ilionekana kama nyenzo ya siri na ilichujwa wakati wa kusoma kumbukumbu hii.} other{sehemu {count} za maandishi zilionekana kama nyenzo ya siri na zilichujwa wakati wa kusoma kumbukumbu hii.}} Dokezo la kawaida linaweza kufanana na maneno ya kurejesha. Idadi hii haijumuishi sehemu zilizoachwa kabla ya kuunda kumbukumbu.",
   "excludedRecords": "{count, plural, one{sehemu 1 ya maandishi ilionekana kama nyenzo ya siri na ilichujwa wakati wa kuandaa nakala rudufu.} other{sehemu {count} za maandishi zilionekana kama nyenzo ya siri na zilichujwa wakati wa kuandaa nakala rudufu.}} Dokezo la kawaida linaweza kufanana na maneno ya kurejesha. Ikifaa, hariri maandishi ya ndani kabla ya nakala rudufu ijayo.",
   "labelsRejected": "{count, plural, one{lebo 1 imeshindwa kurejeshwa.} other{lebo {count} zimeshindwa kurejeshwa.}}",

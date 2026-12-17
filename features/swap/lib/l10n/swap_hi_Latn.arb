@@ -478,13 +478,11 @@
   "transactionLabelServerNetworkFees": "Server Network Fees",
   "transactionDetailLabelTransferFee": "Swap Fee",
   "swapConfirmFees": "Fees",
-  "swapSettingsSubtitle": "Auto swap, routing, recovery",
   "swapSettingsAutoSwap": "Auto swap",
   "swapSettingsAutoSwapDescription": "Balance badhne par Instant (Liquid) se Bitcoin mein funds bhejein",
   "swapSettingsAutoSwapSummary": "{trigger} se upar → {target} rakhein · adhiktam {fee} · {wallet}",
   "swapSettingsRouting": "Routing",
   "swapSettingsProviderOverride": "Provider tay karein",
   "swapSettingsRecovery": "Recovery",
-  "swapSettingsRecover": "Swap recover karein",
-  "swapSettingsRoutingRecoverySubtitle": "Routing, recovery"
+  "swapSettingsRecover": "Swap recover karein"
 }

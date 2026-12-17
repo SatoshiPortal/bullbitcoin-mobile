@@ -48,7 +48,6 @@ class _AllSettingsViewState extends State<AllSettingsView> {
         for (final item in menu.entries.where((item) => item.showOnHome))
           SettingsHubEntry(
             title: item.title,
-            subtitle: item.subtitle,
             icon: item.icon,
             isSuperuser: item.isSuperuser,
             leading: item.homeIcon,

@@ -475,13 +475,11 @@
   "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
   "transactionDetailLabelTransferFee": "Taxa de swap",
   "swapConfirmFees": "Taxas",
-  "swapSettingsSubtitle": "Swap automático, roteamento, recuperação",
   "swapSettingsAutoSwap": "Swap automático",
   "swapSettingsAutoSwapDescription": "Move fundos da Instant (Liquid) para Bitcoin quando o saldo aumenta",
   "swapSettingsAutoSwapSummary": "Acima de {trigger} → manter {target} · máx. {fee} · {wallet}",
   "swapSettingsRouting": "Roteamento",
   "swapSettingsProviderOverride": "Forçar provedor",
   "swapSettingsRecovery": "Recuperação",
-  "swapSettingsRecover": "Recuperar um swap",
-  "swapSettingsRoutingRecoverySubtitle": "Roteamento, recuperação"
+  "swapSettingsRecover": "Recuperar um swap"
 }

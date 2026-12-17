@@ -81,7 +81,6 @@
   "passphraseBackupPrompt": "Weka kifungu chako cha siri ili kuthibitisha nakala rudufu yako.",
   "passphraseIncorrect": "Kifungu cha siri si sahihi.",
   "passphraseWordsIncompleteWarning": "Maneno haya pekee hayawezi kurejesha pochi hii. Hifadhi kifungu chako cha siri kando.",
-  "backupSettingsRequiresPin": "PIN inahitajika",
   "backupSettingsMetadataTitle": "Metadata",
   "backupSettingsTransactionsTitle": "Miamala"
 }

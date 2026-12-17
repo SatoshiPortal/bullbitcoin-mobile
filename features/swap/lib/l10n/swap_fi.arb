@@ -200,13 +200,11 @@
   "transactionLabelServerNetworkFees": "Palvelimen verkkokulut",
   "transactionDetailLabelTransferFee": "Swap-kulu",
   "swapConfirmFees": "Maksut",
-  "swapSettingsSubtitle": "Automaattinen vaihto, reititys, palautus",
   "swapSettingsAutoSwap": "Automaattinen vaihto",
   "swapSettingsAutoSwapDescription": "Siirrä varoja Instantista (Liquid) Bitcoiniin, kun saldo kasvaa",
   "swapSettingsAutoSwapSummary": "Yli {trigger} → säilytä {target} · enint. {fee} · {wallet}",
   "swapSettingsRouting": "Reititys",
   "swapSettingsProviderOverride": "Palveluntarjoajan valinta",
   "swapSettingsRecovery": "Palautus",
-  "swapSettingsRecover": "Palauta vaihto",
-  "swapSettingsRoutingRecoverySubtitle": "Reititys, palautus"
+  "swapSettingsRecover": "Palauta vaihto"
 }

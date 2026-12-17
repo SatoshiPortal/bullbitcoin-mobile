@@ -105,7 +105,6 @@
   "passphraseBackupPrompt": "Введіть парольну фразу, щоб перевірити резервну копію.",
   "passphraseIncorrect": "Неправильна парольна фраза.",
   "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо.",
-  "backupSettingsRequiresPin": "Потрібен PIN-код",
   "backupSettingsMetadataTitle": "Метадані",
   "backupSettingsTransactionsTitle": "Транзакції"
 }

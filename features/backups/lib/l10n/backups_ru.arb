@@ -105,7 +105,6 @@
   "passphraseBackupPrompt": "Введите парольную фразу, чтобы проверить резервную копию.",
   "passphraseIncorrect": "Неверная парольная фраза.",
   "passphraseWordsIncompleteWarning": "Одни эти слова не восстановят этот кошелёк. Храните парольную фразу отдельно.",
-  "backupSettingsRequiresPin": "Требуется PIN-код",
   "backupSettingsMetadataTitle": "Метаданные",
   "backupSettingsTransactionsTitle": "Транзакции"
 }

@@ -392,10 +392,6 @@
   "@settingsPaymentAnimationsTitle": {
     "description": "Settings entry title for the toggle that enables payment progress animations"
   },
-  "settingsPaymentAnimationsSubtitle": "When off, payments open their details directly.",
-  "@settingsPaymentAnimationsSubtitle": {
-    "description": "Subtitle of the payment animations toggle: when off, the app opens the transaction details directly"
-  },
   "settingsSearchPaymentAnimationsKeywords": "payment animation|animation|progress animation|transaction details|reduce motion",
   "@settingsSearchPaymentAnimationsKeywords": {
     "description": "Pipe-separated search keywords for the payment animations setting"
@@ -740,10 +736,6 @@
   "@settingsExperimentalSection": {
     "description": "Settings page copy: Experimental"
   },
-  "settingsExperimentalSubtitle": "Unlocks experimental features and network tools.",
-  "@settingsExperimentalSubtitle": {
-    "description": "Settings page copy: Unlocks experimental features and network tools."
-  },
   "settingsExperimentalTurnOff": "Turn off",
   "@settingsExperimentalTurnOff": {
     "description": "Settings page copy: Turn off"
@@ -768,10 +760,6 @@
   "@settingsRecoveryPhraseTitle": {
     "description": "Settings page copy: Recovery phrase"
   },
-  "settingsRequiresPin": "Requires PIN",
-  "@settingsRequiresPin": {
-    "description": "Settings page copy: Requires PIN"
-  },
   "settingsSecretToolsSection": "Secret tools",
   "@settingsSecretToolsSection": {
     "description": "Settings page copy: Secret tools"
@@ -787,34 +775,6 @@
   "settingsSearchShortcutsKeywords": "quick actions",
   "@settingsSearchShortcutsKeywords": {
     "description": "Pipe-separated legacy names to find Shortcuts in Settings search."
-  },
-  "settingsHubAppSubtitle": "Language, currency, PIN, Tor",
-  "@settingsHubAppSubtitle": {
-    "description": "Settings hub and tools: Language, currency, PIN, Tor"
-  },
-  "settingsHubWalletSubtitle": "Payjoin, swaps, servers",
-  "@settingsHubWalletSubtitle": {
-    "description": "Settings hub and tools: Payjoin, swaps, servers"
-  },
-  "settingsHubAboutSubtitle": "Source code and terms",
-  "@settingsHubAboutSubtitle": {
-    "description": "Settings hub and tools: Source code and terms"
-  },
-  "settingsHubDangerSubtitle": "Experimental features and developer tools",
-  "@settingsHubDangerSubtitle": {
-    "description": "Settings hub and tools: Experimental features and developer tools"
-  },
-  "settingsHubExchangeIn": "On · signed in",
-  "@settingsHubExchangeIn": {
-    "description": "Settings hub and tools: On · signed in"
-  },
-  "settingsHubExchangeOut": "On · signed out",
-  "@settingsHubExchangeOut": {
-    "description": "Settings hub and tools: On · signed out"
-  },
-  "settingsHubExchangeOff": "Off · signed out",
-  "@settingsHubExchangeOff": {
-    "description": "Settings hub and tools: Off · signed out"
   },
   "settingsHubChecking": "Checking",
   "@settingsHubChecking": {
@@ -839,5 +799,13 @@
   "settingsWalletFeeEstimatesTitle": "Fee estimates",
   "@settingsWalletFeeEstimatesTitle": {
     "description": "Title of the fee estimates row in Wallet settings"
+  },
+  "settingsHubExchangeOn": "On",
+  "@settingsHubExchangeOn": {
+    "description": "Short Exchange setting value: On"
+  },
+  "settingsHubExchangeOff": "Off",
+  "@settingsHubExchangeOff": {
+    "description": "Short Exchange setting value: Off"
   }
 }

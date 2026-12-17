@@ -125,26 +125,23 @@ class SettingsItem {
 
   void open(BuildContext context) => _open(context);
 
-  SettingsEntry hubEntry({String? homeSubtitle, String? homeStatus}) =>
-      SettingsEntry(
-        id: id.name,
-        title: title,
-        breadcrumbs: path,
-        subtitle: homeSubtitle,
-        homeStatus: homeStatus,
-        icon: switch (id) {
-          SettingsItemId.backup => Icons.shield_outlined,
-          SettingsItemId.walletSettings =>
-            Icons.account_balance_wallet_outlined,
-          SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
-          _ => icon,
-        },
-        open: open,
-        keywords: keywords,
-        showOnHome: section == SettingsItemSection.root,
-        isSuperuser: isSuperuser,
-        indicatesServiceHealth: id == SettingsItemId.servicesStatus,
-      );
+  SettingsEntry hubEntry({String? homeStatus}) => SettingsEntry(
+    id: id.name,
+    title: title,
+    breadcrumbs: path,
+    homeStatus: homeStatus,
+    icon: switch (id) {
+      SettingsItemId.backup => Icons.shield_outlined,
+      SettingsItemId.walletSettings => Icons.account_balance_wallet_outlined,
+      SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
+      _ => icon,
+    },
+    open: open,
+    keywords: keywords,
+    showOnHome: section == SettingsItemSection.root,
+    isSuperuser: isSuperuser,
+    indicatesServiceHealth: id == SettingsItemId.servicesStatus,
+  );
 
   Widget buildTile(
     BuildContext context, {
@@ -475,7 +472,6 @@ List<SettingsItem> buildSettingsItems({
     SettingsItem(
       id: SettingsItemId.termsOfService,
       section: SettingsItemSection.about,
-      subtitle: 'Bull Bitcoin',
       title: localization.settingsTermsOfServiceTitle,
       path: path(
         SettingsItemSection.about,
@@ -525,7 +521,6 @@ List<SettingsItem> buildSettingsItems({
     SettingsItem(
       id: SettingsItemId.sourceCode,
       section: SettingsItemSection.about,
-      subtitle: 'GitHub',
       title: localization.settingsSourceCodeTitle,
       path: path(
         SettingsItemSection.about,
@@ -616,10 +611,6 @@ List<SettingsItem> buildSettingsItems({
       id: SettingsItemId.swaps,
       section: SettingsItemSection.payments,
       title: SwapNavigation.settingsTitle(localization.localeName),
-      subtitle: SwapNavigation.settingsSubtitle(
-        localization.localeName,
-        includeAutoSwap: includeAutoSwap,
-      ),
       path: path(
         SettingsItemSection.payments,
         SwapNavigation.settingsTitle(localization.localeName),
@@ -707,7 +698,6 @@ List<SettingsItem> buildSettingsItems({
         id: SettingsItemId.seedViewer,
         section: SettingsItemSection.secretTools,
         title: localization.allSeedViewTitle,
-        subtitle: localization.settingsRequiresPin,
         path: path(
           SettingsItemSection.secretTools,
           localization.allSeedViewTitle,
@@ -757,9 +747,6 @@ List<SettingsItem> buildSettingsItems({
         id: SettingsItemId.sp,
         section: SettingsItemSection.experimental,
         title: localization.settingsSilentPaymentsTitle,
-        subtitle: isSpWalletSetup
-            ? silent.silentSettingsTitle
-            : silent.silentSetupTitle,
         path: path(
           SettingsItemSection.experimental,
           localization.settingsSilentPaymentsTitle,
@@ -922,7 +909,6 @@ List<SettingsItem> buildSettingsItems({
       id: SettingsItemId.paymentAnimations,
       section: SettingsItemSection.appearance,
       title: localization.settingsPaymentAnimationsTitle,
-      subtitle: localization.settingsPaymentAnimationsSubtitle,
       path: path(
         SettingsItemSection.appearance,
         localization.settingsPaymentAnimationsTitle,
@@ -973,7 +959,6 @@ List<SettingsItem> buildSettingsItems({
         id: SettingsItemId.devMode,
         section: SettingsItemSection.experimental,
         title: localization.appSettingsDevModeTitle,
-        subtitle: localization.settingsExperimentalSubtitle,
         path: path(
           SettingsItemSection.experimental,
           localization.appSettingsDevModeTitle,

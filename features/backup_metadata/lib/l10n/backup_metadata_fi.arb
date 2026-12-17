@@ -7,7 +7,6 @@
   "walletsRestored": "{count, plural, one{1 lompakon nimi ja päiväys palautettu} other{{count} lompakon nimet ja päiväykset palautettu}}",
   "registryRestored": "{count, plural, one{1 BIP85-aliavain palautettu} other{{count} BIP85-aliavainta palautettu}}",
   "dataBackupFlagTitle": "Tietojen varmuuskopiointi",
-  "dataBackupFlagDetail": "Tarjoaa tietojen varmuuskopioinnin ja tietojesi tallentamisen salattuun holviin. Kokeellinen.",
   "restoreFilteredFields": "{count, plural, one{1 tekstikenttä näytti salaiselta materiaalilta ja suodatettiin tätä arkistoa luettaessa.} other{{count} tekstikenttää näytti salaiselta materiaalilta ja suodatettiin tätä arkistoa luettaessa.}} Tavallinen muistiinpano voi näyttää palautuslauseelta. Tämä luku ei sisällä kenttiä, jotka jätettiin pois ennen arkiston luontia.",
   "excludedRecords": "{count, plural, one{1 tekstikenttä näytti salaiselta materiaalilta ja suodatettiin varmuuskopiota valmisteltaessa.} other{{count} tekstikenttää näytti salaiselta materiaalilta ja suodatettiin varmuuskopiota valmisteltaessa.}} Tavallinen muistiinpano voi näyttää palautuslauseelta. Muokkaa tarvittaessa paikallista tekstiä ennen seuraavaa varmuuskopiota.",
   "labelsRejected": "{count, plural, one{1 tunnistetta ei voitu palauttaa.} other{{count} tunnistetta ei voitu palauttaa.}}",

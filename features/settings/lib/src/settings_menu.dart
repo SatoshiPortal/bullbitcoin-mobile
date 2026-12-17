@@ -19,7 +19,6 @@ typedef SettingsLabels = ({
 final class SettingsEntry {
   final String id;
   final String title;
-  final String? subtitle;
   final String? homeStatus;
   final List<String> breadcrumbs;
   final IconData icon;
@@ -33,7 +32,6 @@ final class SettingsEntry {
   const SettingsEntry({
     required this.id,
     required this.title,
-    this.subtitle,
     this.homeStatus,
     required this.breadcrumbs,
     required this.icon,

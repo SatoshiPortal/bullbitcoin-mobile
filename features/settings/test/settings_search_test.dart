@@ -167,10 +167,7 @@ void main() {
       ]);
       final fees = searchSettings(items, 'fee source').first;
       expect(fees.path, ['Settings', 'Wallet', 'Payments', 'Fee estimates']);
-      expect(
-        items.byId(SettingsItemId.swaps).subtitle,
-        'Auto swap, routing, recovery',
-      );
+      expect(items.byId(SettingsItemId.swaps).subtitle, isNull);
       expect(items.byId(SettingsItemId.electrum).title, 'Electrum servers');
       expect(items.byId(SettingsItemId.mempool).title, 'Mempool server');
     });

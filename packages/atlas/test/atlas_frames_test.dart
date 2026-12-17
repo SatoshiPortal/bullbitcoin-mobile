@@ -3105,7 +3105,7 @@ void main() {
     for (final label in ['Auto Swap', 'Mempool server', 'Fee estimates']) {
       expect(find.text(label), findsNothing);
     }
-    expect(find.text('Routing, recovery'), findsOneWidget);
+    expect(find.text('Routing, recovery'), findsNothing);
     expect(find.text('Ark'), findsNothing);
     final swaps = find.text('Swaps');
     await tester.ensureVisible(swaps);

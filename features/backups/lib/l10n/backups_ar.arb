@@ -252,7 +252,6 @@
   "passphraseBackupPrompt": "أدخل عبارة المرور للتحقق من نسختك الاحتياطية.",
   "passphraseIncorrect": "عبارة المرور غير صحيحة.",
   "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة.",
-  "backupSettingsRequiresPin": "يتطلب رمز PIN",
   "backupSettingsMetadataTitle": "البيانات الوصفية",
   "backupSettingsTransactionsTitle": "المعاملات"
 }

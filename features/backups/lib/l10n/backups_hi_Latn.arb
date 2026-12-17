@@ -253,7 +253,6 @@
   "passphraseBackupPrompt": "Apna backup verify karne ke liye apna Passphrase enter karein.",
   "passphraseIncorrect": "Galat Passphrase.",
   "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein.",
-  "backupSettingsRequiresPin": "PIN zaroori hai",
   "backupSettingsMetadataTitle": "Metadata",
   "backupSettingsTransactionsTitle": "Len-den"
 }
