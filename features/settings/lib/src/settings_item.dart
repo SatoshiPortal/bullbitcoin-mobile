@@ -141,10 +141,6 @@ class SettingsItem {
     showOnHome: section == SettingsItemSection.root,
     isSuperuser: isSuperuser,
     indicatesServiceHealth: id == SettingsItemId.servicesStatus,
-    startsHomeGroup: switch (id) {
-      SettingsItemId.servicesStatus || SettingsItemId.dangerZone => true,
-      _ => false,
-    },
   );
 
   Widget buildTile(
@@ -587,14 +583,6 @@ List<SettingsItem> buildSettingsItems({
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.ark,
-      section: SettingsItemSection.payments,
-      title: arkTitle,
-      path: path(SettingsItemSection.payments, arkTitle),
-      icon: Icons.account_balance_wallet_outlined,
-      open: ArkNavigation.open,
-    ),
-    SettingsItem(
       id: SettingsItemId.payjoin,
       section: SettingsItemSection.payments,
       title: localization.bitcoinSettingsPayjoinTitle,
@@ -730,6 +718,16 @@ List<SettingsItem> buildSettingsItems({
           english.settingsSearchBip85Keywords,
           [english.bitcoinSettingsBip85EntropiesTitle],
         ),
+        isSuperuser: true,
+      ),
+    if (isSuperuser)
+      SettingsItem(
+        id: SettingsItemId.ark,
+        section: SettingsItemSection.experimental,
+        title: arkTitle,
+        path: path(SettingsItemSection.experimental, arkTitle),
+        icon: Icons.account_balance_wallet_outlined,
+        open: ArkNavigation.open,
         isSuperuser: true,
       ),
     // One row either way: it offers to create the SP wallet until there is one,

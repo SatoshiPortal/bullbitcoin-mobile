@@ -13,7 +13,6 @@ final class SettingsHubEntry {
     this.subtitle,
     this.status,
     this.isSuperuser = false,
-    this.startsGroup = false,
   });
 
   final String title;
@@ -23,7 +22,6 @@ final class SettingsHubEntry {
   final String? subtitle;
   final Widget? status;
   final bool isSuperuser;
-  final bool startsGroup;
 }
 
 /// The settings hub as a pure page: one search entry point, the home rows and
@@ -45,7 +43,6 @@ class SettingsHubPage extends StatelessWidget {
     this.appVersionLabel,
     this.onCopyVersion,
     this.copyVersionLabel,
-    this.superuserTitle,
   }) : assert(
          appVersion == null || appVersionLabel != null,
          'The version line needs its label',
@@ -74,38 +71,22 @@ class SettingsHubPage extends StatelessWidget {
   /// caller has nothing to put on the clipboard.
   final VoidCallback? onCopyVersion;
   final String? copyVersionLabel;
-  final String? superuserTitle;
 
   @override
   Widget build(BuildContext context) {
     final version = appVersion;
     final label = appVersionLabel;
     final onCopy = onCopyVersion;
-    final primary = <Widget>[];
-    final information = <Widget>[];
-    final warnings = <Widget>[];
-    var group = primary;
+    final rows = <Widget>[];
     for (final entry in entries) {
-      if (entry.isSuperuser) {
-        warnings.add(
-          BullListRow(
-            icon: entry.icon,
-            iconColor: context.bull.error,
-            titleColor: context.bull.error,
-            title: entry.title,
-            subtitle: entry.subtitle,
-            density: BullListRowDensity.tall,
-            onTap: entry.onTap,
-          ),
-        );
-        continue;
-      }
-      if (entry.startsGroup) group = information;
+      final warningColor = entry.isSuperuser ? context.bull.error : null;
       final status = entry.status;
       final row = BullListRow(
         icon: entry.leading == null ? entry.icon : null,
         leading: entry.leading,
+        iconColor: warningColor,
         title: entry.title,
+        titleColor: warningColor,
         subtitle: entry.subtitle,
         trailing: status == null
             ? null
@@ -127,7 +108,7 @@ class SettingsHubPage extends StatelessWidget {
         showChevron: true,
         onTap: entry.onTap,
       );
-      group.add(
+      rows.add(
         entry.status == null
             ? row
             : MergeSemantics(child: Semantics(button: true, child: row)),
@@ -138,16 +119,7 @@ class SettingsHubPage extends StatelessWidget {
       onBack: onBack,
       onSearch: onSearch,
       searchLabel: searchHint,
-      spacing: BullSpacing.lg,
-      rows: [
-        if (primary.isNotEmpty) BullListGroup(children: primary),
-        if (information.isNotEmpty) BullListGroup(children: information),
-        if (warnings.isNotEmpty)
-          if (superuserTitle case final heading?)
-            SettingsListSection(title: heading, warning: true, rows: warnings)
-          else
-            BullListGroup(children: warnings),
-      ],
+      rows: [if (rows.isNotEmpty) BullListGroup(children: rows)],
       footer: version == null || label == null
           ? null
           : BottomAppBar(

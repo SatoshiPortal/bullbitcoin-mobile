@@ -254,71 +254,79 @@ void main() {
     verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
   });
 
-  testWidgets('Danger Zone keeps a shared title, icon and trailing column', (
-    tester,
-  ) async {
-    when(() => settingsCubit.state)
-        .thenReturn(_settingsState(environment: Environment.testnet));
-    when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
-    await tester.pumpWidget(
-      _buildPage(
-        settingsCubit: settingsCubit,
-        dangerZone: true,
-        switches: [
-          (_) => SettingsListRow(
-            icon: Icons.cloud_sync_outlined,
-            title: 'Data backup',
-            trailing: SettingsSwitchControl(value: false, onChanged: (_) {}),
-          ),
-        ],
-      ),
-    );
-    final titles = [
-      'Experimental features',
-      'Silent Payments',
-      'Data backup',
-      'Exchange testnet credentials',
-      'Network',
-      'Seed Viewer',
-      'BIP85 Deterministic Entropies',
-    ];
-    Finder row(String title) =>
-        find.ancestor(of: find.text(title), matching: find.byType(BullListRow));
-    final left = tester.getTopLeft(find.text(titles.first)).dx;
-    final firstIcon = tester
-        .getTopLeft(
-          find
-              .descendant(of: row(titles.first), matching: find.byType(Icon))
-              .first,
-        )
-        .dx;
-    final right = tester.getTopRight(row(titles.first)).dx;
-    for (final title in titles) {
-      expect(tester.getTopLeft(find.text(title)).dx, left, reason: title);
-      expect(
-        tester
-            .getTopLeft(
-              find
-                  .descendant(of: row(title), matching: find.byType(Icon))
-                  .first,
-            )
-            .dx,
-        firstIcon,
-        reason: title,
-      );
-      final item = tester.widget<BullListRow>(row(title));
-      final control = switch (item.trailing) {
-        final trailing? => find.byWidget(trailing),
-        null => find.descendant(
-          of: row(title),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is BullGlyph &&
-                widget.shape == BullGlyphShape.chevronRight,
-          ),
+  for (final environment in [Environment.testnet, Environment.regtest]) {
+    testWidgets('Danger Zone keeps shared columns on $environment', (
+      tester,
+    ) async {
+      when(() => settingsCubit.state)
+          .thenReturn(_settingsState(environment: environment));
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      await tester.pumpWidget(
+        _buildPage(
+          settingsCubit: settingsCubit,
+          dangerZone: true,
+          switches: [
+            (_) => SettingsListRow(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Data backup',
+              trailing: SettingsSwitchControl(value: false, onChanged: (_) {}),
+            ),
+          ],
         ),
-      };
-      expect(tester.getTopRight(control).dx, right, reason: title);
-    }
-  });
+      );
+      final titles = [
+        'Experimental features',
+        if (environment == Environment.regtest) 'Ark' else 'Silent Payments',
+        'Data backup',
+        if (environment == Environment.testnet) 'Exchange testnet credentials',
+        'Network',
+        'Seed Viewer',
+        'BIP85 Deterministic Entropies',
+      ];
+      Finder row(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byType(BullListRow),
+      );
+      final left = tester.getTopLeft(find.text(titles.first)).dx;
+      final firstIcon = tester
+          .getTopLeft(
+            find
+                .descendant(of: row(titles.first), matching: find.byType(Icon))
+                .first,
+          )
+          .dx;
+      final right = tester.getTopRight(row(titles.first)).dx;
+      var previousY = double.negativeInfinity;
+      for (final title in titles) {
+        final y = tester.getTopLeft(find.text(title)).dy;
+        expect(y, greaterThan(previousY), reason: title);
+        previousY = y;
+        expect(tester.getTopLeft(find.text(title)).dx, left, reason: title);
+        expect(
+          tester
+              .getTopLeft(
+                find
+                    .descendant(of: row(title), matching: find.byType(Icon))
+                    .first,
+              )
+              .dx,
+          firstIcon,
+          reason: title,
+        );
+        final item = tester.widget<BullListRow>(row(title));
+        final control = switch (item.trailing) {
+          final trailing? => find.byWidget(trailing),
+          null => find.descendant(
+            of: row(title),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is BullGlyph &&
+                  widget.shape == BullGlyphShape.chevronRight,
+            ),
+          ),
+        };
+        expect(tester.getTopRight(control).dx, right, reason: title);
+      }
+    });
+  }
 }

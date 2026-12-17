@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullListGroup, BullListRow;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,53 @@ void main() {
 
     await tester.tap(find.text('PIN settings'));
     expect(taps, ['pin']);
+  });
+
+  testWidgets('root rows share one list, including the final warning', (
+    tester,
+  ) async {
+    const titles = [
+      'App',
+      'Backup',
+      'Wallet',
+      'Exchange',
+      'Status',
+      'About',
+      'Danger Zone',
+    ];
+    for (final unlocked in [false, true]) {
+      final visible = unlocked ? titles : titles.take(titles.length - 1);
+      await tester.pumpWidget(
+        app(
+          hub(
+            entries: [
+              for (final title in visible)
+                SettingsHubEntry(
+                  title: title,
+                  icon: Icons.warning_amber_rounded,
+                  isSuperuser: title == 'Danger Zone',
+                  onTap: _noop,
+                ),
+            ],
+          ),
+        ),
+      );
+      final list = find.byType(BullListGroup);
+      expect(list, findsOneWidget);
+      final rows = tester.widgetList<BullListRow>(
+        find.descendant(of: list, matching: find.byType(BullListRow)),
+      );
+      expect(rows.map((row) => row.title), orderedEquals(visible));
+      expect(
+        find.descendant(of: list, matching: find.byType(Divider)),
+        findsNWidgets(visible.length - 1),
+      );
+      expect(find.text('SUPERUSER'), findsNothing);
+      if (unlocked) {
+        expect(rows.last.titleColor, testBullTheme.error);
+        expect(rows.last.iconColor, testBullTheme.error);
+      }
+    }
   });
 
   testWidgets('the search entry point and the version line report theirs', (

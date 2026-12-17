@@ -10,19 +10,31 @@ import 'search_registry.dart';
 
 void main() {
   for (final network in NetworkEnv.values) {
-    test('Ark wallet settings obey canonical network policy on $network', () {
-      final items = buildSettingsItems(
-        localization: SettingsLocalizationsEn(),
-        environment: network,
-      );
-      final ark = items.where((item) => item.id == SettingsItemId.ark);
-      expect(ark.isNotEmpty, network == NetworkEnv.regtest);
-      if (ark.isNotEmpty) {
-        expect(ark.single.section, SettingsItemSection.payments);
-        expect(ark.single.path, ['Settings', 'Wallet', 'Payments', 'Ark']);
-        expect(searchRegistry(items, 'ark').first.id, SettingsItemId.ark);
-      }
-    });
+    for (final superuser in [false, true]) {
+      test('Ark settings on $network, superuser=$superuser', () {
+        final items = buildSettingsItems(
+          localization: SettingsLocalizationsEn(),
+          environment: network,
+          isSuperuser: superuser,
+        );
+        final ark = items.where((item) => item.id == SettingsItemId.ark);
+        final results = searchRegistry(items, 'ark').map((item) => item.id);
+        expect(ark.isNotEmpty, network == NetworkEnv.regtest && superuser);
+        if (ark.isEmpty) {
+          expect(results, isNot(contains(SettingsItemId.ark)));
+          return;
+        }
+        expect(ark.single.section, SettingsItemSection.experimental);
+        expect(ark.single.path, [
+          'Settings',
+          'Danger Zone',
+          'Experimental',
+          'Ark',
+        ]);
+        expect(ark.single.isSuperuser, isTrue);
+        expect(results.first, SettingsItemId.ark);
+      });
+    }
   }
   testWidgets('Ark search result opens the same explicit module entry', (
     tester,
@@ -30,6 +42,7 @@ void main() {
     final item = buildSettingsItems(
       localization: SettingsLocalizationsEn(),
       environment: NetworkEnv.regtest,
+      isSuperuser: true,
     ).byId(SettingsItemId.ark);
     final router = GoRouter(
       routes: [

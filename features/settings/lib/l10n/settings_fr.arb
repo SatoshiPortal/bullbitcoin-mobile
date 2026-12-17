@@ -234,7 +234,6 @@
   "settingsHubWalletSubtitle": "Payjoin, swaps, serveurs",
   "settingsHubAboutSubtitle": "Code source et conditions",
   "settingsHubDangerSubtitle": "Fonctions expérimentales et outils de développement",
-  "settingsHubSuperuser": "Superutilisateur",
   "settingsHubExchangeIn": "Activé · session ouverte",
   "settingsHubExchangeOut": "Activé · session fermée",
   "settingsHubExchangeOff": "Désactivé · session fermée",

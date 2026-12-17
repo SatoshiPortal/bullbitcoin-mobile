@@ -95,7 +95,6 @@ abstract final class SettingsHubBindings {
     searchNoResults: context.loc.settingsSearchNoResults,
     appVersionLabel: context.loc.settingsAppVersionLabel,
     copyVersionLabel: context.loc.settingsHubCopyVersion,
-    superuserTitle: context.loc.settingsHubSuperuser,
     healthChecking: context.loc.settingsHubChecking,
     healthOperational: context.loc.settingsHubOperational,
     healthDegraded: context.loc.settingsHubDegraded,

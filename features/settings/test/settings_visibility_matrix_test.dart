@@ -60,7 +60,12 @@ void main() {
                 items
                     .inSection(SettingsItemSection.payments)
                     .map((item) => item.id),
-                isNot(contains(SettingsItemId.sp)),
+                isNot(
+                  anyOf(
+                    contains(SettingsItemId.ark),
+                    contains(SettingsItemId.sp),
+                  ),
+                ),
               );
               if (publicNetwork && developer) {
                 final silent = items.byId(SettingsItemId.sp);
@@ -102,7 +107,7 @@ void main() {
                   SettingsItemId.logs,
                   SettingsItemId.importWallet,
                   SettingsItemId.broadcastTransaction,
-                  if (!publicNetwork) SettingsItemId.ark,
+                  if (!publicNetwork && superuser) SettingsItemId.ark,
                   if (publicNetwork && developer) SettingsItemId.sp,
                   SettingsItemId.payjoin,
                   SettingsItemId.swaps,

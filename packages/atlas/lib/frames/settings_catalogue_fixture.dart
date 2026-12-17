@@ -51,6 +51,14 @@ const _money = ['Backup', 'Money backup'];
 const _notes = ['Backup', 'Notes & history'];
 const _permissions = ['App', 'Security', 'Permissions'];
 
+const arkSettingsEntry = SettingsCatalogueEntry(
+  'ark-root',
+  'Ark',
+  Icons.account_balance_wallet_outlined,
+  'ark wallet',
+  sections: ['Danger Zone', 'Experimental'],
+);
+
 const experimentalSettingsCatalogue = [
   SettingsCatalogueEntry(
     'tools-sp-setup',
@@ -60,6 +68,11 @@ const experimentalSettingsCatalogue = [
     sections: ['Danger Zone', 'Experimental'],
   ),
 ];
+
+bool settingsFixtureRegtest(BuildContext context) =>
+    (GoRouterState.of(context).uri.queryParameters['walletNetwork'] ??
+        Uri.base.queryParameters['walletNetwork']) ==
+    'regtest';
 
 bool settingsAccountReady(BuildContext context) {
   final pathReady =

@@ -3087,7 +3087,7 @@ void main() {
     expect(find.text('Advanced'), findsNothing);
   });
 
-  testWidgets('wallet settings opens Ark and Back restores wallet settings', (
+  testWidgets('Regtest wallet settings keeps swaps but no Ark entry', (
     tester,
   ) async {
     const source = 'settings-wallet';
@@ -3108,15 +3108,7 @@ void main() {
       expect(find.text(label), findsNothing);
     }
     expect(find.text('Routing, recovery'), findsOneWidget);
-    final link = find.text('Ark');
-    await tester.ensureVisible(link);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.byType(ArkSettingsPage), findsOneWidget);
-    expect(_location(tester), entryOf('ark-root').path);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entryOf(source).path);
+    expect(find.text('Ark'), findsNothing);
     final swaps = find.text('Swaps');
     await tester.ensureVisible(swaps);
     await tester.tap(swaps);
@@ -3124,6 +3116,31 @@ void main() {
     expect(find.byType(SwapsSettingsPage), findsOneWidget);
     expect(find.text('Auto swap'), findsNothing);
     expect(find.text('Recover a swap'), findsOneWidget);
+  });
+
+  testWidgets('Danger Zone exposes Ark on Regtest and keeps its route', (
+    tester,
+  ) async {
+    const source = 'settings-danger-zone';
+    final ark = find.text('Ark');
+    await pumpFrame(tester, frameOf(source)(entryOf(source)));
+    expect(ark, findsNothing);
+    await tester.tap(find.byTooltip('Network'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Regtest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Silent Payments'), findsNothing);
+    expect(
+      tester.getTopLeft(ark).dy,
+      lessThan(tester.getTopLeft(find.text('Data backup')).dy),
+    );
+    await tester.tap(ark);
+    await tester.pumpAndSettle();
+    expect(find.byType(ArkSettingsPage), findsOneWidget);
+    expect(_location(tester), entryOf('ark-root').path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf(source).path);
   });
 
   for (final (id, findControl, targetId, targetPage) in [

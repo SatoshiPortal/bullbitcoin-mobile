@@ -58,11 +58,7 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
           rows: [
             for (final item in items.inOrder(
               SettingsItemSection.payments,
-              const [
-                SettingsItemId.feeSource,
-                SettingsItemId.payjoin,
-                SettingsItemId.ark,
-              ],
+              const [SettingsItemId.feeSource, SettingsItemId.payjoin],
             ))
               if (item.id == SettingsItemId.feeSource)
                 FutureBuilder<String?>(

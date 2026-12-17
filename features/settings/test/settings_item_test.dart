@@ -51,7 +51,6 @@ void main() {
         SettingsItemId.broadcastTransaction,
         SettingsItemId.feeSource,
         SettingsItemId.payjoin,
-        SettingsItemId.ark,
         SettingsItemId.sp,
         SettingsItemId.swaps,
         SettingsItemId.electrum,

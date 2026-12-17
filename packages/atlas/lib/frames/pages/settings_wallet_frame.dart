@@ -77,12 +77,6 @@ class SettingsWalletFrame extends StatelessWidget {
               Icons.compare_arrows,
               'settings-payjoin',
             )),
-            if (_supports(NetworkCapability.ark))
-              _row(context, (
-                'Ark',
-                Icons.account_balance_wallet_outlined,
-                'ark-root',
-              )),
           ],
         ),
         SettingsListSection(

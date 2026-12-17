@@ -263,7 +263,6 @@ Future<void> _mount(
       searchNoResults: 'No results',
       appVersionLabel: 'Version ',
       copyVersionLabel: 'Copy app version',
-      superuserTitle: 'Superuser',
       healthChecking: 'Checking',
       healthOperational: 'Operational',
       healthDegraded: 'Degraded',

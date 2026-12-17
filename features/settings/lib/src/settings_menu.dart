@@ -11,7 +11,6 @@ typedef SettingsLabels = ({
   String searchNoResults,
   String appVersionLabel,
   String copyVersionLabel,
-  String superuserTitle,
   String healthChecking,
   String healthOperational,
   String healthDegraded,
@@ -28,7 +27,6 @@ final class SettingsEntry {
   final bool showOnHome;
   final bool isSuperuser;
   final bool indicatesServiceHealth;
-  final bool startsHomeGroup;
   final Widget? homeIcon;
 
   const SettingsEntry({
@@ -42,7 +40,6 @@ final class SettingsEntry {
     this.showOnHome = false,
     this.isSuperuser = false,
     this.indicatesServiceHealth = false,
-    this.startsHomeGroup = false,
     this.homeIcon,
   });
 }

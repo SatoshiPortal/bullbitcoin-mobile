@@ -17,9 +17,10 @@ class SettingsSearchFrame extends StatelessWidget {
     entry: entry,
     builder: (context) {
       final accountReady = settingsAccountReady(context);
-      final experimental =
-          GoRouterState.of(context).uri.queryParameters['experimental'] ==
-          'true';
+      final query = GoRouterState.of(context).uri.queryParameters;
+      final experimental = query['experimental'] == 'true';
+      final regtest = settingsFixtureRegtest(context);
+      final superuser = query['superuser'] == 'true';
       return SettingsSearchPage(
         hint: 'Search settings',
         startTyping: 'Start typing to see results.',
@@ -29,7 +30,8 @@ class SettingsSearchFrame extends StatelessWidget {
           for (final item in rankTextSearch(
             [
               ...settingsCatalogue,
-              if (experimental) ...experimentalSettingsCatalogue,
+              if (superuser && regtest) arkSettingsEntry,
+              if (experimental && !regtest) ...experimentalSettingsCatalogue,
             ],
             query,
             title: (item) => item.title,
@@ -41,7 +43,9 @@ class SettingsSearchFrame extends StatelessWidget {
               title: item.title,
               breadcrumbs: item.path,
               icon: item.icon,
-              isSuperuser: experimentalSettingsCatalogue.contains(item),
+              isSuperuser:
+                  item == arkSettingsEntry ||
+                  experimentalSettingsCatalogue.contains(item),
               onOpen: () => item.open(context, accountReady: accountReady),
             ),
         ],

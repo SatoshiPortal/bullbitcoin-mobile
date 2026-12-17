@@ -351,7 +351,6 @@
   "settingsHubWalletSubtitle": "Payjoin, 스왑, 서버",
   "settingsHubAboutSubtitle": "소스 코드 및 약관",
   "settingsHubDangerSubtitle": "실험 기능 및 개발자 도구",
-  "settingsHubSuperuser": "슈퍼유저",
   "settingsHubExchangeIn": "켜짐 · 로그인됨",
   "settingsHubExchangeOut": "켜짐 · 로그아웃됨",
   "settingsHubExchangeOff": "꺼짐 · 로그아웃됨",

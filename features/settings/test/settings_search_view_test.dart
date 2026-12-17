@@ -11,7 +11,6 @@ const _labels = (
   searchNoResults: 'No settings found.',
   appVersionLabel: 'App version ',
   copyVersionLabel: 'Copy app version',
-  superuserTitle: 'Superuser',
   healthChecking: 'Checking',
   healthOperational: 'Operational',
   healthDegraded: 'Degraded',

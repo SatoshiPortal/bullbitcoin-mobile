@@ -351,7 +351,6 @@
   "settingsHubWalletSubtitle": "Payjoin การสวอป และเซิร์ฟเวอร์",
   "settingsHubAboutSubtitle": "ซอร์สโค้ดและข้อกำหนด",
   "settingsHubDangerSubtitle": "ฟีเจอร์ทดลองและเครื่องมือนักพัฒนา",
-  "settingsHubSuperuser": "ผู้ใช้ระดับสูง",
   "settingsHubExchangeIn": "เปิด · เข้าสู่ระบบแล้ว",
   "settingsHubExchangeOut": "เปิด · ออกจากระบบแล้ว",
   "settingsHubExchangeOff": "ปิด · ออกจากระบบแล้ว",

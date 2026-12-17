@@ -804,10 +804,6 @@
   "@settingsHubDangerSubtitle": {
     "description": "Settings hub and tools: Experimental features and developer tools"
   },
-  "settingsHubSuperuser": "Superuser",
-  "@settingsHubSuperuser": {
-    "description": "Settings hub and tools: Superuser"
-  },
   "settingsHubExchangeIn": "On · signed in",
   "@settingsHubExchangeIn": {
     "description": "Settings hub and tools: On · signed in"

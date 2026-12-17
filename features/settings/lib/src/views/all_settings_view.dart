@@ -51,7 +51,6 @@ class _AllSettingsViewState extends State<AllSettingsView> {
             subtitle: item.subtitle,
             icon: item.icon,
             isSuperuser: item.isSuperuser,
-            startsGroup: item.startsHomeGroup,
             leading: item.homeIcon,
             status: item.indicatesServiceHealth && item.homeIcon == null
                 ? _ServiceHealthLabel(health: _serviceHealth, labels: labels)
@@ -62,7 +61,6 @@ class _AllSettingsViewState extends State<AllSettingsView> {
       appVersion: appVersion,
       appVersionLabel: labels.appVersionLabel,
       copyVersionLabel: labels.copyVersionLabel,
-      superuserTitle: labels.superuserTitle,
       onCopyVersion: appVersion == null
           ? null
           : () => Clipboard.setData(ClipboardData(text: appVersion)),

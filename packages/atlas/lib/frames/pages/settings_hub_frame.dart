@@ -27,20 +27,21 @@ class SettingsHubFrame extends StatelessWidget {
     entry: entry,
     builder: (context) {
       final accountReady = settingsAccountReady(context);
-      final superuser =
-          unlocked ||
-          GoRouterState.of(context).uri.queryParameters['superuser'] == 'true';
+      final query = GoRouterState.of(context).uri.queryParameters;
+      final superuser = unlocked || query['superuser'] == 'true';
+      final regtest = settingsFixtureRegtest(context);
       return SettingsHubPage(
         title: 'Settings',
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
         searchHint: 'Search settings',
         onSearch: () => AtlasLink.open(
           context,
           'settings-search',
           queryParameters: {
             if (accountReady) 'accountReady': 'true',
-            if (superuser &&
-                GoRouterState.of(context).uri.queryParameters['experimental'] ==
-                    'true')
+            if (superuser) 'superuser': 'true',
+            if (regtest) 'walletNetwork': 'regtest',
+            if (superuser && query['experimental'] == 'true')
               'experimental': 'true',
           },
         ),
@@ -66,7 +67,6 @@ class SettingsHubFrame extends StatelessWidget {
                 status: item.id == 'settings-service-status'
                     ? const SettingsInlineLabel('Degraded')
                     : null,
-                startsGroup: item.id == 'settings-service-status',
                 onTap: () => item.open(context, accountReady: accountReady),
               ),
           if (superuser)
@@ -75,14 +75,16 @@ class SettingsHubFrame extends StatelessWidget {
               subtitle: 'Experimental features and developer tools',
               icon: Icons.warning_amber_rounded,
               isSuperuser: true,
-              startsGroup: true,
-              onTap: () => AtlasLink.open(context, 'settings-danger-zone'),
+              onTap: () => AtlasLink.open(
+                context,
+                'settings-danger-zone',
+                queryParameters: {if (regtest) 'walletNetwork': 'regtest'},
+              ),
             ),
         ],
         appVersion: _appVersion,
         appVersionLabel: 'App version: ',
         copyVersionLabel: 'Copy app version',
-        superuserTitle: 'Superuser',
         onCopyVersion: () =>
             Clipboard.setData(const ClipboardData(text: _appVersion)),
       );

@@ -198,7 +198,6 @@
   "settingsHubWalletSubtitle": "Payjoin, свопи, сервери",
   "settingsHubAboutSubtitle": "Вихідний код та умови",
   "settingsHubDangerSubtitle": "Експериментальні функції та інструменти розробника",
-  "settingsHubSuperuser": "Суперкористувач",
   "settingsHubExchangeIn": "Увімкнено · вхід виконано",
   "settingsHubExchangeOut": "Увімкнено · вхід не виконано",
   "settingsHubExchangeOff": "Вимкнено · вхід не виконано",

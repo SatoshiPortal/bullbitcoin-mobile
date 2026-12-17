@@ -83,7 +83,7 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                     ),
                 for (final item in items.inOrder(
                   SettingsItemSection.experimental,
-                  const [SettingsItemId.sp],
+                  const [SettingsItemId.ark, SettingsItemId.sp],
                 ))
                   item.buildTile(context),
                 if (experimental)
