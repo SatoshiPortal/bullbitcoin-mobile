@@ -172,5 +172,6 @@
   "failurePickBusy": "Jiné okno BULL vybírá umístění. Zkuste to za chvíli znovu.",
   "failureBusy": "Jiné okno BULL zálohuje data. Zkuste to za chvíli znovu.",
   "metadataBackupAlertTitle": "Zálohování dat vyžaduje pozornost",
-  "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu."
+  "metadataBackupAlertBody": "BULL nedokázal uložit nejnovější data peněženky. Otevřete BULL a zkontrolujte zálohu.",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 účet z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebyl obnoven.} few{{count} účty z tohoto archivu neodpovídají žádné peněžence v tomto telefonu a nebyly obnoveny.} many{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.} other{{count} účtů z tohoto archivu neodpovídá žádné peněžence v tomto telefonu a nebylo obnoveno.}}"
 }

@@ -172,5 +172,6 @@
   "failurePickBusy": "另一个 BULL 窗口正在选择位置。请稍后重试。",
   "failureBusy": "另一个 BULL 窗口正在备份数据。请稍后重试。",
   "metadataBackupAlertTitle": "数据备份需要处理",
-  "metadataBackupAlertBody": "BULL 无法保存你最新的钱包数据。请打开 BULL 查看你的备份。"
+  "metadataBackupAlertBody": "BULL 无法保存你最新的钱包数据。请打开 BULL 查看你的备份。",
+  "restoreUnmatchedAccounts": "{count, plural, other{此存档中有 {count} 个账户与本手机的任何钱包都不匹配，因此未恢复。}}"
 }

@@ -172,5 +172,6 @@
   "failurePickBusy": "BULL ki doosri window location chun rahi hai. Thodi der mein phir se try karein.",
   "failureBusy": "BULL ki doosri window data backup kar rahi hai. Thodi der mein phir se try karein.",
   "metadataBackupAlertTitle": "Data backup par dhyan dein",
-  "metadataBackupAlertBody": "BULL aapka latest wallet data save nahi kar saka. Apna backup dekhne ke liye BULL kholein."
+  "metadataBackupAlertBody": "BULL aapka latest wallet data save nahi kar saka. Apna backup dekhne ke liye BULL kholein.",
+  "restoreUnmatchedAccounts": "{count, plural, one{Is archive ka 1 account is phone ke kisi wallet se match nahi karta aur restore nahi hua.} other{Is archive ke {count} accounts is phone ke kisi wallet se match nahi karte aur restore nahi hue.}}"
 }
