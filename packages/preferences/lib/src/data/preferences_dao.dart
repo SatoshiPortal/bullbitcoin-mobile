@@ -69,7 +69,7 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
       'INSERT INTO recoverbull_permission_overrides '
       '(server_url, is_permission_granted, revision) SELECT ?, ?, 1 '
       'WHERE EXISTS (SELECT 1 FROM settings WHERE id = 1 '
-      'AND environment IN ($_knownEnvironments) '
+      'AND (NOT ($_developerAuthorized) OR environment IN ($_knownEnvironments)) '
       'AND CASE WHEN ($_developerAuthorized) THEN environment ELSE ? END = ?) '
       'ON CONFLICT (server_url) DO UPDATE SET '
       'is_permission_granted = excluded.is_permission_granted, '
@@ -91,8 +91,7 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
       ownerSettings,
     )..where((row) => row.id.equals(1))).getSingleOrNull();
     if (row == null) throw const PreferencesMissingRowException();
-    if (!Environment.values.any((value) => value.name == row.environment) ||
-        !BitcoinUnit.values.any((value) => value.name == row.bitcoinUnit)) {
+    if (!BitcoinUnit.values.any((value) => value.name == row.bitcoinUnit)) {
       throw const FormatException('Invalid stored preferences');
     }
     if (row.environment != Environment.mainnet.name &&
@@ -103,6 +102,9 @@ class PreferencesDao extends DatabaseAccessor<GeneratedDatabase>
           isDevModeEnabled: false,
         ),
       );
+    }
+    if (!Environment.values.any((value) => value.name == row.environment)) {
+      throw const FormatException('Invalid stored preferences');
     }
     return SettingsModel.fromSqlite(row);
   }
