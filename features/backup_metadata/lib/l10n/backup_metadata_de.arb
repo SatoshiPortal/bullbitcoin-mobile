@@ -173,5 +173,6 @@
   "failureBusy": "Ein anderes BULL-Fenster sichert gerade Daten. Versuche es gleich erneut.",
   "metadataBackupAlertTitle": "Metadatensicherung braucht Aufmerksamkeit",
   "metadataBackupAlertBody": "BULL konnte deine neuesten Wallet-Daten nicht speichern. Öffne BULL, um deine Sicherung zu prüfen.",
-  "statusOff": "Aus"
+  "statusOff": "Aus",
+  "restoreUnmatchedAccounts": "{count, plural, one{1 Konto in diesem Archiv passt zu keiner Wallet auf diesem Telefon und wurde nicht wiederhergestellt.} other{{count} Konten in diesem Archiv passen zu keiner Wallet auf diesem Telefon und wurden nicht wiederhergestellt.}}"
 }
