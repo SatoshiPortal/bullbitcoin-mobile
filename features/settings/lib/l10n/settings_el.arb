@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Άνοιγμα {feature}",
+  "settingsSilentExperimentalOffTitle": "Απενεργοποίηση του Silent Payments;",
+  "settingsSilentExperimentalOffMessage": "Το πορτοφόλι σου για Silent Payments θα ανακληθεί και η σάρωση θα σταματήσει.",
   "translationWarningContributeButton": "Βοηθήστε στη βελτίωση των μεταφράσεων",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

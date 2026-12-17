@@ -74,6 +74,7 @@ class BullListRow extends StatelessWidget {
     this.trailing,
     this.showChevron,
     this.onTap,
+    this.tapLabel,
     this.enabled = true,
     this.density = BullListRowDensity.standard,
     this.padding = const EdgeInsetsDirectional.symmetric(
@@ -117,6 +118,10 @@ class BullListRow extends StatelessWidget {
 
   /// Row tap callback.
   final VoidCallback? onTap;
+
+  /// Names a body action separate from the trailing control. The body and
+  /// trailing control then have independent hit targets and semantics.
+  final String? tapLabel;
 
   /// Visual and interactive enabled state.
   final bool enabled;
@@ -193,6 +198,37 @@ class BullListRow extends StatelessWidget {
           )
         : null;
 
+    Widget body = Row(
+      children: [
+        if (leadingWidget != null) ...[
+          leadingWidget,
+          const Gap(BullSpacing.sm + BullSpacing.xs),
+        ],
+        Expanded(child: textBlock),
+      ],
+    );
+    final label = tapLabel;
+    if (effectiveTap != null && label != null) {
+      body = Semantics(
+        label: label,
+        button: true,
+        enabled: true,
+        onTap: effectiveTap,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            excludeFromSemantics: true,
+            onTap: effectiveTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              child: body,
+            ),
+          ),
+        ),
+      );
+    }
+
     Widget rowContent = ConstrainedBox(
       constraints: BoxConstraints(minHeight: _minHeight),
       child: Padding(
@@ -200,11 +236,7 @@ class BullListRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (leadingWidget != null) ...[
-              leadingWidget,
-              const Gap(BullSpacing.sm + BullSpacing.xs),
-            ],
-            Expanded(child: textBlock),
+            Expanded(child: body),
             if (valueBlock != null) ...[
               const Gap(BullSpacing.sm),
               Flexible(child: valueBlock),
@@ -226,13 +258,13 @@ class BullListRow extends StatelessWidget {
       ),
     );
 
-    if (effectiveTap != null) {
+    if (effectiveTap != null && tapLabel == null) {
       rowContent = Material(
         type: MaterialType.transparency,
         child: InkWell(onTap: effectiveTap, child: rowContent),
       );
     }
-    if (onTap != null && trailing == null) {
+    if (onTap != null && trailing == null && tapLabel == null) {
       // The whole row is one control: announce it as a button, dimmed while
       // disabled.
       rowContent = MergeSemantics(

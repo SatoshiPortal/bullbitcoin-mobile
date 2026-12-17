@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Avaa {feature}",
+  "settingsSilentExperimentalOffTitle": "Poistetaanko Silent Payments käytöstä?",
+  "settingsSilentExperimentalOffMessage": "Silent Payments ‑lompakkosi mitätöidään ja skannaus lopetetaan.",
   "@@locale": "fi",
   "translationWarningTitle": "Tekoälyn luomat käännökset",
   "translationWarningDescription": "Suurin osa tämän sovelluksen käännöksistä on luotu tekoälyllä ja ne voivat sisältää epätarkkuuksia. Jos huomaat virheitä tai haluat auttaa parantamaan käännöksiä, voit lähettää korjauksen GitHub-tietovarastoomme.",

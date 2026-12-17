@@ -363,6 +363,7 @@ class Bull {
           'ark-funding.sqlite',
         ),
         initializeArkFunding: _arkProfileAdmitted && _arkInitializeNew,
+        arkProfileAdmitted: _arkProfileAdmitted,
         prepareInitialNetwork: selectedNetwork == null
             ? null
             : (preferences, electrum) async {
@@ -527,14 +528,30 @@ const _arkEsploraUrl = String.fromEnvironment('BULL_ARK_REGTEST_ESPLORA_URL');
 const _arkInitializeNew = bool.fromEnvironment(
   'BULL_ARK_REGTEST_INITIALIZE_NEW',
 );
-const _arkProfileAdmitted = _arkUrl != '' && _arkEsploraUrl != '';
+final _arkEndpoint = _arkProfileEndpoint(_arkUrl);
+final _arkEsploraEndpoint = _arkProfileEndpoint(_arkEsploraUrl);
+bool get _arkProfileAdmitted =>
+    _arkEndpoint != null && _arkEsploraEndpoint != null;
+
+Uri? _arkProfileEndpoint(String value) {
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+          uri.host.isNotEmpty &&
+          uri.userInfo.isEmpty &&
+          !uri.hasQuery &&
+          !uri.hasFragment &&
+          (uri.scheme == 'http' || uri.scheme == 'https')
+      ? uri
+      : null;
+}
 
 Future<void> _setupArkRegtestProfile() async {
-  final arkUrl = Uri.tryParse(_arkUrl);
-  final esploraUrl = Uri.tryParse(_arkEsploraUrl);
-  if (!_arkProfileAdmitted || arkUrl == null || esploraUrl == null) return;
+  final arkUrl = _arkEndpoint;
+  final esploraUrl = _arkEsploraEndpoint;
+  if (arkUrl == null || esploraUrl == null) return;
   await ArkForegroundHost.setup(
     locator,
+    availability: locator<ArkExperimental>(),
     inventory: locator<SecretsInventory>(),
     boardFunding: () => arkBoardFundingBinding(
       authority: locator<SqliteArkFundingReservations>(),

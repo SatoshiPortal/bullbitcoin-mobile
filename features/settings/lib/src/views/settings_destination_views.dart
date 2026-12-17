@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bull_ark/ark_ui.dart' show arkLocalizationsOf;
 
 import '../developer_switches.dart';
 import '../l10n.dart';
@@ -56,6 +57,17 @@ class _DangerZoneViewState extends State<DangerZoneView> {
     );
     final loc = context.loc;
     final items = settingsItemsOf(context);
+    final switches = DeveloperSwitchesScope.of(context);
+    final ark = switches?.ark;
+    final silent = switches?.silent;
+    final arkTitle = arkLocalizationsOf(context).title;
+    VoidCallback? openFeature(SettingsItemId id) {
+      for (final item in items) {
+        if (item.id == id) return () => item.open(context);
+      }
+      return null;
+    }
+
     return BlocListener<SettingsCubit, SettingsState>(
       listenWhen: (previous, current) =>
           !previous.revokeSpFailed && current.revokeSpFailed,
@@ -81,14 +93,55 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                         child: const DevModeSwitch(),
                       ),
                     ),
-                for (final item in items.inOrder(
-                  SettingsItemSection.experimental,
-                  const [SettingsItemId.ark, SettingsItemId.sp],
-                ))
-                  item.buildTile(context),
-                if (experimental)
-                  for (final build in DeveloperSwitchesScope.of(context))
+                if (experimental) ...[
+                  if (ark != null && ark.showSwitch && ark.enabled != null)
+                    SettingsExperimentalFeatureRow(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: arkTitle,
+                      openLabel: loc.settingsOpenExperimentalFeature(arkTitle),
+                      enabled: ark.enabled == true,
+                      onOpen: openFeature(SettingsItemId.ark),
+                      onChanged: ark.busy
+                          ? null
+                          : context.read<SettingsCubit>().setArkExperimental,
+                    ),
+                  if (silent != null &&
+                      silent.showSwitch &&
+                      silent.enabled != null)
+                    SettingsExperimentalFeatureRow(
+                      icon: Icons.visibility_off_outlined,
+                      title: loc.settingsSilentPaymentsTitle,
+                      openLabel: loc.settingsOpenExperimentalFeature(
+                        loc.settingsSilentPaymentsTitle,
+                      ),
+                      enabled: silent.enabled == true,
+                      onOpen: openFeature(SettingsItemId.sp),
+                      onChanged: silent.busy
+                          ? null
+                          : (enabled) async {
+                              if (!enabled &&
+                                  !await confirmSettingsChangeInSheet(
+                                    context,
+                                    title:
+                                        loc.settingsSilentExperimentalOffTitle,
+                                    message: loc
+                                        .settingsSilentExperimentalOffMessage,
+                                    confirmLabel:
+                                        loc.settingsExperimentalTurnOff,
+                                    cancelLabel: loc.errorReportingCancelButton,
+                                  )) {
+                                return;
+                              }
+                              if (!context.mounted) return;
+                              await context
+                                  .read<SettingsCubit>()
+                                  .setSilentExperimental(enabled);
+                            },
+                    ),
+                  for (final build
+                      in switches?.switches ?? const <WidgetBuilder>[])
                     build(context),
+                ],
                 for (final item in items.inOrder(
                   SettingsItemSection.experimental,
                   const [SettingsItemId.testnetCredentials],

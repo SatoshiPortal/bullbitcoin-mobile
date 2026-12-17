@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} aç",
+  "settingsSilentExperimentalOffTitle": "Silent Payments kapatılsın mı?",
+  "settingsSilentExperimentalOffMessage": "Silent Payments cüzdanınız iptal edilecek ve tarama duracaktır.",
   "translationWarningContributeButton": "Çevirileri Geliştirmeye Yardım",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

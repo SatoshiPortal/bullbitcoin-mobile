@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Открыть {feature}",
+  "settingsSilentExperimentalOffTitle": "Отключить Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Ваш кошелёк Silent Payments будет отозван, и сканирование остановится.",
   "translationWarningTitle": "Переводы, созданные ИИ",
   "translationWarningDescription": "Большинство переводов в этом приложении были созданы с помощью ИИ и могут содержать неточности. Если вы заметили ошибки или хотите помочь улучшить переводы, вы можете отправить исправление в наш репозиторий на GitHub.",
   "translationWarningContributeButton": "Помочь улучшить переводы",

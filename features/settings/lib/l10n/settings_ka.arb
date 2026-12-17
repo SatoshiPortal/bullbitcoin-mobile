@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature}-ის გახსნა",
+  "settingsSilentExperimentalOffTitle": "გამოირთოს Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "თქვენი Silent Payments საფულე გაუქმდება და სკანირება შეწყდება.",
   "translationWarningTitle": "AI-გენერირებული თარგმანები",
   "translationWarningDescription": "ამ აპლიკაციის თარგმანების უმეტესობა შექმნილია AI-ის მეშვეობით და შესაძლოა შეიცავდეს უზუსტობებს. თუ შეამჩნევთ რაიმე შეცდომას ან გსურთ დაგვეხმაროთ თარგმანების გაუმჯობესებაში, შეგიძლიათ წარადგინოთ გასწორება ჩვენს GitHub რეპოზიტორიში.",
   "translationWarningContributeButton": "დაგვეხმარეთ თარგმანების გაუმჯობესებაში",

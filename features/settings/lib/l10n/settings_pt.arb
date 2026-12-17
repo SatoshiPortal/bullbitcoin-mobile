@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Abrir {feature}",
+  "settingsSilentExperimentalOffTitle": "Desativar Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "A tua carteira Silent Payments será revogada e a pesquisa será interrompida.",
   "translationWarningTitle": "Traduções geradas por IA",
   "translationWarningDescription": "A maioria das traduções neste aplicativo foram geradas usando IA e podem conter imprecisões. Se notar erros ou quiser ajudar a melhorar as traduções, pode submeter uma correção no nosso repositório GitHub.",
   "translationWarningContributeButton": "Ajudar a melhorar traduções",

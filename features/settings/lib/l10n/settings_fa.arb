@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "باز کردن {feature}",
+  "settingsSilentExperimentalOffTitle": "Silent Payments خاموش شود؟",
+  "settingsSilentExperimentalOffMessage": "کیف پول Silent Payments شما لغو می‌شود و اسکن متوقف می‌شود.",
   "translationWarningContributeButton": "کمک به بهبود ترجمه",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

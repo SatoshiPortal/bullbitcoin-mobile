@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} খুলুন",
+  "settingsSilentExperimentalOffTitle": "Silent Payments বন্ধ করবেন?",
+  "settingsSilentExperimentalOffMessage": "আপনার Silent Payments ওয়ালেট বাতিল হবে এবং স্ক্যান বন্ধ হয়ে যাবে।",
   "@@locale": "bn",
   "translationWarningContributeButton": "অনুবাদ উন্নত করতে সাহায্য করুন",
   "@translationWarningContributeButton": {

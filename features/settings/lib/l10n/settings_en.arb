@@ -1,4 +1,13 @@
 {
+  "settingsOpenExperimentalFeature": "Open {feature}",
+  "@settingsOpenExperimentalFeature": {
+    "description": "Accessibility label for opening an experimental feature, distinct from its on/off switch.",
+    "placeholders": {"feature": {"type": "String"}}
+  },
+  "settingsSilentExperimentalOffTitle": "Turn off Silent Payments?",
+  "@settingsSilentExperimentalOffTitle": {"description": "Confirmation title when turning off just Silent Payments."},
+  "settingsSilentExperimentalOffMessage": "Your Silent Payments wallet will be revoked and scanning will stop.",
+  "@settingsSilentExperimentalOffMessage": {"description": "Explanation when turning off just Silent Payments."},
   "@@locale": "en",
   "translationWarningTitle": "AI-Generated Translations",
   "@translationWarningTitle": {

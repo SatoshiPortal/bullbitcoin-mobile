@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} खोलें",
+  "settingsSilentExperimentalOffTitle": "Silent Payments बंद करें?",
+  "settingsSilentExperimentalOffMessage": "आपका Silent Payments वॉलेट रद्द कर दिया जाएगा और स्कैनिंग बंद हो जाएगी।",
   "@@locale": "hi",
   "translationWarningContributeButton": "अनुवाद सुधारने में सहायता करें",
   "@translationWarningContributeButton": {

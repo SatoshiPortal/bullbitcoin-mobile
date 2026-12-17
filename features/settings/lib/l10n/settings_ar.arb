@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "افتح {feature}",
+  "settingsSilentExperimentalOffTitle": "هل تريد إيقاف Silent Payments؟",
+  "settingsSilentExperimentalOffMessage": "سيتم إلغاء محفظة Silent Payments الخاصة بك وسيتوقف الفحص.",
   "translationWarningContributeButton": "تحسين الترجمة التحريرية",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"

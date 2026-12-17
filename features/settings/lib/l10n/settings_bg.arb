@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Отвори {feature}",
+  "settingsSilentExperimentalOffTitle": "Да изключим ли Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Портфейлът ти за Silent Payments ще бъде отменен и сканирането ще спре.",
   "translationWarningTitle": "Преводи, генерирани от ИИ",
   "@translationWarningTitle": {
     "description": "Title for the AI translation warning bottom sheet"

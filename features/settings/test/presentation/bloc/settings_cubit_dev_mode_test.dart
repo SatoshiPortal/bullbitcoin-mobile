@@ -3,6 +3,7 @@ import 'package:settings/testing.dart';
 import 'dart:async';
 
 import 'package:preferences/preferences.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkFeatureStorageFailure;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,7 @@ void main() {
   late _MockSetIsSuperuserUsecase setIsSuperuserUsecase;
   late _MockSetIsDevModeUsecase setIsDevModeUsecase;
   late _MockRevokeSpWalletUsecase revokeSpWalletUsecase;
+  late int arkExperimentalWrites;
   late _MockCheckSpWalletSetupUsecase checkSpWalletSetupUsecase;
   late SettingsCubit cubit;
   late _SetAmountMode setAmountMode;
@@ -100,6 +102,7 @@ void main() {
     setIsSuperuserUsecase = _MockSetIsSuperuserUsecase();
     setIsDevModeUsecase = _MockSetIsDevModeUsecase();
     revokeSpWalletUsecase = _MockRevokeSpWalletUsecase();
+    arkExperimentalWrites = 0;
     checkSpWalletSetupUsecase = _MockCheckSpWalletSetupUsecase();
 
     when(() => setIsDevModeUsecase.execute(any()))
@@ -128,6 +131,11 @@ void main() {
       setIsDevModeUsecase: setIsDevModeUsecase,
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
       revokeSpWalletUsecase: revokeSpWalletUsecase,
+      setArkExperimentalUsecase: SetArkExperimentalUsecase((enabled) async {
+        expect(enabled, false);
+        arkExperimentalWrites++;
+        return const Err(ArkFeatureStorageFailure());
+      }),
       checkSpWalletSetupUsecase: checkSpWalletSetupUsecase,
       setErrorReportingUsecase: _MockSetErrorReportingUsecase(),
       setScreenCaptureProtectionUsecase:
@@ -144,6 +152,35 @@ void main() {
   });
 
   tearDown(() => cubit.close());
+
+  test('Silent opt-out uses one owner command and refreshes setup even if saving fails', () async {
+    const failure = SettingsStorageFailure('Opt-out write failed');
+    cubit.emit(
+      cubit.state.copyWith(storedSettings: _settings(), isSpWalletSetup: true),
+    );
+    when(() => revokeSpWalletUsecase.setExperimental(false))
+        .thenAnswer((_) async => const Err(failure));
+    await cubit.setSilentExperimental(false);
+    expect(cubit.state.failure, same(failure));
+    expect(cubit.state.isSpWalletSetup, false);
+    expect(cubit.state.isDevModeEnabled, true);
+    verifyInOrder([
+      () => revokeSpWalletUsecase.setExperimental(false),
+      checkSpWalletSetupUsecase.execute,
+    ]);
+    verifyNever(revokeSpWalletUsecase.execute);
+  });
+
+  test(
+    'Ark write failure stays in Settings state without revoking SP',
+    () async {
+      cubit.emit(cubit.state.copyWith(storedSettings: _settings()));
+      await cubit.setArkExperimental(false);
+      expect(cubit.state.failure, isA<SettingsStorageFailure>());
+      expect(arkExperimentalWrites, 1);
+      verifyZeroInteractions(revokeSpWalletUsecase);
+    },
+  );
 
   test('currency completion preserves the persisted input mode and Undo preserves currency', () async {
     cubit.emit(cubit.state.copyWith(storedSettings: _settings()));

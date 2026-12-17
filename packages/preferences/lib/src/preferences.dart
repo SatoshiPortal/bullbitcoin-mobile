@@ -234,6 +234,19 @@ class Preferences implements domain.SettingsRepository {
     ),
   );
 
+  /// Live projection of the network and developer consent, including startup
+  /// writes made before the Settings UI exists.
+  Stream<Result<domain.DeveloperEnvironmentPreferences, PreferencesFailure>>
+  watchDeveloperEnvironment() => _settingsDatasource
+      .watchSettings()
+      .asyncMap((_) => readDeveloperEnvironment())
+      .distinct(
+        (previous, next) => switch ((previous, next)) {
+          (Ok(value: final before), Ok(value: final after)) => before == after,
+          _ => false,
+        },
+      );
+
   @override
   @useResult
   Future<Result<domain.TorProxyPreferences, PreferencesFailure>>

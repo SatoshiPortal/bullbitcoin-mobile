@@ -24,6 +24,7 @@ dependencies:
   meta: ^1.17.0
   path_provider: ^2.1.5
   preferences:
+  shared_preferences: ^2.3.0
   primitives:
   rust_bindings:
   secrets:

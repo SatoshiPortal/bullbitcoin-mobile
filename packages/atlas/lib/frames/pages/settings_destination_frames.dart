@@ -58,6 +58,8 @@ class SettingsDangerZoneFrame extends StatefulWidget {
 class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
   bool experimental = true;
   bool dataBackup = false;
+  bool arkEnabled = true;
+  bool silentEnabled = true;
   String? selectedNetwork;
 
   @override
@@ -106,17 +108,36 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                     ),
                   ),
                 ),
-                if (network == 'Regtest')
-                  SettingsListRow(
+                if (experimental && network == 'Regtest')
+                  SettingsExperimentalFeatureRow(
                     icon: arkSettingsEntry.icon,
                     title: arkSettingsEntry.title,
-                    onTap: () => arkSettingsEntry.open(context),
+                    openLabel: 'Open Ark',
+                    enabled: arkEnabled,
+                    onOpen: () => arkSettingsEntry.open(context),
+                    onChanged: (enabled) =>
+                        setPageState(() => arkEnabled = enabled),
                   ),
                 if (experimental && network != 'Regtest')
-                  SettingsListRow(
+                  SettingsExperimentalFeatureRow(
                     icon: silent.icon,
                     title: silent.title,
-                    onTap: () => silent.open(context),
+                    openLabel: 'Open Silent Payments',
+                    enabled: silentEnabled,
+                    onOpen: () => silent.open(context),
+                    onChanged: (enabled) async {
+                      if (!enabled &&
+                          !await confirmSettingsChangeInSheet(
+                            context,
+                            title: 'Turn off Silent Payments?',
+                            message: 'Your Silent Payments wallet will be revoked and scanning will stop.',
+                            confirmLabel: 'Turn off',
+                            cancelLabel: 'Cancel',
+                          )) {
+                        return;
+                      }
+                      if (mounted) setPageState(() => silentEnabled = enabled);
+                    },
                   ),
                 if (experimental)
                   SettingsListRow(
