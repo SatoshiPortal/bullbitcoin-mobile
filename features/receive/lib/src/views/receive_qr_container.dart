@@ -95,7 +95,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
               shareLabel: loc.detailsShare,
               onShare: AddressIdentifierSheet.shareAction(
                 context,
-                address: address,
+                address: clipboard,
                 failureMessage: loc.oopsSomethingWentWrong,
               ),
               explorerLabel: onExplorer == null

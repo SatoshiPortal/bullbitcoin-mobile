@@ -22,6 +22,70 @@ void main() {
     expect(usecase.execute(wallets: [unknown], request: request), isA<Err>());
   });
 
+  group('sending to one of my wallets', () {
+    String? pick(List<SendSource> wallets, {int? amountSat}) =>
+        switch (usecase.execute(
+          wallets: wallets,
+          request: request,
+          amountSat: amountSat,
+          recipientWalletId: 'recipient',
+        )) {
+          Ok(:final value) => value.id,
+          Err() => null,
+        };
+
+    test('another funded wallet pays before the recipient wallet', () {
+      expect(
+        pick([
+          _wallet(id: 'recipient', balanceSat: 100000, isDefault: true),
+          _wallet(id: 'other', balanceSat: 100000),
+        ], amountSat: 5000),
+        'other',
+      );
+    });
+
+    test('a funded wallet on another network pays before it too', () {
+      expect(
+        pick([
+          _wallet(id: 'recipient', balanceSat: 100000, isDefault: true),
+          _wallet(
+            id: 'liquid',
+            balanceSat: 100000,
+            network: LiquidNetwork.mainnet,
+          ),
+        ]),
+        'liquid',
+      );
+    });
+
+    test('the recipient wallet pays itself when it is the only one', () {
+      expect(
+        pick([_wallet(id: 'recipient', balanceSat: 100000, isDefault: true)]),
+        'recipient',
+      );
+    });
+
+    test('an empty other wallet does not win over the recipient wallet', () {
+      expect(
+        pick([
+          _wallet(id: 'recipient', balanceSat: 100000, isDefault: true),
+          _wallet(id: 'empty', balanceSat: 0),
+        ]),
+        'recipient',
+      );
+    });
+
+    test('another wallet that cannot cover the amount is passed over', () {
+      expect(
+        pick([
+          _wallet(id: 'recipient', balanceSat: 100000, isDefault: true),
+          _wallet(id: 'poor', balanceSat: 100),
+        ], amountSat: 5000),
+        'recipient',
+      );
+    });
+  });
+
   test('prefers the default wallet on the request network', () async {
     final result = usecase.execute(
       wallets: [

@@ -49,6 +49,22 @@ final class BullQrCode extends StatelessWidget {
   }) : assert(size > 0 && size < double.infinity),
        assert(quietZone >= 0);
 
+  /// The code at [level], or null when [data] does not fit it.
+  QrCode? _encode(int level) {
+    final validated = QrValidator.validate(
+      data: data,
+      errorCorrectionLevel: level,
+    );
+    final qr = validated.qrCode;
+    if (!validated.isValid || qr == null) return null;
+    try {
+      QrImage.withMaskPattern(qr, 0);
+    } on InputTooLongException {
+      return null;
+    }
+    return qr;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
@@ -60,19 +76,12 @@ final class BullQrCode extends StatelessWidget {
         ),
       );
       if (data.isEmpty) return unavailable();
-      final validated = QrValidator.validate(
-        data: data,
-        errorCorrectionLevel: logo == null
-            ? QrErrorCorrectLevel.L
-            : QrErrorCorrectLevel.H,
-      );
-      final qr = validated.qrCode;
-      if (!validated.isValid || qr == null) return unavailable();
-      try {
-        QrImage.withMaskPattern(qr, 0);
-      } on InputTooLongException {
-        return unavailable();
-      }
+      // The mark needs the highest error correction, which holds less than
+      // half the data: a payload too long for it keeps its code and loses
+      // the mark.
+      final marked = logo == null ? null : _encode(QrErrorCorrectLevel.H);
+      final qr = marked ?? _encode(QrErrorCorrectLevel.L);
+      if (qr == null) return unavailable();
       // Match the pinned painter's half-logical-pixel module rounding without
       // expanding beyond the available square or consuming the quiet zone.
       final margin = 2 * quietZone;
@@ -101,7 +110,7 @@ final class BullQrCode extends StatelessWidget {
         ),
       );
       final label = semanticsLabel;
-      final mark = logo;
+      final mark = marked == null ? null : logo;
       // About a fifth of the code: well inside what high error correction
       // restores, on a white square that clears the modules beneath it.
       final markSide = (qr.moduleCount * 0.22).ceil() * step;

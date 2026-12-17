@@ -8355,6 +8355,50 @@ void main() {
       await sending;
       expect(cubit.state.step, SendStep.amount);
       expect(cubit.state.copiedRawPaymentRequest, isNot('fresh'));
+      expect(cubit.state.loadingBestWallet, isFalse);
+    });
+
+    test(
+      'a late address cannot replace a recipient entered meanwhile',
+      () async {
+        final cubit = start();
+        final sending = cubit.sendToOwnWallet('destination');
+        when(() => detectBitcoinStringUsecase.execute(data: 'pasted'))
+            .thenThrow(Exception('not a payment request'));
+        await cubit.onChangedText('pasted');
+        pending.complete(const Ok('fresh'));
+        await sending;
+        expect(cubit.state.copiedRawPaymentRequest, 'pasted');
+        expect(cubit.state.loadingBestWallet, isFalse);
+      },
+    );
+
+    test('the source choice is told which wallet receives', () async {
+      when(() => detectBitcoinStringUsecase.execute(data: 'fresh')).thenAnswer(
+        (_) async =>
+            const PaymentRequest.bitcoin(address: 'fresh', isTestnet: false),
+      );
+      when(
+        () => bestWalletUsecase.execute(
+          wallets: any(named: 'wallets'),
+          request: any(named: 'request'),
+          amountSat: any(named: 'amountSat'),
+          recipientWalletId: any(named: 'recipientWalletId'),
+        ),
+      ).thenReturn(const Err(SendInsufficientBalanceFailure()));
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      pending.complete(const Ok('fresh'));
+      await sending;
+      await cubit.continueOnAddressConfirmed();
+      verify(
+        () => bestWalletUsecase.execute(
+          wallets: any(named: 'wallets'),
+          request: any(named: 'request'),
+          amountSat: any(named: 'amountSat'),
+          recipientWalletId: 'destination',
+        ),
+      ).called(1);
     });
 
     test('asks for no address outside the recipient step', () async {

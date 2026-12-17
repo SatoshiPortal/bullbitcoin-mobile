@@ -12,17 +12,26 @@ class SelectBestWalletUsecase {
   /// attempts stay silent: `_selectLiquidThenBitcoin` runs two of them, so
   /// logging per attempt reported a warning for a selection that then
   /// succeeded, and two warnings for one that failed.
+  ///
+  /// [recipientWalletId] names the user's own wallet the payment goes to
+  /// ("Send to one of my wallets"). Moving funds into a wallet means paying
+  /// from another one, so a funded other wallet is preferred; the recipient
+  /// wallet pays itself only when no other wallet can.
   @useResult
   Result<SendSource, SendFailure> execute({
     required List<SendSource> wallets,
     required PaymentRequest request,
     int? amountSat,
+    String? recipientWalletId,
   }) {
-    final result = _select(
-      wallets: wallets,
-      request: request,
-      amountSat: amountSat,
-    );
+    final result =
+        _selectOther(
+          wallets: wallets,
+          request: request,
+          amountSat: amountSat,
+          recipientWalletId: recipientWalletId,
+        ) ??
+        _select(wallets: wallets, request: request, amountSat: amountSat);
     if (result case Err(:final failure)) {
       log.warning(
         'No wallet selected for this payment',
@@ -30,6 +39,31 @@ class SelectBestWalletUsecase {
       );
     }
     return result;
+  }
+
+  /// A funded wallet other than the recipient one, or null when there is
+  /// none. The plain selection accepts an empty wallet for a request without
+  /// an amount, which must not win over a funded recipient wallet.
+  Result<SendSource, SendFailure>? _selectOther({
+    required List<SendSource> wallets,
+    required PaymentRequest request,
+    required int? amountSat,
+    required String? recipientWalletId,
+  }) {
+    if (recipientWalletId == null) return null;
+    final selection = _select(
+      wallets: [
+        for (final wallet in wallets)
+          if (wallet.id != recipientWalletId) wallet,
+      ],
+      request: request,
+      amountSat: amountSat,
+    );
+    if (selection case Ok(:final value)) {
+      final balance = value.balanceSat;
+      if (balance != null && balance > BigInt.zero) return selection;
+    }
+    return null;
   }
 
   Result<SendSource, SendFailure> _select({

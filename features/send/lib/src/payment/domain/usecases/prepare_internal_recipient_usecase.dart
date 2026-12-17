@@ -59,7 +59,7 @@ class PrepareInternalRecipientUsecase {
   }) async {
     if (!wallets.any((wallet) => wallet.id == walletId)) {
       return const Err(
-        SendAddressNetworkMismatchFailure('own wallet unavailable'),
+        SendInvalidPaymentRequestFailure(logMessage: 'own wallet unavailable'),
       );
     }
     final result = await _receive.nextUnusedAddress(
