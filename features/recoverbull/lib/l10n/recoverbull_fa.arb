@@ -729,5 +729,15 @@
   "recoverbullContinueWithoutPassphraseWarning": "یک کیف پول دیگر باز شود؟ به احتمال زیاد خالی است. این کار کیف پول موجود در پشتیبان شما را بازیابی نمی‌کند.",
   "recoverbullPassphraseVerify": "تأیید",
   "torTitle": "Tor",
-  "recoverbullScrambleKeypadHint": "با هر لمس ارقام را جابه‌جا کن"
+  "recoverbullScrambleKeypadHint": "با هر لمس ارقام را جابه‌جا کن",
+  "recoverbullVaultIntroTitle": "خزانه رمزنگاری‌شده",
+  "recoverbullNotSetUp": "تنظیم نشده",
+  "recoverbullVaultIntroDescription": "یک نسخه رمزنگاری‌شده از کیف پول شما در فضای ابری خودتان. PIN شما و کلیدی از سرور کلید Bull Bitcoin آن را باز می‌کنند. هیچ‌کدام به‌تنهایی کار نمی‌کند.",
+  "recoverbullKeyServerSection": "سرور کلید",
+  "recoverbullKeyServerChange": "تغییر",
+  "recoverbullKeyServerStatus": "وضعیت",
+  "recoverbullServerUrl": "نشانی URL سرور",
+  "recoverbullKeyServerUnreachableTitle": "سرور کلید در دسترس نیست",
+  "recoverbullKeyServerUnreachableBody": "اتصال از طریق Tor شکست خورد. اتصال خود را بررسی کنید، سرور را تغییر دهید یا بعداً دوباره تلاش کنید.",
+  "recoverbullSetUpVault": "راه‌اندازی خزانه"
 }
