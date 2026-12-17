@@ -16,6 +16,7 @@ import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:settings/settings.dart' show SettingsLocalizations;
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/widgets/setup_step.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/src/widgets/wizard_network_control.dart';
 
@@ -367,6 +368,34 @@ void main() {
       expect(find.text('Network'), findsOneWidget);
       expect(find.text('Metadata backup'), findsNothing);
     });
+
+    testWidgets(
+      're-entering the step with testnet chosen opens it at the top',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await developerNetwork(tester);
+        await chooseTestnet(tester);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await openSetup(tester);
+
+        final pages = tester.widget<PageView>(find.byType(PageView));
+        expect(pages.controller?.page, 1);
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SetupStep),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scrollable.position.pixels, 0);
+        final top = tester.getTopLeft(find.text('Usage statistics')).dy;
+        expect(top, lessThan(300));
+      },
+    );
 
     testWidgets('shows its whole French detail on a small screen', (
       tester,

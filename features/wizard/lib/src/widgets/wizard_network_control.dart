@@ -91,7 +91,7 @@ Future<bool> confirmDeveloperNetwork(BuildContext context) async {
 /// The Screen Privacy and Network section appended to the settings step once
 /// the superuser mode is unlocked. A pre-initialization choice; no application
 /// services are opened here.
-class WizardSuperuserOptions extends StatelessWidget {
+class WizardSuperuserOptions extends StatefulWidget {
   const WizardSuperuserOptions({
     super.key,
     required this.screenPrivacy,
@@ -129,13 +129,39 @@ class WizardSuperuserOptions extends StatelessWidget {
   final RegtestProfile? Function() regtestProfileResolver;
 
   @override
+  State<WizardSuperuserOptions> createState() => _WizardSuperuserOptionsState();
+}
+
+class _WizardSuperuserOptionsState extends State<WizardSuperuserOptions> {
+  final _dataBackupKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(WizardSuperuserOptions oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Only a row that appears while the step is open is brought into view:
+    // opening the step with the network already chosen keeps its top.
+    if (oldWidget.network == Environment.mainnet &&
+        widget.network != Environment.mainnet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = _dataBackupKey.currentContext;
+        if (!mounted || row == null) return;
+        Scrollable.ensureVisible(
+          row,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: const Duration(milliseconds: 200),
+        );
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final loc = SettingsLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Gap(BullSpacing.lg),
-        BullSectionHeader(title: title),
+        BullSectionHeader(title: widget.title),
         BullListGroup(
           children: [
             MergeSemantics(
@@ -146,13 +172,13 @@ class WizardSuperuserOptions extends StatelessWidget {
                   title: loc.settingsScreenPrivacyTitle,
                   contentPadding: EdgeInsets.zero,
                   trailing: BullSwitch(
-                    value: screenPrivacy,
-                    onChanged: onScreenPrivacyPicked,
+                    value: widget.screenPrivacy,
+                    onChanged: widget.onScreenPrivacyPicked,
                   ),
                 ),
               ),
             ),
-            if (allowDeveloperNetwork)
+            if (widget.allowDeveloperNetwork)
               Semantics(
                 identifier: 'wizard.network.selector',
                 child: BullSettingsEntryItem(
@@ -161,7 +187,7 @@ class WizardSuperuserOptions extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   trailing: BullPickerChip<Environment>(
                     tooltip: loc.networkSelectorTitle,
-                    value: network,
+                    value: widget.network,
                     items: [
                       BullPickerItem(
                         value: Environment.mainnet,
@@ -171,31 +197,30 @@ class WizardSuperuserOptions extends StatelessWidget {
                         value: Environment.testnet,
                         label: loc.electrumTestnet,
                       ),
-                      if (regtestProfileResolver() != null)
+                      if (widget.regtestProfileResolver() != null)
                         BullPickerItem(
                           value: Environment.regtest,
                           label: loc.electrumRegtest,
                         ),
                     ],
-                    onChanged: onNetworkPicked,
+                    onChanged: widget.onNetworkPicked,
                   ),
                 ),
               ),
-            if (network != Environment.mainnet)
-              _ScrollIntoViewOnAppear(
-                child: Semantics(
-                  identifier: 'wizard.data_backup',
-                  child: BullSettingsEntryItem(
-                    icon: Icons.cloud_upload_outlined,
-                    title: dataBackupTitle,
-                    subtitle: dataBackupDetail,
-                    subtitleMaxLines: 4,
-                    contentPadding: EdgeInsets.zero,
-                    trailing: BullSwitch(
-                      value: dataBackup,
-                      semanticLabel: dataBackupTitle,
-                      onChanged: onDataBackupPicked,
-                    ),
+            if (widget.network != Environment.mainnet)
+              Semantics(
+                key: _dataBackupKey,
+                identifier: 'wizard.data_backup',
+                child: BullSettingsEntryItem(
+                  icon: Icons.cloud_upload_outlined,
+                  title: widget.dataBackupTitle,
+                  subtitle: widget.dataBackupDetail,
+                  subtitleMaxLines: 4,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullSwitch(
+                    value: widget.dataBackup,
+                    semanticLabel: widget.dataBackupTitle,
+                    onChanged: widget.onDataBackupPicked,
                   ),
                 ),
               ),
@@ -204,33 +229,4 @@ class WizardSuperuserOptions extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Brings its child fully into view when it first appears, so a row added
-/// below the fold is not left cut by the pinned footer.
-class _ScrollIntoViewOnAppear extends StatefulWidget {
-  const _ScrollIntoViewOnAppear({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_ScrollIntoViewOnAppear> createState() =>
-      _ScrollIntoViewOnAppearState();
-}
-
-class _ScrollIntoViewOnAppearState extends State<_ScrollIntoViewOnAppear> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      Scrollable.ensureVisible(
-        context,
-        duration: const Duration(milliseconds: 200),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
