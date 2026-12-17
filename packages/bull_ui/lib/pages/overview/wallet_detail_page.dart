@@ -368,7 +368,7 @@ class WalletDetailConsolidationNotice extends StatelessWidget {
             decoration: BoxDecoration(
               color: dark ? colors.surfaceContainer : colors.onSurfaceFixed,
               border: dark ? Border.all(color: colors.outlineVariant) : null,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(context.bullShapes.card),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
