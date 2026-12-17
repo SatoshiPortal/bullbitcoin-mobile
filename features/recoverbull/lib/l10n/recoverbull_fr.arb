@@ -10,7 +10,7 @@
   "recoverbullSecureBackup": "Sécurise ta sauvegarde",
   "backupWalletHowToDecideVaultCloudRecommendationText": "tu veux t'assurer de ne jamais perdre l'accès à ton fichier de coffre-fort même si tu perds tes appareils.",
   "recoverbullPassword": "Mot de passe",
-  "recoverbullReenterRequired": "Saisis à nouveau ton {inputType}",
+  "recoverbullReenterRequired": "Saisis à nouveau : {inputType}",
   "@recoverbullReenterRequired": {
     "placeholders": {
       "inputType": {
@@ -20,7 +20,7 @@
   },
   "backupWalletHowToDecideVaultCustomRecommendationText": "tu es confiant de ne pas perdre le fichier du coffre-fort et qu'il restera accessible si tu perds ton téléphone.",
   "recoverbullSelectGoogleDrive": "Google Drive",
-  "recoverbullEnterInput": "Entre ton {inputType}",
+  "recoverbullEnterInput": "Saisie : {inputType}",
   "@recoverbullEnterInput": {
     "placeholders": {
       "inputType": {
@@ -42,7 +42,7 @@
   "recoverbullSwitchToPIN": "Choisir un NIP plutôt",
   "recoverbullPleaseWait": "Patiente pendant que nous établissons une connexion sécurisée...",
   "recoverbullPhaseNetworkInfo": "Récupération des informations du réseau",
-  "recoverbullReenterConfirm": "Saisis à nouveau ton {inputType} pour confirmer.",
+  "recoverbullReenterConfirm": "Pour confirmer, saisis à nouveau : {inputType}.",
   "@recoverbullReenterConfirm": {
     "placeholders": {
       "inputType": {
@@ -73,7 +73,7 @@
   "recoverbullProviderSaveFailed": "Ta clé de récupération est enregistrée, mais le fichier du coffre-fort n'a pas pu être sauvegardé. Essaie de le sauvegarder à nouveau.",
   "recoverbullSelectBackupFileNotValidError": "Le fichier de sauvegarde RecoverBull n'est pas valide",
   "recoverbullErrorFetchKeyFailed": "Échec de la récupération de la clé du coffre-fort depuis le serveur",
-  "recoverbullEnterToView": "Entre ton {inputType} pour voir ta clé de coffre-fort.",
+  "recoverbullEnterToView": "Pour voir ta clé de coffre-fort, saisis : {inputType}.",
   "@recoverbullEnterToView": {
     "placeholders": {
       "inputType": {
@@ -87,7 +87,7 @@
   "recoverbullSelectVaultProvider": "Sélectionne le fournisseur de coffre-fort",
   "recoverbullContinue": "Continuer",
   "recoverbullSettingsSave": "Enregistrer",
-  "recoverbullEnterToTest": "Entre ton {inputType} pour tester ton coffre-fort.",
+  "recoverbullEnterToTest": "Pour tester ton coffre-fort, saisis : {inputType}.",
   "@recoverbullEnterToTest": {
     "placeholders": {
       "inputType": {
@@ -182,7 +182,7 @@
   "recoverbullPasswordTooCommon": "Ce mot de passe est trop courant. Choisis-en un autre",
   "recoverbullServerTorNotice": "Nous nous connecterons à ce serveur via Tor",
   "backupWalletHowToDecideVaultCustomLocation": "Un emplacement personnalisé peut être beaucoup plus sécurisé, selon l'emplacement que tu choisis. Tu dois également t'assurer de ne pas perdre le fichier de sauvegarde ou de perdre l'appareil sur lequel ton fichier de sauvegarde est stocké.",
-  "recoverbullEnterToDecrypt": "Entre ton {inputType} pour déchiffrer ton coffre-fort.",
+  "recoverbullEnterToDecrypt": "Pour déchiffrer ton coffre-fort, saisis : {inputType}.",
   "@recoverbullEnterToDecrypt": {
     "placeholders": {
       "inputType": {
