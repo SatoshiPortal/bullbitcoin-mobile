@@ -74,8 +74,8 @@ void main() {
     await tester.pumpAndSettle();
     await expectFrameRefresh(
       tester,
-      first: find.text('Exit requested'),
-      slow: row,
+      first: find.text('Exit started'),
+      slow: find.byType(ArkReviewAmount),
     );
   });
 }
