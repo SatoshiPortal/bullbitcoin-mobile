@@ -133,9 +133,7 @@ void main() {
       expect(walletSettingsItemOrder, [
         SettingsItemId.payjoin,
         SettingsItemId.ark,
-        SettingsItemId.autoswap,
         SettingsItemId.swaps,
-        SettingsItemId.swapRestore,
         SettingsItemId.importWallet,
         SettingsItemId.electrum,
         SettingsItemId.mempool,
@@ -168,7 +166,11 @@ void main() {
         'Logs',
         'Source code',
       ]);
-      expect(items.byId(SettingsItemId.autoswap).title, 'Auto Swap');
+      expect(items.byId(SettingsItemId.swaps).title, 'Swaps');
+      expect(
+        items.byId(SettingsItemId.swaps).subtitle,
+        'Auto swap, routing, recovery',
+      );
       expect(items.byId(SettingsItemId.electrum).title, 'Electrum Server');
       expect(items.byId(SettingsItemId.mempool).title, 'Mempool Server');
     });
@@ -268,7 +270,10 @@ void main() {
         'watch-only wallet': SettingsItemId.importWallet,
         'transaction hex': SettingsItemId.broadcastTransaction,
         'collaborative transaction': SettingsItemId.payjoin,
-        'automatic swap': SettingsItemId.autoswap,
+        'automatic swap': SettingsItemId.swaps,
+        'swap provider': SettingsItemId.swaps,
+        'swap server': SettingsItemId.swaps,
+        'recover a swap': SettingsItemId.swaps,
         'personal node': SettingsItemId.electrum,
         'block explorer': SettingsItemId.mempool,
         'testing mode': SettingsItemId.testnetMode,

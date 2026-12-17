@@ -275,5 +275,14 @@
   "swapReviewQuoteAdjustment": "Ajustement du devis",
   "swapReviewTotalDebit": "Total débité",
   "swapReviewShare": "Partager",
-  "swapReviewViewInExplorer": "Voir dans l’explorateur"
+  "swapReviewViewInExplorer": "Voir dans l’explorateur",
+  "swapSettingsSubtitle": "Échange automatique, routage, récupération",
+  "swapSettingsAutoSwap": "Échange automatique",
+  "swapSettingsAutoSwapDescription": "Transfère des fonds d’Instant (Liquid) vers Bitcoin quand le solde devient élevé",
+  "swapSettingsAutoSwapSummary": "Au-delà de {trigger} → conserver {target} · max. {fee} · {wallet}",
+  "swapSettingsRouting": "Routage",
+  "swapSettingsProviderOverride": "Imposer un fournisseur",
+  "swapSettingsRecovery": "Récupération",
+  "swapSettingsRecover": "Récupérer un échange",
+  "swapSettingsRoutingRecoverySubtitle": "Routage, récupération"
 }

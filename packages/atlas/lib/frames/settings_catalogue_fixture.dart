@@ -175,24 +175,10 @@ const _settingsCatalogue = [
     sections: _wallet,
   ),
   SettingsCatalogueEntry(
-    'move-autoswap',
-    'Auto Swap',
-    Icons.swap_vertical_circle,
-    'autoswap|automatic swap|auto transfer|instant wallet balance',
-    sections: _wallet,
-  ),
-  SettingsCatalogueEntry(
     'move-swap-settings',
     'Swaps',
     Icons.swap_horiz,
-    'swaps|boltz|fallback provider|swap provider|lightning|liquid',
-    sections: _wallet,
-  ),
-  SettingsCatalogueEntry(
-    'move-swap-restore',
-    'Swap Restore',
-    Icons.restore,
-    'swap restore|recover swap|rescue swap|refund|stuck swap|boltz',
+    'swaps|boltz|fallback provider|swap provider|lightning|liquid|autoswap|automatic swap|auto transfer|instant wallet balance|swap restore|recover swap|rescue swap|refund|stuck swap',
     sections: _wallet,
   ),
   SettingsCatalogueEntry(

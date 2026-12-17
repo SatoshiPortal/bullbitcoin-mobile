@@ -474,5 +474,14 @@
   "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
   "transactionLabelServerNetworkFees": "Server Network Fees",
   "transactionDetailLabelTransferFee": "Takas Ücreti",
-  "swapConfirmFees": "Ücretler"
+  "swapConfirmFees": "Ücretler",
+  "swapSettingsSubtitle": "Otomatik takas, yönlendirme, kurtarma",
+  "swapSettingsAutoSwap": "Otomatik takas",
+  "swapSettingsAutoSwapDescription": "Bakiye yükseldiğinde varlıkları Instant (Liquid) cüzdanından Bitcoin’e aktar",
+  "swapSettingsAutoSwapSummary": "{trigger} üzeri → {target} kalsın · en fazla {fee} · {wallet}",
+  "swapSettingsRouting": "Yönlendirme",
+  "swapSettingsProviderOverride": "Sağlayıcıyı sabitle",
+  "swapSettingsRecovery": "Kurtarma",
+  "swapSettingsRecover": "Takas kurtar",
+  "swapSettingsRoutingRecoverySubtitle": "Yönlendirme, kurtarma"
 }

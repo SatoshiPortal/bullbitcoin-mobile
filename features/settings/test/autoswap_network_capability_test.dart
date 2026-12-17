@@ -9,15 +9,24 @@ void main() {
     NetworkEnv.testnet,
     NetworkEnv.regtest,
     NetworkEnv.signet,
+    null,
   ]) {
     test('automatic swap settings match support on $environment', () {
       final items = buildSettingsItems(
         localization: SettingsLocalizationsEn(),
         environment: environment,
       );
+      final swaps = items.byId(SettingsItemId.swaps);
       expect(
-        items.any((item) => item.id == SettingsItemId.autoswap),
+        swaps.keywords.contains('Auto swap'),
         environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet,
+      );
+      expect(swaps.keywords, contains('Recover a swap'));
+      expect(
+        swaps.subtitle,
+        environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet
+            ? 'Auto swap, routing, recovery'
+            : 'Routing, recovery',
       );
       if (environment == NetworkEnv.regtest) {
         expect(

@@ -157,5 +157,14 @@
   "transactionLabelReceiveNetworkFee": "Phí mạng nhận",
   "transactionLabelServerNetworkFees": "Phí mạng của máy chủ",
   "transactionDetailLabelTransferFee": "Phí swap",
-  "swapConfirmFees": "Phí"
+  "swapConfirmFees": "Phí",
+  "swapSettingsSubtitle": "Hoán đổi tự động, định tuyến, khôi phục",
+  "swapSettingsAutoSwap": "Hoán đổi tự động",
+  "swapSettingsAutoSwapDescription": "Chuyển tiền từ Instant (Liquid) sang Bitcoin khi số dư tăng cao",
+  "swapSettingsAutoSwapSummary": "Trên {trigger} → giữ lại {target} · tối đa {fee} · {wallet}",
+  "swapSettingsRouting": "Định tuyến",
+  "swapSettingsProviderOverride": "Chỉ định nhà cung cấp",
+  "swapSettingsRecovery": "Khôi phục",
+  "swapSettingsRecover": "Khôi phục một giao dịch hoán đổi",
+  "swapSettingsRoutingRecoverySubtitle": "Định tuyến, khôi phục"
 }

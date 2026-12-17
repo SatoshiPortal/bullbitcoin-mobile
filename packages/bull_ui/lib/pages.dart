@@ -213,10 +213,14 @@ export 'pages/move/swap_rescue_page.dart'
     show SwapRescueDetails, SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
+export 'pages/move/swaps_settings_page.dart'
+    show
+        SwapSettingAction,
+        SwapSettingChoice,
+        SwapSettingToggle,
+        SwapsSettingsPage;
 export 'pages/move/swap_server_editor_content.dart'
-    show SwapServerEditorContent, SwapServerEditorField;
-export 'pages/move/swap_settings_page.dart'
-    show SwapServerTestContent, SwapSettingsPage;
+    show SwapServerEditorContent, SwapServerEditorField, SwapServerTestContent;
 export 'pages/move/swap_page.dart'
     show
         SwapAmountField,

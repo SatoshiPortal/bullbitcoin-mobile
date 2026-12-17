@@ -1,13 +1,23 @@
 import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart' show FormatAmount, NetworkEnv;
 import 'package:swaps/swaps.dart'
-    show SwapRouteOverride, SwapServer, SwapsBoltzRejectedFailure;
+    show
+        AutoswapRecipientWalletRequiredFailure,
+        AutoswapUnsupportedNetworkFailure,
+        SwapRouteOverride,
+        SwapServer,
+        SwapServerCredentials,
+        SwapsBoltzRejectedFailure;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import '../autoswap/presentation/autoswap_failure_l10n.dart';
+import '../autoswap/presentation/autoswap_settings_cubit.dart';
 import '../presentation/swap_settings_cubit.dart';
 import '../presentation/swap_settings_failure_l10n.dart';
+import '../swap_feature.dart';
 import '../swap_l10n.dart';
 
 class SwapSettingsView extends StatelessWidget {
@@ -18,7 +28,28 @@ class SwapSettingsView extends StatelessWidget {
     final state = context.watch<SwapSettingsCubit>().state;
     final cubit = context.read<SwapSettingsCubit>();
     final canEdit = state.loaded && !state.saving;
+    final autoSwapCubit = context.watch<AutoSwapSettingsCubit>();
+    final autoSwap = autoSwapCubit.state;
+    final saved = autoSwap.settings;
+    final enabled = saved?.hasConsent ?? false;
+    final autoSwapFailure =
+        autoSwap.failure ??
+        autoSwap.amountThresholdFailure ??
+        autoSwap.triggerBalanceFailure ??
+        autoSwap.feeThresholdFailure;
     final copy = context.swapCopyForLocale;
+    Future<void> openEditor() async {
+      await SwapNavigation.openAutoSwapEditor(context);
+      if (!autoSwapCubit.isClosed) await autoSwapCubit.loadSettings();
+    }
+
+    final canRepair =
+        saved != null &&
+        !enabled &&
+        (autoSwapFailure is AutoswapRecipientWalletRequiredFailure ||
+            autoSwap.amountThresholdFailure != null ||
+            autoSwap.triggerBalanceFailure != null ||
+            autoSwap.feeThresholdFailure != null);
 
     return BlocListener<SwapSettingsCubit, SwapSettingsState>(
       listenWhen: (previous, current) =>
@@ -28,39 +59,118 @@ class SwapSettingsView extends StatelessWidget {
           BullSnackBar.show(context, message: failure.toTranslated(context));
         }
       },
-      child: SwapSettingsPage(
+      child: SwapsSettingsPage(
         title: copy.swapSettingsTitle,
         onBack: () => context.pop(),
-        fallbackLabel: copy.swapSettingsExchangeFallbackLabel,
-        fallbackDescription: copy.swapSettingsExchangeFallbackDescription,
-        fallbackEnabled: state.exchangeFallbackEnabled,
-        onFallbackChanged: canEdit ? cubit.setExchangeFallbackEnabled : null,
+        autoSwapHeading: copy.swapSettingsAutoSwap,
+        autoSwap: saved == null
+            ? null
+            : (
+                title: copy.swapSettingsAutoSwap,
+                detail: copy.swapSettingsAutoSwapDescription,
+                value: enabled,
+                onChanged: autoSwap.loading || autoSwap.saving
+                    ? null
+                    : (value) {
+                        autoSwapCubit.onEnabledToggleChanged(value);
+                        if (value) autoSwapCubit.updateSettings();
+                      },
+              ),
+        autoSwapStatus:
+            autoSwapFailure == null ||
+                autoSwapFailure is AutoswapUnsupportedNetworkFailure
+            ? null
+            : Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  BullInfoCard(
+                    description: autoSwapFailure.toTranslated(
+                      context,
+                      unit: autoSwap.bitcoinUnit,
+                    ),
+                    tagColor: context.bull.error,
+                    bgColor: context.bull.errorContainer,
+                  ),
+                  if (canRepair)
+                    BullButton.secondary(
+                      label: copy.autoswapSettingsTitle,
+                      onPressed: openEditor,
+                    ),
+                ],
+              ),
+        autoSwapEditor: enabled && saved != null
+            ? (
+                title: copy.autoswapSettingsTitle,
+                detail: copy.swapSettingsAutoSwapSummary(
+                  FormatAmount.sats(saved.triggerBalanceSats),
+                  FormatAmount.sats(saved.balanceThresholdSats),
+                  (NumberFormat.percentPattern(copy.localeName)
+                        ..maximumFractionDigits = 2)
+                      .format(saved.feeThresholdPercent / 100),
+                  autoSwap.availableBitcoinWallets
+                          .where(
+                            (wallet) =>
+                                wallet.id == autoSwap.selectedBitcoinWalletId,
+                          )
+                          .firstOrNull
+                          ?.swapWalletLabel(context) ??
+                      copy.autoswapRecipientWalletPlaceholder,
+                ),
+                onTap: autoSwap.loading || autoSwap.saving ? null : openEditor,
+              )
+            : null,
+        routingHeading: copy.swapSettingsRouting,
+        fallback: (
+          title: copy.swapSettingsExchangeFallbackLabel,
+          detail: copy.swapSettingsExchangeFallbackDescription,
+          value: state.exchangeFallbackEnabled,
+          onChanged: canEdit ? cubit.setExchangeFallbackEnabled : null,
+        ),
         server: state.canEditSwapServer
             ? (
                 title: copy.swapServerTitle,
-                host: state.isDefaultSwapServer
+                detail: state.isDefaultSwapServer
                     ? copy.swapServerDefault
                     : state.swapServer.host,
-                onEdit: canEdit ? () => _SwapServerEditor.show(context) : null,
-                test: _SwapServerTest(
-                  key: ValueKey(state.swapServer),
-                  server: state.swapServer,
-                ),
+                onTap: canEdit ? () => _SwapServerEditor.show(context) : null,
               )
             : null,
-        routeOverride: state.loaded && state.devModeEnabled
+        providerOverride: state.loaded && state.devModeEnabled
             ? (
-                title: copy.swapSettingsRouteOverrideTitle,
-                selector: _RouteOverrideSelector(
-                  key: ValueKey((state.routeOverride, state.failure)),
-                  value: state.routeOverride,
-                  onSelected: cubit.setRouteOverride,
-                ),
+                title: copy.swapSettingsProviderOverride,
+                options: [
+                  for (final override in SwapRouteOverride.values)
+                    _overrideLabel(context, override),
+                ],
+                selectedIndex: state.routeOverride.index,
+                onChanged: canEdit
+                    ? (index) => cubit.setRouteOverride(
+                        SwapRouteOverride.values[index],
+                      )
+                    : null,
               )
             : null,
+        recoveryHeading: copy.swapSettingsRecovery,
+        recovery: (
+          title: copy.swapSettingsRecover,
+          // Recoverability needs the provider's rescue-key lookup, not only the
+          // local swaps. Leave that network request to the recovery screen.
+          detail: null,
+          onTap: () => SwapNavigation.openRestore(context),
+        ),
       ),
     );
   }
+
+  String _overrideLabel(BuildContext context, SwapRouteOverride override) =>
+      switch (override) {
+        SwapRouteOverride.auto =>
+          context.swapCopyForLocale.swapSettingsRouteOverrideAuto,
+        SwapRouteOverride.boltzOnly =>
+          context.swapCopyForLocale.swapSettingsRouteOverrideBoltzOnly,
+        SwapRouteOverride.exchangeOnly =>
+          context.swapCopyForLocale.swapSettingsRouteOverrideExchangeOnly,
+      };
 }
 
 enum _SwapServerTestResult { answered, refused, unreachable }
@@ -68,9 +178,10 @@ enum _SwapServerTestResult { answered, refused, unreachable }
 /// Tests the stored server and keeps the outcome on the page, next to the
 /// server it is about, until the next test.
 class _SwapServerTest extends StatefulWidget {
-  const _SwapServerTest({super.key, required this.server});
+  const _SwapServerTest({required this.server, required this.canTest});
 
   final SwapServer server;
+  final bool canTest;
 
   @override
   State<_SwapServerTest> createState() => _SwapServerTestState();
@@ -100,7 +211,8 @@ class _SwapServerTestState extends State<_SwapServerTest> {
   @override
   Widget build(BuildContext context) {
     final copy = context.swapCopyForLocale;
-    final copyForResult = switch (_result) {
+    final result = widget.canTest ? _result : null;
+    final copyForResult = switch (result) {
       null => null,
       _SwapServerTestResult.answered => (
         copy.swapServerTestOkTitle,
@@ -118,52 +230,15 @@ class _SwapServerTestState extends State<_SwapServerTest> {
     return SwapServerTestContent(
       label: _testing ? copy.swapServerTesting : copy.swapServerTest,
       host: widget.server.host,
-      testing: _testing,
-      onTest: _testing ? null : _test,
+      testing: _testing && widget.canTest,
+      onTest: _testing || !widget.canTest ? null : _test,
       outcome: switch (copyForResult) {
         (final title, final detail) => (
-          answered: _result == _SwapServerTestResult.answered,
+          answered: result == _SwapServerTestResult.answered,
           title: title,
           detail: detail,
         ),
         null => null,
-      },
-    );
-  }
-}
-
-class _RouteOverrideSelector extends StatelessWidget {
-  const _RouteOverrideSelector({
-    super.key,
-    required this.value,
-    required this.onSelected,
-  });
-
-  final SwapRouteOverride value;
-  final ValueChanged<SwapRouteOverride> onSelected;
-
-  String _label(BuildContext context, SwapRouteOverride override) =>
-      switch (override) {
-        SwapRouteOverride.auto =>
-          context.swapCopyForLocale.swapSettingsRouteOverrideAuto,
-        SwapRouteOverride.boltzOnly =>
-          context.swapCopyForLocale.swapSettingsRouteOverrideBoltzOnly,
-        SwapRouteOverride.exchangeOnly =>
-          context.swapCopyForLocale.swapSettingsRouteOverrideExchangeOnly,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final labels = {
-      for (final override in SwapRouteOverride.values)
-        _label(context, override): override,
-    };
-    return BullSegmented(
-      items: labels.keys.toSet(),
-      initialValue: _label(context, value),
-      onSelected: (label) {
-        final override = labels[label];
-        if (override != null && override != value) onSelected(override);
       },
     );
   }
@@ -206,9 +281,10 @@ class _SwapServerEditor extends StatefulWidget {
 }
 
 class _SwapServerEditorState extends State<_SwapServerEditor> {
-  late String _input = widget.initial.host == widget.defaultServer.host
+  String get _savedInput => widget.initial.host == widget.defaultServer.host
       ? ''
       : widget.initial.host;
+  late String _input = _savedInput;
   late String _username = widget.initial.credentials?.username ?? '';
   late String _password = widget.initial.credentials?.password ?? '';
   late bool _credentialsAreStored = widget.initial.credentials != null;
@@ -242,7 +318,15 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final saving = context.select((SwapSettingsCubit c) => c.state.saving);
+    final state = context.watch<SwapSettingsCubit>().state;
+    final saving = state.saving;
+    final canTest =
+        !saving &&
+        state.swapServerEnvironment == widget.environment &&
+        state.swapServer == widget.initial &&
+        _input == _savedInput &&
+        SwapServerCredentials.of(username: _username, password: _password) ==
+            widget.initial.credentials;
     final copy = context.swapCopyForLocale;
     return SwapServerEditorContent(
       title: copy.swapServerTitle,
@@ -287,6 +371,7 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
           : () => _save(_input, username: _username, password: _password),
       resetLabel: copy.swapServerReset,
       onReset: saving ? null : () => _save(''),
+      connectionTest: _SwapServerTest(server: widget.initial, canTest: canTest),
     );
   }
 }

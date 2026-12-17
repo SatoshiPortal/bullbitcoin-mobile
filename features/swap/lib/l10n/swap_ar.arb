@@ -474,5 +474,14 @@
   "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
   "transactionLabelServerNetworkFees": "شبكة السيرفر",
   "transactionDetailLabelTransferFee": "رسوم المبادلة",
-  "swapConfirmFees": "الرسوم"
+  "swapConfirmFees": "الرسوم",
+  "swapSettingsSubtitle": "المبادلة التلقائية، التوجيه، الاسترداد",
+  "swapSettingsAutoSwap": "المبادلة التلقائية",
+  "swapSettingsAutoSwapDescription": "انقل الأموال من المحفظة الفورية (Liquid) إلى بيتكوين عندما يرتفع الرصيد",
+  "swapSettingsAutoSwapSummary": "فوق {trigger} ← احتفظ بـ {target} · الحد الأقصى {fee} · {wallet}",
+  "swapSettingsRouting": "التوجيه",
+  "swapSettingsProviderOverride": "تحديد المزوّد",
+  "swapSettingsRecovery": "الاسترداد",
+  "swapSettingsRecover": "استرداد مبادلة",
+  "swapSettingsRoutingRecoverySubtitle": "التوجيه، الاسترداد"
 }

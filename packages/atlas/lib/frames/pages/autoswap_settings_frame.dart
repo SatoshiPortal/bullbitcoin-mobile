@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -19,7 +20,6 @@ class AutoSwapSettingsFrame extends StatefulWidget {
 class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
   static const _minimumSats = 50000;
   static const _maximumFeePercent = 10;
-  bool _enabled = true;
   bool _btc = false;
   String _target = '50000';
   String _maximum = '150000';
@@ -51,7 +51,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
     _feeValidation?.cancel();
     if ((double.tryParse(_fee) ?? 0) <= _maximumFeePercent) return;
     _feeValidation = Timer(const Duration(milliseconds: 500), () {
-      if (!mounted || !context.mounted || !_enabled) return;
+      if (!mounted || !context.mounted) return;
       final target = _sats(_target);
       // The app validates balances before attempting to save the fee limit.
       if (target < BigInt.from(_minimumSats) ||
@@ -91,12 +91,9 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
           title: 'Auto Swap Settings',
           doneLabel: 'Done',
           loading: false,
-          enabled: _enabled,
-          enabledLabel: 'Enable Auto Swap',
-          onEnabledChanged: (value) {
-            setPageState(() => _enabled = value);
-            if (value) _validateFeeAfterEdit(context, setPageState);
-          },
+          ready: true,
+          onBack: () =>
+              AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
           targetBalance: (
             label: 'Target Instant Wallet Balance',
             value: _target,
@@ -147,7 +144,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
           ),
           wallet: (
             label: 'Recipient Bitcoin Wallet',
-            requiredLabel: _enabled ? '*' : null,
+            requiredLabel: null,
             value: _wallet,
             items: const [
               (
@@ -161,12 +158,8 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
                 logo: AssetImage('assets/logos/bitcoin.png'),
               ),
             ],
-            hint: _enabled
-                ? 'Select a Bitcoin wallet *'
-                : 'Select a Bitcoin wallet',
-            validator: _enabled
-                ? (value) => value == null ? 'Select a Bitcoin wallet *' : null
-                : null,
+            hint: 'Select a Bitcoin wallet',
+            validator: null,
             description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
             descriptionIsError: false,
             onChanged: (value) => setPageState(() => _wallet = value),

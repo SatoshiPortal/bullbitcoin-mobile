@@ -36,7 +36,6 @@ void main() {
       SettingsItemId.mempool,
       SettingsItemId.sp,
       SettingsItemId.servicesStatus,
-      SettingsItemId.autoswap,
       SettingsItemId.payjoin,
     ]) {
       expect(
@@ -45,5 +44,9 @@ void main() {
         reason: '$id needs an explicit loaded network',
       );
     }
+    expect(
+      items.byId(SettingsItemId.swaps).keywords,
+      isNot(contains('Auto swap')),
+    );
   });
 }

@@ -70,17 +70,18 @@ void main() {
     );
     final labels = [
       'Payjoin',
-      'Auto Swap',
       'Swaps',
-      'Swap Restore',
       'Import Wallet',
       'Electrum Server',
       'Mempool Server',
       'Bitcoin fee source',
       'Broadcast Transaction',
     ];
-    // The atlas also links to Ark; the live mainnet menu hides that route.
+    // Mainnet hides Ark, and Swaps owns the Auto swap and recovery entries.
     expect(find.text('Ark'), findsNothing);
+    expect(find.text('Auto Swap'), findsNothing);
+    expect(find.text('Swap Restore'), findsNothing);
+    expect(find.text('Auto swap, routing, recovery'), findsOneWidget);
     final positions = [
       for (final label in labels) tester.getTopLeft(find.text(label)).dy,
     ];

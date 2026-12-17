@@ -202,5 +202,14 @@
   "transactionLabelReceiveNetworkFee": "Получение сетевой платы",
   "transactionLabelServerNetworkFees": "Фейсы сети сервера",
   "transactionDetailLabelTransferFee": "Комиссия за своп",
-  "swapConfirmFees": "Комиссии"
+  "swapConfirmFees": "Комиссии",
+  "swapSettingsSubtitle": "Автосвоп, маршрутизация, восстановление",
+  "swapSettingsAutoSwap": "Автосвоп",
+  "swapSettingsAutoSwapDescription": "Переводит средства из Instant (Liquid) в Биткоин при высоком балансе",
+  "swapSettingsAutoSwapSummary": "Выше {trigger} → оставить {target} · макс. {fee} · {wallet}",
+  "swapSettingsRouting": "Маршрутизация",
+  "swapSettingsProviderOverride": "Выбор провайдера",
+  "swapSettingsRecovery": "Восстановление",
+  "swapSettingsRecover": "Восстановить своп",
+  "swapSettingsRoutingRecoverySubtitle": "Маршрутизация, восстановление"
 }

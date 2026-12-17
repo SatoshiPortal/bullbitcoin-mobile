@@ -15,7 +15,8 @@ class SwapRestoreFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => SwapRestorePage(
       title: 'Swap Restore',
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-wallet'),
+      onBack: () =>
+          AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
       emptyLabel: 'No swaps found to restore',
       actionableLabel: 'You can attempt recovering 1 swap. It may already be in a terminal status.',
       recoverableTitle: 'Recoverable',

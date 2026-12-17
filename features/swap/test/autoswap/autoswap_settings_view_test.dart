@@ -18,6 +18,8 @@ void main() {
     final cubit = _MockAutoSwapSettingsCubit();
     when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => cubit.state).thenReturn(const AutoSwapSettingsState());
+    when(() => cubit.hasPendingSave).thenReturn(false);
+    when(() => cubit.walletPickerCallback()).thenReturn((_) async {});
 
     await tester.pumpWidget(
       MaterialApp(

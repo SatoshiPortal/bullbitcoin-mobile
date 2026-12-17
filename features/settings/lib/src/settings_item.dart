@@ -48,9 +48,7 @@ enum SettingsItemId {
   broadcastTransaction,
   payjoin,
   ark,
-  autoswap,
   swaps,
-  swapRestore,
   electrum,
   mempool,
   feeSource,
@@ -78,9 +76,7 @@ enum SettingsItemSection { root, backup, wallet, exchange, app, permissions }
 const walletSettingsItemOrder = [
   SettingsItemId.payjoin,
   SettingsItemId.ark,
-  SettingsItemId.autoswap,
   SettingsItemId.swaps,
-  SettingsItemId.swapRestore,
   SettingsItemId.importWallet,
   SettingsItemId.electrum,
   SettingsItemId.mempool,
@@ -216,6 +212,16 @@ List<SettingsItem> buildSettingsItems({
   final exchangeSection = localization.settingsExchangeTitle;
   final appSection = localization.settingsAppTitle;
   final permissionsSection = localization.permissionsTitle;
+  final network = switch (environment) {
+    NetworkEnv.mainnet => BitcoinNetwork.mainnet,
+    NetworkEnv.testnet => BitcoinNetwork.testnet,
+    NetworkEnv.regtest => BitcoinNetwork.regtest,
+    NetworkEnv.signet => BitcoinNetwork.signet,
+    null => null,
+  };
+  final includeAutoSwap =
+      network != null &&
+      NetworkCapabilities.supports(network, NetworkCapability.automaticSwaps);
 
   List<String> path(SettingsItemSection section, String title) =>
       switch (section) {
@@ -498,28 +504,13 @@ List<SettingsItem> buildSettingsItems({
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.autoswap,
-      section: SettingsItemSection.wallet,
-      title: localization.bitcoinSettingsAutoTransferTitle,
-      path: path(
-        SettingsItemSection.wallet,
-        localization.bitcoinSettingsAutoTransferTitle,
-      ),
-      icon: Icons.swap_vertical_circle,
-      open: SwapNavigation.openAutoswapSettings,
-      keywords: _keywords(
-        localization.settingsSearchAutoswapKeywords,
-        english.settingsSearchAutoswapKeywords,
-        [
-          english.bitcoinSettingsAutoTransferTitle,
-          english.autoswapSettingsTitle,
-        ],
-      ),
-    ),
-    SettingsItem(
       id: SettingsItemId.swaps,
       section: SettingsItemSection.wallet,
       title: SwapNavigation.settingsTitle(localization.localeName),
+      subtitle: SwapNavigation.settingsSubtitle(
+        localization.localeName,
+        includeAutoSwap: includeAutoSwap,
+      ),
       path: path(
         SettingsItemSection.wallet,
         SwapNavigation.settingsTitle(localization.localeName),
@@ -529,20 +520,28 @@ List<SettingsItem> buildSettingsItems({
       keywords: _keywords(
         localization.settingsSearchSwapsKeywords,
         english.settingsSearchSwapsKeywords,
-        [SwapNavigation.settingsTitle(english.localeName)],
-      ),
-    ),
-    SettingsItem(
-      id: SettingsItemId.swapRestore,
-      section: SettingsItemSection.wallet,
-      title: localization.swapRestoreTitle,
-      path: path(SettingsItemSection.wallet, localization.swapRestoreTitle),
-      icon: Icons.restore,
-      open: SwapNavigation.openRestore,
-      keywords: _keywords(
-        localization.settingsSearchSwapRestoreKeywords,
-        english.settingsSearchSwapRestoreKeywords,
-        [english.swapRestoreTitle],
+        [
+          ...SwapNavigation.settingsSearchTerms(
+            localization.localeName,
+            includeAutoSwap: includeAutoSwap,
+            includeProviderOverride: isDevModeEnabled,
+          ),
+          ...SwapNavigation.settingsSearchTerms(
+            english.localeName,
+            includeAutoSwap: includeAutoSwap,
+            includeProviderOverride: isDevModeEnabled,
+          ),
+          ...localization.settingsSearchSwapRestoreKeywords.split('|'),
+          ...english.settingsSearchSwapRestoreKeywords.split('|'),
+          localization.swapRestoreTitle,
+          english.swapRestoreTitle,
+          if (includeAutoSwap) ...[
+            ...localization.settingsSearchAutoswapKeywords.split('|'),
+            ...english.settingsSearchAutoswapKeywords.split('|'),
+            localization.bitcoinSettingsAutoTransferTitle,
+            english.bitcoinSettingsAutoTransferTitle,
+          ],
+        ],
       ),
     ),
     SettingsItem(
@@ -860,7 +859,6 @@ List<SettingsItem> buildSettingsItems({
       SettingsItemId.exchange ||
       SettingsItemId.exchangeAccountSettings ||
       SettingsItemId.testnetCredentials => NetworkCapability.exchange,
-      SettingsItemId.autoswap => NetworkCapability.automaticSwaps,
       SettingsItemId.payjoin => NetworkCapability.payjoin,
       SettingsItemId.ark => NetworkCapability.ark,
       SettingsItemId.sp => NetworkCapability.silentPayments,
@@ -870,13 +868,7 @@ List<SettingsItem> buildSettingsItems({
       _ => null,
     };
     if (capability == null) return true;
-    if (environment == null) return false;
-    final network = switch (environment) {
-      NetworkEnv.mainnet => BitcoinNetwork.mainnet,
-      NetworkEnv.testnet => BitcoinNetwork.testnet,
-      NetworkEnv.regtest => BitcoinNetwork.regtest,
-      NetworkEnv.signet => BitcoinNetwork.signet,
-    };
+    if (network == null) return false;
     return NetworkCapabilities.supports(network, capability);
   }).toList();
 }
