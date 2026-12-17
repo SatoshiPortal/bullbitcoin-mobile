@@ -211,7 +211,7 @@ class TransactionDetailsViewRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
               child: Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.bullType.body.copyWith(
                   color: context.bull.textMuted,
