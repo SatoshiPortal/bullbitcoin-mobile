@@ -673,10 +673,10 @@ void main() {
 
     testWidgets('a verified copy is said to be in the folder', (tester) async {
       await show(tester, DriveVaultDataBackup.verified, folder: true);
-      expect(find.text('Data backup is on'), findsOneWidget);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
       expect(
         find.text(
-          'Data backup goes in the same folder. BULL keeps the 3 latest copies.',
+          'Metadata backup goes in the same folder. BULL keeps the 3 latest copies.',
         ),
         findsOneWidget,
       );
@@ -698,7 +698,7 @@ void main() {
       ) async {
         await show(tester, state, folder: true);
         expect(
-          find.text('Data backup is not on for this folder'),
+          find.text('Metadata backup is not on for this folder'),
           findsOneWidget,
         );
       });
@@ -1094,7 +1094,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.text('Wallet recovered'), findsOneWidget);
-      expect(find.text('Data backup is on'), findsOneWidget);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
       final rect = tester.getRect(gotIt);
       expect(rect.top, greaterThanOrEqualTo(0));
       expect(rect.bottom, lessThanOrEqualTo(640));
