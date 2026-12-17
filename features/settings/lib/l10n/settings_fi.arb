@@ -184,7 +184,7 @@
   "settingsSecretToolsSection": "Salaiset työkalut",
   "settingsSecuritySection": "Suojaus",
   "settingsServersSection": "Palvelimet",
-  "amountInputTitle": "Summan syötön oletus",
+  "amountInputTitle": "Summan syöttö",
   "settingsAppTitle": "Sovellus",
   "settingsWalletTitle": "Lompakko",
   "bitcoinSettingsElectrumServerTitle": "Electrum-palvelimet",

@@ -183,7 +183,7 @@
   "settingsSecretToolsSection": "机密工具",
   "settingsSecuritySection": "安全",
   "settingsServersSection": "服务器",
-  "amountInputTitle": "默认金额输入方式",
+  "amountInputTitle": "金额输入",
   "settingsAppTitle": "应用",
   "settingsWalletTitle": "钱包",
   "bitcoinSettingsElectrumServerTitle": "Electrum 服务器",

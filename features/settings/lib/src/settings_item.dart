@@ -833,7 +833,7 @@ List<SettingsItem> buildSettingsItems({
       path: path(SettingsItemSection.general, localization.amountInputTitle),
       icon: Icons.calculate_outlined,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
-      keywords: [english.amountInputTitle],
+      keywords: [english.amountInputTitle, 'Default amount input'],
       isInlineControl: true,
     ),
     SettingsItem(

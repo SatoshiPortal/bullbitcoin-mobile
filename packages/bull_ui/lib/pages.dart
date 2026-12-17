@@ -448,14 +448,15 @@ export 'pages/settings/settings_list_page.dart'
     show
         SettingsExperimentalFeatureRow,
         SettingsInlineLabel,
-        SettingsLanguageControl,
         SettingsListGroup,
         SettingsListPage,
         SettingsListRow,
         SettingsListSection,
         SettingsNamedControl,
         SettingsPickerControl,
-        SettingsSwitchControl;
+        SettingsSegmentedRow,
+        SettingsSwitchControl,
+        showSettingsPickerSheet;
 export 'pages/settings/settings_search_page.dart'
     show SettingsSearchPage, SettingsSearchResult;
 export 'pages/settings/tor_settings_page.dart'

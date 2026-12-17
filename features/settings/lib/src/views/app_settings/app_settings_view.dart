@@ -20,6 +20,49 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class AppSettingsView extends StatelessWidget {
   const AppSettingsView({super.key});
 
+  String _currencyLabel(String code) {
+    final flag = SupportedCurrency.tryFromCode(code)?.flag;
+    return flag == null || flag.isEmpty ? code : '$flag $code';
+  }
+
+  Future<void> _pickLanguage(
+    BuildContext context,
+    Language currentLanguage,
+  ) async {
+    final picked = await showSettingsPickerSheet<Language>(
+      context: context,
+      title: context.loc.settingsLanguageTitle,
+      selected: currentLanguage,
+      options: [
+        for (final language in Language.values)
+          (value: language, label: language.label),
+      ],
+    );
+    if (picked == null || !context.mounted) return;
+    context.read<SettingsCubit>().changeLanguage(picked);
+    if (picked.isMachineTranslated) {
+      await TranslationWarningBottomSheet.show(context);
+    }
+  }
+
+  Future<void> _pickCurrency(
+    BuildContext context,
+    String currency,
+    List<String> availableCurrencies,
+  ) async {
+    final picked = await showSettingsPickerSheet<String>(
+      context: context,
+      title: context.loc.currencySettingsDefaultFiatCurrencyLabel,
+      selected: currency,
+      options: [
+        for (final code in availableCurrencies)
+          (value: code, label: _currencyLabel(code)),
+      ],
+    );
+    if (picked == null || picked == currency || !context.mounted) return;
+    context.read<SettingsCubit>().changeCurrency(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentLanguage = context.select(
@@ -36,57 +79,7 @@ class AppSettingsView extends StatelessWidget {
     );
 
     Widget? trailingFor(SettingsItemId id) => switch (id) {
-      SettingsItemId.language => SettingsLanguageControl<Language>(
-        value: currentLanguage,
-        languages: [
-          for (final language in Language.values)
-            (value: language, label: language.label),
-        ],
-        onChanged: (lang) {
-          context.read<SettingsCubit>().changeLanguage(lang);
-          if (lang.isMachineTranslated) {
-            TranslationWarningBottomSheet.show(context);
-          }
-        },
-      ),
-      SettingsItemId.currency =>
-        currency == null ||
-                availableCurrencies == null ||
-                availableCurrencies.isEmpty
-            ? null
-            : SettingsPickerControl<String>(
-                tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
-                value: currency,
-                items: [
-                  for (final code in availableCurrencies)
-                    (
-                      value: code,
-                      label:
-                          '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',
-                    ),
-                ],
-                onChanged: (picked) {
-                  if (picked == currency) return;
-                  context.read<SettingsCubit>().changeCurrency(picked);
-                },
-              ),
       SettingsItemId.theme => const DarkModeSwitch(),
-      SettingsItemId.bitcoinUnit when bitcoinUnit != null =>
-        SettingsPickerControl<BitcoinUnit>(
-          tooltip: context.loc.settingsBitcoinUnitTitle,
-          value: bitcoinUnit,
-          items: [
-            for (final unit in BitcoinUnit.values)
-              (value: unit, label: unit.code),
-          ],
-          onChanged: (unit) {
-            if (unit != bitcoinUnit) {
-              context.read<SettingsCubit>().toggleSatsUnit(
-                unit == BitcoinUnit.sats,
-              );
-            }
-          },
-        ),
       SettingsItemId.screenPrivacy => const ScreenCaptureProtectionSwitch(),
       SettingsItemId.paymentAnimations => const PaymentAnimationsSwitch(),
       _ => null,
@@ -144,16 +137,56 @@ class AppSettingsView extends StatelessWidget {
             title: title,
             rows: [
               for (final item in items.inOrder(section, order))
-                if (item.id == SettingsItemId.amountInput)
-                  const AmountInputModeSetting()
-                else
-                  item.buildTile(
+                switch (item.id) {
+                  SettingsItemId.language => SettingsListRow(
+                    icon: item.icon,
+                    title: item.title,
+                    status: currentLanguage.label,
+                    density: BullListRowDensity.compact,
+                    onTap: () => _pickLanguage(context, currentLanguage),
+                  ),
+                  SettingsItemId.currency => SettingsListRow(
+                    icon: item.icon,
+                    title: item.title,
+                    status: currency != null ? _currencyLabel(currency) : null,
+                    density: BullListRowDensity.compact,
+                    onTap:
+                        currency != null &&
+                            availableCurrencies != null &&
+                            availableCurrencies.isNotEmpty
+                        ? () => _pickCurrency(
+                            context,
+                            currency,
+                            availableCurrencies,
+                          )
+                        : null,
+                  ),
+                  SettingsItemId.bitcoinUnit when bitcoinUnit != null =>
+                    SettingsSegmentedRow<BitcoinUnit>(
+                      icon: item.icon,
+                      title: item.title,
+                      value: bitcoinUnit,
+                      options: [
+                        for (final unit in BitcoinUnit.values)
+                          (value: unit, label: unit.code),
+                      ],
+                      onChanged: (unit) {
+                        if (unit != bitcoinUnit) {
+                          context.read<SettingsCubit>().toggleSatsUnit(
+                            unit == BitcoinUnit.sats,
+                          );
+                        }
+                      },
+                    ),
+                  SettingsItemId.amountInput => const AmountInputModeSetting(),
+                  _ => item.buildTile(
                     context,
                     trailing: namedTrailingFor(item),
                     density: section == SettingsItemSection.general
                         ? BullListRowDensity.compact
                         : null,
                   ),
+                },
             ],
           ),
       ],

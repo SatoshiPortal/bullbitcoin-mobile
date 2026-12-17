@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "ابزارهای محرمانه",
   "settingsSecuritySection": "امنیت",
   "settingsServersSection": "سرورها",
-  "amountInputTitle": "ورود پیش‌فرض مبلغ",
+  "amountInputTitle": "ورود مبلغ",
   "settingsAppTitle": "برنامه",
   "settingsWalletTitle": "کیف پول",
   "bitcoinSettingsElectrumServerTitle": "سرورهای Electrum",

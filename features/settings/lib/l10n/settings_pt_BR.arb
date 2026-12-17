@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "Ferramentas secretas",
   "settingsSecuritySection": "Segurança",
   "settingsServersSection": "Servidores",
-  "amountInputTitle": "Entrada de valor padrão",
+  "amountInputTitle": "Entrada de valor",
   "settingsAppTitle": "Aplicativo",
   "settingsWalletTitle": "Carteira",
   "bitcoinSettingsElectrumServerTitle": "Servidores Electrum",

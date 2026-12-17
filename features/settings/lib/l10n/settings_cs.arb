@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "Tajné nástroje",
   "settingsSecuritySection": "Zabezpečení",
   "settingsServersSection": "Servery",
-  "amountInputTitle": "Výchozí zadávání částek",
+  "amountInputTitle": "Zadávání částek",
   "settingsAppTitle": "Aplikace",
   "settingsWalletTitle": "Peněženka",
   "bitcoinSettingsElectrumServerTitle": "Servery Electrum",
