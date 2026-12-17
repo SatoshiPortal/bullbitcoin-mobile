@@ -212,14 +212,15 @@ class AppRouter {
       context.goNamed(WalletRoute.walletHome.name);
 
   static void customizeShortcuts(BuildContext context) =>
-      context.pushNamed(walletShortcutsRouteName);
+      context.pushNamed(SettingsRoute.shortcuts.routeName);
 
   /// The Exchange home's shortcuts, the same row and editor as Wallet
   /// Home over the exchange's own actions.
   static Widget _exchangeShortcuts(BuildContext context) => ShortcutsRow(
     cubit: locator<ShortcutsFeature>().exchangeShortcuts,
     onAction: (action) => _openExchangeShortcut(context, action),
-    onCustomize: () => context.pushNamed(exchangeShortcutsRouteName),
+    onCustomize: () =>
+        context.pushNamed(SettingsRoute.exchangeShortcuts.routeName),
     unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
       context,
     ),
@@ -263,12 +264,12 @@ class AppRouter {
   }) => [
     ...priceRoutes,
     GoRoute(
-      name: walletShortcutsRouteName,
+      name: SettingsRoute.shortcuts.routeName,
       path: SettingsRoute.shortcuts.path,
       builder: (_, _) => ShortcutsCustomizationView(cubit: shortcuts()),
     ),
     GoRoute(
-      name: exchangeShortcutsRouteName,
+      name: SettingsRoute.exchangeShortcuts.routeName,
       path: SettingsRoute.exchangeShortcuts.path,
       builder: (_, _) => ShortcutsCustomizationView(cubit: exchangeShortcuts()),
     ),
@@ -386,7 +387,7 @@ class AppRouter {
     watchAppUpdateRequired: () =>
         locator<OrderSwaps>().watchAppUpdateRequired(),
     openPayjoinSettings: (context) =>
-        context.pushNamed(SettingsRoute.payjoinSettings.name),
+        context.pushNamed(SettingsRoute.payjoinSettings.routeName),
   );
 
   static final _sendRoutes = SendFeature.mount(

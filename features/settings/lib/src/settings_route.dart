@@ -1,20 +1,20 @@
 enum SettingsRoute {
-  language('language'),
-  experimental('experimental-settings'),
-  shortcuts('quick-actions'),
-  exchangeShortcuts('exchange-quick-actions'),
-  walletSettings('bitcoin-settings'),
-  payjoinSettings('payjoin-settings'),
-  payjoinAdvancedSettings('payjoin-advanced-settings'),
-  appSettings('app-settings'),
-  about('about'),
-  permissions('permissions');
+  shortcuts('quickActions', 'quick-actions'),
+  exchangeShortcuts('exchangeQuickActions', 'exchange-quick-actions'),
+  walletSettings('walletSettings', 'bitcoin-settings'),
+  payjoinSettings('payjoinSettings', 'payjoin-settings'),
+  payjoinAdvancedSettings(
+    'payjoinAdvancedSettings',
+    'payjoin-advanced-settings',
+  ),
+  appSettings('appSettings', 'app-settings'),
+  about('about', 'about'),
+  experimental('experimental', 'experimental-settings'),
+  permissions('permissions', 'permissions');
 
+  /// The registered GoRouter name, which can differ from the Dart enum name.
+  final String routeName;
   final String path;
 
-  const SettingsRoute(this.path);
+  const SettingsRoute(this.routeName, this.path);
 }
-
-// Preserve existing named routes independently of the Dart enum identifiers.
-const walletShortcutsRouteName = 'quickActions';
-const exchangeShortcutsRouteName = 'exchangeQuickActions';

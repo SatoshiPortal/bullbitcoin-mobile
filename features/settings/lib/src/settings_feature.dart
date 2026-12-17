@@ -123,12 +123,12 @@ final class SettingsFeature {
             ...Settings.walletRoutes(readFeeSourceLabel: readFeeSourceLabel),
             Settings.appSettingsRoute(appSettingsRoutes, settings: settings),
             GoRoute(
-              name: SettingsRoute.about.name,
+              name: SettingsRoute.about.routeName,
               path: SettingsRoute.about.path,
               builder: (_, _) => const AboutSettingsView(),
             ),
             GoRoute(
-              name: SettingsRoute.experimental.name,
+              name: SettingsRoute.experimental.routeName,
               path: SettingsRoute.experimental.path,
               redirect: (_, _) => settings().isSuperuser ? null : _homePath,
               builder: (_, _) => const DangerZoneView(),

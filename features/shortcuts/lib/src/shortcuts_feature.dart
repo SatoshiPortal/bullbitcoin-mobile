@@ -92,6 +92,6 @@ final class ShortcutsFeature {
   }
 
   void _checkOpen() {
-    if (_closing != null) throw StateError('Quick Actions is closed');
+    if (_closing != null) throw StateError('Shortcuts feature is closed');
   }
 }

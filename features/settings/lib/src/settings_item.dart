@@ -340,7 +340,7 @@ List<SettingsItem> buildSettingsItems({
       title: appSection,
       path: path(SettingsItemSection.root, appSection),
       icon: Icons.app_settings_alt,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchAppSettingsKeywords,
         english.settingsSearchAppSettingsKeywords,
@@ -445,7 +445,8 @@ List<SettingsItem> buildSettingsItems({
       title: walletSection,
       path: path(SettingsItemSection.root, walletSection),
       icon: Icons.currency_bitcoin,
-      open: (context) => context.pushNamed(SettingsRoute.walletSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.walletSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchWalletSettingsKeywords,
         english.settingsSearchWalletSettingsKeywords,
@@ -543,7 +544,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.settingsAboutTitle,
       path: path(SettingsItemSection.root, localization.settingsAboutTitle),
       icon: Icons.info_outline,
-      open: (context) => context.pushNamed(SettingsRoute.about.name),
+      open: (context) => context.pushNamed(SettingsRoute.about.routeName),
     ),
     if (isSuperuser)
       SettingsItem(
@@ -555,7 +556,8 @@ List<SettingsItem> buildSettingsItems({
           localization.settingsDangerZoneTitle,
         ),
         icon: Icons.warning_amber_rounded,
-        open: (context) => context.pushNamed(SettingsRoute.experimental.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         isSuperuser: true,
       ),
     SettingsItem(
@@ -600,7 +602,8 @@ List<SettingsItem> buildSettingsItems({
         localization.bitcoinSettingsPayjoinTitle,
       ),
       icon: Icons.compare_arrows,
-      open: (context) => context.pushNamed(SettingsRoute.payjoinSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.payjoinSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPayjoinKeywords,
         english.settingsSearchPayjoinKeywords,
@@ -773,7 +776,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsLanguageTitle,
       ),
       icon: Icons.language,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchLanguageKeywords,
         english.settingsSearchLanguageKeywords,
@@ -790,7 +793,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsCurrencyTitle,
       ),
       icon: Icons.attach_money,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchCurrencyKeywords,
         english.settingsSearchCurrencyKeywords,
@@ -807,7 +810,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsBitcoinUnitTitle,
       ),
       icon: Icons.currency_bitcoin,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: ['BTC', 'sats', english.settingsBitcoinUnitTitle],
       isInlineControl: true,
     ),
@@ -817,7 +820,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.amountInputTitle,
       path: path(SettingsItemSection.general, localization.amountInputTitle),
       icon: Icons.calculate_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: [english.amountInputTitle],
       isInlineControl: true,
     ),
@@ -830,7 +833,7 @@ List<SettingsItem> buildSettingsItems({
         localization.quickActionsSettingsTitle,
       ),
       icon: Icons.tune,
-      open: (context) => context.pushNamed(walletShortcutsRouteName),
+      open: (context) => context.pushNamed(SettingsRoute.shortcuts.routeName),
       keywords: _keywords(
         localization.settingsSearchShortcutsKeywords,
         english.settingsSearchShortcutsKeywords,
@@ -876,7 +879,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsDarkModeTitle,
       ),
       icon: Icons.palette_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchThemeKeywords,
         english.settingsSearchThemeKeywords,
@@ -897,7 +900,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsScreenPrivacyTitle,
       ),
       icon: Icons.screenshot_monitor,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchScreenPrivacyKeywords,
         english.settingsSearchScreenPrivacyKeywords,
@@ -914,7 +917,7 @@ List<SettingsItem> buildSettingsItems({
         localization.settingsPaymentAnimationsTitle,
       ),
       icon: Icons.animation,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPaymentAnimationsKeywords,
         english.settingsSearchPaymentAnimationsKeywords,
@@ -931,7 +934,7 @@ List<SettingsItem> buildSettingsItems({
         localization.errorReportingConsentTitle,
       ),
       icon: Icons.bug_report_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
         english.settingsSearchErrorReportingKeywords,
@@ -947,7 +950,7 @@ List<SettingsItem> buildSettingsItems({
       title: localization.permissionsTitle,
       path: path(SettingsItemSection.security, localization.permissionsTitle),
       icon: Icons.verified_user_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchPermissionsKeywords,
         english.settingsSearchPermissionsKeywords,
@@ -964,7 +967,8 @@ List<SettingsItem> buildSettingsItems({
           localization.appSettingsDevModeTitle,
         ),
         icon: Icons.science_outlined,
-        open: (context) => context.pushNamed(SettingsRoute.experimental.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
           localization.settingsSearchDevModeKeywords,
           english.settingsSearchDevModeKeywords,
@@ -983,7 +987,8 @@ List<SettingsItem> buildSettingsItems({
           localization.settingsDataBackupTitle,
         ),
         icon: Icons.cloud_sync_outlined,
-        open: (context) => context.pushNamed(SettingsRoute.experimental.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: ['metadata', english.settingsDataBackupTitle],
         isSuperuser: true,
         isInlineControl: true,
@@ -998,7 +1003,8 @@ List<SettingsItem> buildSettingsItems({
           localization.networkSelectorTitle,
         ),
         icon: Icons.hub_outlined,
-        open: (context) => context.pushNamed(SettingsRoute.experimental.name),
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
           localization.settingsSearchTestnetModeKeywords,
           english.settingsSearchTestnetModeKeywords,

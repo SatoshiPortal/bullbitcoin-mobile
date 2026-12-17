@@ -11,14 +11,14 @@ final class SharedPreferencesShortcutsStorage implements ShortcutsStorage {
     final preferences = await SharedPreferences.getInstance();
     final value = preferences.get(key);
     if (value == null || value is String) return value as String?;
-    throw const FormatException('Invalid quick actions preference type');
+    throw const FormatException('Invalid shortcuts preference type');
   }
 
   @override
   Future<void> write(String key, String value) async {
     final preferences = await SharedPreferences.getInstance();
     if (!await preferences.setString(key, value)) {
-      throw const FormatException('Quick actions preference was not saved');
+      throw const FormatException('Shortcuts preference was not saved');
     }
   }
 
@@ -26,7 +26,7 @@ final class SharedPreferencesShortcutsStorage implements ShortcutsStorage {
   Future<void> remove(String key) async {
     final preferences = await SharedPreferences.getInstance();
     if (!await preferences.remove(key)) {
-      throw const FormatException('Quick actions preference was not removed');
+      throw const FormatException('Shortcuts preference was not removed');
     }
   }
 }

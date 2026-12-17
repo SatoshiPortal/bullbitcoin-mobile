@@ -27,7 +27,7 @@ final class ShortcutsModel {
         );
       }
     }
-    throw const FormatException('Invalid quick actions preference');
+    throw const FormatException('Invalid shortcuts preference');
   }
 
   factory ShortcutsModel.fromSelection(ShortcutSelection selection) =>
@@ -46,7 +46,7 @@ final class ShortcutsModel {
     final more = known(moreIds);
     final combined = [...actions, ...more];
     if (combined.toSet().length != combined.length) {
-      throw const FormatException('Invalid quick actions selection');
+      throw const FormatException('Invalid shortcuts selection');
     }
     return ShortcutSelection(actions, more: more);
   }

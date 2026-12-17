@@ -446,11 +446,33 @@ class _PasswordInputViewState extends State<PasswordInputView>
                           ),
                         ),
                       ),
+                      // The prototype puts the action just above the keypad,
+                      // the keypad at the bottom of the screen.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: _inputType == InputType.pin ? 8 : 60,
+                        ),
+                        child: BullButton.primary(
+                          label: confirming
+                              ? context.loc.recoverbullConfirm
+                              : context.loc.recoverbullContinue,
+                          textStyle: context.bullType.subtitle.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          onPressed:
+                              (state.busy ||
+                                  (confirming &&
+                                      needsPassphraseAck &&
+                                      !_passphraseAccepted))
+                              ? null
+                              : () => _continue(flow, needsPassphraseAck),
+                        ),
+                      ),
                       if (_inputType == InputType.pin)
                         _gated(
                           context,
                           (_) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 40),
                             child: BullPinPad(
                               scrambleHint:
                                   context.loc.recoverbullScrambleKeypadHint,
@@ -468,25 +490,6 @@ class _PasswordInputViewState extends State<PasswordInputView>
                             ),
                           ),
                         ),
-                      if (_inputType == InputType.pin) const Gap(12),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 60),
-                        child: BullButton.primary(
-                          label: confirming
-                              ? context.loc.recoverbullConfirm
-                              : context.loc.recoverbullContinue,
-                          textStyle: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          onPressed:
-                              (state.busy ||
-                                  (confirming &&
-                                      needsPassphraseAck &&
-                                      !_passphraseAccepted))
-                              ? null
-                              : () => _continue(flow, needsPassphraseAck),
-                        ),
-                      ),
                     ],
                   ),
                 ),
