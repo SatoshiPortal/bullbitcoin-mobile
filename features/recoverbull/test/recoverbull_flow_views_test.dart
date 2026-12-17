@@ -1305,6 +1305,65 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  for (final height in [640.0, 800.0]) {
+    testWidgets(
+      'the PIN action sits above the keypad on a 360x${height.toInt()} '
+      'screen',
+      (tester) async {
+        tester.view.physicalSize = Size(360, height);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          _channel,
+          (_) async => true,
+        );
+        await tester.pumpWidget(secure(flow()));
+        await tester.pumpAndSettle();
+
+        void expectActionAboveKeypad(String label) {
+          final action = find.widgetWithText(BullButton, label);
+          final keypad = find.byType(BullPinPad);
+          expect(action, findsOneWidget);
+          expect(keypad, findsOneWidget);
+          final button = tester.getRect(action);
+          final pad = tester.getRect(keypad);
+          expect(
+            button.bottom,
+            lessThanOrEqualTo(pad.top),
+            reason: '$label must be above the keypad',
+          );
+          final screen = Offset.zero & Size(360, height);
+          expect(screen.contains(button.topLeft), isTrue);
+          expect(screen.contains(button.bottomRight), isTrue);
+          expect(screen.contains(pad.topLeft), isTrue);
+          expect(screen.contains(pad.bottomRight), isTrue);
+          expect(button.height, greaterThanOrEqualTo(48));
+          expect(button.width, greaterThanOrEqualTo(48));
+          for (final finder in [action, keypad]) {
+            expect(
+              find.ancestor(of: finder, matching: find.byType(Scrollable)),
+              findsNothing,
+              reason: 'visible without scrolling',
+            );
+          }
+        }
+
+        expectActionAboveKeypad('Continue');
+        for (final digit in '482913'.split('')) {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(BullPinPad),
+              matching: find.text(digit),
+            ),
+          );
+        }
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+        expectActionAboveKeypad('Confirm');
+      },
+    );
+  }
+
   testWidgets('a new backup refuses a short or common PIN', (tester) async {
     usePhoneScreen(tester);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
