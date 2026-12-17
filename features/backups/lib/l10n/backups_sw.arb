@@ -72,7 +72,7 @@
   "backupWarningLoseReasonLostPhone": "Utapoteza simu yako",
   "backupWarningNoRecovery": "Hakuna njia ya kurejesha pochi yako bila nakala rudufu.",
   "backupWarningTitle": "HIFADHI NAKALA YA POCHI YAKO SASA",
-  "backupSettingsAutomaticBackup": "Hifadhi nakala ya data",
+  "backupSettingsAutomaticBackup": "Hifadhi nakala ya metadata",
   "backupSettingsMoneySection": "Nakala rudufu ya fedha",
   "backupSettingsDataSection": "Hifadhi nakala ya data",
   "settingsBackupTitle": "Nakala rudufu",

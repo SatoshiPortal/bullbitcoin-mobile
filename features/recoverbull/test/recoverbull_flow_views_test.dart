@@ -192,7 +192,9 @@ void main() {
   final backupOutcomes =
       <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
         'Data restored': const Ok(data.DriveBackupRestored(counts)),
-        'No data backup for this wallet': const Ok(data.DriveBackupNotFound()),
+        'No metadata backup for this wallet': const Ok(
+          data.DriveBackupNotFound(),
+        ),
         'Some data could not be restored': const Ok(
           data.DriveBackupPartiallyRestored(counts, 1),
         ),
@@ -376,14 +378,14 @@ void main() {
       if (entry.value case Ok(value: data.DriveBackupNotFound())) {
         expect(
           find.text(
-            'No data backup for this wallet was found in this Google Drive. Your wallet is restored.',
+            'No metadata backup for this wallet was found in this Google Drive. Your wallet is restored.',
           ),
           findsOneWidget,
         );
       }
       if (entry.value case Ok(value: data.DriveBackupPartiallyRestored())) {
         expect(
-          find.text('You can try again from Data backup.'),
+          find.text('You can try again from Metadata backup.'),
           findsOneWidget,
         );
       }
@@ -397,7 +399,7 @@ void main() {
       }
       if (entry.value
           case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
-        final action = find.text('Restore from Data backup');
+        final action = find.text('Restore from Metadata backup');
         await tester.ensureVisible(action);
         await tester.pump();
         tester.semantics.tap(
@@ -405,7 +407,7 @@ void main() {
             (node) =>
                 !node.isMergedIntoParent &&
                 node.getSemanticsData().label.contains(
-                  'Restore from Data backup',
+                  'Restore from Metadata backup',
                 ),
           ),
         );
@@ -697,8 +699,11 @@ void main() {
     });
 
     for (final (outcome, text) in [
-      (DriveVaultDataBackup.verified, 'Data backup is on'),
-      (DriveVaultDataBackup.elsewhere, 'Data backup already saves elsewhere'),
+      (DriveVaultDataBackup.verified, 'Metadata backup is on'),
+      (
+        DriveVaultDataBackup.elsewhere,
+        'Metadata backup already saves elsewhere',
+      ),
     ]) {
       testWidgets('the result shows "$text"', (tester) async {
         usePhoneScreen(tester);

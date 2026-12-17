@@ -49,7 +49,7 @@ void main() {
   testWidgets('data backup stays hidden before host setup', (tester) async {
     await pumpScreen(tester);
 
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata backup'), findsNothing);
     expect(find.text('Money backup'), findsOneWidget);
     expect(find.text('Data backup'), findsOneWidget);
     expect(find.text('Labels'), findsOneWidget);
@@ -60,22 +60,22 @@ void main() {
     final available = ValueNotifier(false);
     addTearDown(available.dispose);
     await pumpScreen(tester, open: () {}, available: available);
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata backup'), findsNothing);
 
     available.value = true;
     await tester.pump();
-    expect(entryWithTitle('Data backup'), findsOneWidget);
+    expect(entryWithTitle('Metadata backup'), findsOneWidget);
 
     available.value = false;
     await tester.pump();
-    expect(entryWithTitle('Data backup'), findsNothing);
+    expect(entryWithTitle('Metadata backup'), findsNothing);
   });
 
   testWidgets('opens the supplied data backup action', (tester) async {
     var opens = 0;
     await pumpScreen(tester, open: () => opens++);
 
-    final entry = entryWithTitle('Data backup');
+    final entry = entryWithTitle('Metadata backup');
     expect(find.text('Unknown'), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
@@ -84,8 +84,8 @@ void main() {
   });
 
   for (final (locale, title) in [
-    (const Locale('es'), 'Copia de seguridad de datos'),
-    (const Locale('de'), 'Datensicherung'),
+    (const Locale('es'), 'Copia de seguridad de metadatos'),
+    (const Locale('de'), 'Metadatensicherung'),
   ]) {
     testWidgets('the entry uses the data backup name in $locale', (
       tester,
@@ -93,7 +93,7 @@ void main() {
       await pumpScreen(tester, open: () {}, locale: locale);
 
       expect(entryWithTitle(title), findsOneWidget);
-      expect(entryWithTitle('Data backup'), findsNothing);
+      expect(entryWithTitle('Metadata backup'), findsNothing);
     });
   }
 }

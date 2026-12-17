@@ -96,7 +96,7 @@
   "backupWarningLoseReasonLostPhone": "Втратите телефон",
   "backupWarningNoRecovery": "Відновити гаманець без резервної копії неможливо.",
   "backupWarningTitle": "СТВОРІТЬ РЕЗЕРВНУ КОПІЮ ГАМАНЦЯ ЗАРАЗ",
-  "backupSettingsAutomaticBackup": "Резервне копіювання даних",
+  "backupSettingsAutomaticBackup": "Резервне копіювання метаданих",
   "backupSettingsMoneySection": "Резервна копія коштів",
   "backupSettingsDataSection": "Резервне копіювання даних",
   "settingsBackupTitle": "Резервна копія",

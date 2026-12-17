@@ -72,7 +72,7 @@
   "backupWarningLoseReasonLostPhone": "დაკარგავთ თქვენს ტელეფონს",
   "backupWarningNoRecovery": "სარეზერვო ასლის გარეშე საფულის აღდგენა შეუძლებელია.",
   "backupWarningTitle": "დაცავით თქვენი საფულე ახლავე",
-  "backupSettingsAutomaticBackup": "მონაცემთა სარეზერვო ასლი",
+  "backupSettingsAutomaticBackup": "მეტამონაცემთა სარეზერვო ასლი",
   "backupSettingsMoneySection": "თანხების სარეზერვო ასლი",
   "backupSettingsDataSection": "მონაცემთა სარეზერვო ასლი",
   "settingsBackupTitle": "სარეზერვო ასლი",

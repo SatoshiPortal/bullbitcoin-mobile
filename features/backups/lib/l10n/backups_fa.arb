@@ -243,7 +243,7 @@
   "backupWarningLoseReasonLostPhone": "گوشی‌تان را گم کنید",
   "backupWarningNoRecovery": "بدون نسخه پشتیبان هیچ راهی برای بازیابی کیف پول شما وجود ندارد.",
   "backupWarningTitle": "همین حالا از کیف پول خود پشتیبان بگیرید",
-  "backupSettingsAutomaticBackup": "پشتیبان گیری از داده ها",
+  "backupSettingsAutomaticBackup": "پشتیبان گیری از فراداده ها",
   "backupSettingsMoneySection": "پشتیبان‌گیری از دارایی",
   "backupSettingsDataSection": "پشتیبان گیری از داده ها",
   "settingsBackupTitle": "پشتیبان",

@@ -96,7 +96,7 @@
   "backupWarningLoseReasonLostPhone": "您丢失手机",
   "backupWarningNoRecovery": "没有备份，就无法恢复您的钱包。",
   "backupWarningTitle": "立即备份您的钱包",
-  "backupSettingsAutomaticBackup": "数据备份",
+  "backupSettingsAutomaticBackup": "元数据备份",
   "backupSettingsMoneySection": "资金备份",
   "backupSettingsDataSection": "数据备份",
   "settingsBackupTitle": "备份",

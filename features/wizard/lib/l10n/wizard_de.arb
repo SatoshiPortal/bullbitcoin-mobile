@@ -41,6 +41,6 @@
   "wizardServerNotElectrum": "Das scheint kein Electrum-Server zu sein.",
   "wizardServerNotMempool": "Das scheint kein Mempool-Server zu sein.",
   "wizardServerTimedOut": "Der Server hat nicht rechtzeitig geantwortet. Versuch es erneut.",
-  "wizardDataBackupTitle": "Datensicherung",
-  "wizardDataBackupDetail": "Biete die Datensicherung an und speichere deine Daten in einem verschlüsselten Tresor. Experimentell."
+  "wizardDataBackupTitle": "Metadatensicherung",
+  "wizardDataBackupDetail": "Biete die Metadatensicherung an und speichere deine Metadaten in einem verschlüsselten Tresor. Experimentell."
 }

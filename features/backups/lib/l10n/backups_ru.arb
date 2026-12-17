@@ -96,7 +96,7 @@
   "backupWarningLoseReasonLostPhone": "Потеряете телефон",
   "backupWarningNoRecovery": "Без резервной копии восстановить кошелёк невозможно.",
   "backupWarningTitle": "СДЕЛАЙТЕ РЕЗЕРВНУЮ КОПИЮ КОШЕЛЬКА СЕЙЧАС",
-  "backupSettingsAutomaticBackup": "Резервное копирование данных",
+  "backupSettingsAutomaticBackup": "Резервное копирование метаданных",
   "backupSettingsMoneySection": "Резервная копия средств",
   "backupSettingsDataSection": "Резервное копирование данных",
   "settingsBackupTitle": "Резервная копия",

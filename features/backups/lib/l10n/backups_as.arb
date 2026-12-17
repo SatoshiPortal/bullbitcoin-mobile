@@ -225,7 +225,7 @@
   "backupWarningLoseReasonLostPhone": "আপুনি আপোনাৰ ফোন হেৰুৱালে",
   "backupWarningNoRecovery": "বেকআপ অবিহনে আপোনাৰ wallet পুনৰুদ্ধাৰ কৰাৰ কোনো উপায় নাই।",
   "backupWarningTitle": "এতিয়াই আপোনাৰ WALLET বেকআপ কৰক",
-  "backupSettingsAutomaticBackup": "ডাটা বেকআপ",
+  "backupSettingsAutomaticBackup": "মেটাডাটা বেকআপ",
   "backupSettingsMoneySection": "ধনৰ বেকআপ",
   "backupSettingsDataSection": "ডাটা বেকআপ",
   "settingsBackupTitle": "বেকআপ",

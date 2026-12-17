@@ -240,7 +240,7 @@
   "backupWarningLoseReasonLostPhone": "Загубите телефона си",
   "backupWarningNoRecovery": "Без резервно копие няма начин да възстановите портфейла си.",
   "backupWarningTitle": "АРХИВИРАЙТЕ ПОРТФЕЙЛА СИ СЕГА",
-  "backupSettingsAutomaticBackup": "Архивиране на данни",
+  "backupSettingsAutomaticBackup": "Архивиране на метаданни",
   "backupSettingsMoneySection": "Резервно копие на средствата",
   "backupSettingsDataSection": "Архивиране на данни",
   "settingsBackupTitle": "Резервно копие",
