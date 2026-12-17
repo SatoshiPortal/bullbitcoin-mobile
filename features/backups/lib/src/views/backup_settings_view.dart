@@ -54,6 +54,7 @@ class BackupSettingsView extends StatelessWidget {
                 final physicalTested = state.isDefaultPhysicalBackupTested;
                 final encryptedTested = state.isDefaultEncryptedBackupTested;
                 final historical = state.isDefaultEncryptedBackupHistorical;
+                final hasStatus = state.status == BackupSettingsStatus.success;
                 final openAutomatic = (dataBackupAvailable?.value ?? true)
                     ? onOpenAutomaticBackup
                     : null;
@@ -63,9 +64,11 @@ class BackupSettingsView extends StatelessWidget {
                   dataSection: copy.backupSettingsDataSection,
                   phrase: (
                     label: copy.backupSettingsPhysicalBackup,
-                    status: physicalTested
-                        ? copy.backupSettingsTested
-                        : copy.backupSettingsNotTested,
+                    status: switch ((hasStatus, physicalTested)) {
+                      (false, _) => null,
+                      (true, true) => copy.backupSettingsTested,
+                      (true, false) => copy.backupSettingsNotTested,
+                    },
                     onOpen: () async {
                       await BackupsNavigation.openPhysical(context);
                       if (context.mounted) {
@@ -77,15 +80,16 @@ class BackupSettingsView extends StatelessWidget {
                   ),
                   vault: (
                     label: copy.backupSettingsEncryptedVault,
-                    status: encryptedTested
-                        ? copy.backupSettingsTested
-                        : historical
-                        ? copy.coreScreensUnknown
-                        : copy.backupSettingsNotTested,
+                    status: switch ((hasStatus, encryptedTested, historical)) {
+                      (false, _, _) => null,
+                      (true, true, _) => copy.backupSettingsTested,
+                      (true, false, true) => copy.coreScreensUnknown,
+                      (true, false, false) => copy.backupSettingsNotTested,
+                    },
                     onOpen: () async {
                       await RecoverBullFeature.open(
                         context,
-                        state.lastEncryptedBackup == null
+                        hasStatus && state.lastEncryptedBackup == null
                             ? RecoverBullFlow.secureVault
                             : RecoverBullFlow.settings,
                       );

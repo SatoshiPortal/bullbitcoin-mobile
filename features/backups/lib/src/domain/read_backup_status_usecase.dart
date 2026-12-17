@@ -64,18 +64,21 @@ final class ReadBackupStatusUsecase {
     final status = await _vaultStatus(
       rb.VaultContext(fingerprint: fingerprint, network: network),
     );
-    final current = status.fold((value) => value, (_) => null);
+    if (status is! Ok<rb.BackupStatus, rb.RecoverBullFailure>) {
+      return const Err(TestWalletBackupUnexpectedFailure());
+    }
+    final current = status.value;
     final historical = backupDate(projection.latestEncryptedBackup);
     return Ok(
       BackupStatusSummary(
         physicalVerified: projection.physicalBackupTested,
-        encryptedVerified: current?.isVerified ?? false,
+        encryptedVerified: current.isVerified,
         encryptedHistorical:
-            current?.storedAt == null &&
-            current?.verifiedAt == null &&
+            current.storedAt == null &&
+            current.verifiedAt == null &&
             historical != null,
         physicalAt: backupDate(projection.latestPhysicalBackup),
-        encryptedAt: current?.storedAt ?? current?.verifiedAt ?? historical,
+        encryptedAt: current.storedAt ?? current.verifiedAt ?? historical,
       ),
     );
   }

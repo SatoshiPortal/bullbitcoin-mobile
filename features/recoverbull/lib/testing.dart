@@ -22,6 +22,7 @@ import 'src/public/recoverbull_runtime.dart';
 
 export 'src/data/database/recoverbull_wallet_backups.dart'
     show writeWalletBackupForTesting, removeWalletBackupForTesting;
+export 'src/public/recoverbull_feature.dart' show RecoverBullFlowRequest;
 
 /// Composes an isolated runtime for integration tests without changing the
 /// production server selection or transport policy.

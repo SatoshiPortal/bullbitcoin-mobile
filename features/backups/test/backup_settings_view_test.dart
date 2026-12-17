@@ -1,12 +1,15 @@
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/views/backup_settings_view.dart';
 import 'package:backups/backups.dart';
+import 'package:bull_recoverbull/bull_recoverbull.dart' show RecoverBullFlow;
+import 'package:bull_recoverbull/testing.dart' show RecoverBullFlowRequest;
 import 'package:bull_ui/bull_ui.dart'
     show BullGlyph, BullGlyphShape, BullListRow;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _BackupCubit extends Fake implements BackupSettingsCubit {
@@ -61,6 +64,75 @@ void main() {
     expect(find.text('Labels'), findsOneWidget);
     expect(find.text('Transactions'), findsOneWidget);
   });
+
+  for (final (status, hasVault, flow) in [
+    (BackupSettingsStatus.initial, false, RecoverBullFlow.settings),
+    (BackupSettingsStatus.loading, false, RecoverBullFlow.settings),
+    (BackupSettingsStatus.error, false, RecoverBullFlow.settings),
+    (BackupSettingsStatus.success, true, RecoverBullFlow.settings),
+    (BackupSettingsStatus.success, false, RecoverBullFlow.secureVault),
+  ]) {
+    testWidgets('vault opens $flow for $status (vault: $hasVault)', (
+      tester,
+    ) async {
+      RecoverBullFlow? opened;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<BackupSettingsCubit>.value(
+              value: _BackupCubit(
+                BackupSettingsState(
+                  status: status,
+                  lastEncryptedBackup: hasVault ? DateTime.utc(2026) : null,
+                ),
+              ),
+              child: BackupSettingsView(onExportTransactions: () {}),
+            ),
+          ),
+          GoRoute(
+            name: 'recoverbullFlows',
+            path: '/vault',
+            builder: (_, state) {
+              opened = switch (state.extra) {
+                RecoverBullFlowRequest(:final flow) => flow,
+                _ => null,
+              };
+              return const SizedBox();
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: const [BackupsFeature.localizationsDelegate],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(entryWithTitle('Encrypted vault'));
+      await tester.pumpAndSettle();
+      expect(opened, flow);
+    });
+  }
+
+  for (final status in [
+    BackupSettingsStatus.loading,
+    BackupSettingsStatus.error,
+  ]) {
+    testWidgets('money backup shows no status while $status', (tester) async {
+      await pumpScreen(tester, state: BackupSettingsState(status: status));
+      for (final title in ['Recovery phrase', 'Encrypted vault']) {
+        expect(
+          tester.widget<BullListRow>(entryWithTitle(title)).trailing,
+          isNull,
+          reason: title,
+        );
+      }
+    });
+  }
 
   testWidgets('money backup actions follow the existing backup types', (
     tester,
@@ -126,6 +198,7 @@ void main() {
         open: () {},
         state: BackupSettingsState(
           lastEncryptedBackup: DateTime.utc(2026, 12, 16),
+          status: BackupSettingsStatus.success,
           isDefaultEncryptedBackupTested: true,
         ),
       );
