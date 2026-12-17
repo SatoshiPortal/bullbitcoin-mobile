@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show VaultKey;
 
@@ -62,6 +63,7 @@ final class ManageVaultSessionUsecase {
     required VaultProvider provider,
     required String password,
     bool passphraseWarningAccepted = false,
+    StorageAccount? preparedDriveAccount,
   }) {
     if (hasPendingProviderSave) {
       return Future.value(const Err(VaultContextChangedFailure()));
@@ -73,6 +75,7 @@ final class ManageVaultSessionUsecase {
         provider: provider,
         password: password,
         passphraseWarningAccepted: passphraseWarningAccepted,
+        preparedDriveAccount: preparedDriveAccount,
       ),
     );
   }

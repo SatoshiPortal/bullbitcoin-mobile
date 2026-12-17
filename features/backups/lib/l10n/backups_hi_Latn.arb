@@ -243,5 +243,16 @@
   "backupWarningLoseReasonKeystore": "Jab aap lockscreen ya device authentication change karte hain, tab aapka device keystore ko invalid kar deta hai",
   "backupWarningLoseReasonLostPhone": "Aap apna phone kho dete hain",
   "backupWarningNoRecovery": "Backup ke bina wallet recover karne ka koi tarika nahi hai.",
-  "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO"
+  "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
+  "backupSettingsAutomaticBackup": "Metadata backup",
+  "backupSettingsMoneySection": "Money backup",
+  "backupSettingsDataSection": "Data backup",
+  "settingsBackupTitle": "Backup",
+  "screenPrivacyUnavailable": "Screen protection on nahi ho saki, isliye yeh secret chhipa rehta hai.",
+  "passphraseShow": "Passphrase dikhayein",
+  "passphraseHide": "Passphrase chhipayein",
+  "passphraseWhitespaceWarning": "Shuru ya aakhir ki spaces aapke Passphrase ka hissa hain.",
+  "passphraseBackupPrompt": "Apna backup verify karne ke liye apna Passphrase enter karein.",
+  "passphraseIncorrect": "Galat Passphrase.",
+  "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein."
 }

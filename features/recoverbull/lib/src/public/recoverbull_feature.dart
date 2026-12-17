@@ -1,3 +1,4 @@
+import 'package:backup_metadata/backup_metadata.dart' show BackupMetadata;
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart' show SecretsInventory;
@@ -48,6 +49,9 @@ final class RecoverBullFeature {
     required SecretsInventory inventory,
     required ActiveEnvironmentReader activeEnvironment,
     required RecoverBullWalletBackups backups,
+    BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) async {
     final runtime = await RecoverBullRuntime.open(
       secrets: secrets,
@@ -58,6 +62,9 @@ final class RecoverBullFeature {
       clients: clients,
       backups: backups,
       inventory: inventory,
+      dataBackup: dataBackup,
+      dataBackupAvailable: dataBackupAvailable,
+      dataBackupReady: dataBackupReady,
     );
     final vaults = SecretsVaultRepository(secrets, inventory);
     return RecoverBullFeature._(
@@ -88,6 +95,8 @@ final class RecoverBullFeature {
     required void Function(BuildContext) onRecovered,
     required void Function(BuildContext) onTested,
     void Function(BuildContext)? onOpenTorSettings,
+    void Function(BuildContext)? onOpenDataBackup,
+    Future<bool?> Function(BuildContext)? onOpenDataRestore,
   }) => GoRoute(
     path: '/recoverbull-flows',
     name: 'recoverbullFlows',
@@ -110,6 +119,12 @@ final class RecoverBullFeature {
         onOpenTorSettings: onOpenTorSettings == null
             ? null
             : () => onOpenTorSettings(context),
+        onOpenDataBackup: onOpenDataBackup == null
+            ? null
+            : () => onOpenDataBackup(context),
+        onOpenDataRestore: onOpenDataRestore == null
+            ? null
+            : () => onOpenDataRestore(context),
         onTestVault: () => context.pushReplacementNamed(
           'recoverbullFlows',
           extra: const RecoverBullFlowRequest(RecoverBullFlow.testVault),
@@ -165,3 +180,7 @@ final class RecoverBullFlowRequest {
   final domain.EncryptedVault? vault;
   const RecoverBullFlowRequest(this.flow, [this.vault]);
 }
+
+bool _always() => true;
+
+Future<void> _ready() async {}

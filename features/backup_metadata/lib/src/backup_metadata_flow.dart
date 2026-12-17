@@ -11,6 +11,7 @@ import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_status.dart';
 import 'domain/entities/backup_inventory.dart';
 import 'domain/entities/discovered_backup.dart';
+import 'domain/entities/restore_report.dart';
 import 'presentation/backup_metadata_failure_l10n.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
@@ -49,6 +50,8 @@ class BackupMetadataFlow extends StatefulWidget {
   final BackupMetadataRestoreCubit restore;
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
+  final bool startInRestore;
+  final VoidCallback? onRestoreCompleted;
 
   const BackupMetadataFlow({
     super.key,
@@ -56,6 +59,8 @@ class BackupMetadataFlow extends StatefulWidget {
     required this.restore,
     required this.destinations,
     required this.onClose,
+    this.startInRestore = false,
+    this.onRestoreCompleted,
   });
 
   @override
@@ -104,6 +109,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   @override
   void initState() {
     super.initState();
+    if (widget.startInRestore) _stack.add(_Step.restoreLocation);
     widget.settings.refresh();
   }
 
@@ -707,7 +713,21 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     });
   }
 
-  void _finishRestore(BackupRunStatus status) {
+  void _finishRestore(BackupRunStatus status, RestoreReport report) {
+    final completed = widget.onRestoreCompleted;
+    final labels = report.labels;
+    if (widget.startInRestore &&
+        completed != null &&
+        !report.isPartial &&
+        report.excluded == 0 &&
+        labels != null &&
+        labels.labelsRejected.isEmpty &&
+        labels.freezes.values.every(
+          (outcome) => outcome == FreezeOutcome.applied,
+        )) {
+      completed();
+      return;
+    }
     if (status.destination == null) {
       widget.onClose();
       return;
@@ -813,7 +833,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
                 : list(_found),
           final BackupMetadataRestoreReported reported => _result(
             reported,
-            () => _finishRestore(status),
+            () => _finishRestore(status, reported.report),
           ),
         };
       },

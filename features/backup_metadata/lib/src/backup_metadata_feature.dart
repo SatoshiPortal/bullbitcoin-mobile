@@ -5,11 +5,13 @@ import 'package:silent/metadata.dart';
 import 'dart:io';
 
 import 'package:backup_storage/backup_storage.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:labels/labels.dart' show Labels;
 import 'package:primitives/primitives.dart';
-import 'package:secrets/metadata_backup.dart' show MetadataBackupInventory;
+import 'package:secrets/metadata_backup.dart'
+    show BackupSession, MetadataBackupInventory;
 import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
 
@@ -17,18 +19,31 @@ import '../generated/l10n/backup_metadata_localizations.dart';
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';
+import 'data/data_backup_availability.dart';
+import 'data/data_backup_flag_repository.dart';
+import 'domain/usecases/read_data_backup_flag_usecase.dart';
+import 'domain/usecases/set_data_backup_flag_usecase.dart';
+import 'views/data_backup_flag_row.dart';
 import 'data/local_backup_attention.dart';
 import 'data/seed_backup_metadata_codec.dart';
 import 'data/metadata_backup_inventory.dart' as data;
 import 'data/metadata_backup_labels.dart';
 import 'data/metadata_backup_secrets.dart';
+import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_summary.dart';
+import 'domain/entities/drive_backup_creation.dart';
+import 'domain/entities/drive_backup_restore.dart';
+import 'domain/repositories/drive_backup_repository.dart';
+import 'domain/usecases/back_up_to_drive_usecase.dart';
 import 'domain/usecases/get_backup_summary_usecase.dart';
+import 'domain/usecases/restore_from_drive_usecase.dart';
 import 'domain/usecases/run_backup_usecase.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
 import 'backup_metadata_flow.dart';
 import 'backup_metadata_summary.dart';
+
+part 'backup_metadata.dart';
 
 /// Runs a backup in the foreground when the user has turned the feature on.
 ///
@@ -98,7 +113,32 @@ final class BackupMetadataFeature {
   final GetIt _locator;
   final List<BackupDestination> _destinations;
   final BackupMetadataTrigger trigger;
+  final BackupMetadata capability;
   final GetBackupSummaryUsecase _summary;
+  final DataBackupAvailability _availability;
+
+  /// Whether Data backup is offered in the app's screens. Only screens depend
+  /// on it: a configured backup keeps running when it is false.
+  ValueListenable<bool> get availability => _availability.listenable;
+
+  /// The availability once the stored switch is read, or false after a short
+  /// wait: a flow reads this when it opens, never the unloaded default.
+  Future<bool> resolveAvailability() => _availability.resolve();
+
+  /// Stores the Data backup switch, the one every consumer reads. False when
+  /// it could not be written, the last confirmed value then standing.
+  Future<bool> setDataBackupEnabled(bool enabled) async =>
+      await _availability.setEnabled(enabled) is Ok;
+
+  /// Releases the availability's subscription and notifier, and the trigger.
+  Future<void> dispose() async {
+    await trigger.dispose();
+    await _availability.dispose();
+  }
+
+  /// The one switch that offers Data backup, for the developer settings.
+  Widget developerSwitch(BuildContext context) =>
+      DataBackupFlagRow(availability: _availability);
 
   /// What the entry shows: off, or on with the last durable backup. Updated
   /// after every run and every change of the journey.
@@ -108,7 +148,9 @@ final class BackupMetadataFeature {
     this._locator,
     this._destinations,
     this.trigger,
+    this.capability,
     this._summary,
+    this._availability,
   );
 
   /// The entry's status line: off, or on with the last durable backup.
@@ -142,6 +184,8 @@ final class BackupMetadataFeature {
     required SilentMetadata silent,
     required Future<bool> Function(Fingerprint, BitcoinNetwork) backupVerified,
     required BackupAlertLocale alertLocale,
+    required bool Function() developerOptions,
+    required Stream<bool> developerOptionsChanges,
   }) {
     final store = BackupMetadataStore(path: journal.path, key: journalKey);
     // The folder is offered on Android only: iOS has not been qualified on a
@@ -185,6 +229,13 @@ final class BackupMetadataFeature {
       attention: LocalBackupAttention(locale: alertLocale),
     );
     final summary = locator<GetBackupSummaryUsecase>();
+    final flag = DataBackupFlagRepository(store);
+    final availability = DataBackupAvailability(
+      ReadDataBackupFlagUsecase(flag),
+      SetDataBackupFlagUsecase(flag),
+      developerOptions: developerOptions(),
+      developerOptionsChanges: developerOptionsChanges,
+    );
     late final BackupMetadataFeature feature;
     feature = BackupMetadataFeature._(
       locator,
@@ -200,19 +251,33 @@ final class BackupMetadataFeature {
         hasJournal: journal.existsSync,
         afterRun: () => feature.refreshSummary(),
       ),
+      BackupMetadata._(
+        locator(),
+        locator(),
+        summary,
+        () => feature.refreshSummary(),
+      ),
       summary,
+      availability,
     );
+    unawaited(availability.load());
     if (journal.existsSync()) unawaited(feature.refreshSummary());
     return feature;
   }
 
   /// The page of the data backup journey, to mount in the host router.
-  Widget page({required VoidCallback onClose}) => _BackupMetadataView(
+  Widget page({
+    required VoidCallback onClose,
+    bool startInRestore = false,
+    VoidCallback? onRestoreCompleted,
+  }) => _BackupMetadataView(
     onChanged: refreshSummary,
     settings: () => _locator<BackupMetadataSettingsCubit>(),
     restore: () => _locator<BackupMetadataRestoreCubit>(),
     destinations: _destinations,
     onClose: onClose,
+    startInRestore: startInRestore,
+    onRestoreCompleted: onRestoreCompleted,
   );
 }
 
@@ -222,6 +287,8 @@ class _BackupMetadataView extends StatefulWidget {
   final BackupMetadataRestoreCubit Function() restore;
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
+  final bool startInRestore;
+  final VoidCallback? onRestoreCompleted;
 
   const _BackupMetadataView({
     required this.onChanged,
@@ -229,6 +296,8 @@ class _BackupMetadataView extends StatefulWidget {
     required this.restore,
     required this.destinations,
     required this.onClose,
+    required this.startInRestore,
+    this.onRestoreCompleted,
   });
 
   @override
@@ -262,5 +331,7 @@ class _BackupMetadataViewState extends State<_BackupMetadataView> {
     restore: _restore,
     destinations: widget.destinations,
     onClose: widget.onClose,
+    startInRestore: widget.startInRestore,
+    onRestoreCompleted: widget.onRestoreCompleted,
   );
 }

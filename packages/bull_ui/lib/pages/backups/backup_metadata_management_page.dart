@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import 'backup_metadata_layout.dart';
+import '../transactions/transaction_details_view_page.dart'
+    show TransactionDetailsViewRow;
 
 enum BackupMetadataManagementState {
   upToDate,
@@ -72,102 +73,105 @@ class BackupMetadataManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = data.state;
     final colors = context.bull;
-    final (icon, tint) = switch (state) {
-      .upToDate => (BullIcons.checkCircle, colors.success),
-      .waiting || .backingUp => (BullIcons.sync, colors.textMuted),
-      .unavailable => (BullIcons.schedule, colors.warning),
-      .accessRemoved || .sharedKey => (BullIcons.errorOutline, colors.warning),
+    final headlineColor = switch (state) {
+      .upToDate => colors.success,
+      .unavailable || .accessRemoved || .sharedKey => colors.warning,
+      .waiting || .backingUp => colors.text,
     };
     final errorState = switch (state) {
       .unavailable || .accessRemoved || .sharedKey => true,
       _ => false,
     };
-    return BackupPage(
+    final footer = switch (state) {
+      .backingUp => null,
+      .accessRemoved => BullButton.primary(
+        label: reconnectLabel,
+        uppercase: true,
+        onPressed: onChooseAgain,
+      ),
+      .sharedKey => BullButton.primary(
+        label: changeWalletsLabel,
+        uppercase: true,
+        onPressed: onChangeWallets,
+      ),
+      _ => BullButton.primary(
+        label: backUpLabel,
+        uppercase: true,
+        onPressed: onBackUpNow,
+      ),
+    };
+    return BullPageShell(
       title: data.title,
       onBack: onBack,
-      children: [
-        BackupFactsCard(
-          header: Row(
-            children: [
-              BullIcon(icon, color: tint),
-              const Gap(BullSpacing.sm),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    data.headline,
-                    style: context.bullType.subtitle.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+      footer: footer,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.sm),
+          Semantics(
+            header: true,
+            label: data.headline,
+            excludeSemantics: true,
+            child: Text(
+              data.headline.toUpperCase(),
+              style: context.bullType.pageTitle.copyWith(color: headlineColor),
+            ),
+          ),
+          if (data.notice case final notice?) ...[
+            const Gap(BullSpacing.xs),
+            Text(
+              notice,
+              style: context.bullType.body.copyWith(color: colors.textMuted),
+            ),
+          ],
+          const Gap(BullSpacing.md),
+          for (final fact in data.facts)
+            TransactionDetailsViewRow(
+              label: fact.label,
+              value: Text(
+                fact.value,
+                textAlign: TextAlign.end,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
+          if (data.excludedNotice case final notice?) ...[
+            const Gap(BullSpacing.md),
+            BullNotice(tone: BullNoticeTone.warning, body: notice),
+          ],
+          if (state != .backingUp) ...[
+            const Gap(BullSpacing.md),
+            if (!errorState) ...[
+              BullListGroup(
+                children: [
+                  BullListRow(
+                    icon: BullIcons.accountBalanceWallet,
+                    title: changeWalletsLabel,
+                    onTap: onChangeWallets,
+                  ),
+                  BullListRow(
+                    icon: BullIcons.accountTree,
+                    title: changeLocationLabel,
+                    onTap: onChangeLocation,
+                  ),
+                  BullListRow(
+                    icon: BullIcons.history,
+                    title: restoreLabel,
+                    onTap: onRestore,
+                  ),
+                ],
+              ),
+              const Gap(BullSpacing.sm),
             ],
-          ),
-          facts: [
-            for (final fact in data.facts) BackupFact(fact.label, fact.value),
+            if (state == .sharedKey) ...[
+              ?sharedKeyHelp,
+              const Gap(BullSpacing.sm),
+            ],
+            BullTextLink(text: turnOffLabel, onTap: onTurnOff),
           ],
-        ),
-        if (data.notice case final notice?) ...[
-          const Gap(BullSpacing.md),
-          if (state == .backingUp)
-            BullInfoBar(message: notice)
-          else
-            BullInfoBar(
-              message: notice,
-              tone: BullInfoTone.warning,
-              icon: state == .accessRemoved || state == .sharedKey
-                  ? BullIcons.warningAmber
-                  : null,
-            ),
         ],
-        if (data.excludedNotice case final notice?) ...[
-          const Gap(BullSpacing.md),
-          BullInfoBar(
-            message: notice,
-            tone: BullInfoTone.warning,
-            icon: BullIcons.warningAmber,
-          ),
-        ],
-        if (state != .backingUp) ...[
-          const Gap(BullSpacing.md),
-          if (state == .accessRemoved)
-            BullButton.primary(label: reconnectLabel, onPressed: onChooseAgain)
-          else if (state == .sharedKey) ...[
-            BullButton.secondary(
-              label: changeWalletsLabel,
-              onPressed: onChangeWallets,
-            ),
-            const Gap(BullSpacing.sm),
-            ?sharedKeyHelp,
-          ] else
-            BullButton.secondary(label: backUpLabel, onPressed: onBackUpNow),
-          const Gap(BullSpacing.md),
-          // Error states show just their own action and the way to turn off.
-          if (!errorState) ...[
-            BullSettingsEntryItem(
-              icon: BullIcons.accountBalanceWallet,
-              title: changeWalletsLabel,
-              onTap: onChangeWallets,
-            ),
-            BullSettingsEntryItem(
-              icon: BullIcons.accountTree,
-              title: changeLocationLabel,
-              onTap: onChangeLocation,
-            ),
-            BullSettingsEntryItem(
-              icon: BullIcons.history,
-              title: restoreLabel,
-              onTap: onRestore,
-            ),
-          ],
-          BullSettingsEntryItem(
-            icon: BullIcons.close,
-            title: turnOffLabel,
-            onTap: onTurnOff,
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

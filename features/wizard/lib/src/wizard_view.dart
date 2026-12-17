@@ -125,6 +125,7 @@ class _WizardViewState extends State<WizardView> {
     if (_superuser) return;
     bloc.add(const WizardEvent.networkPicked(null));
     bloc.add(const WizardEvent.screenPrivacyPicked(null));
+    bloc.add(const WizardEvent.dataBackupPicked(null));
   }
 
   /// Leaving mainnet asks for consent once; cancelling keeps the previous
@@ -231,6 +232,11 @@ class _WizardViewState extends State<WizardView> {
                               bloc.add(WizardEvent.screenPrivacyPicked(value)),
                           network: c.network ?? Environment.mainnet,
                           onNetworkPicked: _pickNetwork,
+                          dataBackup: c.dataBackup,
+                          onDataBackupPicked: (value) =>
+                              bloc.add(WizardEvent.dataBackupPicked(value)),
+                          dataBackupTitle: context.loc.wizardDataBackupTitle,
+                          dataBackupDetail: context.loc.wizardDataBackupDetail,
                           allowDeveloperNetwork: widget.allowDeveloperNetwork,
                         )
                       : null,

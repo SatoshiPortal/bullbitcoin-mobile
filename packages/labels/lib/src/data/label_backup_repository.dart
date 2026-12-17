@@ -122,10 +122,27 @@ final class LabelBackupRepository {
       final rows = await _readRows();
       final local = _localLabels(rows, scope);
       final additions = <BackupLabelRecord>[];
-      final conflicts = <_LabelKey, LabelConflict>{};
+      final conflicts = <(_LabelKey, String?), LabelConflict>{};
       final freezes = <FreezeRequest>{};
       final seen =
           <(BackupLabelChain, BackupLabelType, String, String, String?)>{};
+      // Every text the copy holds for a chain, wallet, type and reference. A
+      // local label the copy also holds is never a conflict: only local text
+      // absent from the copy can be replaced, so repeated restores converge.
+      final incomingTexts =
+          <(BackupLabelChain, BackupLabelType, String, String?), Set<String>>{};
+      for (final record in incoming.records) {
+        final text = record.label;
+        if (text == null) continue;
+        incomingTexts
+            .putIfAbsent((
+              record.chain,
+              record.type,
+              record.ref,
+              _incomingWallet(record, scope),
+            ), () => {})
+            .add(LabelEntity.sanitizeLabel(text));
+      }
       var unchanged = 0;
       for (final record in incoming.records) {
         final walletId = _incomingWallet(record, scope);
@@ -154,27 +171,36 @@ final class LabelBackupRepository {
           continue;
         }
         final matches = local[key]?.where((item) => item.origin == walletId);
+        final held =
+            incomingTexts[(record.chain, record.type, record.ref, walletId)];
+        final replaceable = matches?.where(
+          (item) => !(held?.contains(item.label) ?? false),
+        );
         if (walletId == null || LabelSystem.isSystemLabel(label)) {
           additions.add(record);
         } else if (matches?.any((item) => item.label == label) ?? false) {
           unchanged++;
-        } else if (matches?.firstOrNull case final previous?) {
+        } else if (replaceable?.firstOrNull case final previous?) {
           // A conflict can reconstruct the wallet only from the local record.
           // If legacy rows normalize to the same label, retain explicit
           // attribution in the addition instead of guessing at apply time.
-          if (conflicts.containsKey(key) ||
-              local[key]
+          final owner = scope.walletScopedConflicts ? walletId : null;
+          final conflictKey = (key, owner);
+          final candidates = scope.walletScopedConflicts ? matches : local[key];
+          if (conflicts.containsKey(conflictKey) ||
+              candidates
                       ?.where((item) => item.label == previous.label)
                       .length !=
                   1) {
             additions.add(record);
           } else {
-            conflicts[key] = LabelConflict(
+            conflicts[conflictKey] = LabelConflict(
               chain: record.chain,
               type: record.type,
               ref: record.ref,
               localLabel: previous.label,
               incomingLabel: label,
+              walletId: owner,
             );
           }
         } else {
@@ -239,12 +265,19 @@ final class LabelBackupRepository {
     );
     final keptKeys = {
       for (final conflict in kept)
-        (conflict.chain, conflict.type, conflict.ref),
+        (conflict.chain, conflict.type, conflict.ref, conflict.walletId),
     };
     final blocked = plan.additions
         .where(
           (record) =>
-              keptKeys.contains((record.chain, record.type, record.ref)) &&
+              keptKeys.contains((
+                record.chain,
+                record.type,
+                record.ref,
+                scope.walletScopedConflicts
+                    ? _incomingWallet(record, scope)
+                    : null,
+              )) &&
               !LabelSystem.isSystemLabel(
                 LabelEntity.sanitizeLabel(record.label ?? ''),
               ),
@@ -262,6 +295,24 @@ final class LabelBackupRepository {
             walletId: _conflictWallet(local, conflict),
           ),
     ];
+    final replacements = <_SqlKey, int>{};
+    if (choices.replaceConflictingLabels) {
+      for (final conflict in plan.conflicts) {
+        if (choices.resolutions[conflict] != ConflictResolution.useBackup) {
+          continue;
+        }
+        final previous = _conflictLabels(local, conflict)?.singleOrNull;
+        final owner = previous?.origin;
+        if (previous == null || owner == null) continue;
+        replacements[(
+              LabelEntity.sanitizeLabel(conflict.incomingLabel),
+              conflict.ref,
+              LabelRowMapper.columnTypeOf(_labelType(conflict.type)).name,
+              owner,
+            )] =
+            previous.id;
+      }
+    }
     final rejected = <LabelRejection, int>{};
     void reject(LabelRejection reason) =>
         rejected.update(reason, (count) => count + 1, ifAbsent: () => 1);
@@ -342,6 +393,13 @@ final class LabelBackupRepository {
       } else {
         // Drift's upsert would replace the existing origin on a SQL collision.
         reject(LabelRejection.notOwned);
+        continue;
+      }
+      if (replacements[entry.key] case final previousId?
+          when previousId != row?.id) {
+        // The surrounding transaction rolls this back together with the
+        // incoming label. Trashing text never removes a coin freeze.
+        await _labels.trash(previousId);
       }
     }
     return _LabelWrites(applied, unchanged, rejected);
@@ -554,11 +612,17 @@ String? _conflictWallet(
   Map<_LabelKey, List<LabelEntity>> local,
   LabelConflict conflict,
 ) {
-  return local[(conflict.chain, conflict.type, conflict.ref)]
-      ?.where((label) => label.label == conflict.localLabel)
-      .firstOrNull
-      ?.origin;
+  return _conflictLabels(local, conflict)?.firstOrNull?.origin;
 }
+
+Iterable<LabelEntity>? _conflictLabels(
+  Map<_LabelKey, List<LabelEntity>> local,
+  LabelConflict conflict,
+) => local[(conflict.chain, conflict.type, conflict.ref)]?.where(
+  (label) =>
+      label.label == conflict.localLabel &&
+      (conflict.walletId == null || label.origin == conflict.walletId),
+);
 
 String _digest(Iterable<_StoredLabel> rows, LabelBackupScope scope) {
   final wallets = scope.wallets.keys.toList()..sort();

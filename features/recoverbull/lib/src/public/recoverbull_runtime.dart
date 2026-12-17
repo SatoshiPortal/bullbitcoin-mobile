@@ -1,3 +1,5 @@
+import 'package:backup_metadata/backup_metadata.dart'
+    show BackupMetadata, BackupMetadataScopeChangedFailure;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
 
@@ -25,6 +27,7 @@ import '../domain/recoverbull_route_port.dart';
 import '../domain/recoverbull_wallet_port.dart';
 import '../domain/wallet_backup_usage.dart';
 import '../domain/usecases/acknowledge_backup_alerts_usecase.dart';
+import '../domain/usecases/back_up_drive_vault_data_usecase.dart';
 import '../domain/usecases/check_backup_monitoring_usecase.dart';
 import '../domain/usecases/check_backup_server_usecase.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
@@ -44,6 +47,7 @@ import '../domain/usecases/read_backup_status_usecase.dart';
 import '../domain/usecases/recover_server_vault_usecase.dart';
 import '../domain/usecases/parse_vault_usecase.dart';
 import '../domain/usecases/restore_vault_usecase.dart';
+import '../domain/usecases/restore_drive_vault_data_usecase.dart';
 import '../domain/usecases/save_vault_usecase.dart';
 import '../domain/usecases/start_backup_monitoring_usecase.dart';
 import '../domain/usecases/start_vault_flow_usecase.dart';
@@ -67,6 +71,10 @@ final class RecoverBullRuntime {
   final AttemptMonitoringRepositoryImpl? _monitoring;
   final RecoverBullFailure unavailable;
   final StartBackupMonitoringUsecase? coldStart;
+  final BackUpDriveVaultDataUsecase? _dataBackup;
+  final RestoreDriveVaultDataUsecase? _dataRestore;
+  final bool Function() _dataBackupAvailable;
+  final Future<void> Function() _dataBackupReady;
 
   RecoverBullRuntime._(
     this._storage,
@@ -81,6 +89,10 @@ final class RecoverBullRuntime {
     this._monitoring,
     this.unavailable,
     this.coldStart,
+    this._dataBackup,
+    this._dataRestore,
+    this._dataBackupAvailable,
+    this._dataBackupReady,
   );
 
   Future<Result<SecretBackupProjection, RecoverBullFailure>> backupProjection(
@@ -103,6 +115,9 @@ final class RecoverBullRuntime {
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
     required RecoverBullWalletBackups backups,
+    BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) => openWithStorage(
     storage: RecoverBullStorage.borrowing(backups),
     secrets: secrets,
@@ -112,6 +127,9 @@ final class RecoverBullRuntime {
     routes: routes,
     clients: clients,
     permission: permission,
+    dataBackup: dataBackup,
+    dataBackupAvailable: dataBackupAvailable,
+    dataBackupReady: dataBackupReady,
   );
 
   static Future<RecoverBullRuntime> openWithStorage({
@@ -123,6 +141,9 @@ final class RecoverBullRuntime {
     required RecoverBullRoutePort routes,
     required TorHttpClientFactory clients,
     required RecoverBullPermissionPort permission,
+    BackupMetadata? dataBackup,
+    bool Function() dataBackupAvailable = _always,
+    Future<void> Function() dataBackupReady = _ready,
   }) async {
     final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
@@ -178,6 +199,29 @@ final class RecoverBullRuntime {
       monitoring,
       unavailable,
       coldStart,
+      dataBackup == null
+          ? null
+          : BackUpDriveVaultDataUsecase.using(drive.connect, dataBackup),
+      dataBackup == null
+          ? null
+          : RestoreDriveVaultDataUsecase(({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) async {
+              if (provisioningSession == null) {
+                return const Err(BackupMetadataScopeChangedFailure());
+              }
+              return dataBackup.restoreFromDrive(
+                readVaultAccount: readVaultAccount,
+                recoveredParent: recoveredParent,
+                network: network,
+                provisioningSession: provisioningSession,
+              );
+            }),
+      dataBackupAvailable,
+      dataBackupReady,
     );
   }
 
@@ -248,6 +292,8 @@ final class RecoverBullRuntime {
     RecoverBullFlow kind, {
     EncryptedVault? vault,
   }) async {
+    // Wait for the first loaded value so a flow never opens on an unread flag.
+    await _dataBackupReady();
     final captured = await _startFlow.execute(kind);
     final operations = _operations(captured);
     final metadata = _metadata;
@@ -266,6 +312,9 @@ final class RecoverBullRuntime {
         operations.complete,
         unavailable: unavailable,
         vault: vault,
+        driveDataBackup: _dataBackup,
+        driveDataRestore: _dataRestore,
+        dataAvailable: _dataBackupAvailable,
         tor: _routes.watch(),
         snowflakeAvailable: () => _routes.snowflakeAvailable,
       ),
@@ -288,3 +337,7 @@ final class RecoverBullRuntime {
     await _storage.dispose();
   }
 }
+
+bool _always() => true;
+
+Future<void> _ready() async {}

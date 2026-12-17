@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/data/data_backup_availability.dart';
+import 'package:backup_metadata/src/data/data_backup_flag_repository.dart';
+import 'package:backup_metadata/src/domain/usecases/read_data_backup_flag_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/set_data_backup_flag_usecase.dart';
 import 'package:backup_metadata/src/domain/backup_metadata_failure.dart';
 import 'package:backup_metadata/src/domain/entities/backup_status.dart';
 import 'package:backup_metadata/src/domain/repositories/backup_metadata_repository.dart';
@@ -70,6 +74,34 @@ void main() {
 
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 60));
+
+  test(
+    'a configured backup keeps running while data backup is hidden',
+    () async {
+      final developer = StreamController<bool>.broadcast();
+      final flag = DataBackupFlagRepository(
+        BackupMetadataStore(path: '/nonexistent/journal', key: testJournalKey),
+      );
+      final availability = DataBackupAvailability(
+        ReadDataBackupFlagUsecase(flag),
+        SetDataBackupFlagUsecase(flag),
+        developerOptions: false,
+        developerOptionsChanges: developer.stream,
+      );
+      addTearDown(() async {
+        await availability.dispose();
+        await developer.close();
+      });
+      expect(availability.listenable.value, isFalse);
+
+      labels.add(null);
+      await settle();
+      expect(repository.runs, 1);
+      repository.gates.first.complete();
+      await settle();
+      expect(afterRuns, 1);
+    },
+  );
 
   test('a change during a run triggers exactly one trailing run', () async {
     final first = trigger.onResumed();

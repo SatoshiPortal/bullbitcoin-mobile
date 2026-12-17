@@ -59,9 +59,18 @@ void main() {
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
       expect(optionsPath, '/settings/backup-settings/backup-options');
-      // The kit's top bar renders its title in caps; semantics keep the
-      // original casing.
+      // The kit renders uppercase without changing the accessible heading.
       expect(find.text(title.toUpperCase()), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.header == true &&
+              widget.properties.label == title,
+          description: 'top bar header $title',
+        ),
+        findsOneWidget,
+      );
       final physical = find.ancestor(
         of: find.text(_copy.physical.title),
         matching: find.byType(BullBackupOptionCard),

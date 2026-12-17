@@ -10,7 +10,9 @@ import 'package:backup_metadata/setup.dart';
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
 import 'package:backup_metadata/src/data/backup_metadata_store.dart'
     show BackupMetadataGuardBusy, BackupMetadataStore;
+import 'package:backup_metadata/src/domain/repositories/drive_backup_repository.dart';
 import 'package:backup_metadata/src/domain/usecases/apply_restore_usecase.dart';
+import 'package:backup_metadata/src/domain/usecases/back_up_to_drive_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/preview_restore_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/run_backup_usecase.dart';
 import 'package:backup_metadata/src/domain/usecases/configure_backup_usecase.dart';
@@ -82,6 +84,373 @@ void main() {
 
   tearDown(() async => directory.delete(recursive: true));
 
+  test(
+    'local summary reports off without creating a journal or connecting',
+    () async {
+      final result = await repository().summary();
+      expect(
+        result,
+        isA<Ok<BackupSummary, BackupMetadataFailure>>().having(
+          (summary) => summary.value.enabled,
+          'enabled',
+          isFalse,
+        ),
+      );
+      expect(File(path).existsSync(), isFalse);
+      expect(storage.scopes, isEmpty);
+    },
+  );
+
+  group('confirmed Drive backup', () {
+    const account = StorageAccount(id: 'a');
+    const other = StorageAccount(id: 'b');
+    late BackupMetadataRepositoryImpl engine;
+    late BackUpToDriveUsecase driveBackup;
+    late BackupMetadataTrigger trigger;
+    late BackupMetadataStore store;
+
+    ({BackUpToDriveUsecase driveBackup, BackupMetadataTrigger trigger}) open(
+      BackupMetadataRepositoryImpl repo, {
+      Future<void> Function()? afterAutomatic,
+    }) {
+      final run = RunBackupUsecase(repo, secrets);
+      return (
+        driveBackup: BackUpToDriveUsecase(repo, run),
+        trigger: BackupMetadataTrigger(
+          run: run,
+          changes: const [],
+          hasJournal: () => File(path).existsSync(),
+          afterRun: afterAutomatic ?? () async {},
+        ),
+      );
+    }
+
+    setUp(() {
+      engine = repository();
+      (:driveBackup, :trigger) = open(engine);
+      store = BackupMetadataStore(path: path, key: testJournalKey);
+      addTearDown(trigger.dispose);
+    });
+
+    T value<T>(Result<T, BackupMetadataFailure> result) => result.fold(
+      (value) => value,
+      (failure) => throw StateError(failure.runtimeType.toString()),
+    );
+
+    Future<DriveBackupPlan> inspect([
+      StorageAccount expected = account,
+    ]) async => value(await driveBackup.inspect(expected.id));
+
+    Future<Result<DriveBackupCreation, BackupMetadataFailure>> confirm(
+      DriveBackupPlan offer, {
+      StorageAccount written = account,
+    }) => driveBackup.execute(
+      offer,
+      writtenVaultAccount: written.id,
+      afterRun: () async {},
+    );
+
+    Future<void> select(
+      BackupDestination destination,
+      StorageAccount selected,
+    ) => store.locked((state) async {
+      state.configure(
+        destination: destination,
+        account: selected.id,
+        groups: {'group'},
+      );
+    }, view: 'scope');
+
+    test(
+      'off enables Drive and verifies every eligible copy without a picker',
+      () async {
+        inventory.extraParents = 1;
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.off);
+        expect(storage.scopes, isEmpty, reason: 'inspection never authorizes');
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        final status = value(await engine.status());
+        expect(status.destination, BackupDestination.googleDrive);
+        expect(status.account, account.id);
+        expect(status.groups.where((g) => g.included), hasLength(2));
+        expect(storage.created, 2);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test(
+      'same account expands a configured subset to all eligible groups',
+      () async {
+        await select(BackupDestination.googleDrive, account);
+        inventory.extraParents = 2;
+        inventory.ambiguous = true;
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.sameAccount);
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        final status = value(await engine.status());
+        expect(
+          status.groups.where((g) => g.included).map((g) => g.group.id),
+          unorderedEquals(['extra-0', 'extra-1']),
+        );
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test(
+      'a folder and a different Drive account both count as elsewhere',
+      () async {
+        await select(BackupDestination.folder, account);
+        expect((await inspect()).state, DriveBackupState.elsewhere);
+        await select(BackupDestination.googleDrive, other);
+        final offer = await inspect();
+        expect(offer.state, DriveBackupState.elsewhere);
+        expect(value(await confirm(offer)), isA<DriveBackupCopiesVerified>());
+        expect(storage.accounts[other.id], isNull);
+        expect(storage.created, 1);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    for (final change in [
+      'view',
+      'generation',
+      'groups',
+      'vault account',
+      'Drive account',
+    ]) {
+      test(
+        'a changed $change makes consent stale before any storage access',
+        () async {
+          final offer = await inspect();
+          switch (change) {
+            case 'view':
+              secrets.reopen();
+            case 'generation':
+              await select(BackupDestination.folder, account);
+            case 'groups':
+              inventory.extraParents++;
+            case 'Drive account':
+              storage.accountId = other.id;
+          }
+          expect(
+            await confirm(
+              offer,
+              written: change == 'vault account' ? other : account,
+            ),
+            isA<Ok<DriveBackupCreation, BackupMetadataFailure>>().having(
+              (result) => result.value,
+              'unapplied change',
+              isA<DriveBackupChangeNotApplied>().having(
+                (change) => change.cause,
+                'cause',
+                isA<BackupMetadataStalePlanFailure>(),
+              ),
+            ),
+          );
+          expect(storage.interactiveAuthorizations, 0);
+          expect(storage.created, 0);
+        },
+      );
+    }
+
+    test(
+      'account switch at the last inventory read preserves the selection',
+      () async {
+        await select(BackupDestination.folder, other);
+        final offer = await inspect();
+        final inspectionReads = inventory.calls;
+        inventory.onRead = () {
+          if (inventory.calls == inspectionReads + 2) {
+            storage.accountId = other.id;
+          }
+        };
+
+        await confirm(offer);
+
+        expect(storage.accountId, other.id);
+        final selection = await store.locked(
+          (state) async => state.selection,
+          view: 'scope',
+        );
+        expect(selection.destination, BackupDestination.folder);
+        expect(selection.account, other.id);
+        expect(selection.groups, {'group'});
+        expect(storage.created, 0);
+      },
+    );
+
+    for (final afterCommit in [false, true]) {
+      test(
+        'settlement failure ${afterCommit ? 'after' : 'before'} configure is classified from the journal',
+        () async {
+          final offer = await inspect();
+          storage.failReconcile = (selected) =>
+              (selected == account.id) == afterCommit
+              ? const BackupStorageUnavailableFailure()
+              : null;
+          expect(
+            value(await confirm(offer)),
+            afterCommit
+                ? isA<DriveBackupConfiguredForRetry>()
+                : isA<DriveBackupNotConfiguredForAccount>(),
+          );
+          expect(
+            (await inspect()).state,
+            afterCommit ? DriveBackupState.sameAccount : DriveBackupState.off,
+          );
+          expect(storage.created, 0);
+        },
+      );
+    }
+
+    test('failed extension leaves the existing account configured', () async {
+      await select(BackupDestination.googleDrive, account);
+      inventory.extraParents = 1;
+      final offer = await inspect();
+      storage.failReconcile = (_) => const BackupStorageUnavailableFailure();
+
+      final result = value(await confirm(offer));
+      expect(result, isA<DriveBackupChangeNotApplied>());
+      expect((await inspect()).state, DriveBackupState.sameAccount);
+      final selection = await store.locked(
+        (state) async => state.selection,
+        view: 'scope',
+      );
+      expect(selection.groups, {'group'});
+      expect(storage.created, 0);
+    });
+
+    test('first upload failure retries through the trigger after reopening the journal', () async {
+      storage.failCreate = true;
+      expect(
+        value(await confirm(await inspect())),
+        isA<DriveBackupConfiguredForRetry>(),
+      );
+      expect(storage.created, 0);
+      storage.failCreate = false;
+      final reopened = repository();
+      final retry = open(reopened).trigger;
+      addTearDown(retry.dispose);
+      await retry.onResumed();
+      final status = value(await reopened.status()).groups.single;
+      expect(status.pendingChanges, isFalse);
+      expect(status.failure, isNull);
+      expect(status.lastDurableBackup, isNotNull);
+      expect(storage.created, 1);
+      expect(storage.interactiveAuthorizations, 0);
+    });
+
+    test('a partially saved Drive run still needs a retry', () async {
+      inventory.extraParents = 1;
+      var captured = 0;
+      labels.onCapture = () {
+        if (++captured == 2) storage.failCreate = true;
+      };
+
+      expect(
+        value(await confirm(await inspect())),
+        isA<DriveBackupConfiguredForRetry>(),
+      );
+      expect(storage.created, 1);
+      expect(storage.objects, hasLength(1));
+    });
+
+    test(
+      'an old verified copy does not prove a changed snapshot was backed up',
+      () async {
+        expect(
+          value(await confirm(await inspect())),
+          isA<DriveBackupCopiesVerified>(),
+        );
+        labels.revision++;
+        storage.failCreate = true;
+        expect(
+          value(await confirm(await inspect())),
+          isA<DriveBackupConfiguredForRetry>(),
+        );
+        expect(
+          value(await engine.status()).groups.single.lastDurableBackup,
+          isNotNull,
+        );
+        expect(storage.created, 1);
+      },
+    );
+
+    test('an unreadable journal is indeterminate', () async {
+      final offer = await inspect();
+      await File(path).writeAsString('not a database', flush: true);
+      expect(
+        await confirm(offer),
+        isA<Err<DriveBackupCreation, BackupMetadataFailure>>(),
+      );
+      expect(storage.scopes, isEmpty);
+    });
+
+    test(
+      'a concurrent trigger and confirmed Drive run do not duplicate a copy',
+      () async {
+        await select(BackupDestination.googleDrive, account);
+        final offer = await inspect();
+        final listing = Completer<void>();
+        final release = Completer<void>();
+        storage.onList = () async {
+          if (listing.isCompleted) return;
+          listing.complete();
+          await release.future;
+        };
+        final automatic = trigger.onResumed();
+        await listing.future;
+        final confirmed = confirm(offer);
+        release.complete();
+        await automatic;
+        expect(value(await confirmed), isA<DriveBackupCopiesVerified>());
+        expect(storage.created, 1);
+        expect(storage.interactiveAuthorizations, 0);
+      },
+    );
+
+    test('a queued Drive run cannot verify a superseding selection', () async {
+      await select(BackupDestination.googleDrive, account);
+      final automaticFinished = Completer<void>();
+      final release = Completer<void>();
+      final shared = open(
+        engine,
+        afterAutomatic: () async {
+          automaticFinished.complete();
+          await release.future;
+        },
+      );
+      driveBackup = shared.driveBackup;
+      addTearDown(shared.trigger.dispose);
+      final automatic = shared.trigger.onResumed();
+      await automaticFinished.future;
+      final offer = await inspect();
+      final configured = Completer<void>();
+      storage.failReconcile = (_) {
+        if (storage.reconciles == 3) configured.complete();
+        return null;
+      };
+      final confirmed = confirm(offer);
+      await configured.future;
+      await select(BackupDestination.folder, other);
+      release.complete();
+      await automatic;
+      expect(
+        await confirmed,
+        isA<Err<DriveBackupCreation, BackupMetadataFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<BackupMetadataStalePlanFailure>(),
+        ),
+      );
+      expect(
+        storage.created,
+        1,
+        reason: 'only the earlier automatic run wrote',
+      );
+    });
+  });
+
   test('skips a matching digest only while its object is listed', () async {
     await enable();
     expect((await run()).pendingChanges, isFalse);
@@ -97,6 +466,32 @@ void main() {
     expect(secrets.reservations, 2);
     expect(secrets.sealedUnder.toSet(), hasLength(2));
   });
+
+  test(
+    'a listed Drive object whose content changed is neither skipped nor kept',
+    () async {
+      await enable();
+      for (var revision = 0; revision < 3; revision++) {
+        labels.revision = revision;
+        await run();
+      }
+      expect(storage.created, 3);
+      final oldest = storage.objects.keys.singleWhere(
+        (object) => object.id == '1',
+      );
+      final newest = storage.objects.keys.singleWhere(
+        (object) => object.id == '3',
+      );
+      // Same identifier, still listed as durable, different content.
+      storage.objects[newest] = Uint8List.fromList([1, 2, 3]);
+
+      await run();
+
+      expect(storage.created, 4, reason: 'the damaged copy is rewritten');
+      expect(storage.deleted, isEmpty, reason: 'no valid copy is pruned');
+      expect(storage.objects.keys, contains(oldest));
+    },
+  );
 
   test(
     'a new generation reserves one path and seals exactly under it',
@@ -218,18 +613,61 @@ void main() {
         await run();
       }
 
+      expect(storage.deleted, isEmpty);
+      labels.revision = 3;
+      await run();
       expect(storage.deleted, ['2']);
       expect(storage.objects, contains(foreign));
+      await run();
+      expect(storage.created, 5);
       final discovered = await repository().discover(storage.destination);
       expect(
         discovered.fold(
           (backups) => backups.map((backup) => backup.storedAt?.second),
           (_) => const <int>[],
         ),
-        [4, 3, 1],
+        [5, 4, 3, 1],
       );
     },
   );
+
+  test('a failed prune keeps every generation for the next run', () async {
+    await enable();
+    for (var revision = 0; revision < 3; revision++) {
+      labels.revision = revision;
+      await run();
+    }
+    storage.failDelete = true;
+    labels.revision = 3;
+    final failed = await run();
+    expect(failed.actionNeeded, isNotNull);
+    expect(storage.objects, hasLength(4));
+    expect(storage.deleted, isEmpty);
+
+    storage.failDelete = false;
+    await run();
+    expect(storage.deleted, ['1']);
+    expect(storage.objects, hasLength(3));
+    expect(storage.created, 4);
+  });
+
+  test('a corrupt fourth read-back leaves three durable copies', () async {
+    storage = MemoryBackupStorage(destination: BackupDestination.folder);
+    await enable();
+    for (var revision = 0; revision < 3; revision++) {
+      labels.revision = revision;
+      await run();
+    }
+    storage.corruptRead = true;
+    labels.revision = 3;
+    final failed = await run();
+    expect(failed.actionNeeded, isNotNull);
+    expect(storage.deleted, isEmpty);
+    expect(storage.objects, hasLength(4));
+    storage.corruptRead = false;
+    final discovered = await repository().discover(storage.destination);
+    expect(discovered.fold((copies) => copies.length, (_) => 0), 4);
+  });
 
   test(
     'keeps old durable generations until the iCloud upload becomes durable',
@@ -239,6 +677,8 @@ void main() {
       await run();
       labels.revision = 1;
       await run();
+      labels.revision = 2;
+      await run();
       final previousStorage = storage;
       storage =
           MemoryBackupStorage(
@@ -247,14 +687,14 @@ void main() {
             )
             ..accounts.addAll(previousStorage.accounts)
             ..created = previousStorage.created;
-      labels.revision = 2;
+      labels.revision = 3;
 
       final pending = await run();
 
       expect(pending.previousVersionKept, isTrue);
       expect(pending.pendingChanges, isTrue);
       expect(storage.deleted, isEmpty);
-      expect(storage.objects, hasLength(3));
+      expect(storage.objects, hasLength(4));
 
       final uploaded = storage.objects.entries.singleWhere(
         (entry) => entry.key.durability == Durability.pending,
@@ -275,7 +715,7 @@ void main() {
       expect(durable.pendingChanges, isFalse);
       expect(durable.previousVersionKept, isTrue);
       expect(storage.deleted, ['1']);
-      expect(storage.created, 3);
+      expect(storage.created, 4);
     },
   );
 
@@ -2836,8 +3276,10 @@ void main() {
         await run();
         labels.revision = 1;
         await run();
-
         labels.revision = 2;
+        await run();
+
+        labels.revision = 3;
         storage.failCreate = true;
         await failedAutomatically();
         expect(await claimed('scope'), isTrue);
@@ -2848,7 +3290,7 @@ void main() {
         // before the rearm boundary. Lists: start, upload confirmation, prune.
         storage.failCreate = false;
         storage.objects.remove(storage.objects.keys.first);
-        labels.revision = 3;
+        labels.revision = 4;
         var listings = 0;
         storage.onList = () async {
           if (++listings == 3) secrets.lock();
@@ -2867,7 +3309,7 @@ void main() {
         // A live session still rearms: the latch above is not stuck.
         secrets.reopen();
         storage.onList = null;
-        labels.revision = 4;
+        labels.revision = 5;
         expect(
           await automatic(),
           isA<Ok<BackupRunStatus, BackupMetadataFailure>>(),
@@ -3105,10 +3547,12 @@ final class _Inventory implements BackupInventoryPort {
   String descriptor = 'first descriptor';
   int calls = 0;
   bool ambiguous = false;
+  void Function()? onRead;
 
   @override
   Future<Result<BackupInventory, BackupMetadataFailure>> read() async {
     calls++;
+    onRead?.call();
     return Ok(
       BackupInventory(
         groups: [
@@ -3225,8 +3669,9 @@ final class _Codec implements BackupMetadataCodec {
   @override
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List envelope,
-  ) {
+    Uint8List envelope, {
+    bool allowUnmatchedAccounts = false,
+  }) {
     final data = jsonDecode(utf8.decode(envelope));
     if (data case [final String descriptor, final String revision]
         when group.bitcoinPublicDescriptors.contains(descriptor)) {
@@ -3266,8 +3711,9 @@ final class _BrokenCodec implements BackupMetadataCodec {
   @override
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List envelope,
-  ) {
+    Uint8List envelope, {
+    bool allowUnmatchedAccounts = false,
+  }) {
     final data = utf8.decode(envelope, allowMalformed: true);
     if (data == 'broken') {
       return const Err(BackupMetadataUnexpectedFailure());

@@ -1,6 +1,7 @@
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:settings/src/widgets/amount_input_mode_setting.dart';
+import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/l10n.dart';
 
 import '../../translation_warning_bottom_sheet.dart';
@@ -32,6 +33,11 @@ class AppSettingsView extends StatelessWidget {
     );
     final availableCurrencies = BitcoinPriceFeature.watchCurrencies(context);
     final items = settingsItemsOf(context);
+    final developerOptions = context.select(
+      (SettingsCubit cubit) =>
+          cubit.state.isSuperuser == true &&
+          cubit.state.isDevModeEnabled == true,
+    );
 
     Widget? trailingFor(SettingsItemId id) => switch (id) {
       SettingsItemId.language => SettingsLanguageControl<Language>(
@@ -113,6 +119,9 @@ class AppSettingsView extends StatelessWidget {
             if (item.id == SettingsItemId.currency)
               const AmountInputModeSetting(),
           ],
+          if (developerOptions)
+            for (final build in DeveloperSwitchesScope.of(context))
+              build(context),
         ],
       ),
     );

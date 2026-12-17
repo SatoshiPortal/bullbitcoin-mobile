@@ -96,5 +96,15 @@
   "backupWarningLoseReasonKeystore": "Il dispositivo invalida il keystore quando modifichi l'autenticazione della schermata di blocco o del dispositivo",
   "backupWarningLoseReasonLostPhone": "Perdi il telefono",
   "backupWarningNoRecovery": "Non c'è modo di recuperare il portafoglio senza un backup.",
-  "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA"
+  "backupWarningTitle": "ESEGUI IL BACKUP DEL TUO PORTAFOGLIO ORA",
+  "backupSettingsAutomaticBackup": "Backup dei metadati",
+  "backupSettingsMoneySection": "Backup del denaro",
+  "backupSettingsDataSection": "Backup dei dati",
+  "screenPrivacyUnavailable": "Non è stato possibile attivare la protezione dello schermo, quindi questo segreto resta nascosto.",
+  "passphraseShow": "Mostra passphrase",
+  "passphraseHide": "Nascondi passphrase",
+  "passphraseWhitespaceWarning": "Gli spazi all'inizio o alla fine fanno parte della tua passphrase.",
+  "passphraseBackupPrompt": "Inserisci la tua passphrase per verificare il backup.",
+  "passphraseIncorrect": "Passphrase errata.",
+  "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente."
 }

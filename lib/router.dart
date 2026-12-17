@@ -529,15 +529,21 @@ class AppRouter {
               onTestSucceeded: _onBackupTestSucceeded,
               onExportTransactions: TransactionsNavigation.openExport,
               dataBackup: locator.isRegistered<BackupMetadataFeature>()
-                  ? (context) => locator<BackupMetadataFeature>().page(
-                      onClose: () => context.pop(),
-                    )
+                  ? (context, {required restore}) =>
+                        locator<BackupMetadataFeature>().page(
+                          onClose: () => context.pop(),
+                          startInRestore: restore,
+                          onRestoreCompleted: () => context.pop(true),
+                        )
                   : null,
               dataBackupStatus: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().statusLabel
                   : null,
               dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().summary
+                  : null,
+              dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().availability
                   : null,
             ).route,
           ],
@@ -593,6 +599,9 @@ class AppRouter {
         onTested: _onBackupTestSucceeded,
         onOpenTorSettings: (context) =>
             NetworkNavigation.open(context, section: NetworkSection.tor),
+        onOpenDataBackup: BackupsNavigation.openDataBackup,
+        onOpenDataRestore: (context) =>
+            BackupsNavigation.openDataBackup(context, restore: true),
       ),
       ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
       BtcMapFeature.route,

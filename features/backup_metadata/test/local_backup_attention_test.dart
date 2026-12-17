@@ -132,7 +132,7 @@ void main() {
   });
 
   test('an unsupported app language shows the approved English copy', () async {
-    await attention(locale: const Locale('de', 'DE')).announce(session);
+    await attention(locale: const Locale('sq', 'AL')).announce(session);
 
     expect(channels.single, (
       channelId: 'bull_backup_metadata',

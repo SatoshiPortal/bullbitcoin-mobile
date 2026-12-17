@@ -37,6 +37,7 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
+import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
 import 'package:material_ui/material_ui.dart' show AssetImage;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
@@ -121,6 +122,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
 import 'package:spend/spend.dart' show Spend;
@@ -190,13 +192,22 @@ class AppLocator {
             Ok(:final value) => value?.locale,
             Err() => null,
           },
+      // Settings owns the flags; Data backup combines them with its own switch.
+      developerOptions: () => locator<Settings>().developerOptionsEnabled,
+      developerOptionsChanges: locator<Settings>().watchDeveloperOptions(),
     );
     feature.trigger.start();
     locator.registerSingleton<BackupMetadataFeature>(
       feature,
-      dispose: (value) => value.trigger.dispose(),
+      dispose: (value) => value.dispose(),
     );
   }
+
+  /// Stores the Data backup switch chosen in the wizard, which ran before this
+  /// module existed. Settings and Backups read the very same value.
+  static Future<bool> storeDataBackup(GetIt locator, bool enabled) async =>
+      locator.isRegistered<BackupMetadataFeature>() &&
+      await locator<BackupMetadataFeature>().setDataBackupEnabled(enabled);
 
   /// Foreground-only composition. Headless setup never opens this database.
   static Future<void> setupRecoverBull(GetIt locator) async {
@@ -206,6 +217,7 @@ class AppLocator {
       locator<DeveloperEnvironmentReader>(),
       locator<Secrets>(),
       locator<DefaultWalletProvisioning>(),
+      captureBackupSession: locator<SecretsInventory>().backupSession,
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
     final feature = await RecoverBullFeature.mount(
@@ -218,6 +230,20 @@ class AppLocator {
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       backups: locator<RecoverBullWalletBackups>(),
+      // Production startup in init.dart registers Data backup first.
+      dataBackup: locator.isRegistered<BackupMetadataFeature>()
+          ? locator<BackupMetadataFeature>().capability
+          : null,
+      // Checked before every data operation: the switch is live, never cached.
+      dataBackupAvailable: () =>
+          locator.isRegistered<BackupMetadataFeature>() &&
+          locator<BackupMetadataFeature>().availability.value,
+      // A flow opens on a loaded value; a slow read falls back to off.
+      dataBackupReady: () async {
+        if (locator.isRegistered<BackupMetadataFeature>()) {
+          await locator<BackupMetadataFeature>().resolveAvailability();
+        }
+      },
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
@@ -558,6 +584,11 @@ class AppLocator {
         payjoin: locator<PayjoinPolicyAccess>(),
         backgroundSchedule: locator<BackgroundSchedule>(),
         notificationChannelId: PaymentNotifications.channelId,
+        developerSwitches: [
+          (context) => locator.isRegistered<BackupMetadataFeature>()
+              ? locator<BackupMetadataFeature>().developerSwitch(context)
+              : const SizedBox.shrink(),
+        ],
       ),
       dispose: (settings) => settings.close(),
     );

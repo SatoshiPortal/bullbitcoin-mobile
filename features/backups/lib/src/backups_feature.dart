@@ -1,6 +1,8 @@
 import 'package:access/access.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart' as rb;
 import 'package:bull_recoverbull/storage.dart';
+import 'package:flutter/foundation.dart'
+    show ValueListenable, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +31,8 @@ const _dataBackupRoute = 'dataBackup';
 
 enum _BackupIntent { start, verify }
 
+enum _DataBackupIntent { restore }
+
 final class BackupsFeature {
   final GoRoute route;
 
@@ -44,6 +48,14 @@ final class BackupsFeature {
     Err() => null,
   };
 
+  /// Where a data backup link goes while the entry is hidden: the settings it
+  /// would have been opened from. Null keeps the route.
+  @visibleForTesting
+  static String? redirectHiddenDataBackup({
+    required bool available,
+    required String location,
+  }) => available ? null : location.replaceFirst(RegExp(r'/data-backup$'), '');
+
   static BackupsFeature mount({
     required Secrets Function() secrets,
     required WalletInventory Function() inventory,
@@ -57,9 +69,10 @@ final class BackupsFeature {
     required void Function(BuildContext) onTestSucceeded,
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
-    Widget Function(BuildContext)? dataBackup,
+    Widget Function(BuildContext, {required bool restore})? dataBackup,
     String Function(BuildContext)? dataBackupStatus,
     Listenable? dataBackupChanges,
+    ValueListenable<bool>? dataBackupAvailable,
   }) {
     return BackupsFeature._(
       GoRoute(
@@ -79,9 +92,10 @@ final class BackupsFeature {
             onExportTransactions: () => onExportTransactions(context),
             onOpenAutomaticBackup: dataBackup == null
                 ? null
-                : () => context.pushNamed(_dataBackupRoute),
+                : () => BackupsNavigation.openDataBackup(context),
             automaticBackupStatus: dataBackupStatus,
             automaticBackupChanges: dataBackupChanges,
+            dataBackupAvailable: dataBackupAvailable,
           ),
         ),
         routes: [
@@ -89,7 +103,15 @@ final class BackupsFeature {
             GoRoute(
               name: _dataBackupRoute,
               path: 'data-backup',
-              builder: (context, _) => dataBackup(context),
+              // The entry points are hidden, and a stale deep link leaves too.
+              redirect: (context, state) => redirectHiddenDataBackup(
+                available: dataBackupAvailable?.value ?? true,
+                location: state.matchedLocation,
+              ),
+              builder: (context, state) => dataBackup(
+                context,
+                restore: state.extra == _DataBackupIntent.restore,
+              ),
             ),
           backupOptionsRoute(
             copyOf: _copyOf,
@@ -159,6 +181,14 @@ GoRoute backupOptionsRoute({
 );
 
 abstract final class BackupsNavigation {
+  static Future<bool?> openDataBackup(
+    BuildContext context, {
+    bool restore = false,
+  }) => context.pushNamed<bool>(
+    _dataBackupRoute,
+    extra: restore ? _DataBackupIntent.restore : null,
+  );
+
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);
 

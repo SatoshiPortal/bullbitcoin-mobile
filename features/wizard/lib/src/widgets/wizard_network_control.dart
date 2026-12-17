@@ -100,6 +100,10 @@ class WizardSuperuserOptions extends StatelessWidget {
     required this.onNetworkPicked,
     required this.allowDeveloperNetwork,
     required this.title,
+    required this.dataBackup,
+    required this.onDataBackupPicked,
+    required this.dataBackupTitle,
+    required this.dataBackupDetail,
     @visibleForTesting
     this.regtestProfileResolver = RegtestProfile.fromBuildEnvironment,
   });
@@ -114,6 +118,14 @@ class WizardSuperuserOptions extends StatelessWidget {
 
   /// Section header naming the superuser rows.
   final String title;
+
+  /// The Data backup switch, offered only once a developer network is chosen:
+  /// the module applies it after startup, where superuser and the developer
+  /// network are what make it effective.
+  final bool dataBackup;
+  final ValueChanged<bool> onDataBackupPicked;
+  final String dataBackupTitle;
+  final String dataBackupDetail;
   final RegtestProfile? Function() regtestProfileResolver;
 
   @override
@@ -166,6 +178,21 @@ class WizardSuperuserOptions extends StatelessWidget {
                         ),
                     ],
                     onChanged: onNetworkPicked,
+                  ),
+                ),
+              ),
+            if (network != Environment.mainnet)
+              Semantics(
+                identifier: 'wizard.data_backup',
+                child: BullSettingsEntryItem(
+                  icon: Icons.cloud_upload_outlined,
+                  title: dataBackupTitle,
+                  subtitle: dataBackupDetail,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullSwitch(
+                    value: dataBackup,
+                    semanticLabel: dataBackupTitle,
+                    onChanged: onDataBackupPicked,
                   ),
                 ),
               ),

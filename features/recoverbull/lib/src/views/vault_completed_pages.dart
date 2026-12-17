@@ -8,6 +8,8 @@ import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
+import 'vault_data_backup_notice.dart';
+import 'vault_data_restore_notice.dart';
 
 /// Warnings a finished vault operation leaves for the user.
 List<Widget> vaultCompletionNotices(
@@ -73,18 +75,31 @@ class VaultVerifiedView extends StatelessWidget {
       );
     }
     final recovered = completion.recovery != null;
+    final withData =
+        recovered && context.read<VaultFlowCubit>().state.driveRestore != null;
     return RecoverBullStatusView(
       title: recovered
-          ? context.loc.recoverbullVaultImportedSuccess
+          ? withData
+                ? context.loc.recoverbullStepWalletRecovered
+                : context.loc.recoverbullVaultImportedSuccess
           : context.loc.recoverbullTestCompletedTitle,
       description: recovered
-          ? ''
+          ? withData
+                ? context.loc.recoverbullDriveRestoreWalletDetail
+                : ''
           : context.loc.recoverbullTestSuccessDescription,
       buttonText: context.loc.recoverbullGotIt,
-      onTap: () => recovered
-          ? (scope.onRecovered ?? scope.onFinished)()
-          : scope.onFinished(),
-      extras: vaultCompletionNotices(context, completion),
+      onTap: () {
+        if (context.read<VaultFlowCubit>().dataOperationPending) return;
+        recovered
+            ? (scope.onRecovered ?? scope.onFinished)()
+            : scope.onFinished();
+      },
+      extras: [
+        ...vaultCompletionNotices(context, completion),
+        if (withData) const VaultDataRestoreNotice(),
+        if (withData) const VaultDataBackupNotice(),
+      ],
     );
   }
 }

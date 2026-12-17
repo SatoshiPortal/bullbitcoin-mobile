@@ -85,7 +85,7 @@ final class GoogleDriveBackupStorage implements BackupStorage {
   authorizeForDiscovery() => authorize(interactive: true);
 }
 
-final class _DriveSession implements StorageSession {
+final class _DriveSession implements AccountBoundStorageSession {
   final GoogleDrive _drive;
   @override
   final StorageAccount account;
@@ -93,17 +93,20 @@ final class _DriveSession implements StorageSession {
   _DriveSession(this._drive, String email)
     : account = StorageAccount(id: email, displayName: email);
 
+  @override
+  bool get isAccountCurrent => _drive.account == account.id;
+
   Future<Result<T, BackupStorageFailure>> _run<T>(
     Future<Result<T, GoogleDriveFailure>> Function() operation,
   ) async {
-    if (_drive.account != account.id) {
+    if (!isAccountCurrent) {
       return const Err(BackupStorageAuthorizationRequiredFailure());
     }
     try {
       final result = await operation().timeout(
         GoogleDriveBackupStorage._deadline,
       );
-      if (_drive.account != account.id) {
+      if (!isAccountCurrent) {
         return const Err(BackupStorageAuthorizationRequiredFailure());
       }
       return result.mapErr(_map);

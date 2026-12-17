@@ -124,6 +124,7 @@ final class ApplyPendingNetworkPrivacyUsecase {
         backgroundTasks: choices.backgroundTasks,
         electrumServer: choices.electrumServer,
         mempoolServer: choices.mempoolServer,
+        dataBackup: choices.dataBackup,
         touched: remaining,
       ),
     );

@@ -675,6 +675,7 @@ final class SecretsInventory implements WalletInventory {
     bool requireUnlocked = true,
     bool preserveCommittedCommand = false,
     SessionToken? expect,
+    bool Function()? admission,
   }) async {
     final token = _authority.current;
     if (requireUnlocked && token == null) {
@@ -689,7 +690,7 @@ final class SecretsInventory implements WalletInventory {
     final view = token?.activeView ?? defaultViewId;
     return runInventorySession(
       () => run(session, view),
-      isCurrent: () => session == _session,
+      isCurrent: () => session == _session && (admission?.call() ?? true),
       preserveCommittedCommand: preserveCommittedCommand,
       onCatalogueCommit: walletCatalogue._committed,
       onDerivationsCommit: _derivationsSignal._committed,
@@ -809,12 +810,18 @@ final class BackupSession {
   final String view;
   final SecretsInventory _inventory;
   final int _generation;
+  final SessionToken _token;
 
-  BackupSession._(this.view, this._inventory, this._generation);
+  BackupSession._(this.view, this._inventory, this._generation, this._token);
 
   /// False as soon as the session ended, including when the view was reopened.
   bool get isCurrent =>
-      _inventory._unlocked && _inventory._session == _generation;
+      _inventory._authority.isCurrent(_token) &&
+      _inventory._session == _generation;
+
+  /// The exact issuing inventory must still own this live session.
+  bool isCurrentFor(SecretsInventory inventory) =>
+      identical(inventory, _inventory) && isCurrent;
 }
 
 /// Authenticated metadata bytes and the seed that authenticated them.
@@ -847,9 +854,15 @@ extension MetadataBackupRestore on SecretsInventory {
   /// and every effect re-checks [BackupSession.isCurrent] immediately before
   /// it starts.
   @useResult
-  Future<Result<BackupSession, SecretFailure>> backupSession() => _inSession(
-    (generation, view) async => Ok(BackupSession._(view, this, generation)),
-  );
+  Future<Result<BackupSession, SecretFailure>> backupSession() async {
+    final token = _authority.current;
+    if (token == null) return const Err(inventoryLockedFailure);
+    return _inSession(
+      (generation, view) async =>
+          Ok(BackupSession._(view, this, generation, token)),
+      expect: token,
+    );
+  }
 
   /// Encrypts once for a seed held by this exact live view, under the
   /// [reservation] the caller serialized in [plaintext].
@@ -1028,6 +1041,8 @@ extension MetadataBackupRestore on SecretsInventory {
 
   /// Attaches a label and a birthday to the matching public wallet, only
   /// where the wallet has none. Signer, device and default flag are untouched.
+  /// [admission] is an optional caller constraint checked before the write
+  /// and again inside its transaction, before committing.
   @useResult
   Future<Result<({bool label, bool birthday}), SecretFailure>>
   restorePublicWalletProperties({
@@ -1037,6 +1052,7 @@ extension MetadataBackupRestore on SecretsInventory {
     required String internal,
     required String? label,
     required DateTime? birthday,
+    bool Function()? admission,
   }) => _inBackupSession(
     session,
     (view) => _wallets.restorePublicProperties(
@@ -1048,29 +1064,34 @@ extension MetadataBackupRestore on SecretsInventory {
       birthday: birthday,
     ),
     isWrite: true,
+    admission: admission,
   );
 
   /// Merges archived BIP85 records of one parent. All or nothing; it can
   /// add rows and make a child more restricted, never fewer, so the next
   /// index can only rise. It does not lift any recovery block and never
   /// authorizes a new child.
+  /// [admission] has the same semantics as in [restorePublicWalletProperties].
   @useResult
   Future<Result<DerivationMergeReport, SecretFailure>> mergeDerivationArchive({
     required BackupSession session,
     required Fingerprint parent,
     required List<RecordedDerivation> records,
+    bool Function()? admission,
   }) => _inBackupSession(
     session,
     (view) => _derivations.merge(view: view, parent: parent, records: records),
     isWrite: true,
+    admission: admission,
   );
 
   Future<Result<T, SecretFailure>> _inBackupSession<T>(
     BackupSession session,
     Future<Result<T, SecretFailure>> Function(String view) run, {
     bool isWrite = false,
+    bool Function()? admission,
   }) async {
-    if (!identical(session._inventory, this) || !session.isCurrent) {
+    if (!session.isCurrentFor(this) || !(admission?.call() ?? true)) {
       return const Err(inventorySessionChangedFailure);
     }
     // A write whose transaction committed before the lock reports what
@@ -1079,6 +1100,8 @@ extension MetadataBackupRestore on SecretsInventory {
     return _inSession(
       (_, _) => run(session.view),
       preserveCommittedCommand: isWrite,
+      expect: session._token,
+      admission: () => session.isCurrent && (admission?.call() ?? true),
     );
   }
 }
