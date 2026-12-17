@@ -66,7 +66,7 @@
   "settingsScreenTitle": "Настройка",
   "bitcoinSettingsBip85EntropiesTitle": "Детерминированные энтропии BIP85",
   "autoswapSettingsTitle": "Настройки автосвопа",
-  "torSettingsTitle": "Параметры Tor",
+  "torSettingsTitle": "Tor",
   "backupSettingsStartBackup": "Запуск",
   "settingsErrorReportingTitle": "Отчет об ошибках",
   "@settingsErrorReportingTitle": {
@@ -187,7 +187,7 @@
   "bitcoinSettingsMempoolServerTitle": "Сервер Mempool",
   "networkSelectorTitle": "Сеть",
   "settingsBackupTitle": "Резервная копия",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Биржа",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Быстрые действия",
@@ -199,5 +199,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Оценки комиссий",
   "settingsHubExchangeOn": "Включено",
-  "settingsHubExchangeOff": "Выключено"
+  "settingsHubExchangeOff": "Выключено",
+  "settingsSearchFeeSourceKeywords": "источник комиссий"
 }

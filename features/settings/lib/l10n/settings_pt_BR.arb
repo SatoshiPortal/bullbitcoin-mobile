@@ -222,7 +222,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "torSettingsTitle": "Configurações do Tor",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -352,5 +352,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Estimativas de taxas",
   "settingsHubExchangeOn": "Ativo",
-  "settingsHubExchangeOff": "Inativo"
+  "settingsHubExchangeOff": "Inativo",
+  "settingsSearchFeeSourceKeywords": "fonte das taxas"
 }

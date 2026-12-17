@@ -68,7 +68,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Näytä siemenlauseet",
-  "torSettingsTitle": "Tor-asetukset",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Virheraportointi",
   "@settingsErrorReportingTitle": {
     "description": "Title for error reporting setting in app settings"
@@ -188,7 +188,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool-palvelin",
   "networkSelectorTitle": "Verkko",
   "settingsBackupTitle": "Varmuuskopio",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Pörssi",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Pikatoiminnot",
@@ -200,5 +200,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Kuluarviot",
   "settingsHubExchangeOn": "Käytössä",
-  "settingsHubExchangeOff": "Ei käytössä"
+  "settingsHubExchangeOff": "Ei käytössä",
+  "settingsSearchFeeSourceKeywords": "kulujen lähde"
 }

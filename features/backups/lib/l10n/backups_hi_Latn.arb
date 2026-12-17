@@ -57,7 +57,7 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsViewVaultKey": "Vault Key Dekho",
+  "backupSettingsViewVaultKey": "Vault ki chaabi",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

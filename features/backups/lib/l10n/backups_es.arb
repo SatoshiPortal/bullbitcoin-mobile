@@ -14,7 +14,7 @@
   "backupSettingsNotTested": "No Probado",
   "backupSettingsTestBackup": "Probar Respaldo",
   "backupSettingsStartBackup": "Iniciar Respaldo",
-  "backupSettingsViewVaultKey": "Ver Clave de la Bóveda",
+  "backupSettingsViewVaultKey": "Clave de la bóveda",
   "backupSettingsLabelsButton": "Etiquetas",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Sin un respaldo, eventualmente perderá el acceso a su dinero. Es críticamente importante hacer un respaldo.",

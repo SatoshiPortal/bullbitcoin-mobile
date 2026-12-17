@@ -240,7 +240,7 @@
   "electrumMainnet": "Основна мрежа",
   "electrumTestnet": "Тестова мрежа",
   "allSeedViewTitle": "Преглед на seed фразите",
-  "torSettingsTitle": "Настройки на Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Отчитане на грешки",
   "errorReportingProgramTitle": "Програма за отчитане на грешки",
   "errorReportingProgramDescriptionP1": "Помогнете ни да подобрим Bull, като се включите в нашата програма за отчитане на грешки.",
@@ -325,7 +325,7 @@
   "bitcoinSettingsMempoolServerTitle": "Сървър на Mempool",
   "networkSelectorTitle": "Мрежа",
   "settingsBackupTitle": "Резервно копие",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Борса",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Бързи действия",
@@ -337,5 +337,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Прогнозни такси",
   "settingsHubExchangeOn": "Включено",
-  "settingsHubExchangeOff": "Изключено"
+  "settingsHubExchangeOff": "Изключено",
+  "settingsSearchFeeSourceKeywords": "източник на таксите"
 }

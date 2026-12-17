@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "Vyberte poplatek za síť",
   "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly.",
   "electrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
-  "mempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Wallet › Servery).",
+  "mempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery).",
   "feeSourceCaption": "Pouze pro Bitcoin. Poplatky Liquid jsou pevné; Regtest vždy používá Electrum.",
   "mempoolDefault": "Výchozí",
   "settingsTitle": "Zdroj odhadu poplatků"

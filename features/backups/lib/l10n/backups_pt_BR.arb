@@ -149,7 +149,7 @@
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
   },
-  "backupSettingsViewVaultKey": "Ver o Vault Chaveiro",
+  "backupSettingsViewVaultKey": "Chave do cofre",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

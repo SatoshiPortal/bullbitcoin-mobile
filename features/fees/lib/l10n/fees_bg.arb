@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "Изберете такса за мрежата",
   "sendSubSatVbyteWarning": "Транзакциите под 1 sat/vB може да отнемат повече време за потвърждение и може да не се разпространят до всички възли.",
   "electrumDescription": "Прогноза за таксата от вашия сървър Electrum.",
-  "mempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Wallet › Сървъри).",
+  "mempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Портфейл › Сървъри).",
   "feeSourceCaption": "Само за биткойн. Таксите на Liquid са фиксирани; Regtest винаги използва Electrum.",
   "mempoolDefault": "По подразбиране",
   "settingsTitle": "Източник за оценка на таксите"

@@ -16,7 +16,7 @@
   "backupSettingsNotTested": "Non testé",
   "backupSettingsTestBackup": "Tester la sauvegarde",
   "backupSettingsStartBackup": "Démarrer la sauvegarde",
-  "backupSettingsViewVaultKey": "Afficher la clé du coffre-fort",
+  "backupSettingsViewVaultKey": "Clé du coffre-fort",
   "backupSettingsLabelsButton": "Étiquettes",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Sans sauvegarde, vous finirez par perdre l'accès à votre argent. Il est absolument essentiel d'effectuer une sauvegarde.",

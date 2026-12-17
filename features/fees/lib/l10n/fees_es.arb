@@ -3,7 +3,7 @@
   "electrumLabel": "Electrum",
   "mempoolLabel": "Mempool",
   "electrumDescription": "Estimación de la comisión de tu servidor Electrum.",
-  "mempoolDescription": "Tasas de comisión en tiempo real de tu servidor Mempool (Billetera › Servidores).",
+  "mempoolDescription": "Tasas de comisión en tiempo real de tu servidor Mempool (Cartera › Servidores).",
   "loadError": "No se pudo cargar la fuente de comisiones.",
   "saveError": "No se pudo guardar esta opción. La fuente anterior sigue activa.",
   "retry": "Reintentar",

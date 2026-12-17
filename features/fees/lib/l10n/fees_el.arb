@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "Επιλέξτε τέλος του δικτύου",
   "sendSubSatVbyteWarning": "Οι συναλλαγές κάτω από 1 sat/vB ενδέχεται να χρειαστούν περισσότερο χρόνο για επιβεβαίωση και μπορεί να μην διαδοθούν σε όλους τους κόμβους.",
   "electrumDescription": "Εκτίμηση τέλους από τον διακομιστή Electrum σας.",
-  "mempoolDescription": "Τρέχουσες τιμές τελών από τον διακομιστή Mempool σας (Wallet › Διακομιστές).",
+  "mempoolDescription": "Τρέχουσες τιμές τελών από τον διακομιστή Mempool σας (Πορτοφόλι › Διακομιστές).",
   "feeSourceCaption": "Μόνο για Bitcoin. Οι χρεώσεις Liquid είναι σταθερές· το Regtest χρησιμοποιεί πάντα το Electrum.",
   "mempoolDefault": "Προεπιλογή",
   "settingsTitle": "Πηγή εκτίμησης χρεώσεων"

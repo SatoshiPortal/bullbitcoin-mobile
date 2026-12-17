@@ -72,7 +72,7 @@
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "სახარების მნახველი",
-  "torSettingsTitle": "Tor-ის პარამეტრები",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "შეცდომების შესახებ ანგარიშგება",
   "errorReportingProgramTitle": "შეცდომების ანგარიშგების პროგრამა",
   "errorReportingProgramDescriptionP1": "დაგვეხმარეთ Bull-ის გაუმჯობესებაში, შეცდომების ანგარიშგების პროგრამაში ჩართვით.",
@@ -157,7 +157,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool-ის სერვერი",
   "networkSelectorTitle": "ქსელი",
   "settingsBackupTitle": "სარეზერვო ასლი",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "ბირჟა",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "სწრაფი მოქმედებები",
@@ -169,5 +169,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "საკომისიოს შეფასებები",
   "settingsHubExchangeOn": "ჩართულია",
-  "settingsHubExchangeOff": "გამორთულია"
+  "settingsHubExchangeOff": "გამორთულია",
+  "settingsSearchFeeSourceKeywords": "საკომისიოს წყარო"
 }

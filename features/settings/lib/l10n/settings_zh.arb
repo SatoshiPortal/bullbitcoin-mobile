@@ -66,7 +66,7 @@
   "settingsScreenTitle": "背景",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 决定因素",
   "autoswapSettingsTitle": "Auto Swap 设置",
-  "torSettingsTitle": "三、背景",
+  "torSettingsTitle": "Tor",
   "backupSettingsStartBackup": "启动",
   "settingsErrorReportingTitle": "错误报告",
   "@settingsErrorReportingTitle": {
@@ -187,7 +187,7 @@
   "bitcoinSettingsMempoolServerTitle": "Mempool 服务器",
   "networkSelectorTitle": "网络",
   "settingsBackupTitle": "备份",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "交易平台",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "快速操作",
@@ -199,5 +199,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "手续费估算",
   "settingsHubExchangeOn": "已开启",
-  "settingsHubExchangeOff": "已关闭"
+  "settingsHubExchangeOff": "已关闭",
+  "settingsSearchFeeSourceKeywords": "手续费来源"
 }

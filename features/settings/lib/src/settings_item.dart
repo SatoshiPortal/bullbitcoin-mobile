@@ -688,13 +688,16 @@ List<SettingsItem> buildSettingsItems({
       path: path(SettingsItemSection.payments, feeSourceTitle),
       icon: Icons.tune,
       open: FeesNavigation.openSettings,
-      keywords: [
-        FeesNavigation.settingsTitle(localization.localeName),
-        FeesNavigation.settingsTitle('en'),
-        'fee source',
-        'Electrum',
-        'Mempool',
-      ],
+      keywords: _keywords(
+        localization.settingsSearchFeeSourceKeywords,
+        english.settingsSearchFeeSourceKeywords,
+        [
+          FeesNavigation.settingsTitle(localization.localeName),
+          FeesNavigation.settingsTitle('en'),
+          'Electrum',
+          'Mempool',
+        ],
+      ),
     ),
     if (isSuperuser)
       SettingsItem(

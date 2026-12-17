@@ -52,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "testBackupDoNotShare": "NÃO COMPLEMENTAR COM NINGUÉM",
-  "backupSettingsViewVaultKey": "Ver o Vault Chaveiro",
+  "backupSettingsViewVaultKey": "Chave do cofre",
   "testBackupSuccessButton": "Entendido",
   "testBackupStoreItSafe": "Armazená-lo em algum lugar seguro.",
   "testBackupWhatIsWordNumber": "Qual é o número da palavra {number}?",

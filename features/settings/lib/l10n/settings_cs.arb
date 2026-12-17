@@ -247,7 +247,7 @@
   "@backupSettingsRecoverBullSettings": {
     "description": "Button text for Recoverbull"
   },
-  "torSettingsTitle": "Nastavení Toru",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -340,7 +340,7 @@
   "bitcoinSettingsMempoolServerTitle": "Server Mempool",
   "networkSelectorTitle": "Síť",
   "settingsBackupTitle": "Záloha",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "Burza",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Rychlé akce",
@@ -352,5 +352,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Odhady poplatků",
   "settingsHubExchangeOn": "Zapnuto",
-  "settingsHubExchangeOff": "Vypnuto"
+  "settingsHubExchangeOff": "Vypnuto",
+  "settingsSearchFeeSourceKeywords": "zdroj poplatků"
 }

@@ -15,7 +15,7 @@
   "backupSettingsNotTested": "ტესტირებული არ არის",
   "backupSettingsTestBackup": "სარეზერვო ასლის ტესტირება",
   "backupSettingsStartBackup": "სარეზერვო ასლის დაწყება",
-  "backupSettingsViewVaultKey": "საცავის გასაღების ნახვა",
+  "backupSettingsViewVaultKey": "საცავის გასაღები",
   "backupSettingsLabelsButton": "ლეიბლები",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "სარეზერვო ასლის გარეშე საბოლოო ჯამში დაკარგავთ წვდომას თქვენს ფულზე. სარეზერვო ასლის შექმნა კრიტიკულად მნიშვნელოვანია.",

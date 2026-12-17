@@ -154,7 +154,7 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "View Vault المفتاح",
+  "backupSettingsViewVaultKey": "مفتاح الخزنة",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },

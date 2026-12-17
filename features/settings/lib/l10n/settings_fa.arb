@@ -116,7 +116,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "تنظیمات Tor",
+  "torSettingsTitle": "تور",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -340,7 +340,7 @@
   "bitcoinSettingsMempoolServerTitle": "سرور Mempool",
   "networkSelectorTitle": "شبکه",
   "settingsBackupTitle": "پشتیبان",
-  "settingsExchangeTitle": "Exchange",
+  "settingsExchangeTitle": "صرافی",
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "اقدام‌های سریع",
@@ -352,5 +352,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "برآورد کارمزدها",
   "settingsHubExchangeOn": "روشن",
-  "settingsHubExchangeOff": "خاموش"
+  "settingsHubExchangeOff": "خاموش",
+  "settingsSearchFeeSourceKeywords": "منبع کارمزد"
 }

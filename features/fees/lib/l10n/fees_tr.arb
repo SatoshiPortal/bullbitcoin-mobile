@@ -20,7 +20,7 @@
   "sendSelectNetworkFee": "Ağ ücreti seçin",
   "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir.",
   "electrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
-  "mempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Wallet › Sunucular).",
+  "mempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
   "feeSourceCaption": "Yalnızca Bitcoin için. Liquid ücretleri sabittir; Regtest her zaman Electrum kullanır.",
   "mempoolDefault": "Varsayılan",
   "settingsTitle": "Ücret tahmini kaynağı"

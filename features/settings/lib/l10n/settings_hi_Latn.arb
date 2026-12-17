@@ -248,7 +248,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "Tor Settings",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -383,5 +383,6 @@
   "settingsSilentPaymentsTitle": "Silent Payments",
   "settingsWalletFeeEstimatesTitle": "Fee ka andaaza",
   "settingsHubExchangeOn": "Chalu",
-  "settingsHubExchangeOff": "Band"
+  "settingsHubExchangeOff": "Band",
+  "settingsSearchFeeSourceKeywords": "fee ka source"
 }
