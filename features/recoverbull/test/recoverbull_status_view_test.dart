@@ -1,7 +1,8 @@
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,27 @@ void main() {
     expect(
       tester.getTopLeft(find.text('Notice 5')).dy + 120,
       lessThanOrEqualTo(tester.getTopLeft(button).dy),
+    );
+  });
+
+  testWidgets('the dark page uses the theme page background', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.dark),
+        localizationsDelegates: RecoverBullFeature.localizationsDelegates,
+        supportedLocales: RecoverBullLocalizations.supportedLocales,
+        home: RecoverBullStatusView(
+          title: 'Wallet recovered',
+          description: '',
+          buttonText: 'Got it',
+          onTap: () {},
+        ),
+      ),
+    );
+    final context = tester.element(find.byType(RecoverBullStatusView));
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      context.bull.background,
     );
   });
 }

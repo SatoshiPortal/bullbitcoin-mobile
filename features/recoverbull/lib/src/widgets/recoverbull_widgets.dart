@@ -80,7 +80,7 @@ class RecoverBullStatusView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bull.surface,
+      backgroundColor: context.bull.background,
       body: SafeArea(
         child: Column(
           children: [
