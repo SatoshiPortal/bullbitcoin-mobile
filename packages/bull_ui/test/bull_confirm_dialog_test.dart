@@ -36,7 +36,10 @@ void main() {
     }
 
     BullButton button(WidgetTester tester, String label) => tester.widget(
-      find.ancestor(of: find.text(label), matching: find.byType(BullButton)),
+      find.ancestor(
+        of: find.text(label.toUpperCase()),
+        matching: find.byType(BullButton),
+      ),
     );
 
     testWidgets('completes with true when confirmed', (tester) async {
@@ -44,7 +47,7 @@ void main() {
       expect(find.text('Delete server?'), findsOneWidget);
       expect(find.text('The server will be removed.'), findsOneWidget);
 
-      await tester.tap(find.text('Delete'));
+      await tester.tap(find.text('DELETE'));
       await tester.pumpAndSettle();
 
       expect(await result, isTrue);
@@ -64,7 +67,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       final title = find.text('Delete server?').hitTestable();
-      final confirm = find.text('Delete').hitTestable();
+      final confirm = find.text('DELETE').hitTestable();
       expect(title, findsOneWidget);
       expect(confirm, findsNothing);
       await tester.dragUntilVisible(
@@ -105,7 +108,7 @@ void main() {
     testWidgets('completes with false when cancelled', (tester) async {
       final result = await open(tester);
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('CANCEL'));
       await tester.pumpAndSettle();
 
       expect(await result, isFalse);
@@ -131,7 +134,7 @@ void main() {
                     .widget<Container>(
                       find
                           .descendant(
-                            of: find.widgetWithText(BullButton, 'Delete'),
+                            of: find.widgetWithText(BullButton, 'DELETE'),
                             matching: find.byType(Container),
                           )
                           .first,
@@ -145,7 +148,7 @@ void main() {
                     .widget<Container>(
                       find
                           .descendant(
-                            of: find.widgetWithText(BullButton, 'Cancel'),
+                            of: find.widgetWithText(BullButton, 'CANCEL'),
                             matching: find.byType(Container),
                           )
                           .first,
@@ -171,7 +174,7 @@ void main() {
                   .widget<Container>(
                     find
                         .descendant(
-                          of: find.widgetWithText(BullButton, 'Delete'),
+                          of: find.widgetWithText(BullButton, 'DELETE'),
                           matching: find.byType(Container),
                         )
                         .first,

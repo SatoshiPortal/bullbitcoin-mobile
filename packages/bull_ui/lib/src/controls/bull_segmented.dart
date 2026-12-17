@@ -18,6 +18,7 @@ class BullSegmented extends StatefulWidget {
     this.labelBuilder,
     this.disabledItems = const {},
     this.fitLabels = false,
+    this.outlined = false,
     this.height = BullSpacing.xl + BullSpacing.xs,
   }) : assert(items.length > 0, 'BullSegmented requires at least one item');
 
@@ -40,13 +41,21 @@ class BullSegmented extends StatefulWidget {
   /// Grows the control to fit translated labels at the current text scale.
   final bool fitLabels;
 
+  /// A hairline frame with an ink-filled selection and uppercase labels
+  /// instead of the grey track, as in the Send settings sheet.
+  final bool outlined;
+
   @override
   State<BullSegmented> createState() => _BullSegmentedState();
 }
 
 class _BullSegmentedState extends State<BullSegmented> {
   static const _innerPadding = 4.0;
+  static const _outlinedInnerPadding = 3.0;
   static const _segmentPadding = 12.0;
+  static const _outlinedSegmentPadding = 4.0;
+  static const _outlinedRadius = 2.0;
+  static const _outlinedThumbRadius = 3.0;
 
   late String selectedSegment;
 
@@ -75,9 +84,43 @@ class _BullSegmentedState extends State<BullSegmented> {
     // on a dark grey track.
     final dark = Theme.of(context).brightness == Brightness.dark;
     String labelFor(String item) => widget.labelBuilder?.call(item) ?? item;
+    final outlined = widget.outlined;
+    final innerPadding = outlined ? _outlinedInnerPadding : _innerPadding;
+    final segmentPadding = outlined ? _outlinedSegmentPadding : _segmentPadding;
+    TextStyle styleFor(String item) {
+      final selected = item == selectedSegment;
+      final disabled = widget.disabledItems.contains(item);
+      if (outlined) {
+        return context.bullType.sectionLabel.copyWith(
+          letterSpacing: 1,
+          color: selected
+              ? colors.onActionButton
+              : disabled
+              ? colors.outline.withValues(alpha: 0.5)
+              : colors.textMuted,
+        );
+      }
+      return selected
+          ? context.bullType.label.copyWith(color: colors.primaryText)
+          : disabled
+          ? context.bullType.label.copyWith(
+              fontWeight: FontWeight.w400,
+              color: colors.outline.withValues(alpha: 0.5),
+            )
+          : context.bullType.label.copyWith(
+              fontWeight: FontWeight.w400,
+              color: colors.secondary,
+            );
+    }
+
+    String shown(String item) =>
+        outlined ? labelFor(item).toUpperCase() : labelFor(item);
+    final radius = BorderRadius.circular(
+      outlined ? _outlinedRadius : context.bullShapes.button,
+    );
     Widget control(double height) => Center(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(context.bullShapes.button),
+        borderRadius: radius,
         clipBehavior: Clip.antiAliasWithSaveLayer,
         child: CustomSlidingSegmentedControl<String>(
           height: height,
@@ -87,21 +130,29 @@ class _BullSegmentedState extends State<BullSegmented> {
             setState(() => selectedSegment = v);
             widget.onSelected(v);
           },
-          innerPadding: const EdgeInsets.all(_innerPadding),
-          padding: _segmentPadding,
+          innerPadding: EdgeInsets.all(innerPadding),
+          padding: segmentPadding,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInToLinear,
           isStretch: true,
           customSegmentSettings: CustomSegmentSettings(),
-          decoration: BoxDecoration(
-            color: dark
-                ? colors.surfaceContainer
-                : colors.textMuted.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(context.bullShapes.button),
-          ),
+          decoration: outlined
+              ? BoxDecoration(
+                  color: colors.transparent,
+                  border: Border.all(color: colors.outline),
+                  borderRadius: radius,
+                )
+              : BoxDecoration(
+                  color: dark
+                      ? colors.surfaceContainer
+                      : colors.textMuted.withValues(alpha: 0.1),
+                  borderRadius: radius,
+                ),
           thumbDecoration: BoxDecoration(
-            color: colors.background,
-            borderRadius: BorderRadius.circular(context.bullShapes.button),
+            color: outlined ? colors.actionButton : colors.background,
+            borderRadius: outlined
+                ? BorderRadius.circular(_outlinedThumbRadius)
+                : radius,
           ),
           children: {
             for (final item in widget.items)
@@ -112,22 +163,10 @@ class _BullSegmentedState extends State<BullSegmented> {
                 enabled: !widget.disabledItems.contains(item),
                 selected: item == selectedSegment,
                 inMutuallyExclusiveGroup: true,
-                child: Text(
-                  labelFor(item),
-                  style: item == selectedSegment
-                      ? context.bullType.label.copyWith(
-                          color: colors.primaryText,
-                        )
-                      : widget.disabledItems.contains(item)
-                      ? context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.outline.withValues(alpha: 0.5),
-                        )
-                      : context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.secondary,
-                        ),
-                ),
+                // Uppercase is drawn only: the spoken name stays as written.
+                label: outlined ? labelFor(item) : null,
+                excludeSemantics: outlined,
+                child: Text(shown(item), style: styleFor(item)),
               ),
           },
         ),
@@ -139,21 +178,22 @@ class _BullSegmentedState extends State<BullSegmented> {
         if (!constraints.hasBoundedWidth) return control(widget.height);
         final labelWidth = math.max(
           1.0,
-          (constraints.maxWidth - 2 * _innerPadding) / widget.items.length -
-              2 * _segmentPadding,
+          (constraints.maxWidth - 2 * innerPadding) / widget.items.length -
+              2 * segmentPadding,
         );
         var height = widget.height;
         for (final item in widget.items) {
-          final label = labelFor(item);
-          for (final weight in [
-            context.bullType.label.fontWeight,
-            FontWeight.w400,
+          final label = shown(item);
+          for (final style in [
+            if (outlined)
+              styleFor(item)
+            else ...[
+              context.bullType.label,
+              context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+            ],
           ]) {
             final painter = TextPainter(
-              text: TextSpan(
-                text: label,
-                style: context.bullType.label.copyWith(fontWeight: weight),
-              ),
+              text: TextSpan(text: label, style: style),
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
             )..layout(maxWidth: labelWidth);

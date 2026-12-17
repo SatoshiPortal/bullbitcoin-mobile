@@ -13,6 +13,7 @@ import '../theme/bull_typography.dart';
 import 'bull_amount_input_formatter.dart';
 import 'bull_amount_input_value.dart';
 import '../buttons/bull_field_action.dart';
+import '../buttons/bull_flip_button.dart';
 import '../overlays/bull_bottom_sheet.dart';
 import '../overlays/bull_picker_sheet.dart';
 import 'bull_picker_item.dart';
@@ -41,8 +42,11 @@ class BullAmountInput extends StatefulWidget {
     this.compact = false,
     this.inCard = false,
     this.framed = false,
+    this.hero = false,
+    this.showCurrencyMenu = true,
     this.showControls = true,
     this.showUnit = true,
+    this.compactBorder = true,
   });
 
   final BitcoinUnit canonicalUnit;
@@ -76,11 +80,23 @@ class BullAmountInput extends StatefulWidget {
   /// Draw the shared thin card around the amount, with errors below its border.
   /// Implies the in-card headline size; do not wrap it in another card.
   final bool framed;
+
+  /// The amount is the screen (prototype `.amt`): a large display number with
+  /// its unit in a smaller muted size, no frame, and errors only when present.
+  final bool hero;
+
+  /// False drops the currency button beside the amount (prototype `r-options`
+  /// has none); the currency code in the equivalent line opens the choice.
+  final bool showCurrencyMenu;
   final bool showControls;
 
   /// False hides the unit after a compact amount and aligns the number to the
   /// end, for a list whose unit is shown once in its header.
   final bool showUnit;
+
+  /// False drops the compact amount's own field border, for an amount that
+  /// shares a caller-drawn card (several recipients, each in one card).
+  final bool compactBorder;
 
   @override
   State<BullAmountInput> createState() => _BullAmountInputState();
@@ -534,6 +550,84 @@ class _BullAmountInputState extends State<BullAmountInput> {
     setState(() {});
   }
 
+  /// The large amount's flip (prototype `.amt .flip`): bitcoin and the
+  /// currency of the equivalent trade places.
+  String? get _flipTarget {
+    if (_fiatCurrency != null) return null;
+    final code = _equivalentCode;
+    return _currency(code)?.hasPrice == true ? code : null;
+  }
+
+  bool get _canFlip => _fiatCurrency != null
+      ? true
+      : _flipTarget != null && _canChangeRepresentation;
+
+  void _flip() {
+    if (_fiatCurrency != null) {
+      _selectCurrency(null);
+    } else if (_flipTarget case final code?) {
+      _selectCurrency(code);
+    }
+  }
+
+  Widget _heroEquivalent(BuildContext context, String equivalent) {
+    final style = context.bullType.body.copyWith(color: context.bull.textMuted);
+    // "≈ $0.00 USD": the code at the end opens the currency choice.
+    final split = equivalent.lastIndexOf(' ');
+    final hasCode =
+        widget.showControls &&
+        widget.currencies.isNotEmpty &&
+        equivalent.startsWith('≈') &&
+        split > 0;
+    if (!hasCode) {
+      return Text(equivalent, style: style, textAlign: TextAlign.center);
+    }
+    final l10n = BullUiLocalizations.of(context);
+    final code = equivalent.substring(split + 1);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text('${equivalent.substring(0, split)} ', style: style),
+        ),
+        Semantics(
+          button: true,
+          label: l10n.amountCurrency(_fiatCurrency ?? l10n.amountBitcoin),
+          excludeSemantics: true,
+          onTap: _openMenu,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _openMenu,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
+              child: Center(
+                child: Text(
+                  code,
+                  style: style.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: context.bull.textSecondary,
+                    decoration: TextDecoration.underline,
+                    decorationStyle: TextDecorationStyle.dotted,
+                    decorationColor: context.bull.outline,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _flipButton(BuildContext context) {
+    final l10n = BullUiLocalizations.of(context);
+    final target = _fiatCurrency != null ? l10n.amountBitcoin : _flipTarget;
+    return BullFlipButton(
+      label: l10n.amountFlipTo(target ?? _equivalentCode ?? ''),
+      onPressed: _canFlip ? _flip : null,
+    );
+  }
+
   Future<void> _openMenu() async {
     final l10n = BullUiLocalizations.of(context);
     final defaultCurrency = _defaultCurrency;
@@ -615,13 +709,20 @@ class _BullAmountInputState extends State<BullAmountInput> {
 
   Widget _numberRow(BuildContext context, String equivalent) {
     final l10n = BullUiLocalizations.of(context);
-    final base =
-        (widget.compact
-                ? context.bullType.body
-                : widget.inCard || widget.framed
-                ? context.bullType.headline
-                : context.bullType.display)
-            .copyWith(fontWeight: FontWeight.w500, color: context.bull.text);
+    final base = widget.hero
+        ? context.bullType.heroAmount.copyWith(color: context.bull.text)
+        : (widget.compact
+                  ? context.bullType.body
+                  : widget.inCard || widget.framed
+                  ? context.bullType.headline
+                  : context.bullType.display)
+              .copyWith(fontWeight: FontWeight.w500, color: context.bull.text);
+    // A hero amount keeps its unit at 42 % of the number, in muted ink.
+    TextStyle unitStyleOf(TextStyle style) => widget.hero
+        ? context.bullType
+              .heroUnit(style)
+              .copyWith(color: context.bull.textMuted)
+        : style;
     return LayoutBuilder(
       builder: (context, constraints) {
         Size measure(String text, {TextStyle? textStyle}) {
@@ -645,7 +746,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
             ? constraints.maxWidth - BullSpacing.xxs
             : constraints.maxWidth - BullSpacing.xs - caretMargin;
         final numberWidth = measure(number).width;
-        final unitWidth = widget.showUnit ? measure(_unitCode).width : 0.0;
+        final unitWidth = widget.showUnit
+            ? measure(_unitCode, textStyle: unitStyleOf(base)).width
+            : 0.0;
         final needed = numberWidth + unitWidth;
         var scale = constraints.maxWidth.isFinite && needed > 0
             ? math.min(1.0, math.max(0.0, available - unitPadding) / needed)
@@ -675,7 +778,8 @@ class _BullAmountInputState extends State<BullAmountInput> {
             ? caretMargin
             : 0.0;
         final fieldInset = fieldWidth - numberSize.width - hintInset;
-        final labelWidth = measure(_unitCode, textStyle: style).width;
+        final unitStyle = unitStyleOf(style);
+        final labelWidth = measure(_unitCode, textStyle: unitStyle).width;
         final unitInset = math.max(
           BullSpacing.xxs,
           (BullSpacing.xxl - labelWidth) / 2,
@@ -780,7 +884,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
                 onPressed: _canChangeRepresentation || _showMax
                     ? _toggleUnit
                     : null,
-                style: style,
+                style: unitStyle,
               ),
             ] else if (widget.showControls)
               TextButton(
@@ -792,7 +896,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
                   ),
                   foregroundColor: context.bull.text,
                 ),
-                child: Text(_unitCode, style: style),
+                child: Text(_unitCode, style: unitStyle),
               ),
             // Keep the visible number/unit pair centred without shrinking the
             // editor's 48 dp pointer and semantics target for a short number.
@@ -817,11 +921,15 @@ class _BullAmountInputState extends State<BullAmountInput> {
         if (widget.compact)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: BullSpacing.xs),
-            decoration: BoxDecoration(
-              color: context.bull.surface,
-              border: Border.all(color: context.bull.border),
-              borderRadius: BorderRadius.circular(context.bullShapes.input),
-            ),
+            decoration: widget.compactBorder
+                ? BoxDecoration(
+                    color: context.bull.cardBackground,
+                    border: Border.all(color: context.bull.border),
+                    borderRadius: BorderRadius.circular(
+                      context.bullShapes.input,
+                    ),
+                  )
+                : null,
             child: Row(
               children: [
                 Expanded(child: _numberRow(context, equivalent)),
@@ -836,14 +944,26 @@ class _BullAmountInputState extends State<BullAmountInput> {
               ],
             ),
           )
+        else if (widget.hero)
+          // The number keeps the middle; the flip sits on the right edge.
+          Row(
+            children: [
+              const SizedBox(width: BullSpacing.xxl + 4),
+              Expanded(child: _numberRow(context, equivalent)),
+              const SizedBox(width: BullSpacing.xxl + 4),
+            ],
+          )
         else
           Row(
             children: [
               if (widget.showControls) const SizedBox(width: BullSpacing.xxl),
               Expanded(child: _numberRow(context, equivalent)),
-              if (widget.showControls && widget.currencies.isEmpty)
+              if (widget.showControls &&
+                  (widget.currencies.isEmpty || !widget.showCurrencyMenu))
                 const SizedBox(width: BullSpacing.xxl),
-              if (widget.showControls && widget.currencies.isNotEmpty)
+              if (widget.showControls &&
+                  widget.currencies.isNotEmpty &&
+                  widget.showCurrencyMenu)
                 BullFieldAction(
                   label: l10n.amountCurrency(
                     _fiatCurrency ?? l10n.amountBitcoin,
@@ -854,7 +974,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
             ],
           ),
         if (!widget.compact) const SizedBox(height: BullSpacing.xxs),
-        if (!widget.compact)
+        if (widget.hero || !widget.showCurrencyMenu)
+          Center(child: _heroEquivalent(context, equivalent))
+        else if (!widget.compact)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
@@ -862,10 +984,13 @@ class _BullAmountInputState extends State<BullAmountInput> {
               Flexible(
                 child: Text(
                   equivalent,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: context.bull.textMuted,
-                  ),
+                  style:
+                      (widget.hero
+                              ? context.bullType.body
+                              : context.bullType.label.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ))
+                          .copyWith(color: context.bull.textMuted),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -897,11 +1022,20 @@ class _BullAmountInputState extends State<BullAmountInput> {
         ],
       ],
     );
-    final content = widget.framed
+    final content =
+        widget.hero && widget.showControls && widget.currencies.isNotEmpty
+        ? Stack(
+            alignment: Alignment.center,
+            children: [
+              amount,
+              PositionedDirectional(end: 0, child: _flipButton(context)),
+            ],
+          )
+        : widget.framed
         ? Container(
             padding: const EdgeInsets.all(BullSpacing.xs),
             decoration: BoxDecoration(
-              color: context.bull.surface,
+              color: context.bull.cardBackground,
               border: Border.all(color: context.bull.border),
               borderRadius: BorderRadius.circular(context.bullShapes.input),
             ),
@@ -918,7 +1052,8 @@ class _BullAmountInputState extends State<BullAmountInput> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!widget.framed) ...[
-            if ((!widget.compact && !widget.inCard) || error != null)
+            if ((!widget.compact && !widget.inCard && !widget.hero) ||
+                error != null)
               ExcludeSemantics(
                 excluding: error == null,
                 child: Semantics(
@@ -939,7 +1074,8 @@ class _BullAmountInputState extends State<BullAmountInput> {
                   ),
                 ),
               ),
-            if (!widget.compact && (!widget.inCard || error != null))
+            if (!widget.compact &&
+                ((!widget.inCard && !widget.hero) || error != null))
               const SizedBox(height: BullSpacing.xs),
           ],
           content,

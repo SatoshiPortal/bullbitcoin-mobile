@@ -82,20 +82,26 @@ class BullDialog extends StatelessWidget {
     if (child is AlertDialog || child is SimpleDialog) {
       return child;
     }
+    // Field Manual dialog chrome (prototype `.dialog`): the page colour
+    // under a 3 px brand-red top rule, as sheets have.
+    final radius = BorderRadius.circular(context.bullShapes.sheet);
     return Dialog(
       backgroundColor: colors.background,
       insetPadding: const EdgeInsets.symmetric(
-        horizontal: BullSpacing.lg,
+        horizontal: BullSpacing.page,
         vertical: BullSpacing.lg,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.bullShapes.sheet),
-        side: BorderSide(color: colors.border),
-      ),
-      child: SingleChildScrollView(
-        primary: false,
-        padding: padding,
-        child: child,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colors.primary, width: 3)),
+        ),
+        child: SingleChildScrollView(
+          primary: false,
+          padding: padding,
+          child: child,
+        ),
       ),
     );
   }
