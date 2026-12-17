@@ -27,12 +27,12 @@ void main() {
             send: 'Send',
             title: 'Ark',
             walletArkSettings: 'Ark settings',
+            vtxos: 'VTXOs',
             unavailable: 'Balance unavailable',
             tryAgain: 'Try again',
           ),
           activity: null,
           fiat: null,
-          walletBackground: null,
           onBack: () {},
           onSend: () {},
           onReceive: () {},
@@ -47,14 +47,14 @@ void main() {
     await expectFrameRefresh(tester, first: find.text('Balance unavailable'));
   });
 
-  testWidgets('Ark account holds the card artwork still during refresh', (
+  testWidgets('Ark account holds the pattern still during refresh', (
     tester,
   ) async {
     await mountRefreshFrame(tester, 'ark-account');
     final hero = find.byKey(const ValueKey('ark-wallet-balance'));
     await expectFrameRefresh(
       tester,
-      first: find.text('Today'),
+      first: find.text('TODAY'),
       slow: hero,
       stationary: find
           .descendant(of: hero, matching: find.byType(DecoratedBox))

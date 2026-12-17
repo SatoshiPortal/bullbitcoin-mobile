@@ -239,9 +239,9 @@ void main() {
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
-    expect(find.text('November 4'), findsOneWidget);
-    expect(find.text('Date unavailable'), findsOneWidget);
-    expect(find.text('50,000 sats'), findsOneWidget);
+    expect(find.text('NOVEMBER 4'), findsOneWidget);
+    expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
+    expect(find.text('+50,000 sats'), findsOneWidget);
     expect(find.text('Board'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\bCompleted\b')), findsOneWidget);
     expect(rows(tester), isEmpty);
@@ -271,9 +271,9 @@ void main() {
       await tester.pumpWidget(app(screen(controller(client), calls)));
       await frame(tester);
       expect(rows(tester), isEmpty);
-      // A plain payment carries no label; every other kind does.
-      expect(find.text('Payment'), findsNothing);
+      // A plain payment is named without inventing a direction.
       for (final label in [
+        'Payment',
         'Board',
         'Renewal',
         'Exit',
@@ -283,8 +283,8 @@ void main() {
         expect(find.text(label), findsWidgets);
       }
       // Unsettled movements stay on their day; only the row says Pending.
-      expect(find.text('November 16'), findsOneWidget);
-      expect(find.text('Date unavailable'), findsOneWidget);
+      expect(find.text('NOVEMBER 16'), findsOneWidget);
+      expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
       final actual = await details(
         tester,
         inspect: (i) async {
@@ -609,9 +609,9 @@ void main() {
       );
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Yesterday'), findsOneWidget);
-    expect(find.text('March 5, ${now.year - 1}'), findsOneWidget);
+    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('YESTERDAY'), findsOneWidget);
+    expect(find.text('MARCH 5, ${now.year - 1}'), findsOneWidget);
     // The pending movement is listed under Today, its row saying Pending.
     expect(find.text('Pending'), findsOneWidget);
   });
@@ -647,7 +647,7 @@ void main() {
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
     expect(find.text('0 sats'), findsNothing);
-    expect(find.text('29,670 sats'), findsOneWidget);
+    expect(find.text('+29,670 sats'), findsOneWidget);
     // A failed Board that moved funds stays visible.
     expect(find.text('19,670 sats'), findsOneWidget);
   });
