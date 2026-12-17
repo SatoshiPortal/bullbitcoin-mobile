@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -161,7 +160,7 @@ void main() {
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
     expect(checks, hasLength(1));
-    expect(_serviceColor(tester), testBullTheme.textMuted);
+    expect(find.text('Checking'), findsOneWidget);
     await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     await tester.pageBack();
@@ -178,14 +177,14 @@ void main() {
     checks.first.complete(const Err(NoDefaultWalletFailure()));
     await tester.idle();
     await tester.pump();
-    expect(_serviceColor(tester), testBullTheme.textMuted);
+    expect(find.text('Checking'), findsOneWidget);
     checks.last.complete(const Err(NoDefaultWalletFailure()));
     await tester.idle();
     await tester.pump();
-    expect(_serviceColor(tester), testBullTheme.error);
+    expect(find.text('Degraded'), findsOneWidget);
   });
 
-  testWidgets('shows a healthy color when the required services are up', (
+  testWidgets('shows Operational when the required services are up', (
     tester,
   ) async {
     const online = ServiceStatusInfo(status: ServiceStatus.online);
@@ -205,23 +204,9 @@ void main() {
         ),
       ),
     );
-    expect(_serviceColor(tester), testBullTheme.success);
+    expect(find.text('Operational'), findsOneWidget);
   });
 }
-
-Color? _serviceColor(WidgetTester tester) => tester
-    .widget<Icon>(
-      find
-          .descendant(
-            of: find.ancestor(
-              of: find.text('Services'),
-              matching: find.byType(BullSettingsEntryItem),
-            ),
-            matching: find.byType(Icon),
-          )
-          .first,
-    )
-    .color;
 
 Future<void> _mount(
   WidgetTester tester, {
@@ -277,6 +262,11 @@ Future<void> _mount(
       searchStartTyping: 'Start typing',
       searchNoResults: 'No results',
       appVersionLabel: 'Version ',
+      copyVersionLabel: 'Copy app version',
+      superuserTitle: 'Superuser',
+      healthChecking: 'Checking',
+      healthOperational: 'Operational',
+      healthDegraded: 'Degraded',
     ),
     status:
         status ??

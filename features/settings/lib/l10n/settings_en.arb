@@ -787,5 +787,57 @@
   "settingsSearchShortcutsKeywords": "quick actions",
   "@settingsSearchShortcutsKeywords": {
     "description": "Pipe-separated legacy names to find Shortcuts in Settings search."
+  },
+  "settingsHubAppSubtitle": "Language, currency, PIN, Tor",
+  "@settingsHubAppSubtitle": {
+    "description": "Settings hub and tools: Language, currency, PIN, Tor"
+  },
+  "settingsHubWalletSubtitle": "Payjoin, swaps, servers",
+  "@settingsHubWalletSubtitle": {
+    "description": "Settings hub and tools: Payjoin, swaps, servers"
+  },
+  "settingsHubAboutSubtitle": "Source code and terms",
+  "@settingsHubAboutSubtitle": {
+    "description": "Settings hub and tools: Source code and terms"
+  },
+  "settingsHubDangerSubtitle": "Experimental features and developer tools",
+  "@settingsHubDangerSubtitle": {
+    "description": "Settings hub and tools: Experimental features and developer tools"
+  },
+  "settingsHubSuperuser": "Superuser",
+  "@settingsHubSuperuser": {
+    "description": "Settings hub and tools: Superuser"
+  },
+  "settingsHubExchangeIn": "On · signed in",
+  "@settingsHubExchangeIn": {
+    "description": "Settings hub and tools: On · signed in"
+  },
+  "settingsHubExchangeOut": "On · signed out",
+  "@settingsHubExchangeOut": {
+    "description": "Settings hub and tools: On · signed out"
+  },
+  "settingsHubExchangeOff": "Off · signed out",
+  "@settingsHubExchangeOff": {
+    "description": "Settings hub and tools: Off · signed out"
+  },
+  "settingsHubChecking": "Checking",
+  "@settingsHubChecking": {
+    "description": "Settings hub and tools: Checking"
+  },
+  "settingsHubOperational": "Operational",
+  "@settingsHubOperational": {
+    "description": "Settings hub and tools: Operational"
+  },
+  "settingsHubDegraded": "Degraded",
+  "@settingsHubDegraded": {
+    "description": "Settings hub and tools: Degraded"
+  },
+  "settingsHubCopyVersion": "Copy app version",
+  "@settingsHubCopyVersion": {
+    "description": "Settings hub and tools: Copy app version"
+  },
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "@settingsSilentPaymentsTitle": {
+    "description": "Settings hub and tools: Silent Payments"
   }
 }

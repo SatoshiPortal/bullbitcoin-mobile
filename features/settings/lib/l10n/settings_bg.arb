@@ -331,5 +331,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Бързи действия",
-  "quickActionsSettingsTitle": "Преки пътища"
+  "quickActionsSettingsTitle": "Преки пътища",
+  "settingsHubAppSubtitle": "Език, валута, ПИН, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, размени, сървъри",
+  "settingsHubAboutSubtitle": "Изходен код и условия",
+  "settingsHubDangerSubtitle": "Експериментални функции и инструменти за разработка",
+  "settingsHubSuperuser": "Суперпотребител",
+  "settingsHubExchangeIn": "Включено · влязъл в профила",
+  "settingsHubExchangeOut": "Включено · извън профила",
+  "settingsHubExchangeOff": "Изключено · извън профила",
+  "settingsHubChecking": "Проверка",
+  "settingsHubOperational": "Работи",
+  "settingsHubDegraded": "Затруднения",
+  "settingsHubCopyVersion": "Копиране на версията на приложението",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

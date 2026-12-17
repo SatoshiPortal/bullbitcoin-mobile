@@ -24,13 +24,16 @@ SettingsState _settingsState({
   isSpWalletSetup: isSpWalletSetup,
 );
 
-Widget _buildPage({required SettingsCubit settingsCubit}) => MaterialApp(
+Widget _buildPage({
+  required SettingsCubit settingsCubit,
+  required bool dangerZone,
+}) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
   localizationsDelegates: settingsTestLocalizationsDelegates,
   supportedLocales: SettingsLocalizations.supportedLocales,
   home: BlocProvider<SettingsCubit>.value(
     value: settingsCubit,
-    child: const WalletSettingsView(),
+    child: dangerZone ? const DangerZoneView() : const WalletSettingsView(),
   ),
 );
 
@@ -50,6 +53,7 @@ void main() {
     required bool isSuperuser,
     required bool isDevModeEnabled,
     required bool isSpWalletSetup,
+    bool dangerZone = false,
   }) async {
     when(() => settingsCubit.state).thenReturn(
       _settingsState(
@@ -58,7 +62,9 @@ void main() {
         isSpWalletSetup: isSpWalletSetup,
       ),
     );
-    await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
+    await tester.pumpWidget(
+      _buildPage(settingsCubit: settingsCubit, dangerZone: dangerZone),
+    );
   }
 
   testWidgets('matches the core wallet row order in the atlas', (tester) async {
@@ -89,12 +95,24 @@ void main() {
   });
 
   group('superuser + dev mode both on', () {
+    testWidgets('Wallet no longer renders Silent Payments', (tester) async {
+      await pumpScreen(
+        tester,
+        isSuperuser: true,
+        isDevModeEnabled: true,
+        isSpWalletSetup: false,
+      );
+      expect(find.text('Silent Payments'), findsNothing);
+      verifyNever(settingsCubit.checkSpWalletSetup);
+    });
+
     testWidgets('not setup shows Create SP Wallet only', (tester) async {
       await pumpScreen(
         tester,
         isSuperuser: true,
         isDevModeEnabled: true,
         isSpWalletSetup: false,
+        dangerZone: true,
       );
 
       expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
@@ -107,6 +125,7 @@ void main() {
         isSuperuser: true,
         isDevModeEnabled: true,
         isSpWalletSetup: true,
+        dangerZone: true,
       );
 
       expect(find.text('Silent Payments Wallet Settings'), findsOneWidget);
@@ -119,6 +138,7 @@ void main() {
         isSuperuser: true,
         isDevModeEnabled: true,
         isSpWalletSetup: false,
+        dangerZone: true,
       );
 
       verify(() => settingsCubit.checkSpWalletSetup()).called(1);
@@ -135,6 +155,7 @@ void main() {
           isSuperuser: false,
           isDevModeEnabled: true,
           isSpWalletSetup: isSpWalletSetup,
+          dangerZone: true,
         );
 
         expect(find.text('Create Silent Payments Wallet'), findsNothing);
@@ -147,6 +168,7 @@ void main() {
           isSuperuser: true,
           isDevModeEnabled: false,
           isSpWalletSetup: isSpWalletSetup,
+          dangerZone: true,
         );
 
         expect(find.text('Create Silent Payments Wallet'), findsNothing);

@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "اقدام‌های سریع",
-  "quickActionsSettingsTitle": "میان‌برها"
+  "quickActionsSettingsTitle": "میان‌برها",
+  "settingsHubAppSubtitle": "زبان، ارز، پین، Tor",
+  "settingsHubWalletSubtitle": "Payjoin، مبادله‌ها، سرورها",
+  "settingsHubAboutSubtitle": "کد منبع و شرایط",
+  "settingsHubDangerSubtitle": "ویژگی‌های آزمایشی و ابزارهای توسعه",
+  "settingsHubSuperuser": "ابرکاربر",
+  "settingsHubExchangeIn": "روشن · وارد شده‌اید",
+  "settingsHubExchangeOut": "روشن · وارد نشده‌اید",
+  "settingsHubExchangeOff": "خاموش · وارد نشده‌اید",
+  "settingsHubChecking": "در حال بررسی",
+  "settingsHubOperational": "فعال",
+  "settingsHubDegraded": "دچار اختلال",
+  "settingsHubCopyVersion": "کپی نسخهٔ برنامه",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

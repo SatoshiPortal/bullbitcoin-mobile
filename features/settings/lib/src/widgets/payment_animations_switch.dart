@@ -14,7 +14,6 @@ class PaymentAnimationsSwitch extends StatelessWidget {
         .showPaymentAnimations;
 
     return SettingsSwitchControl(
-      useMaterialSwitch: true,
       value: isEnabled,
       onChanged: (value) =>
           context.read<SettingsCubit>().toggleShowPaymentAnimations(value),

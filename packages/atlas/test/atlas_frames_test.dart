@@ -32,6 +32,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullIdentifierSheet,
         BullInfoCard,
+        BullInputText,
         BullShortcut,
         BullShortcutBar,
         BullRefreshIndicator,
@@ -2220,8 +2221,9 @@ void main() {
       'Status',
       'About',
     ]);
-    expect(hub.entries[1].icon, Icons.backup_outlined);
-    expect(hub.entries[4].icon, Icons.monitor_heart);
+    expect(hub.entries[1].icon, Icons.shield_outlined);
+    expect(hub.entries[4].icon, Icons.monitor_heart_outlined);
+    expect(find.text('Degraded'), findsOneWidget);
     expect(hub.onCopyVersion, isNotNull);
     final clipboard = <MethodCall>[];
     final messenger =
@@ -4052,8 +4054,7 @@ void main() {
       of: editor,
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is TextField &&
-            widget.decoration?.hintText == 'api.boltz.exchange/v2',
+            widget is BullInputText && widget.hint == 'api.boltz.exchange/v2',
       ),
     );
     expect(hostField, findsOneWidget);
@@ -4400,6 +4401,8 @@ void main() {
       frameOf('settings-wallet')(entryOf('settings-wallet')),
     );
     final recover = find.text('Recover a swap');
+    await tester.tap(find.text('Swaps'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(recover);
     await tester.tap(recover);
     await tester.pumpAndSettle();
@@ -4431,6 +4434,9 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-restore');
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('move-swap-settings').path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('settings-wallet').path);

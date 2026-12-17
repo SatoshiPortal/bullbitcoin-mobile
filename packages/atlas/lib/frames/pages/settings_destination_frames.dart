@@ -19,21 +19,25 @@ class SettingsAboutFrame extends StatelessWidget {
       rows: [
         SettingsListGroup(
           rows: [
-            for (final (title, icon, url) in [
+            for (final (title, subtitle, icon, url) in [
               (
                 'Source code',
+                'GitHub',
                 Icons.code,
                 'https://github.com/SatoshiPortal/bullbitcoin-mobile',
               ),
               (
                 'Terms of service',
-                Icons.description,
+                'Bull Bitcoin',
+                Icons.description_outlined,
                 'https://wallet.bullbitcoin.com/terms',
               ),
             ])
               SettingsListRow(
                 icon: icon,
                 title: title,
+                subtitle: subtitle,
+                external: true,
                 onTap: () => showAtlasNotice(context, url),
               ),
           ],
@@ -71,14 +75,13 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
             warning: true,
             rows: [
               SettingsListRow(
-                icon: Icons.logo_dev,
+                icon: Icons.science_outlined,
                 title: 'Experimental features',
                 subtitle: 'Unlocks experimental features and network tools.',
                 trailing: SettingsNamedControl(
                   label: 'Experimental features',
                   child: SettingsSwitchControl(
                     value: experimental,
-                    useMaterialSwitch: true,
                     onChanged: (enabled) async {
                       if (!enabled &&
                           !await confirmSettingsChangeInSheet(
@@ -100,6 +103,13 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                   ),
                 ),
               ),
+              if (experimental && network != 'Regtest')
+                SettingsListRow(
+                  icon: Icons.visibility_off_outlined,
+                  title: 'Silent Payments',
+                  subtitle: 'Create Silent Payments Wallet',
+                  onTap: () => AtlasLink.open(context, 'tools-sp-setup'),
+                ),
               if (experimental)
                 SettingsListRow(
                   icon: Icons.cloud_sync_outlined,
@@ -128,8 +138,9 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
             title: 'Developer network',
             rows: [
               SettingsListRow(
-                icon: Icons.science,
+                icon: Icons.hub_outlined,
                 title: 'Network',
+                enabled: experimental,
                 trailing: experimental
                     ? SettingsPickerControl<String>(
                         value: network,
@@ -142,7 +153,7 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                         onChanged: (value) =>
                             setPageState(() => network = value),
                       )
-                    : null,
+                    : SettingsInlineLabel(network),
               ),
             ],
           ),
@@ -150,7 +161,7 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
             title: 'Secret tools',
             rows: [
               SettingsListRow(
-                icon: Icons.vpn_key,
+                icon: Icons.vpn_key_outlined,
                 title: 'Seed Viewer',
                 subtitle: 'Requires PIN',
                 onTap: () => AtlasLink.open(context, 'backup-seed-viewer'),

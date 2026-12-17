@@ -51,6 +51,16 @@ const _money = ['Backup', 'Money backup'];
 const _notes = ['Backup', 'Notes & history'];
 const _permissions = ['App', 'Security', 'Permissions'];
 
+const experimentalSettingsCatalogue = [
+  SettingsCatalogueEntry(
+    'tools-sp-setup',
+    'Silent Payments',
+    Icons.visibility_off_outlined,
+    'create silent payments wallet|silent payments wallet settings',
+    sections: ['Danger Zone', 'Experimental'],
+  ),
+];
+
 bool settingsAccountReady(BuildContext context) {
   final pathReady =
       GoRouterState.of(context).uri.queryParameters['accountReady'] == 'true';

@@ -213,5 +213,18 @@
   "networkSelectorTitle": "Rete",
   "electrumRegtest": "Regtest",
   "settingsSearchShortcutsKeywords": "Azioni rapide",
-  "quickActionsSettingsTitle": "Scorciatoie"
+  "quickActionsSettingsTitle": "Scorciatoie",
+  "settingsHubAppSubtitle": "Lingua, valuta, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, swap, server",
+  "settingsHubAboutSubtitle": "Codice sorgente e condizioni",
+  "settingsHubDangerSubtitle": "Funzioni sperimentali e strumenti di sviluppo",
+  "settingsHubSuperuser": "Superutente",
+  "settingsHubExchangeIn": "Attivo · accesso effettuato",
+  "settingsHubExchangeOut": "Attivo · sessione chiusa",
+  "settingsHubExchangeOff": "Disattivato · sessione chiusa",
+  "settingsHubChecking": "Verifica in corso",
+  "settingsHubOperational": "Operativo",
+  "settingsHubDegraded": "Prestazioni ridotte",
+  "settingsHubCopyVersion": "Copia la versione dell’app",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

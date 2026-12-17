@@ -7,6 +7,34 @@ import 'package:settings/testing.dart';
 
 void main() {
   final loc = SettingsLocalizationsEn();
+  test('Exchange hub copy distinguishes confirmed access states', () {
+    const environment = ExchangeEnvironment.mainnet;
+    const session = ExchangeSession(
+      environment: environment,
+      epoch: 1,
+      sessionId: 'fixture',
+    );
+    expect(SettingsHubBindings.exchangeSubtitle(loc, null), isNull);
+    expect(
+      SettingsHubBindings.exchangeSubtitle(loc, const ExchangeAccessDisabled()),
+      'Off · signed out',
+    );
+    expect(
+      SettingsHubBindings.exchangeSubtitle(
+        loc,
+        const ExchangeAccessSignedOut(environment),
+      ),
+      'On · signed out',
+    );
+    expect(
+      SettingsHubBindings.exchangeSubtitle(
+        loc,
+        const ExchangeAccessSignedIn(session),
+      ),
+      'On · signed in',
+    );
+  });
+
   for (final superuser in [false, true]) {
     for (final experimental in [false, true]) {
       for (final network in [
@@ -28,6 +56,22 @@ void main() {
                 hasDataBackupFlag: true,
                 dataBackupAvailable: developer && dataBackupInJournal,
               );
+              expect(
+                items
+                    .inSection(SettingsItemSection.payments)
+                    .map((item) => item.id),
+                isNot(contains(SettingsItemId.sp)),
+              );
+              if (publicNetwork && developer) {
+                final silent = items.byId(SettingsItemId.sp);
+                expect(silent.section, SettingsItemSection.experimental);
+                expect(silent.path, [
+                  'Settings',
+                  'Danger Zone',
+                  'Experimental',
+                  'Silent Payments',
+                ]);
+              }
               final root = [
                 SettingsItemId.appSettings,
                 SettingsItemId.backup,

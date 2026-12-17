@@ -193,5 +193,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Швидкі дії",
-  "quickActionsSettingsTitle": "Ярлики"
+  "quickActionsSettingsTitle": "Ярлики",
+  "settingsHubAppSubtitle": "Мова, валюта, PIN-код, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, свопи, сервери",
+  "settingsHubAboutSubtitle": "Вихідний код та умови",
+  "settingsHubDangerSubtitle": "Експериментальні функції та інструменти розробника",
+  "settingsHubSuperuser": "Суперкористувач",
+  "settingsHubExchangeIn": "Увімкнено · вхід виконано",
+  "settingsHubExchangeOut": "Увімкнено · вхід не виконано",
+  "settingsHubExchangeOff": "Вимкнено · вхід не виконано",
+  "settingsHubChecking": "Перевірка",
+  "settingsHubOperational": "Працює",
+  "settingsHubDegraded": "Збої в роботі",
+  "settingsHubCopyVersion": "Скопіювати версію застосунку",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

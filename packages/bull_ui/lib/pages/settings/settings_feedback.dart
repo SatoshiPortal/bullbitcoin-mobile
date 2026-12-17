@@ -45,21 +45,22 @@ Future<bool> confirmSettingsChangeInSheet(
       child: Builder(
         builder: (context) => SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(BullSpacing.md),
+            padding: const EdgeInsets.all(BullSpacing.page),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: BullSpacing.md,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Semantics(
-                  header: true,
                   namesRoute: true,
-                  child: BullText(title, role: BullTextRole.subtitle),
+                  child: BullSectionHeader(title: title),
                 ),
-                BullText(message, textAlign: TextAlign.center),
+                BullText(message),
+                const Gap(BullSpacing.lg),
                 BullButton.primary(
                   label: confirmLabel,
                   onPressed: () => Navigator.pop(context, true),
                 ),
+                const Gap(BullSpacing.xs),
                 BullButton.secondary(
                   label: cancelLabel,
                   onPressed: () => Navigator.pop(context, false),

@@ -21,14 +21,6 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
   Future<String?>? _feeSource;
 
   @override
-  void initState() {
-    super.initState();
-    // Refresh the SP setup flag on entry so the SP entry reflects a setup that
-    // happened elsewhere (the settings cubit is a singleton).
-    context.read<SettingsCubit>().checkSpWalletSetup();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final items = settingsItemsOf(context);
     final loc = context.loc;
@@ -70,7 +62,6 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
                 SettingsItemId.feeSource,
                 SettingsItemId.payjoin,
                 SettingsItemId.ark,
-                SettingsItemId.sp,
               ],
             ))
               if (item.id == SettingsItemId.feeSource)
@@ -97,7 +88,8 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
                 item.buildTile(context),
           ],
         ),
-        SettingsListGroup(
+        SettingsListSection(
+          title: items.byId(SettingsItemId.swaps).title,
           rows: [items.byId(SettingsItemId.swaps).buildTile(context)],
         ),
         SettingsListSection(

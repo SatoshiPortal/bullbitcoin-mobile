@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "การดำเนินการด่วน",
-  "quickActionsSettingsTitle": "ทางลัด"
+  "quickActionsSettingsTitle": "ทางลัด",
+  "settingsHubAppSubtitle": "ภาษา สกุลเงิน PIN และ Tor",
+  "settingsHubWalletSubtitle": "Payjoin การสวอป และเซิร์ฟเวอร์",
+  "settingsHubAboutSubtitle": "ซอร์สโค้ดและข้อกำหนด",
+  "settingsHubDangerSubtitle": "ฟีเจอร์ทดลองและเครื่องมือนักพัฒนา",
+  "settingsHubSuperuser": "ผู้ใช้ระดับสูง",
+  "settingsHubExchangeIn": "เปิด · เข้าสู่ระบบแล้ว",
+  "settingsHubExchangeOut": "เปิด · ออกจากระบบแล้ว",
+  "settingsHubExchangeOff": "ปิด · ออกจากระบบแล้ว",
+  "settingsHubChecking": "กำลังตรวจสอบ",
+  "settingsHubOperational": "ทำงานปกติ",
+  "settingsHubDegraded": "ทำงานได้บางส่วน",
+  "settingsHubCopyVersion": "คัดลอกเวอร์ชันแอป",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

@@ -52,7 +52,7 @@ class BackupSettingsFrame extends StatelessWidget {
       onTransactions: () => AtlasLink.open(context, 'activity-export'),
       dataBackup: dataAvailable
           ? SettingsListRow(
-              icon: Icons.cloud_upload,
+              icon: Icons.cloud_sync_outlined,
               title: 'Data backup',
               subtitle: 'Unknown',
               onTap: () => AtlasLink.open(context, 'backup-data-backup'),

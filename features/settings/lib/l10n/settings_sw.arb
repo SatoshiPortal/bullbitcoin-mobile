@@ -166,5 +166,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Vitendo vya haraka",
-  "quickActionsSettingsTitle": "Njia za mkato"
+  "quickActionsSettingsTitle": "Njia za mkato",
+  "settingsHubAppSubtitle": "Lugha, sarafu, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, ubadilishaji, seva",
+  "settingsHubAboutSubtitle": "Msimbo chanzo na masharti",
+  "settingsHubDangerSubtitle": "Vipengele vya majaribio na zana za wasanidi",
+  "settingsHubSuperuser": "Mtumiaji mkuu",
+  "settingsHubExchangeIn": "Imewashwa · umeingia",
+  "settingsHubExchangeOut": "Imewashwa · hujaingia",
+  "settingsHubExchangeOff": "Imezimwa · hujaingia",
+  "settingsHubChecking": "Inakagua",
+  "settingsHubOperational": "Inafanya kazi",
+  "settingsHubDegraded": "Utendaji umepungua",
+  "settingsHubCopyVersion": "Nakili toleo la programu",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

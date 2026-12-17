@@ -377,5 +377,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "দ্রুত অ্যাকশন",
-  "quickActionsSettingsTitle": "শর্টকাট"
+  "quickActionsSettingsTitle": "শর্টকাট",
+  "settingsHubAppSubtitle": "ভাষা, মুদ্রা, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, সোয়াপ, সার্ভার",
+  "settingsHubAboutSubtitle": "সোর্স কোড ও শর্তাবলি",
+  "settingsHubDangerSubtitle": "পরীক্ষামূলক ফিচার ও ডেভেলপার সরঞ্জাম",
+  "settingsHubSuperuser": "সুপারইউজার",
+  "settingsHubExchangeIn": "চালু · সাইন ইন করা আছে",
+  "settingsHubExchangeOut": "চালু · সাইন ইন করা নেই",
+  "settingsHubExchangeOff": "বন্ধ · সাইন ইন করা নেই",
+  "settingsHubChecking": "যাচাই চলছে",
+  "settingsHubOperational": "চালু আছে",
+  "settingsHubDegraded": "সেবায় বিঘ্ন",
+  "settingsHubCopyVersion": "অ্যাপের সংস্করণ কপি করুন",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

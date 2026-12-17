@@ -183,5 +183,18 @@
   "networkSelectorTitle": "Netzwerk",
   "electrumRegtest": "Regtest",
   "settingsSearchShortcutsKeywords": "Schnellaktionen",
-  "quickActionsSettingsTitle": "Schnellzugriffe"
+  "quickActionsSettingsTitle": "Schnellzugriffe",
+  "settingsHubAppSubtitle": "Sprache, Währung, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, Swaps, Server",
+  "settingsHubAboutSubtitle": "Quellcode und Bedingungen",
+  "settingsHubDangerSubtitle": "Experimentelle Funktionen und Entwicklerwerkzeuge",
+  "settingsHubSuperuser": "Superuser",
+  "settingsHubExchangeIn": "An · angemeldet",
+  "settingsHubExchangeOut": "An · abgemeldet",
+  "settingsHubExchangeOff": "Aus · abgemeldet",
+  "settingsHubChecking": "Wird geprüft",
+  "settingsHubOperational": "Betriebsbereit",
+  "settingsHubDegraded": "Beeinträchtigt",
+  "settingsHubCopyVersion": "App-Version kopieren",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

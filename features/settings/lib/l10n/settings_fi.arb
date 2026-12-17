@@ -194,5 +194,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Pikatoiminnot",
-  "quickActionsSettingsTitle": "Pikavalinnat"
+  "quickActionsSettingsTitle": "Pikavalinnat",
+  "settingsHubAppSubtitle": "Kieli, valuutta, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, vaihdot, palvelimet",
+  "settingsHubAboutSubtitle": "Lähdekoodi ja ehdot",
+  "settingsHubDangerSubtitle": "Kokeelliset ominaisuudet ja kehittäjätyökalut",
+  "settingsHubSuperuser": "Pääkäyttäjä",
+  "settingsHubExchangeIn": "Käytössä · kirjautunut",
+  "settingsHubExchangeOut": "Käytössä · ei kirjautunut",
+  "settingsHubExchangeOff": "Ei käytössä · ei kirjautunut",
+  "settingsHubChecking": "Tarkistetaan",
+  "settingsHubOperational": "Toiminnassa",
+  "settingsHubDegraded": "Häiriöitä",
+  "settingsHubCopyVersion": "Kopioi sovelluksen versio",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

@@ -163,5 +163,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "სწრაფი მოქმედებები",
-  "quickActionsSettingsTitle": "მალსახმობები"
+  "quickActionsSettingsTitle": "მალსახმობები",
+  "settingsHubAppSubtitle": "ენა, ვალუტა, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, სვოპები, სერვერები",
+  "settingsHubAboutSubtitle": "საწყისი კოდი და პირობები",
+  "settingsHubDangerSubtitle": "ექსპერიმენტული ფუნქციები და დეველოპერის ხელსაწყოები",
+  "settingsHubSuperuser": "სუპერმომხმარებელი",
+  "settingsHubExchangeIn": "ჩართულია · შესული ხართ",
+  "settingsHubExchangeOut": "ჩართულია · არ ხართ შესული",
+  "settingsHubExchangeOff": "გამორთულია · არ ხართ შესული",
+  "settingsHubChecking": "მოწმდება",
+  "settingsHubOperational": "მუშაობს",
+  "settingsHubDegraded": "შეფერხებულია",
+  "settingsHubCopyVersion": "აპის ვერსიის კოპირება",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

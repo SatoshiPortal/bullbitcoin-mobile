@@ -4,6 +4,7 @@ import 'package:settings/src/presentation/settings_failure_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:primitives/primitives.dart';
 
 class AmountInputModeSetting extends StatefulWidget {
@@ -34,8 +35,9 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
     if (settings == null) return const SizedBox.shrink();
     return SettingsListRow(
-      icon: BullIcons.payments,
+      icon: Icons.calculate_outlined,
       title: context.loc.amountInputTitle,
+      density: BullListRowDensity.compact,
       trailing: IgnorePointer(
         ignoring: _writing,
         child: SettingsPickerControl<bool>(

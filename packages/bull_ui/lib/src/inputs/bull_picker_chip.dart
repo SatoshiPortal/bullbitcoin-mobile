@@ -44,7 +44,13 @@ class BullPickerMenu<T> extends StatelessWidget {
         builder: (anchor) => InkWell(
           borderRadius: BorderRadius.circular(context.bullShapes.input),
           onTap: () => _open(anchor),
-          child: child,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: BullSizes.touchTarget,
+              minHeight: BullSizes.touchTarget,
+            ),
+            child: Align(widthFactor: 1, heightFactor: 1, child: child),
+          ),
         ),
       ),
     );

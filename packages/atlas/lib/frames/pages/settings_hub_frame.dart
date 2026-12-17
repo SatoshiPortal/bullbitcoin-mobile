@@ -36,27 +36,43 @@ class SettingsHubFrame extends StatelessWidget {
         onSearch: () => AtlasLink.open(
           context,
           'settings-search',
-          queryParameters: {if (accountReady) 'accountReady': 'true'},
+          queryParameters: {
+            if (accountReady) 'accountReady': 'true',
+            if (superuser &&
+                GoRouterState.of(context).uri.queryParameters['experimental'] ==
+                    'true')
+              'experimental': 'true',
+          },
         ),
         entries: [
           for (final item in settingsCatalogue)
             if (item.home)
               SettingsHubEntry(
                 title: item.title,
-                icon: item.icon,
-                leading: switch (item.id) {
-                  'settings-service-status' => SettingsHealthIcon(
-                    icon: item.icon,
-                    health: SettingsEntryHealth.unhealthy,
-                  ),
+                icon: switch (item.id) {
+                  'backup-settings' => Icons.shield_outlined,
+                  'settings-wallet' => Icons.account_balance_wallet_outlined,
+                  'settings-service-status' => Icons.monitor_heart_outlined,
+                  _ => item.icon,
+                },
+                subtitle: switch (item.id) {
+                  'settings-app' => 'Language, currency, PIN, Tor',
+                  'settings-wallet' => 'Payjoin, swaps, servers',
+                  'exchange-access' =>
+                    accountReady ? 'On · signed in' : 'On · signed out',
+                  'settings-about' => 'Source code and terms',
                   _ => null,
                 },
+                status: item.id == 'settings-service-status'
+                    ? const SettingsInlineLabel('Degraded')
+                    : null,
                 startsGroup: item.id == 'settings-service-status',
                 onTap: () => item.open(context, accountReady: accountReady),
               ),
           if (superuser)
             SettingsHubEntry(
               title: 'Danger Zone',
+              subtitle: 'Experimental features and developer tools',
               icon: Icons.warning_amber_rounded,
               isSuperuser: true,
               startsGroup: true,
@@ -65,6 +81,8 @@ class SettingsHubFrame extends StatelessWidget {
         ],
         appVersion: _appVersion,
         appVersionLabel: 'App version: ',
+        copyVersionLabel: 'Copy app version',
+        superuserTitle: 'Superuser',
         onCopyVersion: () =>
             Clipboard.setData(const ClipboardData(text: _appVersion)),
       );

@@ -25,8 +25,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bull_ui/pages.dart'
-    show SettingsListRow, SettingsSourceCodeIcon;
+import 'package:bull_ui/pages.dart' show SettingsListRow;
+import 'package:bull_ui/bull_ui.dart' show BullListRowDensity;
 
 import 'settings_menu.dart';
 
@@ -125,11 +125,17 @@ class SettingsItem {
 
   void open(BuildContext context) => _open(context);
 
-  SettingsEntry hubEntry({Widget? homeIcon}) => SettingsEntry(
+  SettingsEntry hubEntry({String? homeSubtitle}) => SettingsEntry(
     id: id.name,
     title: title,
     breadcrumbs: path,
-    icon: icon,
+    subtitle: homeSubtitle,
+    icon: switch (id) {
+      SettingsItemId.backup => Icons.shield_outlined,
+      SettingsItemId.walletSettings => Icons.account_balance_wallet_outlined,
+      SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
+      _ => icon,
+    },
     open: open,
     keywords: keywords,
     showOnHome: section == SettingsItemSection.root,
@@ -139,27 +145,21 @@ class SettingsItem {
       SettingsItemId.servicesStatus || SettingsItemId.dangerZone => true,
       _ => false,
     },
-    homeIcon: homeIcon,
   );
-
-  Widget? assetIcon({Color? iconColor}) => id == SettingsItemId.sourceCode
-      ? SettingsSourceCodeIcon(color: iconColor)
-      : null;
 
   Widget buildTile(
     BuildContext context, {
     Widget? trailing,
-    Color? iconColor,
-    Color? textColor,
+    BullListRowDensity? density,
+    bool enabled = true,
   }) {
     return SettingsListRow(
       icon: icon,
-      leading: assetIcon(iconColor: iconColor),
-      iconColor: iconColor,
-      textColor: textColor,
       title: title,
       subtitle: subtitle,
-      isSuperUser: isSuperuser,
+      density: density,
+      enabled: enabled,
+      external: section == SettingsItemSection.about,
       trailing: trailing,
       onTap: isInlineControl ? null : () => open(context),
     );
@@ -465,12 +465,13 @@ List<SettingsItem> buildSettingsItems({
     SettingsItem(
       id: SettingsItemId.termsOfService,
       section: SettingsItemSection.about,
+      subtitle: 'Bull Bitcoin',
       title: localization.settingsTermsOfServiceTitle,
       path: path(
         SettingsItemSection.about,
         localization.settingsTermsOfServiceTitle,
       ),
-      icon: Icons.description,
+      icon: Icons.description_outlined,
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.termsAndConditionsLink),
         mode: LaunchMode.inAppBrowserView,
@@ -514,6 +515,7 @@ List<SettingsItem> buildSettingsItems({
     SettingsItem(
       id: SettingsItemId.sourceCode,
       section: SettingsItemSection.about,
+      subtitle: 'GitHub',
       title: localization.settingsSourceCodeTitle,
       path: path(
         SettingsItemSection.about,
@@ -559,7 +561,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.wallet,
         localization.walletSettingsImportWalletTitle,
       ),
-      icon: Icons.sim_card_download,
+      icon: Icons.add_card,
       open: (context) => ImportNavigation.open(context),
       keywords: _keywords(
         localization.settingsSearchImportWalletKeywords,
@@ -657,7 +659,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.servers,
         localization.bitcoinSettingsElectrumServerTitle,
       ),
-      icon: Icons.hub,
+      icon: Icons.hub_outlined,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.electrum),
       keywords: _keywords(
@@ -702,7 +704,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.secretTools,
           localization.allSeedViewTitle,
         ),
-        icon: Icons.vpn_key,
+        icon: Icons.vpn_key_outlined,
         open: (context) =>
             context.pushNamed<void>(AllSeedViewRoute.allSeedView.name),
         keywords: _keywords(
@@ -735,19 +737,26 @@ List<SettingsItem> buildSettingsItems({
     if (isSuperuser && isDevModeEnabled)
       SettingsItem(
         id: SettingsItemId.sp,
-        section: SettingsItemSection.payments,
-        title: isSpWalletSetup
+        section: SettingsItemSection.experimental,
+        title: localization.settingsSilentPaymentsTitle,
+        subtitle: isSpWalletSetup
             ? silent.silentSettingsTitle
             : silent.silentSetupTitle,
         path: path(
-          SettingsItemSection.payments,
-          isSpWalletSetup
-              ? silent.silentSettingsTitle
-              : silent.silentSetupTitle,
+          SettingsItemSection.experimental,
+          localization.settingsSilentPaymentsTitle,
         ),
-        icon: isSpWalletSetup ? Icons.currency_bitcoin : Icons.science,
-        open: (context) =>
-            SilentNavigation.openSettings(context, isSetUp: isSpWalletSetup),
+        keywords: [silent.silentSettingsTitle, silent.silentSetupTitle],
+        icon: Icons.visibility_off_outlined,
+        open: (context) async {
+          await SilentNavigation.openSettings(
+            context,
+            isSetUp: isSpWalletSetup,
+          );
+          if (context.mounted) {
+            await context.read<SettingsCubit>().checkSpWalletSetup();
+          }
+        },
         isSuperuser: true,
       ),
     SettingsItem(
@@ -831,7 +840,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.security,
         localization.settingsSecurityPinTitle,
       ),
-      icon: Icons.fiber_pin,
+      icon: Icons.pin_outlined,
       open: (context) => const PinSettingsRouteData().push(context),
       keywords: _keywords(
         localization.settingsSearchSecurityPinKeywords,
@@ -861,7 +870,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.appearance,
         localization.settingsDarkModeTitle,
       ),
-      icon: Icons.palette,
+      icon: Icons.palette_outlined,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
       keywords: _keywords(
         localization.settingsSearchThemeKeywords,
@@ -951,7 +960,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.experimental,
           localization.appSettingsDevModeTitle,
         ),
-        icon: Icons.logo_dev,
+        icon: Icons.science_outlined,
         open: (context) => context.pushNamed(SettingsRoute.experimental.name),
         keywords: _keywords(
           localization.settingsSearchDevModeKeywords,
@@ -985,7 +994,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.developerNetwork,
           localization.networkSelectorTitle,
         ),
-        icon: Icons.science,
+        icon: Icons.hub_outlined,
         open: (context) => context.pushNamed(SettingsRoute.experimental.name),
         keywords: _keywords(
           localization.settingsSearchTestnetModeKeywords,

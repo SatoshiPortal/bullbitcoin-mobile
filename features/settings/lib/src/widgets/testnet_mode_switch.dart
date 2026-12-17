@@ -2,6 +2,7 @@ import 'package:settings/src/l10n.dart';
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullPickerItem;
+import 'package:bull_ui/pages.dart' show SettingsInlineLabel;
 import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +31,7 @@ class TestnetModeSwitch extends StatelessWidget {
     if (settings.isDevModeEnabled != true) {
       return Semantics(
         enabled: false,
-        child: Text(nameOf(settings.environment)),
+        child: SettingsInlineLabel(nameOf(settings.environment)),
       );
     }
     return BullPickerChip<Environment>(

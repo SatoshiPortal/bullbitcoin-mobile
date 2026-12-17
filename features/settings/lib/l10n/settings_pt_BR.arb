@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Ações rápidas",
-  "quickActionsSettingsTitle": "Atalhos"
+  "quickActionsSettingsTitle": "Atalhos",
+  "settingsHubAppSubtitle": "Idioma, moeda, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, swaps, servidores",
+  "settingsHubAboutSubtitle": "Código-fonte e termos",
+  "settingsHubDangerSubtitle": "Recursos experimentais e ferramentas de desenvolvimento",
+  "settingsHubSuperuser": "Superusuário",
+  "settingsHubExchangeIn": "Ativo · sessão iniciada",
+  "settingsHubExchangeOut": "Ativo · sessão encerrada",
+  "settingsHubExchangeOff": "Inativo · sessão encerrada",
+  "settingsHubChecking": "Verificando",
+  "settingsHubOperational": "Operacional",
+  "settingsHubDegraded": "Funcionamento degradado",
+  "settingsHubCopyVersion": "Copiar versão do aplicativo",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

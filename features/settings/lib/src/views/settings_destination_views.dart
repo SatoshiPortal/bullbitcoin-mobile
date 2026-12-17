@@ -31,8 +31,20 @@ class AboutSettingsView extends StatelessWidget {
   );
 }
 
-class DangerZoneView extends StatelessWidget {
+class DangerZoneView extends StatefulWidget {
   const DangerZoneView({super.key});
+
+  @override
+  State<DangerZoneView> createState() => _DangerZoneViewState();
+}
+
+class _DangerZoneViewState extends State<DangerZoneView> {
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SettingsCubit>();
+    if (cubit.state.isSuperuser == true) cubit.checkSpWalletSetup();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +81,11 @@ class DangerZoneView extends StatelessWidget {
                         child: const DevModeSwitch(),
                       ),
                     ),
+                for (final item in items.inOrder(
+                  SettingsItemSection.experimental,
+                  const [SettingsItemId.sp],
+                ))
+                  item.buildTile(context),
                 if (experimental)
                   for (final build in DeveloperSwitchesScope.of(context))
                     build(context),
@@ -84,7 +101,11 @@ class DangerZoneView extends StatelessWidget {
               rows: [
                 items
                     .byId(SettingsItemId.testnetMode)
-                    .buildTile(context, trailing: const TestnetModeSwitch()),
+                    .buildTile(
+                      context,
+                      trailing: const TestnetModeSwitch(),
+                      enabled: experimental,
+                    ),
               ],
             ),
             SettingsListSection(

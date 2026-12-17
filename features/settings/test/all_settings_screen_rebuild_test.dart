@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +50,11 @@ void main() {
             searchStartTyping: 'Start typing',
             searchNoResults: 'No results',
             appVersionLabel: 'Version ',
+            copyVersionLabel: 'Copy app version',
+            superuserTitle: 'Superuser',
+            healthChecking: 'Checking',
+            healthOperational: 'Operational',
+            healthDegraded: 'Degraded',
           ),
           openSearch: (_) {},
         ),
@@ -65,17 +69,17 @@ void main() {
     }
 
     expect(menuBuilds, 1);
-    expect(_serviceColor(tester), testBullTheme.textMuted);
+    expect(find.text('Checking'), findsOneWidget);
 
     await emit(SettingsServiceHealth.healthy);
 
-    // The status dot follows the stream…
-    expect(_serviceColor(tester), testBullTheme.success);
+    // The status label follows the stream…
+    expect(find.text('Operational'), findsOneWidget);
     // …without rebuilding the menu or the rest of the page.
     expect(menuBuilds, 1);
 
     await emit(SettingsServiceHealth.unhealthy);
-    expect(_serviceColor(tester), testBullTheme.error);
+    expect(find.text('Degraded'), findsOneWidget);
     expect(menuBuilds, 1);
   });
 
@@ -116,6 +120,11 @@ void main() {
             searchStartTyping: 'Start typing',
             searchNoResults: 'No results',
             appVersionLabel: 'Version ',
+            copyVersionLabel: 'Copy app version',
+            superuserTitle: 'Superuser',
+            healthChecking: 'Checking',
+            healthOperational: 'Operational',
+            healthDegraded: 'Degraded',
           ),
           openSearch: (_) {},
         ),
@@ -145,8 +154,3 @@ void main() {
 }
 
 void _noop(BuildContext _) {}
-
-/// The health entry renders its icon through `leading`, so the observable
-/// colour is the glyph's own, not [BullSettingsEntryItem.iconColor].
-Color? _serviceColor(WidgetTester tester) =>
-    tester.widget<Icon>(find.byIcon(Icons.monitor_heart)).color;

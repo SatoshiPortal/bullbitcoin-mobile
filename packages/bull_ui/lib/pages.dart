@@ -397,11 +397,7 @@ export 'pages/settings/shortcuts_settings_page.dart'
         ShortcutsEditorTile,
         ShortcutsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
-    show
-        SettingsEntryHealth,
-        SettingsHealthIcon,
-        SettingsHubEntry,
-        SettingsHubPage;
+    show SettingsHubEntry, SettingsHubPage;
 export 'src/theme/settings_source_code_icon.dart' show SettingsSourceCodeIcon;
 export 'pages/settings/settings_feedback.dart'
     show
@@ -413,6 +409,7 @@ export 'pages/settings/settings_feedback.dart'
         showSettingsFeedback;
 export 'pages/settings/settings_list_page.dart'
     show
+        SettingsInlineLabel,
         SettingsLanguageControl,
         SettingsListGroup,
         SettingsListPage,

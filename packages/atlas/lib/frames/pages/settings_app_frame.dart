@@ -37,6 +37,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               SettingsListRow(
                 icon: Icons.language,
                 title: 'Language',
+                density: BullListRowDensity.compact,
                 trailing: SettingsLanguageControl<String>(
                   value: 'English',
                   languages: [
@@ -75,6 +76,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               SettingsListRow(
                 icon: Icons.attach_money,
                 title: 'Currency',
+                density: BullListRowDensity.compact,
                 trailing: SettingsPickerControl<String>(
                   value: currency,
                   tooltip: 'Default fiat currency',
@@ -89,6 +91,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               SettingsListRow(
                 icon: Icons.currency_bitcoin,
                 title: 'Bitcoin unit',
+                density: BullListRowDensity.compact,
                 trailing: SettingsPickerControl<String>(
                   tooltip: 'Bitcoin unit',
                   value: unit,
@@ -100,8 +103,9 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
                 ),
               ),
               SettingsListRow(
-                icon: BullIcons.payments,
+                icon: Icons.calculate_outlined,
                 title: 'Default amount input',
+                density: BullListRowDensity.compact,
                 trailing: SettingsPickerControl<bool>(
                   value: fiat,
                   tooltip: 'Default amount input',
@@ -123,7 +127,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             title: 'Security',
             rows: [
               SettingsListRow(
-                icon: Icons.fiber_pin,
+                icon: Icons.pin_outlined,
                 title: 'Security PIN',
                 onTap: () => AtlasLink.open(context, 'start-pin-settings'),
               ),
@@ -133,7 +137,6 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
                 trailing: SettingsNamedControl(
                   label: 'Screen Privacy',
                   child: SettingsSwitchControl(
-                    useMaterialSwitch: true,
                     value: screenPrivacy,
                     onChanged: (value) =>
                         setPageState(() => screenPrivacy = value),
@@ -159,7 +162,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             title: 'Appearance',
             rows: [
               SettingsListRow(
-                icon: Icons.palette,
+                icon: Icons.palette_outlined,
                 title: 'Dark Mode',
                 trailing: SettingsNamedControl(
                   label: 'Dark Mode',
@@ -176,7 +179,6 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
                 trailing: SettingsNamedControl(
                   label: 'Payment animations',
                   child: SettingsSwitchControl(
-                    useMaterialSwitch: true,
                     value: paymentAnimations,
                     onChanged: (value) =>
                         setPageState(() => paymentAnimations = value),

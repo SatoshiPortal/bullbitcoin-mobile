@@ -9,9 +9,10 @@ class SettingsListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
   final Widget? leading;
-  final bool isSuperUser;
   final Color? iconColor;
-  final Color? textColor;
+  final bool enabled;
+  final bool external;
+  final BullListRowDensity? density;
 
   const SettingsListRow({
     super.key,
@@ -21,23 +22,41 @@ class SettingsListRow extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.leading,
-    this.isSuperUser = false,
     this.iconColor,
-    this.textColor,
+    this.enabled = true,
+    this.external = false,
+    this.density,
   });
 
   @override
-  Widget build(BuildContext context) => BullSettingsEntryItem(
-    icon: icon,
-    title: title,
-    subtitle: subtitle,
-    onTap: onTap,
-    trailing: trailing,
-    leading: leading,
-    isSuperUser: isSuperUser,
-    iconColor: iconColor,
-    textColor: textColor,
-  );
+  Widget build(BuildContext context) {
+    final row = BullListRow(
+      icon: leading == null ? icon : null,
+      leading: leading,
+      iconColor: iconColor,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+      enabled: enabled,
+      density:
+          density ??
+          (subtitle != null
+              ? BullListRowDensity.tall
+              : trailing == null
+              ? BullListRowDensity.compact
+              : BullListRowDensity.standard),
+      padding: density == BullListRowDensity.compact
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
+      trailing: external
+          ? Icon(Icons.open_in_new, size: 20, color: context.bull.textMuted)
+          : trailing,
+      showChevron: !external && onTap != null,
+    );
+    return external
+        ? MergeSemantics(child: Semantics(link: true, child: row))
+        : row;
+  }
 }
 
 class SettingsLanguageControl<T> extends StatelessWidget {
@@ -86,19 +105,16 @@ class SettingsPickerControl<T> extends StatelessWidget {
 class SettingsSwitchControl extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
-  final bool useMaterialSwitch;
 
   const SettingsSwitchControl({
     super.key,
     required this.value,
     required this.onChanged,
-    this.useMaterialSwitch = false,
   });
 
   @override
-  Widget build(BuildContext context) => useMaterialSwitch
-      ? Switch(value: value, onChanged: onChanged)
-      : BullSwitch(value: value, onChanged: onChanged);
+  Widget build(BuildContext context) =>
+      BullSwitch(value: value, onChanged: onChanged);
 }
 
 class SettingsNamedControl extends StatelessWidget {
@@ -113,6 +129,16 @@ class SettingsNamedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(label: label, child: child);
+}
+
+/// A passive text value in the trailing column of a settings row.
+class SettingsInlineLabel extends StatelessWidget {
+  final String label;
+
+  const SettingsInlineLabel(this.label, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(label);
 }
 
 class SettingsListSection extends StatelessWidget {
@@ -131,10 +157,27 @@ class SettingsListSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: .stretch,
     children: [
-      BullSectionHeader(
-        title: title,
-        color: warning ? context.bull.warning : null,
-      ),
+      if (warning)
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.bull.errorContainer,
+            border: BorderDirectional(
+              start: BorderSide(
+                color: context.bull.error,
+                width: BullSizes.noticeAccent,
+              ),
+            ),
+          ),
+          child: BullSectionHeader(
+            title: title,
+            padding: const EdgeInsets.symmetric(
+              horizontal: BullSpacing.sm,
+              vertical: BullSpacing.xs,
+            ),
+          ),
+        )
+      else
+        BullSectionHeader(title: title),
       BullListGroup(children: rows),
     ],
   );
@@ -154,32 +197,79 @@ class SettingsListPage extends StatelessWidget {
   final String title;
   final List<Widget> rows;
   final VoidCallback? onBack;
+  final VoidCallback? onSearch;
+  final String? searchLabel;
+  final Widget? footer;
+  final double spacing;
 
   const SettingsListPage({
     super.key,
     required this.title,
     required this.rows,
     this.onBack,
+    this.onSearch,
+    this.searchLabel,
+    this.footer,
+    this.spacing = 0,
   });
 
   @override
   Widget build(BuildContext context) => BullScaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      forceMaterialTransparency: true,
-      flexibleSpace: BullTopBar(title: title, onBack: onBack),
+    appBar: SettingsPageBar(
+      title: title,
+      onBack: onBack,
+      onAction: onSearch,
+      actionIcon: onSearch == null ? null : BullIcons.search,
+      actionTooltip: searchLabel,
     ),
+    bottomNavigationBar: footer,
     body: SafeArea(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.page),
+          padding: const EdgeInsets.symmetric(
+            horizontal: BullSpacing.page,
+            vertical: BullSpacing.md,
+          ),
           child: Column(
             crossAxisAlignment: .stretch,
-            spacing: BullSpacing.md,
+            spacing: spacing,
             children: rows,
           ),
         ),
       ),
+    ),
+  );
+}
+
+class SettingsPageBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final VoidCallback? onBack;
+  final VoidCallback? onAction;
+  final IconData? actionIcon;
+  final String? actionTooltip;
+
+  const SettingsPageBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.onAction,
+    this.actionIcon,
+    this.actionTooltip,
+  });
+
+  @override
+  Size get preferredSize =>
+      const Size.fromHeight(BullSizes.touchTarget + BullSpacing.xs);
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: BullTopBar(
+      title: title,
+      onBack: onBack,
+      onAction: onAction,
+      actionIcon: actionIcon,
+      actionTooltip: actionTooltip,
     ),
   );
 }

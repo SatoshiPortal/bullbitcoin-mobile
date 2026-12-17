@@ -1,4 +1,5 @@
 import 'package:preferences/preferences.dart';
+import 'package:bull_ui/bull_ui.dart' show BullListRowDensity;
 import 'package:bull_ui/pages.dart';
 import 'package:settings/src/widgets/amount_input_mode_setting.dart';
 import 'package:settings/src/l10n.dart';
@@ -146,7 +147,13 @@ class AppSettingsView extends StatelessWidget {
                 if (item.id == SettingsItemId.amountInput)
                   const AmountInputModeSetting()
                 else
-                  item.buildTile(context, trailing: namedTrailingFor(item)),
+                  item.buildTile(
+                    context,
+                    trailing: namedTrailingFor(item),
+                    density: section == SettingsItemSection.general
+                        ? BullListRowDensity.compact
+                        : null,
+                  ),
             ],
           ),
       ],

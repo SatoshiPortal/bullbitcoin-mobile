@@ -47,7 +47,10 @@ void main() {
       await tester.pumpAndSettle();
       final sheet = find.byType(BullBottomSheet);
       expect(sheet, findsOneWidget);
-      expect(find.text(loc.appSettingsDevModeTitle), findsOneWidget);
+      expect(
+        find.text(loc.appSettingsDevModeTitle.toUpperCase()),
+        findsOneWidget,
+      );
       verifyNever(() => settings.toggleDevMode(true));
 
       await tester.tapAt(const Offset(10, 10));
@@ -80,7 +83,10 @@ void main() {
     );
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(find.text(loc.settingsExperimentalOffTitle), findsOneWidget);
+    expect(
+      find.text(loc.settingsExperimentalOffTitle.toUpperCase()),
+      findsOneWidget,
+    );
     expect(find.text(loc.settingsExperimentalOffMessage), findsOneWidget);
     await tester.tap(find.text(loc.errorReportingCancelButton));
     await tester.pumpAndSettle();

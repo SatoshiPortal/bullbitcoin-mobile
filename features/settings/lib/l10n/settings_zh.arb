@@ -193,5 +193,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "快速操作",
-  "quickActionsSettingsTitle": "快捷方式"
+  "quickActionsSettingsTitle": "快捷方式",
+  "settingsHubAppSubtitle": "语言、货币、PIN、Tor",
+  "settingsHubWalletSubtitle": "Payjoin、兑换、服务器",
+  "settingsHubAboutSubtitle": "源代码和条款",
+  "settingsHubDangerSubtitle": "实验功能和开发者工具",
+  "settingsHubSuperuser": "超级用户",
+  "settingsHubExchangeIn": "已开启 · 已登录",
+  "settingsHubExchangeOut": "已开启 · 未登录",
+  "settingsHubExchangeOff": "已关闭 · 未登录",
+  "settingsHubChecking": "正在检查",
+  "settingsHubOperational": "运行正常",
+  "settingsHubDegraded": "部分异常",
+  "settingsHubCopyVersion": "复制应用版本",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

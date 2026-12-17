@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show SettingsListRow;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:primitives/primitives.dart';
 
 import '../../generated/l10n/backup_metadata_localizations.dart';
@@ -40,7 +42,8 @@ class _DataBackupFlagRowState extends State<DataBackupFlagRow> {
           ? const SizedBox.shrink()
           : ValueListenableBuilder<bool>(
               valueListenable: availability.listenable,
-              builder: (context, _, _) => BullListRow(
+              builder: (context, _, _) => SettingsListRow(
+                icon: Icons.cloud_sync_outlined,
                 title: l10n.dataBackupFlagTitle,
                 subtitle: l10n.dataBackupFlagDetail,
                 trailing: BullSwitch(

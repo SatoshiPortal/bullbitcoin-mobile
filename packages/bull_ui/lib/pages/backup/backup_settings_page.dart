@@ -57,36 +57,30 @@ class BackupSettingsPage extends StatelessWidget {
       SettingsListSection(
         title: moneySection,
         rows: [
-          BullListRow(
+          SettingsListRow(
             icon: Icons.edit_note,
             title: phrase.label,
             subtitle: phrase.status,
             onTap: phrase.onOpen,
           ),
-          Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              BullListRow(
-                icon: Icons.lock_outline,
-                title: vault.label,
-                subtitle: vault.destination,
-                value: vault.status,
-                onTap: vault.onOpen,
-              ),
-              ?historicalWarning,
-            ],
+          SettingsListRow(
+            icon: Icons.lock_outline,
+            title: vault.label,
+            subtitle: [vault.status, ?vault.destination].join(' · '),
+            onTap: vault.onOpen,
           ),
           ?dataBackup,
+          ?historicalWarning,
           if (onViewVaultKey case final viewVaultKey?)
-            BullListRow(
-              icon: Icons.vpn_key_outlined,
+            SettingsListRow(
+              icon: Icons.key_outlined,
               title: vaultKeyLabel,
               subtitle: requiresPin,
               onTap: viewVaultKey,
             ),
           if (onTest case final test?)
-            BullListRow(
-              icon: Icons.verified_outlined,
+            SettingsListRow(
+              icon: Icons.fact_check_outlined,
               title: testLabel,
               onTap: test,
             ),
@@ -95,13 +89,13 @@ class BackupSettingsPage extends StatelessWidget {
       SettingsListSection(
         title: notesSection,
         rows: [
-          BullListRow(
+          SettingsListRow(
             icon: Icons.label_outline,
             title: labelsLabel,
             subtitle: 'BIP329',
             onTap: onLabels,
           ),
-          BullListRow(
+          SettingsListRow(
             icon: Icons.file_download_outlined,
             title: transactionsLabel,
             subtitle: 'CSV',

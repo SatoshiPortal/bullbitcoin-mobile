@@ -2,6 +2,8 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'settings_list_page.dart';
+
 /// Shared chrome for the Electrum and Mempool server lists and service status.
 class NetworkSettingsPage extends StatelessWidget {
   final String title;
@@ -11,6 +13,7 @@ class NetworkSettingsPage extends StatelessWidget {
   final Widget body;
   final Widget? bottom;
   final VoidCallback? onBack;
+  final bool compactHeader;
 
   const NetworkSettingsPage({
     super.key,
@@ -21,39 +24,48 @@ class NetworkSettingsPage extends StatelessWidget {
     this.busy,
     this.bottom,
     this.onBack,
+    this.compactHeader = false,
   });
 
   @override
   Widget build(BuildContext context) => BullRefreshScope.share(
     child: Scaffold(
-      appBar: AppBar(
-        leading: onBack == null ? null : BackButton(onPressed: onBack),
-        title: Text(title),
-        actions: [
-          IconButton(
-            tooltip: refreshLabel,
-            icon: const Icon(Icons.refresh),
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(48),
-              visualDensity: VisualDensity.standard,
+      appBar: compactHeader
+          ? SettingsPageBar(
+              title: title,
+              onBack: onBack,
+              onAction: onRefresh,
+              actionIcon: Icons.refresh,
+              actionTooltip: refreshLabel,
+            )
+          : AppBar(
+              leading: onBack == null ? null : BackButton(onPressed: onBack),
+              title: Text(title),
+              actions: [
+                IconButton(
+                  tooltip: refreshLabel,
+                  icon: const Icon(Icons.refresh),
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(48),
+                    visualDensity: VisualDensity.standard,
+                  ),
+                  onPressed: onRefresh,
+                ),
+              ],
+              bottom: busy == null
+                  ? null
+                  : PreferredSize(
+                      preferredSize: const Size.fromHeight(3),
+                      child: busy == true
+                          ? BullFadingLinearProgress(
+                              height: 3,
+                              trigger: true,
+                              backgroundColor: context.bull.surface,
+                              foregroundColor: context.bull.primary,
+                            )
+                          : const SizedBox(height: 3),
+                    ),
             ),
-            onPressed: onRefresh,
-          ),
-        ],
-        bottom: busy == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(3),
-                child: busy == true
-                    ? BullFadingLinearProgress(
-                        height: 3,
-                        trigger: true,
-                        backgroundColor: context.bull.surface,
-                        foregroundColor: context.bull.primary,
-                      )
-                    : const SizedBox(height: 3),
-              ),
-      ),
       body: body,
       bottomNavigationBar: bottom,
     ),
@@ -95,7 +107,10 @@ class ServiceStatusBody extends StatelessWidget {
     onRefresh: onRefresh,
     slivers: [
       SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        padding: const EdgeInsets.symmetric(
+          horizontal: BullSpacing.page,
+          vertical: BullSpacing.lg,
+        ),
         sliver: SliverList.list(
           children: [
             if (error case final message?) ...[
@@ -112,9 +127,9 @@ class ServiceStatusBody extends StatelessWidget {
                 status: item.status,
                 indicator: item.indicator,
               ),
-              const SizedBox(height: 12),
+              const Gap(BullSpacing.sm),
             ],
-            const SizedBox(height: 16),
+            const Gap(BullSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -145,7 +160,7 @@ class ServiceStatusBody extends StatelessWidget {
             ],
             if (footer case final content?) ...[
               const Gap(BullSpacing.lg),
-              content,
+              BullListGroup(children: [content]),
             ],
           ],
         ),

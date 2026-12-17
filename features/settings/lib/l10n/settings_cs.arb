@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Rychlé akce",
-  "quickActionsSettingsTitle": "Zkratky"
+  "quickActionsSettingsTitle": "Zkratky",
+  "settingsHubAppSubtitle": "Jazyk, měna, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, swapy, servery",
+  "settingsHubAboutSubtitle": "Zdrojový kód a podmínky",
+  "settingsHubDangerSubtitle": "Experimentální funkce a vývojářské nástroje",
+  "settingsHubSuperuser": "Superuživatel",
+  "settingsHubExchangeIn": "Zapnuto · přihlášeno",
+  "settingsHubExchangeOut": "Zapnuto · odhlášeno",
+  "settingsHubExchangeOff": "Vypnuto · odhlášeno",
+  "settingsHubChecking": "Probíhá kontrola",
+  "settingsHubOperational": "Funkční",
+  "settingsHubDegraded": "Omezený provoz",
+  "settingsHubCopyVersion": "Zkopírovat verzi aplikace",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

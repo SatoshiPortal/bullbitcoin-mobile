@@ -163,5 +163,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Արագ գործողություններ",
-  "quickActionsSettingsTitle": "Դյուրանցումներ"
+  "quickActionsSettingsTitle": "Դյուրանցումներ",
+  "settingsHubAppSubtitle": "Լեզու, արժույթ, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, փոխանակումներ, սերվերներ",
+  "settingsHubAboutSubtitle": "Սկզբնաղբյուրի կոդ և պայմաններ",
+  "settingsHubDangerSubtitle": "Փորձարարական գործառույթներ և մշակման գործիքներ",
+  "settingsHubSuperuser": "Գերօգտատեր",
+  "settingsHubExchangeIn": "Միացված · մուտք գործած",
+  "settingsHubExchangeOut": "Միացված · մուտք չգործած",
+  "settingsHubExchangeOff": "Անջատված · մուտք չգործած",
+  "settingsHubChecking": "Ստուգվում է",
+  "settingsHubOperational": "Գործում է",
+  "settingsHubDegraded": "Խափանումներ կան",
+  "settingsHubCopyVersion": "Պատճենել հավելվածի տարբերակը",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

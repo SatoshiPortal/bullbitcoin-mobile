@@ -124,7 +124,7 @@ class BackupSettingsView extends StatelessWidget {
                           listenable:
                               automaticBackupChanges ?? Listenable.merge([]),
                           builder: (context, _) => SettingsListRow(
-                            icon: Icons.cloud_upload,
+                            icon: Icons.cloud_sync_outlined,
                             title: context.loc.backupSettingsAutomaticBackup,
                             subtitle:
                                 automaticBackupStatus?.call(context) ??

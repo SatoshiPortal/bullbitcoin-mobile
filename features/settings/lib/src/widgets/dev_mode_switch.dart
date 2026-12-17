@@ -2,6 +2,7 @@ import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DevModeSwitch extends StatelessWidget {
@@ -34,7 +35,7 @@ class DevModeSwitch extends StatelessWidget {
     final isDevModeEnabled =
         context.watch<SettingsCubit>().state.isDevModeEnabled ?? false;
 
-    return Switch(
+    return BullSwitch(
       value: isDevModeEnabled,
       onChanged: (value) => _confirm(context, value),
     );

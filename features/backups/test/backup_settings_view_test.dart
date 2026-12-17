@@ -1,7 +1,8 @@
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/views/backup_settings_view.dart';
 import 'package:backups/backups.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullListRow;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +21,7 @@ class _BackupCubit extends Fake implements BackupSettingsCubit {
 
 void main() {
   Finder entryWithTitle(String title) => find.byWidgetPredicate(
-    (widget) => widget is BullSettingsEntryItem && widget.title == title,
+    (widget) => widget is BullListRow && widget.title == title,
   );
 
   Future<void> pumpScreen(
@@ -111,6 +112,76 @@ void main() {
     await tester.pump();
     expect(entryWithTitle('Data backup'), findsNothing);
   });
+
+  testWidgets(
+    'vault and data backup align with every title, icon and chevron',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        open: () {},
+        state: BackupSettingsState(
+          lastEncryptedBackup: DateTime.utc(2026, 12, 16),
+          isDefaultEncryptedBackupTested: true,
+        ),
+      );
+      final titles = [
+        'Recovery phrase',
+        'Encrypted vault',
+        'Data backup',
+        'Vault key',
+        'Test backup',
+        'Labels',
+        'Transaction history',
+      ];
+      double chevronRight(String title) => tester
+          .getTopRight(
+            find.descendant(
+              of: entryWithTitle(title),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is BullGlyph &&
+                    widget.shape == BullGlyphShape.chevronRight,
+              ),
+            ),
+          )
+          .dx;
+      final firstTitle = tester.getTopLeft(find.text(titles.first)).dx;
+      final firstChevron = chevronRight(titles.first);
+      final firstIcon = tester
+          .getTopLeft(
+            find.descendant(
+              of: entryWithTitle(titles.first),
+              matching: find.byType(Icon),
+            ),
+          )
+          .dx;
+      for (final title in titles) {
+        expect(
+          tester.getTopLeft(find.text(title)).dx,
+          firstTitle,
+          reason: title,
+        );
+        expect(chevronRight(title), firstChevron, reason: title);
+        expect(
+          tester
+              .getTopLeft(
+                find.descendant(
+                  of: entryWithTitle(title),
+                  matching: find.byType(Icon),
+                ),
+              )
+              .dx,
+          firstIcon,
+          reason: title,
+        );
+      }
+      final vault = tester.widget<BullListRow>(
+        entryWithTitle('Encrypted vault'),
+      );
+      expect(vault.subtitle, 'Tested');
+      expect(vault.value, isNull);
+    },
+  );
 
   testWidgets('opens the supplied data backup action', (tester) async {
     var opens = 0;

@@ -55,11 +55,7 @@ class SettingsWalletFrame extends StatelessWidget {
       rows: [
         SettingsListGroup(
           rows: [
-            _row(context, (
-              'Add a wallet',
-              Icons.sim_card_download,
-              'import-home',
-            )),
+            _row(context, ('Add a wallet', Icons.add_card, 'import-home')),
             _row(context, (
               'Broadcast a transaction',
               Icons.satellite_alt,
@@ -89,7 +85,8 @@ class SettingsWalletFrame extends StatelessWidget {
               )),
           ],
         ),
-        SettingsListGroup(
+        SettingsListSection(
+          title: 'Swaps',
           rows: [
             _row(context, ('Swaps', Icons.swap_horiz, 'move-swap-settings')),
           ],
@@ -97,7 +94,11 @@ class SettingsWalletFrame extends StatelessWidget {
         SettingsListSection(
           title: 'Servers',
           rows: [
-            _row(context, ('Electrum servers', Icons.hub, 'settings-electrum')),
+            _row(context, (
+              'Electrum servers',
+              Icons.hub_outlined,
+              'settings-electrum',
+            )),
             if (_supports(NetworkCapability.publicFeeEstimates))
               _row(context, (
                 'Mempool server',

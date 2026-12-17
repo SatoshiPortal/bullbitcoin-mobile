@@ -229,5 +229,18 @@
   "settingsSecretToolsSection": "Herramientas secretas",
   "settingsSecuritySection": "Seguridad",
   "settingsServersSection": "Servidores",
-  "settingsSearchShortcutsKeywords": "Acciones rápidas"
+  "settingsSearchShortcutsKeywords": "Acciones rápidas",
+  "settingsHubAppSubtitle": "Idioma, moneda, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, swaps, servidores",
+  "settingsHubAboutSubtitle": "Código fuente y términos",
+  "settingsHubDangerSubtitle": "Funciones experimentales y herramientas de desarrollo",
+  "settingsHubSuperuser": "Superusuario",
+  "settingsHubExchangeIn": "Activado · sesión iniciada",
+  "settingsHubExchangeOut": "Activado · sesión cerrada",
+  "settingsHubExchangeOff": "Desactivado · sesión cerrada",
+  "settingsHubChecking": "Comprobando",
+  "settingsHubOperational": "Operativo",
+  "settingsHubDegraded": "Funcionamiento degradado",
+  "settingsHubCopyVersion": "Copiar versión de la aplicación",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

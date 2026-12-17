@@ -16,12 +16,23 @@ abstract final class SettingsHubBindings {
   static SettingsMenu menuOf(BuildContext context) {
     final access = context.watch<ExchangeAccess?>();
     final items = settingsItemsOf(context);
+    final loc = context.loc;
     final isSuperuser = context.select(
       (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
     );
     return (
       entries: [
-        for (final item in items) item.hubEntry(homeIcon: item.assetIcon()),
+        for (final item in items)
+          item.hubEntry(
+            homeSubtitle: switch (item.id) {
+              SettingsItemId.appSettings => loc.settingsHubAppSubtitle,
+              SettingsItemId.walletSettings => loc.settingsHubWalletSubtitle,
+              SettingsItemId.about => loc.settingsHubAboutSubtitle,
+              SettingsItemId.dangerZone => loc.settingsHubDangerSubtitle,
+              SettingsItemId.exchange => exchangeSubtitle(loc, access),
+              _ => null,
+            },
+          ),
         ...exchangeSectionEntries(
           context.loc,
           access: access,
@@ -38,6 +49,17 @@ abstract final class SettingsHubBindings {
       ),
     );
   }
+
+  static String? exchangeSubtitle(
+    SettingsLocalizations loc,
+    ExchangeAccess? access,
+  ) => switch (access) {
+    ExchangeAccessSignedIn() ||
+    ExchangeAccessExpiring() => loc.settingsHubExchangeIn,
+    ExchangeAccessSignedOut() => loc.settingsHubExchangeOut,
+    ExchangeAccessDisabled() => loc.settingsHubExchangeOff,
+    _ => null,
+  };
 
   static Iterable<SettingsEntry> exchangeSectionEntries(
     SettingsLocalizations loc, {
@@ -72,5 +94,10 @@ abstract final class SettingsHubBindings {
     searchStartTyping: context.loc.settingsSearchStartTyping,
     searchNoResults: context.loc.settingsSearchNoResults,
     appVersionLabel: context.loc.settingsAppVersionLabel,
+    copyVersionLabel: context.loc.settingsHubCopyVersion,
+    superuserTitle: context.loc.settingsHubSuperuser,
+    healthChecking: context.loc.settingsHubChecking,
+    healthOperational: context.loc.settingsHubOperational,
+    healthDegraded: context.loc.settingsHubDegraded,
   );
 }

@@ -10,11 +10,17 @@ typedef SettingsLabels = ({
   String searchStartTyping,
   String searchNoResults,
   String appVersionLabel,
+  String copyVersionLabel,
+  String superuserTitle,
+  String healthChecking,
+  String healthOperational,
+  String healthDegraded,
 });
 
 final class SettingsEntry {
   final String id;
   final String title;
+  final String? subtitle;
   final List<String> breadcrumbs;
   final IconData icon;
   final void Function(BuildContext) open;
@@ -28,6 +34,7 @@ final class SettingsEntry {
   const SettingsEntry({
     required this.id,
     required this.title,
+    this.subtitle,
     required this.breadcrumbs,
     required this.icon,
     required this.open,

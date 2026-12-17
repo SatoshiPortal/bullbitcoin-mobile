@@ -1,6 +1,7 @@
 import 'package:bitcoin_price/testing.dart';
 import 'package:preferences/preferences.dart';
-import 'package:bull_ui/bull_ui.dart' show BullPickerChip;
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullListRow, BullPickerChip;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
@@ -16,9 +17,10 @@ SettingsState _settingsState({
   bool revokeSpFailed = false,
   bool superuser = true,
   bool devMode = true,
+  Environment environment = Environment.mainnet,
 }) => SettingsState(
   storedSettings: SettingsEntity(
-    environment: Environment.mainnet,
+    environment: environment,
     bitcoinUnit: BitcoinUnit.sats,
     currencyCode: 'USD',
     isSuperuser: superuser,
@@ -69,6 +71,7 @@ void main() {
   setUp(() {
     settingsCubit = _MockSettingsCubit();
     when(() => settingsCubit.state).thenReturn(_settingsState());
+    when(settingsCubit.checkSpWalletSetup).thenAnswer((_) async {});
   });
 
   // Tall enough that the settings list lays out without overflowing.
@@ -140,7 +143,7 @@ void main() {
     expect(find.text('Dark Mode'), findsOneWidget);
     final darkMode = find.ancestor(
       of: find.text('Dark Mode'),
-      matching: find.byType(ListTile),
+      matching: find.byType(BullListRow),
     );
     final toggle = find.descendant(of: darkMode, matching: find.byType(Switch));
     // The page runs the light theme, so the switch reads off.
@@ -167,7 +170,7 @@ void main() {
     );
     final tile = find.ancestor(
       of: find.text('Payment animations'),
-      matching: find.byType(ListTile),
+      matching: find.byType(BullListRow),
     );
     final toggle = find.descendant(of: tile, matching: find.byType(Switch));
     expect(tester.widget<Switch>(toggle).value, isTrue);
@@ -249,5 +252,73 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+  });
+
+  testWidgets('Danger Zone keeps a shared title, icon and trailing column', (
+    tester,
+  ) async {
+    when(() => settingsCubit.state)
+        .thenReturn(_settingsState(environment: Environment.testnet));
+    when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+    await tester.pumpWidget(
+      _buildPage(
+        settingsCubit: settingsCubit,
+        dangerZone: true,
+        switches: [
+          (_) => SettingsListRow(
+            icon: Icons.cloud_sync_outlined,
+            title: 'Data backup',
+            trailing: SettingsSwitchControl(value: false, onChanged: (_) {}),
+          ),
+        ],
+      ),
+    );
+    final titles = [
+      'Experimental features',
+      'Silent Payments',
+      'Data backup',
+      'Exchange testnet credentials',
+      'Network',
+      'Seed Viewer',
+      'BIP85 Deterministic Entropies',
+    ];
+    Finder row(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(BullListRow));
+    final left = tester.getTopLeft(find.text(titles.first)).dx;
+    final firstIcon = tester
+        .getTopLeft(
+          find
+              .descendant(of: row(titles.first), matching: find.byType(Icon))
+              .first,
+        )
+        .dx;
+    final right = tester.getTopRight(row(titles.first)).dx;
+    for (final title in titles) {
+      expect(tester.getTopLeft(find.text(title)).dx, left, reason: title);
+      expect(
+        tester
+            .getTopLeft(
+              find
+                  .descendant(of: row(title), matching: find.byType(Icon))
+                  .first,
+            )
+            .dx,
+        firstIcon,
+        reason: title,
+      );
+      final item = tester.widget<BullListRow>(row(title));
+      final control = switch (item.trailing) {
+        final trailing? => find.byWidget(trailing),
+        null => find.descendant(
+          of: row(title),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is BullGlyph &&
+                widget.shape == BullGlyphShape.chevronRight,
+          ),
+        ),
+      };
+      expect(tester.getTopRight(control).dx, right, reason: title);
+    }
   });
 }

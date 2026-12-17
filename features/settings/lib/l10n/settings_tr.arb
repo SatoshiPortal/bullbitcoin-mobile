@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Hızlı işlemler",
-  "quickActionsSettingsTitle": "Kısayollar"
+  "quickActionsSettingsTitle": "Kısayollar",
+  "settingsHubAppSubtitle": "Dil, para birimi, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, takaslar, sunucular",
+  "settingsHubAboutSubtitle": "Kaynak kodu ve koşullar",
+  "settingsHubDangerSubtitle": "Deneysel özellikler ve geliştirici araçları",
+  "settingsHubSuperuser": "Süper kullanıcı",
+  "settingsHubExchangeIn": "Açık · oturum açık",
+  "settingsHubExchangeOut": "Açık · oturum kapalı",
+  "settingsHubExchangeOff": "Kapalı · oturum kapalı",
+  "settingsHubChecking": "Kontrol ediliyor",
+  "settingsHubOperational": "Çalışıyor",
+  "settingsHubDegraded": "Aksaklık var",
+  "settingsHubCopyVersion": "Uygulama sürümünü kopyala",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

@@ -377,5 +377,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "त्वरित कार्रवाइयाँ",
-  "quickActionsSettingsTitle": "शॉर्टकट"
+  "quickActionsSettingsTitle": "शॉर्टकट",
+  "settingsHubAppSubtitle": "भाषा, मुद्रा, PIN, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, स्वैप, सर्वर",
+  "settingsHubAboutSubtitle": "सोर्स कोड और शर्तें",
+  "settingsHubDangerSubtitle": "प्रयोगात्मक सुविधाएँ और डेवलपर उपकरण",
+  "settingsHubSuperuser": "सुपरयूज़र",
+  "settingsHubExchangeIn": "चालू · साइन इन है",
+  "settingsHubExchangeOut": "चालू · साइन आउट है",
+  "settingsHubExchangeOff": "बंद · साइन आउट है",
+  "settingsHubChecking": "जाँच हो रही है",
+  "settingsHubOperational": "कार्यरत",
+  "settingsHubDegraded": "सेवा बाधित",
+  "settingsHubCopyVersion": "ऐप वर्शन कॉपी करें",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

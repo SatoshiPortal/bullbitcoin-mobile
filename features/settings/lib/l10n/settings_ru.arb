@@ -193,5 +193,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Быстрые действия",
-  "quickActionsSettingsTitle": "Ярлыки"
+  "quickActionsSettingsTitle": "Ярлыки",
+  "settingsHubAppSubtitle": "Язык, валюта, PIN-код, Tor",
+  "settingsHubWalletSubtitle": "Payjoin, свопы, серверы",
+  "settingsHubAboutSubtitle": "Исходный код и условия",
+  "settingsHubDangerSubtitle": "Экспериментальные функции и инструменты разработчика",
+  "settingsHubSuperuser": "Суперпользователь",
+  "settingsHubExchangeIn": "Включено · вход выполнен",
+  "settingsHubExchangeOut": "Включено · вход не выполнен",
+  "settingsHubExchangeOff": "Выключено · вход не выполнен",
+  "settingsHubChecking": "Проверка",
+  "settingsHubOperational": "Работает",
+  "settingsHubDegraded": "Сбои в работе",
+  "settingsHubCopyVersion": "Скопировать версию приложения",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

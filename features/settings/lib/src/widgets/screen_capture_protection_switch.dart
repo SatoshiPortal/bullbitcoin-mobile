@@ -16,7 +16,6 @@ class ScreenCaptureProtectionSwitch extends StatelessWidget {
         .screenCaptureProtectionEnabled;
 
     return SettingsSwitchControl(
-      useMaterialSwitch: true,
       value: isEnabled,
       onChanged: (value) async {
         // Await the toggle so the message follows the actual state change: for

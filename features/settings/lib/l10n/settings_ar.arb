@@ -346,5 +346,18 @@
   "electrumRegtest": "Regtest",
   "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "الإجراءات السريعة",
-  "quickActionsSettingsTitle": "الاختصارات"
+  "quickActionsSettingsTitle": "الاختصارات",
+  "settingsHubAppSubtitle": "اللغة والعملة ورمز PIN وTor",
+  "settingsHubWalletSubtitle": "Payjoin والمبادلات والخوادم",
+  "settingsHubAboutSubtitle": "الكود المصدري والشروط",
+  "settingsHubDangerSubtitle": "الميزات التجريبية وأدوات التطوير",
+  "settingsHubSuperuser": "مستخدم مميز",
+  "settingsHubExchangeIn": "مفعّل · تم تسجيل الدخول",
+  "settingsHubExchangeOut": "مفعّل · لم يتم تسجيل الدخول",
+  "settingsHubExchangeOff": "متوقف · لم يتم تسجيل الدخول",
+  "settingsHubChecking": "جارٍ التحقق",
+  "settingsHubOperational": "تعمل",
+  "settingsHubDegraded": "أداء متراجع",
+  "settingsHubCopyVersion": "نسخ إصدار التطبيق",
+  "settingsSilentPaymentsTitle": "Silent Payments"
 }

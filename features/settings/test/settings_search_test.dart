@@ -268,11 +268,19 @@ void main() {
         items
             .inSection(SettingsItemSection.experimental)
             .map((item) => item.id),
-        [SettingsItemId.devMode, SettingsItemId.dataBackupFlag],
+        [
+          SettingsItemId.sp,
+          SettingsItemId.devMode,
+          SettingsItemId.dataBackupFlag,
+        ],
       );
       expect(
         items.byId(SettingsItemId.testnetMode).section,
         SettingsItemSection.developerNetwork,
+      );
+      expect(
+        searchSettings(items, 'create silent payments wallet').first.path,
+        ['Settings', 'Danger Zone', 'Experimental', 'Silent Payments'],
       );
     });
 
