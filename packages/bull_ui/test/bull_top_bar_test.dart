@@ -72,18 +72,9 @@ void main() {
         'centers the title on the back and action icons at $scale x',
         (tester) async {
           await tester.pumpWidget(
-            wrapWithTheme(
-              Builder(
-                builder: (context) => MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: TextScaler.linear(scale)),
-                  child: BullTopBar(
-                    title: 'Import',
-                    onBack: () {},
-                    onAction: () {},
-                  ),
-                ),
-              ),
+            _withTextScale(
+              scale,
+              BullTopBar(title: 'Import', onBack: () {}, onAction: () {}),
             ),
           );
 
@@ -101,6 +92,45 @@ void main() {
         },
       );
     }
+
+    testWidgets('grows for a tall custom title instead of clipping it', (
+      tester,
+    ) async {
+      const copy = 'A long custom page title';
+      await tester.pumpWidget(
+        _withTextScale(
+          2,
+          SizedBox(
+            width: 320,
+            child: BullTopBar(
+              title: 'Board to Ark',
+              // Ark pages pass a subtitle titleWidget without a line bound, so
+              // at 2 x it wraps past the 48 dp icon slot.
+              titleWidget: const BullText(copy, role: BullTextRole.subtitle),
+              onBack: () {},
+              onAction: () {},
+            ),
+          ),
+        ),
+      );
+
+      final title = tester.getRect(find.text(copy));
+      expect(
+        title.height,
+        greaterThan(BullSizes.touchTarget),
+        reason: 'the subtitle wraps at 2 x, so a fixed 48 dp slot clips it',
+      );
+      final bar = tester.getRect(find.byType(BullTopBar));
+      expect(title.top, greaterThanOrEqualTo(bar.top));
+      expect(title.bottom, lessThanOrEqualTo(bar.bottom));
+      final icon = tester.getCenter(find.byTooltip('Back'));
+      expect(
+        (title.center.dy - icon.dy).abs(),
+        lessThanOrEqualTo(0.5),
+        reason: 'a grown bar must still center the title on its icons',
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('names a custom trailing action with its tooltip', (
       tester,
@@ -157,3 +187,13 @@ void main() {
     });
   });
 }
+
+Widget _withTextScale(double scale, Widget child) => wrapWithTheme(
+  Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(scale)),
+      child: child,
+    ),
+  ),
+);

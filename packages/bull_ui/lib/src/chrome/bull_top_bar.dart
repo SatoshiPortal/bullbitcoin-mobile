@@ -89,12 +89,16 @@ class BullTopBar extends StatelessWidget {
           else if (onAction != null || trailing != null)
             const SizedBox(width: 48),
           Expanded(
-            // A 48 dp slot centers the title on the 48 dp icon buttons at any
-            // text scale. Aligning on the row's bottom edge instead puts the
-            // caption line half below the icons' center.
-            child: SizedBox(
-              height: 48,
+            // A 48 dp minimum slot centers the title on the 48 dp icon buttons
+            // at any text scale. Aligning on the row's bottom edge instead puts
+            // the caption line half below the icons' center.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              // heightFactor keeps the slot shrink-wrapped to its title: a
+              // taller custom titleWidget grows the bar, and the centre still
+              // lines it up with the icons.
               child: Center(
+                heightFactor: 1,
                 child:
                     titleWidget ??
                     // Field Manual bar title: small, bold, tracked uppercase;
