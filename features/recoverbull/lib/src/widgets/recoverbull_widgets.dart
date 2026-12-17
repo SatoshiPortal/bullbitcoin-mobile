@@ -81,25 +81,33 @@ class RecoverBullStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.bull.surface,
-      body: BullStackedPage(
-        bottomChild: BullButton.secondary(label: buttonText, onPressed: onTap),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: Column(
-                children: [
-                  RecoverBullProgress(
-                    isLoading: false,
-                    title: title,
-                    description: description,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  child: Column(
+                    children: [
+                      RecoverBullProgress(
+                        isLoading: false,
+                        title: title,
+                        description: description,
+                      ),
+                      if (extras.isNotEmpty) ...[const Gap(16), ...extras],
+                      const Gap(30),
+                    ],
                   ),
-                  if (extras.isNotEmpty) ...[const Gap(16), ...extras],
-                  const Gap(30),
-                ],
+                ),
               ),
             ),
-          ),
+            // Pinned under the scrolling content, never over it.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: BullButton.secondary(label: buttonText, onPressed: onTap),
+            ),
+          ],
         ),
       ),
     );
