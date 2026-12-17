@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "Μυστικά εργαλεία",
   "settingsSecuritySection": "Ασφάλεια",
   "settingsServersSection": "Διακομιστές",
-  "amountInputTitle": "Προεπιλεγμένη εισαγωγή ποσού",
+  "amountInputTitle": "Εισαγωγή ποσού",
   "settingsAppTitle": "Εφαρμογή",
   "settingsWalletTitle": "Πορτοφόλι",
   "bitcoinSettingsElectrumServerTitle": "Διακομιστές Electrum",

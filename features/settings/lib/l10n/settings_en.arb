@@ -689,9 +689,7 @@
   "@settingsSearchPermissionsKeywords": {
     "description": "Pipe-separated search aliases for the permissions screen. Search metadata; not displayed."
   },
-  "amountInputBitcoin": "Bitcoin",
-  "@amountInputBitcoin": {},
-  "amountInputTitle": "Default amount input",
+  "amountInputTitle": "Amount input",
   "@amountInputTitle": {},
   "statisticsConsentTitle": "Share usage statistics",
   "@statisticsConsentTitle": {},

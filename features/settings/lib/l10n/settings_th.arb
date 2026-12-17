@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "เครื่องมือลับ",
   "settingsSecuritySection": "ความปลอดภัย",
   "settingsServersSection": "เซิร์ฟเวอร์",
-  "amountInputTitle": "ค่าเริ่มต้นในการป้อนจำนวนเงิน",
+  "amountInputTitle": "การป้อนจำนวนเงิน",
   "settingsAppTitle": "แอป",
   "settingsWalletTitle": "กระเป๋าเงิน",
   "bitcoinSettingsElectrumServerTitle": "เซิร์ฟเวอร์ Electrum",

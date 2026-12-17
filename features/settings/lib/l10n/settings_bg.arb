@@ -321,7 +321,7 @@
   "settingsSecretToolsSection": "Тайни инструменти",
   "settingsSecuritySection": "Сигурност",
   "settingsServersSection": "Сървъри",
-  "amountInputTitle": "Въвеждане на сума по подразбиране",
+  "amountInputTitle": "Въвеждане на сума",
   "settingsAppTitle": "Приложение",
   "settingsWalletTitle": "Портфейл",
   "bitcoinSettingsElectrumServerTitle": "Сървъри на Electrum",

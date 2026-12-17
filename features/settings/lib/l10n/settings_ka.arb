@@ -153,7 +153,7 @@
   "settingsSecretToolsSection": "საიდუმლო ხელსაწყოები",
   "settingsSecuritySection": "უსაფრთხოება",
   "settingsServersSection": "სერვერები",
-  "amountInputTitle": "თანხის შეყვანის ნაგულისხმევი რეჟიმი",
+  "amountInputTitle": "თანხის შეყვანა",
   "settingsAppTitle": "აპი",
   "settingsWalletTitle": "საფულე",
   "bitcoinSettingsElectrumServerTitle": "Electrum-ის სერვერები",

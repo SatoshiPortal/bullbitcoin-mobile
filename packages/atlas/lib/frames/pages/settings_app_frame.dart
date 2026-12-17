@@ -123,7 +123,7 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               ),
               SettingsSegmentedRow<bool>(
                 icon: Icons.calculate_outlined,
-                title: 'Default amount input',
+                title: 'Amount input',
                 value: fiat,
                 options: [
                   (value: false, label: 'BTC'),

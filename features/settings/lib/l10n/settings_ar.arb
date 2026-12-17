@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "الأدوات السرية",
   "settingsSecuritySection": "الأمان",
   "settingsServersSection": "الخوادم",
-  "amountInputTitle": "إدخال المبلغ الافتراضي",
+  "amountInputTitle": "إدخال المبلغ",
   "settingsAppTitle": "التطبيق",
   "settingsWalletTitle": "المحفظة",
   "bitcoinSettingsElectrumServerTitle": "خوادم Electrum",

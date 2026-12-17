@@ -367,7 +367,7 @@
   "settingsSecretToolsSection": "गुप्त उपकरण",
   "settingsSecuritySection": "सुरक्षा",
   "settingsServersSection": "सर्वर",
-  "amountInputTitle": "राशि दर्ज करने का डिफ़ॉल्ट तरीका",
+  "amountInputTitle": "राशि प्रविष्टि",
   "settingsAppTitle": "ऐप",
   "settingsWalletTitle": "वॉलेट",
   "bitcoinSettingsElectrumServerTitle": "Electrum सर्वर",
