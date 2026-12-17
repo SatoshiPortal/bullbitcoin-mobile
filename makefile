@@ -195,7 +195,11 @@ atlas-test:
 	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
 	@cd packages/atlas && fvm flutter test
 
-checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
+checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test send-arb-migration-test unit-test
+
+.PHONY: send-arb-migration-test
+send-arb-migration-test:
+	@python3 -m unittest tools.testing.test_migrate_send_arb
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).
