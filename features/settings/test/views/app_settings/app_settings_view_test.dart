@@ -1,7 +1,7 @@
 import 'package:bitcoin_price/testing.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart' show BullPickerChip;
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:settings/testing.dart';
@@ -232,5 +232,22 @@ void main() {
       find.byType(BullPickerChip<String>),
     );
     expect(chip.value, 'USD');
+  });
+
+  testWidgets('Bitcoin unit selection uses the failure-reporting command', (
+    tester,
+  ) async {
+    when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => settingsCubit.setBitcoinUnit(BitcoinUnit.btc))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => settingsCubit.toggleSatsUnit(false)).thenAnswer((_) async {});
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Bitcoin unit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BTC'));
+    await tester.pumpAndSettle();
+
+    verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
   });
 }

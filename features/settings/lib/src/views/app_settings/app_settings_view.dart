@@ -80,7 +80,9 @@ class AppSettingsView extends StatelessWidget {
           ],
           onChanged: (unit) {
             if (unit != bitcoinUnit) {
-              context.read<SettingsCubit>().setBitcoinUnit(unit);
+              context.read<SettingsCubit>().toggleSatsUnit(
+                unit == BitcoinUnit.sats,
+              );
             }
           },
         ),
