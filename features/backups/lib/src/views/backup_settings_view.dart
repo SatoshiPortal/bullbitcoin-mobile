@@ -4,7 +4,7 @@ import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';
@@ -59,43 +59,57 @@ class BackupSettingsView extends StatelessWidget {
                 return BackupSettingsPage(
                   title: copy.settingsBackupTitle,
                   moneySection: copy.backupSettingsMoneySection,
-                  dataSection: copy.backupSettingsDataSection,
-                  physicalStatus: (
+                  notesSection: copy.backupSettingsDataSection,
+                  phrase: (
                     label: copy.backupSettingsPhysicalBackup,
-                    value: physicalTested
+                    status: physicalTested
                         ? copy.backupSettingsTested
                         : copy.backupSettingsNotTested,
-                    tested: physicalTested,
+                    onOpen: () async {
+                      await BackupsNavigation.openPhysical(context);
+                      if (context.mounted) {
+                        await context
+                            .read<BackupSettingsCubit>()
+                            .checkBackupStatus();
+                      }
+                    },
                   ),
-                  encryptedStatus: (
+                  vault: (
                     label: copy.backupSettingsEncryptedVault,
-                    value: encryptedTested
+                    status: encryptedTested
                         ? copy.backupSettingsTested
                         : historical
                         ? copy.coreScreensUnknown
                         : copy.backupSettingsNotTested,
-                    tested: encryptedTested,
+                    destination: null,
+                    onOpen: () async {
+                      await RecoverBullFeature.open(
+                        context,
+                        state.lastEncryptedBackup == null
+                            ? RecoverBullFlow.secureVault
+                            : RecoverBullFlow.settings,
+                      );
+                      if (context.mounted) {
+                        await context
+                            .read<BackupSettingsCubit>()
+                            .checkBackupStatus();
+                      }
+                    },
                   ),
                   historicalWarning: historical
                       ? const RecoverBullHistoricalWarning()
                       : null,
-                  startLabel: copy.backupSettingsStartBackup,
                   testLabel: copy.backupSettingsTestBackup,
-                  recoverBullLabel: copy.backupSettingsRecoverBullSettings,
                   vaultKeyLabel: copy.backupSettingsViewVaultKey,
+                  requiresPin: copy.backupSettingsRequiresPin,
                   labelsLabel: copy.backupSettingsLabelsButton,
                   transactionsLabel: copy.transactionHistoryTitle,
                   onBack: () => context.pop(),
-                  onStart: () => BackupsNavigation.start(context),
                   onTest:
                       state.lastEncryptedBackup != null ||
                           state.lastPhysicalBackup != null
                       ? () => BackupsNavigation.verify(context)
                       : null,
-                  onRecoverBull: () => RecoverBullFeature.open(
-                    context,
-                    RecoverBullFlow.settings,
-                  ),
                   onViewVaultKey: state.lastEncryptedBackup != null
                       ? () => RecoverBullFeature.open(
                           context,
@@ -104,12 +118,12 @@ class BackupSettingsView extends StatelessWidget {
                       : null,
                   onLabels: () => LabelEditor.open(context),
                   onTransactions: onExportTransactions,
-                  automaticBackup: openAutomatic == null
+                  dataBackup: openAutomatic == null
                       ? null
                       : ListenableBuilder(
                           listenable:
                               automaticBackupChanges ?? Listenable.merge([]),
-                          builder: (context, _) => BullSettingsEntryItem(
+                          builder: (context, _) => SettingsListRow(
                             icon: Icons.cloud_upload,
                             title: context.loc.backupSettingsAutomaticBackup,
                             subtitle:

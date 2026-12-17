@@ -1,6 +1,7 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeAccessBuilder;
 import 'package:exchange/exchange.dart' show Exchange, ExchangeAccess;
 import 'package:flutter_bloc/flutter_bloc.dart' show RepositoryProvider;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
     show BuildContext, Builder, Widget;
@@ -17,7 +18,9 @@ import 'package:sync/sync.dart' show WalletLifecycleCapability;
 import 'domain/watch_settings_service_health_usecase.dart';
 import 'settings.dart';
 import 'settings_menu.dart';
+import 'settings_route.dart';
 import 'views/all_settings_view.dart';
+import 'views/settings_destination_views.dart';
 import 'views/settings_search_view.dart';
 import 'settings_hub_bindings.dart';
 import 'wallet_details/wallet_details_route.dart';
@@ -71,15 +74,21 @@ final class SettingsFeature {
     Settings Function()? settings,
     Exchange Function()? exchange,
     Widget Function(Widget child)? menuScope,
+    ValueListenable<bool>? dataBackupAvailable,
+    Future<String?> Function(String localeName)? readFeeSourceLabel,
   }) {
     Widget scoped(Widget child) {
+      final availability = dataBackupAvailable;
       final menu = menuScope?.call(child) ?? child;
-      if (exchange == null) return menu;
+      final scopedMenu = availability == null
+          ? menu
+          : SettingsAvailabilityScope(dataBackup: availability, child: menu);
+      if (exchange == null) return scopedMenu;
       return ExchangeAccessBuilder(
         exchange: exchange(),
         builder: (_, access) => RepositoryProvider<ExchangeAccess>.value(
           value: access,
-          child: menu,
+          child: scopedMenu,
         ),
       );
     }
@@ -111,8 +120,19 @@ final class SettingsFeature {
             ),
           ),
           if (settings != null) ...[
-            ...Settings.walletRoutes(),
+            ...Settings.walletRoutes(readFeeSourceLabel: readFeeSourceLabel),
             Settings.appSettingsRoute(appSettingsRoutes, settings: settings),
+            GoRoute(
+              name: SettingsRoute.about.name,
+              path: SettingsRoute.about.path,
+              builder: (_, _) => const AboutSettingsView(),
+            ),
+            GoRoute(
+              name: SettingsRoute.experimental.name,
+              path: SettingsRoute.experimental.path,
+              redirect: (_, _) => settings().isSuperuser ? null : _homePath,
+              builder: (_, _) => const DangerZoneView(),
+            ),
           ],
           ...childRoutes,
         ],

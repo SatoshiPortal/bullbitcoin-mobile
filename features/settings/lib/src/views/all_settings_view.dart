@@ -41,12 +41,16 @@ class _AllSettingsViewState extends State<AllSettingsView> {
       title: labels.title,
       searchHint: labels.searchHint,
       onSearch: () => widget.openSearch(context),
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       entries: [
         for (final item in menu.entries.where((item) => item.showOnHome))
           SettingsHubEntry(
             title: item.title,
             icon: item.icon,
             isSuperuser: item.isSuperuser,
+            startsGroup: item.startsHomeGroup,
             leading:
                 item.homeIcon ??
                 (item.indicatesServiceHealth

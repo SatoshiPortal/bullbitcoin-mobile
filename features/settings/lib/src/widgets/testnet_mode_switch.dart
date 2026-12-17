@@ -18,13 +18,24 @@ class TestnetModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
-    if (settings == null ||
-        settings.isSuperuser != true ||
-        settings.isDevModeEnabled != true) {
+    if (settings == null || settings.isSuperuser != true) {
       return const SizedBox.shrink();
+    }
+    final loc = context.loc;
+    String nameOf(Environment environment) => switch (environment) {
+      Environment.mainnet => loc.electrumMainnet,
+      Environment.testnet => loc.electrumTestnet,
+      Environment.regtest => loc.electrumRegtest,
+    };
+    if (settings.isDevModeEnabled != true) {
+      return Semantics(
+        enabled: false,
+        child: Text(nameOf(settings.environment)),
+      );
     }
     return BullPickerChip<Environment>(
       value: settings.environment,
+      tooltip: loc.networkSelectorTitle,
       items: [
         BullPickerItem(
           value: Environment.mainnet,

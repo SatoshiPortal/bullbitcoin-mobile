@@ -115,6 +115,40 @@ class SettingsNamedControl extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(label: label, child: child);
 }
 
+class SettingsListSection extends StatelessWidget {
+  final String title;
+  final List<Widget> rows;
+  final bool warning;
+
+  const SettingsListSection({
+    super.key,
+    required this.title,
+    required this.rows,
+    this.warning = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      BullSectionHeader(
+        title: title,
+        color: warning ? context.bull.warning : null,
+      ),
+      BullListGroup(children: rows),
+    ],
+  );
+}
+
+class SettingsListGroup extends StatelessWidget {
+  final List<Widget> rows;
+
+  const SettingsListGroup({super.key, required this.rows});
+
+  @override
+  Widget build(BuildContext context) => BullListGroup(children: rows);
+}
+
 /// The common scrolling layout for the app and wallet settings lists.
 class SettingsListPage extends StatelessWidget {
   final String title;
@@ -129,16 +163,21 @@ class SettingsListPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => BullScaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
+      automaticallyImplyLeading: false,
+      forceMaterialTransparency: true,
+      flexibleSpace: BullTopBar(title: title, onBack: onBack),
     ),
     body: SafeArea(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(children: rows),
+          padding: const EdgeInsets.all(BullSpacing.page),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: BullSpacing.md,
+            children: rows,
+          ),
         ),
       ),
     ),

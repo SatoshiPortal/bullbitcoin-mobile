@@ -76,6 +76,7 @@ class ServiceStatusBody extends StatelessWidget {
   final String? error;
   final String? lastChecked;
   final String? outdatedMessage;
+  final Widget? footer;
 
   const ServiceStatusBody({
     super.key,
@@ -85,6 +86,7 @@ class ServiceStatusBody extends StatelessWidget {
     this.error,
     this.lastChecked,
     this.outdatedMessage,
+    this.footer,
   });
 
   @override
@@ -140,6 +142,10 @@ class ServiceStatusBody extends StatelessWidget {
                   ),
                 ],
               ),
+            ],
+            if (footer case final content?) ...[
+              const Gap(BullSpacing.lg),
+              content,
             ],
           ],
         ),

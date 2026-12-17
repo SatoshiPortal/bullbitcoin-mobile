@@ -4,9 +4,14 @@ import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart' show BullShapesX;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:primitives/primitives.dart' show NetworkEnv;
 
 Future<void> showExchangeTestnetBasicAuthDialog(BuildContext context) {
   final cubit = context.read<SettingsCubit>();
+  if (cubit.state.isSuperuser != true ||
+      cubit.state.storedSettings?.activeNetwork != NetworkEnv.testnet) {
+    return Future.value();
+  }
   return showDialog<void>(
     context: context,
     builder: (_) => BlocProvider.value(
@@ -50,6 +55,11 @@ class _ExchangeTestnetBasicAuthDialogState
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<SettingsCubit>().state;
+    if (state.isSuperuser != true ||
+        state.storedSettings?.activeNetwork != NetworkEnv.testnet) {
+      return const SizedBox.shrink();
+    }
     return AlertDialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.bullShapes.sheet),

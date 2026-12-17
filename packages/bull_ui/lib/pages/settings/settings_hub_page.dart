@@ -18,6 +18,7 @@ final class SettingsHubEntry {
     required this.onTap,
     this.leading,
     this.isSuperuser = false,
+    this.startsGroup = false,
   });
 
   final String title;
@@ -25,6 +26,7 @@ final class SettingsHubEntry {
   final VoidCallback onTap;
   final Widget? leading;
   final bool isSuperuser;
+  final bool startsGroup;
 }
 
 /// The settings hub as a pure page: one search entry point, the home rows and
@@ -41,6 +43,7 @@ class SettingsHubPage extends StatelessWidget {
     required this.entries,
     required this.searchHint,
     required this.onSearch,
+    this.onBack,
     this.appVersion,
     this.appVersionLabel,
     this.onCopyVersion,
@@ -60,6 +63,7 @@ class SettingsHubPage extends StatelessWidget {
 
   /// Opens the settings search screen.
   final VoidCallback onSearch;
+  final VoidCallback? onBack;
 
   /// The installed version, shown in the footer; null hides the footer.
   final String? appVersion;
@@ -76,29 +80,38 @@ class SettingsHubPage extends StatelessWidget {
     final version = appVersion;
     final label = appVersionLabel;
     final onCopy = onCopyVersion;
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return BullScaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        forceMaterialTransparency: true,
+        flexibleSpace: BullTopBar(
+          title: title,
+          onBack: onBack,
+          actionIcon: Icons.search,
+          actionTooltip: searchHint,
+          onAction: onSearch,
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                const Gap(16),
-                BullSearchBar.button(
-                  key: const Key('settings-search-bar'),
-                  label: searchHint,
-                  onTap: onSearch,
-                ),
-                const Gap(8),
-                for (final entry in entries)
+                const Gap(BullSpacing.md),
+                for (final entry in entries) ...[
+                  if (entry.startsGroup) const Gap(BullSpacing.lg),
                   BullSettingsEntryItem(
                     icon: entry.icon,
                     leading: entry.leading,
                     title: entry.title,
-                    isSuperUser: entry.isSuperuser,
+                    iconColor: entry.isSuperuser && entry.startsGroup
+                        ? context.bull.warning
+                        : null,
+                    isSuperUser: entry.isSuperuser && !entry.startsGroup,
                     onTap: entry.onTap,
                   ),
+                ],
               ],
             ),
           ),

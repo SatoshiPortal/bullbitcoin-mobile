@@ -12,6 +12,7 @@ class BullSectionHeader extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.showDivider = false,
+    this.color,
     this.padding = const EdgeInsetsDirectional.only(
       top: BullSpacing.md,
       bottom: BullSpacing.xs,
@@ -36,6 +37,7 @@ class BullSectionHeader extends StatelessWidget {
 
   /// Draws a hairline rule under the header (prototype `.sec.wsec`).
   final bool showDivider;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +55,9 @@ class BullSectionHeader extends StatelessWidget {
               excludeSemantics: true,
               child: Text(
                 title.toUpperCase(),
-                style: typography.eyebrow.copyWith(color: colors.textMuted),
+                style: typography.eyebrow.copyWith(
+                  color: color ?? colors.textMuted,
+                ),
               ),
             ),
           ),

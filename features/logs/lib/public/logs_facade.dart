@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 
 export '../src/domain/logs_failure.dart';
 
@@ -24,6 +25,9 @@ final class LogsFeature {
   }
 
   GoRoute get route => LogsRouter.route;
+
+  static Future<void> open(BuildContext context) =>
+      context.pushNamed<void>(LogsRouter.routeName);
 }
 
 /// Public composition boundary for the logs feature.

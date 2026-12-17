@@ -1,7 +1,6 @@
 import 'domain/usecases/background_preferences_usecase.dart';
 import 'presentation/bloc/background_preferences_cubit.dart';
 import 'background_setup.dart';
-import 'settings_item.dart';
 import 'settings_route.dart';
 import 'l10n.dart';
 import 'data/payjoin_disclaimer_repository_impl.dart';
@@ -96,17 +95,6 @@ class Settings {
     BuildContext context,
     String currencyCode,
   ) => context.read<SettingsCubit>().changeCurrency(currencyCode);
-
-  /// The testnet exchange credentials entry, when the active context offers it.
-  static Widget exchangeTestnetCredentials() => Builder(
-    builder: (context) {
-      final item = settingsItemsOf(context)
-          .inSection(SettingsItemSection.exchange)
-          .where((item) => item.id == SettingsItemId.testnetCredentials)
-          .firstOrNull;
-      return item?.buildTile(context) ?? const SizedBox.shrink();
-    },
-  );
 
   static Widget amountScope({
     required Widget child,
@@ -317,11 +305,14 @@ class Settings {
     );
   }
 
-  static List<RouteBase> walletRoutes() => [
+  static List<RouteBase> walletRoutes({
+    Future<String?> Function(String localeName)? readFeeSourceLabel,
+  }) => [
     GoRoute(
       name: SettingsRoute.walletSettings.name,
       path: SettingsRoute.walletSettings.path,
-      builder: (_, _) => const WalletSettingsView(),
+      builder: (_, _) =>
+          WalletSettingsView(readFeeSourceLabel: readFeeSourceLabel),
     ),
     GoRoute(
       name: SettingsRoute.payjoinSettings.name,

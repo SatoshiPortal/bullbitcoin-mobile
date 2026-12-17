@@ -7,6 +7,7 @@ enum SettingsRoute {
   payjoinSettings('payjoin-settings'),
   payjoinAdvancedSettings('payjoin-advanced-settings'),
   appSettings('app-settings'),
+  about('about'),
   permissions('permissions');
 
   final String path;

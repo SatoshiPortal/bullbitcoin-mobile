@@ -1,7 +1,6 @@
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:settings/src/widgets/amount_input_mode_setting.dart';
-import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/l10n.dart';
 
 import '../../translation_warning_bottom_sheet.dart';
@@ -9,13 +8,11 @@ import '../../translation_warning_bottom_sheet.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/settings_item.dart';
 import 'package:settings/src/widgets/dark_mode_switch.dart';
-import 'package:settings/src/widgets/dev_mode_switch.dart';
 import 'package:settings/src/widgets/payment_animations_switch.dart';
 import 'package:settings/src/widgets/screen_capture_protection_switch.dart';
-import 'package:settings/src/widgets/testnet_mode_switch.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart' show SupportedCurrency;
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -33,10 +30,8 @@ class AppSettingsView extends StatelessWidget {
     );
     final availableCurrencies = BitcoinPriceFeature.watchCurrencies(context);
     final items = settingsItemsOf(context);
-    final developerOptions = context.select(
-      (SettingsCubit cubit) =>
-          cubit.state.isSuperuser == true &&
-          cubit.state.isDevModeEnabled == true,
+    final bitcoinUnit = context.select(
+      (SettingsCubit cubit) => cubit.state.bitcoinUnit,
     );
 
     Widget? trailingFor(SettingsItemId id) => switch (id) {
@@ -75,10 +70,22 @@ class AppSettingsView extends StatelessWidget {
                 },
               ),
       SettingsItemId.theme => const DarkModeSwitch(),
+      SettingsItemId.bitcoinUnit when bitcoinUnit != null =>
+        SettingsPickerControl<BitcoinUnit>(
+          tooltip: context.loc.settingsBitcoinUnitTitle,
+          value: bitcoinUnit,
+          items: [
+            for (final unit in BitcoinUnit.values)
+              (value: unit, label: unit.code),
+          ],
+          onChanged: (unit) {
+            if (unit != bitcoinUnit) {
+              context.read<SettingsCubit>().setBitcoinUnit(unit);
+            }
+          },
+        ),
       SettingsItemId.screenPrivacy => const ScreenCaptureProtectionSwitch(),
       SettingsItemId.paymentAnimations => const PaymentAnimationsSwitch(),
-      SettingsItemId.devMode => const DevModeSwitch(),
-      SettingsItemId.testnetMode => const TestnetModeSwitch(),
       _ => null,
     };
 
@@ -89,41 +96,58 @@ class AppSettingsView extends StatelessWidget {
       return switch (item.id) {
         SettingsItemId.theme ||
         SettingsItemId.screenPrivacy ||
-        SettingsItemId.paymentAnimations ||
-        SettingsItemId.devMode when trailing != null => SettingsNamedControl(
-          label: item.title,
-          child: trailing,
-        ),
+        SettingsItemId.paymentAnimations when trailing != null =>
+          SettingsNamedControl(label: item.title, child: trailing),
         _ => trailing,
       };
     }
 
-    return BlocListener<SettingsCubit, SettingsState>(
-      // Turning dev mode off revokes the SP wallet. The revoke leaves a
-      // `.revoked` sentinel even when the on-disk delete fails, so the wallet
-      // is unloadable but still there; the user is the only one who can retry.
-      listenWhen: (previous, current) =>
-          !previous.revokeSpFailed && current.revokeSpFailed,
-      listener: (context, state) => BullSnackBar.show(
-        context,
-        message: context.loc.settingsDevModeSpRevokeFailed,
-      ),
-      child: SettingsListPage(
-        onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
-            ? () => Navigator.maybePop(context)
-            : null,
-        title: context.loc.settingsAppSettingsTitle,
-        rows: [
-          for (final item in items.inSection(SettingsItemSection.app)) ...[
-            item.buildTile(context, trailing: namedTrailingFor(item)),
-            if (item.id == SettingsItemId.currency)
-              const AmountInputModeSetting(),
-          ],
-          if (developerOptions)
-            for (final build in DeveloperSwitchesScope.of(context))
-              build(context),
-        ],
-      ),
+    final loc = context.loc;
+    return SettingsListPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
+      title: loc.settingsAppTitle,
+      rows: [
+        for (final (section, title, order) in [
+          (
+            SettingsItemSection.general,
+            loc.settingsGeneralSection,
+            const [
+              SettingsItemId.language,
+              SettingsItemId.currency,
+              SettingsItemId.bitcoinUnit,
+              SettingsItemId.amountInput,
+              SettingsItemId.quickActions,
+            ],
+          ),
+          (
+            SettingsItemSection.security,
+            loc.settingsSecuritySection,
+            const [
+              SettingsItemId.securityPin,
+              SettingsItemId.screenPrivacy,
+              SettingsItemId.tor,
+              SettingsItemId.permissions,
+            ],
+          ),
+          (
+            SettingsItemSection.appearance,
+            loc.settingsAppearanceSection,
+            const [SettingsItemId.theme, SettingsItemId.paymentAnimations],
+          ),
+        ])
+          SettingsListSection(
+            title: title,
+            rows: [
+              for (final item in items.inOrder(section, order))
+                if (item.id == SettingsItemId.amountInput)
+                  const AmountInputModeSetting()
+                else
+                  item.buildTile(context, trailing: namedTrailingFor(item)),
+            ],
+          ),
+      ],
     );
   }
 }

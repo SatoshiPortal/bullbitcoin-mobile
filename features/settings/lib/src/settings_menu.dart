@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show InheritedNotifier;
 
 typedef SettingsMenu = ({List<SettingsEntry> entries, String? appVersion});
 
@@ -20,6 +22,7 @@ final class SettingsEntry {
   final bool showOnHome;
   final bool isSuperuser;
   final bool indicatesServiceHealth;
+  final bool startsHomeGroup;
   final Widget? homeIcon;
 
   const SettingsEntry({
@@ -32,6 +35,22 @@ final class SettingsEntry {
     this.showOnHome = false,
     this.isSuperuser = false,
     this.indicatesServiceHealth = false,
+    this.startsHomeGroup = false,
     this.homeIcon,
   });
+}
+
+/// Keeps search synchronized with the backup owner's effective availability.
+final class SettingsAvailabilityScope
+    extends InheritedNotifier<ValueListenable<bool>> {
+  const SettingsAvailabilityScope({
+    super.key,
+    required ValueListenable<bool> dataBackup,
+    required super.child,
+  }) : super(notifier: dataBackup);
+
+  ValueListenable<bool>? get dataBackup => notifier;
+
+  static SettingsAvailabilityScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsAvailabilityScope>();
 }

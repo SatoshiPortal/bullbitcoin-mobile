@@ -13,8 +13,9 @@ import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 
 class ServiceStatusView extends StatefulWidget {
   final NetworkStatus status;
+  final ({String label, VoidCallback onOpen}) Function(BuildContext)? logs;
 
-  const ServiceStatusView({required this.status, super.key});
+  const ServiceStatusView({required this.status, this.logs, super.key});
 
   @override
   State<ServiceStatusView> createState() => _ServiceStatusViewState();
@@ -44,6 +45,7 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
 
   @override
   Widget build(BuildContext context) {
+    final logs = widget.logs?.call(context);
     return NetworkSettingsPage(
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
@@ -112,6 +114,13 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
             outdatedMessage: failure != null && lastChecked != null
                 ? loc.statusCheckResultsMayBeOutdated
                 : null,
+            footer: logs == null
+                ? null
+                : SettingsListRow(
+                    title: logs.label,
+                    icon: Icons.article_outlined,
+                    onTap: logs.onOpen,
+                  ),
           );
         },
       ),

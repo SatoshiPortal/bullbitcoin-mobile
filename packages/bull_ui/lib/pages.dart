@@ -360,6 +360,7 @@ export 'src/theme/settings_source_code_icon.dart' show SettingsSourceCodeIcon;
 export 'pages/settings/settings_feedback.dart'
     show
         confirmSettingsChange,
+        confirmSettingsChangeInSheet,
         showErrorReportingConsent,
         showQuickActionsRestored,
         showRestartRequiredDialog,
@@ -367,8 +368,10 @@ export 'pages/settings/settings_feedback.dart'
 export 'pages/settings/settings_list_page.dart'
     show
         SettingsLanguageControl,
+        SettingsListGroup,
         SettingsListPage,
         SettingsListRow,
+        SettingsListSection,
         SettingsNamedControl,
         SettingsPickerControl,
         SettingsSwitchControl;

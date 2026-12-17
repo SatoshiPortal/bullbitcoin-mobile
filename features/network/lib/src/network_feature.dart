@@ -5,6 +5,7 @@ import 'package:bull_recoverbull/storage.dart' show WalletBackupUsage;
 import 'package:bull_tor/tor.dart';
 import 'package:electrum/electrum.dart';
 import 'package:fees/fees.dart';
+import 'package:flutter/widgets.dart' show BuildContext, VoidCallback;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mempool/mempool.dart';
@@ -46,6 +47,7 @@ final class NetworkFeature {
     readBackup,
     required Preferences preferences,
     required Silent silent,
+    ({String label, VoidCallback onOpen}) Function(BuildContext)? logs,
   }) {
     setupTorSettings(services, preferences);
     setupNetworkPrivacy(services, preferences);
@@ -90,7 +92,7 @@ final class NetworkFeature {
           GoRoute(
             path: '/service-status',
             name: serviceStatusRouteName,
-            builder: (_, _) => ServiceStatusView(status: status),
+            builder: (_, _) => ServiceStatusView(status: status, logs: logs),
           ),
         ]),
         appSettings: List.unmodifiable([
