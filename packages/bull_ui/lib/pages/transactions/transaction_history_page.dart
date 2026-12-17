@@ -144,14 +144,24 @@ class TransactionHistoryRow extends StatelessWidget {
     final hidden =
         BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true;
     final style = context.bullType.body.copyWith(fontWeight: FontWeight.w700);
+    final direction = data.direction;
+    final incoming = direction == TransactionHistoryDirection.incoming;
+    final outgoing = direction == TransactionHistoryDirection.outgoing;
     final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {
       (final child?, _, _) => child,
       (_, final sats?, _) => BullAmount.signedSats(
-        sats,
+        // Wallet-backed rows can carry a positive magnitude for either leg.
+        incoming
+            ? sats.abs()
+            : outgoing
+            ? -sats.abs()
+            : sats,
         interactive: false,
-        showPositiveSign: true,
+        showPositiveSign: incoming || outgoing,
         style: style.copyWith(
-          color: sats > 0 && !hidden ? colors.success : colors.text,
+          color: incoming && sats != 0 && !hidden
+              ? colors.success
+              : colors.text,
         ),
       ),
       (_, _, final label?) => BullText(
