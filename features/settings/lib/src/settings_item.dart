@@ -34,7 +34,7 @@ import 'settings_menu.dart';
 enum SettingsItemId {
   exchange,
   exchangeAccountSettings,
-  quickActions,
+  shortcuts,
   backup,
   startBackup,
   recoverbull,
@@ -669,7 +669,7 @@ List<SettingsItem> buildSettingsItems({
       isInlineControl: true,
     ),
     SettingsItem(
-      id: SettingsItemId.quickActions,
+      id: SettingsItemId.shortcuts,
       section: SettingsItemSection.app,
       title: localization.quickActionsSettingsTitle,
       path: path(
@@ -677,7 +677,7 @@ List<SettingsItem> buildSettingsItems({
         localization.quickActionsSettingsTitle,
       ),
       icon: Icons.tune,
-      open: (context) => context.pushNamed(SettingsRoute.quickActions.name),
+      open: (context) => context.pushNamed(walletShortcutsRouteName),
       keywords: [
         localization.quickActionsSettingsTitle,
         english.quickActionsSettingsTitle,

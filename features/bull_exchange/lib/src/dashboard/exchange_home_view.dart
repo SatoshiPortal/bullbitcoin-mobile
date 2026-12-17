@@ -34,8 +34,8 @@ class ExchangeHomeView extends StatelessWidget {
   final VoidCallback onHomeRefresh;
   final VoidCallback onOpenSettings;
 
-  /// The quick action row the host provides, as on Wallet Home.
-  final Widget Function(BuildContext) quickActions;
+  /// The shortcuts row the host provides, as on Wallet Home.
+  final Widget Function(BuildContext) shortcuts;
   final VoidCallback onExit;
 
   const ExchangeHomeView({
@@ -50,7 +50,7 @@ class ExchangeHomeView extends StatelessWidget {
     required this.homeCards,
     required this.onHomeRefresh,
     required this.onOpenSettings,
-    required this.quickActions,
+    required this.shortcuts,
     required this.onExit,
     super.key,
   });
@@ -116,7 +116,7 @@ class ExchangeHomeView extends StatelessWidget {
       onExit: onExit,
       onOpenSettings: onOpenSettings,
       top: ExchangeHomeTopSection(
-        actions: quickActions(context),
+        actions: shortcuts(context),
         balances: state.displayBalances,
       ),
       chartVisible: BitcoinPriceFeature.watchChartVisible,

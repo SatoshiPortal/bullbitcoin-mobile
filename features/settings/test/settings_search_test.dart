@@ -177,7 +177,7 @@ void main() {
       final items = _englishItems();
 
       expect(
-        items.byId(SettingsItemId.quickActions).section,
+        items.byId(SettingsItemId.shortcuts).section,
         SettingsItemSection.app,
       );
       final theme = items.byId(SettingsItemId.theme);

@@ -5,7 +5,7 @@ abstract final class BullSizes {
   static const double homeCard = 80;
 
   /// Space between the cards stacked on a home screen, and between the
-  /// quick action bar and the first card.
+  /// shortcuts bar and the first card.
   static const double homeCardGap = 8;
 
   /// Minimum interactive tap target across the design system (accessibility floor).

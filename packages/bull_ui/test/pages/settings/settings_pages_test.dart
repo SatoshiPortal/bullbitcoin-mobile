@@ -326,7 +326,7 @@ void main() {
     var reset = false;
     Future<void> pump({required bool saving}) async => _pump(
       tester,
-      QuickActionsSettingsPage(
+      ShortcutsSettingsPage(
         title: 'Quick actions',
         loadingLabel: 'Loading',
         savingLabel: 'Saving…',

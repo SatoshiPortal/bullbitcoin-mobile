@@ -7,8 +7,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:transactions/testing.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart'
-    show QuickActionsLocalizations;
+import 'package:shortcuts/shortcuts.dart' show ShortcutsLocalizations;
 import 'package:bull_ui/pages.dart' show WalletDetailPage;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
@@ -151,7 +150,7 @@ void main() {
                 child: child ?? const SizedBox.shrink(),
               ),
               localizationsDelegates: const [
-                QuickActionsLocalizations.delegate,
+                ShortcutsLocalizations.delegate,
                 ...bullUiLocalizationsDelegates,
                 ...appLocalizationsDelegates,
               ],

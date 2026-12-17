@@ -108,7 +108,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color actionButton;
   final Color onActionButton;
 
-  // Outline of a card that sits on the page, such as the quick actions bar
+  // Outline of a card that sits on the page, such as the shortcuts bar
   final Color cardBorder;
 
   // Surface colours.
