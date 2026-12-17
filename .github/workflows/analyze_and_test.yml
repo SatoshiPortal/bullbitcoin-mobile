@@ -420,8 +420,6 @@ jobs:
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
         with:
-          cargo-cache: 'true'
-        with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
       - name: Multiple-view tests must pass
@@ -453,8 +451,6 @@ jobs:
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
-        with:
-          cargo-cache: 'true'
         with:
           cargo-cache: 'true'
 
