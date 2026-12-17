@@ -247,6 +247,8 @@ A frame is one builder in a map plus the widget it builds:
    hard-coded English: an atlas frame proves a screen's structure and semantics,
    never the shipped copy, which stays in the owning feature's `context.loc`.
 
+The Atlas bundles `cupertino_icons` for the shared QR scanner close icon. The Atlas is a separate Flutter root, so it cannot rely on the production app to supply that font.
+
 A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
 ...)`, which supplies the atlas theme, the bull_ui localizations and a nested
 `GoRouter` at the entry's own path — so the page's `context.go`,
