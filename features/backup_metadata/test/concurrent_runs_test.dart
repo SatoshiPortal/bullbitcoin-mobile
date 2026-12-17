@@ -40,14 +40,16 @@ void main() {
         language: Language.english,
       ),
     );
-    final descriptors = valueOf(
+    final derived = valueOf(
       await phone.secrets.preview.bitcoinDescriptors(
         words: seedWords.split(' '),
         language: Language.english,
         network: BitcoinNetwork.testnet,
         scriptTypes: {ScriptType.bip84},
       ),
-    )[ScriptType.bip84]!;
+    );
+    final descriptors = derived[ScriptType.bip84];
+    if (descriptors == null) fail('Expected BIP84 descriptors');
     valueOf(
       await phone.inventory.registerWallet(
         registeredWallet(
