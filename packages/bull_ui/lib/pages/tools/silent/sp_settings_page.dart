@@ -10,6 +10,56 @@ typedef SpSettingsCopy = ({
   String clearConsole,
 });
 
+class SpSettingsEntry extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool destructive;
+  final VoidCallback? onTap;
+
+  const SpSettingsEntry({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.destructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullSettingsEntryItem(
+    icon: icon,
+    title: title,
+    subtitle: subtitle,
+    iconColor: destructive ? context.bull.error : null,
+    textColor: destructive ? context.bull.error : null,
+    onTap: onTap,
+  );
+}
+
+class SpAutoScanEntry extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool enabled;
+  final ValueChanged<bool>? onChanged;
+
+  const SpAutoScanEntry({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullSettingsEntryItem(
+    icon: Icons.autorenew,
+    title: title,
+    subtitle: subtitle,
+    trailing: Switch(value: enabled, onChanged: onChanged),
+  );
+}
+
 class SpSettingsPage extends StatelessWidget {
   final SpSettingsCopy copy;
   final Widget backendForm;

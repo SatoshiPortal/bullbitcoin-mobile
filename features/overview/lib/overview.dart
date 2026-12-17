@@ -9,7 +9,6 @@ export 'src/widgets/overview_home_slots.dart'
     show overviewArkCard, overviewConsolidationWallets, overviewHomeHeader;
 export 'src/widgets/overview_wallet_buttons.dart'
     show OverviewReceiveTarget, OverviewWalletButtons;
-export 'src/widgets/silent_wallet_balance.dart' show SilentWalletBalance;
 export 'src/widgets/wallet_quick_actions.dart';
 export 'src/domain/sync_kind.dart';
 export 'src/domain/ongoing_swaps.dart'

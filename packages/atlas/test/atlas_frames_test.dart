@@ -14,6 +14,7 @@ import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
+import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
@@ -572,7 +573,11 @@ void main() {
       await pumpFrame(tester, build(entryOf(id)));
       if (const {
         'accounts-wallet',
+        'tools-sp-coins',
+        'tools-sp-header-validation',
         'tools-sp-receive',
+        'tools-sp-scan',
+        'tools-sp-transaction',
         'move-swap',
         'move-swap-confirm',
       }.contains(id)) {
@@ -880,7 +885,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(_location(tester), '/sp-transaction-details');
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(_location(tester), wallet.path);
     },
@@ -895,8 +900,17 @@ void main() {
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
-    // The nested router owns the preview stack, not the app setup listener.
-    GoRouter.of(tester.element(find.byType(WalletHomePage))).pop();
+    expect(
+      GoRouter.of(tester.element(find.byType(WalletHomePage))).canPop(),
+      isFalse,
+    );
+  });
+
+  testWidgets('Silent Payments restored wallet scans with the wallet beneath', (
+    tester,
+  ) async {
+    final setup = entryOf('tools-sp-setup');
+    await pumpFrame(tester, frameOf(setup.id)(setup));
     await tester.pumpAndSettle();
     final existing = find.text('Import existing wallet');
     await tester.ensureVisible(existing);
@@ -907,7 +921,45 @@ void main() {
     expect(_location(tester), '/sp-scan');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), setup.path);
+    expect(_location(tester), '/sp-wallet-detail');
+  });
+
+  testWidgets('Silent Payments identifier copies without external actions', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final copied = <Object?>[];
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final entry = entryOf('tools-sp-transaction');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(bullShortIdentifier(spDemoTxId)));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BullIdentifierSheet);
+    Finder action(String label) => find.descendant(
+      of: sheet,
+      matching: find.textContaining(RegExp('^$label\$', caseSensitive: false)),
+    );
+    await tester.tap(action('Share'));
+    await tester.pumpAndSettle();
+    await tester.tap(action('View in explorer'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(sheet, findsOneWidget);
+    expect(copied, isEmpty);
+    await tester.tap(action('Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, [
+      {'text': spDemoTxId},
+    ]);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   const importHomeLinks = {
@@ -3227,20 +3279,45 @@ void main() {
   testWidgets('direct Silent Payments receive has its wallet behind it', (
     tester,
   ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final copied = <Object?>[];
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     final id = 'tools-sp-receive';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-receive');
     final back = find.byTooltip('Back');
     expect(back, findsOneWidget);
+    expect(
+      tester.widget<SpReceivePage>(find.byType(SpReceivePage)).reusableAddress,
+      spDemoReusableAddress,
+    );
+    final copy = find.byTooltip('Copy');
+    await tester.ensureVisible(copy);
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(copied, [
+      {'text': spDemoReusableAddress},
+    ]);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Taproot'));
     await tester.pumpAndSettle();
-    for (final label in ['Generate address', 'Generate new address']) {
+    for (final (index, label) in [
+      'Generate address',
+      'Generate new address',
+    ].indexed) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(
         tester.widget<SpReceivePage>(find.byType(SpReceivePage)).taprootAddress,
-        matches(RegExp(r'^bc1p[023456789acdefghjklmnpqrstuvwxyz]{58}$')),
+        spDemoTaprootAddresses[index],
       );
     }
     await tester.tap(back);

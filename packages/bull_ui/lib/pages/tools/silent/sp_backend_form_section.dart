@@ -1,6 +1,21 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+class SpBackendSubmit extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  const SpBackendSubmit({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      BullButton.primary(label: label, onPressed: onPressed);
+}
+
 enum SpBackendTestDisplay { untested, testing, connected, failed }
 
 typedef SpBackendFieldData = ({

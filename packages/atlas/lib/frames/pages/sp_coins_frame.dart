@@ -1,5 +1,4 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -13,6 +12,7 @@ class SpCoinsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
+    initialParentEntryId: 'tools-sp-wallet-detail',
     builder: (context) {
       final accent = context.bull.success;
       return SpCoinsPage(
@@ -22,19 +22,12 @@ class SpCoinsFrame extends StatelessWidget {
           (
             amount: '42,000 sats',
             subtitle: '0000000000…00dead:0 · Block 900001',
-            badge: BullBadge(
-              label: 'SP',
-              background: accent.withValues(alpha: 0.15),
-              foreground: accent,
-              border: Border.all(color: accent),
-            ),
+            badge: SpBadge(label: 'SP', color: accent),
             statusIcon: Icons.check_circle,
             statusColor: accent,
             statusLabel: 'Unspent',
           ),
         ],
-        onBack: () =>
-            AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
       );
     },
   );

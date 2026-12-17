@@ -18,6 +18,57 @@ typedef SpActivityRow = ({
   BullTransactionListItemData Function(BuildContext) buildData,
 });
 
+BullTransactionListItemData spActivityItemData(
+  BuildContext context, {
+  required bool incoming,
+  required int signedSats,
+  required String networkLabel,
+  required bool isSilentPayment,
+  required Widget status,
+  required VoidCallback onTap,
+}) => BullTransactionListItemData(
+  icon: incoming ? Icons.arrow_downward : Icons.arrow_upward,
+  iconBackgroundColor: context.bull.surface,
+  iconBorderColor: context.bull.border,
+  amount: BullAmount.signedSats(
+    signedSats,
+    interactive: true,
+    style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  ),
+  labels: const [],
+  networkLabel: networkLabel,
+  networkColor: isSilentPayment ? context.bull.success : context.bull.tertiary,
+  status: status,
+  onTap: onTap,
+);
+
+class SpActivityStatus extends StatelessWidget {
+  final String label;
+  final bool failed;
+  final bool showConfirmedIcon;
+  final VoidCallback? onOpenValidation;
+
+  const SpActivityStatus({
+    super.key,
+    required this.label,
+    required this.failed,
+    required this.showConfirmedIcon,
+    required this.onOpenValidation,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final open = onOpenValidation;
+    final status = BullTransactionStatusRow(
+      label: label,
+      icon: showConfirmedIcon ? Icons.check_circle : null,
+      textColor: failed ? context.bull.error : context.bull.textMuted,
+      decoration: open == null ? null : TextDecoration.underline,
+    );
+    return open == null ? status : InkWell(onTap: open, child: status);
+  }
+}
+
 class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
   final Widget balance;

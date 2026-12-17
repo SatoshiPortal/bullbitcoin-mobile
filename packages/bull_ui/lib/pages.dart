@@ -437,8 +437,13 @@ export 'pages/tools/price_history_page.dart' show PriceHistoryPage;
 export 'src/formatting/chart_price_format.dart' show formatChartPrice;
 export 'src/inputs/picker_choice.dart' show PickerChoice;
 export 'pages/tools/silent/sp_backend_form_section.dart'
-    show SpBackendFieldData, SpBackendFormSection, SpBackendTestDisplay;
-export 'pages/tools/silent/sp_coins_page.dart' show SpCoinRowData, SpCoinsPage;
+    show
+        SpBackendFieldData,
+        SpBackendFormSection,
+        SpBackendSubmit,
+        SpBackendTestDisplay;
+export 'pages/tools/silent/sp_coins_page.dart'
+    show SpBadge, SpCoinRowData, SpCoinsPage;
 export 'pages/tools/silent/sp_header_validation_page.dart'
     show SpHeaderValidationPage;
 export 'pages/tools/silent/sp_receive_page.dart'
@@ -452,12 +457,19 @@ export 'pages/tools/silent/sp_scan_page.dart'
         SpScanStatusSection,
         SpScanPage;
 export 'pages/tools/silent/sp_settings_page.dart'
-    show SpSettingsCopy, SpSettingsPage;
+    show SpAutoScanEntry, SpSettingsCopy, SpSettingsEntry, SpSettingsPage;
 export 'pages/tools/silent/sp_setup_page.dart'
-    show SpScanStartOptions, SpSetupPage;
-export 'pages/tools/silent/sp_transaction_page.dart' show SpTransactionPage;
+    show SpScanStartOptions, SpSetupNetwork, SpSetupPage;
+export 'pages/tools/silent/sp_transaction_page.dart'
+    show SpTransactionIdentifier, SpTransactionPage, SpTransactionTextRow;
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
-    show SpActivityRow, SpWalletDetailCopy, SpWalletDetailPage;
+    show
+        SpActivityRow,
+        SpActivityStatus,
+        SpWalletDetailCopy,
+        SpWalletDetailPage,
+        spActivityItemData;
+export 'pages/tools/silent/sp_wallet_balance.dart' show SilentWalletBalance;
 export 'pages/transactions/transaction_details_table.dart'
     show
         TransactionDetailsExplanation,

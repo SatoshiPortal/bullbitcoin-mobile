@@ -1,10 +1,11 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
+import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SpWalletDetailFrame extends StatelessWidget {
@@ -13,101 +14,72 @@ class SpWalletDetailFrame extends StatelessWidget {
   const SpWalletDetailFrame({required this.entry, super.key});
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (context) => const _SpWalletFixture(),
-  );
+  Widget build(BuildContext context) =>
+      AtlasNavigableFrame(entry: entry, builder: _wallet);
 }
 
-class _SpWalletFixture extends StatefulWidget {
-  const _SpWalletFixture();
-
-  @override
-  State<_SpWalletFixture> createState() => _SpWalletFixtureState();
-}
-
-class _SpWalletFixtureState extends State<_SpWalletFixture> {
-  bool _hidden = false;
-
-  @override
-  Widget build(BuildContext context) => BullAmountScope(
-    snapshot: BullAmountSnapshot(
-      unit: .sats,
-      hideAmounts: _hidden,
-      isReady: true,
+Widget _wallet(BuildContext context) {
+  final display = AtlasWalletScope.of(context);
+  return SpWalletDetailPage(
+    copy: const (
+      title: 'Silent Payment Wallet',
+      settings: 'Silent Payments Wallet Settings',
+      receive: 'Receive',
+      send: 'Send',
+      empty: 'Tap Scan to look for incoming silent payments',
+      loading: 'Loading transactions…',
+      pending: 'Pending',
+      today: 'Today',
+      yesterday: 'Yesterday',
     ),
-    writeUnit: (_) async => true,
-    child: SpWalletDetailPage(
-      copy: const (
-        title: 'Silent Payment Wallet',
-        settings: 'Silent Payments Wallet Settings',
-        receive: 'Receive',
-        send: 'Send',
-        empty: 'Tap Scan to look for incoming silent payments',
-        loading: 'Loading transactions',
-        pending: 'Pending',
-        today: 'Today',
-        yesterday: 'Yesterday',
+    balance: SilentWalletBalance(
+      background: const AssetImage('assets/backgrounds/bg_secure_wallet.png'),
+      balanceSat: 42000,
+      eyeToggle: EyeToggle(
+        hideAmounts: display.hideAmounts,
+        showLabel: 'Show amounts',
+        hideLabel: 'Hide amounts',
+        onChanged: (hidden) => display.hideAmounts = hidden,
       ),
-      balance: WalletDetailBalanceCard.localBitcoin(
-        background: const AssetImage('assets/backgrounds/bg_secure_wallet.png'),
-        balanceText: BullAmount.signedSats(
-          42000,
-          style: context.bullType.headline.copyWith(
-            color: context.bull.onPrimary,
-          ),
-          interactive: false,
-        ),
-        eyeToggle: EyeToggle(
-          hideAmounts: _hidden,
-          showLabel: 'Show amounts',
-          hideLabel: 'Hide amounts',
-          onChanged: (hidden) => setState(() => _hidden = hidden),
-        ),
-        fiatBalance: _hidden
-            ? const SizedBox.shrink()
-            : Text(
-                '≈ 52.50 CAD',
-                style: context.bullType.body.copyWith(
-                  color: context.bull.onPrimary,
-                ),
-              ),
+      fiatBalance: WalletFiatBalance(
+        formattedAmount: demoWalletQuote(42000, display.currency),
+        hideAmounts: display.hideAmounts,
+        tooltip: 'Default fiat currency',
+        currency: display.currency,
+        currencies: demoWalletCurrencies,
+        onCurrencyChanged: (currency) => display.currency = currency,
       ),
-      isLoading: false,
-      scanStatus: 'Scan behind',
-      historyByDay: {
-        0: [
-          (
-            id: spDemoTxId,
-            buildData: (context) => BullTransactionListItemData(
-              icon: Icons.arrow_downward,
-              iconBackgroundColor: context.bull.surface,
-              iconBorderColor: context.bull.border,
-              amount: BullAmount.signedSats(42000, interactive: true),
-              labels: const [],
-              networkLabel: 'SP',
-              networkColor: context.bull.success,
-              status: InkWell(
-                onTap: () =>
-                    AtlasLink.open(context, 'tools-sp-header-validation'),
-                child: BullTransactionStatusRow(
-                  label: 'Verifying',
-                  textColor: context.bull.textMuted,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-              onTap: () => AtlasLink.open(context, 'tools-sp-transaction'),
+    ),
+    isLoading: false,
+    scanStatus: 'Scan behind',
+    historyByDay: {
+      0: [
+        (
+          id: spDemoTxId,
+          buildData: (context) => spActivityItemData(
+            context,
+            incoming: true,
+            signedSats: 42000,
+            networkLabel: 'SP',
+            isSilentPayment: true,
+            status: SpActivityStatus(
+              label: 'Verifying',
+              failed: false,
+              showConfirmedIcon: false,
+              onOpenValidation: () =>
+                  AtlasLink.open(context, 'tools-sp-header-validation'),
             ),
+            onTap: () => AtlasLink.open(context, 'tools-sp-transaction'),
           ),
-        ],
-      },
-      dayLabel: (_) => 'Today',
-      onRefresh: simulateAtlasRefresh,
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSettings: () => AtlasLink.open(context, 'tools-sp-settings'),
-      onScan: () => AtlasLink.open(context, 'tools-sp-scan'),
-      onReceive: () => AtlasLink.open(context, 'tools-sp-receive'),
-      onSend: () => AtlasLink.open(context, 'send-payment'),
-    ),
+        ),
+      ],
+    },
+    dayLabel: (_) => 'Today',
+    onRefresh: simulateAtlasRefresh,
+    onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+    onSettings: () => AtlasLink.open(context, 'tools-sp-settings'),
+    onScan: () => AtlasLink.open(context, 'tools-sp-scan'),
+    onReceive: () => AtlasLink.open(context, 'tools-sp-receive'),
+    onSend: () => AtlasLink.open(context, 'send-payment'),
   );
 }

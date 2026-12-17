@@ -1,5 +1,69 @@
 import 'package:bull_ui/bull_ui.dart';
 
+class SpTransactionTextRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool singleLineLabel;
+
+  const SpTransactionTextRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.singleLineLabel = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullDetailsTableItem(
+    label: label,
+    displayValue: value,
+    mutedLabel: true,
+    singleLineLabel: singleLineLabel,
+  );
+}
+
+class SpTransactionIdentifier extends StatelessWidget {
+  final String title;
+  final String value;
+  final String copyLabel;
+  final String copiedMessage;
+  final String? explorerLabel;
+  final VoidCallback? onExplorer;
+  final String? shareLabel;
+  final VoidCallback? onShare;
+
+  const SpTransactionIdentifier({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.copyLabel,
+    required this.copiedMessage,
+    this.explorerLabel,
+    this.onExplorer,
+    this.shareLabel,
+    this.onShare,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullTextLink(
+    text: bullShortIdentifier(value),
+    textAlign: TextAlign.end,
+    onTap: () => BullBottomSheet.show<void>(
+      context: context,
+      child: BullIdentifierSheet(
+        title: title,
+        value: value,
+        copyLabel: copyLabel,
+        copiedMessage: copiedMessage,
+        splitTransactionId: true,
+        explorerLabel: explorerLabel,
+        onExplorer: onExplorer,
+        shareLabel: shareLabel,
+        onShare: onShare,
+      ),
+    ),
+  );
+}
+
 class SpTransactionPage extends StatelessWidget {
   final String title;
   final bool isIncoming;
