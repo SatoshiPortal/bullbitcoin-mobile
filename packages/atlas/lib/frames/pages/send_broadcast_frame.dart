@@ -19,6 +19,7 @@ class SendBroadcastFrame extends StatefulWidget {
 }
 
 class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
+  String? _activeVariant;
   bool? _matchesFixture;
 
   static BroadcastReviewIdentifier _identifier(
@@ -78,7 +79,12 @@ class _SendBroadcastFrameState extends State<SendBroadcastFrame> {
     entry: widget.entry,
     builder: (context) {
       final variant = AtlasFixtureVariants.of(context, widget.entry.id);
+      if (_activeVariant != variant) {
+        _activeVariant = variant;
+        _matchesFixture = null;
+      }
       return StatefulBuilder(
+        key: ValueKey(variant),
         builder: (context, setPageState) {
           final money = DemoSendReviewMoney(context);
           final success = variant == 'success';

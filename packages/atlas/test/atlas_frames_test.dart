@@ -1990,6 +1990,56 @@ void main() {
     });
   }
 
+  testWidgets('broadcast variant changes discard pasted input in place', (
+    tester,
+  ) async {
+    final entry = entryOf('send-broadcast');
+    final frame = frameOf(entry.id)(entry);
+    final variant = ValueNotifier('input');
+    addTearDown(variant.dispose);
+    await pumpFrame(
+      tester,
+      ValueListenableBuilder<String>(
+        valueListenable: variant,
+        child: frame,
+        builder: (context, value, child) => AtlasFixtureSelection(
+          values: {entry.id: value},
+          onSelected: (_, _) {},
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+    final frameState = tester.state(find.byWidget(frame));
+    final page = find.byType(BroadcastSignedTxPage);
+    final review = find.byType(BroadcastTransactionReview);
+    final input = find.text('Paste a PSBT or transaction HEX');
+    Future<void> choose(String value) async {
+      variant.value = value;
+      await tester.pumpAndSettle();
+      expect(tester.state(find.byWidget(frame)), same(frameState));
+      expect(_location(tester), entry.path);
+    }
+
+    tester.widget<BroadcastSignedTxPage>(page).onPaste('unrecognized input');
+    await tester.pumpAndSettle();
+    expect(find.text(sendDemoInvalidTransaction), findsOneWidget);
+    await choose('review');
+    expect(find.text(sendDemoInvalidTransaction), findsNothing);
+    expect(review, findsOneWidget);
+
+    await choose('input');
+    expect(input, findsOneWidget);
+    tester
+        .widget<BroadcastSignedTxPage>(page)
+        .onPaste(sendDemoSignedTransaction);
+    await tester.pumpAndSettle();
+    expect(review, findsOneWidget);
+    await choose('success');
+    await choose('input');
+    expect(review, findsNothing);
+    expect(input, findsOneWidget);
+  });
+
   testWidgets('QR opens at its own path and closes to broadcast', (
     tester,
   ) async {
