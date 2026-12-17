@@ -312,9 +312,9 @@
   "recoverbullVaultIntroDescription": "Ձեր դրամապանակի գաղտնագրված պատճենը ձեր սեփական ամպում։ Այն բացում են ձեր PIN-ը և Bull Bitcoin-ի բանալու սերվերից ստացված բանալին։ Դրանցից ոչ մեկը ինքնուրույն չի աշխատում։",
   "recoverbullKeyServerSection": "Բանալու սերվեր",
   "recoverbullKeyServerChange": "Փոխել",
-  "recoverbullKeyServerStatus": "Կարգավիճակ",
   "recoverbullServerUrl": "Սերվերի URL",
-  "recoverbullKeyServerUnreachableTitle": "Բանալու սերվերն անհասանելի է",
-  "recoverbullKeyServerUnreachableBody": "Tor-ի միջոցով կապը ձախողվեց։ Ստուգեք ձեր կապը, փոխեք սերվերը կամ փորձեք կրկին ավելի ուշ։",
-  "recoverbullSetUpVault": "Կարգավորել պահոցը"
+  "recoverbullSetUpVault": "Կարգավորել պահոցը",
+  "recoverbullServerDefaultValue": "Կանխադրված",
+  "recoverbullServerCustomValue": "Անհատական",
+  "recoverbullServerUrlRow": "URL"
 }

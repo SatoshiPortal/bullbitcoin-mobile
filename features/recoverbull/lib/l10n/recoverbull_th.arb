@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "สำเนาเข้ารหัสของกระเป๋าเงินคุณในคลาวด์ของคุณเอง เปิดด้วย PIN ของคุณและคีย์จากเซิร์ฟเวอร์คีย์ของ Bull Bitcoin อย่างใดอย่างหนึ่งใช้ไม่ได้เดี่ยว ๆ",
   "recoverbullKeyServerSection": "เซิร์ฟเวอร์คีย์",
   "recoverbullKeyServerChange": "เปลี่ยน",
-  "recoverbullKeyServerStatus": "สถานะ",
   "recoverbullServerUrl": "URL ของเซิร์ฟเวอร์",
-  "recoverbullKeyServerUnreachableTitle": "เข้าถึงเซิร์ฟเวอร์คีย์ไม่ได้",
-  "recoverbullKeyServerUnreachableBody": "การเชื่อมต่อผ่าน Tor ล้มเหลว ตรวจสอบการเชื่อมต่อ เปลี่ยนเซิร์ฟเวอร์ หรือลองอีกครั้งภายหลัง",
-  "recoverbullSetUpVault": "ตั้งค่า Vault"
+  "recoverbullSetUpVault": "ตั้งค่า Vault",
+  "recoverbullServerDefaultValue": "ค่าเริ่มต้น",
+  "recoverbullServerCustomValue": "กำหนดเอง",
+  "recoverbullServerUrlRow": "URL"
 }

@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "Salattu kopio lompakostasi omassa pilvessäsi. Sen avaavat PIN-koodisi ja avain Bull Bitcoinin avainpalvelimelta. Kumpikaan ei toimi yksin.",
   "recoverbullKeyServerSection": "Avainpalvelin",
   "recoverbullKeyServerChange": "Vaihda",
-  "recoverbullKeyServerStatus": "Tila",
   "recoverbullServerUrl": "Palvelimen URL",
-  "recoverbullKeyServerUnreachableTitle": "Avainpalvelin ei ole tavoitettavissa",
-  "recoverbullKeyServerUnreachableBody": "Yhteys Torin kautta epäonnistui. Tarkista yhteytesi, vaihda palvelinta tai yritä myöhemmin uudelleen.",
-  "recoverbullSetUpVault": "Ota holvi käyttöön"
+  "recoverbullSetUpVault": "Ota holvi käyttöön",
+  "recoverbullServerDefaultValue": "Oletus",
+  "recoverbullServerCustomValue": "Oma",
+  "recoverbullServerUrlRow": "URL"
 }

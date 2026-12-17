@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "내 클라우드에 있는 지갑의 암호화된 사본입니다. PIN과 Bull Bitcoin 키 서버의 키가 함께 열어야 하며, 둘 중 하나만으로는 열리지 않습니다.",
   "recoverbullKeyServerSection": "키 서버",
   "recoverbullKeyServerChange": "변경",
-  "recoverbullKeyServerStatus": "상태",
   "recoverbullServerUrl": "서버 URL",
-  "recoverbullKeyServerUnreachableTitle": "키 서버에 연결할 수 없음",
-  "recoverbullKeyServerUnreachableBody": "Tor를 통한 연결에 실패했습니다. 연결을 확인하거나 서버를 변경하거나 나중에 다시 시도하세요.",
-  "recoverbullSetUpVault": "Vault 설정"
+  "recoverbullSetUpVault": "Vault 설정",
+  "recoverbullServerDefaultValue": "기본값",
+  "recoverbullServerCustomValue": "사용자 지정",
+  "recoverbullServerUrlRow": "URL"
 }

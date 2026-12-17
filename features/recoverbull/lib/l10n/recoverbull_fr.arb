@@ -418,11 +418,11 @@
   "recoverbullVaultIntroDescription": "Une copie chiffrée de ton portefeuille dans ton propre cloud. Ton PIN et une clé du serveur de clés de Bull Bitcoin l’ouvrent. L’un sans l’autre ne suffit pas.",
   "recoverbullKeyServerSection": "Serveur de clés",
   "recoverbullKeyServerChange": "Modifier",
-  "recoverbullKeyServerStatus": "Statut",
   "recoverbullServerUrl": "URL du serveur",
-  "recoverbullKeyServerUnreachableTitle": "Serveur de clés inaccessible",
-  "recoverbullKeyServerUnreachableBody": "La connexion via Tor a échoué. Vérifie ta connexion, change de serveur ou réessaie plus tard.",
   "recoverbullSetUpVault": "Configurer le coffre",
   "recoverbullTorTimedOut": "Tor n'a pas fini de se connecter à temps. Le réseau bloque peut-être Tor, ou il est trop lent.",
-  "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez."
+  "recoverbullTorStorage": "Tor n'a pas pu démarrer sur cet appareil : ce n'est pas un problème de réseau. Redémarrez Bull et réessayez.",
+  "recoverbullServerDefaultValue": "Par défaut",
+  "recoverbullServerCustomValue": "Personnalisé",
+  "recoverbullServerUrlRow": "URL"
 }

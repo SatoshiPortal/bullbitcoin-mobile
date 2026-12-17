@@ -729,9 +729,9 @@
   "recoverbullVaultIntroDescription": "আপোনাৰ নিজৰ ক্লাউডত আপোনাৰ ৱালেটৰ এনক্ৰিপ্টেড প্ৰতিলিপি। আপোনাৰ PIN আৰু Bull Bitcoin-ৰ কী চাৰ্ভাৰৰ পৰা এটা কীয়ে ইয়াক খোলে। এটাই অকলেই নচলে।",
   "recoverbullKeyServerSection": "কী চাৰ্ভাৰ",
   "recoverbullKeyServerChange": "সলনি কৰক",
-  "recoverbullKeyServerStatus": "অৱস্থা",
   "recoverbullServerUrl": "চাৰ্ভাৰ URL",
-  "recoverbullKeyServerUnreachableTitle": "কী চাৰ্ভাৰলৈ যাব পৰা নগ'ল",
-  "recoverbullKeyServerUnreachableBody": "Tor-ৰ জৰিয়তে সংযোগ ব্যৰ্থ হ'ল। আপোনাৰ সংযোগ পৰীক্ষা কৰক, চাৰ্ভাৰ সলনি কৰক, বা পিছত পুনৰ চেষ্টা কৰক।",
-  "recoverbullSetUpVault": "Vault ছেট আপ কৰক"
+  "recoverbullSetUpVault": "Vault ছেট আপ কৰক",
+  "recoverbullServerDefaultValue": "ডিফল্ট",
+  "recoverbullServerCustomValue": "কাষ্টম",
+  "recoverbullServerUrlRow": "URL"
 }

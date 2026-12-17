@@ -41,6 +41,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionPose,
         BullConnectionRoute,
         BullConnectionStepState,
+        BullIdentifierSheet,
         BullRecoverBullConnection;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart'
@@ -809,13 +810,12 @@ void main() {
       await tester.pumpAndSettle();
       final order = [
         find.text('ENCRYPTED VAULT'),
-        find.text('Not set up'),
+        find.text('NOT SET UP'),
         find.textContaining('An encrypted copy of your wallet'),
         find.text('KEY SERVER'),
-        find.text('Using Default Server'),
-        find.text('Server URL'),
-        find.text('We will connect to this server through Tor'),
-        find.text('LEARN MORE ABOUT RECOVERBULL'),
+        find.text('Server'),
+        find.text('URL'),
+        find.bySemanticsLabel('Learn more about Recoverbull'),
         find.byType(BullButton),
       ];
       var previous = -1.0;
@@ -825,11 +825,20 @@ void main() {
         expect(top, greaterThan(previous), reason: '$finder is out of order');
         previous = top;
       }
-      expect(find.text('5m7enm…pmpyd.onion'), findsOneWidget);
-      expect(find.text('Where it’s saved'), findsNothing);
+      expect(find.text('Default'), findsOneWidget);
+      expect(find.bySemanticsLabel('URL: 5m7enm5…d.onion'), findsOneWidget);
+      expect(find.text('Using Default Server'), findsNothing);
+      expect(
+        find.text('We will connect to this server through Tor'),
+        findsNothing,
+      );
       expect(find.text('Status'), findsNothing);
       expect(
         tester.getSemantics(find.bySemanticsLabel('Key server')),
+        isSemantics(isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Not set up')),
         isSemantics(isHeader: true),
       );
       expect(
@@ -838,12 +847,81 @@ void main() {
       );
       expect(find.bySemanticsLabel('Change'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('LEARN MORE ABOUT RECOVERBULL'),
-        findsOneWidget,
+        tester.getSemantics(find.bySemanticsLabel('URL: 5m7enm5…d.onion')),
+        isSemantics(isButton: true, isEnabled: true),
       );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
+      await leave(tester);
+    });
+
+    testWidgets('the truncated URL opens its full value with Copy only', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpIntro(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsNothing);
+      await tester.tap(find.bySemanticsLabel('URL: 5m7enm5…d.onion'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      expect(find.text('Server URL'), findsOneWidget);
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, presentation.cubit.state.settings?.server.toString());
+      expect(sheet.value.length, greaterThan('5m7enm5…d.onion'.length));
+      expect(
+        find.descendant(
+          of: find.byType(BullIdentifierSheet),
+          matching: find.text(sheet.value),
+        ),
+        findsOneWidget,
+      );
+      final actions = find.descendant(
+        of: find.byType(BullIdentifierSheet),
+        matching: find.byType(BullButton),
+      );
+      expect(actions, findsOneWidget);
+      expect(
+        find.descendant(
+          of: actions,
+          matching: find.textContaining(RegExp('copy', caseSensitive: false)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(RegExp('share', caseSensitive: false)),
+        findsNothing,
+      );
+      expect(find.text('Share'), findsNothing);
+      handle.dispose();
+      await leave(tester);
+    });
+
+    testWidgets('an unreachable key server has no variant of this page', (
+      tester,
+    ) async {
+      await pumpIntro(tester, consent: true);
+      await tester.pumpAndSettle();
+      sessions.pending.complete(
+        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+      );
+      unawaited(presentation.cubit.connect());
+      await tester.pumpAndSettle();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.offline);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Unreachable'), findsNothing);
+      expect(find.text('Key server unreachable'), findsNothing);
+      expect(find.textContaining('Connection failed over Tor'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('RETRY'), findsNothing);
+      expect(find.text('NOT SET UP'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Set up vault')),
+        isSemantics(isButton: true),
+      );
       await leave(tester);
     });
 
@@ -853,41 +931,6 @@ void main() {
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsView), findsOneWidget);
-      await leave(tester);
-    });
-
-    testWidgets('an unreachable key server offers Retry, which checks again', (
-      tester,
-    ) async {
-      await pumpIntro(tester, consent: true);
-      await tester.pumpAndSettle();
-      expect(find.text('Status'), findsNothing);
-      sessions.pending.complete(
-        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
-      );
-      unawaited(presentation.cubit.connect());
-      await tester.pumpAndSettle();
-      expect(presentation.cubit.state.keyServer, KeyServerStatus.offline);
-      expect(find.text('Status'), findsOneWidget);
-      expect(find.text('Unreachable'), findsOneWidget);
-      expect(find.text('Key server unreachable'), findsOneWidget);
-      expect(find.textContaining('Connection failed over Tor'), findsOneWidget);
-      expect(
-        find.text('We will connect to this server through Tor'),
-        findsNothing,
-      );
-      expect(find.bySemanticsLabel('Set up vault'), findsNothing);
-      final retry = find.byType(BullButton);
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Retry')),
-        isSemantics(isButton: true),
-      );
-      final before = sessions.restarts.length;
-      await tester.tap(retry);
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(sessions.restarts.length, before + 1);
       await leave(tester);
     });
 

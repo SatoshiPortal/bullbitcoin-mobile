@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "یک نسخه رمزنگاری‌شده از کیف پول شما در فضای ابری خودتان. PIN شما و کلیدی از سرور کلید Bull Bitcoin آن را باز می‌کنند. هیچ‌کدام به‌تنهایی کار نمی‌کند.",
   "recoverbullKeyServerSection": "سرور کلید",
   "recoverbullKeyServerChange": "تغییر",
-  "recoverbullKeyServerStatus": "وضعیت",
   "recoverbullServerUrl": "نشانی URL سرور",
-  "recoverbullKeyServerUnreachableTitle": "سرور کلید در دسترس نیست",
-  "recoverbullKeyServerUnreachableBody": "اتصال از طریق Tor شکست خورد. اتصال خود را بررسی کنید، سرور را تغییر دهید یا بعداً دوباره تلاش کنید.",
-  "recoverbullSetUpVault": "راه‌اندازی خزانه"
+  "recoverbullSetUpVault": "راه‌اندازی خزانه",
+  "recoverbullServerDefaultValue": "پیش‌فرض",
+  "recoverbullServerCustomValue": "سفارشی",
+  "recoverbullServerUrlRow": "URL"
 }

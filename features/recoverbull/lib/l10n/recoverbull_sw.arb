@@ -312,9 +312,9 @@
   "recoverbullVaultIntroDescription": "Nakala iliyosimbwa ya pochi yako katika wingu lako mwenyewe. Huifungua PIN yako na ufunguo kutoka seva ya funguo ya Bull Bitcoin. Hakuna kinachofanya kazi peke yake.",
   "recoverbullKeyServerSection": "Seva ya funguo",
   "recoverbullKeyServerChange": "Badilisha",
-  "recoverbullKeyServerStatus": "Hali",
   "recoverbullServerUrl": "URL ya seva",
-  "recoverbullKeyServerUnreachableTitle": "Seva ya funguo haipatikani",
-  "recoverbullKeyServerUnreachableBody": "Muunganisho kupitia Tor umeshindikana. Angalia muunganisho wako, badilisha seva, au ujaribu tena baadaye.",
-  "recoverbullSetUpVault": "Weka hifadhi"
+  "recoverbullSetUpVault": "Weka hifadhi",
+  "recoverbullServerDefaultValue": "Chaguo-msingi",
+  "recoverbullServerCustomValue": "Maalum",
+  "recoverbullServerUrlRow": "URL"
 }

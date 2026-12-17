@@ -417,9 +417,9 @@
   "recoverbullVaultIntroDescription": "你钱包的加密副本，存放在你自己的云端。你的 PIN 和 Bull Bitcoin 密钥服务器上的一把密钥共同打开它，缺一不可。",
   "recoverbullKeyServerSection": "密钥服务器",
   "recoverbullKeyServerChange": "更改",
-  "recoverbullKeyServerStatus": "状态",
   "recoverbullServerUrl": "服务器 URL",
-  "recoverbullKeyServerUnreachableTitle": "无法连接到密钥服务器",
-  "recoverbullKeyServerUnreachableBody": "通过 Tor 连接失败。检查你的网络连接、更换服务器，或稍后重试。",
-  "recoverbullSetUpVault": "设置 Vault"
+  "recoverbullSetUpVault": "设置 Vault",
+  "recoverbullServerDefaultValue": "默认",
+  "recoverbullServerCustomValue": "自定义",
+  "recoverbullServerUrlRow": "URL"
 }

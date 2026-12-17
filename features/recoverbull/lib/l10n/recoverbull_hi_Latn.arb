@@ -735,9 +735,9 @@
   "recoverbullVaultIntroDescription": "Aapke apne cloud mein aapke wallet ki encrypted copy. Ise aapka PIN aur Bull Bitcoin ke Key server se ek key kholti hai. Inmein se koi akela kaam nahi karta.",
   "recoverbullKeyServerSection": "Key server",
   "recoverbullKeyServerChange": "Badlein",
-  "recoverbullKeyServerStatus": "Status",
   "recoverbullServerUrl": "Server URL",
-  "recoverbullKeyServerUnreachableTitle": "Key server tak nahi pahuncha ja saka",
-  "recoverbullKeyServerUnreachableBody": "Tor ke zariye connection fail ho gaya. Apna connection check karein, server badlein, ya baad mein phir se try karein.",
-  "recoverbullSetUpVault": "Vault set up karein"
+  "recoverbullSetUpVault": "Vault set up karein",
+  "recoverbullServerDefaultValue": "Default",
+  "recoverbullServerCustomValue": "Custom",
+  "recoverbullServerUrlRow": "URL"
 }
