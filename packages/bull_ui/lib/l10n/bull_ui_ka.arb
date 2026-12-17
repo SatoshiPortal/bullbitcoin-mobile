@@ -1,0 +1,16 @@
+{
+  "@@locale": "ka",
+  "consolidationScreenTitle": "კონსოლიდაცია",
+  "consolidationScreenDescription": "ძალიან ბევრმა გამოსავალმა შეიძლება საფულე არასტაბილური გახადოს. კონსოლიდაცია მათ ნაკლებში აერთიანებს, რომ თქვენი საფულე გამართულად მუშაობდეს.",
+  "walletLoadFailed": "თქვენი საფულეების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
+  "consolidationFailedTitle": "კონსოლიდაცია ვერ მოხერხდა",
+  "consolidationFailedBody": "მოხდა მოულოდნელი შეცდომა. თქვენი სახსრები უსაფრთხოა: ტრანზაქცია არ გადაცემულა. გთხოვთ, სცადოთ თავიდან.",
+  "consolidationRowOutputs": "გამოსავლები",
+  "consolidationRowAmount": "თანხა",
+  "consolidationRowNetworkFees": "ქსელის საკომისიო",
+  "consolidationRowTransactions": "ტრანზაქციები",
+  "consolidationInProgress": "მიმდინარეობს კონსოლიდაცია…",
+  "consolidationSuccessTitle": "კონსოლიდაცია დაიწყო",
+  "consolidationSuccessBody": "თქვენი მონეტები ერთიანდება. დასრულდება ქსელის დადასტურების შემდეგ.",
+  "consolidationDone": "დასრულდა"
+}

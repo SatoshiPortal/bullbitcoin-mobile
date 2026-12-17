@@ -1,4 +1,17 @@
 {
   "@@locale": "as",
-  "paymentStepsLeft": "{count, plural, =0{সম্পূৰ্ণ} one{{count}টা পদক্ষেপ বাকী} other{{count}টা পদক্ষেপ বাকী}}"
+  "paymentStepsLeft": "{count, plural, =0{সম্পূৰ্ণ} one{{count}টা পদক্ষেপ বাকী} other{{count}টা পদক্ষেপ বাকী}}",
+  "consolidationScreenTitle": "একত্ৰিত কৰক",
+  "consolidationScreenDescription": "অতি বেছি আউটপুটে ৱালেটক অস্থিৰ কৰিব পাৰে। একত্ৰীকৰণে সেইবোৰক কম সংখ্যাত একত্ৰিত কৰে যাতে আপোনাৰ ৱালেট শুদ্ধকৈ কাম কৰে।",
+  "walletLoadFailed": "আপোনাৰ ৱালেটসমূহ লʼড কৰিব পৰা নগʼল। আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
+  "consolidationFailedTitle": "একত্ৰীকৰণ বিফল",
+  "consolidationFailedBody": "এটা অপ্ৰত্যাশিত ত্ৰুটি হ'ল। আপোনাৰ ধন সুৰক্ষিত: কোনো লেনদেন সম্প্ৰচাৰ কৰা হোৱা নাই। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+  "consolidationRowOutputs": "আউটপুট",
+  "consolidationRowAmount": "পৰিমাণ",
+  "consolidationRowNetworkFees": "নেটৱৰ্ক মাচুল",
+  "consolidationRowTransactions": "লেনদেন",
+  "consolidationInProgress": "একত্ৰিত কৰি থকা হৈছে…",
+  "consolidationSuccessTitle": "একত্ৰীকৰণ আৰম্ভ হৈছে",
+  "consolidationSuccessBody": "আপোনাৰ কইনসমূহ একত্ৰিত কৰা হৈছে। নেটৱৰ্কে নিশ্চিত কৰিলে সম্পূৰ্ণ হ'ব।",
+  "consolidationDone": "সম্পূৰ্ণ"
 }

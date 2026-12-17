@@ -1,0 +1,16 @@
+{
+  "@@locale": "cs",
+  "consolidationScreenTitle": "Konsolidovat",
+  "consolidationScreenDescription": "Příliš mnoho výstupů může způsobit nestabilitu peněženky. Konsolidace je sloučí do menšího počtu, aby peněženka správně fungovala.",
+  "walletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+  "consolidationFailedTitle": "Konsolidace selhala",
+  "consolidationFailedBody": "Došlo k neočekávané chybě. Vaše prostředky jsou v bezpečí: žádná transakce nebyla odeslána. Zkuste to prosím znovu.",
+  "consolidationRowOutputs": "Výstupy",
+  "consolidationRowAmount": "Částka",
+  "consolidationRowNetworkFees": "Síťové poplatky",
+  "consolidationRowTransactions": "Transakce",
+  "consolidationInProgress": "Konsolidace…",
+  "consolidationSuccessTitle": "Konsolidace zahájena",
+  "consolidationSuccessBody": "Vaše mince se slučují. Dokončí se, jakmile to síť potvrdí.",
+  "consolidationDone": "Hotovo"
+}

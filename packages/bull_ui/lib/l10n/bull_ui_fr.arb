@@ -61,5 +61,18 @@
   "paymentTitleExit": "Sortie",
   "setupHeader": "Configurer",
   "setupStorageChip": "STOCKAGE",
-  "setupWalletChip": "PORTEFEUILLE"
+  "setupWalletChip": "PORTEFEUILLE",
+  "consolidationScreenTitle": "Consolider",
+  "consolidationScreenDescription": "Trop de sorties peuvent rendre le portefeuille instable. Les consolider les regroupe en moins pour que votre portefeuille fonctionne correctement.",
+  "walletLoadFailed": "Vos portefeuilles n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",
+  "consolidationFailedTitle": "Échec de la consolidation",
+  "consolidationFailedBody": "Une erreur inattendue s'est produite. Vos fonds sont en sécurité : aucune transaction n'a été diffusée. Veuillez réessayer.",
+  "consolidationRowOutputs": "Sorties",
+  "consolidationRowAmount": "Montant",
+  "consolidationRowNetworkFees": "Frais de réseau",
+  "consolidationRowTransactions": "Transactions",
+  "consolidationInProgress": "Consolidation…",
+  "consolidationSuccessTitle": "Consolidation démarrée",
+  "consolidationSuccessBody": "Vos pièces sont en cours de regroupement. Cela se terminera une fois confirmé par le réseau.",
+  "consolidationDone": "Terminé"
 }

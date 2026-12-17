@@ -54,7 +54,8 @@ void main() {
     final page = tester.widget<ConsolidationPage>(
       find.byType(ConsolidationPage),
     );
-    expect(page.review?.amount, '123,000 sats');
+    expect(page.review?.amountSat, 123000);
+    expect(find.text('123,000 sats'), findsWidgets);
     final submit = find.widgetWithText(BullButton, 'Consolidate');
     await tester.ensureVisible(submit);
     await tester.tap(submit);

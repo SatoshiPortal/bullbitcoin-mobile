@@ -1,0 +1,16 @@
+{
+  "@@locale": "de",
+  "consolidationScreenTitle": "Konsolidieren",
+  "consolidationScreenDescription": "Zu viele Ausgänge können dein Wallet instabil machen. Beim Konsolidieren werden sie zu weniger Ausgängen zusammengefasst, damit deine Wallet zuverlässig funktioniert.",
+  "walletLoadFailed": "Deine Wallets konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "consolidationFailedTitle": "Konsolidierung fehlgeschlagen",
+  "consolidationFailedBody": "Ein unerwarteter Fehler ist aufgetreten. Dein Guthaben ist sicher – es wurde keine Transaktion gesendet. Bitte versuche es erneut.",
+  "consolidationRowOutputs": "Ausgänge",
+  "consolidationRowAmount": "Betrag",
+  "consolidationRowNetworkFees": "Netzwerkgebühren",
+  "consolidationRowTransactions": "Transaktionen",
+  "consolidationInProgress": "Wird konsolidiert…",
+  "consolidationSuccessTitle": "Konsolidierung gestartet",
+  "consolidationSuccessBody": "Deine Coins werden zusammengefasst. Der Vorgang ist abgeschlossen, sobald die Transaktion vom Netzwerk bestätigt wurde.",
+  "consolidationDone": "Fertig"
+}

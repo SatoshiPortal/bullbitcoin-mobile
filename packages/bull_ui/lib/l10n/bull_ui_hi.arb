@@ -1,4 +1,17 @@
 {
   "@@locale": "hi",
-  "paymentStepsLeft": "{count, plural, =0{पूरा हुआ} one{{count} चरण बाकी है} other{{count} चरण बाकी हैं}}"
+  "paymentStepsLeft": "{count, plural, =0{पूरा हुआ} one{{count} चरण बाकी है} other{{count} चरण बाकी हैं}}",
+  "consolidationScreenTitle": "समेकित करें",
+  "consolidationScreenDescription": "बहुत अधिक आउटपुट वॉलेट को अस्थिर कर सकते हैं। समेकन उन्हें कम में जोड़ देता है ताकि आपका वॉलेट सही ढंग से काम करे।",
+  "walletLoadFailed": "आपके वॉलेट लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "consolidationFailedTitle": "समेकन विफल",
+  "consolidationFailedBody": "एक अनपेक्षित त्रुटि हुई। आपका धन सुरक्षित है: कोई लेनदेन प्रसारित नहीं किया गया। कृपया पुनः प्रयास करें।",
+  "consolidationRowOutputs": "आउटपुट",
+  "consolidationRowAmount": "राशि",
+  "consolidationRowNetworkFees": "नेटवर्क शुल्क",
+  "consolidationRowTransactions": "लेनदेन",
+  "consolidationInProgress": "समेकित किया जा रहा है…",
+  "consolidationSuccessTitle": "समेकन प्रारंभ हुआ",
+  "consolidationSuccessBody": "आपके सिक्के जोड़े जा रहे हैं। नेटवर्क पुष्टि करने पर यह पूरा होगा।",
+  "consolidationDone": "पूर्ण"
 }

@@ -1,0 +1,16 @@
+{
+  "@@locale": "ar",
+  "consolidationScreenTitle": "دمج",
+  "consolidationScreenDescription": "قد يؤدي وجود عدد كبير من المخرجات إلى عدم استقرار المحفظة. يؤدي الدمج إلى جمعها في عدد أقل للحفاظ على عمل محفظتك بشكل صحيح.",
+  "walletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
+  "consolidationFailedTitle": "فشل الدمج",
+  "consolidationFailedBody": "حدث خطأ غير متوقع. أموالك آمنة: لم يتم بث أي معاملة. يرجى المحاولة مرة أخرى.",
+  "consolidationRowOutputs": "المخرجات",
+  "consolidationRowAmount": "المبلغ",
+  "consolidationRowNetworkFees": "رسوم الشبكة",
+  "consolidationRowTransactions": "المعاملات",
+  "consolidationInProgress": "جارٍ الدمج…",
+  "consolidationSuccessTitle": "بدأ الدمج",
+  "consolidationSuccessBody": "يتم دمج عملاتك. سيكتمل بمجرد تأكيد الشبكة.",
+  "consolidationDone": "تم"
+}

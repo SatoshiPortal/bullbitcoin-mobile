@@ -1,4 +1,17 @@
 {
   "@@locale": "bn",
-  "paymentStepsLeft": "{count, plural, =0{সম্পন্ন} one{{count}টি ধাপ বাকি} other{{count}টি ধাপ বাকি}}"
+  "paymentStepsLeft": "{count, plural, =0{সম্পন্ন} one{{count}টি ধাপ বাকি} other{{count}টি ধাপ বাকি}}",
+  "consolidationScreenTitle": "একত্রিত করুন",
+  "consolidationScreenDescription": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থির করে তুলতে পারে। একত্রীকরণ সেগুলিকে কম সংখ্যায় একত্র করে যাতে আপনার ওয়ালেট সঠিকভাবে কাজ করে।",
+  "walletLoadFailed": "আপনার ওয়ালেটগুলি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "consolidationFailedTitle": "একত্রীকরণ ব্যর্থ",
+  "consolidationFailedBody": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার তহবিল নিরাপদ: কোনো লেনদেন সম্প্রচার করা হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "consolidationRowOutputs": "আউটপুট",
+  "consolidationRowAmount": "পরিমাণ",
+  "consolidationRowNetworkFees": "নেটওয়ার্ক ফি",
+  "consolidationRowTransactions": "লেনদেন",
+  "consolidationInProgress": "একত্রিত করা হচ্ছে…",
+  "consolidationSuccessTitle": "একত্রীকরণ শুরু হয়েছে",
+  "consolidationSuccessBody": "আপনার কয়েনগুলি একত্রিত করা হচ্ছে। নেটওয়ার্ক নিশ্চিত করলে এটি সম্পন্ন হবে।",
+  "consolidationDone": "সম্পন্ন"
 }

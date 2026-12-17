@@ -1,4 +1,17 @@
 {
   "@@locale": "pt_BR",
-  "paymentStepsLeft": "{count, plural, =0{Concluído} one{Falta {count} passo} other{Faltam {count} passos}}"
+  "paymentStepsLeft": "{count, plural, =0{Concluído} one{Falta {count} passo} other{Faltam {count} passos}}",
+  "consolidationScreenTitle": "Consolidar",
+  "consolidationScreenDescription": "Saídas em excesso podem deixar a carteira instável. Consolidá-las as combina em menos para manter sua carteira funcionando corretamente.",
+  "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
+  "consolidationFailedTitle": "Falha na consolidação",
+  "consolidationFailedBody": "Ocorreu um erro inesperado. Seus fundos estão seguros: nenhuma transação foi transmitida. Tente novamente.",
+  "consolidationRowOutputs": "Saídas",
+  "consolidationRowAmount": "Valor",
+  "consolidationRowNetworkFees": "Taxas de rede",
+  "consolidationRowTransactions": "Transações",
+  "consolidationInProgress": "Consolidando…",
+  "consolidationSuccessTitle": "Consolidação iniciada",
+  "consolidationSuccessBody": "Suas moedas estão sendo combinadas. Será concluído assim que a rede confirmar.",
+  "consolidationDone": "Concluído"
 }

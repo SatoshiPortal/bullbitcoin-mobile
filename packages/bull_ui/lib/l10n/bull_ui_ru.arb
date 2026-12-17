@@ -1,4 +1,17 @@
 {
   "@@locale": "ru",
-  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Остался {count} шаг} few{Осталось {count} шага} many{Осталось {count} шагов} other{Осталось {count} шага}}"
+  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Остался {count} шаг} few{Осталось {count} шага} many{Осталось {count} шагов} other{Осталось {count} шага}}",
+  "consolidationScreenTitle": "Консолидировать",
+  "consolidationScreenDescription": "Слишком много выходов может привести к нестабильности кошелька. Консолидация объединяет их в меньшее число, чтобы кошелёк работал правильно.",
+  "walletLoadFailed": "Не удалось загрузить ваши кошельки. Проверьте подключение и попробуйте ещё раз.",
+  "consolidationFailedTitle": "Ошибка консолидации",
+  "consolidationFailedBody": "Произошла непредвиденная ошибка. Ваши средства в безопасности: транзакция не была отправлена. Повторите попытку.",
+  "consolidationRowOutputs": "Выходы",
+  "consolidationRowAmount": "Сумма",
+  "consolidationRowNetworkFees": "Сетевые комиссии",
+  "consolidationRowTransactions": "Транзакции",
+  "consolidationInProgress": "Консолидация…",
+  "consolidationSuccessTitle": "Консолидация начата",
+  "consolidationSuccessBody": "Ваши монеты объединяются. Это завершится после подтверждения сетью.",
+  "consolidationDone": "Готово"
 }

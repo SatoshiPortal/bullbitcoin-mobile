@@ -1,8 +1,9 @@
 /// Presentational app pages shared by the wallet and its dev atlas.
 ///
-/// Import this single barrel. A page takes resolved data, already-translated
-/// copy and callbacks; the owning feature keeps the bloc, the use cases, the
-/// navigation and the localization. `README.md` states the full contract,
+/// Import this single barrel. Shared pages own their copy and formatting;
+/// callers supply presentation data, states, callbacks, and widget slots.
+/// The owning feature keeps business decisions and navigation.
+/// `README.md` states the full contract,
 /// including the accessibility rules every page must meet and the
 /// web-compilability constraint the guard test enforces.
 library;
@@ -328,11 +329,7 @@ export 'pages/send/broadcast_signed_tx_page.dart'
         BroadcastSignedTxPage,
         BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'
-    show
-        ConsolidationCopy,
-        ConsolidationReviewData,
-        ConsolidationPage,
-        ConsolidationPageStatus;
+    show ConsolidationReviewData, ConsolidationPage, ConsolidationPageStatus;
 export 'pages/send/payment_review_page.dart'
     show
         PaymentReviewPage,

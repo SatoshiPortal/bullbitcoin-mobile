@@ -1,0 +1,16 @@
+{
+  "@@locale": "bg",
+  "consolidationScreenTitle": "Консолидиране",
+  "consolidationScreenDescription": "Твърде многото изходи могат да направят портфейла нестабилен. Консолидирането ги обединява в по-малко, за да работи портфейлът правилно.",
+  "walletLoadFailed": "Портфейлите ви не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
+  "consolidationFailedTitle": "Консолидацията е неуспешна",
+  "consolidationFailedBody": "Възникна неочаквана грешка. Средствата ви са в безопасност: не беше излъчена транзакция. Моля, опитайте отново.",
+  "consolidationRowOutputs": "Изходи",
+  "consolidationRowAmount": "Сума",
+  "consolidationRowNetworkFees": "Мрежови такси",
+  "consolidationRowTransactions": "Транзакции",
+  "consolidationInProgress": "Консолидиране…",
+  "consolidationSuccessTitle": "Консолидацията започна",
+  "consolidationSuccessBody": "Вашите монети се обединяват. Ще завърши след потвърждение от мрежата.",
+  "consolidationDone": "Готово"
+}

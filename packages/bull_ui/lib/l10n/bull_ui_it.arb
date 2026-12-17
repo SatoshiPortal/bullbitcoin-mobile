@@ -1,0 +1,16 @@
+{
+  "@@locale": "it",
+  "consolidationScreenTitle": "Consolida",
+  "consolidationScreenDescription": "Troppe uscite possono rendere instabile il portafoglio. Consolidarle le combina in meno per mantenere il portafoglio funzionante.",
+  "walletLoadFailed": "Non è stato possibile caricare i tuoi portafogli. Controlla la connessione e riprova.",
+  "consolidationFailedTitle": "Consolidamento non riuscito",
+  "consolidationFailedBody": "Si è verificato un errore imprevisto. I tuoi fondi sono al sicuro: nessuna transazione è stata trasmessa. Riprova.",
+  "consolidationRowOutputs": "Uscite",
+  "consolidationRowAmount": "Importo",
+  "consolidationRowNetworkFees": "Commissioni di rete",
+  "consolidationRowTransactions": "Transazioni",
+  "consolidationInProgress": "Consolidamento…",
+  "consolidationSuccessTitle": "Consolidamento avviato",
+  "consolidationSuccessBody": "Le tue monete sono in fase di consolidamento. L'operazione sarà completata quando la rete la confermerà.",
+  "consolidationDone": "Fatto"
+}

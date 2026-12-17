@@ -1,4 +1,17 @@
 {
   "@@locale": "fa",
-  "paymentStepsLeft": "{count, plural, =0{تکمیل شد} one{{count} مرحله باقی مانده است} other{{count} مرحله باقی مانده است}}"
+  "paymentStepsLeft": "{count, plural, =0{تکمیل شد} one{{count} مرحله باقی مانده است} other{{count} مرحله باقی مانده است}}",
+  "consolidationScreenTitle": "تجمیع",
+  "consolidationScreenDescription": "خروجی‌های بیش از حد می‌توانند کیف پول را ناپایدار کنند. تجمیع آن‌ها را در تعداد کمتری ترکیب می‌کند تا کیف پول شما درست کار کند.",
+  "walletLoadFailed": "کیف‌پول‌های شما بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+  "consolidationFailedTitle": "تجمیع ناموفق بود",
+  "consolidationFailedBody": "خطای غیرمنتظره‌ای رخ داد. وجوه شما امن است: هیچ تراکنشی ارسال نشد. لطفاً دوباره تلاش کنید.",
+  "consolidationRowOutputs": "خروجی‌ها",
+  "consolidationRowAmount": "مبلغ",
+  "consolidationRowNetworkFees": "کارمزد شبکه",
+  "consolidationRowTransactions": "تراکنش‌ها",
+  "consolidationInProgress": "در حال تجمیع…",
+  "consolidationSuccessTitle": "تجمیع آغاز شد",
+  "consolidationSuccessBody": "سکه‌های شما در حال ترکیب هستند. پس از تأیید شبکه کامل می‌شود.",
+  "consolidationDone": "تمام"
 }

@@ -1,0 +1,16 @@
+{
+  "@@locale": "tr",
+  "consolidationScreenTitle": "Birleştir",
+  "consolidationScreenDescription": "Çok fazla çıkış cüzdanı kararsız hale getirebilir. Birleştirmek onları daha aza indirir, böylece cüzdanınız düzgün çalışır.",
+  "walletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "consolidationFailedTitle": "Birleştirme başarısız",
+  "consolidationFailedBody": "Beklenmeyen bir hata oluştu. Paranız güvende: hiçbir işlem yayınlanmadı. Lütfen tekrar deneyin.",
+  "consolidationRowOutputs": "Çıkışlar",
+  "consolidationRowAmount": "Tutar",
+  "consolidationRowNetworkFees": "Ağ ücretleri",
+  "consolidationRowTransactions": "İşlemler",
+  "consolidationInProgress": "Birleştiriliyor…",
+  "consolidationSuccessTitle": "Birleştirme başladı",
+  "consolidationSuccessBody": "Coinleriniz birleştiriliyor. Ağ onayladığında tamamlanacak.",
+  "consolidationDone": "Tamam"
+}

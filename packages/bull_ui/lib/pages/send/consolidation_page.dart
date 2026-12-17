@@ -1,28 +1,13 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 typedef ConsolidationReviewData = ({
-  String amount,
-  String? fee,
+  int amountSat,
+  int? feeSat,
   int? outputs,
   int? transactions,
-});
-
-typedef ConsolidationCopy = ({
-  String title,
-  String description,
-  String unavailable,
-  String failedTitle,
-  String failedBody,
-  String outputs,
-  String amount,
-  String networkFees,
-  String transactions,
-  String inProgress,
-  String successTitle,
-  String successBody,
-  String done,
 });
 
 enum ConsolidationPageStatus { review, failed, broadcasting, success }
@@ -31,50 +16,65 @@ enum ConsolidationPageStatus { review, failed, broadcasting, success }
 class ConsolidationPage extends StatelessWidget {
   const ConsolidationPage({
     super.key,
-    required this.copy,
+    required this.amountLocale,
     required this.status,
     required this.onBack,
-    this.review,
-    this.onSubmit,
+    required this.review,
+    required this.onSubmit,
   });
 
-  final ConsolidationCopy copy;
+  final String amountLocale;
   final ConsolidationPageStatus status;
   final VoidCallback onBack;
   final ConsolidationReviewData? review;
   final VoidCallback? onSubmit;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      forceMaterialTransparency: true,
-      automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(title: copy.title, onBack: onBack),
-    ),
-    body: Column(
-      children: [
-        BullFadingLinearProgress(
-          height: 3,
-          trigger: status == ConsolidationPageStatus.broadcasting,
-          backgroundColor: context.appColors.background,
-          foregroundColor: context.appColors.primary,
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(
+          title: copy.consolidationScreenTitle,
+          onBack: onBack,
         ),
-        Expanded(
-          child: switch (status) {
-            ConsolidationPageStatus.broadcasting => _broadcasting(context),
-            ConsolidationPageStatus.success => _success(context),
-            ConsolidationPageStatus.review ||
-            ConsolidationPageStatus.failed => switch (review) {
-              final data? => _review(context, data),
-              null => Text(copy.unavailable),
+      ),
+      body: Column(
+        children: [
+          BullFadingLinearProgress(
+            height: 3,
+            trigger: status == ConsolidationPageStatus.broadcasting,
+            backgroundColor: context.appColors.background,
+            foregroundColor: context.appColors.primary,
+          ),
+          Expanded(
+            child: switch (status) {
+              ConsolidationPageStatus.broadcasting => _broadcasting(
+                context,
+                copy,
+              ),
+              ConsolidationPageStatus.success => _success(context, copy),
+              ConsolidationPageStatus.review ||
+              ConsolidationPageStatus.failed => switch (review) {
+                final data? => _review(context, data, copy),
+                null => Text(copy.walletLoadFailed),
+              },
             },
-          },
-        ),
-      ],
-    ),
-  );
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _review(BuildContext context, ConsolidationReviewData data) {
+  Widget _review(
+    BuildContext context,
+    ConsolidationReviewData data,
+    BullUiLocalizations copy,
+  ) {
+    final amount = FormatAmount.sats(data.amountSat, locale: amountLocale);
+    final fee = data.feeSat;
     final before = data.outputs;
     final after = data.transactions;
     const dash = '—';
@@ -87,18 +87,18 @@ class ConsolidationPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: BullAlertCard(
-                title: copy.failedTitle,
-                body: copy.failedBody,
+                title: copy.consolidationFailedTitle,
+                body: copy.consolidationFailedBody,
               ),
             ),
             const Gap(24),
           ],
-          _header(context, data.amount),
+          _header(context, amount, copy),
           const Gap(16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: BullText(
-              copy.description,
+              copy.consolidationScreenDescription,
               style: context.bullType.body,
               color: context.appColors.onSurfaceVariant,
               textAlign: TextAlign.center,
@@ -112,7 +112,7 @@ class ConsolidationPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _InfoRow(
-                  title: copy.outputs,
+                  title: copy.consolidationRowOutputs,
                   details: before == null || after == null
                       ? _valueText(context, dash)
                       : Row(
@@ -133,17 +133,22 @@ class ConsolidationPage extends StatelessWidget {
                 ),
                 _divider(context),
                 _InfoRow(
-                  title: copy.amount,
-                  details: _valueText(context, data.amount),
+                  title: copy.consolidationRowAmount,
+                  details: _valueText(context, amount),
                 ),
                 _divider(context),
                 _InfoRow(
-                  title: copy.networkFees,
-                  details: _valueText(context, data.fee ?? dash),
+                  title: copy.consolidationRowNetworkFees,
+                  details: _valueText(
+                    context,
+                    fee == null
+                        ? dash
+                        : FormatAmount.sats(fee, locale: amountLocale),
+                  ),
                 ),
                 _divider(context),
                 _InfoRow(
-                  title: copy.transactions,
+                  title: copy.consolidationRowTransactions,
                   details: _valueText(context, after == null ? dash : '$after'),
                 ),
               ],
@@ -152,7 +157,10 @@ class ConsolidationPage extends StatelessWidget {
           const Gap(40),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: BullButton.primary(label: copy.title, onPressed: onSubmit),
+            child: BullButton.primary(
+              label: copy.consolidationScreenTitle,
+              onPressed: onSubmit,
+            ),
           ),
         ],
       ),
@@ -169,7 +177,11 @@ class ConsolidationPage extends StatelessWidget {
   Widget _divider(BuildContext context) =>
       Container(height: 1, color: context.appColors.secondaryFixedDim);
 
-  Widget _header(BuildContext context, String amount) => Column(
+  Widget _header(
+    BuildContext context,
+    String amount,
+    BullUiLocalizations copy,
+  ) => Column(
     children: [
       Container(
         alignment: Alignment.center,
@@ -183,7 +195,7 @@ class ConsolidationPage extends StatelessWidget {
       ),
       const Gap(16),
       BullText(
-        copy.title,
+        copy.consolidationScreenTitle,
         style: context.bullType.body,
         color: context.appColors.secondary,
       ),
@@ -196,29 +208,30 @@ class ConsolidationPage extends StatelessWidget {
     ],
   );
 
-  Widget _broadcasting(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        BullText(
-          copy.inProgress,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          color: context.appColors.secondary,
+  Widget _broadcasting(BuildContext context, BullUiLocalizations copy) =>
+      Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BullText(
+              copy.consolidationInProgress,
+              style: context.bullType.subtitle.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              color: context.appColors.secondary,
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
-  Widget _success(BuildContext context) => Center(
+  Widget _success(BuildContext context, BullUiLocalizations copy) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           BullText(
-            copy.successTitle,
+            copy.consolidationSuccessTitle,
             style: context.bullType.subtitle.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -227,14 +240,17 @@ class ConsolidationPage extends StatelessWidget {
           ),
           const Gap(8),
           BullText(
-            copy.successBody,
+            copy.consolidationSuccessBody,
             style: context.bullType.body,
             color: context.appColors.onSurfaceVariant,
             textAlign: TextAlign.center,
             maxLines: 4,
           ),
           const Gap(24),
-          BullButton.secondary(label: copy.done, onPressed: onBack),
+          BullButton.secondary(
+            label: copy.consolidationDone,
+            onPressed: onBack,
+          ),
         ],
       ),
     ),

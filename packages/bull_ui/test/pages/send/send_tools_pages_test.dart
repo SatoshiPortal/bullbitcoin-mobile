@@ -73,22 +73,6 @@ void main() {
     });
   }
 
-  const copy = (
-    title: 'Consolidate',
-    description: 'Combine wallet outputs.',
-    unavailable: 'Wallet unavailable',
-    failedTitle: 'Consolidation failed',
-    failedBody: 'Please try again.',
-    outputs: 'Outputs',
-    amount: 'Amount',
-    networkFees: 'Network fees',
-    transactions: 'Transactions',
-    inProgress: 'Consolidating…',
-    successTitle: 'Consolidation started',
-    successBody: 'Waiting for confirmation.',
-    done: 'Done',
-  );
-
   for (final theme in AppThemeType.values) {
     testWidgets('consolidation review order and large text in $theme', (
       tester,
@@ -101,11 +85,11 @@ void main() {
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: ConsolidationPage(
-              copy: copy,
+              amountLocale: 'en',
               status: ConsolidationPageStatus.review,
               review: const (
-                amount: '612 000 sats',
-                fee: '960 sats',
+                amountSat: 612000,
+                feeSat: 960,
                 outputs: 48,
                 transactions: 2,
               ),
@@ -235,12 +219,12 @@ void main() {
     var backs = 0;
     Widget page(ConsolidationPageStatus status, {VoidCallback? submit}) =>
         ConsolidationPage(
-          copy: copy,
+          amountLocale: 'en',
           status: status,
           onBack: () => backs++,
           review: const (
-            amount: '612 000 sats',
-            fee: '960 sats',
+            amountSat: 612000,
+            feeSat: 960,
             outputs: 48,
             transactions: 2,
           ),

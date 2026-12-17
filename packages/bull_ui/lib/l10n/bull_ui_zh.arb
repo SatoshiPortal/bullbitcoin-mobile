@@ -1,0 +1,16 @@
+{
+  "@@locale": "zh",
+  "consolidationScreenTitle": "整合",
+  "consolidationScreenDescription": "过多的输出可能导致钱包不稳定。整合会将它们合并为更少的输出，以保持钱包正常运行。",
+  "walletLoadFailed": "无法加载您的钱包。请检查网络连接后重试。",
+  "consolidationFailedTitle": "整合失败",
+  "consolidationFailedBody": "发生意外错误。你的资金是安全的：没有广播任何交易。请重试。",
+  "consolidationRowOutputs": "输出",
+  "consolidationRowAmount": "金额",
+  "consolidationRowNetworkFees": "网络费用",
+  "consolidationRowTransactions": "交易",
+  "consolidationInProgress": "正在整合…",
+  "consolidationSuccessTitle": "整合已开始",
+  "consolidationSuccessBody": "你的币正在被合并。网络确认后将完成。",
+  "consolidationDone": "完成"
+}

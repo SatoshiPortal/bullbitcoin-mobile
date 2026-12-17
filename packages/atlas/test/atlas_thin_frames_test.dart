@@ -213,6 +213,40 @@ const Set<_Violation> _allowedViolations = {
 };
 
 void main() {
+  test('checked fixtures reject local simulation and rendered copy', () {
+    expect(
+      _fixtureLogic('''
+class Demo extends StatefulWidget {}
+Widget demo() => StatefulBuilder(builder: (_, setState) {
+  final input = TextEditingController();
+  final amount = int.tryParse(input.text);
+  return ConsolidationPage(
+    title: 'not fixture data',
+    review: (amountSat: amount * 2, feeSat: 2),
+  );
+});
+'''),
+      containsAll([
+        'StatefulWidget',
+        'StatefulBuilder',
+        'TextEditingController',
+        'tryParse',
+        '*',
+        'title',
+      ]),
+    );
+  });
+
+  test('the migrated Consolidation frame supplies data, not rendered copy', () {
+    final file = File(
+      p.join(
+        atlasRepositoryRoot,
+        'packages/atlas/lib/frames/pages/send_consolidation_frame.dart',
+      ),
+    );
+    expect(_fixtureLogic(file.readAsStringSync()), isEmpty);
+  });
+
   test('the guard flags named constructors of forbidden widgets', () {
     final found = _violationsIn(
       '''
@@ -342,6 +376,75 @@ class AtlasOnlyCard {
           '${obsolete.map(_formatViolation).join('\n')}',
     );
   });
+}
+
+Set<String> _fixtureLogic(String source) {
+  final violations = <String>{};
+  parseString(content: source).unit.visitChildren(_FixtureLogic(violations));
+  return violations;
+}
+
+class _FixtureLogic extends RecursiveAstVisitor<void> {
+  _FixtureLogic(this.violations);
+
+  final Set<String> violations;
+
+  static const _simulation = {
+    'StatefulWidget',
+    'StatefulBuilder',
+    'TextEditingController',
+    'setState',
+    'parse',
+    'tryParse',
+    'validate',
+  };
+  static const _displayText = {
+    'amount',
+    'body',
+    'copy',
+    'description',
+    'error',
+    'fee',
+    'hint',
+    'label',
+    'message',
+    'title',
+    'tooltip',
+  };
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (_simulation.contains(node.name)) violations.add(node.name);
+    super.visitSimpleIdentifier(node);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    final name = node.name.lexeme;
+    if (_simulation.contains(name)) violations.add(name);
+    super.visitNamedType(node);
+  }
+
+  @override
+  void visitNamedArgument(NamedArgument node) {
+    final name = node.name.lexeme;
+    if ((_displayText.contains(name) ||
+            name.endsWith('Label') ||
+            name.endsWith('Title')) &&
+        node.argumentExpression is StringLiteral) {
+      violations.add(name);
+    }
+    super.visitNamedArgument(node);
+  }
+
+  @override
+  void visitBinaryExpression(BinaryExpression node) {
+    final op = node.operator.lexeme;
+    if (const {'+', '-', '*', '/', '~/', '%'}.contains(op)) {
+      violations.add(op);
+    }
+    super.visitBinaryExpression(node);
+  }
 }
 
 int _compareViolations(_Violation a, _Violation b) {

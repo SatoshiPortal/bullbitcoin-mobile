@@ -1,10 +1,9 @@
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
+import 'package:intl/intl.dart' show Intl;
 import 'package:send/src/consolidation/presentation/consolidation_cubit.dart';
 import 'package:send/src/consolidation/presentation/consolidation_state.dart';
-import 'package:send/src/send_localizations.dart';
 
 class ConsolidationView extends StatelessWidget {
   const ConsolidationView({super.key, required this.selectBalanceSat});
@@ -30,30 +29,15 @@ class ConsolidationView extends StatelessWidget {
             : null;
         final feeSat = state.feeSat;
         final cubit = context.read<ConsolidationCubit>();
-        final loc = context.loc;
-
         return ConsolidationPage(
-          copy: (
-            title: loc.consolidationScreenTitle,
-            description: loc.consolidationScreenDescription,
-            unavailable: loc.walletLoadFailed,
-            failedTitle: loc.consolidationFailedTitle,
-            failedBody: loc.consolidationFailedBody,
-            outputs: loc.consolidationRowOutputs,
-            amount: loc.consolidationRowAmount,
-            networkFees: loc.consolidationRowNetworkFees,
-            transactions: loc.consolidationRowTransactions,
-            inProgress: loc.consolidationInProgress,
-            successTitle: loc.consolidationSuccessTitle,
-            successBody: loc.consolidationSuccessBody,
-            done: loc.consolidationDone,
-          ),
+          // Preserve the locale used by the existing amount display.
+          amountLocale: Intl.getCurrentLocale(),
           status: status,
           review: balanceSat == null
               ? null
               : (
-                  amount: FormatAmount.sats(balanceSat),
-                  fee: feeSat == null ? null : FormatAmount.sats(feeSat),
+                  amountSat: balanceSat,
+                  feeSat: feeSat,
                   outputs: state.utxoCount,
                   transactions: state.transactionCount,
                 ),

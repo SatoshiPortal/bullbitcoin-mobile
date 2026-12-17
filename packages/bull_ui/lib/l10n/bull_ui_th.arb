@@ -1,0 +1,16 @@
+{
+  "@@locale": "th",
+  "consolidationScreenTitle": "รวม",
+  "consolidationScreenDescription": "เอาต์พุตที่มากเกินไปอาจทำให้กระเป๋าเงินไม่เสถียร การรวมจะรวมเข้าด้วยกันให้น้อยลงเพื่อให้กระเป๋าเงินทำงานอย่างถูกต้อง",
+  "walletLoadFailed": "ไม่สามารถโหลดกระเป๋าเงินของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
+  "consolidationFailedTitle": "การรวมล้มเหลว",
+  "consolidationFailedBody": "เกิดข้อผิดพลาดที่ไม่คาดคิด เงินของคุณปลอดภัย: ไม่มีการเผยแพร่ธุรกรรมใด ๆ โปรดลองอีกครั้ง",
+  "consolidationRowOutputs": "เอาต์พุต",
+  "consolidationRowAmount": "จำนวน",
+  "consolidationRowNetworkFees": "ค่าธรรมเนียมเครือข่าย",
+  "consolidationRowTransactions": "ธุรกรรม",
+  "consolidationInProgress": "กำลังรวม…",
+  "consolidationSuccessTitle": "เริ่มการรวมแล้ว",
+  "consolidationSuccessBody": "เหรียญของคุณกำลังถูกรวมเข้าด้วยกัน จะเสร็จสมบูรณ์เมื่อเครือข่ายยืนยัน",
+  "consolidationDone": "เสร็จสิ้น"
+}

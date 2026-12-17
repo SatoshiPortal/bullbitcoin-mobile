@@ -61,5 +61,18 @@
   "paymentTitleExit": "Salida",
   "setupHeader": "Configurar",
   "setupStorageChip": "ALMACENAMIENTO",
-  "setupWalletChip": "CARTERA"
+  "setupWalletChip": "CARTERA",
+  "consolidationScreenTitle": "Consolidar",
+  "consolidationScreenDescription": "Demasiadas salidas pueden desestabilizar la billetera. Consolidarlas las combina en menos para que tu billetera funcione correctamente.",
+  "walletLoadFailed": "No se pudieron cargar sus billeteras. Compruebe su conexión e inténtelo de nuevo.",
+  "consolidationFailedTitle": "Error de consolidación",
+  "consolidationFailedBody": "Se produjo un error inesperado. Tus fondos están seguros: no se transmitió ninguna transacción. Inténtalo de nuevo.",
+  "consolidationRowOutputs": "Salidas",
+  "consolidationRowAmount": "Importe",
+  "consolidationRowNetworkFees": "Comisiones de red",
+  "consolidationRowTransactions": "Transacciones",
+  "consolidationInProgress": "Consolidando…",
+  "consolidationSuccessTitle": "Consolidación iniciada",
+  "consolidationSuccessBody": "Tus monedas se están combinando. Se completará cuando la red lo confirme.",
+  "consolidationDone": "Listo"
 }

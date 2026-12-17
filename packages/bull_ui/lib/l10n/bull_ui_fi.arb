@@ -1,0 +1,16 @@
+{
+  "@@locale": "fi",
+  "consolidationScreenTitle": "Yhdistä",
+  "consolidationScreenDescription": "Liian monta ulostuloa voi tehdä lompakosta epävakaan. Yhdistäminen kokoaa ne harvemmiksi, jotta lompakkosi toimii oikein.",
+  "walletLoadFailed": "Lompakoitasi ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+  "consolidationFailedTitle": "Yhdistäminen epäonnistui",
+  "consolidationFailedBody": "Tapahtui odottamaton virhe. Varasi ovat turvassa: mitään tapahtumaa ei lähetetty. Yritä uudelleen.",
+  "consolidationRowOutputs": "Ulostulot",
+  "consolidationRowAmount": "Määrä",
+  "consolidationRowNetworkFees": "Verkkomaksut",
+  "consolidationRowTransactions": "Tapahtumat",
+  "consolidationInProgress": "Yhdistetään…",
+  "consolidationSuccessTitle": "Yhdistäminen aloitettu",
+  "consolidationSuccessBody": "Kolikoitasi yhdistetään. Tämä valmistuu, kun verkko vahvistaa sen.",
+  "consolidationDone": "Valmis"
+}

@@ -1,4 +1,17 @@
 {
   "@@locale": "hy",
-  "paymentStepsLeft": "{count, plural, =0{Ավարտված է} one{Մնացել է {count} քայլ} other{Մնացել է {count} քայլ}}"
+  "paymentStepsLeft": "{count, plural, =0{Ավարտված է} one{Մնացել է {count} քայլ} other{Մնացել է {count} քայլ}}",
+  "consolidationScreenTitle": "Համախմբել",
+  "consolidationScreenDescription": "Չափազանց շատ ելքերը կարող են դրամապանակն անկայուն դարձնել։ Համախմբումը դրանք միավորում է ավելի քիչ քանակի, որպեսզի ձեր դրամապանակը ճիշտ աշխատի։",
+  "walletLoadFailed": "Չհաջողվեց բեռնել ձեր դրամապանակները։ Ստուգեք կապը և կրկին փորձեք։",
+  "consolidationFailedTitle": "Համախմբումը ձախողվեց",
+  "consolidationFailedBody": "Տեղի ունեցավ անսպասելի սխալ։ Ձեր միջոցներն ապահով են. ոչ մի գործարք չի հեռարձակվել։ Խնդրում ենք կրկին փորձել։",
+  "consolidationRowOutputs": "Ելքեր",
+  "consolidationRowAmount": "Գումար",
+  "consolidationRowNetworkFees": "Ցանցի վճարներ",
+  "consolidationRowTransactions": "Գործարքներ",
+  "consolidationInProgress": "Համախմբվում է…",
+  "consolidationSuccessTitle": "Համախմբումը սկսվեց",
+  "consolidationSuccessBody": "Ձեր մետաղադրամները միավորվում են։ Կավարտվի ցանցի հաստատումից հետո։",
+  "consolidationDone": "Պատրաստ է"
 }

@@ -1,0 +1,16 @@
+{
+  "@@locale": "sw",
+  "consolidationScreenTitle": "Unganisha",
+  "consolidationScreenDescription": "Matokeo mengi mno yanaweza kufanya pochi isiwe thabiti. Kuunganisha huyachanganya kuwa machache ili pochi yako ifanye kazi vizuri.",
+  "walletLoadFailed": "Pochi zako hazikuweza kupakiwa. Angalia muunganisho wako na ujaribu tena.",
+  "consolidationFailedTitle": "Uunganishaji umeshindwa",
+  "consolidationFailedBody": "Hitilafu isiyotarajiwa imetokea. Fedha zako ziko salama: hakuna muamala uliotangazwa. Tafadhali jaribu tena.",
+  "consolidationRowOutputs": "Matokeo",
+  "consolidationRowAmount": "Kiasi",
+  "consolidationRowNetworkFees": "Ada za mtandao",
+  "consolidationRowTransactions": "Miamala",
+  "consolidationInProgress": "Inaunganisha…",
+  "consolidationSuccessTitle": "Uunganishaji umeanza",
+  "consolidationSuccessBody": "Sarafu zako zinaunganishwa. Itakamilika mara mtandao utakapothibitisha.",
+  "consolidationDone": "Imekamilika"
+}

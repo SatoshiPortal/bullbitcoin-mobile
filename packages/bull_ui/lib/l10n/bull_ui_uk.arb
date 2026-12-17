@@ -1,4 +1,17 @@
 {
   "@@locale": "uk",
-  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Залишився {count} крок} few{Залишилося {count} кроки} many{Залишилося {count} кроків} other{Залишилося {count} кроку}}"
+  "paymentStepsLeft": "{count, plural, =0{Завершено} one{Залишився {count} крок} few{Залишилося {count} кроки} many{Залишилося {count} кроків} other{Залишилося {count} кроку}}",
+  "consolidationScreenTitle": "Консолідувати",
+  "consolidationScreenDescription": "Забагато виходів можуть зробити гаманець нестабільним. Консолідація об’єднує їх у меншу кількість, щоб гаманець працював належно.",
+  "walletLoadFailed": "Не вдалося завантажити ваші гаманці. Перевірте підключення та спробуйте ще раз.",
+  "consolidationFailedTitle": "Помилка консолідації",
+  "consolidationFailedBody": "Сталася неочікувана помилка. Ваші кошти в безпеці: транзакцію не було надіслано. Спробуйте ще раз.",
+  "consolidationRowOutputs": "Виходи",
+  "consolidationRowAmount": "Сума",
+  "consolidationRowNetworkFees": "Комісії мережі",
+  "consolidationRowTransactions": "Транзакції",
+  "consolidationInProgress": "Консолідація…",
+  "consolidationSuccessTitle": "Консолідацію розпочато",
+  "consolidationSuccessBody": "Ваші монети об’єднуються. Це завершиться після підтвердження мережею.",
+  "consolidationDone": "Готово"
 }
