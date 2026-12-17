@@ -1,6 +1,11 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../overview/wallet_detail_page.dart';
+import '../../overview/wallet_detail_history.dart';
+import '../../overview/wallet_detail_scaffold.dart';
+import '../../transactions/transaction_history_page.dart';
+
 typedef SpWalletDetailCopy = ({
   String title,
   String settings,
@@ -13,61 +18,50 @@ typedef SpWalletDetailCopy = ({
   String yesterday,
 });
 
-typedef SpActivityRow = ({
-  String id,
-  BullTransactionListItemData Function(BuildContext) buildData,
+typedef SpActivityRow = ({String id, WidgetBuilder build});
+
+typedef SpWalletScanProgress = ({
+  String actionLabel,
+  String? blockLabel,
+  String? percentLabel,
+  double? fraction,
 });
 
-BullTransactionListItemData spActivityItemData(
+Widget spActivityItem(
   BuildContext context, {
+  required String id,
+  required String title,
   required bool incoming,
-  required int signedSats,
-  required String networkLabel,
-  required bool isSilentPayment,
-  required Widget status,
+  required int sats,
+  required TransactionHistoryStatusData status,
+  required bool failed,
   required VoidCallback onTap,
-}) => BullTransactionListItemData(
-  icon: incoming ? Icons.arrow_downward : Icons.arrow_upward,
-  iconBackgroundColor: context.bull.surface,
-  iconBorderColor: context.bull.border,
-  amount: BullAmount.signedSats(
-    signedSats,
-    interactive: true,
-    style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  VoidCallback? onOpenValidation,
+}) => TransactionHistoryRow(
+  TransactionHistoryRowData(
+    key: ValueKey(id),
+    direction: incoming
+        ? TransactionHistoryDirection.incoming
+        : TransactionHistoryDirection.outgoing,
+    signedSats: sats,
+    amount: failed
+        ? BullAmount.signedSats(
+            sats,
+            interactive: false,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          )
+        : null,
+    networkLabel: '',
+    networkColor: context.bull.surface,
+    status: status,
+    onTap: onTap,
   ),
-  labels: const [],
-  networkLabel: networkLabel,
-  networkColor: isSilentPayment ? context.bull.success : context.bull.tertiary,
-  status: status,
-  onTap: onTap,
+  flatTitle: title,
+  flatStatusColor: failed ? context.bull.error : null,
+  onFlatStatusTap: onOpenValidation,
 );
-
-class SpActivityStatus extends StatelessWidget {
-  final String label;
-  final bool failed;
-  final bool showConfirmedIcon;
-  final VoidCallback? onOpenValidation;
-
-  const SpActivityStatus({
-    super.key,
-    required this.label,
-    required this.failed,
-    required this.showConfirmedIcon,
-    required this.onOpenValidation,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final open = onOpenValidation;
-    final status = BullTransactionStatusRow(
-      label: label,
-      icon: showConfirmedIcon ? Icons.check_circle : null,
-      textColor: failed ? context.bull.error : context.bull.textMuted,
-      decoration: open == null ? null : TextDecoration.underline,
-    );
-    return open == null ? status : InkWell(onTap: open, child: status);
-  }
-}
 
 class SpScanNudgeCard extends StatelessWidget {
   final String description;
@@ -82,38 +76,18 @@ class SpScanNudgeCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    child: Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: context.bull.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
+  Widget build(BuildContext context) => BullNotice(
+    body: description,
+    tone: BullNoticeTone.info,
+    icon: Icons.info_outline,
+    action: TextButton(
+      onPressed: onScan,
+      style: TextButton.styleFrom(
+        foregroundColor: context.bull.primaryText,
+        minimumSize: const Size.square(48),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                description,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.onSurface,
-                ),
-              ),
-            ),
-            const Gap(8),
-            BullButton.primary(
-              size: BullButtonSize.small,
-              compact: true,
-              label: scanLabel,
-              onPressed: onScan,
-              textStyle: context.bullType.label,
-            ),
-          ],
-        ),
-      ),
+      child: Text(scanLabel),
     ),
   );
 }
@@ -122,8 +96,9 @@ class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
   final Widget balance;
   final bool isLoading;
-  final Widget? scanProgress;
+  final SpWalletScanProgress? scanProgress;
   final String? scanStatus;
+  final bool scanUpToDate;
   final Widget? scanNudge;
   final Widget? scanWarning;
   final Widget? validation;
@@ -134,7 +109,7 @@ class SpWalletDetailPage extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onScan;
   final VoidCallback onReceive;
-  final VoidCallback onSend;
+  final VoidCallback? onSend;
 
   const SpWalletDetailPage({
     super.key,
@@ -150,6 +125,7 @@ class SpWalletDetailPage extends StatelessWidget {
     required this.onSend,
     this.scanProgress,
     this.scanStatus,
+    this.scanUpToDate = false,
     this.scanNudge,
     this.scanWarning,
     this.validation,
@@ -158,29 +134,18 @@ class SpWalletDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: BackButton(onPressed: onBack),
-      title: Text(
-        copy.title,
-        style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
-      ),
-      actions: [
-        IconButton(
-          icon: Image(
-            image: BullBrandAssets.settings,
-            width: 24,
-            height: 24,
-            color: context.bull.onSurface,
-          ),
-          tooltip: copy.settings,
-          onPressed: onSettings,
-        ),
-      ],
-    ),
     body: SafeArea(
+      top: false,
       child: BullPullableBody(
         onRefresh: onRefresh,
-        slowPlane: balance,
+        slowPlane: WalletDetailHero(
+          title: copy.title,
+          tone: BullPatternTone.bitcoin,
+          onBack: onBack,
+          onSettings: onSettings,
+          settingsTooltip: copy.settings,
+          child: balance,
+        ),
         slivers: [
           if (isLoading)
             SliverToBoxAdapter(
@@ -193,29 +158,16 @@ class SpWalletDetailPage extends StatelessWidget {
                 foregroundColor: context.bull.primary,
               ),
             ),
+          if (scanStatus case final status?)
+            _inset(
+              _scanStatus(context, status, actionable: scanProgress == null),
+            ),
           if (scanProgress case final progress?)
-            SliverToBoxAdapter(child: progress)
-          else if (scanStatus case final status?)
-            SliverToBoxAdapter(
-              child: ListTile(
-                title: Text(status),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: onScan,
-              ),
-            ),
-          if (scanNudge case final nudge?) SliverToBoxAdapter(child: nudge),
-          if (scanWarning case final warning?)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: warning,
-              ),
-            ),
+            _inset(_scanProgress(context, progress)),
+          if (scanNudge case final nudge?) _inset(nudge),
+          if (scanWarning case final warning?) _inset(warning),
+          if (validation case final card?) _inset(card),
           const SliverToBoxAdapter(child: Gap(16)),
-          if (validation case final card?) ...[
-            SliverToBoxAdapter(child: card),
-            const SliverToBoxAdapter(child: Gap(16)),
-          ],
           if (historyByDay.isEmpty && !isLoading)
             SliverToBoxAdapter(
               child: Center(
@@ -244,12 +196,10 @@ class SpWalletDetailPage extends StatelessWidget {
           else
             BullTransactionsByDayList<SpActivityRow>(
               sliver: true,
+              flat: true,
               itemsByDay: historyByDay.isEmpty ? null : historyByDay,
               dayLabel: (_, key) => dayLabel?.call(key),
-              itemBuilder: (context, row) => BullTransactionListItem(
-                row.buildData(context),
-                key: ValueKey(row.id),
-              ),
+              itemBuilder: (context, row) => row.build(context),
               loadingMessage: copy.loading,
               pendingLabel: copy.pending,
               todayLabel: copy.today,
@@ -262,14 +212,99 @@ class SpWalletDetailPage extends StatelessWidget {
     bottomNavigationBar: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 16),
-        child: BullReceiveSendButtons(
+        padding: const EdgeInsets.symmetric(
+          horizontal: walletDetailInset,
+          vertical: 16,
+        ),
+        child: WalletPaymentActions(
           receiveLabel: copy.receive,
           sendLabel: copy.send,
           onReceive: onReceive,
           onSend: onSend,
+          sendIcon: BullIcons.arrowUpward,
         ),
       ),
     ),
   );
+
+  Widget _inset(Widget child) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        walletDetailInset,
+        12,
+        walletDetailInset,
+        0,
+      ),
+      child: child,
+    ),
+  );
+
+  Widget _scanStatus(
+    BuildContext context,
+    String status, {
+    required bool actionable,
+  }) {
+    final display = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Icon(
+            Icons.circle,
+            size: 7,
+            color: scanUpToDate ? context.bull.success : context.bull.textMuted,
+          ),
+          const Gap(8),
+          Flexible(
+            child: BullText(
+              status,
+              role: BullTextRole.caption,
+              color: context.bull.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!actionable) return display;
+    return Semantics(
+      button: true,
+      label: status,
+      onTap: onScan,
+      excludeSemantics: true,
+      child: InkWell(onTap: onScan, child: display),
+    );
+  }
+
+  Widget _scanProgress(BuildContext context, SpWalletScanProgress progress) {
+    final colors = context.bull;
+    final blockLabel = progress.blockLabel;
+    return Semantics(
+      button: true,
+      label: blockLabel == null
+          ? progress.actionLabel
+          : '${progress.actionLabel}\n$blockLabel',
+      value: progress.percentLabel,
+      onTap: onScan,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onScan,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WalletDetailProgressTrack(value: progress.fraction),
+              if (blockLabel != null) ...[
+                const Gap(6),
+                BullText(
+                  blockLabel,
+                  role: BullTextRole.caption,
+                  color: colors.textMuted,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

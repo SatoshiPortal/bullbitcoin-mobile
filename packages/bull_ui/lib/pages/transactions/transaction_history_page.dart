@@ -72,6 +72,7 @@ class TransactionHistoryRow extends StatelessWidget {
   final String? flatTitle;
   final String? flatSubtitle;
   final Color? flatStatusColor;
+  final VoidCallback? onFlatStatusTap;
 
   const TransactionHistoryRow(
     this.data, {
@@ -79,6 +80,7 @@ class TransactionHistoryRow extends StatelessWidget {
     this.flatTitle,
     this.flatSubtitle,
     this.flatStatusColor,
+    this.onFlatStatusTap,
   });
 
   static String _maskFiatLabel(String label, String hidden) {
@@ -177,26 +179,25 @@ class TransactionHistoryRow extends StatelessWidget {
       ),
       _ => const SizedBox.shrink(),
     };
-    return MergeSemantics(
+    final statusAction = onFlatStatusTap;
+    final row = MergeSemantics(
+      key: data.key,
       child: Semantics(
         button: true,
         child: InkWell(
           onTap: data.onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: colors.outlineVariant)),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: style),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: style),
+                        if (statusAction == null)
                           Semantics(
                             label: data.status.stateLabel,
                             child: Text(
@@ -206,25 +207,50 @@ class TransactionHistoryRow extends StatelessWidget {
                               ),
                             ),
                           ),
-                          ...data.labels,
-                        ],
-                      ),
+                        ...data.labels,
+                      ],
                     ),
-                    const Gap(8),
-                    Expanded(
-                      child: FittedBox(
-                        alignment: AlignmentDirectional.centerEnd,
-                        fit: BoxFit.scaleDown,
-                        child: amount,
-                      ),
+                  ),
+                  const Gap(8),
+                  Expanded(
+                    child: FittedBox(
+                      alignment: AlignmentDirectional.centerEnd,
+                      fit: BoxFit.scaleDown,
+                      child: amount,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
       ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: statusAction == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                row,
+                TextButton(
+                  onPressed: statusAction,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.square(48),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    padding: EdgeInsets.zero,
+                    foregroundColor: flatStatusColor ?? colors.primaryText,
+                    textStyle: context.bullType.caption.copyWith(
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                  child: Text(flatSubtitle ?? data.status.label),
+                ),
+              ],
+            ),
     );
   }
 }

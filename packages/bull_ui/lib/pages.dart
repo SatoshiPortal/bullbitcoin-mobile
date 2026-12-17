@@ -507,11 +507,11 @@ export 'pages/tools/silent/sp_transaction_page.dart'
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
         SpActivityRow,
-        SpActivityStatus,
         SpScanNudgeCard,
         SpWalletDetailCopy,
         SpWalletDetailPage,
-        spActivityItemData;
+        SpWalletScanProgress,
+        spActivityItem;
 export 'pages/tools/silent/sp_wallet_balance.dart' show SilentWalletBalance;
 export 'pages/transactions/transaction_details_table.dart'
     show

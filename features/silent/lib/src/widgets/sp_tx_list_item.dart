@@ -1,71 +1,61 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullTransactionListItemData, bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 import 'package:bull_ui/pages.dart';
-import 'package:silent/src/presentation/silent_l10n.dart';
-import 'package:silent/src/domain/entities/sp_payment.dart';
-import 'package:silent/src/sp_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/presentation/silent_l10n.dart';
+import 'package:silent/src/sp_router.dart';
 
-/// Resolves an [SpPayment] into display data for the shared transaction row.
-BullTransactionListItemData spPaymentListItemData(
-  BuildContext context,
-  SpPayment payment,
-) {
-  final isIncoming = payment.direction == SpPaymentDirection.receive;
-  final isSp = payment.hasSpOutput;
-
-  return spActivityItemData(
+/// Resolves the SP payment and its verification action independently of
+/// the transaction detail action.
+Widget spPaymentListItem(BuildContext context, SpPayment payment) {
+  final loc = context.silentLoc;
+  final incoming = payment.direction == SpPaymentDirection.receive;
+  final failed = payment.status == SpPaymentStatus.verifyFailed;
+  final canInspectValidation =
+      failed || payment.status == SpPaymentStatus.confirmedUnverified;
+  return spActivityItem(
     context,
-    incoming: isIncoming,
-    signedSats: payment.amountSat.value.toInt(),
-    isSilentPayment: isSp,
-    networkLabel: isSp
-        ? context.silentLoc.silentCoinSourceSp
-        : context.silentLoc.silentReceiveTabTaproot.toUpperCase(),
-    status: SpPaymentStatusLabel(payment: payment),
+    id: payment.txid,
+    title: incoming ? loc.silentReceived : loc.silentSent,
+    incoming: incoming,
+    sats: payment.amountSat.value.toInt(),
+    status: spPaymentRowStatus(context, payment),
+    failed: failed,
+    onOpenValidation: canInspectValidation
+        ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
+        : null,
     onTap: () =>
         context.pushNamed(SpRoute.spTransactionDetails.name, extra: payment),
   );
 }
 
-/// Status line for one Silent Payments history entry. Tapping an unverified or
-/// failed entry opens the header validation screen that explains why.
-class SpPaymentStatusLabel extends StatelessWidget {
-  const SpPaymentStatusLabel({required this.payment, super.key});
-
-  final SpPayment payment;
-
-  @override
-  Widget build(BuildContext context) {
-    final clickable =
-        payment.status == SpPaymentStatus.confirmedUnverified ||
-        payment.status == SpPaymentStatus.verifyFailed;
-    final timestamp = payment.timestamp;
-    final date = timestamp != null
-        ? bullTimeAgo(
-            context,
-            DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
-          )
-        : null;
-    final label = switch (payment.status) {
-      SpPaymentStatus.unconfirmed => context.silentLoc.transactionStatusPending,
-      SpPaymentStatus.confirmedUnverified =>
-        date != null
-            ? '$date (${context.silentLoc.silentVerifying})'
-            : context.silentLoc.silentVerifying,
-      SpPaymentStatus.verified => date ?? context.silentLoc.silentConfirmed,
-      SpPaymentStatus.verifyFailed =>
-        context.silentLoc.silentVerificationFailed,
-    };
-    return SpActivityStatus(
-      label: label,
-      failed: payment.status == SpPaymentStatus.verifyFailed,
-      showConfirmedIcon:
-          payment.status == SpPaymentStatus.verified && date != null,
-      onOpenValidation: clickable
-          ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
-          : null,
-    );
-  }
+TransactionHistoryStatusData spPaymentRowStatus(
+  BuildContext context,
+  SpPayment payment,
+) {
+  final loc = context.silentLoc;
+  final timestamp = payment.timestamp;
+  final time = timestamp == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000);
+  final label = switch (payment.status) {
+    SpPaymentStatus.unconfirmed => loc.transactionStatusPending,
+    SpPaymentStatus.confirmedUnverified =>
+      time != null
+          ? '${bullTimeAgo(context, time)} (${loc.silentVerifying})'
+          : loc.silentVerifying,
+    SpPaymentStatus.verified =>
+      time == null
+          ? loc.silentConfirmed
+          : MaterialLocalizations.of(context)
+                .formatTimeOfDay(TimeOfDay.fromDateTime(time)),
+    SpPaymentStatus.verifyFailed => loc.silentVerificationFailed,
+  };
+  return TransactionHistoryStatusData(
+    label,
+    stateLabel: payment.status == SpPaymentStatus.verified && time != null
+        ? loc.silentConfirmed
+        : null,
+  );
 }

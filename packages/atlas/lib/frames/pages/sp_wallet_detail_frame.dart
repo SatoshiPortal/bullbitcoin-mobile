@@ -35,21 +35,20 @@ Widget _wallet(BuildContext context) {
         : DateUtils.dateOnly(date).millisecondsSinceEpoch;
     (history[day] ??= []).add((
       id: payment.id,
-      buildData: (context) => spActivityItemData(
+      build: (context) => spActivityItem(
         context,
+        id: payment.id,
+        title: 'Received',
         incoming: true,
-        signedSats: payment.sats,
-        networkLabel: 'SP',
-        isSilentPayment: true,
-        status: SpActivityStatus(
-          label: date == null
+        sats: payment.sats,
+        failed: false,
+        status: TransactionHistoryStatusData(
+          date == null
               ? 'Verifying'
               : '${bullTimeAgo(context, date, clock: display.clock)} (Verifying)',
-          failed: false,
-          showConfirmedIcon: false,
-          onOpenValidation: () =>
-              AtlasLink.open(context, 'tools-sp-header-validation'),
         ),
+        onOpenValidation: () =>
+            AtlasLink.open(context, 'tools-sp-header-validation'),
         onTap: () => AtlasLink.open(
           context,
           'tools-sp-transaction',
@@ -71,14 +70,7 @@ Widget _wallet(BuildContext context) {
       yesterday: 'Yesterday',
     ),
     balance: SilentWalletBalance(
-      background: const AssetImage('assets/backgrounds/bg_secure_wallet.png'),
       balanceSat: balance,
-      eyeToggle: EyeToggle(
-        hideAmounts: display.hideAmounts,
-        showLabel: 'Show amounts',
-        hideLabel: 'Hide amounts',
-        onChanged: (hidden) => display.hideAmounts = hidden,
-      ),
       fiatBalance: WalletFiatBalance(
         formattedAmount: demoWalletQuote(balance, display.currency),
         hideAmounts: display.hideAmounts,
@@ -86,6 +78,7 @@ Widget _wallet(BuildContext context) {
         currency: display.currency,
         currencies: demoWalletCurrencies,
         onCurrencyChanged: (currency) => display.currency = currency,
+        fieldManual: true,
       ),
     ),
     isLoading: false,
@@ -106,6 +99,7 @@ Widget _wallet(BuildContext context) {
       progress: spDemoHeaderProgress,
       percentLabel: spDemoHeaderPercent,
       progressLabel: spDemoHeaderProgressLabel,
+      actionHint: 'Header validation',
       onTap: () => AtlasLink.open(context, 'tools-sp-header-validation'),
     ),
     historyByDay: history,
