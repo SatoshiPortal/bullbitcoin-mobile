@@ -59,7 +59,7 @@ BullExchangeFeature _mount({
   homePath: '/home',
   onExit: onExit ?? (_) {},
   onOpenSettings: (_) {},
-  quickActions: (_) => const SizedBox.shrink(),
+  shortcuts: (_) => const SizedBox.shrink(),
 );
 
 List<RouteBase> _routes(BullExchangeFeature feature) => [

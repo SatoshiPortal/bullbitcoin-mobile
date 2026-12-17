@@ -110,7 +110,7 @@ import 'package:onboarding/setup.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
 import 'package:bb_mobile/router.dart';
@@ -533,8 +533,8 @@ class AppLocator {
           superuserChanges: locator<Settings>().watchSuperuser(),
           onlyWhileOff: onlyWhileOff,
         );
-    locator.registerLazySingleton<QuickActionsFeature>(
-      () => QuickActionsFeature.mount(
+    locator.registerLazySingleton<ShortcutsFeature>(
+      () => ShortcutsFeature.mount(
         isIOS: ExchangePlatform.current == ExchangePlatform.ios,
         warning: log.warning,
         exchangeVisible: () => locator<Exchange>().watchTradingVisibility(
@@ -658,7 +658,7 @@ class AppLocator {
             ),
         openHome: (context) => context.goNamed(WalletRoute.walletHome.name),
         openPayjoinSettings: (context) =>
-            context.pushNamed(SettingsRoute.payjoinSettings.name),
+            context.pushNamed(SettingsRoute.payjoinSettings.routeName),
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
       ),

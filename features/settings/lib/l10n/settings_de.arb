@@ -157,5 +157,7 @@
   "permissionsTitle": "Berechtigungen",
   "settingsSearchPermissionsKeywords": "Benachrichtigungen|Hintergrundaufgaben|Akku|Hinweise",
   "errorReportingConsentTitle": "Fehlerberichte senden",
-  "errorReportingConsentDescription": "Anonymisierte Fehlerberichte und Diagnoseprotokolle senden, um bei der Fehlerbehebung zu helfen."
+  "errorReportingConsentDescription": "Anonymisierte Fehlerberichte und Diagnoseprotokolle senden, um bei der Fehlerbehebung zu helfen.",
+  "settingsSearchShortcutsKeywords": "Schnellaktionen",
+  "quickActionsSettingsTitle": "Schnellzugriffe"
 }

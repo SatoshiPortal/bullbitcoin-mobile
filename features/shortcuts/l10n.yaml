@@ -1,0 +1,7 @@
+arb-dir: localization
+output-dir: lib/generated/l10n
+template-arb-file: app_en.arb
+output-localization-file: shortcuts_localizations.dart
+output-class: ShortcutsLocalizations
+nullable-getter: false
+untranslated-messages-file: untranslated-messages.txt

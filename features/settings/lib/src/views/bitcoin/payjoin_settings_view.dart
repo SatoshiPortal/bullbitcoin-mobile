@@ -99,7 +99,9 @@ class _PayjoinSettingsViewState extends State<PayjoinSettingsView> {
       },
       advancedLabel: loc.settingsPayjoinAdvancedTitle,
       onAdvanced: isAnyEnabled
-          ? () => context.pushNamed(SettingsRoute.payjoinAdvancedSettings.name)
+          ? () => context.pushNamed(
+              SettingsRoute.payjoinAdvancedSettings.routeName,
+            )
           : null,
     );
   }

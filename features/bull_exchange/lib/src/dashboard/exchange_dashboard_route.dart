@@ -21,8 +21,8 @@ typedef ExchangeDashboardHost = ({
   void Function(BuildContext) onOpenDca,
   void Function(BuildContext) onWithdraw,
 
-  /// The host's quick action row for the Exchange home.
-  Widget Function(BuildContext) quickActions,
+  /// The host's shortcuts row for the Exchange home.
+  Widget Function(BuildContext) shortcuts,
   String Function(BuildContext, ExchangeFailure) failureMessage,
 });
 
@@ -106,7 +106,7 @@ class _DashboardContentState extends State<_DashboardContent> {
       onOpenSettings: () => host.onOpenSettings(context),
       onOpenDca: () => host.onOpenDca(context),
       onWithdraw: () => host.onWithdraw(context),
-      quickActions: host.quickActions,
+      shortcuts: host.shortcuts,
       onExit: () => widget.onExit(context),
       failureMessage: host.failureMessage,
     );

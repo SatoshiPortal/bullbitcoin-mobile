@@ -2,8 +2,8 @@ import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/overview_router.dart';
 import 'package:bitcoin_price/testing.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +20,7 @@ import '../../support/overview_home_harness.dart';
 
 class _Consolidation extends Mock implements Consolidation {}
 
-class _MemoryQuickActionsStorage implements QuickActionsStorage {
+class _MemoryShortcutsStorage implements ShortcutsStorage {
   String? value;
 
   @override
@@ -49,15 +49,15 @@ void main() {
       currencyCode: 'CAD',
       hideAmounts: false,
     ));
-    final quickActions = QuickActionsFeature.mount(
-      storage: _MemoryQuickActionsStorage(),
+    final shortcuts = ShortcutsFeature.mount(
+      storage: _MemoryShortcutsStorage(),
       warning: (_) {},
       isIOS: false,
       exchangeVisible: () => Stream.value(false),
       exchangeEntry: () => const Stream.empty(),
       exchangeOffered: () => const Stream.empty(),
     );
-    addTearDown(quickActions.close);
+    addTearDown(shortcuts.close);
     locator.pushNewScope();
     locator.registerSingleton<OverviewHomeController>(controller);
     final router = GoRouter(
@@ -68,10 +68,10 @@ void main() {
           routes: [
             OverviewRouter.walletHomeRoute(
               arkHost: null,
-              quickActions: () => quickActions.quickActions,
-              exchangePrompt: () => quickActions.exchangePrompt,
-              onQuickAction: (_, _) {},
-              onCustomizeQuickActions: (_) {},
+              shortcuts: () => shortcuts.shortcuts,
+              exchangePrompt: () => shortcuts.exchangePrompt,
+              onShortcut: (_, _) {},
+              onCustomizeShortcuts: (_) {},
               onActivateExchange: (_) {},
               watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
@@ -106,7 +106,7 @@ void main() {
           localizationsDelegates: [
             ...appLocalizationsDelegates,
             bullUiLocalizationsDelegate,
-            QuickActionsLocalizations.delegate,
+            ShortcutsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
         ),

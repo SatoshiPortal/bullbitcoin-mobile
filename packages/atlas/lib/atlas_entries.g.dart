@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '94c5be481f401b3beda37770c4669aa7185f2e07d5eb267ad76ae84f738f1359';
+    '58a4c1ce146a920902b86d78151ba544d982d51d24e91e368fe26db70512926c';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -625,13 +625,13 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'settings-exchange-quick-actions',
+    id: 'settings-exchange-shortcuts',
     flow: 'settings',
-    title: 'Exchange quick actions customisation',
+    title: 'Exchange shortcuts customisation',
     kind: 'route',
     name: 'exchangeQuickActions',
     path: '/settings/exchange-quick-actions',
-    source: 'lib/router.dart:294',
+    source: 'lib/router.dart:275',
     status: 'covered',
   ),
   AtlasEntry(
@@ -665,13 +665,13 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'settings-quick-actions',
+    id: 'settings-shortcuts',
     flow: 'settings',
-    title: 'Quick actions customisation',
+    title: 'Shortcuts customisation',
     kind: 'route',
     name: 'quickActions',
     path: '/settings/quick-actions',
-    source: 'lib/router.dart:251',
+    source: 'lib/router.dart:270',
     status: 'covered',
   ),
   AtlasEntry(

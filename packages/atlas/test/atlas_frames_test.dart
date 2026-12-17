@@ -31,8 +31,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullIdentifierSheet,
         BullInfoCard,
-        BullQuickAction,
-        BullQuickActionBar,
+        BullShortcut,
+        BullShortcutBar,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         BullSettingsEntryItem,
@@ -347,7 +347,7 @@ void main() {
     });
   }
 
-  testWidgets('wallet home pull clears the quick action card shadow', (
+  testWidgets('wallet home pull clears the shortcuts card shadow', (
     tester,
   ) async {
     const id = 'home-wallet';
@@ -359,7 +359,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 12));
     }
     final mark = find.byKey(const ValueKey('bull-refresh-mark'));
-    final card = find.byType(BullQuickActionBar);
+    final card = find.byType(BullShortcutBar);
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
     expect(
       tester.getTopLeft(mark).dy,
@@ -484,13 +484,13 @@ void main() {
     'import-watch-only-scan': ScanWatchOnlyPage,
     'settings-app': SettingsListPage,
     'settings-electrum': NetworkSettingsPage,
-    'settings-exchange-quick-actions': QuickActionsSettingsPage,
+    'settings-exchange-shortcuts': ShortcutsSettingsPage,
     'settings-logs': LogSettingsPage,
     'settings-mempool': NetworkSettingsPage,
     'settings-payjoin-advanced': PayjoinAdvancedPage,
     'settings-payjoin': PayjoinSettingsPage,
     'settings-permissions': PermissionsPage,
-    'settings-quick-actions': QuickActionsSettingsPage,
+    'settings-shortcuts': ShortcutsSettingsPage,
     'settings-search': SettingsSearchPage,
     'settings-service-status': NetworkSettingsPage,
     'settings-tor': TorSettingsPage,
@@ -1124,19 +1124,19 @@ void main() {
     await pumpFrame(tester, frameOf(entry.id)(entry));
     await tester.pumpAndSettle();
     expect(find.byType(WalletHomeScaffold), findsOneWidget);
-    expect(find.byType(WalletQuickActionsCard), findsOneWidget);
+    expect(find.byType(WalletShortcutsCard), findsOneWidget);
     expect(
       tester
-          .widgetList<BullQuickAction>(find.byType(BullQuickAction))
+          .widgetList<BullShortcut>(find.byType(BullShortcut))
           .map((action) => action.label),
       ['History', 'Swap', 'Support', 'More'],
     );
-    final bar = find.byType(BullQuickActionBar);
+    final bar = find.byType(BullShortcutBar);
     final rect = tester.getRect(bar);
     expect(rect.left, 13);
     expect(rect.right, 377);
     final widths = tester
-        .widgetList<BullQuickAction>(find.byType(BullQuickAction))
+        .widgetList<BullShortcut>(find.byType(BullShortcut))
         .map((action) => tester.getSize(find.byWidget(action)).width);
     expect(widths.toSet(), hasLength(1));
 
@@ -1161,14 +1161,14 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    final more = find.byType(WalletQuickActionsMoreSheet);
+    final more = find.byType(WalletShortcutsMoreSheet);
     expect(more, findsOneWidget);
     final choices = find.descendant(
       of: more,
-      matching: find.byType(BullQuickAction),
+      matching: find.byType(BullShortcut),
     );
     expect(
-      tester.widgetList<BullQuickAction>(choices).map((action) => action.label),
+      tester.widgetList<BullShortcut>(choices).map((action) => action.label),
       ['Pay', 'Exchange', 'Hide', 'Price', 'Map'],
     );
     await tester.tap(find.text('Hide'));
@@ -2252,7 +2252,7 @@ void main() {
   for (final (hubRow, parent, row, destination) in [
     ('App', 'settings-app', 'Permissions', 'settings-permissions'),
     ('App', 'settings-app', 'Tor Settings', 'settings-tor'),
-    ('App', 'settings-app', 'Quick Actions', 'settings-quick-actions'),
+    ('App', 'settings-app', 'Shortcuts', 'settings-shortcuts'),
     ('Wallet', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
     ('Wallet', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
   ]) {
@@ -2660,16 +2660,16 @@ void main() {
     expect(find.textContaining('tcp://hidden.onion:50002'), findsOneWidget);
   });
 
-  testWidgets('quick actions fixture uses the app editor face and empty slot', (
+  testWidgets('shortcuts fixture uses the app editor face and empty slot', (
     tester,
   ) async {
-    const id = 'settings-quick-actions';
+    const id = 'settings-shortcuts';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     final semantics = tester.ensureSemantics();
     try {
-      final faces = find.byType(QuickActionsEditorFace);
+      final faces = find.byType(ShortcutsEditorFace);
       List<String> actionLabels() => tester
-          .widgetList<QuickActionsEditorFace>(faces)
+          .widgetList<ShortcutsEditorFace>(faces)
           .map((face) => face.label)
           .toList();
       final defaults = actionLabels();
@@ -2701,19 +2701,19 @@ void main() {
         move,
       );
       await tester.pumpAndSettle();
-      expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+      expect(find.byType(ShortcutsEditorEmptySlot), findsOneWidget);
       final customized = actionLabels();
       expect(customized, isNot(defaults));
       await tester.tap(find.text('Restore defaults'));
       await tester.pump();
       expect(find.byType(BullConfirmDialog), findsNothing);
-      expect(find.byType(QuickActionsEditorEmptySlot), findsNothing);
+      expect(find.byType(ShortcutsEditorEmptySlot), findsNothing);
       expect(actionLabels(), defaults);
       await tester.pumpAndSettle();
       expect(find.text('Default actions restored.'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(find.byType(QuickActionsEditorEmptySlot), findsOneWidget);
+      expect(find.byType(ShortcutsEditorEmptySlot), findsOneWidget);
       expect(actionLabels(), customized);
     } finally {
       semantics.dispose();
@@ -2851,7 +2851,7 @@ void main() {
         'Language',
         'Currency',
         'Enter amounts in',
-        'Quick Actions',
+        'Shortcuts',
         'Security PIN',
         'Tor Settings',
         'Dark Mode',
@@ -2969,6 +2969,9 @@ void main() {
     final page = tester.widget<SettingsSearchPage>(
       find.byType(SettingsSearchPage),
     );
+    expect(page.search('quick actions').map((result) => result.title), [
+      'Shortcuts',
+    ]);
     expect(page.search('sécurity').map((result) => result.title), [
       'Security PIN',
     ]);
