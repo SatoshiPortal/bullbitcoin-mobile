@@ -20,9 +20,8 @@ concurrency:
 
 jobs:
   review:
-    # Only pull-request runs of the upstream workflow may post PR comments; a
-    # develop push run has no pull request to review.
-    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    # Only completed pull-request runs of the upstream workflow may post PR comments.
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       # The workflow_run token is privileged. Checkout is pinned to the trusted
