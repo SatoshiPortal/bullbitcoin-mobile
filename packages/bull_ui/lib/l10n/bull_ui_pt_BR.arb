@@ -114,5 +114,78 @@
   "sendEnterRelativeFee": "Insira taxa relativa em sats/vB",
   "sendSatsPerVB": "sat/vB",
   "sendBelowMinFeeRateError": "A taxa deve ser de pelo menos 0.1 sat/vB.",
-  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós."
+  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós.",
+  "broadcastSignedTxPageTitle": "Transmissão de transmissão",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "Cole um PSBT ou transação HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Câmara",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Continue",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Transmissão",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Feito",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Aproxime seu Coldcard para receber a transação assinada via NFC",
+  "sendSending": "Enviar",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Isto não parece uma transação assinada válida. Verifique se você colou o PSBT ou a transação completos.",
+  "broadcastSignedTxErrorPsbtFinalization": "Não foi possível finalizar a transação assinada. Confirme se ela contém todas as assinaturas necessárias e tente novamente.",
+  "broadcastSignedTxErrorInvalidPushTx": "Não foi possível ler uma transação desta etiqueta. Tente escanear novamente.",
+  "broadcastSignedTxBroadcastError": "Não foi possível transmitir sua transação. Verifique sua conexão com a internet e tente novamente.",
+  "broadcastSignedTxErrorAlreadyInChain": "Esta transação já está na blockchain. Não há mais nada para transmitir.",
+  "broadcastSignedTxErrorRejected": "A rede rejeitou esta transação. Ela pode não estar totalmente assinada, ser inválida ou estar em conflito com outro pagamento.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Não foi possível confirmar que sua transação foi transmitida. Verifique em um explorador de blocos antes de tentar novamente.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "A transmissão nesta rede não está ativada nas configurações atuais.",
+  "coreScreensResolvingInputs": "Resolvendo entradas da transação...",
+  "coreScreensOutputsExceedInputs": "As saídas excedem as entradas: esta transação é inválida e a rede vai rejeitá-la.",
+  "coreScreensChangeOutputUnknown": "Saída de troco desconhecida — todas as saídas mostradas igualmente",
+  "coreScreensFetchFailed": "Não foi possível obter a transação {txid} do Electrum.",
+  "coreScreensNoServersAvailable": "Nenhum servidor Electrum disponível.",
+  "coreScreensInputResolutionFailed": "Entrada não encontrada: a saída {vout} de {parentTxId} não existe.",
+  "sendReviewTotalOutputs": "Total das saídas",
+  "transactionDetailLabelTransactionId": "ID de transação",
+  "coreScreensFromLabel": "A partir de",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Desconhecido",
+  "sendReviewInput": "Entrada {number}",
+  "sendReviewOutput": "Saída {number}",
+  "sendReviewChange": "Troco",
+  "coreScreensFeeRateLabel": "Taxa de comissão",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Taxas",
+  "mempoolServerStatusUnknown": "Desconhecido",
+  "txDetailsFeeDetails": "Detalhes das taxas",
+  "coreScreensNetworkFeesLabel": "Taxas de rede",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Taxas totais",
+  "txDetailsFeeExplanation": "As taxas exibidas são deste pagamento.",
+  "sendTotalDebited": "Débito total",
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "txDetailsShare": "Compartilhar",
+  "viewerViewInExplorer": "Ver no explorador"
 }

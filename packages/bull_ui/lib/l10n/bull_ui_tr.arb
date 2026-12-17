@@ -113,5 +113,78 @@
   "sendEnterRelativeFee": "Satmak için göreceli ücret girin /vB",
   "sendSatsPerVB": "satmak/vB",
   "sendBelowMinFeeRateError": "Ücret oranı en az 0,1 sat/vB olmalıdır.",
-  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir."
+  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir.",
+  "broadcastSignedTxPageTitle": "Yayınlama işlemi imzalandı",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "Bir PSBT veya işlem HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Kamera",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Devam etmeye devam et",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Yayın Yayın Yayını",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Done",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "İmzalanmış işlemi NFC ile almak için Coldcard'ınıza dokunun",
+  "sendSending": "Sending",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Bu, geçerli bir imzalı işlem gibi görünmüyor. PSBT'nin ya da işlemin tamamını yapıştırdığınızdan emin olun.",
+  "broadcastSignedTxErrorPsbtFinalization": "İmzalanmış işlem sonlandırılamadı. Gerekli tüm imzaları içerdiğinden emin olup tekrar deneyin.",
+  "broadcastSignedTxErrorInvalidPushTx": "Bu etiketten bir işlem okuyamadık. Lütfen tekrar taramayı deneyin.",
+  "broadcastSignedTxBroadcastError": "İşleminizi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+  "broadcastSignedTxErrorAlreadyInChain": "Bu işlem zaten blokzincirde. Yayınlanacak başka bir şey yok.",
+  "broadcastSignedTxErrorRejected": "Ağ bu işlemi reddetti. İşlem eksik imzalanmış, geçersiz veya başka bir ödemeyle çakışıyor olabilir.",
+  "broadcastSignedTxErrorOutcomeUnknown": "İşleminizin yayınlandığını doğrulayamadık. Tekrar denemeden önce bir blok gezgininde kontrol edin.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "Bu ağda yayınlama mevcut ayarlarda etkin değil.",
+  "coreScreensResolvingInputs": "İşlem girdileri çözümleniyor...",
+  "coreScreensOutputsExceedInputs": "Çıktılar girdileri aşıyor: bu işlem geçersiz ve ağ tarafından reddedilecek.",
+  "coreScreensChangeOutputUnknown": "Para üstü çıktısı bilinmiyor — tüm çıktılar eşit gösteriliyor",
+  "coreScreensFetchFailed": "İşlem {txid} Electrum'dan alınamadı.",
+  "coreScreensNoServersAvailable": "Kullanılabilir Electrum sunucusu yok.",
+  "coreScreensInputResolutionFailed": "Girdi bulunamadı: {parentTxId} çıktısı {vout} mevcut değil.",
+  "sendReviewTotalOutputs": "Toplam çıktı tutarı",
+  "transactionDetailLabelTransactionId": "İşlem ID",
+  "coreScreensFromLabel": "From",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Bilinmiyor",
+  "sendReviewInput": "Girdi {number}",
+  "sendReviewOutput": "Çıktı {number}",
+  "sendReviewChange": "Para üstü",
+  "coreScreensFeeRateLabel": "Ücret oranı",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Ücretler",
+  "mempoolServerStatusUnknown": "Bilinmiyor",
+  "txDetailsFeeDetails": "Ücret ayrıntıları",
+  "coreScreensNetworkFeesLabel": "Network ücretleri",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
+  "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
+  "sendTotalDebited": "Toplam borç",
+  "copiedToClipboard": "Panoya kopyalandı",
+  "txDetailsShare": "Paylaş",
+  "viewerViewInExplorer": "Gezginde görüntüle"
 }

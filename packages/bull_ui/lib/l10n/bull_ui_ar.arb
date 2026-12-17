@@ -113,5 +113,78 @@
   "sendEnterRelativeFee": "رسوم نسبية للدخول في الجلسات/التدبير",
   "sendSatsPerVB": "الجلستان/المكتب",
   "sendBelowMinFeeRateError": "يجب ألا يقل معدل الرسوم عن 0.1 ساتوشي/بايت افتراضي.",
-  "sendSubSatVbyteWarning": "قد تستغرق المعاملات بمعدل أقل من 1 ساتوشي/بايت افتراضي وقتًا أطول للتأكيد وقد لا تنتشر إلى جميع العُقد."
+  "sendSubSatVbyteWarning": "قد تستغرق المعاملات بمعدل أقل من 1 ساتوشي/بايت افتراضي وقتًا أطول للتأكيد وقد لا تنتشر إلى جميع العُقد.",
+  "broadcastSignedTxPageTitle": "صفقة موقعة بإذاعة",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "PSBT or transaction HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "آلة تصوير",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "استمر",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "بث",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "تم",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "قرّب جهاز Coldcard لاستلام المعاملة الموقّعة عبر NFC",
+  "sendSending": "إرسال",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "لا تبدو هذه معاملة موقّعة صالحة. تأكد من أنك لصقت PSBT أو المعاملة كاملةً.",
+  "broadcastSignedTxErrorPsbtFinalization": "تعذّر إنهاء المعاملة الموقّعة. تأكد من أنها تحتوي على جميع التوقيعات المطلوبة، ثم حاول مرة أخرى.",
+  "broadcastSignedTxErrorInvalidPushTx": "تعذّر علينا قراءة معاملة من هذا الوسم. يُرجى المحاولة بالمسح مرة أخرى.",
+  "broadcastSignedTxBroadcastError": "تعذّر علينا بث معاملتك. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "broadcastSignedTxErrorAlreadyInChain": "هذه المعاملة موجودة بالفعل في سلسلة الكتل. لم يتبقَّ شيء لبثه.",
+  "broadcastSignedTxErrorRejected": "رفضت الشبكة هذه المعاملة. قد تكون غير مكتملة التوقيع أو غير صالحة أو متعارضة مع دفعة أخرى.",
+  "broadcastSignedTxErrorOutcomeUnknown": "لم نتمكن من التأكد من بث معاملتك. تحقق من مستكشف الكتل قبل المحاولة مرة أخرى.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "البث على هذه الشبكة غير مفعّل في الإعدادات الحالية.",
+  "coreScreensResolvingInputs": "جارٍ تحليل مدخلات المعاملة...",
+  "coreScreensOutputsExceedInputs": "المخرجات تتجاوز المدخلات: هذه المعاملة غير صالحة وسترفضها الشبكة.",
+  "coreScreensChangeOutputUnknown": "مخرج الباقي غير معروف — يتم عرض جميع المخرجات بالتساوي",
+  "coreScreensFetchFailed": "تعذر جلب المعاملة {txid} من Electrum.",
+  "coreScreensNoServersAvailable": "لا توجد خوادم Electrum متاحة.",
+  "coreScreensInputResolutionFailed": "المدخل غير موجود: المخرج {vout} من {parentTxId} غير موجود.",
+  "sendReviewTotalOutputs": "إجمالي المخرجات",
+  "transactionDetailLabelTransactionId": "هوية المعاملات",
+  "coreScreensFromLabel": "من",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "غير معروف",
+  "sendReviewInput": "المدخل {number}",
+  "sendReviewOutput": "المخرج {number}",
+  "sendReviewChange": "الباقي",
+  "coreScreensFeeRateLabel": "معدل الرسوم",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "الرسوم",
+  "mempoolServerStatusUnknown": "غير معروف",
+  "txDetailsFeeDetails": "تفاصيل الرسوم",
+  "coreScreensNetworkFeesLabel": "رسوم الشبكة",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "مجموع الرسوم",
+  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
+  "sendTotalDebited": "إجمالي الخصم",
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
+  "txDetailsShare": "مشاركة",
+  "viewerViewInExplorer": "عرض في المستكشف"
 }

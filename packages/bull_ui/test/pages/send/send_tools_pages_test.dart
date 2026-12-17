@@ -14,13 +14,7 @@ void main() {
           theme: AppTheme.themeData(theme),
           localizationsDelegates: bullUiLocalizationsDelegates,
           home: BroadcastSignedTxPage(
-            title: 'Broadcast signed transaction',
-            pasteHint: 'Paste a PSBT or transaction HEX',
-            cameraLabel: 'Camera',
-            nfcLabel: 'NFC',
-            pushTxLabel: 'PushTx',
-            broadcastLabel: 'Broadcast',
-            doneLabel: 'Done',
+            forSend: false,
             onBack: () {},
             onPaste: (_) {},
             onCamera: () => cameras++,
@@ -52,13 +46,7 @@ void main() {
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: BroadcastSignedTxPage(
-              title: 'Broadcast signed transaction',
-              pasteHint: 'Paste a PSBT or transaction HEX',
-              cameraLabel: 'Camera',
-              nfcLabel: 'NFC',
-              pushTxLabel: 'PushTx',
-              broadcastLabel: 'Broadcast',
-              doneLabel: 'Done',
+              forSend: false,
               onBack: () {},
               onPaste: (_) {},
               onCamera: () {},
@@ -116,13 +104,7 @@ void main() {
     var cameras = 0;
     Widget page({Widget? review, VoidCallback? broadcast}) =>
         BroadcastSignedTxPage(
-          title: 'Broadcast signed transaction',
-          pasteHint: 'Paste a PSBT or transaction HEX',
-          cameraLabel: 'Camera',
-          nfcLabel: 'NFC',
-          pushTxLabel: 'PushTx',
-          broadcastLabel: 'Broadcast',
-          doneLabel: 'Done',
+          forSend: false,
           onBack: () {},
           onPaste: (_) {},
           onCamera: () => cameras++,
@@ -131,7 +113,7 @@ void main() {
           onDone: () {},
           review: review,
           onBroadcast: broadcast,
-          error: review == null ? null : 'Broadcast failed',
+          error: review == null ? null : BroadcastSignedTxIssue.failed,
         );
 
     await tester.pumpWidget(wrapWithTheme(page()));
@@ -152,7 +134,12 @@ void main() {
     await tester.pumpWidget(wrapWithTheme(page(review: review)));
     expect(find.bySemanticsLabel('Camera'), findsNothing);
     expect(find.text('Transaction review'), findsOneWidget);
-    expect(find.text('Broadcast failed'), findsOneWidget);
+    expect(
+      find.text(
+        'We couldn\'t broadcast your transaction. Check your internet connection and try again.',
+      ),
+      findsOneWidget,
+    );
     _expectEnabled(tester, 'Broadcast', false);
     await tester.pumpWidget(
       wrapWithTheme(page(review: review, broadcast: () {})),

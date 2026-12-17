@@ -24,11 +24,12 @@ class BullPasteInput extends StatelessWidget {
   final String hint;
 
   /// Fired with the pasted clipboard contents.
-  final void Function(String) onChanged;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final paste = onChanged;
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
@@ -58,13 +59,15 @@ class BullPasteInput extends StatelessWidget {
           BullFieldAction(
             label: MaterialLocalizations.of(context).pasteButtonLabel,
             icon: Icons.paste_sharp,
-            onPressed: () {
-              Clipboard.getData(Clipboard.kTextPlain).then((value) {
-                if (value != null) {
-                  onChanged(value.text ?? '');
-                }
-              });
-            },
+            onPressed: paste == null
+                ? null
+                : () {
+                    Clipboard.getData(Clipboard.kTextPlain).then((value) {
+                      if (value != null) {
+                        paste(value.text ?? '');
+                      }
+                    });
+                  },
           ),
           const Gap(8),
         ],

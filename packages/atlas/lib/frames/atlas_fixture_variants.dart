@@ -13,6 +13,7 @@ abstract final class AtlasFixtureVariants {
     },
     'send-broadcast': {
       'input': 'Transaction input',
+      'invalid': 'Invalid transaction',
       'review': 'Review',
       'success': 'Success',
     },

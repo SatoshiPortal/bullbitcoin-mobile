@@ -32,9 +32,6 @@ const sendDemoFee = 1240;
 const sendDemoTotalDebit = sendDemoAmount + sendDemoFee;
 const sendDemoExplorerUrl =
     'https://explorer.invalid/address/$sendDemoBitcoinAddress';
-const sendDemoSignedTransaction = 'atlas-demo-signed-transaction';
-const sendDemoInvalidTransaction =
-    "This doesn't look like a valid signed transaction. Make sure you pasted the full PSBT or transaction.";
 
 const _amountSourceIds = [demoBitcoinWalletId, demoLiquidWalletId];
 const _fixedInvoiceSourceIds = [demoBitcoinWalletId, demoLiquidWalletId];

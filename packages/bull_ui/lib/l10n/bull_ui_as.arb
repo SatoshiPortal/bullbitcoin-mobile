@@ -93,5 +93,75 @@
   "sendEnterRelativeFee": "sats/vB ত আপেক্ষিক ফি হাৰ লিখক",
   "sendSatsPerVB": "sat/vB",
   "sendBelowMinFeeRateError": "ফি হাৰ কমেও 0.1 sat/vB হ'ব লাগিব।",
-  "sendSubSatVbyteWarning": "1 sat/vB তকৈ কম হাৰৰ লেনদেন নিশ্চিত হ'বলৈ বেছি সময় ল'ব পাৰে আৰু সকলো node লৈ প্ৰচাৰিত নহ'বও পাৰে।"
+  "sendSubSatVbyteWarning": "1 sat/vB তকৈ কম হাৰৰ লেনদেন নিশ্চিত হ'বলৈ বেছি সময় ল'ব পাৰে আৰু সকলো node লৈ প্ৰচাৰিত নহ'বও পাৰে।",
+  "broadcastSignedTxPageTitle": "স্বাক্ষৰিত লেনদেন প্ৰচাৰ কৰক",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "PSBT বা লেনদেনৰ HEX পেষ্ট কৰক",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "কেমেৰা",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "অব্যাহত ৰাখক",
+  "broadcastSignedTxBroadcast": "প্ৰচাৰ কৰক",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "সম্পন্ন",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "স্বাক্ষৰিত লেনদেনটো NFC ৰ জৰিয়তে ৰিচিভ কৰিবলৈ আপোনাৰ Coldcard টেপ কৰক",
+  "sendSending": "পঠিওৱা হৈছে",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "এইটো এটা বৈধ স্বাক্ষৰিত লেনদেন যেন নালাগে। আপুনি সম্পূৰ্ণ PSBT বা লেনদেন পেষ্ট কৰাটো নিশ্চিত কৰক।",
+  "broadcastSignedTxErrorPsbtFinalization": "স্বাক্ষৰিত লেনদেনটো চূড়ান্ত কৰিব পৰা নগ'ল। ইয়াত সকলো প্ৰয়োজনীয় স্বাক্ষৰ আছে বুলি নিশ্চিত কৰি পুনৰ চেষ্টা কৰক।",
+  "broadcastSignedTxErrorInvalidPushTx": "আমি এই টেগৰ পৰা কোনো লেনদেন পঢ়িব নোৱাৰিলোঁ। অনুগ্ৰহ কৰি পুনৰ স্কেন কৰক।",
+  "broadcastSignedTxBroadcastError": "আমি আপোনাৰ লেনদেন ব্ৰডকাষ্ট কৰিব নোৱাৰিলোঁ। আপোনাৰ ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
+  "broadcastSignedTxErrorAlreadyInChain": "এই লেনদেনটো ইতিমধ্যে ব্লকচেইনত আছে। সম্প্ৰচাৰ কৰিবলৈ একো বাকী নাই।",
+  "broadcastSignedTxErrorRejected": "নেটৱৰ্কে এই লেনদেনটো নাকচ কৰিলে। ই হয়তো সম্পূৰ্ণভাৱে স্বাক্ষৰিত নহয়, অবৈধ, বা আন এটা পৰিশোধৰ সৈতে সংঘাতত আছে।",
+  "broadcastSignedTxErrorOutcomeUnknown": "আপোনাৰ লেনদেন সম্প্ৰচাৰ হৈছে নে নাই নিশ্চিত কৰিব পৰা নগ'ল। পুনৰ চেষ্টা কৰাৰ আগতে এটা ব্লক এক্সপ্ল'ৰাৰত পৰীক্ষা কৰক।",
+  "broadcastSignedTxErrorNetworkNotEnabled": "বৰ্তমানৰ ছেটিংছত এই নেটৱৰ্কত সম্প্ৰচাৰ সক্ৰিয় কৰা হোৱা নাই।",
+  "coreScreensResolvingInputs": "লেনদেনৰ ইনপুট সমাধান কৰা হৈছে...",
+  "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটতকৈ বেছি: এই লেনদেনটো অবৈধ আৰু নেটৱৰ্কে ইয়াক নাকচ কৰিব।",
+  "coreScreensChangeOutputUnknown": "পৰিবৰ্তন আউটপুট অজ্ঞাত — সকলো আউটপুট সমানভাৱে দেখুওৱা হৈছে",
+  "coreScreensFetchFailed": "Electrum ৰ পৰা লেনদেন {txid} আনিব পৰা নগ'ল।",
+  "coreScreensNoServersAvailable": "কোনো Electrum চাৰ্ভাৰ উপলব্ধ নাই।",
+  "coreScreensInputResolutionFailed": "ইনপুট পোৱা নগ'ল: {parentTxId} ৰ আউটপুট {vout} বিদ্যমান নাই।",
+  "sendReviewTotalOutputs": "মুঠ আউটপুট",
+  "transactionDetailLabelTransactionId": "লেনদেন ID",
+  "coreScreensFromLabel": "প্ৰেৰক",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Unknown",
+  "sendReviewInput": "ইনপুট {number}",
+  "sendReviewOutput": "আউটপুট {number}",
+  "sendReviewChange": "ঘূৰাই পোৱা ধন",
+  "coreScreensFeeRateLabel": "Fee rate",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "মাচুল",
+  "mempoolServerStatusUnknown": "অজ্ঞাত",
+  "txDetailsFeeDetails": "মাচুলৰ বিৱৰণ",
+  "coreScreensNetworkFeesLabel": "নেটৱৰ্ক মাচুল",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "মুঠ ফি",
+  "txDetailsFeeExplanation": "দেখুওৱা মাচুল এই পৰিশোধৰ।",
+  "sendTotalDebited": "মুঠ ডেবিট",
+  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
+  "txDetailsShare": "শ্বেয়াৰ কৰক",
+  "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক"
 }

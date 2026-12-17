@@ -114,5 +114,78 @@
   "sendEnterRelativeFee": "আনুপাতিক ফি সাটস/vB-এ দিন",
   "sendSatsPerVB": "sat/vB",
   "sendBelowMinFeeRateError": "ফি হার কমপক্ষে 0.1 sat/vB হতে হবে।",
-  "sendSubSatVbyteWarning": "1 sat/vB-এর কম হারের লেনদেন নিশ্চিত হতে বেশি সময় নিতে পারে এবং সব নোডে ছড়িয়ে নাও পড়তে পারে।"
+  "sendSubSatVbyteWarning": "1 sat/vB-এর কম হারের লেনদেন নিশ্চিত হতে বেশি সময় নিতে পারে এবং সব নোডে ছড়িয়ে নাও পড়তে পারে।",
+  "broadcastSignedTxPageTitle": "স্বাক্ষরিত ট্রান্স্যাকশন ব্রডকাস্ট করুন",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "একটি PSBT বা ট্রান্স্যাকশন HEX পেস্ট করুন",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "ক্যামেরা",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "এনএফসি",
+  "broadcastSignedTxPushTxButton": "ট্রান্স্যাকশন প্রেরণ",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "চালিয়ে যান",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "ব্রডকাস্ট",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "সম্পন্ন",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "NFC-এর মাধ্যমে স্বাক্ষরিত লেনদেন গ্রহণ করতে আপনার Coldcard-এ ট্যাপ করুন",
+  "sendSending": "পাঠানো হচ্ছে",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "এটি একটি বৈধ স্বাক্ষরিত লেনদেন বলে মনে হচ্ছে না। নিশ্চিত করুন যে আপনি সম্পূর্ণ PSBT বা লেনদেন পেস্ট করেছেন।",
+  "broadcastSignedTxErrorPsbtFinalization": "স্বাক্ষরিত লেনদেনটি চূড়ান্ত করা যায়নি। এতে প্রয়োজনীয় সব স্বাক্ষর আছে কি না নিশ্চিত করে আবার চেষ্টা করুন।",
+  "broadcastSignedTxErrorInvalidPushTx": "আমরা এই ট্যাগ থেকে কোনো লেনদেন পড়তে পারিনি। অনুগ্রহ করে আবার স্ক্যান করুন।",
+  "broadcastSignedTxBroadcastError": "আমরা আপনার লেনদেন ব্রডকাস্ট করতে পারিনি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "broadcastSignedTxErrorAlreadyInChain": "এই লেনদেনটি ইতিমধ্যেই ব্লকচেইনে আছে। সম্প্রচার করার মতো আর কিছু নেই।",
+  "broadcastSignedTxErrorRejected": "নেটওয়ার্ক এই লেনদেনটি প্রত্যাখ্যান করেছে। এটি হয়তো সম্পূর্ণ স্বাক্ষরিত নয়, অবৈধ, অথবা অন্য একটি পেমেন্টের সাথে সাংঘর্ষিক।",
+  "broadcastSignedTxErrorOutcomeUnknown": "আপনার লেনদেন সম্প্রচারিত হয়েছে কি না আমরা নিশ্চিত করতে পারিনি। আবার চেষ্টা করার আগে একটি ব্লক এক্সপ্লোরারে দেখে নিন।",
+  "broadcastSignedTxErrorNetworkNotEnabled": "বর্তমান সেটিংসে এই নেটওয়ার্কে সম্প্রচার চালু নেই।",
+  "coreScreensResolvingInputs": "লেনদেনের ইনপুট সমাধান করা হচ্ছে...",
+  "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটের চেয়ে বেশি: এই লেনদেনটি অবৈধ এবং নেটওয়ার্ক এটি প্রত্যাখ্যান করবে।",
+  "coreScreensChangeOutputUnknown": "পরিবর্তন আউটপুট অজানা — সমস্ত আউটপুট সমানভাবে দেখানো হচ্ছে",
+  "coreScreensFetchFailed": "Electrum থেকে লেনদেন {txid} আনা যায়নি।",
+  "coreScreensNoServersAvailable": "কোনো Electrum সার্ভার উপলব্ধ নেই।",
+  "coreScreensInputResolutionFailed": "ইনপুট পাওয়া যায়নি: {parentTxId}-এর আউটপুট {vout} বিদ্যমান নেই।",
+  "sendReviewTotalOutputs": "মোট আউটপুট",
+  "transactionDetailLabelTransactionId": "লেনদেনের আইডি",
+  "coreScreensFromLabel": "থেকে",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "অজানা",
+  "sendReviewInput": "ইনপুট {number}",
+  "sendReviewOutput": "আউটপুট {number}",
+  "sendReviewChange": "ফেরত অর্থ",
+  "coreScreensFeeRateLabel": "ফি রেট",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "ফি",
+  "mempoolServerStatusUnknown": "অজানা",
+  "txDetailsFeeDetails": "ফির বিবরণ",
+  "coreScreensNetworkFeesLabel": "নেটওয়ার্ক ফি",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "মোট ফি",
+  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
+  "sendTotalDebited": "মোট ডেবিট",
+  "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
+  "txDetailsShare": "শেয়ার করুন",
+  "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন"
 }

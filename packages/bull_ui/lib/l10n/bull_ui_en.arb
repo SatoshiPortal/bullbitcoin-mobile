@@ -489,5 +489,215 @@
   "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions may take longer to confirm and may not propagate to all nodes.",
   "@sendSubSatVbyteWarning": {
     "description": "Warning shown under the custom fee input when the user picks a fee rate between 0.1 and 1 sat/vByte"
+  },
+  "broadcastSignedTxPageTitle": "Broadcast signed transaction",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "Paste a PSBT or transaction HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Camera",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "@broadcastSignedTxNfcButton": {
+    "description": "Button to receive a signed transaction over NFC"
+  },
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Continue",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Broadcast",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Done",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Tap your Coldcard to receive the signed transaction via NFC",
+  "@broadcastSignedTxColdcardNfcSheetTitle": {
+    "description": "NFC read sheet title for receiving a signed transaction from Coldcard"
+  },
+  "sendSending": "Sending",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "This doesn't look like a valid signed transaction. Make sure you pasted the full PSBT or transaction.",
+  "@broadcastSignedTxErrorInvalidTransaction": {
+    "description": "Shown when pasted/scanned input is not a valid PSBT or raw transaction"
+  },
+  "broadcastSignedTxErrorPsbtFinalization": "The signed transaction could not be finalized. Make sure it contains all required signatures and try again.",
+  "@broadcastSignedTxErrorPsbtFinalization": {
+    "description": "Shown when a signed PSBT cannot be finalized before broadcast"
+  },
+  "broadcastSignedTxErrorInvalidPushTx": "We couldn't read a transaction from this tag. Please try scanning again.",
+  "@broadcastSignedTxErrorInvalidPushTx": {
+    "description": "Shown when an NFC PushTx tag cannot be parsed into a transaction"
+  },
+  "broadcastSignedTxBroadcastError": "We couldn't broadcast your transaction. Check your internet connection and try again.",
+  "@broadcastSignedTxBroadcastError": {
+    "description": "Headline shown when broadcasting a signed transaction fails"
+  },
+  "broadcastSignedTxErrorAlreadyInChain": "This transaction is already in the blockchain. There is nothing left to broadcast.",
+  "@broadcastSignedTxErrorAlreadyInChain": {
+    "description": "Broadcast Transaction error when the node reports the transaction is already confirmed (bitcoind -27)"
+  },
+  "broadcastSignedTxErrorRejected": "The network rejected this transaction. It may be incompletely signed, invalid, or in conflict with another payment.",
+  "@broadcastSignedTxErrorRejected": {
+    "description": "Broadcast Transaction error when the node rejects the transaction (bitcoind -26)"
+  },
+  "broadcastSignedTxErrorOutcomeUnknown": "We couldn't confirm that your transaction was broadcast. Check a block explorer before trying again.",
+  "@broadcastSignedTxErrorOutcomeUnknown": {
+    "description": "Broadcast Transaction error when the failure does not show whether the transaction reached the network"
+  },
+  "broadcastSignedTxErrorNetworkNotEnabled": "Broadcasting on this network is not enabled in the current settings.",
+  "@broadcastSignedTxErrorNetworkNotEnabled": {
+    "description": "Broadcast Transaction error when the app refuses locally to broadcast on a network the settings do not enable"
+  },
+  "coreScreensResolvingInputs": "Resolving transaction inputs…",
+  "@coreScreensResolvingInputs": {
+    "description": "Loading message while resolving transaction input values"
+  },
+  "coreScreensOutputsExceedInputs": "Outputs exceed inputs: this transaction is invalid and the network will reject it.",
+  "@coreScreensOutputsExceedInputs": {
+    "description": "Transaction review alert when a Bitcoin transaction's outputs exceed its inputs"
+  },
+  "coreScreensChangeOutputUnknown": "Change output unknown — all outputs shown equally",
+  "@coreScreensChangeOutputUnknown": {
+    "description": "Info text when change output cannot be identified"
+  },
+  "coreScreensFetchFailed": "Could not fetch transaction {txid} from Electrum.",
+  "@coreScreensFetchFailed": {
+    "description": "Error when transaction fetch fails",
+    "placeholders": {
+      "txid": {
+        "type": "String"
+      }
+    }
+  },
+  "coreScreensNoServersAvailable": "No Electrum servers available.",
+  "@coreScreensNoServersAvailable": {
+    "description": "Error when no Electrum servers are available"
+  },
+  "coreScreensInputResolutionFailed": "Input not found: output {vout} of {parentTxId} does not exist.",
+  "@coreScreensInputResolutionFailed": {
+    "description": "Error when input resolution fails",
+    "placeholders": {
+      "vout": {
+        "type": "int"
+      },
+      "parentTxId": {
+        "type": "String"
+      }
+    }
+  },
+  "sendReviewTotalOutputs": "Total outputs",
+  "@sendReviewTotalOutputs": {
+    "description": "Transaction confirmation: Total outputs"
+  },
+  "transactionDetailLabelTransactionId": "Transaction ID",
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "coreScreensFromLabel": "From",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Unknown",
+  "@coreScreensUnknown": {
+    "description": "Fallback text for unknown values"
+  },
+  "sendReviewInput": "Input {number}",
+  "@sendReviewInput": {
+    "description": "Transaction confirmation: Input {number}",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewOutput": "Output {number}",
+  "@sendReviewOutput": {
+    "description": "Transaction confirmation: Output {number}",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sendToRecipientNumber": "To {number}",
+  "@sendToRecipientNumber": {
+    "description": "Numbered recipient destination label on transaction confirmation",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "sendReviewChange": "Change",
+  "@sendReviewChange": {
+    "description": "Transaction confirmation: Change"
+  },
+  "coreScreensFeeRateLabel": "Fee rate",
+  "@coreScreensFeeRateLabel": {
+    "description": "Label for fee rate row in transaction review"
+  },
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "@coreScreensFeeRateValue": {
+    "description": "Fee rate value with unit",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Combined network and service fees on the swap confirmation screen"
+  },
+  "mempoolServerStatusUnknown": "Unknown",
+  "@mempoolServerStatusUnknown": {
+    "description": "Status label when mempool server status is unknown"
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Transaction details: Fee details"
+  },
+  "coreScreensNetworkFeesLabel": "Network fees",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Transaction details: Total fees"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Transaction details: Fee amounts shown are for this payment."
+  },
+  "sendTotalDebited": "Total debit",
+  "@sendTotalDebited": {
+    "description": "Transaction confirmation: Total debit"
+  },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": {
+    "description": "Generic toast message after copying a value to the clipboard"
+  },
+  "txDetailsShare": "Share",
+  "@txDetailsShare": {
+    "description": "Transaction details: Share"
+  },
+  "viewerViewInExplorer": "View in explorer",
+  "@viewerViewInExplorer": {
+    "description": "Button to open address or transaction in block explorer"
   }
 }

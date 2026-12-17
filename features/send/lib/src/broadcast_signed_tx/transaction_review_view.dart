@@ -2,7 +2,6 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../send_localizations.dart';
 import 'presentation/signed_review.dart';
 import 'presentation/transaction_review_cubit.dart';
 import 'presentation/transaction_review_failure_l10n.dart';
@@ -10,17 +9,11 @@ import 'presentation/transaction_review_state.dart';
 
 /// Facts below the signed-transaction page's own navigation and actions.
 class TransactionReviewView extends StatelessWidget {
-  final String? fromLabel;
-  final String? toLabel;
-  final String? fiatAmount;
   final Widget? feePriorityWidget;
   final Widget? topWidget;
 
   const TransactionReviewView({
     super.key,
-    this.fromLabel,
-    this.toLabel,
-    this.fiatAmount,
     this.feePriorityWidget,
     this.topWidget,
   });
@@ -32,32 +25,22 @@ class TransactionReviewView extends StatelessWidget {
           TransactionReviewInitial() => const BroadcastTransactionReview(
             initial: true,
           ),
-          TransactionReviewLoading() => BroadcastTransactionReview(
+          TransactionReviewLoading() => const BroadcastTransactionReview(
             loading: true,
-            loadingLabel: context.loc.coreScreensResolvingInputs,
           ),
           TransactionReviewLoaded(:final transaction) => _loaded(
-            context,
             SignedReview(context, transaction),
           ),
           TransactionReviewErrorState(:final failure) =>
-            BroadcastTransactionReview(
-              errorMessage: failure.toTranslated(context),
-            ),
+            BroadcastTransactionReview(issue: failure.issue),
         },
       );
 
-  Widget _loaded(BuildContext context, SignedReview review) =>
-      BroadcastTransactionReview(
-        topWidget: topWidget,
-        hero: review.hero(fiat: fiatAmount),
-        details: review.details(fromLabel: fromLabel, toLabel: toLabel),
-        feePriorityWidget: feePriorityWidget,
-        outputsExceedInputsWarning: review.transaction.outputsExceedInputs
-            ? context.loc.coreScreensOutputsExceedInputs
-            : null,
-        changeOutputUnknownWarning: !review.transaction.hasChange
-            ? context.loc.coreScreensChangeOutputUnknown
-            : null,
-      );
+  Widget _loaded(SignedReview review) => BroadcastTransactionReview(
+    topWidget: topWidget,
+    details: review.details(),
+    feePriorityWidget: feePriorityWidget,
+    outputsExceedInputs: review.transaction.outputsExceedInputs,
+    changeOutputUnknown: !review.transaction.hasChange,
+  );
 }

@@ -113,5 +113,78 @@
   "sendEnterRelativeFee": "Εισαγάγετε σχετικό τέλος σε sats/vB",
   "sendSatsPerVB": "sat/vB",
   "sendBelowMinFeeRateError": "Ο ρυθμός τέλους πρέπει να είναι τουλάχιστον 0.1 sat/vB.",
-  "sendSubSatVbyteWarning": "Οι συναλλαγές κάτω από 1 sat/vB ενδέχεται να χρειαστούν περισσότερο χρόνο για επιβεβαίωση και μπορεί να μην διαδοθούν σε όλους τους κόμβους."
+  "sendSubSatVbyteWarning": "Οι συναλλαγές κάτω από 1 sat/vB ενδέχεται να χρειαστούν περισσότερο χρόνο για επιβεβαίωση και μπορεί να μην διαδοθούν σε όλους τους κόμβους.",
+  "broadcastSignedTxPageTitle": "Broadcast υπογεγραμμένη συναλλαγή",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "Paste a PSBT ή συναλλαγή HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Κάμερα",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTxx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Συνεχίστε να συνεχίζετε",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Broadcast",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Έγινε",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Πλησιάστε το Coldcard σας για να λάβετε την υπογεγραμμένη συναλλαγή μέσω NFC",
+  "sendSending": "Αποστολή",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Αυτό δεν μοιάζει με έγκυρη υπογεγραμμένη συναλλαγή. Βεβαιωθείτε ότι επικολλήσατε ολόκληρο το PSBT ή τη συναλλαγή.",
+  "broadcastSignedTxErrorPsbtFinalization": "Δεν ήταν δυνατή η οριστικοποίηση της υπογεγραμμένης συναλλαγής. Βεβαιωθείτε ότι περιέχει όλες τις απαιτούμενες υπογραφές και δοκιμάστε ξανά.",
+  "broadcastSignedTxErrorInvalidPushTx": "Δεν μπορέσαμε να διαβάσουμε συναλλαγή από αυτή την ετικέτα. Δοκιμάστε να σαρώσετε ξανά.",
+  "broadcastSignedTxBroadcastError": "Δεν μπορέσαμε να μεταδώσουμε τη συναλλαγή σας. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
+  "broadcastSignedTxErrorAlreadyInChain": "Αυτή η συναλλαγή βρίσκεται ήδη στο blockchain. Δεν υπάρχει τίποτα άλλο προς μετάδοση.",
+  "broadcastSignedTxErrorRejected": "Το δίκτυο απέρριψε αυτή τη συναλλαγή. Μπορεί να μην είναι πλήρως υπογεγραμμένη, να είναι άκυρη ή να συγκρούεται με άλλη πληρωμή.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Δεν μπορέσαμε να επιβεβαιώσουμε ότι η συναλλαγή σας μεταδόθηκε. Ελέγξτε σε έναν block explorer πριν δοκιμάσετε ξανά.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "Η μετάδοση σε αυτό το δίκτυο δεν είναι ενεργοποιημένη στις τρέχουσες ρυθμίσεις.",
+  "coreScreensResolvingInputs": "Επίλυση εισόδων συναλλαγής...",
+  "coreScreensOutputsExceedInputs": "Οι έξοδοι υπερβαίνουν τις εισόδους: αυτή η συναλλαγή είναι άκυρη και το δίκτυο θα την απορρίψει.",
+  "coreScreensChangeOutputUnknown": "Η έξοδος ρέστων είναι άγνωστη — όλες οι έξοδοι εμφανίζονται ισότιμα",
+  "coreScreensFetchFailed": "Αδυναμία ανάκτησης συναλλαγής {txid} από το Electrum.",
+  "coreScreensNoServersAvailable": "Δεν υπάρχουν διαθέσιμοι Electrum διακομιστές.",
+  "coreScreensInputResolutionFailed": "Η είσοδος δεν βρέθηκε: η έξοδος {vout} του {parentTxId} δεν υπάρχει.",
+  "sendReviewTotalOutputs": "Σύνολο εξόδων",
+  "transactionDetailLabelTransactionId": "Σύνδεση ID",
+  "coreScreensFromLabel": "Από",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Άγνωστο",
+  "sendReviewInput": "Είσοδος {number}",
+  "sendReviewOutput": "Έξοδος {number}",
+  "sendReviewChange": "Ρέστα",
+  "coreScreensFeeRateLabel": "Ποσοστό χρέωσης",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Χρεώσεις",
+  "mempoolServerStatusUnknown": "Άγνωστο",
+  "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
+  "coreScreensNetworkFeesLabel": "Network χρεώσεις",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Σύνολο τελών",
+  "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
+  "sendTotalDebited": "Συνολική χρέωση",
+  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
+  "txDetailsShare": "Κοινοποίηση",
+  "viewerViewInExplorer": "Προβολή στον εξερευνητή"
 }

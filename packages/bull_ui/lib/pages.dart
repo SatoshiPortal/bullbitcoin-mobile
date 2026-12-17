@@ -321,12 +321,13 @@ export 'pages/send/broadcast_scan_qr_page.dart'
     show BroadcastScanProgress, BroadcastScanQrPage;
 export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
-    show NfcSessionPolling, NfcSessionSheet;
+    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
-        BroadcastReviewHeroData,
         BroadcastReviewDetails,
         BroadcastReviewIdentifier,
+        BroadcastReviewIssue,
+        BroadcastSignedTxIssue,
         BroadcastSignedTxPage,
         BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'

@@ -9,7 +9,6 @@ import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_st
 import 'package:send/src/broadcast_signed_tx/presentation/transaction_review_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/router.dart';
 import 'package:send/src/broadcast_signed_tx/transaction_review_view.dart';
-import 'package:send/src/send_localizations.dart';
 import 'package:sync/sync.dart' show BitcoinTx;
 
 class BroadcastSignedTxView extends StatelessWidget {
@@ -29,20 +28,11 @@ class BroadcastSignedTxView extends StatelessWidget {
     return BlocBuilder<BroadcastSignedTxCubit, BroadcastSignedTxState>(
       builder: (context, state) {
         final cubit = context.read<BroadcastSignedTxCubit>();
-        final loc = context.loc;
         final transaction = state.transaction;
         final forSend = state.unsignedPsbt != null;
 
         return BroadcastSignedTxPage(
-          title: loc.broadcastSignedTxPageTitle,
-          pasteHint: loc.broadcastSignedTxPasteHint,
-          cameraLabel: loc.broadcastSignedTxCameraButton,
-          nfcLabel: loc.broadcastSignedTxNfcButton,
-          pushTxLabel: loc.broadcastSignedTxPushTxButton,
-          broadcastLabel: forSend
-              ? loc.continueButton
-              : loc.broadcastSignedTxBroadcast,
-          doneLabel: loc.broadcastSignedTxDoneButton,
+          forSend: forSend,
           onBack: () => context.pop(),
           onPaste: cubit.tryParseTransaction,
           onCamera: () {
@@ -51,13 +41,13 @@ class BroadcastSignedTxView extends StatelessWidget {
           },
           onNfc: () => NfcBottomSheet.showReadNfc(
             context: context,
-            title: loc.broadcastSignedTxColdcardNfcSheetTitle,
+            prompt: const NfcSessionPrompt.signedColdcardTransaction(),
             onDataReceived: (payload) => cubit.onQrScanned(payload),
           ),
           onScanPushTx: () =>
               context.pushNamed(BroadcastSignedTxRoute.broadcastScanNfc.name),
           onDone: () => onDone(context),
-          error: state.failure?.toTranslated(context),
+          error: state.failure?.issue,
           review: transaction != null && !state.isBroadcasted
               ? BlocProvider(
                   create: (_) => createReview(),
@@ -66,7 +56,7 @@ class BroadcastSignedTxView extends StatelessWidget {
               : null,
           successImage: state.isBroadcasted ? successImage : null,
           showPushTx: state.pushTxUri != null && !forSend,
-          broadcastingLabel: state.isBroadcasting ? loc.sendSending : null,
+          broadcasting: state.isBroadcasting,
           onSharePushTx: state.isBroadcasting ? null : cubit.pushTxUri,
           onBroadcast: state.isBroadcasting
               ? null

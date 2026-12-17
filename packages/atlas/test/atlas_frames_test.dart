@@ -1909,31 +1909,17 @@ void main() {
   });
 
   testWidgets(
-    'broadcast rejects other input and reviews only the signed fixture',
+    'broadcast reviews fixed data without a paste or broadcast action',
     (tester) async {
-      final messenger = tester.binding.defaultBinaryMessenger;
-      var clipboard = 'unrecognized transaction';
-      messenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async =>
-            call.method == 'Clipboard.getData' ? {'text': clipboard} : null,
-      );
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
       final entry = entryOf('send-broadcast');
-      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await pumpVariant(tester, entry.id, 'review');
       final review = find.byType(BroadcastTransactionReview);
-      await tester.tap(find.byTooltip('Paste'));
-      await tester.pumpAndSettle();
-      expect(find.text(sendDemoInvalidTransaction), findsOneWidget);
-      expect(review, findsNothing);
-
-      clipboard = sendDemoSignedTransaction;
-      await tester.tap(find.byTooltip('Paste'));
-      await tester.pumpAndSettle();
-      expect(find.text(sendDemoInvalidTransaction), findsNothing);
       expect(review, findsOneWidget);
+      final page = tester.widget<BroadcastSignedTxPage>(
+        find.byType(BroadcastSignedTxPage),
+      );
+      expect(page.onPaste, isNull);
+      expect(page.onBroadcast, isNull);
       final items = tester.widgetList<BullDetailsTableItem>(
         find.descendant(
           of: review,
@@ -1969,10 +1955,6 @@ void main() {
       await tester.tap(find.byTooltip('Show this amount in BTC'));
       await tester.pumpAndSettle();
       expect(find.text('−0.00125'), findsOneWidget);
-      await tester.tap(find.text('BROADCAST'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(review, findsOneWidget);
     },
   );
 
@@ -2002,7 +1984,7 @@ void main() {
     });
   }
 
-  testWidgets('broadcast variant changes discard pasted input in place', (
+  testWidgets('broadcast variants change without leaving the route', (
     tester,
   ) async {
     final entry = entryOf('send-broadcast');
@@ -2021,31 +2003,26 @@ void main() {
         ),
       ),
     );
-    final frameState = tester.state(find.byWidget(frame));
     final page = find.byType(BroadcastSignedTxPage);
     final review = find.byType(BroadcastTransactionReview);
     final input = find.text('Paste a PSBT or transaction HEX');
     Future<void> choose(String value) async {
       variant.value = value;
       await tester.pumpAndSettle();
-      expect(tester.state(find.byWidget(frame)), same(frameState));
       expect(_location(tester), entry.path);
     }
 
-    tester.widget<BroadcastSignedTxPage>(page).onPaste('unrecognized input');
-    await tester.pumpAndSettle();
-    expect(find.text(sendDemoInvalidTransaction), findsOneWidget);
+    await choose('invalid');
+    expect(
+      tester.widget<BroadcastSignedTxPage>(page).error,
+      BroadcastSignedTxIssue.invalidTransaction,
+    );
     await choose('review');
-    expect(find.text(sendDemoInvalidTransaction), findsNothing);
+    expect(tester.widget<BroadcastSignedTxPage>(page).error, isNull);
     expect(review, findsOneWidget);
 
     await choose('input');
     expect(input, findsOneWidget);
-    tester
-        .widget<BroadcastSignedTxPage>(page)
-        .onPaste(sendDemoSignedTransaction);
-    await tester.pumpAndSettle();
-    expect(review, findsOneWidget);
     await choose('success');
     await choose('input');
     expect(review, findsNothing);

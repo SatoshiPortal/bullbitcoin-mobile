@@ -1,25 +1,20 @@
-import 'package:send/src/send_localizations.dart';
+import 'package:bull_ui/pages.dart' show BroadcastSignedTxIssue;
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
-import 'package:flutter/widgets.dart';
 
 /// User-facing, localized message for each [BroadcastSignedTxFailure]. The
 /// `sealed` switch makes a missing message a compile error. Never returns the
 /// raw `logMessage`.
 extension BroadcastSignedTxFailureL10n on BroadcastSignedTxFailure {
-  String toTranslated(BuildContext context) => switch (this) {
-    InvalidTransactionFailure() =>
-      context.loc.broadcastSignedTxErrorInvalidTransaction,
-    PsbtFinalizationFailure() =>
-      context.loc.broadcastSignedTxErrorPsbtFinalization,
-    InvalidPushTxFailure() => context.loc.broadcastSignedTxErrorInvalidPushTx,
-    BroadcastFailedFailure() => context.loc.broadcastSignedTxBroadcastError,
-    TransactionAlreadyInChainFailure() =>
-      context.loc.broadcastSignedTxErrorAlreadyInChain,
-    TransactionRejectedFailure() => context.loc.broadcastSignedTxErrorRejected,
-    BroadcastOutcomeUnknownFailure() =>
-      context.loc.broadcastSignedTxErrorOutcomeUnknown,
+  BroadcastSignedTxIssue get issue => switch (this) {
+    InvalidTransactionFailure() => BroadcastSignedTxIssue.invalidTransaction,
+    PsbtFinalizationFailure() => BroadcastSignedTxIssue.psbtFinalization,
+    InvalidPushTxFailure() => BroadcastSignedTxIssue.invalidPushTx,
+    BroadcastFailedFailure() => BroadcastSignedTxIssue.failed,
+    TransactionAlreadyInChainFailure() => BroadcastSignedTxIssue.alreadyInChain,
+    TransactionRejectedFailure() => BroadcastSignedTxIssue.rejected,
+    BroadcastOutcomeUnknownFailure() => BroadcastSignedTxIssue.outcomeUnknown,
     BroadcastNetworkNotEnabledFailure() =>
-      context.loc.broadcastSignedTxErrorNetworkNotEnabled,
-    BroadcastUnexpectedFailure() => context.loc.oopsSomethingWentWrong,
+      BroadcastSignedTxIssue.networkNotEnabled,
+    BroadcastUnexpectedFailure() => BroadcastSignedTxIssue.unexpected,
   };
 }

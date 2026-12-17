@@ -1,5 +1,5 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ImportHardwarePage;
+import 'package:bull_ui/pages.dart' show ImportHardwarePage, NfcSessionPrompt;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
 import 'package:bull_logger/bull_logger.dart';
@@ -84,7 +84,9 @@ class ImportColdcardView extends StatelessWidget {
           label: context.loc.scanNfcButton,
           onPressed: () => NfcBottomSheet.showReadNfc(
             context: context,
-            title: context.loc.importColdcardScanNfcSheetTitle(deviceName),
+            prompt: NfcSessionPrompt.custom(
+              context.loc.importColdcardScanNfcSheetTitle(deviceName),
+            ),
             onDataReceived: (payload) => _handleNfcData(context, payload),
           ),
         ),

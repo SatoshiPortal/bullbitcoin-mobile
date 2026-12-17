@@ -114,5 +114,81 @@
   "sendEnterRelativeFee": "Relative fee sats/vB mein daalo",
   "sendSatsPerVB": "sat/vB",
   "sendBelowMinFeeRateError": "Fee rate kam se kam 0.1 sat/vB honi chahiye.",
-  "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte."
+  "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte.",
+  "broadcastSignedTxPageTitle": "Signed transaction broadcast karo",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "PSBT ya transaction HEX paste karo",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Camera",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Aage Badho",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Broadcast Karo",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Ho Gaya",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Signed transaction NFC se receive karne ke liye apna Coldcard tap karo",
+  "sendSending": "Bheja Ja Raha Hai",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Yeh valid signed transaction nahi lagta. Pakka karein ki aapne poora PSBT ya transaction paste kiya hai.",
+  "broadcastSignedTxErrorPsbtFinalization": "Signed transaction ko final nahin kiya ja saka. Pakka karen ki ismein sabhi zaroori signatures hain, phir dobara koshish karen.",
+  "broadcastSignedTxErrorInvalidPushTx": "Hum is tag se koi transaction nahi padh sake. Kripya phir se scan karein.",
+  "broadcastSignedTxBroadcastError": "Hum aapka transaction broadcast nahi kar sake. Apna internet connection jaanchein aur phir se koshish karein.",
+  "broadcastSignedTxErrorAlreadyInChain": "Yeh transaction pehle se hi blockchain mein hai. Broadcast karne ke liye kuch bhi baaki nahin hai.",
+  "broadcastSignedTxErrorRejected": "Network ne is transaction ko reject kar diya. Yeh adhoora signed, invalid, ya kisi doosre payment se conflict mein ho sakta hai.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Hum confirm nahin kar sake ki aapka transaction broadcast hua. Dobara try karne se pehle kisi block explorer mein check karein.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "Maujooda settings mein is network par broadcast enabled nahin hai.",
+  "coreScreensResolvingInputs": "Transaction inputs resolve ho rahe hain...",
+  "coreScreensOutputsExceedInputs": "Outputs inputs se zyada hain: yeh transaction invalid hai aur network ise reject kar dega.",
+  "coreScreensChangeOutputUnknown": "Change output pata nahi hai — sabhi outputs barabar dikhaye gaye hain",
+  "coreScreensFetchFailed": "Electrum se transaction {txid} fetch nahi ho saka.",
+  "coreScreensNoServersAvailable": "Koi Electrum server uplabdh nahi hai.",
+  "coreScreensInputResolutionFailed": "Input nahi mila: {parentTxId} ka output {vout} exist nahi karta.",
+  "sendReviewTotalOutputs": "Kul outputs",
+  "transactionDetailLabelTransactionId": "Transaction ID",
+  "coreScreensFromLabel": "Se",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Unknown",
+  "sendReviewInput": "Input {number}",
+  "sendReviewOutput": "Output {number}",
+  "sendReviewChange": "Vapasi rashi",
+  "coreScreensFeeRateLabel": "Fee Rate",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Fees",
+  "mempoolServerStatusUnknown": "Pata Nahi",
+  "@mempoolServerStatusUnknown": {
+    "description": "Status label when mempool server status is unknown"
+  },
+  "txDetailsFeeDetails": "Fees ki jaankari",
+  "coreScreensNetworkFeesLabel": "Network fees",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
+  "sendTotalDebited": "Kul debit",
+  "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "txDetailsShare": "Share karein",
+  "viewerViewInExplorer": "Explorer mein dekho"
 }

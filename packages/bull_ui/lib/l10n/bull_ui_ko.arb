@@ -113,5 +113,78 @@
   "sendEnterRelativeFee": "Sats/vB에 상대적인 요금을 입력하십시오",
   "sendSatsPerVB": "통계/VB",
   "sendBelowMinFeeRateError": "수수료율은 최소 0.1 sat/vB 이상이어야 합니다.",
-  "sendSubSatVbyteWarning": "1 sat/vB 미만의 트랜잭션은 확인되는 데 시간이 더 걸릴 수 있으며 모든 노드에 전파되지 않을 수 있습니다."
+  "sendSubSatVbyteWarning": "1 sat/vB 미만의 트랜잭션은 확인되는 데 시간이 더 걸릴 수 있으며 모든 노드에 전파되지 않을 수 있습니다.",
+  "broadcastSignedTxPageTitle": "방송 서명 거래",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "PSBT 또는 거래 HEX를 붙여",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "관련 기사",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "푸시Tx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "계속하기",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "- 연혁",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "한국어",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Coldcard를 태그하여 NFC로 서명된 트랜잭션을 받으세요",
+  "sendSending": "제품정보",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
+  "broadcastSignedTxErrorPsbtFinalization": "서명된 거래를 완료할 수 없습니다. 필요한 모든 서명이 포함되어 있는지 확인한 후 다시 시도하세요.",
+  "broadcastSignedTxErrorInvalidPushTx": "이 태그에서 거래를 읽을 수 없습니다. 다시 스캔해 주세요.",
+  "broadcastSignedTxBroadcastError": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
+  "broadcastSignedTxErrorAlreadyInChain": "이 거래는 이미 블록체인에 있습니다. 더 이상 브로드캐스트할 것이 없습니다.",
+  "broadcastSignedTxErrorRejected": "네트워크가 이 거래를 거부했습니다. 서명이 완전하지 않거나, 유효하지 않거나, 다른 결제와 충돌할 수 있습니다.",
+  "broadcastSignedTxErrorOutcomeUnknown": "거래가 브로드캐스트되었는지 확인할 수 없습니다. 다시 시도하기 전에 블록 탐색기에서 확인하세요.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "현재 설정에서는 이 네트워크에서 브로드캐스트가 활성화되어 있지 않습니다.",
+  "coreScreensResolvingInputs": "거래 입력을 확인하는 중...",
+  "coreScreensOutputsExceedInputs": "출력이 입력을 초과합니다. 이 거래는 유효하지 않으며 네트워크에서 거부됩니다.",
+  "coreScreensChangeOutputUnknown": "거스름돈 출력을 알 수 없음 — 모든 출력이 동일하게 표시됩니다",
+  "coreScreensFetchFailed": "Electrum에서 거래 {txid}를 가져올 수 없습니다.",
+  "coreScreensNoServersAvailable": "사용 가능한 Electrum 서버가 없습니다.",
+  "coreScreensInputResolutionFailed": "입력을 찾을 수 없음: {parentTxId}의 출력 {vout}이 존재하지 않습니다.",
+  "sendReviewTotalOutputs": "출력 합계",
+  "transactionDetailLabelTransactionId": "거래 ID",
+  "coreScreensFromLabel": "내 계정",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "알 수 없음",
+  "sendReviewInput": "입력 {number}",
+  "sendReviewOutput": "출력 {number}",
+  "sendReviewChange": "거스름돈",
+  "coreScreensFeeRateLabel": "수수료율",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "수수료",
+  "mempoolServerStatusUnknown": "알 수 없음",
+  "txDetailsFeeDetails": "수수료 내역",
+  "coreScreensNetworkFeesLabel": "네트워크 수수료",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "총 수수료",
+  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
+  "sendTotalDebited": "총 출금액",
+  "copiedToClipboard": "클립보드에 복사되었습니다",
+  "txDetailsShare": "공유",
+  "viewerViewInExplorer": "탐색기에서 보기"
 }
