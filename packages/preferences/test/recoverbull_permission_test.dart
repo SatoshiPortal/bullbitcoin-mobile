@@ -189,4 +189,33 @@ void main() {
       ),
     );
   });
+
+  test(
+    'consent follows the effective network of unauthorized testnet',
+    () async {
+      await settings(environment: 'testnet');
+      final server = Uri.parse(serverA);
+
+      expect(
+        await preferences.recoverBull.setPermission(
+          true,
+          server: server,
+          environment: Environment.testnet,
+        ),
+        isA<Err<void, PreferencesFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<PreferencesContextChangedFailure>(),
+        ),
+      );
+      expect(
+        await preferences.recoverBull.setPermission(
+          true,
+          server: server,
+          environment: Environment.mainnet,
+        ),
+        isA<Ok<void, PreferencesFailure>>(),
+      );
+    },
+  );
 }
