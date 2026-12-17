@@ -21,9 +21,14 @@ GoRoute paymentRoute({
   required void Function(BuildContext, WalletKey) openCoins,
   required Widget Function(OrderSwapRecord) orderUnderReview,
   required ImageProvider successImage,
+  String? Function()? silentRedirect,
 }) => GoRoute(
   name: SendRoute.send.name,
   path: SendRoute.send.path,
+  redirect: (_, state) => switch (state.extra) {
+    SendRouteArgs(isSpMode: true) => silentRedirect?.call(),
+    _ => null,
+  },
   builder: (context, state) {
     final args = switch (state.extra) {
       final SendRouteArgs args => args,

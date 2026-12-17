@@ -1,7 +1,8 @@
 import 'package:bitcoin_price/testing.dart';
 import 'package:preferences/preferences.dart';
-import 'package:bull_ui/bull_ui.dart' show BullPickerChip;
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:bull_ui/bull_ui.dart'
+    show BullGlyph, BullGlyphShape, BullListRow, BullPickerChip;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:settings/testing.dart';
@@ -16,9 +17,10 @@ SettingsState _settingsState({
   bool revokeSpFailed = false,
   bool superuser = true,
   bool devMode = true,
+  Environment environment = Environment.mainnet,
 }) => SettingsState(
   storedSettings: SettingsEntity(
-    environment: Environment.mainnet,
+    environment: environment,
     bitcoinUnit: BitcoinUnit.sats,
     currencyCode: 'USD',
     isSuperuser: superuser,
@@ -30,6 +32,7 @@ SettingsState _settingsState({
 Widget _buildPage({
   required SettingsCubit settingsCubit,
   List<WidgetBuilder> switches = const [],
+  bool dangerZone = false,
 }) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
   localizationsDelegates: settingsTestLocalizationsDelegates,
@@ -47,7 +50,7 @@ Widget _buildPage({
         ],
         child: DeveloperSwitchesScope(
           switches: switches,
-          child: const AppSettingsView(),
+          child: dangerZone ? const DangerZoneView() : const AppSettingsView(),
         ),
       );
     },
@@ -68,22 +71,28 @@ void main() {
   setUp(() {
     settingsCubit = _MockSettingsCubit();
     when(() => settingsCubit.state).thenReturn(_settingsState());
+    when(settingsCubit.checkSpWalletSetup).thenAnswer((_) async {});
   });
 
   // Tall enough that the settings list lays out without overflowing.
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    bool dangerZone = false,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(_buildPage(settingsCubit: settingsCubit));
+    await tester.pumpWidget(
+      _buildPage(settingsCubit: settingsCubit, dangerZone: dangerZone),
+    );
   }
 
   testWidgets('a failed silent payments revoke is surfaced', (tester) async {
     when(() => settingsCubit.stream)
         .thenAnswer((_) => Stream.value(_settingsState(revokeSpFailed: true)));
 
-    await pumpScreen(tester);
+    await pumpScreen(tester, dangerZone: true);
     when(() => settingsCubit.state)
         .thenReturn(_settingsState(revokeSpFailed: true));
     await tester.pump();
@@ -114,6 +123,7 @@ void main() {
       await tester.pumpWidget(
         _buildPage(
           settingsCubit: settingsCubit,
+          dangerZone: true,
           switches: [(_) => const Text('Owned switch')],
         ),
       );
@@ -133,7 +143,7 @@ void main() {
     expect(find.text('Dark Mode'), findsOneWidget);
     final darkMode = find.ancestor(
       of: find.text('Dark Mode'),
-      matching: find.byType(ListTile),
+      matching: find.byType(BullListRow),
     );
     final toggle = find.descendant(of: darkMode, matching: find.byType(Switch));
     // The page runs the light theme, so the switch reads off.
@@ -156,15 +166,21 @@ void main() {
     expect(find.text('Payment animations'), findsOneWidget);
     expect(
       find.text('When off, payments open their details directly.'),
-      findsOneWidget,
+      findsNothing,
     );
     final tile = find.ancestor(
       of: find.text('Payment animations'),
-      matching: find.byType(ListTile),
+      matching: find.byType(BullListRow),
     );
     final toggle = find.descendant(of: tile, matching: find.byType(Switch));
+    for (final row in tester.widgetList<BullListRow>(
+      find.byType(BullListRow),
+    )) {
+      expect(row.subtitle, isNull, reason: row.title);
+    }
     expect(tester.widget<Switch>(toggle).value, isTrue);
 
+    await tester.ensureVisible(toggle);
     await tester.tap(toggle);
     verify(() => settingsCubit.toggleShowPaymentAnimations(false)).called(1);
   });
@@ -198,14 +214,15 @@ void main() {
       containsAllInOrder([
         'Language',
         'Currency',
-        'Enter amounts in',
+        'Bitcoin unit',
+        'Default amount input',
         'Shortcuts',
         'Security PIN',
-        'Tor Settings',
-        'Dark Mode',
         'Screen Privacy',
-        'Payment animations',
+        'Tor',
         'Permissions',
+        'Dark Mode',
+        'Payment animations',
       ]),
     );
     expect(find.text('Share usage statistics'), findsNothing);
@@ -224,4 +241,109 @@ void main() {
     );
     expect(chip.value, 'USD');
   });
+
+  testWidgets('Bitcoin unit selection uses the failure-reporting command', (
+    tester,
+  ) async {
+    when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => settingsCubit.setBitcoinUnit(BitcoinUnit.btc))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => settingsCubit.toggleSatsUnit(false)).thenAnswer((_) async {});
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Bitcoin unit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BTC'));
+    await tester.pumpAndSettle();
+
+    verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+  });
+
+  for (final environment in [Environment.testnet, Environment.regtest]) {
+    testWidgets('Danger Zone keeps shared columns on $environment', (
+      tester,
+    ) async {
+      when(() => settingsCubit.state)
+          .thenReturn(_settingsState(environment: environment));
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      await tester.pumpWidget(
+        _buildPage(
+          settingsCubit: settingsCubit,
+          dangerZone: true,
+          switches: [
+            (_) => SettingsExperimentalFeatureRow(
+              icon: environment == Environment.regtest
+                  ? Icons.account_balance_wallet_outlined
+                  : Icons.visibility_off_outlined,
+              title: environment == Environment.regtest
+                  ? 'Ark'
+                  : 'Silent Payments',
+              openLabel: 'Open feature',
+              enabled: true,
+              onOpen: () {},
+              onChanged: (_) {},
+            ),
+            (_) => SettingsListRow(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Data backup',
+              trailing: SettingsSwitchControl(value: false, onChanged: (_) {}),
+            ),
+          ],
+        ),
+      );
+      final titles = [
+        'Experimental features',
+        if (environment == Environment.regtest) 'Ark' else 'Silent Payments',
+        'Data backup',
+        if (environment == Environment.testnet) 'Exchange testnet credentials',
+        'Network',
+        'Seed Viewer',
+        'BIP85 Deterministic Entropies',
+      ];
+      Finder row(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byType(BullListRow),
+      );
+      final left = tester.getTopLeft(find.text(titles.first)).dx;
+      final firstIcon = tester
+          .getTopLeft(
+            find
+                .descendant(of: row(titles.first), matching: find.byType(Icon))
+                .first,
+          )
+          .dx;
+      final right = tester.getTopRight(row(titles.first)).dx;
+      var previousY = double.negativeInfinity;
+      for (final title in titles) {
+        final y = tester.getTopLeft(find.text(title)).dy;
+        expect(y, greaterThan(previousY), reason: title);
+        previousY = y;
+        expect(tester.getTopLeft(find.text(title)).dx, left, reason: title);
+        expect(
+          tester
+              .getTopLeft(
+                find
+                    .descendant(of: row(title), matching: find.byType(Icon))
+                    .first,
+              )
+              .dx,
+          firstIcon,
+          reason: title,
+        );
+        final item = tester.widget<BullListRow>(row(title));
+        final control = switch (item.trailing) {
+          final trailing? => find.byWidget(trailing),
+          null => find.descendant(
+            of: row(title),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is BullGlyph &&
+                  widget.shape == BullGlyphShape.chevronRight,
+            ),
+          ),
+        };
+        expect(tester.getTopRight(control).dx, right, reason: title);
+      }
+    });
+  }
 }

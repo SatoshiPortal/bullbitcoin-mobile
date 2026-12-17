@@ -279,6 +279,7 @@ class AppLocator {
     bool startAutoswapWatcher = true,
     String? arkFundingDatabasePath,
     bool initializeArkFunding = false,
+    bool arkProfileAdmitted = false,
     RegtestElectrumProfile? regtestProfile,
     Future<Result<void, Failure>> Function(
       Preferences,
@@ -538,7 +539,14 @@ class AppLocator {
       locator,
       initializeNew: initializeArkFunding && installation.wasNeverProvisioned,
     );
-    final silent = AppRouter.mountSilent(
+    locator.registerSingleton(
+      await ArkExperimental.open(
+        locator<Preferences>(),
+        profileAdmitted: arkProfileAdmitted,
+      ),
+      dispose: (availability) => availability.close(),
+    );
+    final silent = await AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
       shareIdentifier: BullIdentifierShare.share,
@@ -584,6 +592,8 @@ class AppLocator {
         payjoin: locator<PayjoinPolicyAccess>(),
         backgroundSchedule: locator<BackgroundSchedule>(),
         notificationChannelId: PaymentNotifications.channelId,
+        arkExperimental: locator<ArkExperimental>(),
+        silentExperimental: silent.experimental,
         developerSwitches: [
           (context) => locator.isRegistered<BackupMetadataFeature>()
               ? locator<BackupMetadataFeature>().developerSwitch(context)
@@ -760,6 +770,7 @@ class AppLocator {
     locator.registerSingleton(
       NetworkFeature.mount(
         services: locator,
+        logs: LogsFeature.settingsEntry,
         silent: locator<Silent>(),
         preferences: locator<Preferences>(),
         inventory: inventory,

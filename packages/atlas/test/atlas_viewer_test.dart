@@ -190,7 +190,7 @@ void main() {
     expect(find.text('App atlas'), findsOneWidget);
     expect(
       find.text(
-        '136 routing-table entries · 15 flows · '
+        '138 routing-table entries · 15 flows · '
         'generated from packages/atlas/manifest.yaml',
       ),
       findsOneWidget,
@@ -317,7 +317,9 @@ void main() {
     );
     expect(
       find.text(
-        'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
+        atlasEntries
+            .singleWhere((entry) => entry.id == 'exchange-secure-upload')
+            .source,
       ),
       findsOneWidget,
     );

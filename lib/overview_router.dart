@@ -15,7 +15,6 @@ import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
 import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
-import 'package:primitives/primitives.dart' show NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
 import 'package:receive/routes.dart';
@@ -116,15 +115,20 @@ abstract final class OverviewRouter {
             onOpenSilent: () => SilentNavigation.openWallet(context),
             ark: (refresh, scope) {
               if (arkHost == null) return const SizedBox.shrink();
-              return NetworkCapabilityVisibility(
-                capability: NetworkCapability.ark,
-                child: ArkHomeCard(
-                  key: ValueKey(scope),
-                  host: arkHost,
-                  refresh: refresh,
-                  scope: scope,
-                  buildCard: overviewArkCard,
-                ),
+              final card = ArkHomeCard(
+                key: ValueKey(scope),
+                host: arkHost,
+                refresh: refresh,
+                scope: scope,
+                buildCard: overviewArkCard,
+              );
+              final availability = arkHost.availability;
+              if (availability == null) return card;
+              return ValueListenableBuilder(
+                valueListenable: availability,
+                builder: (_, enabled, child) =>
+                    enabled && child != null ? child : const SizedBox.shrink(),
+                child: card,
               );
             },
             bottomActions: OverviewWalletButtons.home(

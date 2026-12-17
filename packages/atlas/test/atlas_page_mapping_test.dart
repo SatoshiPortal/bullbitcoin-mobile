@@ -99,6 +99,8 @@ const Map<String, Type> _expectedPages = {
 
   // Settings
   'settings-hub': SettingsHubPage,
+  'settings-about': SettingsListPage,
+  'settings-danger-zone': SettingsListPage,
   'settings-app': SettingsListPage,
   'settings-wallet': SettingsListPage,
   'settings-electrum': NetworkSettingsPage,
@@ -127,14 +129,14 @@ const Map<String, Type> _expectedPages = {
   'move-swap': SwapPage,
   'move-swap-confirm': SwapConfirmPage,
   'activity-swap': TransactionDetailsStatusSwitcher,
-  'move-swap-settings': SwapSettingsPage,
+  'move-swap-settings': SwapsSettingsPage,
   'move-swap-rescue': SwapRescuePage,
   'move-swap-restore': SwapRestorePage,
   'move-autoswap': AutoSwapSettingsPage,
 
   // Exchange
   'exchange-buy-accelerate': ExchangeAcceleratePage,
-  'exchange-access': ExchangeAccessPage,
+  'exchange-access': ExchangeSettingsPage,
   'exchange-account-info': ExchangeAccountInfoPage,
   'exchange-app-settings': ExchangeAppSettingsPage,
   'exchange-auth': ExchangeAuthPage,
@@ -215,7 +217,11 @@ void main() {
       await pumpFrame(tester, build(entryOf(id)));
       if (const {
         'accounts-wallet',
+        'tools-sp-coins',
+        'tools-sp-header-validation',
         'tools-sp-receive',
+        'tools-sp-scan',
+        'tools-sp-transaction',
         'move-swap',
         'move-swap-confirm',
       }.contains(id)) {

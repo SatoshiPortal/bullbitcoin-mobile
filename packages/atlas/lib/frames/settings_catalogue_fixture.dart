@@ -26,49 +26,78 @@ final class SettingsCatalogueEntry {
   List<String> get path => ['Settings', ...sections, title];
   Iterable<String> get terms => [...path, ...keywords.split('|')];
 
-  void open(BuildContext context) {
+  void open(BuildContext context, {bool accountReady = false}) {
     if (atlasEntryById(id)?.path != null) {
-      AtlasLink.open(context, id);
+      AtlasLink.open(
+        context,
+        id,
+        queryParameters: {
+          if (accountReady && id == 'exchange-access') 'accountReady': 'true',
+        },
+      );
     } else {
       showAtlasNotice(context, '$title is not available in the atlas.');
     }
   }
 }
 
-const _app = ['App'];
+const _general = ['App', 'General'];
+const _security = ['App', 'Security'];
+const _appearance = ['App', 'Appearance'];
 const _wallet = ['Wallet'];
-const _backup = ['Backup'];
-const _permissions = ['App', 'Permissions'];
+const _payments = ['Wallet', 'Payments'];
+const _servers = ['Wallet', 'Servers'];
+const _money = ['Backup', 'Money backup'];
+const _dataBackup = ['Backup', 'Data backup'];
+const _permissions = ['App', 'Security', 'Permissions'];
 
-bool settingsAccountReady(BuildContext context) {
+const arkSettingsEntry = SettingsCatalogueEntry(
+  'ark-root',
+  'Ark',
+  Icons.account_balance_wallet_outlined,
+  'ark wallet',
+  sections: ['Danger Zone', 'Experimental'],
+);
+
+const metadataSettingsEntry = SettingsCatalogueEntry(
+  'backup-data-backup',
+  'Metadata',
+  Icons.cloud_sync_outlined,
+  'data backup|notes|history',
+  sections: _dataBackup,
+);
+
+SettingsCatalogueEntry silentPaymentsSettingsEntry(BuildContext context) =>
+    SettingsCatalogueEntry(
+      AtlasFixtureVariants.of(context, 'settings-danger-zone') ==
+              'silent-configured'
+          ? 'tools-sp-settings'
+          : 'tools-sp-setup',
+      'Silent Payments',
+      Icons.visibility_off_outlined,
+      'create silent payments wallet|silent payments wallet settings',
+      sections: const ['Danger Zone', 'Experimental'],
+    );
+
+bool settingsFixtureRegtest(BuildContext context) =>
+    (GoRouterState.of(context).uri.queryParameters['walletNetwork'] ??
+        Uri.base.queryParameters['walletNetwork']) ==
+    'regtest';
+
+String settingsExchangeVariant(BuildContext context) {
   final pathReady =
       GoRouterState.of(context).uri.queryParameters['accountReady'] == 'true';
   return AtlasFixtureVariants.of(
-        context,
-        'settings-hub',
-        fallback: pathReady ? 'signed-in' : 'signed-out',
-      ) ==
-      'signed-in';
+    context,
+    'settings-hub',
+    fallback: pathReady ? 'signed-in' : 'signed-out',
+  );
 }
 
-Iterable<SettingsCatalogueEntry> settingsCatalogueFor({
-  required bool accountReady,
-}) sync* {
-  for (final item in _settingsCatalogue) {
-    yield item;
-    if (accountReady && item.id == 'exchange-access') {
-      yield const SettingsCatalogueEntry(
-        'exchange-settings',
-        'Account Settings',
-        Icons.account_circle_outlined,
-        'Account Settings',
-        home: true,
-      );
-    }
-  }
-}
+bool settingsAccountReady(BuildContext context) =>
+    settingsExchangeVariant(context) == 'signed-in';
 
-const _settingsCatalogue = [
+const settingsCatalogue = [
   SettingsCatalogueEntry(
     'settings-app',
     'App',
@@ -85,31 +114,31 @@ const _settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'backup-options',
-    'Start Backup',
+    'Recovery phrase',
     Icons.save_as,
     'create backup|save backup|back up wallet',
-    sections: _backup,
+    sections: _money,
   ),
   SettingsCatalogueEntry(
     'backup-recoverbull',
-    'Recoverbull',
+    'Encrypted vault',
     Icons.cloud_circle,
     'encrypted backup|cloud backup|encrypted vault|vault recovery',
-    sections: _backup,
+    sections: _money,
   ),
   SettingsCatalogueEntry(
     'tools-labels',
     'Labels',
     Icons.sell,
-    'wallet labels|transaction labels|BIP329|import labels|export labels',
-    sections: _backup,
+    'wallet labels|transaction labels|BIP329|import labels|export labels|notes|history',
+    sections: _dataBackup,
   ),
   SettingsCatalogueEntry(
     'activity-export',
-    'Transaction History',
+    'Transactions',
     Icons.file_download,
-    'export transactions|transaction export|CSV|wallet history',
-    sections: _backup,
+    'export transactions|transaction export|CSV|wallet history|notes|transaction history',
+    sections: _dataBackup,
   ),
   SettingsCatalogueEntry(
     'settings-wallet',
@@ -127,14 +156,14 @@ const _settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'terms-of-service',
-    'Terms of Service',
+    'Terms of service',
     Icons.description,
     'terms and conditions|legal|user agreement|TOS',
-    home: true,
+    sections: ['About'],
   ),
   SettingsCatalogueEntry(
     'settings-service-status',
-    'Service Status',
+    'Status',
     Icons.monitor_heart,
     'service health|system status|online|outage',
     home: true,
@@ -144,6 +173,13 @@ const _settingsCatalogue = [
     'Logs',
     Icons.article,
     'debug logs|diagnostic logs|app logs|export logs',
+    sections: ['Status'],
+  ),
+  SettingsCatalogueEntry(
+    'settings-about',
+    'About',
+    Icons.info_outline,
+    'GitHub|source code|terms',
     home: true,
   ),
   SettingsCatalogueEntry(
@@ -151,18 +187,18 @@ const _settingsCatalogue = [
     'Source code',
     Icons.code,
     'GitHub',
-    home: true,
+    sections: ['About'],
   ),
   SettingsCatalogueEntry(
     'import-home',
-    'Import Wallet',
+    'Add a wallet',
     Icons.sim_card_download,
     'add wallet|recover wallet|import mnemonic|watch-only wallet|hardware wallet',
     sections: _wallet,
   ),
   SettingsCatalogueEntry(
     'send-broadcast',
-    'Broadcast Transaction',
+    'Broadcast a transaction',
     Icons.satellite_alt,
     'broadcast signed transaction|push transaction|raw transaction|transaction hex|PSBT',
     sections: _wallet,
@@ -172,105 +208,105 @@ const _settingsCatalogue = [
     'Payjoin',
     Icons.compare_arrows,
     'payjoin privacy|collaborative transaction|P2EP',
-    sections: _wallet,
-  ),
-  SettingsCatalogueEntry(
-    'move-autoswap',
-    'Auto Swap',
-    Icons.swap_vertical_circle,
-    'autoswap|automatic swap|auto transfer|instant wallet balance',
-    sections: _wallet,
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'move-swap-settings',
     'Swaps',
     Icons.swap_horiz,
-    'swaps|boltz|fallback provider|swap provider|lightning|liquid',
-    sections: _wallet,
-  ),
-  SettingsCatalogueEntry(
-    'move-swap-restore',
-    'Swap Restore',
-    Icons.restore,
-    'swap restore|recover swap|rescue swap|refund|stuck swap|boltz',
-    sections: _wallet,
+    'swaps|boltz|fallback provider|swap provider|lightning|liquid|autoswap|automatic swap|auto transfer|instant wallet balance|swap restore|recover swap|rescue swap|refund|stuck swap',
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'settings-electrum',
-    'Electrum Server',
+    'Electrum servers',
     Icons.hub,
     'bitcoin node|electrum node|custom server|personal node',
-    sections: _wallet,
+    sections: _servers,
   ),
   SettingsCatalogueEntry(
     'settings-mempool',
-    'Mempool Server',
+    'Mempool server',
     Icons.memory,
     'block explorer|fee estimation|transaction fees|mempool API',
-    sections: _wallet,
+    sections: _servers,
   ),
   SettingsCatalogueEntry(
     'tools-fee-source',
-    'Bitcoin fee source',
+    'Fee estimates',
     Icons.tune,
-    'Bitcoin fee source|Electrum|Mempool',
-    sections: _wallet,
+    'fee source|fee estimates source|Bitcoin fee source|Electrum|Mempool',
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Language',
     Icons.language,
     'locale|translation|display language|preferred language',
-    sections: _app,
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Currency',
     Icons.attach_money,
     'fiat currency|local currency|default currency|exchange currency',
-    sections: _app,
+    sections: _general,
+  ),
+  SettingsCatalogueEntry(
+    'settings-app',
+    'Bitcoin unit',
+    Icons.currency_bitcoin,
+    'BTC|sats',
+    sections: _general,
+  ),
+  SettingsCatalogueEntry(
+    'settings-app',
+    'Default amount input',
+    Icons.calculate_outlined,
+    'enter amounts in',
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'settings-shortcuts',
     'Shortcuts',
     Icons.tune,
     'quick actions',
-    sections: _app,
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'start-pin-settings',
     'Security PIN',
     Icons.fiber_pin,
     'PIN code|passcode|app lock|authentication|change PIN',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-tor',
-    'Tor Settings',
+    'Tor',
     Icons.vpn_lock,
     'Tor proxy|Orbot|onion routing|embedded Tor|privacy network|socks5|anonymous',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Dark Mode',
     Icons.palette,
     'appearance|dark mode|light mode|system theme|Theme',
-    sections: _app,
+    sections: _appearance,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Screen Privacy',
     Icons.screenshot_monitor,
     'screenshots|screen recording|capture protection|privacy',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Payment animations',
     Icons.animation,
     'payment animation|animation|progress animation|transaction details|reduce motion',
-    sections: _app,
+    sections: _appearance,
   ),
   SettingsCatalogueEntry(
     'settings-permissions',
@@ -284,6 +320,6 @@ const _settingsCatalogue = [
     'Permissions',
     Icons.verified_user_outlined,
     'notifications|background tasks|battery|alerts',
-    sections: _app,
+    sections: _security,
   ),
 ];

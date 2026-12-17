@@ -100,7 +100,7 @@
   "torSettingsTitle": "Tor կարգավորումներ",
   "torSettingsSaveButton": "Պահպանել",
   "torSettingsStatusConnected": "Tor-ը պատրաստ է",
-  "statusCheckTitle": "Ծառայության կարգավիճակ",
+  "statusCheckTitle": "Կարգավիճակ",
   "statusCheckLastChecked": "Վերջին ստուգում. {time}",
   "torSettingsProxyPort": "SOCKS5 պորտ",
   "torSettingsPortDisplay": "Նավահանգիստ. {port}",

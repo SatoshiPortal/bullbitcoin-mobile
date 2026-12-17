@@ -1,4 +1,6 @@
+import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:settings/src/settings_hub_bindings.dart';
 import 'package:settings/testing.dart';
 import 'package:settings/generated/l10n/settings_localizations_as.dart';
 import 'package:settings/generated/l10n/settings_localizations_de.dart';
@@ -27,9 +29,16 @@ void main() {
           environment: environment,
           localization: SettingsLocalizationsFr(),
         );
-        final results = searchSettings(items, 'source des frais bitcoin');
-        expect(results.first.id, SettingsItemId.feeSource);
-        expect(results.first.section, SettingsItemSection.wallet);
+        for (final alias in [
+          'source des estimations de frais',
+          'source des frais',
+          'Source des frais Bitcoin',
+          'fee source',
+        ]) {
+          final result = searchSettings(items, alias).first;
+          expect(result.id, SettingsItemId.feeSource, reason: alias);
+          expect(result.section, SettingsItemSection.payments);
+        }
       }
 
       final regtest = buildSettingsItems(
@@ -41,6 +50,31 @@ void main() {
         isFalse,
       );
     });
+
+    test(
+      'finds the local and English fee source aliases in every locale',
+      () async {
+        for (final locale in SettingsLocalizations.supportedLocales) {
+          final localization = await SettingsLocalizations.delegate.load(
+            locale,
+          );
+          final items = buildSettingsItems(
+            environment: NetworkEnv.mainnet,
+            localization: localization,
+          );
+          for (final alias in [
+            ...localization.settingsSearchFeeSourceKeywords.split('|'),
+            'fee source',
+          ]) {
+            expect(
+              searchSettings(items, alias).map((result) => result.id),
+              contains(SettingsItemId.feeSource),
+              reason: '$locale: $alias',
+            );
+          }
+        }
+      },
+    );
 
     test('matches a dedicated English keyword', () {
       final results = searchSettings(_englishItems(), 'block explorer');
@@ -101,18 +135,20 @@ void main() {
       final items = _englishItems(
         isSuperuser: true,
         isDevModeEnabled: true,
-        accountReady: true,
+        environment: NetworkEnv.testnet,
       );
       final expectedIds = {
         'dev mode': SettingsItemId.devMode,
         'testnet user credentials': SettingsItemId.testnetCredentials,
-        'recoverbull': SettingsItemId.recoverbull,
+        'recoverbull': SettingsItemId.encryptedVault,
         'transaction history': SettingsItemId.transactionHistory,
         'seed viewer': SettingsItemId.seedViewer,
       };
 
       for (final MapEntry(key: query, value: id) in expectedIds.entries) {
-        expect(searchSettings(items, query).first.id, id);
+        final results = searchSettings(items, query);
+        expect(results, isNotEmpty, reason: query);
+        expect(results.first.id, id, reason: query);
       }
     });
 
@@ -127,20 +163,7 @@ void main() {
       expect(items.byId(SettingsItemId.importWallet).path, [
         'Settings',
         'Wallet',
-        'Import Wallet',
-      ]);
-
-      expect(walletSettingsItemOrder, [
-        SettingsItemId.payjoin,
-        SettingsItemId.ark,
-        SettingsItemId.autoswap,
-        SettingsItemId.swaps,
-        SettingsItemId.swapRestore,
-        SettingsItemId.importWallet,
-        SettingsItemId.electrum,
-        SettingsItemId.mempool,
-        SettingsItemId.feeSource,
-        SettingsItemId.broadcastTransaction,
+        'Add a wallet',
       ]);
     });
 
@@ -153,24 +176,29 @@ void main() {
         SettingsItemId.backup,
         SettingsItemId.walletSettings,
         SettingsItemId.exchange,
-        SettingsItemId.termsOfService,
         SettingsItemId.servicesStatus,
-        SettingsItemId.logs,
-        SettingsItemId.sourceCode,
+        SettingsItemId.about,
       ]);
       expect(rootItems.map((item) => item.title), [
         'App',
         'Backup',
         'Wallet',
         'Exchange',
-        'Terms of Service',
-        'Service Status',
-        'Logs',
-        'Source code',
+        'Status',
+        'About',
       ]);
-      expect(items.byId(SettingsItemId.autoswap).title, 'Auto Swap');
-      expect(items.byId(SettingsItemId.electrum).title, 'Electrum Server');
-      expect(items.byId(SettingsItemId.mempool).title, 'Mempool Server');
+      expect(items.byId(SettingsItemId.swaps).title, 'Swaps');
+      expect(items.byId(SettingsItemId.swaps).path, [
+        'Settings',
+        'Wallet',
+        'Payments',
+        'Swaps',
+      ]);
+      final fees = searchSettings(items, 'fee source').first;
+      expect(fees.path, ['Settings', 'Wallet', 'Payments', 'Fee estimates']);
+      expect(items.byId(SettingsItemId.swaps).subtitle, isNull);
+      expect(items.byId(SettingsItemId.electrum).title, 'Electrum servers');
+      expect(items.byId(SettingsItemId.mempool).title, 'Mempool server');
     });
 
     test('lists shortcuts and the dark mode switch in App Settings', () {
@@ -178,7 +206,7 @@ void main() {
 
       expect(
         items.byId(SettingsItemId.shortcuts).section,
-        SettingsItemSection.app,
+        SettingsItemSection.general,
       );
       expect(items.byId(SettingsItemId.shortcuts).title, 'Shortcuts');
       final theme = items.byId(SettingsItemId.theme);
@@ -186,6 +214,65 @@ void main() {
       expect(theme.isInlineControl, isTrue);
     });
 
+    test(
+      'Exchange is one hub entry; Preferences is a signed-in search result',
+      () {
+        const signedIn = ExchangeAccessSignedIn(
+          ExchangeSession(
+            environment: ExchangeEnvironment.mainnet,
+            epoch: 1,
+            sessionId: 'test',
+          ),
+        );
+        final hub = _englishItems().inSection(SettingsItemSection.root);
+        expect(
+          hub.where((item) => item.title.toLowerCase().contains('exchange')),
+          hasLength(1),
+        );
+        final ready = SettingsHubBindings.exchangeSectionEntries(
+          SettingsLocalizationsEn(),
+          access: signedIn,
+          exchangeVisible: true,
+          websiteOnly: false,
+        );
+        final preferences = ready.singleWhere(
+          (entry) => entry.title == 'Preferences',
+        );
+        expect(preferences.showOnHome, isFalse);
+        expect(preferences.breadcrumbs, [
+          'Settings',
+          'Exchange',
+          'Account settings',
+          'Preferences',
+        ]);
+        for (final (access, visible, websiteOnly) in [
+          (
+            const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet),
+            true,
+            false,
+          ),
+          (
+            const ExchangeAccessCredentialUnreadable(
+              ExchangeEnvironment.mainnet,
+            ),
+            true,
+            false,
+          ),
+          (signedIn, true, true),
+          (signedIn, false, false),
+        ]) {
+          expect(
+            SettingsHubBindings.exchangeSectionEntries(
+              SettingsLocalizationsEn(),
+              access: access,
+              exchangeVisible: visible,
+              websiteOnly: websiteOnly,
+            ),
+            isEmpty,
+          );
+        }
+      },
+    );
     test('finds Shortcuts under its former names in every locale', () async {
       expect(SettingsLocalizations.supportedLocales, hasLength(27));
       for (final locale in SettingsLocalizations.supportedLocales) {
@@ -208,43 +295,26 @@ void main() {
       }
     });
 
-    test('account settings is listed only when exchange is ready', () {
-      final hidden = buildSettingsItems(
-        environment: NetworkEnv.mainnet,
-        localization: SettingsLocalizationsEn(),
-      );
-      final ready = buildSettingsItems(
-        environment: NetworkEnv.mainnet,
-        localization: SettingsLocalizationsEn(),
-        accountReady: true,
-      );
-      expect(
-        hidden.map((item) => item.id),
-        isNot(contains(SettingsItemId.exchangeAccountSettings)),
-      );
-      expect(
-        ready.byId(SettingsItemId.exchangeAccountSettings).title,
-        'Account Settings',
-      );
-    });
+    test('groups developer controls in Danger Zone', () {
+      final items = _englishItems(isSuperuser: true, isDevModeEnabled: true);
 
-    test('groups developer controls at the bottom of App Settings', () {
-      final ids = _englishItems(
-        isSuperuser: true,
-        isDevModeEnabled: true,
-      ).inSection(SettingsItemSection.app).map((item) => item.id).toList();
-
-      expect(ids.sublist(ids.length - 3), [
-        SettingsItemId.permissions,
-        SettingsItemId.devMode,
-        SettingsItemId.testnetMode,
-      ]);
       expect(
-        _englishItems(
-          isSuperuser: true,
-          isDevModeEnabled: true,
-        ).byId(SettingsItemId.testnetMode).section,
-        SettingsItemSection.app,
+        items
+            .inSection(SettingsItemSection.experimental)
+            .map((item) => item.id),
+        [
+          SettingsItemId.sp,
+          SettingsItemId.devMode,
+          SettingsItemId.dataBackupFlag,
+        ],
+      );
+      expect(
+        items.byId(SettingsItemId.testnetMode).section,
+        SettingsItemSection.developerNetwork,
+      );
+      expect(
+        searchSettings(items, 'create silent payments wallet').first.path,
+        ['Settings', 'Danger Zone', 'Experimental', 'Silent Payments'],
       );
     });
 
@@ -252,13 +322,13 @@ void main() {
       final items = _englishItems(
         isSuperuser: true,
         isDevModeEnabled: true,
-        accountReady: true,
+        environment: NetworkEnv.testnet,
       );
       final expectedIds = {
         'trading': SettingsItemId.exchange,
         'seed backup': SettingsItemId.backup,
-        'create backup': SettingsItemId.startBackup,
-        'cloud backup': SettingsItemId.recoverbull,
+        'create backup': SettingsItemId.recoveryPhrase,
+        'cloud backup': SettingsItemId.encryptedVault,
         'transaction labels': SettingsItemId.labels,
         'CSV': SettingsItemId.transactionHistory,
         'network settings': SettingsItemId.walletSettings,
@@ -268,14 +338,17 @@ void main() {
         'watch-only wallet': SettingsItemId.importWallet,
         'transaction hex': SettingsItemId.broadcastTransaction,
         'collaborative transaction': SettingsItemId.payjoin,
-        'automatic swap': SettingsItemId.autoswap,
+        'automatic swap': SettingsItemId.swaps,
+        'swap provider': SettingsItemId.swaps,
+        'swap server': SettingsItemId.swaps,
+        'recover a swap': SettingsItemId.swaps,
         'personal node': SettingsItemId.electrum,
         'block explorer': SettingsItemId.mempool,
         'testing mode': SettingsItemId.testnetMode,
-        'recovery phrase': SettingsItemId.seedViewer,
+        'recovery phrase': SettingsItemId.recoveryPhrase,
         'child seeds': SettingsItemId.bip85,
         'display language': SettingsItemId.language,
-        'appearance': SettingsItemId.theme,
+        'theme': SettingsItemId.theme,
         'local currency': SettingsItemId.currency,
         'passcode': SettingsItemId.securityPin,
         'diagnostic logs': SettingsItemId.logs,
@@ -299,9 +372,14 @@ void main() {
       final result = searchSettings(
         _englishItems(),
         'transaction history',
-      ).single;
+      ).first;
 
-      expect(result.path, ['Settings', 'Backup', 'Transaction History']);
+      expect(result.path, [
+        'Settings',
+        'Backup',
+        'Data backup',
+        'Transactions',
+      ]);
     });
 
     test('omits inaccessible superuser settings', () {
@@ -312,23 +390,62 @@ void main() {
       expect(searchSettings(items, 'testnet user credentials'), isEmpty);
     });
 
-    test('lists testnet credentials under Exchange', () {
-      final credentials = _englishItems(isDevModeEnabled: true)
-          .byId(SettingsItemId.testnetCredentials);
-
-      expect(credentials.section, SettingsItemSection.exchange);
-      expect(credentials.path, [
-        'Settings',
-        'Exchange',
-        'Testnet exchange credentials',
-      ]);
+    test('finds the Data backup destination only when it is available', () {
+      for (final available in [false, true]) {
+        final items = buildSettingsItems(
+          localization: SettingsLocalizationsEn(),
+          environment: NetworkEnv.mainnet,
+          isSuperuser: true,
+          isDevModeEnabled: true,
+          hasDataBackupFlag: true,
+          dataBackupAvailable: available,
+        );
+        final results = searchSettings(
+          items,
+          'metadata',
+        ).map((item) => item.id);
+        expect(
+          results,
+          unorderedEquals([
+            SettingsItemId.dataBackupFlag,
+            if (available) SettingsItemId.dataBackup,
+          ]),
+        );
+        for (final alias in ['data backup', 'notes', 'history']) {
+          expect(
+            searchSettings(
+              items,
+              alias,
+            ).any((item) => item.id == SettingsItemId.dataBackup),
+            available,
+            reason: alias,
+          );
+        }
+        if (available) {
+          expect(items.byId(SettingsItemId.dataBackup).path, [
+            'Settings',
+            'Backup',
+            'Data backup',
+            'Metadata',
+          ]);
+        }
+      }
     });
 
-    test('testnet credentials is not marked as a superuser item', () {
-      final credentials = _englishItems(isDevModeEnabled: true)
-          .byId(SettingsItemId.testnetCredentials);
+    test('lists testnet credentials in Danger Zone only on Testnet', () {
+      final credentials = _englishItems(
+        isSuperuser: true,
+        environment: NetworkEnv.testnet,
+      ).byId(SettingsItemId.testnetCredentials);
 
-      expect(credentials.isSuperuser, isFalse);
+      expect(credentials.section, SettingsItemSection.experimental);
+      expect(credentials.path, [
+        'Settings',
+        'Danger Zone',
+        'Experimental',
+        'Exchange testnet credentials',
+      ]);
+      expect(credentials.isSuperuser, isTrue);
     });
 
     test('matches a French title typed without its accents', () {
@@ -376,7 +493,7 @@ void main() {
       final items = [
         SettingsItem(
           id: SettingsItemId.currency,
-          section: SettingsItemSection.app,
+          section: SettingsItemSection.general,
           title: 'Große Beträge',
           path: const ['Einstellungen', 'Große Beträge'],
           icon: IconData(0),
@@ -406,6 +523,7 @@ void main() {
       expect(errorReporting.path, [
         'Settings',
         'App',
+        'Security',
         'Permissions',
         'Send error reports',
       ]);
@@ -422,7 +540,6 @@ void main() {
         final items = _englishItems(
           isSuperuser: true,
           isDevModeEnabled: true,
-          accountReady: true,
           environment: environment,
         );
         final unique = items.map((item) => item.id).toSet();
@@ -438,7 +555,6 @@ void main() {
 List<SettingsItem> _englishItems({
   bool isSuperuser = false,
   bool isDevModeEnabled = false,
-  bool accountReady = false,
   NetworkEnv environment = NetworkEnv.mainnet,
 }) {
   final localization = SettingsLocalizationsEn();
@@ -447,7 +563,8 @@ List<SettingsItem> _englishItems({
     localization: localization,
     isSuperuser: isSuperuser,
     isDevModeEnabled: isDevModeEnabled,
-    accountReady: accountReady,
+    hasDataBackupFlag: true,
+    dataBackupAvailable: true,
   );
 }
 

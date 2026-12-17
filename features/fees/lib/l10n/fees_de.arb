@@ -20,5 +20,8 @@
   "sendSelectNetworkFee": "Netzwerkgebühr auswählen",
   "sendSubSatVbyteWarning": "Transaktionen mit weniger als 1 sat/vB können länger zur Bestätigung benötigen und werden möglicherweise nicht an alle Nodes weitergeleitet.",
   "electrumDescription": "Gebührenschätzung von deinem Electrum-Server.",
-  "mempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server."
+  "mempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server (Wallet › Server).",
+  "feeSourceCaption": "Nur für Bitcoin. Liquid-Gebühren sind fest; Regtest verwendet immer Electrum.",
+  "mempoolDefault": "Standard",
+  "settingsTitle": "Quelle der Gebührenschätzung"
 }

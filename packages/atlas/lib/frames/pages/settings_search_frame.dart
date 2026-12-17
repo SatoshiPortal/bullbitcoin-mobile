@@ -3,6 +3,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/settings_catalogue_fixture.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
@@ -15,9 +16,14 @@ class SettingsSearchFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
-      final catalogue = settingsCatalogueFor(
-        accountReady: settingsAccountReady(context),
-      );
+      final accountReady = settingsAccountReady(context);
+      final query = GoRouterState.of(context).uri.queryParameters;
+      final experimental = query['experimental'] == 'true';
+      final regtest = settingsFixtureRegtest(context);
+      final superuser = query['superuser'] == 'true';
+      final silent = silentPaymentsSettingsEntry(context);
+      final metadataAvailable =
+          superuser && experimental && query['dataBackupAvailable'] == 'true';
       return SettingsSearchPage(
         hint: 'Search settings',
         startTyping: 'Start typing to see results.',
@@ -25,7 +31,12 @@ class SettingsSearchFrame extends StatelessWidget {
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         search: (query) => [
           for (final item in rankTextSearch(
-            catalogue,
+            [
+              ...settingsCatalogue,
+              if (metadataAvailable) metadataSettingsEntry,
+              if (superuser && regtest) arkSettingsEntry,
+              if (superuser && experimental && !regtest) silent,
+            ],
             query,
             title: (item) => item.title,
             terms: (item) => item.terms,
@@ -36,8 +47,8 @@ class SettingsSearchFrame extends StatelessWidget {
               title: item.title,
               breadcrumbs: item.path,
               icon: item.icon,
-              isSuperuser: false,
-              onOpen: () => item.open(context),
+              isSuperuser: item == arkSettingsEntry || item == silent,
+              onOpen: () => item.open(context, accountReady: accountReady),
             ),
         ],
       );

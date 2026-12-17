@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} 열기",
+  "settingsSilentExperimentalOffTitle": "Silent Payments를 끌까요?",
+  "settingsSilentExperimentalOffMessage": "Silent Payments 지갑이 취소되고 스캔이 중지됩니다.",
   "translationWarningContributeButton": "번역을 개선하는 데 도움이",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"
@@ -124,11 +127,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "수입 지갑",
+  "walletSettingsImportWalletTitle": "지갑 추가",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "서비스 상태",
+  "settingsServiceStatusTitle": "상태",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +171,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev 모드",
-  "exchangeTestnetBasicAuthTitle": "Testnet 거래소 자격 증명",
+  "appSettingsDevModeTitle": "실험 기능",
+  "exchangeTestnetBasicAuthTitle": "Testnet용 Exchange 인증 정보",
   "exchangeTestnetBasicAuthDescription": "Testnet 거래소 웹 페이지(로그인 및 KYC)를 위한 HTTP 기본 인증.",
   "exchangeTestnetBasicAuthUsernameLabel": "사용자 이름",
   "exchangeTestnetBasicAuthPasswordLabel": "비밀번호",
@@ -203,7 +206,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "방송 거래",
+  "bitcoinSettingsBroadcastTransactionTitle": "트랜잭션 전파",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -243,7 +246,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "Tor 설정",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -314,6 +317,44 @@
   "settingsSearchPermissionsKeywords": "알림|백그라운드 작업|배터리|경고",
   "errorReportingConsentTitle": "오류 보고서 보내기",
   "errorReportingConsentDescription": "문제 해결에 도움이 되도록 익명 처리된 오류 보고서와 진단 로그를 보냅니다.",
+  "settingsAboutTitle": "앱 정보",
+  "settingsAppearanceSection": "화면 표시",
+  "settingsBitcoinUnitTitle": "비트코인 단위",
+  "settingsDangerZoneTitle": "위험 구역",
+  "settingsDataBackupTitle": "데이터 백업",
+  "settingsDeveloperNetworkSection": "개발자 네트워크",
+  "settingsEncryptedVaultTitle": "암호화된 금고",
+  "settingsExperimentalOffMessage": "앱이 Mainnet으로 돌아갑니다. Silent Payments가 취소됩니다. 다른 선택은 유지됩니다.",
+  "settingsExperimentalOffTitle": "실험 기능을 끄시겠습니까?",
+  "settingsExperimentalSection": "실험용",
+  "settingsExperimentalTurnOff": "끄기",
+  "settingsGeneralSection": "일반",
+  "settingsMoneyBackupSection": "자금 백업",
+  "settingsNotesHistorySection": "메모 및 기록",
+  "settingsPaymentsSection": "결제",
+  "settingsRecoveryPhraseTitle": "복구 구문",
+  "settingsSecretToolsSection": "비밀 도구",
+  "settingsSecuritySection": "보안",
+  "settingsServersSection": "서버",
+  "amountInputTitle": "기본 금액 입력 방식",
+  "settingsAppTitle": "앱",
+  "settingsWalletTitle": "지갑",
+  "bitcoinSettingsElectrumServerTitle": "Electrum 서버",
+  "bitcoinSettingsMempoolServerTitle": "Mempool 서버",
+  "networkSelectorTitle": "네트워크",
+  "settingsBackupTitle": "백업",
+  "settingsExchangeTitle": "거래소",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "빠른 작업",
-  "quickActionsSettingsTitle": "바로가기"
+  "quickActionsSettingsTitle": "바로가기",
+  "settingsHubChecking": "확인 중",
+  "settingsHubOperational": "정상 작동",
+  "settingsHubDegraded": "일부 장애",
+  "settingsHubCopyVersion": "앱 버전 복사",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "예상 수수료",
+  "settingsHubExchangeOn": "켜짐",
+  "settingsHubExchangeOff": "꺼짐",
+  "settingsSearchFeeSourceKeywords": "수수료 출처"
 }

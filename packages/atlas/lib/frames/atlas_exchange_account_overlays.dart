@@ -1,61 +1,29 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, BullDialog, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullDialog;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Runs fixture-only overlay effects without a session or account.
 abstract final class AtlasExchangeAccountOverlays {
-  static Future<bool> confirm(
-    BuildContext context,
-    ExchangeAccountConfirmationData data,
-  ) async {
+  static Future<void> requestDeletion(BuildContext context) async {
     final result = await BullBottomSheet.show<bool>(
       context: context,
       child: Builder(
-        builder: (sheetContext) => ExchangeAccountConfirmationSheet(
-          data: data,
+        builder: (sheetContext) => ExchangeAccountDeletionSheet(
+          title: 'Delete Account',
+          description: 'This will send an account deletion request to our support team. Your account will be deleted within 5 working days.',
+          cancelLabel: 'Cancel',
+          confirmLabel: 'Delete Account',
           onCancel: () => Navigator.of(sheetContext).pop(false),
           onConfirm: () => Navigator.of(sheetContext).pop(true),
         ),
       ),
     );
-    return result ?? false;
+    if (result == true && context.mounted) {
+      await _showDeletionRequested(context);
+    }
   }
 
-  static void showIncompleteSignOut(
-    BuildContext context, {
-    required String message,
-    required String actionLabel,
-    required VoidCallback onAction,
-  }) => BullSnackBar.showOnOverlay(
-    Overlay.of(context),
-    message: message,
-    actionLabel: actionLabel,
-    onAction: onAction,
-  );
-
-  static Future<void> requireSignIn(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String signInLabel,
-    required VoidCallback onSignIn,
-  }) => BullBottomSheet.show<void>(
-    context: context,
-    child: Builder(
-      builder: (sheetContext) => ExchangeSignInRequiredSheet(
-        title: title,
-        message: message,
-        signInLabel: signInLabel,
-        onSignIn: () {
-          Navigator.of(sheetContext).pop();
-          onSignIn();
-        },
-      ),
-    ),
-  );
-
-  static Future<void> showDeletionRequested(BuildContext context) =>
+  static Future<void> _showDeletionRequested(BuildContext context) =>
       BullBottomSheet.show<void>(
         context: context,
         isDismissible: false,

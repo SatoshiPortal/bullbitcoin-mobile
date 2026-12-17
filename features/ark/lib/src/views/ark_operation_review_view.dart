@@ -208,7 +208,7 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
               },
             )
           else if (canConfirm) ...[
-            BullAmountHero(
+            ArkReviewAmount(
               amount: arkAmountsVisible(context)
                   ? formatArkSatsMagnitude(context, quote.net)
                   : l10n.hiddenAmount,
@@ -223,7 +223,6 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
               },
               fiat: arkFiatText(context, quote.net, price),
             ),
-            const Gap(BullSpacing.lg),
           ],
       ],
       onBack: () => Navigator.pop(context),
@@ -278,21 +277,21 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
         total: quote.reviewTotalFee,
         lines: [
           if (claimFee != null) ...[
-            BullFeeLine(
+            (
               label: l10n.exitBroadcastFees,
               value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
             ),
-            BullFeeLine(
+            (
               label: l10n.exitClaimFee,
               value: arkReviewAmount(context, claimFee, BullAmountSign.debit),
             ),
           ] else
-            BullFeeLine(
+            (
               label: feeLabel,
               value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
             ),
           if (rate != null)
-            BullFeeLine(
+            (
               label: l10n.exitProgressFeeRate,
               value: rate.satsPerVbyte.toString(),
             ),

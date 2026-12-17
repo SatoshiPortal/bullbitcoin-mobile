@@ -61,11 +61,13 @@ class BwkSpAccountRepository
   final SpAccountFilesDatasource _files;
 
   final bool Function()? _allowAutomaticScan;
+  final bool Function()? _allowScan;
 
   BwkSpAccountRepository({
     required this._ffi,
     required this._files,
     this._allowAutomaticScan,
+    this._allowScan,
   });
 
   // Notification stream plumbing (single-take Rust receiver -> mapped
@@ -181,6 +183,8 @@ class BwkSpAccountRepository
 
   @override
   bool get hasSession => _ffi.hasSession;
+
+  bool get hasSessionOrOpening => hasSession || _pendingOpen != null;
 
   @override
   bool get teardownInProgress => _closing || _teardownDepth > 0;
@@ -385,7 +389,7 @@ class BwkSpAccountRepository
     if (teardownInProgress || _pendingDispose != null) {
       return const Err(SilentSessionBusy('SP session is closing'));
     }
-    if (!_canLaunchAutomatic(automatic)) return const Ok(null);
+    if (!_canLaunchScan(automatic)) return const Ok(null);
     if (_scanning || _scanLaunch != null || _scanControl != null) {
       return const Err(SilentScanBusy('SP scan already scheduled'));
     }
@@ -399,12 +403,13 @@ class BwkSpAccountRepository
   }
 
   // Recheck session state and live foreground/opt-in after the final await.
-  bool _canLaunchAutomatic(SpAutomaticScanAdmission? automatic) =>
-      automatic == null ||
-      (automatic.revision == _scanRevision &&
-          !_markerUnreadable &&
-          _pendingScan?.isPaused != true &&
-          (_allowAutomaticScan?.call() ?? true));
+  bool _canLaunchScan(SpAutomaticScanAdmission? automatic) =>
+      (_allowScan?.call() ?? true) &&
+      (automatic == null ||
+          (automatic.revision == _scanRevision &&
+              !_markerUnreadable &&
+              _pendingScan?.isPaused != true &&
+              (_allowAutomaticScan?.call() ?? true)));
 
   Future<Result<void, SilentFailure>> _launchScan(
     int? startHeight,
@@ -419,7 +424,7 @@ class BwkSpAccountRepository
     try {
       // A queued marker write has to land before this scan rewrites it.
       await _pendingScanWrite;
-      if (!_canLaunchAutomatic(automatic)) return const Ok(null);
+      if (!_canLaunchScan(automatic)) return const Ok(null);
       if (teardownInProgress || _pendingDispose != null) {
         return const Err(SilentSessionBusy('SP session is closing'));
       }
@@ -443,7 +448,7 @@ class BwkSpAccountRepository
         if (changedMarker) await _savePendingScan(previous);
         return const Err(SilentSessionBusy('SP session is closing'));
       }
-      if (!_canLaunchAutomatic(automatic)) {
+      if (!_canLaunchScan(automatic)) {
         if (changedMarker) await _savePendingScan(previous);
         return const Ok(null);
       }

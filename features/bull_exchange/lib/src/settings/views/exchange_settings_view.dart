@@ -1,160 +1,308 @@
-import 'package:bull_ui/pages.dart';
-
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:exchange/exchange.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart'
+    show ExcludeFocus, Icons, ModalRoute, Offstage, Scrollable;
 
 import '../../exchange_l10n.dart';
-import '../../exchange_landing_navigation.dart';
 import '../exchange_settings_route.dart';
-import '../widgets/not_logged_in_bottom_sheet.dart';
+import '../presentation/exchange_access_settings_bloc.dart';
+import '../presentation/exchange_access_settings_machine.dart';
+import '../presentation/exchange_settings_copy.dart';
 
 class ExchangeSettingsView extends StatefulWidget {
+  final bool websiteOnly;
+  final ExchangeSettingsGroup? initialGroup;
+  final VoidCallback onBack;
+  final Future<void> Function() onAuthenticate;
+  final VoidCallback onSessionLostUnderAccountRoute;
+  final Widget accountDeletion;
+  final Future<void> Function() onOpenRecipients;
+  final Future<void> Function() onOpenTransactions;
+  final Future<void> Function() onOpenDefaultWallets;
+  final Widget? footer;
+
   const ExchangeSettingsView({
     required this.websiteOnly,
+    required this.onBack,
+    required this.onAuthenticate,
+    required this.onSessionLostUnderAccountRoute,
+    required this.accountDeletion,
     required this.onOpenRecipients,
     required this.onOpenTransactions,
     required this.onOpenDefaultWallets,
-    required this.onOpenExchange,
-    required this.isLoggedIn,
-    required this.sessionChanges,
-    required this.title,
-    required this.signedOutMessage,
-    required this.buildAccountActions,
+    this.initialGroup,
+    this.footer,
     super.key,
   });
-
-  /// iOS without superuser: only the account actions are shown.
-  final bool websiteOnly;
-  final VoidCallback onOpenRecipients;
-  final VoidCallback onOpenTransactions;
-  final VoidCallback onOpenDefaultWallets;
-  final VoidCallback onOpenExchange;
-  final bool Function() isLoggedIn;
-  final Stream<bool> Function() sessionChanges;
-  final String Function(BuildContext) title;
-  final String Function(BuildContext) signedOutMessage;
-  final Widget Function(
-    bool showDeleteAccount,
-    Widget Function(List<ExchangeSettingsEntry>?) builder,
-  )
-  buildAccountActions;
 
   @override
   State<ExchangeSettingsView> createState() => _ExchangeSettingsViewState();
 }
 
 class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
-  late bool _loggedIn;
-  StreamSubscription<bool>? _session;
+  final _target = GlobalKey();
+  bool _revealed = false;
+  bool _confirming = false;
+  bool _accountRouteOpen = false;
 
   @override
-  void initState() {
-    super.initState();
-    _loggedIn = widget.isLoggedIn();
-    _session = widget.sessionChanges().listen((isLoggedIn) {
-      if (!mounted || _loggedIn == isLoggedIn) return;
-      final signedOut = _loggedIn && !isLoggedIn;
-      setState(() => _loggedIn = isLoggedIn);
-      if (signedOut) BullExchangeNavigation.goToLanding(context);
-    });
+  void didUpdateWidget(covariant ExchangeSettingsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialGroup != oldWidget.initialGroup) _revealed = false;
   }
 
-  @override
-  void dispose() {
-    _session?.cancel();
-    super.dispose();
+  Future<void> _confirmSignOut(ExchangeAccess access) async {
+    if (_confirming) return;
+    final bloc = context.read<ExchangeAccessSettingsBloc>();
+    final loc = context.loc;
+    _confirming = true;
+    try {
+      final confirmed = await ExchangeDisableSheet.show(
+        context,
+        title: loc.exchangeAccessDisableTitle,
+        message: loc.exchangeAccessDisableBody,
+        cancel: loc.cancel,
+        turnOff: loc.exchangeAccessDisableConfirm,
+      );
+      // The sheet may have been open during session invalidation. Do not
+      // apply an old confirmation to a different session or access state.
+      if (confirmed == true &&
+          mounted &&
+          !bloc.isClosed &&
+          sameAccess(access, bloc.state.access)) {
+        bloc.add(const AccessSettingsSignOutRequested());
+      }
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Future<void> _open(ExchangeSettingsItem item) async {
+    if (_accountRouteOpen) return;
+    _accountRouteOpen = true;
+    try {
+      await switch (item) {
+        ExchangeSettingsItem.information =>
+          ExchangeSettingsRoute.accountInfo.open(context),
+        ExchangeSettingsItem.security => ExchangeSettingsRoute.security.open(
+          context,
+        ),
+        ExchangeSettingsItem.statistics =>
+          ExchangeSettingsRoute.statistics.open(context),
+        ExchangeSettingsItem.referrals => ExchangeSettingsRoute.referrals.open(
+          context,
+        ),
+        ExchangeSettingsItem.preferences =>
+          ExchangeSettingsRoute.preferences.open(context),
+        ExchangeSettingsItem.secureUpload =>
+          ExchangeSettingsRoute.secureFileUpload.open(context),
+        ExchangeSettingsItem.recipients => widget.onOpenRecipients(),
+        ExchangeSettingsItem.defaultWallets => widget.onOpenDefaultWallets(),
+        ExchangeSettingsItem.transactions => widget.onOpenTransactions(),
+      };
+    } finally {
+      _accountRouteOpen = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Builder(
-      builder: (context) {
-        final isLoggedIn = _loggedIn;
-        void openWhenLoggedIn(VoidCallback open) {
-          if (isLoggedIn) {
-            open();
-          } else {
-            NotLoggedInBottomSheet.show(
-              context,
-              message: widget.signedOutMessage(context),
-              onSignIn: widget.onOpenExchange,
-            );
-          }
+    final bloc = context.read<ExchangeAccessSettingsBloc>();
+    return BlocConsumer<
+      ExchangeAccessSettingsBloc,
+      ExchangeAccessSettingsState
+    >(
+      listenWhen: (previous, next) {
+        if (next
+            case AccessSettingsWorking(
+                  attempt: ExchangeAccessAttempt.signOut,
+                ) ||
+                AccessSettingsSucceeded(
+                  attempt: ExchangeAccessAttempt.signOut,
+                ) ||
+                AccessSettingsFailed(attempt: ExchangeAccessAttempt.signOut)) {
+          return false;
+        }
+        final session = previous.access.signedInSession;
+        return session != null && session != next.access.signedInSession;
+      },
+      listener: (context, _) {
+        // Account routes opened from here must not remain on screen after
+        // invalidation. The merged settings screen itself can render the
+        // new state in place (including after an explicit turn-off).
+        if (_accountRouteOpen && ModalRoute.of(context)?.isCurrent == false) {
+          widget.onSessionLostUnderAccountRoute();
+        }
+      },
+      builder: (context, state) {
+        final loc = context.loc;
+        final access = state.access;
+        final busy = state is AccessSettingsWorking;
+        final showAccount = access.isSignedIn && !widget.websiteOnly;
+        final hideDeletion = !widget.websiteOnly || !access.isSignedIn || busy;
+        final canChange =
+            !busy &&
+            switch (access) {
+              ExchangeAccessSignedIn() || ExchangeAccessSignedOut() => true,
+              ExchangeAccessDisabled() => !widget.websiteOnly,
+              ExchangeAccessResolving() ||
+              ExchangeAccessSignOutIncomplete() ||
+              ExchangeAccessUnreadable() ||
+              ExchangeAccessCredentialUnreadable() ||
+              ExchangeAccessExpiring() => false,
+            };
+        if (showAccount && widget.initialGroup != null && !_revealed) {
+          _revealed = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_target.currentContext case final target?) {
+              unawaited(Scrollable.ensureVisible(target));
+            }
+          });
         }
 
-        void pushWhenLoggedIn(ExchangeSettingsRoute route) =>
-            openWhenLoggedIn(() => context.pushNamed(route.name));
-
-        return widget.buildAccountActions(
-          widget.websiteOnly,
-          (actions) => ExchangeSettingsPage(
-            title: widget.title(context),
-            accountActions: actions,
-            entries: [
-              if (!widget.websiteOnly) ...[
-                (
-                  action: ExchangeSettingsAction.accountInformation,
-                  label: context.loc.exchangeSettingsAccountInformationTitle,
-                  onTap: () =>
-                      pushWhenLoggedIn(ExchangeSettingsRoute.accountInfo),
-                ),
-                (
-                  action: ExchangeSettingsAction.security,
-                  label: context.loc.exchangeSettingsSecuritySettingsTitle,
-                  onTap: () => pushWhenLoggedIn(ExchangeSettingsRoute.security),
-                ),
-                (
-                  action: ExchangeSettingsAction.recipients,
-                  label: context.loc.exchangeSettingsRecipientsTitle,
-                  onTap: () => openWhenLoggedIn(widget.onOpenRecipients),
-                ),
-                (
-                  action: ExchangeSettingsAction.transactions,
-                  label: context.loc.exchangeSettingsTransactionsTitle,
-                  onTap: () => openWhenLoggedIn(widget.onOpenTransactions),
-                ),
-                (
-                  action: ExchangeSettingsAction.defaultWallets,
-                  label: context.loc.exchangeBitcoinWalletsTitle,
-                  onTap: () => openWhenLoggedIn(widget.onOpenDefaultWallets),
-                ),
-                (
-                  action: ExchangeSettingsAction.appPreferences,
-                  label: context.loc.settingsAppSettingsTitle,
-                  onTap: () =>
-                      pushWhenLoggedIn(ExchangeSettingsRoute.preferences),
-                ),
-                (
-                  action: ExchangeSettingsAction.secureUpload,
-                  label: context.loc.exchangeFileUploadTitle,
-                  onTap: () =>
-                      pushWhenLoggedIn(ExchangeSettingsRoute.secureFileUpload),
-                ),
-                (
-                  action: ExchangeSettingsAction.statistics,
-                  label: context.loc.exchangeStatisticsTitle,
-                  onTap: () =>
-                      pushWhenLoggedIn(ExchangeSettingsRoute.statistics),
-                ),
-                (
-                  action: ExchangeSettingsAction.referrals,
-                  label: context.loc.exchangeSettingsReferralsTitle,
-                  onTap: () =>
-                      pushWhenLoggedIn(ExchangeSettingsRoute.referrals),
-                ),
-                if (!isLoggedIn)
-                  (
-                    action: ExchangeSettingsAction.signIn,
-                    label: context.loc.exchangeSettingsLogInTitle,
-                    onTap: () => BullExchangeNavigation.goToLanding(context),
-                  ),
-              ],
-            ],
+        final retry = (
+          label: loc.exchangeTradingRetry,
+          onPressed: busy
+              ? null
+              : () => bloc.add(const AccessSettingsRetryRequested()),
+        );
+        final reset = (
+          label: loc.exchangeAccessReset,
+          onPressed: busy ? null : () => unawaited(_confirmSignOut(access)),
+        );
+        final ExchangeSettingsNotice? accessNotice = switch (access) {
+          ExchangeAccessResolving() => (
+            message: loc.detailsLoading,
+            tone: BullInfoTone.info,
+            primary: null,
+            secondary: null,
           ),
+          ExchangeAccessSignOutIncomplete() => (
+            message: loc.exchangeAccessLogoutIncomplete,
+            tone: BullInfoTone.warning,
+            primary: (
+              label: loc.exchangeAccessRetryLogout,
+              onPressed: busy
+                  ? null
+                  : () => bloc.add(const AccessSettingsSignOutRequested()),
+            ),
+            secondary: null,
+          ),
+          ExchangeAccessUnreadable() ||
+          ExchangeAccessCredentialUnreadable() ||
+          ExchangeAccessExpiring() => (
+            message: switch (access) {
+              ExchangeAccessCredentialUnreadable() =>
+                loc.exchangeAccessCredentialUnreadable,
+              ExchangeAccessExpiring() => loc.exchangeAccessExpiring,
+              _ => loc.exchangeAccessUnreadable,
+            },
+            tone: BullInfoTone.warning,
+            primary: retry,
+            secondary: reset,
+          ),
+          ExchangeAccessDisabled() ||
+          ExchangeAccessSignedOut() ||
+          ExchangeAccessSignedIn() => null,
+        };
+
+        return ExchangeSettingsPage(
+          title: loc.exchangeSettingsTitle,
+          switchTitle: loc.exchangeAccessSettingsLabel,
+          switchSubtitle: loc.exchangeAccessSettingsOnHint,
+          enabled: access.isEnabled,
+          onChanged: canChange
+              ? (value) {
+                  if (value) {
+                    bloc.add(const AccessSettingsEnableRequested());
+                  } else {
+                    unawaited(_confirmSignOut(access));
+                  }
+                }
+              : null,
+          onBack: widget.onBack,
+          notices: [
+            ?accessNotice,
+            if (widget.websiteOnly)
+              (
+                message: loc.exchangeLandingDisclaimerNotAvailable,
+                tone: BullInfoTone.info,
+                primary: null,
+                secondary: null,
+              ),
+            if (busy && access is! ExchangeAccessResolving)
+              (
+                message: loc.detailsLoading,
+                tone: BullInfoTone.info,
+                primary: null,
+                secondary: null,
+              ),
+            if (state is AccessSettingsFailed)
+              (
+                message: loc.settingsErrorSavingSetting,
+                tone: BullInfoTone.warning,
+                primary: null,
+                secondary: null,
+              ),
+          ],
+          signIn: access is ExchangeAccessSignedOut && !widget.websiteOnly
+              ? (
+                  label: loc.exchangeAccessSignIn,
+                  onPressed: busy
+                      ? null
+                      : () => unawaited(widget.onAuthenticate()),
+                )
+              : null,
+          sections: [
+            if (showAccount)
+              for (final group in ExchangeSettingsGroup.values)
+                (
+                  key: widget.initialGroup == group ? _target : null,
+                  title: group.title(loc),
+                  entries: [
+                    for (final item in ExchangeSettingsItem.values.where(
+                      (item) => item.group == group,
+                    ))
+                      (
+                        icon: _iconOf(item),
+                        label: item.title(loc),
+                        subtitle: item.subtitle(loc),
+                        onTap: busy ? null : () => unawaited(_open(item)),
+                      ),
+                  ],
+                ),
+          ],
+          // Keep the route-owned deletion widget mounted until the request
+          // completes even if it invalidates the session first.
+          accountActions: ExcludeFocus(
+            excluding: hideDeletion,
+            child: ExcludeSemantics(
+              excluding: hideDeletion,
+              child: Offstage(
+                offstage: hideDeletion,
+                child: widget.accountDeletion,
+              ),
+            ),
+          ),
+          footer: widget.footer,
         );
       },
     );
   }
 }
+
+IconData _iconOf(ExchangeSettingsItem item) => switch (item) {
+  ExchangeSettingsItem.information => Icons.account_circle_outlined,
+  ExchangeSettingsItem.security => Icons.security,
+  ExchangeSettingsItem.statistics => Icons.bar_chart,
+  ExchangeSettingsItem.referrals => Icons.share_outlined,
+  ExchangeSettingsItem.recipients => Icons.people_outline,
+  ExchangeSettingsItem.defaultWallets => Icons.account_balance_wallet_outlined,
+  ExchangeSettingsItem.transactions => Icons.receipt_long_outlined,
+  ExchangeSettingsItem.preferences => Icons.settings_outlined,
+  ExchangeSettingsItem.secureUpload => Icons.upload_file,
+};

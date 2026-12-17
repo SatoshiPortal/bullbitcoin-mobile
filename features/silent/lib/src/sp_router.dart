@@ -1,5 +1,8 @@
 import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:primitives/primitives.dart';
+
+import 'silent_availability.dart';
+
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
@@ -37,19 +40,13 @@ String? spRedirect(
   required NetworkEnv? environment,
   required bool isSuperuser,
   required bool isDevModeEnabled,
+  bool? effectiveAvailability,
   required bool isSpWalletSetup,
   required String gateClosedRedirectPath,
 }) {
   if (!isSpPath(path)) return null;
-  if (environment == null ||
-      !NetworkCapabilities.supports(
-        BitcoinNetwork.values.firstWhere(
-          (network) => network.env == environment,
-        ),
-        NetworkCapability.silentPayments,
-      ) ||
-      !isSuperuser ||
-      !isDevModeEnabled) {
+  if (!(effectiveAvailability ??
+      SilentAvailability.visible(environment, isSuperuser, isDevModeEnabled))) {
     return gateClosedRedirectPath;
   }
   if (!isSpWalletSetup && path != SpSetupRoute.spSetup.path) {

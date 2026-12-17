@@ -1,4 +1,5 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSpacing;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,10 +73,21 @@ void main() {
     );
     await tester.tap(row);
     await tester.pumpAndSettle();
+    expect(find.byType(ArkReviewAmount), findsNothing);
+    final detailsAmount = find.byType(ArkDetailsAmountHero);
+    expect(detailsAmount, findsOneWidget);
+    final padding = find.ancestor(
+      of: detailsAmount,
+      matching: find.byType(Padding),
+    );
+    expect(
+      tester.widgetList<Padding>(padding).map((widget) => widget.padding),
+      contains(const EdgeInsets.only(bottom: BullSpacing.lg)),
+    );
     await expectFrameRefresh(
       tester,
-      first: find.text('Exit requested'),
-      slow: row,
+      first: find.text('Exit started'),
+      slow: detailsAmount,
     );
   });
 }

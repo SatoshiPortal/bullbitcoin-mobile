@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Imeshindwa kupakia mipangilio ya uhamisho kiotomatiki",
   "app__autoswapUpdateSettingsError_apple": "Imeshindwa kusasisha mipangilio ya uhamisho kiotomatiki",
   "app__confirmLogoutMessage_apple": "Una uhakika unataka kutoka kwenye akaunti yako ya Bull Bitcoin? Utahitaji kuingia tena ili kufikia vipengele vya akaunti.",
-  "app__notLoggedInMessage_apple": "Tafadhali ingia kwenye akaunti yako ya Bull Bitcoin ili kufikia mipangilio ya akaunti.",
   "app__sendSubmarineSwap_apple": "Uhamisho wa Submarine",
   "app__sendInitiatingSwap_apple": "Inaanzisha uhamisho…",
   "app__sendSwapDetails_apple": "Maelezo ya Uhamisho",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Mnemoniki ya uhamisho",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Futa mnemoniki ya uhamisho?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Hii inaondoa ufunguo mkuu wa uhamisho kutoka kwenye hifadhi salama. Utatolewa upya kutoka kwenye seed ya pochi yako wakati ujao programu itakapouhitaji, ukiwa na alama ya kidole ile ile. Uhamisho unaoendelea hauathiriwi.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Mnemoniki ya uhamisho",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Futa mnemoniki ya uhamisho?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Mipangilio ya Uhamisho Kiotomatiki",
   "settings__settingsExchangeTitle_apple": "Akaunti",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Uhamisho Kiotomatiki",
-  "settings__settingsPayjoinExchangeSection_apple": "Na akaunti ya Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Na akaunti ya Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Akaunti",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Vipengele vya akaunti",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Ungependa kuzima vipengele vya akaunti?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Taarifa zako za kuingia kwenye akaunti hazikuweza kusomwa. Jaribu tena au weka upya ufikiaji wa akaunti.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Mipangilio ya ufikiaji wa akaunti haikuweza kusomwa. Jaribu tena au iweke upya.",
+  "bull_exchange__exchangeAccessReset_apple": "Weka upya ufikiaji wa akaunti",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Kuondoka kwenye akaunti hakujakamilika. Kamilisha kuondoka kabla ya kuwasha vipengele vya akaunti."
 }

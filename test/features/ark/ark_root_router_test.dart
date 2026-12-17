@@ -74,6 +74,8 @@ import 'package:go_router/go_router.dart';
 import 'package:signers/routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:network/network.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart'
@@ -158,6 +160,7 @@ class _SwapRoutes extends Fake implements SwapFeature {
       _UnusedSwapRouting(),
       _UnusedSwapServers(),
       _UnusedSwaps(),
+      createAutoSwapSettings: () => throw StateError('Unused swap settings'),
     ),
   ];
 
@@ -349,9 +352,25 @@ void main() {
         ),
       );
       locator.registerSingleton<SwapFeature>(_SwapRoutes());
+      final sharedPreferences = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      addTearDown(
+        () => SharedPreferencesAsyncPlatform.instance = sharedPreferences,
+      );
+      final silentPreferences = SilentPreferences();
+      when(silentPreferences.readDeveloperEnvironment).thenAnswer(
+        (_) async => const Ok((
+          environment: Environment.mainnet,
+          isSuperuser: false,
+          isDevModeEnabled: false,
+        )),
+      );
+      when(silentPreferences.watchDeveloperEnvironment)
+          .thenAnswer((_) => const Stream.empty());
       locator.registerSingleton(
-        SilentFeature.mount(
-          preferences: SilentPreferences(),
+        await SilentFeature.mount(
+          preferences: silentPreferences,
           secrets: Secrets(
             authority: unlockedSessionAuthority(),
             scratchDirectory: () async => directory.path,
@@ -363,6 +382,9 @@ void main() {
           openSend: (_) {},
           balanceBuilder: (_, _) => const SizedBox(),
         ),
+        dispose: (feature) async {
+          await feature.close();
+        },
       );
       final preferences = PricePreferences();
       final electrum = _MockElectrum();
@@ -528,13 +550,16 @@ void main() {
           onWalletReady: (_) {},
         ),
       );
+      final retiredRouter = AppRouter.router;
+      await locator.unregister<GoRouter>();
       final router = AppRouter.router;
+      expect(router, isNot(same(retiredRouter)));
       expect(locator.isRegistered<PayjoinSender>(), isFalse);
       expect(router.namedLocation(PayRoute.pay.name), PayRoute.pay.path);
       expect(router.namedLocation(SellRoute.sell.name), SellRoute.sell.path);
       expect(promptFactories, 0);
       addTearDown(() async {
-        router.dispose();
+        await locator.unregister<GoRouter>();
         await recovery.dispose();
         await locator.unregister<AccessFeature>();
         await locator.unregister<ViewsFeature>();

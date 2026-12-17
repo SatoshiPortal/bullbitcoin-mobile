@@ -1859,10 +1859,6 @@
   "@okButton": {
     "description": "Button to dismiss coming soon message"
   },
-  "notLoggedInMessage": "Exchange settings access karne ke liye apne Bull Bitcoin account mein login karo.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
-  },
   "loginButton": "LOGIN KARO",
   "@loginButton": {
     "description": "Button to navigate to login screen"
@@ -3939,14 +3935,6 @@
   "coreScreensConfirmButton": "Confirm",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
-  },
-  "logoutConfirmationCancel": "Cancel",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
-  },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
   },
   "appInitErrorTitle": "App start karne mein fail",
   "@appInitErrorTitle": {

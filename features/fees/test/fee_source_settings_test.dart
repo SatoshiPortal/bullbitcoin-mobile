@@ -24,13 +24,15 @@ void main() {
       await tester.tap(find.text('Open settings'));
       await tester.pumpAndSettle();
 
-      expect(_barTitle('Bitcoin fee source'), findsOneWidget);
+      expect(_barTitle('Fee estimates source'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Mempool')).dy,
         lessThan(tester.getTopLeft(find.text('Electrum')).dy),
       );
       expect(
-        find.text('Live fee rates from your Mempool server.'),
+        find.text(
+          'Live fee rates from your Mempool server (Wallet › Servers).',
+        ),
         findsOneWidget,
       );
       expect(
@@ -43,7 +45,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fees.source, FeeSource.mempool);
-      expect(_selected(tester, 'Mempool'), Tristate.isTrue);
+      expect(_selected(tester, 'Mempool, Default'), Tristate.isTrue);
+      expect(find.text('Default'), findsOneWidget);
+      expect(
+        find.textContaining('Regtest always uses Electrum.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Electrum'));
       await tester.pumpAndSettle();
@@ -74,7 +81,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fees.source, FeeSource.mempool);
-      expect(_selected(tester, 'Mempool'), Tristate.isTrue);
+      expect(_selected(tester, 'Mempool, Default'), Tristate.isTrue);
       expect(find.textContaining('Could not save'), findsNothing);
     } finally {
       semantics.dispose();
@@ -100,13 +107,33 @@ void main() {
   });
 
   test('localizes the settings entry using the language and fallback', () {
-    expect(FeesNavigation.settingsTitle('fr_CA'), 'Source des frais Bitcoin');
+    expect(
+      FeesNavigation.settingsTitle('fr_CA'),
+      'Source des estimations de frais',
+    );
     expect(
       FeesNavigation.settingsTitle('es-MX'),
-      'Fuente de comisiones de Bitcoin',
+      'Fuente de estimación de comisiones',
     );
-    expect(FeesNavigation.settingsTitle('de'), 'Bitcoin fee source');
+    expect(FeesNavigation.settingsTitle('de'), 'Quelle der Gebührenschätzung');
   });
+
+  test(
+    'the wallet label reads the network-aware selection without a default',
+    () async {
+      final fees = _Fees();
+      final feature = FeesFeature.mount(
+        fees: () => fees,
+        readBitcoinNetwork: () async => const Ok(BitcoinNetwork.testnet),
+      );
+      expect(await feature.selectedSourceLabel('en'), 'Electrum');
+      await fees.saveSource(FeeSource.mempool);
+      expect(await feature.selectedSourceLabel('en'), 'Mempool');
+      expect(fees.lastNetwork, BitcoinNetwork.testnet);
+      fees.failRead = true;
+      expect(await feature.selectedSourceLabel('en'), isNull);
+    },
+  );
 
   for (final (locale, retryLabel) in const [
     (Locale('de'), 'Erneut versuchen'),
@@ -170,6 +197,7 @@ class _Fees implements Fees {
   bool failRead;
   bool failWrite;
   int reads = 0;
+  BitcoinNetwork? lastNetwork;
 
   _Fees({this.failRead = false, this.failWrite = false});
 
@@ -178,12 +206,20 @@ class _Fees implements Fees {
     required BitcoinNetwork network,
   }) async {
     reads++;
+    lastNetwork = network;
     if (failRead) {
       failRead = false;
       return const Err(FeeSourceReadFailure());
     }
     return Ok(source);
   }
+
+  @override
+  Future<Result<({FeeSource selected, FeeSource defaultSource}), FeesFailure>>
+  readSourceSettings({required BitcoinNetwork network}) async =>
+      (await readSource(
+        network: network,
+      )).map((source) => (selected: source, defaultSource: FeeSource.mempool));
 
   @override
   Future<Result<void, FeesFailure>> saveSource(FeeSource source) async {

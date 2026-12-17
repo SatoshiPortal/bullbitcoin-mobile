@@ -19,7 +19,16 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
     },
-    'settings-hub': {'signed-out': 'Signed out', 'signed-in': 'Signed in'},
+    'settings-hub': {
+      'signed-out': 'Signed out',
+      'signed-in': 'Signed in',
+      'disabled': 'Exchange Off',
+      'unreadable': 'Exchange unavailable',
+    },
+    'settings-danger-zone': {
+      'silent-unconfigured': 'Silent Payments not set up',
+      'silent-configured': 'Silent Payments set up',
+    },
     'exchange-auth': {
       'unavailable': 'Unavailable',
       'loading': 'Loading',
@@ -32,19 +41,21 @@ abstract final class AtlasFixtureVariants {
       'loading': 'Loading',
       'ready': 'Verification WebView',
     },
-    'exchange-settings': {
-      'signed-in': 'Signed in',
-      'signed-out': 'Signed out',
-      'website-only': 'Website-only account',
-    },
+    'exchange-settings': _exchangeSettings,
     'exchange-security': {
       'available': 'Available',
       'unavailable': 'Unavailable',
     },
-    'exchange-access': {
-      'enabled': 'Enabled',
-      'sign-out-incomplete': 'Sign-out incomplete',
-    },
+    'exchange-access': _exchangeSettings,
+  };
+
+  static const _exchangeSettings = {
+    'signed-in': 'Signed in',
+    'signed-out': 'Signed out',
+    'website-only': 'Website-only account',
+    'disabled': 'Disabled',
+    'unreadable': 'Unreadable',
+    'sign-out-incomplete': 'Sign-out incomplete',
   };
 
   static String of(BuildContext context, String entryId, {String? fallback}) {

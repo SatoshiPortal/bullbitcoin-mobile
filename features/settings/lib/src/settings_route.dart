@@ -8,6 +8,8 @@ enum SettingsRoute {
     'payjoin-advanced-settings',
   ),
   appSettings('appSettings', 'app-settings'),
+  about('about', 'about'),
+  experimental('experimental', 'experimental-settings'),
   permissions('permissions', 'permissions');
 
   /// The registered GoRouter name, which can differ from the Dart enum name.

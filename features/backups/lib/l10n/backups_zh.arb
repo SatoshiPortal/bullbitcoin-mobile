@@ -29,8 +29,7 @@
   "testBackupNext": "下一步",
   "testBackupScreenshot": "放映",
   "backupWalletTitle": "页: 1",
-  "transactionHistoryTitle": "交易记录",
-  "backupSettingsPhysicalBackup": "实物补偿",
+  "backupSettingsPhysicalBackup": "恢复助记词",
   "backupWalletHowToDecide": "如何决定?",
   "testBackupConfirm": "执 行",
   "testBackupLastBackupTest": "后续测试:{timestamp}",
@@ -53,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "testBackupDoNotShare": "纽约总部",
-  "backupSettingsViewVaultKey": "观点五 关键",
+  "backupSettingsViewVaultKey": "保险库密钥",
   "testBackupSuccessButton": "签字",
   "testBackupStoreItSafe": "存放在安全的地方.",
   "testBackupWhatIsWordNumber": "字数{number}?",
@@ -71,7 +70,7 @@
   "testBackupSuccessMessage": "你们能够恢复使用丢失的“红外墙”",
   "backupSettingsTestBackup": "退约",
   "backupWalletPhysicalBackupTitle": "物理备份",
-  "backupSettingsEncryptedVault": "加密违约",
+  "backupSettingsEncryptedVault": "加密保险库",
   "backupSettingsStartBackup": "启动",
   "retry": "学历",
   "@retry": {
@@ -96,9 +95,8 @@
   "backupWarningLoseReasonLostPhone": "您丢失手机",
   "backupWarningNoRecovery": "没有备份，就无法恢复您的钱包。",
   "backupWarningTitle": "立即备份您的钱包",
-  "backupSettingsAutomaticBackup": "数据备份",
-  "backupSettingsMoneySection": "资金备份",
   "backupSettingsDataSection": "数据备份",
+  "backupSettingsMoneySection": "资金备份",
   "settingsBackupTitle": "备份",
   "screenPrivacyUnavailable": "无法开启屏幕保护，因此此密钥保持隐藏。",
   "passphraseShow": "显示密码短语",
@@ -106,5 +104,7 @@
   "passphraseWhitespaceWarning": "开头或结尾的空格也属于你的密码短语。",
   "passphraseBackupPrompt": "请输入密码短语以验证你的备份。",
   "passphraseIncorrect": "密码短语不正确。",
-  "passphraseWordsIncompleteWarning": "仅凭这些词无法恢复此钱包。请单独保管密码短语。"
+  "passphraseWordsIncompleteWarning": "仅凭这些词无法恢复此钱包。请单独保管密码短语。",
+  "backupSettingsMetadataTitle": "元数据",
+  "backupSettingsTransactionsTitle": "交易"
 }

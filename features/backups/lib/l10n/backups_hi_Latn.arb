@@ -33,11 +33,11 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "backupSettingsPhysicalBackup": "Physical Backup",
+  "backupSettingsPhysicalBackup": "Recovery vakyansh",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "backupSettingsEncryptedVault": "Encrypted Vault",
+  "backupSettingsEncryptedVault": "Encrypted vault",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -57,7 +57,7 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsViewVaultKey": "Vault Key Dekho",
+  "backupSettingsViewVaultKey": "Vault ki chaabi",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },
@@ -224,7 +224,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "transactionHistoryTitle": "Lenden Itihaas",
   "coreScreensUnknown": "Unknown",
   "testBackupErrorWalletsUnavailable": "Aapke wallet load nahin ho sake. Kripya phir se prayas karein.",
   "testBackupErrorNoWallets": "Backup jaanchne ke liye koi wallet nahin hai.",
@@ -244,9 +243,8 @@
   "backupWarningLoseReasonLostPhone": "Aap apna phone kho dete hain",
   "backupWarningNoRecovery": "Backup ke bina wallet recover karne ka koi tarika nahi hai.",
   "backupWarningTitle": "ABHI APNA WALLET BACKUP KARO",
-  "backupSettingsAutomaticBackup": "Data backup",
-  "backupSettingsMoneySection": "Money backup",
   "backupSettingsDataSection": "Data backup",
+  "backupSettingsMoneySection": "Money backup",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "Screen protection on nahi ho saki, isliye yeh secret chhipa rehta hai.",
   "passphraseShow": "Passphrase dikhayein",
@@ -254,5 +252,7 @@
   "passphraseWhitespaceWarning": "Shuru ya aakhir ki spaces aapke Passphrase ka hissa hain.",
   "passphraseBackupPrompt": "Apna backup verify karne ke liye apna Passphrase enter karein.",
   "passphraseIncorrect": "Galat Passphrase.",
-  "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein."
+  "passphraseWordsIncompleteWarning": "Yeh words akele is wallet ko restore nahi kar sakte. Apna Passphrase alag rakhein.",
+  "backupSettingsMetadataTitle": "Metadata",
+  "backupSettingsTransactionsTitle": "Len-den"
 }

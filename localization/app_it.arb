@@ -1214,7 +1214,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Accedi al tuo account Bull Bitcoin per aprire le impostazioni dell'exchange.",
   "swapTotalFees": "Commissioni totali",
   "receiveContinue": "Continua",
   "testBackupLastKnownVault": "Ultima cassaforte nota: {timestamp}",
@@ -1343,8 +1342,6 @@
   "autoswapRecipientWalletRequired": "#",
   "importWatchOnlyCancel": "Annulla",
   "exchangeSettingsSecuritySettingsTitle": "Impostazioni di sicurezza",
-  "logoutConfirmationCancel": "Annulla",
-  "logoutConfirmationLogout": "Disconnetti",
   "autoswapInfoSettingsButton": "Configura le impostazioni",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"
@@ -1702,7 +1699,6 @@
   "passphraseShow": "Mostra passphrase",
   "passphraseHide": "Nascondi passphrase",
   "exchangeAccessSettingsTitle": "BULL Exchange",
-  "exchangeAccessSettingsDescription": "Mostra Acquista, Vendi e Paga nella home. Lo swap resta sempre disponibile.",
   "walletDiscoveryButton": "Cerca transazioni mancanti",
   "walletDiscoverySucceeded": "Scansione del portafoglio completata",
   "walletDiscoveryFailed": "Impossibile completare la scansione del portafoglio. Riprova.",

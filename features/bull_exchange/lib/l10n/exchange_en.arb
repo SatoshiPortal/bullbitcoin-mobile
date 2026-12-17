@@ -80,7 +80,7 @@
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
   },
-  "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
+  "exchangeBitcoinWalletsTitle": "Default Bitcoin wallets",
   "@exchangeBitcoinWalletsTitle": {
     "description": "Title for the default Bitcoin wallets section in exchange"
   },
@@ -128,7 +128,7 @@
   "@exchangeFileUploadTapToReupload": {
     "description": "Call-to-action shown when a rejected upload can be retried by tapping."
   },
-  "exchangeFileUploadTitle": "Secure File Upload",
+  "exchangeFileUploadTitle": "Secure file upload",
   "@exchangeFileUploadTitle": {
     "description": "Title for the secure file upload section in exchange"
   },
@@ -159,10 +159,6 @@
   "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
   "@exchangeSecurityManage2FAPasswordLabel": {
     "description": "Label for managing 2FA and password in exchange security settings"
-  },
-  "exchangeSettingsAccountInformationTitle": "Account Information",
-  "@exchangeSettingsAccountInformationTitle": {
-    "description": "Title for the account information section in exchange settings"
   },
   "exchangeSettingsErrorDocumentAlreadySubmitted": "A document has already been submitted.",
   "@exchangeSettingsErrorDocumentAlreadySubmitted": {
@@ -200,10 +196,6 @@
   "@exchangeSettingsErrorUploadingDocument": {
     "description": "exchange_settings user-facing failure message (#1895)."
   },
-  "exchangeSettingsLogInTitle": "Log In",
-  "@exchangeSettingsLogInTitle": {
-    "description": "Title for the log in option in exchange settings"
-  },
   "exchangeSettingsRecipientsTitle": "Recipients",
   "@exchangeSettingsRecipientsTitle": {
     "description": "Title for the recipients button in exchange settings"
@@ -212,7 +204,7 @@
   "@exchangeSettingsReferralsTitle": {
     "description": "Title for the referrals section in exchange settings"
   },
-  "exchangeSettingsSecuritySettingsTitle": "Security Settings",
+  "exchangeSettingsSecuritySettingsTitle": "Security",
   "@exchangeSettingsSecuritySettingsTitle": {
     "description": "Title for the security settings section in exchange settings"
   },
@@ -415,10 +407,6 @@
   "@loginButton": {
     "description": "Button to navigate to login screen"
   },
-  "notLoggedInTitle": "You Are Not Logged in",
-  "@notLoggedInTitle": {
-    "description": "Title for not logged in state"
-  },
   "oopsSomethingWentWrong": "Oops! Something went wrong",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -427,7 +415,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "settingsAppSettingsTitle": "App Settings",
+  "settingsAppSettingsTitle": "Preferences",
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
@@ -439,7 +427,7 @@
   "@exchangeSupportChatLoadOlder": {
     "description": "Support chat: loads the previous page of the thread (CHAT-10: reachable even when the first page fits on screen)"
   },
-  "settingsAccountSettingsTitle": "Account Settings",
+  "settingsAccountSettingsTitle": "Account settings",
   "@settingsAccountSettingsTitle": {
     "description": "Title for the account settings screen (shown to non-superusers)"
   },
@@ -455,11 +443,7 @@
   "@exchangeAccessSettingsLabel": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessSettingsOffHint": "Enable to sign in or create a Bull Bitcoin account.",
-  "@exchangeAccessSettingsOffHint": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
-  "exchangeAccessSettingsOnHint": "Exchange features are enabled.",
+  "exchangeAccessSettingsOnHint": "Turning this off signs you out",
   "@exchangeAccessSettingsOnHint": {
     "description": "Optional exchange access or wallet quick action setting."
   },
@@ -467,15 +451,15 @@
   "@exchangeAccessSignIn": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableTitle": "Disable exchange features?",
+  "exchangeAccessDisableTitle": "Turn off Exchange?",
   "@exchangeAccessDisableTitle": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableBody": "This signs you out on this device. Existing orders, AutoBuy and recurring buys are not cancelled.",
+  "exchangeAccessDisableBody": "You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.",
   "@exchangeAccessDisableBody": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessDisableConfirm": "Sign out and disable",
+  "exchangeAccessDisableConfirm": "Turn off",
   "@exchangeAccessDisableConfirm": {
     "description": "Optional exchange access or wallet quick action setting."
   },
@@ -502,10 +486,6 @@
   "exchangeAccessExpiring": "Your session expired. Signing you out on this device.",
   "@exchangeAccessExpiring": {
     "description": "Exchange access settings while an expired session is being signed out (INT-15)"
-  },
-  "exchangeLogoutDidNotFinish": "Sign out didn't finish on this device.",
-  "@exchangeLogoutDidNotFinish": {
-    "description": "Snackbar after a failed sign-out from exchange settings; its action opens the exchange access settings to finish it (B18)"
   },
   "fundExchangeTitle": "Funding",
   "@fundExchangeTitle": {
@@ -2423,26 +2403,6 @@
   "@limitOrderCreationError": {
     "description": "Shown when a Limit Order cannot be created"
   },
-  "exchangeSettingsLogOutTitle": "Log Out",
-  "@exchangeSettingsLogOutTitle": {
-    "description": "Title for the log out option in exchange settings"
-  },
-  "logoutConfirmationTitle": "Confirm Logout",
-  "@logoutConfirmationTitle": {
-    "description": "Title for logout confirmation bottom sheet"
-  },
-  "logoutConfirmationDescription": "Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.",
-  "@logoutConfirmationDescription": {
-    "description": "Description text for logout confirmation bottom sheet"
-  },
-  "logoutConfirmationCancel": "Cancel",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
-  },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "exchangeSettingsDeleteAccountTitle": "Delete Account",
   "@exchangeSettingsDeleteAccountTitle": {
     "description": "Label for the delete account option in exchange settings"
@@ -3942,5 +3902,29 @@
   "sendReviewFees": "Fees",
   "@sendReviewFees": {
     "description": "Confirmation: label for the fee breakdown link"
+  },
+  "exchangeSettingsTitle": "Exchange",
+  "@exchangeSettingsTitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsAccountGroup": "Account",
+  "@exchangeSettingsAccountGroup": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsPaymentsGroup": "Payments",
+  "@exchangeSettingsPaymentsGroup": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsSecuritySubtitle": "Password and 2FA on bullbitcoin.com",
+  "@exchangeSettingsSecuritySubtitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeSettingsPreferencesSubtitle": "Language, currency, email",
+  "@exchangeSettingsPreferencesSubtitle": {
+    "description": "Exchange settings screen copy."
+  },
+  "exchangeAccessCredentialUnreadable": "Your Exchange credentials could not be read. Retry or reset Exchange access.",
+  "@exchangeAccessCredentialUnreadable": {
+    "description": "Exchange settings screen copy."
   }
 }

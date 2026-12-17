@@ -39,8 +39,8 @@ final class AccessSettingsWorking extends ExchangeAccessSettingsState {
       Object.hash(AccessSettingsWorking, access.runtimeType, attempt);
 }
 
-/// Entered once when an attempt succeeds; the screen follows up from here
-/// (sign in after enabling, leave after signing out).
+/// Entered once when an attempt succeeds; the merged screen renders the
+/// resulting access (including the separate sign-in action after enabling).
 final class AccessSettingsSucceeded extends ExchangeAccessSettingsState {
   const AccessSettingsSucceeded(this.access, this.attempt);
   @override

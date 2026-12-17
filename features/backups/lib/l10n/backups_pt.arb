@@ -29,8 +29,7 @@
   "testBackupNext": "Próximo",
   "testBackupScreenshot": "Tiro de tela",
   "backupWalletTitle": "Faça backup da sua carteira",
-  "transactionHistoryTitle": "Histórico de transações",
-  "backupSettingsPhysicalBackup": "Backup físico",
+  "backupSettingsPhysicalBackup": "Frase de recuperação",
   "backupWalletHowToDecide": "Como decidir?",
   "testBackupConfirm": "Confirmação",
   "testBackupLastBackupTest": "Último teste de backup: {timestamp}",
@@ -53,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "testBackupDoNotShare": "NÃO COMPLEMENTAR COM NINGUÉM",
-  "backupSettingsViewVaultKey": "Ver o Vault Chaveiro",
+  "backupSettingsViewVaultKey": "Chave do cofre",
   "testBackupSuccessButton": "Entendido",
   "testBackupStoreItSafe": "Armazená-lo em algum lugar seguro.",
   "testBackupWhatIsWordNumber": "Qual é o número da palavra {number}?",
@@ -71,7 +70,7 @@
   "testBackupSuccessMessage": "Você é capaz de recuperar o acesso a uma carteira Bitcoin perdida",
   "backupSettingsTestBackup": "Teste de backup",
   "backupWalletPhysicalBackupTitle": "Backup físico",
-  "backupSettingsEncryptedVault": "Vault criptografado",
+  "backupSettingsEncryptedVault": "Cofre encriptado",
   "backupSettingsStartBackup": "Iniciar backup",
   "retry": "Repito",
   "@retry": {
@@ -96,9 +95,8 @@
   "backupWarningLoseReasonLostPhone": "Perder o telefone",
   "backupWarningNoRecovery": "Não há como recuperar sua carteira sem um backup.",
   "backupWarningTitle": "FAÇA BACKUP DA SUA CARTEIRA AGORA",
-  "backupSettingsAutomaticBackup": "Backup de dados",
-  "backupSettingsMoneySection": "Backup do dinheiro",
   "backupSettingsDataSection": "Backup de dados",
+  "backupSettingsMoneySection": "Backup do dinheiro",
   "settingsBackupTitle": "Backup",
   "screenPrivacyUnavailable": "A proteção de ecrã não pôde ser ativada, por isso este segredo fica oculto.",
   "passphraseShow": "Mostrar passphrase",
@@ -106,5 +104,7 @@
   "passphraseWhitespaceWarning": "Espaços no início ou no fim fazem parte da sua passphrase.",
   "passphraseBackupPrompt": "Digite sua passphrase para verificar seu backup.",
   "passphraseIncorrect": "Passphrase incorreta.",
-  "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente."
+  "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente.",
+  "backupSettingsMetadataTitle": "Metadados",
+  "backupSettingsTransactionsTitle": "Transações"
 }

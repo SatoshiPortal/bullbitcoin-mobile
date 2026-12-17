@@ -10,6 +10,21 @@ typedef SpCoinRowData = ({
   String statusLabel,
 });
 
+class SpBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const SpBadge({super.key, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) => BullBadge(
+    label: label,
+    background: color.withValues(alpha: 0.15),
+    foreground: color,
+    border: Border.all(color: color),
+  );
+}
+
 class SpCoinsPage extends StatelessWidget {
   final String title;
   final String emptyLabel;

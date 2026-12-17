@@ -4,7 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, IndexedStack, SliverToBoxAdapter, StackFit, TickerMode;
+    show IndexedStack, StackFit, TickerMode;
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_exit_candidates.dart';
@@ -440,124 +440,58 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     ];
     final amount = exit.amount == Sats.zero
         ? null
-        : Padding(
-            padding: const EdgeInsets.only(bottom: BullSpacing.lg),
-            child: ArkDetailsAmount(
-              amount: exit.amount,
-              sign: BullAmountSign.debit,
-            ),
-          );
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullDetailsTable(
-          framed: false,
-          items: [
-            if (exit.claimTxid case final txid? when txid.isNotEmpty)
-              BullDetailsTableItem(
-                label: loc.claimTxid,
-                mutedLabel: true,
-                displayWidget: BullTextLink(
-                  text: bullShortIdentifier(txid),
-                  textAlign: TextAlign.end,
-                  onTap: () => BullBottomSheet.show<void>(
-                    context: context,
-                    child: BullIdentifierSheet(
-                      title: loc.claimTxid,
-                      value: txid,
-                      copyLabel: loc.copy,
-                      copiedMessage: loc.copied,
-                      splitTransactionId: true,
-                    ),
-                  ),
-                ),
-              ),
-            if (exit.status != ArkExitStatus.unknown)
-              BullDetailsTableItem(
-                label: loc.movementStatus,
-                mutedLabel: true,
-                displayValue: arkExitStatusLabel(loc, exit.status),
-              ),
-          ],
-        ),
-        if (explanations.isNotEmpty) ...[
-          const Gap(BullSpacing.md),
-          BullNotice(
-            body: explanations.join('\n\n'),
-            tone: exit.status == ArkExitStatus.failed
-                ? BullNoticeTone.error
-                : BullNoticeTone.warning,
-            tinted: true,
-          ),
-        ],
-        if (!offerStatus && steps != null) ...[
-          const Gap(BullSpacing.md),
-          ArkExitSteps(
-            steps: steps,
-            copy: ArkExitStepsCopy(
-              exitStepDoneSemantics: loc.exitStepDoneSemantics,
-              exitStepCurrentSemantics: loc.exitStepCurrentSemantics,
-              exitStepUpcomingSemantics: loc.exitStepUpcomingSemantics,
-            ),
-          ),
-        ],
-      ],
-    );
-    final canRefresh = widget.onRefresh != null;
+        : ArkDetailsAmount(amount: exit.amount, sign: BullAmountSign.debit);
     final account = widget.snapshot.account;
-    return BullPageShell(
+    return ArkExitDetailsPage(
       title: loc.exits,
-      onBack: _closeDetails,
-      onAction: canRefresh
-          ? () => _detailRefresh.currentState?.requestRefresh()
-          : null,
-      actionIcon: canRefresh ? Icons.refresh : null,
-      actionTooltip: canRefresh ? loc.refresh : null,
-      scrollable: !canRefresh,
-      applyHorizontalPadding: !canRefresh,
-      body: canRefresh
-          ? BullPullableBody(
-              indicatorKey: _detailRefresh,
-              onRefresh: () async => _refresh(account),
-              slowPlane: amount == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BullSpacing.page,
-                        BullSpacing.xs,
-                        BullSpacing.page,
-                        0,
-                      ),
-                      child: amount,
-                    ),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      BullSpacing.page,
-                      amount == null ? BullSpacing.xs : 0,
-                      BullSpacing.page,
-                      BullSpacing.xs,
-                    ),
-                    child: details,
-                  ),
+      amount: amount,
+      rows: [
+        if (exit.claimTxid case final txid? when txid.isNotEmpty)
+          BullDetailsTableItem(
+            label: loc.claimTxid,
+            mutedLabel: true,
+            displayWidget: BullTextLink(
+              text: bullShortIdentifier(txid),
+              textAlign: TextAlign.end,
+              onTap: () => BullBottomSheet.show<void>(
+                context: context,
+                child: BullIdentifierSheet(
+                  title: loc.claimTxid,
+                  value: txid,
+                  copyLabel: loc.copy,
+                  copiedMessage: loc.copied,
+                  splitTransactionId: true,
                 ),
-              ],
+              ),
+            ),
+          ),
+        if (exit.status != ArkExitStatus.unknown)
+          ArkReviewRow(
+            label: loc.movementStatus,
+            value: arkExitStatusLabel(loc, exit.status),
+          ),
+      ],
+      explanation: explanations.isEmpty ? null : explanations.join('\n\n'),
+      failed: exit.status == ArkExitStatus.failed,
+      steps: !offerStatus && steps != null
+          ? ArkExitSteps(
+              steps: steps,
+              copy: ArkExitStepsCopy(
+                exitStepDoneSemantics: loc.exitStepDoneSemantics,
+                exitStepCurrentSemantics: loc.exitStepCurrentSemantics,
+                exitStepUpcomingSemantics: loc.exitStepUpcomingSemantics,
+              ),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [?amount, details],
-            ),
-      footer: BullActionStack(
-        primary: BullStackAction(label: loc.exitDone, onPressed: _closeDetails),
-        secondary: [
-          if (offerStatus)
-            BullStackAction(
-              label: loc.exitViewStatus,
-              onPressed: () => setState(() => _showDetails = false),
-            ),
-        ],
-      ),
+          : null,
+      doneLabel: loc.exitDone,
+      statusLabel: offerStatus ? loc.exitViewStatus : null,
+      onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
+      onBack: _closeDetails,
+      refreshLabel: loc.refresh,
+      onRefresh: widget.onRefresh == null
+          ? null
+          : () async => _refresh(account),
+      refreshKey: _detailRefresh,
     );
   }
 

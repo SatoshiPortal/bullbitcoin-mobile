@@ -8,6 +8,9 @@ class FeeSourcePage extends StatelessWidget {
     required this.busy,
     required this.options,
     this.error,
+    this.defaultLabel,
+    this.defaultOption,
+    this.caption,
   });
 
   final String title;
@@ -24,6 +27,9 @@ class FeeSourcePage extends StatelessWidget {
   >
   options;
   final Widget? error;
+  final String? defaultLabel;
+  final String? defaultOption;
+  final String? caption;
 
   @override
   Widget build(BuildContext context) => BullScaffold(
@@ -41,6 +47,8 @@ class FeeSourcePage extends StatelessWidget {
                   const Gap(BullSpacing.sm),
                 ],
                 ?error,
+                if (caption case final copy?)
+                  BullText(copy, role: BullTextRole.caption),
               ],
             ),
           ),
@@ -61,11 +69,12 @@ class FeeSourcePage extends StatelessWidget {
     option,
   ) {
     final (:label, :description, :icon, :selected, :onTap) = option;
+    final badge = defaultOption == label ? defaultLabel : null;
     final colors = context.bull;
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: label,
+      label: badge == null ? label : '$label, $badge',
       hint: description,
       button: true,
       enabled: onTap != null,
@@ -85,7 +94,19 @@ class FeeSourcePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BullText(label, role: BullTextRole.subtitle),
+                  Wrap(
+                    spacing: BullSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      BullText(label, role: BullTextRole.subtitle),
+                      if (badge != null)
+                        BullBadge(
+                          label: badge,
+                          background: colors.surfaceContainerHighest,
+                          foreground: colors.onSurface,
+                        ),
+                    ],
+                  ),
                   const Gap(BullSpacing.xxs),
                   BullText(
                     description,

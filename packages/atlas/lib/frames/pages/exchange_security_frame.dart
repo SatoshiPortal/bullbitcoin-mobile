@@ -14,7 +14,7 @@ class ExchangeSecurityFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeSecurityPage(
-      title: 'Security Settings',
+      title: 'Security',
       description: 'Manage 2FA and password',
       accessSettingsLabel: 'Access Settings',
       onBack: () =>

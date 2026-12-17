@@ -26,9 +26,11 @@ class CreateSpWalletUsecase {
   final ScanSpWalletUsecase _scanSpWalletUsecase;
 
   final SpSessionGuard _guard;
+  final bool Function()? _featureEnabled;
 
   CreateSpWalletUsecase({
     SpSessionGuard? guard,
+    this._featureEnabled,
     required this._getSpSecretUsecase,
     required this._settingsRepository,
     required this._repository,
@@ -72,7 +74,8 @@ class CreateSpWalletUsecase {
       if (settings.isSuperuser != true) {
         return const Err(SilentRequiresSuperuser());
       }
-      if (settings.isDevModeEnabled != true) {
+      if (settings.isDevModeEnabled != true ||
+          _featureEnabled?.call() == false) {
         return const Err(SilentRequiresDevMode());
       }
 
@@ -256,6 +259,7 @@ class CreateSpWalletUsecase {
     final settings = read.fold((value) => value, (_) => null);
     if (settings == null) return _preferencesReadFailure();
     final active =
+        _featureEnabled?.call() != false &&
         settings.isSuperuser == true &&
         settings.isDevModeEnabled == true &&
         network.env == settings.environment.networkEnv &&

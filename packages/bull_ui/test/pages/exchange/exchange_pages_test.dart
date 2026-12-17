@@ -134,45 +134,22 @@ void main() {
     var signIns = 0;
     await _mount(
       tester,
-      ExchangeAccessPage(
-        settingsTitle: 'Exchange access',
-        settingsLabel: 'Exchange features',
-        settingsOnHint: 'Access enabled',
-        settingsOffHint: 'Access disabled',
-        logoutIncomplete: 'Sign-out incomplete',
-        retryLogout: 'Finish signing out',
-        expiring: 'Session expiring',
-        unreadable: 'Access unreadable',
-        exchangeTradingRetry: 'Retry',
-        reset: 'Reset',
-        settingsErrorSavingSetting: 'Could not save',
-        settingsAccountSettingsTitle: 'Account settings',
-        signIn: 'Sign in',
-        showControls: true,
-        showIncomplete: false,
-        showUnreadable: false,
-        showExpiring: false,
-        showError: false,
-        signedIn: false,
+      ExchangeSettingsPage(
+        title: 'Exchange',
+        switchTitle: 'Exchange features',
+        switchSubtitle: 'Turning this off signs you out',
+        signIn: (label: 'Sign in', onPressed: () => signIns++),
         enabled: true,
-        busy: false,
-        activationAllowed: true,
-        canChange: true,
-        description: 'Show trading options',
         onBack: _noop,
-        onRetrySignOut: _noop,
-        onRetry: _noop,
-        onReset: _noop,
-        onOpenAccount: _noop,
-        onAuthenticate: () => signIns++,
         onChanged: (value) => enabled = value,
       ),
     );
-    final toggle = find.bySemanticsLabel('Exchange features');
+    const switchLabel = 'Exchange features\nTurning this off signs you out';
+    final toggle = find.bySemanticsLabel(switchLabel);
     expect(
       tester.getSemantics(toggle),
       isSemantics(
-        label: 'Exchange features',
+        label: switchLabel,
         hasToggledState: true,
         isToggled: true,
         hasEnabledState: true,
@@ -381,25 +358,34 @@ void main() {
     await _mount(
       tester,
       ExchangeSettingsPage(
-        title: 'Exchange settings',
+        title: 'Exchange',
+        switchTitle: 'Exchange features',
+        switchSubtitle: 'Turning this off signs you out',
+        enabled: true,
+        onChanged: (_) {},
         onBack: _noop,
-        entries: [
+        sections: [
           (
-            label: 'Account information',
-            action: ExchangeSettingsAction.accountInformation,
-            onTap: () => opens++,
+            key: null,
+            title: 'Account',
+            entries: [
+              (
+                label: 'Account information',
+                subtitle: null,
+                icon: Icons.person,
+                onTap: () => opens++,
+              ),
+            ],
           ),
         ],
-        accountActions: const [
-          (
-            label: 'Log out',
-            action: ExchangeSettingsAction.signOut,
-            onTap: _noop,
-          ),
-        ],
+        accountActions: const Text('Account actions slot'),
       ),
     );
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Account actions slot'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Account')),
+      matchesSemantics(label: 'Account', isHeader: true),
+    );
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Account information'));
     expect(opens, 1);

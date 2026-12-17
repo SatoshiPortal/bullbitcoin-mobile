@@ -162,7 +162,7 @@
   "electrumServerOffline": "Fuera de línea",
   "cancel": "Cancelar",
   "delete": "Eliminar",
-  "statusCheckTitle": "Estado de Servicio",
+  "statusCheckTitle": "Estado",
   "statusCheckLastChecked": "Última verificación: {time}",
   "@statusCheckLastChecked": {
     "placeholders": {

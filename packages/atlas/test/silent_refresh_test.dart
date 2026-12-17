@@ -12,6 +12,10 @@ void main() {
       tester,
       first: find.text('Scan behind'),
       slow: find.byType(WalletDetailBalanceCard),
+      pageProgress: find.descendant(
+        of: find.byType(SpHeaderValidationCard),
+        matching: find.byType(LinearProgressIndicator),
+      ),
     );
   });
 

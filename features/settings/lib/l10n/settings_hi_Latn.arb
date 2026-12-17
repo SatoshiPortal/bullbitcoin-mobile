@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} kholen",
+  "settingsSilentExperimentalOffTitle": "Silent Payments band karen?",
+  "settingsSilentExperimentalOffMessage": "Aapka Silent Payments wallet radd kar diya jayega aur scanning band ho jayegi.",
   "@@locale": "hi_Latn",
   "translationWarningTitle": "AI-Generated Anuvad",
   "@translationWarningTitle": {
@@ -141,7 +144,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "settingsServiceStatusTitle": "Services Status",
+  "settingsServiceStatusTitle": "Sthiti",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -173,11 +176,11 @@
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
   },
-  "walletSettingsImportWalletTitle": "Wallet Import Karo",
+  "walletSettingsImportWalletTitle": "Wallet jodein",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Transaction Broadcast Karo",
+  "bitcoinSettingsBroadcastTransactionTitle": "Transaction broadcast karein",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -193,8 +196,8 @@
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
-  "exchangeTestnetBasicAuthTitle": "Testnet exchange credentials",
+  "appSettingsDevModeTitle": "Prayogaatmak suvidhayein",
+  "exchangeTestnetBasicAuthTitle": "Testnet ke liye Exchange credentials",
   "exchangeTestnetBasicAuthDescription": "Testnet exchange web pages ke liye HTTP basic auth (login aur KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Username",
   "exchangeTestnetBasicAuthPasswordLabel": "Password",
@@ -248,7 +251,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "Tor Settings",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -345,6 +348,44 @@
   "settingsSearchPermissionsKeywords": "notifications|background kaam|battery|alerts",
   "errorReportingConsentTitle": "Error reports bhejein",
   "errorReportingConsentDescription": "Samasyaon ko theek karne mein madad ke liye pehchaan hataakar error reports aur diagnostic logs bhejein.",
+  "settingsAboutTitle": "App ke baare mein",
+  "settingsAppearanceSection": "Dikhawat",
+  "settingsBitcoinUnitTitle": "Bitcoin ikai",
+  "settingsDangerZoneTitle": "Khatre ka kshetra",
+  "settingsDataBackupTitle": "Data backup",
+  "settingsDeveloperNetworkSection": "Developer network",
+  "settingsEncryptedVaultTitle": "Encrypted vault",
+  "settingsExperimentalOffMessage": "App Mainnet par lautega. Silent Payments radd ho jayega. Aapki baaki pasand bani rahengi.",
+  "settingsExperimentalOffTitle": "Prayogaatmak suvidhayein band karein?",
+  "settingsExperimentalSection": "Prayogaatmak",
+  "settingsExperimentalTurnOff": "Band karein",
+  "settingsGeneralSection": "Saamanya",
+  "settingsMoneyBackupSection": "Dhan ka backup",
+  "settingsNotesHistorySection": "Notes aur itihaas",
+  "settingsPaymentsSection": "Bhugtaan",
+  "settingsRecoveryPhraseTitle": "Recovery vakyansh",
+  "settingsSecretToolsSection": "Gupt upkaran",
+  "settingsSecuritySection": "Suraksha",
+  "settingsServersSection": "Server",
+  "amountInputTitle": "Rakam darj karne ka default tareeqa",
+  "settingsAppTitle": "App",
+  "settingsWalletTitle": "Wallet",
+  "bitcoinSettingsElectrumServerTitle": "Electrum servers",
+  "bitcoinSettingsMempoolServerTitle": "Mempool server",
+  "networkSelectorTitle": "Network",
+  "settingsBackupTitle": "Backup",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "quick actions|turant actions",
-  "quickActionsSettingsTitle": "Shortcuts"
+  "quickActionsSettingsTitle": "Shortcuts",
+  "settingsHubChecking": "Jaanch ho rahi hai",
+  "settingsHubOperational": "Kaam kar raha hai",
+  "settingsHubDegraded": "Seva baadhit",
+  "settingsHubCopyVersion": "App version copy karein",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Fee ka andaaza",
+  "settingsHubExchangeOn": "Chalu",
+  "settingsHubExchangeOff": "Band",
+  "settingsSearchFeeSourceKeywords": "fee ka source"
 }

@@ -4,6 +4,7 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:ark/ark.dart' show ArkSnapshot;
 
 import 'ark_app_services.dart';
+import 'ark_availability.dart';
 import 'ark_foreground_runtime.dart';
 import 'ark_payment_scanner.dart';
 
@@ -19,6 +20,7 @@ import 'package:bull_ark/bull_ark.dart'
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
 import 'package:get_it/get_it.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -51,6 +53,7 @@ final class ArkForegroundHost {
   final bool _initialize;
   final ArkPreferencesRepository? _preferences;
   final ArkScanner? _scanner;
+  final ArkAvailability? _availability;
 
   /// What only the app can give Ark, passed to each runtime it opens.
   final ArkAppServices _services;
@@ -95,11 +98,15 @@ final class ArkForegroundHost {
     required this._inventory,
     this._preferences,
     this._scanner,
+    ArkAvailability? availability,
     this.dispatcher,
     this._services = const ArkAppServices(),
   }) : _ark = arkUrl,
        _esplora = primaryEsploraUrl,
-       _initialize = initializeNew;
+       _initialize = initializeNew,
+       _availability = availability {
+    availability?.effective.addListener(_availabilityChanged);
+  }
 
   /// Registers the host for an explicit regtest Ark profile and installs its
   /// custody references. Must run before seed deletion is reachable.
@@ -116,6 +123,7 @@ final class ArkForegroundHost {
     ArkPreferencesRepository? preferences,
     BackgroundTaskDispatcher? dispatcher,
     ArkScanner? scanner,
+    ArkAvailability? availability,
     ArkAppServices services = const ArkAppServices(),
   }) async {
     final host = ArkForegroundHost(
@@ -125,6 +133,7 @@ final class ArkForegroundHost {
       initializeNew: initializeNew,
       preferences: preferences,
       scanner: scanner ?? scanArkPayment,
+      availability: availability,
       services: services,
       boardFunding: boardFunding,
       inventory: inventory,
@@ -148,7 +157,7 @@ final class ArkForegroundHost {
           Err(:final failure) => Err(failure),
           Ok(:final value) => value.feature.facade.listEnabledAccounts(network),
         };
-      }),
+      }, isAvailable: () => host.isAvailable),
     );
     await host.prepare();
   }
@@ -174,6 +183,9 @@ final class ArkForegroundHost {
   ///
   /// A new runtime is opened only after every retired runtime has drained.
   Future<Result<ArkForegroundRuntime, ArkFailure>> current() {
+    if (!isAvailable) {
+      return Future.value(const Err(ArkServiceUnavailableFailure()));
+    }
     final pending = _pending;
     if (pending != null && _pendingGeneration == _generation) return pending;
     final generation = _generation;
@@ -197,10 +209,23 @@ final class ArkForegroundHost {
     return next;
   }
 
+  bool get isAvailable => _availability?.effective.value ?? true;
+  ValueListenable<bool>? get availability => _availability?.effective;
+
+  void _availabilityChanged() {
+    if (!isAvailable) {
+      invalidate();
+    } else {
+      _homeChanged();
+    }
+  }
+
   /// Renew when the app returns to the foreground, if a runtime is open.
   Future<void> resume() async {
     final runtime = _runtime;
-    if (!_closed && !_suspended && runtime != null) await runtime.maintain();
+    if (isAvailable && !_closed && !_suspended && runtime != null) {
+      await runtime.maintain();
+    }
   }
 
   /// Read only an already-open account. Home never initializes a runtime.
@@ -209,7 +234,9 @@ final class ArkForegroundHost {
     final generation = _generation;
     bool live() =>
         !_closed && generation == _generation && identical(runtime, _runtime);
-    if (runtime == null || _pending != null || !live()) return null;
+    if (!isAvailable || runtime == null || _pending != null || !live()) {
+      return null;
+    }
     if (!await runtime.isCurrent() || !live()) return null;
     final result = await runtime.feature.facade.read(runtime.account);
     if (!live() || !await runtime.isCurrent() || !live()) return null;
@@ -370,6 +397,7 @@ final class ArkForegroundHost {
   /// Closes the current, opening and retired runtimes; rethrows the first
   /// close failure after all of them have drained.
   Future<void> close() async {
+    _availability?.effective.removeListener(_availabilityChanged);
     _closed = true;
     ++_generation;
     Object? openError;

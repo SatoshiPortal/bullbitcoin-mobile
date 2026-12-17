@@ -273,7 +273,9 @@ void main() {
   final backupOutcomes =
       <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
         'Data restored': const Ok(data.DriveBackupRestored(counts)),
-        'No data backup for this wallet': const Ok(data.DriveBackupNotFound()),
+        'No metadata backup for this wallet': const Ok(
+          data.DriveBackupNotFound(),
+        ),
         'Some data could not be restored': const Ok(
           data.DriveBackupPartiallyRestored(counts, 1),
         ),
@@ -565,14 +567,14 @@ void main() {
       if (entry.value case Ok(value: data.DriveBackupNotFound())) {
         expect(
           find.text(
-            'No data backup for this wallet was found in this Google Drive. Your wallet is restored.',
+            'No metadata backup for this wallet was found in this Google Drive. Your wallet is restored.',
           ),
           findsOneWidget,
         );
       }
       if (entry.value case Ok(value: data.DriveBackupPartiallyRestored())) {
         expect(
-          find.text('You can try again from Data backup.'),
+          find.text('You can try again from Metadata backup.'),
           findsOneWidget,
         );
       }
@@ -587,7 +589,7 @@ void main() {
       if (entry.value
           case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
         final handle = tester.ensureSemantics();
-        await tapRestoreAction(tester, 'Restore from Data backup');
+        await tapRestoreAction(tester, 'Restore from Metadata backup');
         handle.dispose();
         expect(opened, 1);
         final restored = entry.value is Ok;
@@ -671,10 +673,10 @@ void main() {
 
     testWidgets('a verified copy is said to be in the folder', (tester) async {
       await show(tester, DriveVaultDataBackup.verified, folder: true);
-      expect(find.text('Data backup is on'), findsOneWidget);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
       expect(
         find.text(
-          'Data backup goes in the same folder. BULL keeps the 3 latest copies.',
+          'Metadata backup goes in the same folder. BULL keeps the 3 latest copies.',
         ),
         findsOneWidget,
       );
@@ -696,7 +698,7 @@ void main() {
       ) async {
         await show(tester, state, folder: true);
         expect(
-          find.text('Data backup is not on for this folder'),
+          find.text('Metadata backup is not on for this folder'),
           findsOneWidget,
         );
       });
@@ -1000,8 +1002,11 @@ void main() {
     });
 
     for (final (outcome, text) in [
-      (DriveVaultDataBackup.verified, 'Data backup is on'),
-      (DriveVaultDataBackup.elsewhere, 'Data backup already saves elsewhere'),
+      (DriveVaultDataBackup.verified, 'Metadata backup is on'),
+      (
+        DriveVaultDataBackup.elsewhere,
+        'Metadata backup already saves elsewhere',
+      ),
     ]) {
       testWidgets('the result shows "$text"', (tester) async {
         usePhoneScreen(tester);
@@ -1089,7 +1094,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.text('Wallet recovered'), findsOneWidget);
-      expect(find.text('Data backup is on'), findsOneWidget);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
       final rect = tester.getRect(gotIt);
       expect(rect.top, greaterThanOrEqualTo(0));
       expect(rect.bottom, lessThanOrEqualTo(640));

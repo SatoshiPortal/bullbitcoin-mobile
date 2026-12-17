@@ -3,10 +3,7 @@ import 'dart:async';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
-        BullButtonSize,
         BullFadingLinearProgress,
-        BullShapesX,
         BullThemeX,
         BullTypographyX,
         Gap,
@@ -129,90 +126,20 @@ class _HeaderValidationCard extends StatelessWidget {
         state.headerValidationStatus == SpHeaderValidationStatus.failed;
     final progress = state.headerValidationProgress;
     final percent = (progress * 100).round();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        // The fix is another server, so go where it is changed.
-        onTap: () => context.pushNamed(
-          invalidChain
-              ? SpRoute.spSettings.name
-              : SpRoute.spHeaderValidation.name,
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: failed ? context.bull.errorContainer : context.bull.surface,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                failed ? Icons.warning_amber_rounded : Icons.verified_outlined,
-                color: failed ? context.bull.error : context.bull.primary,
-              ),
-              const Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _title(context),
-                            style: context.bullType.body.copyWith(
-                              color: failed ? context.bull.error : null,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (!failed)
-                          Text(
-                            context.silentLoc.silentScanPercent('$percent'),
-                            style: context.bullType.label
-                                .copyWith(fontWeight: FontWeight.w400)
-                                .copyWith(color: context.bull.textMuted),
-                          ),
-                      ],
-                    ),
-                    if (invalidChain) ...[
-                      const Gap(4),
-                      Text(
-                        context
-                            .silentLoc
-                            .silentHeaderValidationInvalidChainDetail,
-                        style: context.bullType.label
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(color: context.bull.error),
-                      ),
-                    ],
-                    if (!failed) ...[
-                      const Gap(6),
-                      BullFadingLinearProgress(
-                        trigger: true,
-                        value: progress,
-                        height: 3,
-                        backgroundColor: context.bull.surfaceContainerHighest,
-                        foregroundColor: context.bull.success,
-                      ),
-                      const Gap(4),
-                      Text(
-                        _progressLabel(context),
-                        style: context.bullType.label
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .copyWith(color: context.bull.textMuted),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const Gap(8),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
+    return SpHeaderValidationCard(
+      title: _title(context),
+      failed: failed,
+      failureDetail: invalidChain
+          ? context.silentLoc.silentHeaderValidationInvalidChainDetail
+          : null,
+      progress: progress,
+      percentLabel: context.silentLoc.silentScanPercent('$percent'),
+      progressLabel: _progressLabel(context),
+      // The fix is another server, so go where it is changed.
+      onTap: () => context.pushNamed(
+        invalidChain
+            ? SpRoute.spSettings.name
+            : SpRoute.spHeaderValidation.name,
       ),
     );
   }
@@ -322,46 +249,10 @@ class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
       chainTip: widget.chainTip,
     ).lastScannedEstimate();
     final ago = bullTimeAgo(context, estimate ?? DateTime.now());
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: context.bull.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.silentLoc.silentLastScannedAgo(ago),
-                  // onSurface, not outline: the card sits on a grey surface and
-                  // the muted colour disappeared into it. This reads near-white
-                  // in dark and dark in light, unlike a hardcoded white.
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                ),
-              ),
-              const Gap(8),
-              // A filled pill, deliberately unlike the outlined Receive and
-              // Send actions: this is a prompt, not a peer of them. It starts
-              // the scan here rather than routing away: the user stays on the
-              // activity list and the card gives way to the progress strip.
-              BullButton.primary(
-                size: BullButtonSize.small,
-                compact: true,
-                label: context.silentLoc.silentScan,
-                onPressed: () => context.read<SpCubit>().scan(),
-                textStyle: context.bullType.label,
-              ),
-            ],
-          ),
-        ),
-      ),
+    return SpScanNudgeCard(
+      description: context.silentLoc.silentLastScannedAgo(ago),
+      scanLabel: context.silentLoc.silentScan,
+      onScan: () => context.read<SpCubit>().scan(),
     );
   }
 }

@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Отвори {feature}",
+  "settingsSilentExperimentalOffTitle": "Да изключим ли Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Портфейлът ти за Silent Payments ще бъде отменен и сканирането ще спре.",
   "translationWarningTitle": "Преводи, генерирани от ИИ",
   "@translationWarningTitle": {
     "description": "Title for the AI translation warning bottom sheet"
@@ -125,11 +128,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Импортиране на портфейл",
+  "walletSettingsImportWalletTitle": "Добавяне на портфейл",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "Статус на услугите",
+  "settingsServiceStatusTitle": "Състояние",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -165,8 +168,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Режим за разработчици",
-  "exchangeTestnetBasicAuthTitle": "Идентификационни данни за testnet борсата",
+  "appSettingsDevModeTitle": "Експериментални функции",
+  "exchangeTestnetBasicAuthTitle": "Данни за Exchange в Testnet",
   "exchangeTestnetBasicAuthDescription": "HTTP basic auth за уеб страниците на testnet борсата (вход и KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Потребителско име",
   "exchangeTestnetBasicAuthPasswordLabel": "Парола",
@@ -192,7 +195,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Изпрати транзакцията",
+  "bitcoinSettingsBroadcastTransactionTitle": "Излъчване на транзакция",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -240,7 +243,7 @@
   "electrumMainnet": "Основна мрежа",
   "electrumTestnet": "Тестова мрежа",
   "allSeedViewTitle": "Преглед на seed фразите",
-  "torSettingsTitle": "Настройки на Tor",
+  "torSettingsTitle": "Tor",
   "settingsErrorReportingTitle": "Отчитане на грешки",
   "errorReportingProgramTitle": "Програма за отчитане на грешки",
   "errorReportingProgramDescriptionP1": "Помогнете ни да подобрим Bull, като се включите в нашата програма за отчитане на грешки.",
@@ -299,6 +302,44 @@
   "settingsSearchPermissionsKeywords": "известия|фонови задачи|батерия|сигнали",
   "errorReportingConsentTitle": "Изпращане на отчети за грешки",
   "errorReportingConsentDescription": "Изпращайте анонимизирани отчети за грешки и диагностични журнали, за да помогнете за отстраняването на проблеми.",
+  "settingsAboutTitle": "За приложението",
+  "settingsAppearanceSection": "Външен вид",
+  "settingsBitcoinUnitTitle": "Единица за биткойн",
+  "settingsDangerZoneTitle": "Опасна зона",
+  "settingsDataBackupTitle": "Архивиране на данни",
+  "settingsDeveloperNetworkSection": "Мрежа за разработка",
+  "settingsEncryptedVaultTitle": "Шифрован трезор",
+  "settingsExperimentalOffMessage": "Приложението се връща към Mainnet. Silent Payments ще бъде отменено. Другите ви настройки се запазват.",
+  "settingsExperimentalOffTitle": "Да се изключат ли експерименталните функции?",
+  "settingsExperimentalSection": "Експериментално",
+  "settingsExperimentalTurnOff": "Изключване",
+  "settingsGeneralSection": "Общи",
+  "settingsMoneyBackupSection": "Архив на средствата",
+  "settingsNotesHistorySection": "Бележки и история",
+  "settingsPaymentsSection": "Плащания",
+  "settingsRecoveryPhraseTitle": "Фраза за възстановяване",
+  "settingsSecretToolsSection": "Тайни инструменти",
+  "settingsSecuritySection": "Сигурност",
+  "settingsServersSection": "Сървъри",
+  "amountInputTitle": "Въвеждане на сума по подразбиране",
+  "settingsAppTitle": "Приложение",
+  "settingsWalletTitle": "Портфейл",
+  "bitcoinSettingsElectrumServerTitle": "Сървъри на Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Сървър на Mempool",
+  "networkSelectorTitle": "Мрежа",
+  "settingsBackupTitle": "Резервно копие",
+  "settingsExchangeTitle": "Борса",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
   "settingsSearchShortcutsKeywords": "Бързи действия",
-  "quickActionsSettingsTitle": "Преки пътища"
+  "quickActionsSettingsTitle": "Преки пътища",
+  "settingsHubChecking": "Проверка",
+  "settingsHubOperational": "Работи",
+  "settingsHubDegraded": "Затруднения",
+  "settingsHubCopyVersion": "Копиране на версията на приложението",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Прогнозни такси",
+  "settingsHubExchangeOn": "Включено",
+  "settingsHubExchangeOff": "Изключено",
+  "settingsSearchFeeSourceKeywords": "източник на таксите"
 }

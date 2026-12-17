@@ -515,11 +515,11 @@ List<Widget> boardFacts(
       context,
       total: p.totalFee,
       lines: [
-        BullFeeLine(
+        (
           label: l10n.networkFees,
           value: arkReviewAmount(context, p.minerFee, BullAmountSign.debit),
         ),
-        BullFeeLine(
+        (
           label: l10n.boardArkFee,
           value: arkReviewAmount(context, p.arkFee, BullAmountSign.debit),
         ),

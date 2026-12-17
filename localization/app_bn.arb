@@ -765,10 +765,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "লগআউট",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "অ্যাপটি শুরু করতে ব্যর্থ হয়েছে। অ্যাপটিকে সম্পূর্ণভাবে বন্ধ করে পুনরায় শুরু করার চেষ্টা করুন। যদি ত্রুটি থেকে যায়, সমর্থনকে সমস্যা জানান এবং আপনার লগ শেয়ার করুন।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1240,10 +1236,6 @@
   "importColdcardSuccess": "Coldcard ওয়ালেট আমদানি হয়েছে",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "বাতিল",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "ওয়ালেট পুনরুদ্ধার করুন",
   "@testBackupRecoverWallet": {
@@ -3662,10 +3654,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "এক্সচেঞ্জ সেটিংস অ্যাক্সেস করতে অনুগ্রহ করে আপনার Bull Bitcoin অ্যাকাউন্টে লগইন করুন।",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "মোট ফি ",
   "@swapTotalFees": {

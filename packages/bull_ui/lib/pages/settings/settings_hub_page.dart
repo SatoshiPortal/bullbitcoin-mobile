@@ -1,22 +1,16 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The status a settings row can show for a service it talks to.
-///
-/// The page owns this vocabulary so a caller passes a resolved status instead
-/// of a feature enum.
-enum SettingsEntryHealth { checking, healthy, unhealthy }
+import 'settings_list_page.dart';
 
 /// One row of [SettingsHubPage].
-///
-/// The optional [leading] overrides [icon]. The app's service-health stream
-/// updates a [SettingsHealthIcon] there without rebuilding the menu.
 final class SettingsHubEntry {
   const SettingsHubEntry({
     required this.title,
     required this.icon,
     required this.onTap,
     this.leading,
+    this.status,
     this.isSuperuser = false,
   });
 
@@ -24,6 +18,7 @@ final class SettingsHubEntry {
   final IconData icon;
   final VoidCallback onTap;
   final Widget? leading;
+  final Widget? status;
   final bool isSuperuser;
 }
 
@@ -41,9 +36,11 @@ class SettingsHubPage extends StatelessWidget {
     required this.entries,
     required this.searchHint,
     required this.onSearch,
+    this.onBack,
     this.appVersion,
     this.appVersionLabel,
     this.onCopyVersion,
+    this.copyVersionLabel,
   }) : assert(
          appVersion == null || appVersionLabel != null,
          'The version line needs its label',
@@ -60,6 +57,7 @@ class SettingsHubPage extends StatelessWidget {
 
   /// Opens the settings search screen.
   final VoidCallback onSearch;
+  final VoidCallback? onBack;
 
   /// The installed version, shown in the footer; null hides the footer.
   final String? appVersion;
@@ -70,93 +68,86 @@ class SettingsHubPage extends StatelessWidget {
   /// Copies the version, so a support request can quote it. Null when the
   /// caller has nothing to put on the clipboard.
   final VoidCallback? onCopyVersion;
+  final String? copyVersionLabel;
 
   @override
   Widget build(BuildContext context) {
     final version = appVersion;
     final label = appVersionLabel;
     final onCopy = onCopyVersion;
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                const Gap(16),
-                BullSearchBar.button(
-                  key: const Key('settings-search-bar'),
-                  label: searchHint,
-                  onTap: onSearch,
+    final rows = <Widget>[];
+    for (final entry in entries) {
+      final warningColor = entry.isSuperuser ? context.bull.error : null;
+      final status = entry.status;
+      final row = BullListRow(
+        icon: entry.leading == null ? entry.icon : null,
+        leading: entry.leading,
+        iconColor: warningColor,
+        title: entry.title,
+        titleColor: warningColor,
+        trailing: status == null
+            ? null
+            : ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width / 3,
                 ),
-                const Gap(8),
-                for (final entry in entries)
-                  BullSettingsEntryItem(
-                    icon: entry.icon,
-                    leading: entry.leading,
-                    title: entry.title,
-                    isSuperUser: entry.isSuperuser,
-                    onTap: entry.onTap,
+                child: DefaultTextStyle(
+                  style: context.bullType.caption.copyWith(
+                    color: context.bull.text,
                   ),
-              ],
+                  textAlign: TextAlign.end,
+                  child: status,
+                ),
+              ),
+        showChevron: true,
+        onTap: entry.onTap,
+      );
+      rows.add(
+        entry.status == null
+            ? row
+            : MergeSemantics(child: Semantics(button: true, child: row)),
+      );
+    }
+    return SettingsListPage(
+      title: title,
+      onBack: onBack,
+      onSearch: onSearch,
+      searchLabel: searchHint,
+      rows: [if (rows.isNotEmpty) BullListGroup(children: rows)],
+      footer: version == null || label == null
+          ? null
+          : BottomAppBar(
+              height: 72,
+              padding: EdgeInsets.zero,
+              color: context.bull.transparent,
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: onCopy == null
+                      ? Text(
+                          '$label$version',
+                          style: context.bullType.caption.copyWith(
+                            color: context.bull.textMuted,
+                          ),
+                        )
+                      : TextButton.icon(
+                          onPressed: onCopy,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, BullSizes.touchTarget),
+                            foregroundColor: context.bull.textMuted,
+                            textStyle: context.bullType.caption,
+                          ),
+                          icon: const Icon(Icons.copy_outlined, size: 16),
+                          label: Text(
+                            '$label$version',
+                            semanticsLabel: copyVersionLabel == null
+                                ? null
+                                : '$copyVersionLabel, $version',
+                          ),
+                        ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        height: 72,
-        padding: EdgeInsets.zero,
-        color: context.bull.transparent,
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (version != null && label != null)
-                ListTile(
-                  tileColor: context.bull.surfaceContainerHighest,
-                  title: Center(
-                    child: Text(
-                      '$label$version',
-                      style: context.bullType.caption.copyWith(
-                        color: context.bull.onSurface,
-                      ),
-                    ),
-                  ),
-                  onTap: onCopy,
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
-}
-
-/// A service glyph tinted by its [health].
-///
-/// Public so a caller can drive it from its own subscription: the app keeps a
-/// widget subscribed to the service-health stream, which repaints this icon
-/// alone instead of rebuilding the whole menu on every update.
-class SettingsHealthIcon extends StatelessWidget {
-  const SettingsHealthIcon({
-    super.key,
-    required this.icon,
-    required this.health,
-  });
-
-  /// The row's own glyph, tinted by [health].
-  final IconData icon;
-
-  final SettingsEntryHealth health;
-
-  @override
-  Widget build(BuildContext context) => Icon(
-    icon,
-    color: switch (health) {
-      SettingsEntryHealth.checking => context.bull.textMuted,
-      SettingsEntryHealth.healthy => context.bull.success,
-      SettingsEntryHealth.unhealthy => context.bull.error,
-    },
-  );
 }

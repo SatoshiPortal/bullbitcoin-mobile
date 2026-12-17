@@ -41,6 +41,6 @@
   "wizardServerNotElectrum": "Схоже, це не сервер Electrum.",
   "wizardServerNotMempool": "Схоже, це не сервер Mempool.",
   "wizardServerTimedOut": "Сервер не відповів вчасно. Спробуйте ще раз.",
-  "wizardDataBackupTitle": "Резервне копіювання даних",
-  "wizardDataBackupDetail": "Пропонує резервне копіювання даних і збереження ваших даних у зашифрованому сховищі. Експериментально."
+  "wizardDataBackupTitle": "Резервне копіювання метаданих",
+  "wizardDataBackupDetail": "Пропонує резервне копіювання метаданих і збереження ваших метаданих у зашифрованому сховищі. Експериментально."
 }

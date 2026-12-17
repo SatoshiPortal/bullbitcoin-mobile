@@ -17,7 +17,7 @@ import 'wizard_test_support.dart';
 
 final _dataBackupSwitch = find.descendant(
   of: find.ancestor(
-    of: find.text('Data backup'),
+    of: find.text('Metadata backup'),
     matching: find.byType(ListTile),
   ),
   matching: find.byType(BullSwitch),
@@ -261,7 +261,7 @@ void main() {
             allowDeveloperNetwork: true,
             dataBackup: false,
             onDataBackupPicked: (_) {},
-            dataBackupTitle: 'Data backup',
+            dataBackupTitle: 'Metadata backup',
             dataBackupDetail: 'Detail',
             regtestProfileResolver: () => configured
                 ? RegtestProfile.forRegtest(host: 'stack', defines: const {})
@@ -345,12 +345,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Finder dataBackup() => find.bySemanticsLabel('Data backup');
+    Finder dataBackup() => find.bySemanticsLabel('Metadata backup');
 
     testWidgets('is absent without superuser, then on mainnet', (tester) async {
       await _pump(tester);
       await openSetup(tester);
-      expect(find.text('Data backup'), findsNothing);
+      expect(find.text('Metadata backup'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -358,7 +358,7 @@ void main() {
       await openSetup(tester);
       await _revealSuperuserRows(tester);
       expect(find.text('Network'), findsOneWidget);
-      expect(find.text('Data backup'), findsNothing);
+      expect(find.text('Metadata backup'), findsNothing);
     });
 
     testWidgets('appears with a developer network, named and with its state', (
@@ -368,7 +368,7 @@ void main() {
       await developerNetwork(tester);
       await chooseTestnet(tester);
 
-      expect(find.text('Data backup'), findsOneWidget);
+      expect(find.text('Metadata backup'), findsOneWidget);
       expect(dataBackup(), findsWidgets);
       expect(
         tester.getSemantics(dataBackup().last).flagsCollection.isToggled,
@@ -412,7 +412,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mainnet'));
       await tester.pumpAndSettle();
-      expect(find.text('Data backup'), findsNothing);
+      expect(find.text('Metadata backup'), findsNothing);
 
       final staged = await _finish(tester, repository);
       expect(

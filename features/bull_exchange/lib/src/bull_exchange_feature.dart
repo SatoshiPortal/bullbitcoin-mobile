@@ -141,7 +141,6 @@ final class BullExchangeFeature {
               exchange: exchange,
               preferences: preferences,
               homePath: homePath,
-              onExit: onExit,
               payoutFields: exchangePayoutFields,
             ),
       purchases: purchases == null
