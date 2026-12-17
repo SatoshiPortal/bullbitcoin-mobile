@@ -139,7 +139,7 @@
   "recoverbullAttemptMonitoringIdentifierSaturation": "El servicio de copias de seguridad está cerca de su capacidad de identificadores. Inténtalo de nuevo más tarde.",
   "recoverbullEnterVaultKeyInstead": "Ingresar una clave de bóveda en su lugar",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Más información sobre Recoverbull",
+  "recoverbullLearnMore": "Más información sobre RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Error al eliminar el cofre de Google Drive",
   "recoverbullConfirm": "Confirmar",
   "recoverbullWaiting": "Esperando",

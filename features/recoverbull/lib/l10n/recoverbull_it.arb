@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Inserisci invece la chiave della cassaforte",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Scopri di più su Recoverbull",
+  "recoverbullLearnMore": "Scopri di più su RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Impossibile eliminare la cassaforte da Google Drive",
   "recoverbullConfirm": "Conferma",
   "recoverbullWaiting": "In attesa",

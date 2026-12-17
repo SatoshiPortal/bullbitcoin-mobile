@@ -81,7 +81,7 @@
   "recoverbullErrorRateLimited": "მოთხოვნების ლიმიტი ამოწურულია. გთხოვთ, სცადოთ ხელახლა {retryIn}-ში",
   "recoverbullEnterVaultKeyInstead": "სამაგიეროდ შეიყვანეთ საცავის გასაღები",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "შეიტყვეთ მეტი Recoverbull-ის შესახებ",
+  "recoverbullLearnMore": "შეიტყვეთ მეტი RecoverBull-ის შესახებ",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive-დან საცავის წაშლა ვერ მოხერხდა",
   "recoverbullConfirm": "დადასტურება",
   "recoverbullWaiting": "მოლოდინში",

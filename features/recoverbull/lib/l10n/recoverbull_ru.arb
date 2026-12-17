@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Вместо этого введите ключ хранилища",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Подробнее о Recoverbull",
+  "recoverbullLearnMore": "Подробнее о RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Не удалось удалить хранилище из Google Drive",
   "recoverbullConfirm": "Подтверждение",
   "recoverbullWaiting": "Ожидание",

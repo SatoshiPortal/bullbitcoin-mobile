@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull에 대해 자세히 알아보기",
+  "recoverbullLearnMore": "RecoverBull에 대해 자세히 알아보기",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive에서 vault 삭제",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"

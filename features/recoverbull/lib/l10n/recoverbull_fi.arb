@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Syötä sen sijaan holviavain",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Lue lisää Recoverbullista",
+  "recoverbullLearnMore": "Lue lisää RecoverBullista",
   "recoverbullGoogleDriveErrorDeleteFailed": "Holvin poistaminen Google Drivesta epäonnistui",
   "recoverbullConfirm": "Vahvista",
   "recoverbullWaiting": "Odotetaan",

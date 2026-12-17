@@ -815,7 +815,7 @@ void main() {
         find.text('KEY SERVER'),
         find.text('Server'),
         find.text('URL'),
-        find.bySemanticsLabel('Learn more about Recoverbull'),
+        find.bySemanticsLabel('Learn more about RecoverBull'),
         find.byType(BullButton),
       ];
       var previous = -1.0;

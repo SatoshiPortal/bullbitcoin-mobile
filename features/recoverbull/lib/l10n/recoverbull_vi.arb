@@ -81,7 +81,7 @@
   "recoverbullErrorRateLimited": "Đã bị giới hạn tần suất. Vui lòng thử lại sau {retryIn}",
   "recoverbullEnterVaultKeyInstead": "Nhập khóa kho lưu trữ thay vào đó",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Tìm hiểu thêm về Recoverbull",
+  "recoverbullLearnMore": "Tìm hiểu thêm về RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Không thể xóa kho lưu trữ khỏi Google Drive",
   "recoverbullConfirm": "Xác nhận",
   "recoverbullWaiting": "Đang chờ",

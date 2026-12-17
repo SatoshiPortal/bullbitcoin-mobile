@@ -292,7 +292,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull ৰ বিষয়ে অধিক জানক",
+  "recoverbullLearnMore": "RecoverBull ৰ বিষয়ে অধিক জানক",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive-ৰ পৰা vault মচিবলৈ বিফল হৈছে",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"

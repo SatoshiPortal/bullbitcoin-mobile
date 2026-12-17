@@ -139,7 +139,7 @@
   "recoverbullAttemptMonitoringIdentifierSaturation": "Le service de sauvegarde approche de sa capacité d’identifiants. Réessaie plus tard.",
   "recoverbullEnterVaultKeyInstead": "Entrer une clé de coffre-fort",
   "recoverbullSettingsUrlHint": "http://exemple.onion",
-  "recoverbullLearnMore": "En savoir plus sur Recoverbull",
+  "recoverbullLearnMore": "En savoir plus sur RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Échec de la suppression du coffre-fort de Google Drive",
   "recoverbullConfirm": "Confirmer",
   "recoverbullWaiting": "En attente",

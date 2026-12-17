@@ -381,7 +381,7 @@
   "@recoverbullSettingsUrlHint": {
     "description": "Hint text for the Recoverbull key server URL input"
   },
-  "recoverbullLearnMore": "Learn more about Recoverbull",
+  "recoverbullLearnMore": "Learn more about RecoverBull",
   "@recoverbullLearnMore": {
     "description": "Link text to learn more about Recoverbull"
   },

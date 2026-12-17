@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Digite uma chave de cofre em vez",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Saber mais sobre o Recoverbull",
+  "recoverbullLearnMore": "Saber mais sobre o RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Falhado para excluir o vault do Google Drive",
   "recoverbullConfirm": "Confirmação",
   "recoverbullWaiting": "Esperando",

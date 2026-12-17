@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Введіть ключ vault замість",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Дізнатися більше про Recoverbull",
+  "recoverbullLearnMore": "Дізнатися більше про RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Заборонено видалити сховище з Google Диску",
   "recoverbullConfirm": "Підтвердження",
   "recoverbullWaiting": "Чекати",

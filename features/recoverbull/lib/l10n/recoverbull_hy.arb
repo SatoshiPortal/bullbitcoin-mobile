@@ -81,7 +81,7 @@
   "recoverbullErrorRateLimited": "Հասանելիությունը սահմանափակված է։ Խնդրում ենք կրկին փորձել {retryIn}-ից հետո",
   "recoverbullEnterVaultKeyInstead": "Փոխարենը մուտքագրել պահոցի բանալի",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Իմացեք ավելին Recoverbull-ի մասին",
+  "recoverbullLearnMore": "Իմացեք ավելին RecoverBull-ի մասին",
   "recoverbullGoogleDriveErrorDeleteFailed": "Չհաջողվեց ջնջել պահոցը Google Drive-ից",
   "recoverbullConfirm": "Հաստատել",
   "recoverbullWaiting": "Սպասում է",

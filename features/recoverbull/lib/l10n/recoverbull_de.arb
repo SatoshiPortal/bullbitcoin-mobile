@@ -130,7 +130,7 @@
   },
   "recoverbullEnterVaultKeyInstead": "Gib stattdessen einen Tresor-Schlüssel ein.",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Mehr über Recoverbull erfahren",
+  "recoverbullLearnMore": "Mehr über RecoverBull erfahren",
   "recoverbullGoogleDriveErrorDeleteFailed": "Fehler beim Löschen aus Google Drive.",
   "recoverbullConfirm": "Bestätigen",
   "recoverbullWaiting": "Warten…",

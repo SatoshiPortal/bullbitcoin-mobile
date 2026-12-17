@@ -81,7 +81,7 @@
   "recoverbullErrorRateLimited": "Umepitiliza kikomo. Tafadhali jaribu tena baada ya {retryIn}",
   "recoverbullEnterVaultKeyInstead": "Weka funguo ya hifadhi badala yake",
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Jifunze zaidi kuhusu Recoverbull",
+  "recoverbullLearnMore": "Jifunze zaidi kuhusu RecoverBull",
   "recoverbullGoogleDriveErrorDeleteFailed": "Imeshindwa kufuta hifadhi kutoka Google Drive",
   "recoverbullConfirm": "Thibitisha",
   "recoverbullWaiting": "Inasubiri",

@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "درباره Recoverbull بیشتر بدانید",
+  "recoverbullLearnMore": "درباره RecoverBull بیشتر بدانید",
   "recoverbullGoogleDriveErrorDeleteFailed": "شکست برای حذف شکاف از Google Drive",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
