@@ -16,9 +16,11 @@ class BullSegmented extends StatefulWidget {
     this.initialValue,
     required this.onSelected,
     this.labelBuilder,
+    this.semanticLabelBuilder,
     this.disabledItems = const {},
     this.fitLabels = false,
     this.compact = false,
+    this.controlled = false,
     this.height = BullSpacing.xl + BullSpacing.xs,
   }) : assert(items.length > 0, 'BullSegmented requires at least one item');
 
@@ -34,6 +36,9 @@ class BullSegmented extends StatefulWidget {
   /// Resolves a display label without changing the identity of the segment.
   final String Function(String)? labelBuilder;
 
+  /// Resolves an accessible label for a segment without changing its text.
+  final String Function(String)? semanticLabelBuilder;
+
   /// Values that cannot be selected.
   final Set<String> disabledItems;
   final double height;
@@ -43,6 +48,9 @@ class BullSegmented extends StatefulWidget {
 
   /// Draws a compact proportional pill centered inside a 48 dp tap target.
   final bool compact;
+
+  /// Leaves selection driven solely by [initialValue] until the parent updates.
+  final bool controlled;
 
   @override
   State<BullSegmented> createState() => _BullSegmentedState();
@@ -57,6 +65,10 @@ class _BullSegmentedState extends State<BullSegmented> {
 
   late String selectedSegment;
 
+  String get _selectedSegment => widget.controlled
+      ? (widget.initialValue ?? widget.items.first)
+      : selectedSegment;
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +81,7 @@ class _BullSegmentedState extends State<BullSegmented> {
   void didUpdateWidget(covariant BullSegmented oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialValue != oldWidget.initialValue ||
+        widget.controlled ||
         !widget.items.contains(selectedSegment)) {
       selectedSegment = widget.initialValue ?? widget.items.first;
     }
@@ -76,12 +89,15 @@ class _BullSegmentedState extends State<BullSegmented> {
 
   String _labelFor(String item) => widget.labelBuilder?.call(item) ?? item;
 
+  String? _semanticLabelFor(String item) =>
+      widget.semanticLabelBuilder?.call(item);
+
   TextStyle _segmentTextStyle(
     BuildContext context,
     BullTheme colors,
     String item,
   ) {
-    if (item == selectedSegment) {
+    if (item == _selectedSegment) {
       return context.bullType.label.copyWith(color: colors.primaryText);
     }
     if (widget.disabledItems.contains(item)) {
@@ -101,7 +117,9 @@ class _BullSegmentedState extends State<BullSegmented> {
 
   void _select(String item) {
     if (widget.disabledItems.contains(item)) return;
-    setState(() => selectedSegment = item);
+    if (!widget.controlled) {
+      setState(() => selectedSegment = item);
+    }
     widget.onSelected(item);
   }
 
@@ -133,7 +151,7 @@ class _BullSegmentedState extends State<BullSegmented> {
     final radius = BorderRadius.circular(context.bullShapes.button);
     final itemsList = widget.items.toList(growable: false);
     final count = itemsList.length;
-    final selectedIndex = math.max(0, itemsList.indexOf(selectedSegment));
+    final selectedIndex = math.max(0, itemsList.indexOf(_selectedSegment));
     final alignX = count <= 1 ? 0.0 : -1.0 + 2.0 * selectedIndex / (count - 1);
 
     final thumbHeight = math.max(
@@ -181,7 +199,7 @@ class _BullSegmentedState extends State<BullSegmented> {
                     container: true,
                     button: true,
                     enabled: !widget.disabledItems.contains(item),
-                    selected: item == selectedSegment,
+                    selected: item == _selectedSegment,
                     inMutuallyExclusiveGroup: true,
                     child: Material(
                       type: MaterialType.transparency,
@@ -199,6 +217,7 @@ class _BullSegmentedState extends State<BullSegmented> {
                               ),
                               child: Text(
                                 _labelFor(item),
+                                semanticsLabel: _semanticLabelFor(item),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: _segmentTextStyle(context, colors, item),
@@ -236,6 +255,12 @@ class _BullSegmentedState extends State<BullSegmented> {
           height: height,
           initialValue: widget.initialValue ?? widget.items.first,
           onValueChanged: _select,
+          onTapSegment: widget.controlled
+              ? (segment) {
+                  if (segment != null) _select(segment);
+                  return false;
+                }
+              : null,
           innerPadding: const EdgeInsets.all(_innerPadding),
           padding: _segmentPadding,
           duration: const Duration(milliseconds: 300),
@@ -257,10 +282,11 @@ class _BullSegmentedState extends State<BullSegmented> {
               item: Semantics(
                 button: true,
                 enabled: !widget.disabledItems.contains(item),
-                selected: item == selectedSegment,
+                selected: item == _selectedSegment,
                 inMutuallyExclusiveGroup: true,
                 child: Text(
                   _labelFor(item),
+                  semanticsLabel: _semanticLabelFor(item),
                   style: _segmentTextStyle(context, colors, item),
                 ),
               ),
