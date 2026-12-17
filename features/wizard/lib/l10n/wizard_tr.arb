@@ -47,6 +47,6 @@
   "wizardServerNotElectrum": "Bu bir Electrum sunucusu gibi görünmüyor.",
   "wizardServerNotMempool": "Bu bir Mempool sunucusu gibi görünmüyor.",
   "wizardServerTimedOut": "Sunucu zamanında yanıt vermedi. Tekrar dene.",
-  "wizardDataBackupTitle": "Veri yedekleme",
-  "wizardDataBackupDetail": "Veri yedeklemeyi ve verilerinizi şifrelenmiş bir kasaya kaydetmeyi sunar. Deneysel."
+  "wizardDataBackupTitle": "Meta veri yedekleme",
+  "wizardDataBackupDetail": "Meta veri yedeklemeyi ve verilerinizi şifrelenmiş bir kasaya kaydetmeyi sunar. Deneysel."
 }

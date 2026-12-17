@@ -48,6 +48,6 @@
   "wizardServerNotElectrum": "यह Electrum सर्वर नहीं लगता।",
   "wizardServerNotMempool": "यह Mempool सर्वर नहीं लगता।",
   "wizardServerTimedOut": "सर्वर ने समय पर जवाब नहीं दिया। फिर कोशिश करें।",
-  "wizardDataBackupTitle": "डेटा बैकअप",
-  "wizardDataBackupDetail": "डेटा बैकअप और आपका डेटा एन्क्रिप्टेड वॉल्ट में सहेजने की सुविधा देता है। प्रयोगात्मक।"
+  "wizardDataBackupTitle": "मेटाडेटा बैकअप",
+  "wizardDataBackupDetail": "मेटाडेटा बैकअप और आपका मेटाडेटा एन्क्रिप्टेड वॉल्ट में सहेजने की सुविधा देता है। प्रयोगात्मक।"
 }

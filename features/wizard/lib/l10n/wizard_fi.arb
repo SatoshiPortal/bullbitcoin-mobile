@@ -42,6 +42,6 @@
   "wizardServerNotElectrum": "Tämä ei vaikuta olevan Electrum-palvelin.",
   "wizardServerNotMempool": "Tämä ei vaikuta olevan Mempool-palvelin.",
   "wizardServerTimedOut": "Palvelin ei vastannut ajoissa. Yritä uudelleen.",
-  "wizardDataBackupTitle": "Tietojen varmuuskopiointi",
-  "wizardDataBackupDetail": "Tarjoaa tietojen varmuuskopioinnin ja tietojesi tallentamisen salattuun holviin. Kokeellinen."
+  "wizardDataBackupTitle": "Metatietojen varmuuskopiointi",
+  "wizardDataBackupDetail": "Tarjoaa metatietojen varmuuskopioinnin ja metatietojesi tallentamisen salattuun holviin. Kokeellinen."
 }

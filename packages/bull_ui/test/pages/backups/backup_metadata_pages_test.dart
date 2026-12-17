@@ -18,6 +18,7 @@ void main() {
         BackupMetadataIntroPage(
           data: const BackupMetadataIntroData(
             title: 'Metadata backup',
+            offTitle: 'Off',
             whatIsSaved: 'What is saved',
             labels: 'Labels',
             labelsDescription: 'Notes and frozen coins',
@@ -38,8 +39,8 @@ void main() {
       ),
     );
     expect(find.text('Recovery phrase'), findsOneWidget);
-    await tester.tap(find.text('Create a backup'));
-    await tester.tap(find.text('Restore a backup'));
+    await tester.tap(find.text('CREATE A BACKUP'));
+    await tester.tap(find.text('RESTORE A BACKUP'));
     await tester.tap(find.byTooltip('Back'));
     expect(actions, ['create', 'restore', 'back']);
   });
@@ -94,10 +95,10 @@ void main() {
         _ => ('Back up now', 'backup'),
       };
       if (label != null) {
-        await tester.tap(find.text(label));
+        await tester.tap(find.text(label.toUpperCase()));
         expect(actions, [action]);
       } else {
-        expect(find.text('Back up now'), findsNothing);
+        expect(find.text('BACK UP NOW'), findsNothing);
       }
     });
   }

@@ -13,7 +13,15 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, MaterialApp, MediaQuery, Size, TextScaler, ThemeData;
+    show
+        Brightness,
+        MaterialApp,
+        MediaQuery,
+        Scrollable,
+        Size,
+        Text,
+        TextScaler,
+        ThemeData;
 
 void _noop() {}
 
@@ -319,11 +327,98 @@ void main() {
     });
   });
 
+  group('the metadata backup pages in the transaction details style', () {
+    Finder inScroll(Finder of) =>
+        find.ancestor(of: of, matching: find.byType(Scrollable));
+
+    testWidgets('the top bar is named Metadata backup', (tester) async {
+      await pump(tester, management(BackupMetadataManagementState.upToDate));
+      expect(find.text('METADATA BACKUP'), findsOneWidget);
+      await pump(
+        tester,
+        const BackupMetadataIntroView(
+          onBack: _noop,
+          onCreate: _noop,
+          onRestore: _noop,
+        ),
+      );
+      expect(find.text('METADATA BACKUP'), findsOneWidget);
+    });
+
+    testWidgets('Back up now is the primary action pinned at the bottom', (
+      tester,
+    ) async {
+      await pump(tester, management(BackupMetadataManagementState.upToDate));
+      final action = find.widgetWithText(BullButton, 'BACK UP NOW');
+      expect(action, findsOneWidget);
+      expect(inScroll(action), findsNothing);
+      final rect = tester.getRect(action);
+      expect(rect.bottom, lessThanOrEqualTo(900));
+      expect(rect.bottom, greaterThan(900 - 40));
+      expect(find.byType(BullButton), findsOneWidget);
+    });
+
+    testWidgets('a backing up page has no button at the bottom', (
+      tester,
+    ) async {
+      await pump(tester, management(BackupMetadataManagementState.backingUp));
+      expect(find.byType(BullButton), findsNothing);
+    });
+
+    testWidgets('the status title is green, or orange when it needs you', (
+      tester,
+    ) async {
+      Color? colorOf(String title) =>
+          tester.widget<Text>(find.text(title)).style?.color;
+      await pump(tester, management(BackupMetadataManagementState.upToDate));
+      expect(colorOf('ON · UP TO DATE'), testBullTheme.success);
+      await pump(tester, management(BackupMetadataManagementState.unavailable));
+      expect(colorOf('TEMPORARILY UNAVAILABLE'), testBullTheme.warning);
+      await pump(
+        tester,
+        management(BackupMetadataManagementState.accessRemoved),
+      );
+      expect(colorOf('ACTION NEEDED'), testBullTheme.warning);
+    });
+
+    testWidgets('the off page shows what is saved, never saved, who reads', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const BackupMetadataIntroView(
+          onBack: _noop,
+          onCreate: _noop,
+          onRestore: _noop,
+        ),
+      );
+      expect(find.text('OFF'), findsOneWidget);
+      var previous = -1.0;
+      for (final title in ['WHAT IS SAVED', 'NEVER SAVED', 'WHO CAN READ IT']) {
+        final finder = find.text(title);
+        expect(finder, findsOneWidget, reason: title);
+        final top = tester.getTopLeft(finder).dy;
+        expect(top, greaterThan(previous), reason: title);
+        previous = top;
+      }
+      final create = find.widgetWithText(BullButton, 'CREATE A BACKUP');
+      final restore = find.widgetWithText(BullButton, 'RESTORE A BACKUP');
+      expect(create, findsOneWidget);
+      expect(restore, findsOneWidget);
+      expect(inScroll(create), findsNothing);
+      expect(inScroll(restore), findsNothing);
+      expect(
+        tester.getTopLeft(create).dy,
+        lessThan(tester.getTopLeft(restore).dy),
+      );
+    });
+  });
+
   group('management', () {
     testWidgets('a backing up state offers no action', (tester) async {
       await pump(tester, management(BackupMetadataManagementState.backingUp));
-      expect(find.text('Backing up…'), findsOneWidget);
-      expect(find.text('Back up now'), findsNothing);
+      expect(find.text('BACKING UP…'), findsOneWidget);
+      expect(find.text('BACK UP NOW'), findsNothing);
       expect(find.text('Turn off'), findsNothing);
     });
 
@@ -341,14 +436,14 @@ void main() {
         expect(find.text('Restore'), findsNothing, reason: '$state');
       }
       await pump(tester, management(BackupMetadataManagementState.sharedKey));
-      expect(find.text('Change wallets'), findsOneWidget);
+      expect(find.text('CHANGE WALLETS'), findsOneWidget);
       expect(find.text('Learn more'), findsOneWidget);
     });
 
     testWidgets('a healthy backup offers every action', (tester) async {
       await pump(tester, management(BackupMetadataManagementState.upToDate));
+      expect(find.text('BACK UP NOW'), findsOneWidget);
       for (final label in [
-        'Back up now',
         'Change wallets',
         'Change location',
         'Restore',
@@ -377,7 +472,7 @@ void main() {
         tester,
         management(BackupMetadataManagementState.accessRemoved),
       );
-      expect(find.text('Choose folder again'), findsOneWidget);
+      expect(find.text('CHOOSE FOLDER AGAIN'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
     });
 
@@ -389,7 +484,7 @@ void main() {
           destination: BackupDestination.googleDrive,
         ),
       );
-      expect(find.text('Reconnect Google Drive'), findsOneWidget);
+      expect(find.text('RECONNECT GOOGLE DRIVE'), findsOneWidget);
     });
 
     testWidgets('the delete checkbox in the turn-off dialog starts unchecked', (

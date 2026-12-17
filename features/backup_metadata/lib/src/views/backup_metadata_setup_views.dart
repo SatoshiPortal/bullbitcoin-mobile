@@ -38,6 +38,7 @@ class BackupMetadataIntroView extends StatelessWidget {
     return BackupMetadataIntroPage(
       data: BackupMetadataIntroData(
         title: l10n.metadataBackupBar,
+        offTitle: l10n.statusOff,
         whatIsSaved: l10n.whatIsSaved,
         labels: l10n.labels,
         labelsDescription: l10n.labelsDescription,

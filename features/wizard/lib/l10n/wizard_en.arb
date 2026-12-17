@@ -154,8 +154,8 @@
   "@wizardServerTimedOut": {
     "description": "The server check exceeded its time limit"
   },
-  "wizardDataBackupTitle": "Data backup",
-  "wizardDataBackupDetail": "Offer Data backup, and saving your data with an encrypted vault. Experimental.",
+  "wizardDataBackupTitle": "Metadata backup",
+  "wizardDataBackupDetail": "Offer Metadata backup, and saving your data with an encrypted vault. Experimental.",
   "@wizardDataBackupTitle": {
     "description": "Developer option of the setup page that turns on Data backup"
   },

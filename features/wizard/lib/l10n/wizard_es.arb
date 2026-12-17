@@ -42,6 +42,6 @@
   "wizardServerNotElectrum": "No parece ser un servidor Electrum.",
   "wizardServerNotMempool": "No parece ser un servidor Mempool.",
   "wizardServerTimedOut": "El servidor no respondió a tiempo. Inténtalo de nuevo.",
-  "wizardDataBackupTitle": "Copia de seguridad de datos",
-  "wizardDataBackupDetail": "Ofrece la copia de seguridad de datos y el guardado de sus datos en una bóveda cifrada. Experimental."
+  "wizardDataBackupTitle": "Copia de seguridad de metadatos",
+  "wizardDataBackupDetail": "Ofrece la copia de seguridad de metadatos y el guardado de sus metadatos en una bóveda cifrada. Experimental."
 }

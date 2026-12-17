@@ -47,6 +47,6 @@
   "wizardServerNotElectrum": "Toto zřejmě není server Electrum.",
   "wizardServerNotMempool": "Toto zřejmě není server Mempool.",
   "wizardServerTimedOut": "Server neodpověděl včas. Zkuste to znovu.",
-  "wizardDataBackupTitle": "Zálohování dat",
-  "wizardDataBackupDetail": "Nabízí Zálohování dat a ukládání vašich dat do šifrovaného trezoru. Experimentální."
+  "wizardDataBackupTitle": "Zálohování metadat",
+  "wizardDataBackupDetail": "Nabízí Zálohování metadat a ukládání vašich metadat do šifrovaného trezoru. Experimentální."
 }
