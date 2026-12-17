@@ -16,9 +16,8 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
-import 'package:send/src/payment/views/send_payment_view.dart';
 import 'package:send/src/payment/views/send_view.dart';
-import 'package:bull_ui/pages.dart' show PaymentReviewPage;
+import 'package:bull_ui/pages.dart' show PaymentReviewPage, SendPaymentPage;
 import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -267,7 +266,7 @@ void main() {
     (tester) async {
       final cubit = await pump(tester, liquidState());
       when(() => cubit.amountChanged(isMax: true)).thenAnswer((_) async {});
-      expect(find.byType(SendPaymentView), findsOneWidget);
+      expect(find.byType(SendPaymentPage), findsOneWidget);
       await tester.tap(find.text('MAX'));
       verify(() => cubit.amountChanged(isMax: true)).called(1);
     },
@@ -287,7 +286,7 @@ void main() {
 
   testWidgets('Liquid shows no Advanced settings', (tester) async {
     await pump(tester, liquidState());
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
 
@@ -311,7 +310,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     expect(tile, findsNothing);
 
     updates.add(
@@ -356,7 +355,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
   });
 
@@ -382,7 +381,7 @@ void main() {
     expect(find.byType(SendAmountView), findsOneWidget);
     updates.add(liquid);
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     expect(
       tester
           .widget<BullAmountInput>(find.byType(BullAmountInput))
@@ -408,14 +407,14 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
   testWidgets('Continue confirms a recipient kept after Edit', (tester) async {
     final cubit = await pump(tester, state(step: SendStep.address));
     when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
 
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     final button = find.widgetWithText(BullButton, 'Continue');
     expect(tester.widget<BullButton>(button).disabled, isFalse);
     await tester.tap(button);
@@ -587,7 +586,7 @@ void main() {
         recipientAmountsSat: [8000, 2000],
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
 
     await tester.tap(
       find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
@@ -678,7 +677,7 @@ void main() {
         recipientAmountsSat: [],
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
     expect(find.byType(BullSettingsEntryTile), findsNothing);
   });
@@ -708,7 +707,7 @@ void main() {
 
       // The request sets an amount, so the classic screen opens, before any
       // wallet is picked.
-      expect(find.byType(SendPaymentView), findsNothing);
+      expect(find.byType(SendPaymentPage), findsNothing);
       await tester.tap(
         find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
       );
@@ -726,7 +725,7 @@ void main() {
       state(step: SendStep.address)
           .copyWith(sweepOutpoints: {(txId: 'sweep', vout: 0)}),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     await tester.tap(
       find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
     );
@@ -762,7 +761,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => cubit.updateSelectedWallet(hardware)).called(1);
-      expect(find.byType(SendPaymentView), findsNothing);
+      expect(find.byType(SendPaymentPage), findsNothing);
       expect(find.byType(SendAmountView), findsOneWidget);
     },
   );
@@ -784,7 +783,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
   });
 
@@ -948,7 +947,7 @@ void main() {
         creatingSwap: true,
       ),
     );
-    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
     // The From dropdown is the source picker.
     expect(
       tester
@@ -985,7 +984,7 @@ void main() {
         wallets: [lowBalance, wallet],
       ),
     );
-    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
     expect(page.onContinue, isNull);
     expect(
       tester
@@ -1031,7 +1030,7 @@ void main() {
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAddressView), findsOneWidget);
   });
 
@@ -1066,7 +1065,7 @@ void main() {
     await tester.pumpAndSettle();
     // The list is closed: the single-recipient page is back.
     expect(find.byType(SendAddressView), findsNothing);
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
   SendState beforeWalletPick(List<SendSource> wallets) =>

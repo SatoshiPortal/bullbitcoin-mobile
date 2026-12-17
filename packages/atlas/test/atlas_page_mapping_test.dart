@@ -68,7 +68,7 @@ const Map<String, Type> _expectedPages = {
   'send-broadcast-scan-nfc': BroadcastScanNfcPage,
   'send-broadcast-scan-qr': BroadcastScanQrPage,
   'send-consolidation': ConsolidationPage,
-  'send-payment': PaymentReviewPage,
+  'send-payment': SendPaymentPage,
   'send-replace-by-fee': ReplaceByFeePage,
 
   // Activity (shared ActivityTransactionDetailsFrame for detail variants)

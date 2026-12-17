@@ -17,6 +17,7 @@ export 'src/msats.dart';
 export 'src/network.dart';
 export 'src/network_capabilities.dart';
 export 'src/outpoint.dart';
+export 'src/send_route_args.dart';
 export 'src/payment_network.dart';
 export 'src/regtest_profile.dart';
 export 'src/ranked_text_search.dart';

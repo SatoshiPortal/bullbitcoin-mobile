@@ -187,16 +187,18 @@ const demoWalletCurrencies = <WalletFiatCurrency>[
 ];
 
 /// Illustrative fiat per BTC; the selected quote is shared across all balances.
+double demoWalletPrice(String currency) => switch (currency) {
+  'CAD' => 125000,
+  'MXN' => 1650000,
+  'CRC' => 47000000,
+  'EUR' => 85000,
+  'ARS' => 128000000,
+  'COP' => 365000000,
+  _ => 92000,
+};
+
 String demoWalletQuote(int sats, String currency) {
-  final rate = switch (currency) {
-    'CAD' => 125000,
-    'MXN' => 1650000,
-    'CRC' => 47000000,
-    'EUR' => 85000,
-    'ARS' => 128000000,
-    'COP' => 365000000,
-    _ => 92000,
-  };
+  final rate = demoWalletPrice(currency);
   return FormatAmount.fiat(
     sats * rate / 100000000,
     currency,

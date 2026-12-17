@@ -14,7 +14,6 @@ import '../domain/send_source.dart';
 import '../presentation/send_review.dart';
 import '../domain/fixed_amount_wallet_choice_policy.dart';
 import '../send_payment_ui.dart';
-import 'send_payment_view.dart';
 import '../widgets/send_payment_settings.dart';
 import '../widgets/send_custom_fee_editor.dart';
 import '../widgets/send_whole_balance_dialog.dart';
@@ -71,7 +70,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullSpacing,
         BullStepBar,
         BullSettingsEntryTile,
-        BullThemeX,
         BullAmountInput,
         BullAmountCurrency,
         BullAmountInputValue,
@@ -83,7 +81,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullBottomSheet,
         BullButton,
         BullConfirmDialog,
-        BullPaymentDestinationInput,
         BullTypographyX,
         BullDropdown,
         BullFadingLinearProgress,
@@ -744,74 +741,37 @@ class SendAddressView extends StatelessWidget {
         state.recipientDrafts.isNotEmpty &&
         state.recipientDrafts.every((recipient) => recipient.isValid) &&
         !state.addingInternalRecipient;
-    return Scaffold(
-      backgroundColor: context.appColors.background,
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: _sendFlowTitle(context),
-          color: context.appColors.background,
-          onBack: () => context.pop(),
-        ),
+    return SendAddressPage(
+      title: _sendFlowTitle(context),
+      stepLabels: [
+        context.loc.sendRecipient,
+        context.loc.sendAmount,
+        context.loc.sendConfirm,
+      ],
+      stepSemanticLabel: (index, label) => '${index + 1}: $label',
+      loading: state.loadingBestWallet || state.creatingSwap,
+      recipient: RecipientAddressFields(
+        recipients: state.recipientDrafts,
+        multipleRecipients: multipleRecipients,
+        internalRecipientWallets: state.internalRecipientWallets,
+        primaryField: const AddressField(),
+        onRemoveRecipient: cubit.removeRecipient,
+        onAddressChanged: cubit.recipientAddressChanged,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: state.loadingBestWallet || state.creatingSwap,
-              backgroundColor: context.appColors.onSecondary,
-              foregroundColor: context.appColors.primary,
-            ),
-            _sendStepBar(context, 0),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    RecipientAddressFields(
-                      recipients: state.recipientDrafts,
-                      multipleRecipients: multipleRecipients,
-                      internalRecipientWallets: state.internalRecipientWallets,
-                      primaryField: const AddressField(),
-                      onRemoveRecipient: cubit.removeRecipient,
-                      onAddressChanged: cubit.recipientAddressChanged,
-                    ),
-                    AddRecipientButton(
-                      canAdd: canAdd,
-                      onAdd: () async {
-                        await cubit.addRecipient();
-                      },
-                      onMyWallet: () => _showWalletSheet(context, cubit),
-                    ),
-                    const AddressErrorSection(),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                children: [
-                  if (advancedSettings case final settings?
-                      when MediaQuery.viewInsetsOf(context).bottom == 0) ...[
-                    BullSettingsEntryTile(
-                      label: context.loc.sendAdvancedSettings,
-                      onPressed: settings,
-                    ),
-                    const Gap(16),
-                  ],
-                  const SendArkRoutingActions(
-                    fallback: SendContinueWithAddressButton(),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      additionalRecipients: AddRecipientButton(
+        canAdd: canAdd,
+        onAdd: () async {
+          await cubit.addRecipient();
+        },
+        onMyWallet: () => _showWalletSheet(context, cubit),
       ),
+      errors: const AddressErrorSection(),
+      settingsLabel: context.loc.sendAdvancedSettings,
+      onSettings: advancedSettings,
+      footer: const SendArkRoutingActions(
+        fallback: SendContinueWithAddressButton(),
+      ),
+      onBack: () => context.pop(),
     );
   }
 }
@@ -908,9 +868,9 @@ class SendContinueWithAddressButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
-    return BullButton.primary(
+    return SendAddressContinue(
       label: context.loc.sendContinue,
-      onPressed:
+      onContinue:
           (state.copiedRawPaymentRequest.trim().isEmpty ||
               state.hasInvalidAdditionalRecipient ||
               state.addingInternalRecipient ||
@@ -956,17 +916,15 @@ class AddressField extends StatelessWidget {
         ? context.loc.exchangeDcaAddressLabelBitcoin
         : context.loc.exchangeDcaAddressLabelLiquid;
     final amount = request?.amountSat;
-    return BullPaymentDestinationInput(
+    return SendAddressInput(
       label: showLabel ? context.loc.sendRecipientAddress : null,
       value: state.copiedRawPaymentRequest,
       enabled: !state.selectedInputsUnavailable,
       hint: context.loc.sendPasteAddressOrInvoice,
-      onChanged: onInput ?? cubit.onChangedText,
-      onCommitted: onInput ?? cubit.onChangedText,
+      onInput: onInput ?? cubit.onChangedText,
       pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: context.silentLoc.silentScan,
       clearLabel: context.silentLoc.silentClearButton,
-      onClear: () => (onInput ?? cubit.onChangedText)(''),
       onPaste: () async {
         final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
         final text = clipboard?.text;

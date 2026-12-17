@@ -316,7 +316,8 @@ export 'pages/receive/receive_qr_page.dart'
 export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
-export 'pages/send/broadcast_scan_qr_page.dart' show BroadcastScanQrPage;
+export 'pages/send/broadcast_scan_qr_page.dart'
+    show BroadcastScanQrPage, broadcastQrCloseIcon;
 export 'pages/send/nfc_session_sheet.dart'
     show NfcSessionPolling, NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
@@ -332,7 +333,28 @@ export 'pages/send/consolidation_page.dart'
         ConsolidationReviewData,
         ConsolidationPage,
         ConsolidationPageStatus;
-export 'pages/send/payment_review_page.dart' show PaymentReviewPage;
+export 'pages/send/payment_review_page.dart'
+    show
+        PaymentReviewPage,
+        sendReviewAction,
+        sendReviewHero,
+        sendReviewRow,
+        sendReviewText,
+        sendReviewLink,
+        sendReviewFeeSheet,
+        sendReviewFeeRow,
+        showPaymentReviewIdentifier;
+export 'pages/send/send_payment_page.dart'
+    show
+        SendPaymentPage,
+        sendRecipientSummary,
+        sendAmountField,
+        sendFixedAmountField,
+        sendBalanceLine,
+        sendBalanceValue,
+        sendWalletPicker;
+export 'pages/send/send_address_page.dart'
+    show SendAddressPage, SendAddressInput, SendAddressContinue;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
