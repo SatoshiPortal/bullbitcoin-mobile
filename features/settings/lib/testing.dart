@@ -23,6 +23,7 @@ export 'src/domain/usecases/mark_payjoin_disclaimer_shown_usecase.dart';
 export 'src/domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 export 'src/domain/usecases/set_active_network_usecase.dart';
 export 'src/domain/usecases/set_amount_input_mode_usecase.dart';
+export 'src/domain/usecases/set_ark_experimental_usecase.dart';
 export 'src/domain/usecases/set_bitcoin_unit_usecase.dart';
 export 'src/domain/usecases/set_currency_usecase.dart';
 export 'src/domain/usecases/set_environment_usecase.dart';
