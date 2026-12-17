@@ -302,17 +302,17 @@ class Settings {
 
   static List<RouteBase> walletRoutes() => [
     GoRoute(
-      name: SettingsRoute.walletSettings.name,
+      name: SettingsRoute.walletSettings.routeName,
       path: SettingsRoute.walletSettings.path,
       builder: (_, _) => const WalletSettingsView(),
     ),
     GoRoute(
-      name: SettingsRoute.payjoinSettings.name,
+      name: SettingsRoute.payjoinSettings.routeName,
       path: SettingsRoute.payjoinSettings.path,
       builder: (_, _) => const PayjoinSettingsView(),
     ),
     GoRoute(
-      name: SettingsRoute.payjoinAdvancedSettings.name,
+      name: SettingsRoute.payjoinAdvancedSettings.routeName,
       path: SettingsRoute.payjoinAdvancedSettings.path,
       builder: (_, _) => const PayjoinAdvancedSettingsView(),
     ),
@@ -322,13 +322,13 @@ class Settings {
     List<RouteBase> routes, {
     required Settings Function() settings,
   }) => GoRoute(
-    name: SettingsRoute.appSettings.name,
+    name: SettingsRoute.appSettings.routeName,
     path: SettingsRoute.appSettings.path,
     builder: (_, _) => const AppSettingsView(),
     routes: [
       ...routes,
       GoRoute(
-        name: SettingsRoute.permissions.name,
+        name: SettingsRoute.permissions.routeName,
         path: SettingsRoute.permissions.path,
         builder: (_, _) => BlocProvider(
           create: (_) =>

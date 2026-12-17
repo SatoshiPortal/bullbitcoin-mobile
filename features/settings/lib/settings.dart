@@ -15,8 +15,7 @@ export 'src/settings_menu.dart'
     show SettingsEntry, SettingsLabels, SettingsMenu;
 export 'src/translation_warning_bottom_sheet.dart'
     show TranslationWarningBottomSheet;
-export 'src/settings_route.dart'
-    show SettingsRoute, exchangeShortcutsRouteName, walletShortcutsRouteName;
+export 'src/settings_route.dart' show SettingsRoute;
 export 'src/widgets/error_reporting_switch.dart' show ErrorReportingConsentTile;
 export 'src/widgets/statistics_consent_switch.dart'
     show StatisticsConsentSwitch;

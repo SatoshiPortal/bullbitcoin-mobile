@@ -30,6 +30,15 @@ GoRoute _marker(String route) => GoRoute(
   builder: (_, _) => throw StateError('Unexpected build of $route'),
 );
 
+Iterable<(String?, String)> _registeredRoutes(
+  Iterable<RouteBase> routes,
+) sync* {
+  for (final route in routes) {
+    if (route is GoRoute) yield (route.name, route.path);
+    yield* _registeredRoutes(route.routes);
+  }
+}
+
 final class _Storage implements ShortcutsStorage {
   final reads = <String>[];
 
@@ -110,6 +119,12 @@ void main() {
           childRoutes: children,
         );
         expect((hub.route.name, hub.route.path), ('settings', '/settings'));
+        expect(
+          _registeredRoutes(hub.route.routes),
+          containsAll(
+            SettingsRoute.values.map((route) => (route.routeName, route.path)),
+          ),
+        );
         expect(
           hub.route.routes.cast<GoRoute>().map(
             (route) => (route.name, route.path),
