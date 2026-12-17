@@ -87,7 +87,7 @@
   "receivePayjoinOn": "Payjoin activé",
   "receivePayjoinSettings": "Paramètres Payjoin",
   "receiveArrivesAsLiquid": "Arrive en L-BTC sur Liquid.",
-  "receiveEnlargeQr": "Agrandir le code QR",
+  "receiveQrCode": "Code QR",
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "receiveBelowMinimum": "Saisissez au moins {min} sats",
   "receiveAboveMaximum": "Saisissez au maximum {max} sats",
@@ -100,5 +100,18 @@
   "receiveHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
   "receiveHighFeeWarning": "Avertissement de frais élevés",
   "receiveHighFeeWarningDescription": "Les frais totaux représentent {feePercent} % du montant reçu",
-  "receiveShowInvoiceAnyway": "Afficher la facture quand même"
+  "receiveShowInvoiceAnyway": "Afficher la facture quand même",
+  "receiveMoreOptions": "Plus d'options",
+  "detailsShare": "Partager",
+  "detailsViewInExplorer": "Voir dans l'explorateur",
+  "receiveCopyAddress": "Copier l'adresse",
+  "receiveCopyInvoice": "Copier la facture",
+  "receiveAmountPrompt": "Combien voulez-vous recevoir ?",
+  "receiveAddressNumber": "Adresse n° {index}",
+  "receiveFewerOptions": "Moins d'options",
+  "receiveEdit": "Modifier",
+  "receiveSwapId": "ID du swap",
+  "receiveAddAmount": "Ajouter un montant",
+  "receiveRequestAmount": "Demander un montant",
+  "receiveDone": "Terminé"
 }

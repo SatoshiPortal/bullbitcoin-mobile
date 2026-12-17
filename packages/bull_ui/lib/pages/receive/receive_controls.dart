@@ -21,6 +21,12 @@ class ReceiveAmountField extends StatelessWidget {
   final ValueChanged<BullAmountInputValue> onEntryChanged;
   final String? error;
 
+  /// The amount is the screen: large, unframed (the Lightning amount step).
+  final bool hero;
+
+  /// False hides the currency button beside the amount.
+  final bool showCurrencyMenu;
+
   const ReceiveAmountField({
     super.key,
     required this.controller,
@@ -34,6 +40,8 @@ class ReceiveAmountField extends StatelessWidget {
     required this.currencies,
     required this.onEntryChanged,
     this.error,
+    this.hero = false,
+    this.showCurrencyMenu = true,
   });
 
   @override
@@ -58,6 +66,88 @@ class ReceiveAmountField extends StatelessWidget {
     ],
     onEntryChanged: onEntryChanged,
     error: error,
+    hero: hero,
+    showCurrencyMenu: showCurrencyMenu,
+  );
+}
+
+/// The optional amount of a Bitcoin or Liquid request, inside "More options"
+/// (prototype `r-btc-more`): a row that opens [ReceiveAmountRequestSheet].
+class ReceiveAmountRequestRow extends StatelessWidget {
+  final int? sats;
+  final String addLabel;
+  final String optionalLabel;
+  final String editLabel;
+  final VoidCallback? onTap;
+
+  const ReceiveAmountRequestRow({
+    super.key,
+    required this.sats,
+    required this.addLabel,
+    required this.optionalLabel,
+    required this.editLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullAmountRequestField(
+    sats: sats,
+    addLabel: addLabel,
+    optionalLabel: optionalLabel,
+    editLabel: editLabel,
+    onTap: onTap,
+  );
+}
+
+/// Where the amount to request is typed (prototype `r-options`): a title,
+/// the amount and a Done button.
+class ReceiveAmountRequestSheet extends StatelessWidget {
+  static Future<void> show(BuildContext context, {required Widget child}) =>
+      BullBottomSheet.show<void>(
+        context: context,
+        avoidKeyboard: true,
+        child: child,
+      );
+
+  final String title;
+  final Widget amountInput;
+  final String doneLabel;
+  final VoidCallback onDone;
+
+  const ReceiveAmountRequestSheet({
+    super.key,
+    required this.title,
+    required this.amountInput,
+    required this.doneLabel,
+    required this.onDone,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      BullSpacing.page,
+      BullSpacing.xs,
+      BullSpacing.page,
+      BullSpacing.lg,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: context.bullType.sheetTitle),
+        ),
+        const Gap(BullSpacing.md),
+        amountInput,
+        const Gap(BullSpacing.md),
+        BullButton.primary(
+          label: doneLabel,
+          uppercase: true,
+          onPressed: onDone,
+        ),
+      ],
+    ),
   );
 }
 

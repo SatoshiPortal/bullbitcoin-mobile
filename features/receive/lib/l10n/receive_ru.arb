@@ -61,5 +61,19 @@
   "receiveErrorNoteNotSaved": "Не удалось сохранить заметку. Попробуйте ещё раз.",
   "receiveErrorAddressUnavailable": "Не удалось подготовить адрес для получения. Попробуйте ещё раз.",
   "receiveErrorBroadcastOriginal": "Не удалось отправить транзакцию. Проверьте подключение к интернету и попробуйте ещё раз.",
-  "copiedToClipboard": "Скопировано в буфер обмена"
+  "copiedToClipboard": "Скопировано в буфер обмена",
+  "receiveMoreOptions": "Другие параметры",
+  "detailsShare": "Поделиться",
+  "detailsViewInExplorer": "Посмотреть в обозревателе",
+  "receiveCopyAddress": "Копировать адрес",
+  "receiveCopyInvoice": "Копировать счёт",
+  "receiveAmountPrompt": "Сколько вы хотите получить?",
+  "receiveAddressNumber": "Адрес №{index}",
+  "receiveFewerOptions": "Меньше параметров",
+  "receiveEdit": "Изменить",
+  "receiveSwapId": "ID свопа",
+  "receiveAddAmount": "Добавить сумму",
+  "receiveRequestAmount": "Запросить сумму",
+  "receiveDone": "Готово",
+  "receiveQrCode": "QR-код"
 }

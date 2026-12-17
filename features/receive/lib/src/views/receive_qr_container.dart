@@ -4,12 +4,12 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
+import 'package:material_ui/material_ui.dart' show Image;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/src/widgets/receive_advanced_settings.dart';
-import 'package:receive/src/widgets/receive_amount_input.dart';
+import 'package:receive/src/widgets/receive_request_amount.dart';
 import 'package:swaps/order_swaps.dart' show OrderSwapRecord;
 import 'package:swaps/swaps.dart' show SwapFeePercent;
 
@@ -28,14 +28,6 @@ class ReceiveQrContainer extends StatefulWidget {
 }
 
 class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
-  final _amountFocus = FocusNode();
-
-  @override
-  void dispose() {
-    _amountFocus.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final bloc = context.watch<ReceiveBloc>();
@@ -54,10 +46,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
     return ReceiveQrPage(
       isLightning: lightning,
       qrPayload: state.displayQrData,
-      enlargeLabel: loc.receiveEnlargeQr,
-      onEnlarge: state.canOpenEnlargedQr
-          ? () => _showEnlargedQr(context, bloc)
-          : null,
+      qrLabel: loc.receiveQrCode,
       addressLabel: lightning ? loc.receiveInvoice : loc.receiveAddress,
       addressText: address,
       copyAddressLabel: loc.copyDialogButton,
@@ -85,25 +74,52 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
             clipboardText: clipboard,
           );
         } else {
-          AddressViewer.showDetail(
+          // As in transaction details: the full address and its actions.
+          // The link is what the QR holds, so the amount, the note and
+          // Payjoin travel with it and the sender's amount is locked.
+          final network = state.wallet?.network;
+          final onExplorer = AddressIdentifierSheet.explorerAction(
             context,
-            data: address,
-            clipboardText: clipboard,
+            address: address,
+            network: network,
+            failureMessage: loc.oopsSomethingWentWrong,
+          );
+          ReceiveAddressSheet.show(
+            context,
+            builder: (_) => ReceiveAddressSheet(
+              title: loc.receiveAddress,
+              address: address,
+              copyLabel: loc.receiveCopyAddress,
+              copiedMessage: loc.copiedToClipboard,
+              request: clipboard,
+              shareLabel: loc.detailsShare,
+              onShare: AddressIdentifierSheet.shareAction(
+                context,
+                address: address,
+                failureMessage: loc.oopsSomethingWentWrong,
+              ),
+              explorerLabel: onExplorer == null
+                  ? null
+                  : loc.detailsViewInExplorer,
+              onExplorer: onExplorer,
+            ),
           );
         }
       },
       onCopyAddress: () => _copy(context, clipboard),
+      // Bitcoin and Liquid copy from the address sheet; Lightning keeps
+      // its Copy invoice button.
+      copyAddressButtonLabel: lightning ? loc.receiveCopyInvoice : null,
+      openAddressLabel: lightning ? null : loc.receiveAddress,
+      moreOptionsLabel: lightning ? null : loc.receiveMoreOptions,
+      fewerOptionsLabel: loc.receiveFewerOptions,
+      optionsInitiallyExpanded:
+          (state.confirmedAmountSat ?? 0) > 0 || state.confirmedNote.isNotEmpty,
       orderReview: order != null && order.order?.requiresManualReview == true
           ? widget.orderSwapUnderReview?.call(order)
           : null,
-      amountLabel: loc.amountLabel,
-      amountInput: lightning
-          ? null
-          : ReceiveAmountInput(
-              focusNode: _amountFocus,
-              live: true,
-              inCard: true,
-            ),
+      // Prototype `r-btc-more`: the amount is a row that opens its sheet.
+      amountInput: lightning ? null : const ReceiveRequestAmountField(),
       invoice: lightning
           ? ReceiveInvoiceData(
               amount: _amount(
@@ -116,6 +132,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
               net: _optionalAmount(state, state.lightningReceivedSat),
               netLabel: loc.receiveYouReceive,
               editLabel: loc.receiveEditAmount,
+              editShortLabel: loc.receiveEdit,
               feeDetailsLabel: loc.receiveFeeDetails,
               noteLabel: loc.receiveMessage,
               note: state.confirmedNote,
@@ -140,9 +157,12 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           : null,
       advancedSettings: lightning
           ? null
-          : ReceiveAdvancedSettingsLink(
+          : ReceiveAdvancedSettings(
               openPayjoinSettings: widget.openPayjoinSettings,
+              inline: true,
             ),
+      walletPicker: lightning ? null : const ReceiveWalletPickerField(),
+      qrLogo: _qrLogo(context),
       warningId: swap?.id,
       warnings: [
         if (swap != null && swap.showFeeWarning())
@@ -181,23 +201,10 @@ void _copy(BuildContext context, String text) {
   showReceiveCopiedMessage(context, context.loc.copiedToClipboard);
 }
 
-Future<void> _showEnlargedQr(
-  BuildContext context,
-  ReceiveBloc bloc,
-) => ReceiveEnlargedQrPage.show(
-  context,
-  builder: (_) => BlocBuilder<ReceiveBloc, ReceiveState>(
-    bloc: bloc,
-    builder: (context, state) => ReceiveEnlargedQrPage(
-      data: state.displayQrData,
-      caption: state.isLightning
-          ? '${context.loc.receiveLightningInvoice} · ${FormatAmount.sats(state.lightningAmountSat ?? state.confirmedAmountSat ?? 0)}'
-          : '${state.wallet?.displayLabel(context) ?? ''} · ${StringFormatting.truncateMiddle(state.addressOrInvoiceOnly)}',
-      closeLabel: context.loc.closeDialogButton,
-      onClose: () => Navigator.of(context).pop(),
-    ),
-  ),
-);
+/// The Bull mark at the centre of a QR, in the QR's own ink: Bull QR codes
+/// are black only.
+Widget _qrLogo(BuildContext context) =>
+    Image(image: BullBrandAssets.mark, color: context.bull.onSurfaceFixed);
 
 class ReceiveFeesContainer extends StatelessWidget {
   const ReceiveFeesContainer({super.key});
@@ -213,29 +220,31 @@ class ReceiveFeesContainer extends StatelessWidget {
         state.orderSwap?.order?.orderNumber.toString() ?? swap?.id;
     ReceiveFeeData row(String label, int sats) =>
         (label: label, amount: _amount(state, sats));
+    final boltz = state.orderSwap == null;
     return ReceiveFeesSection(
-      title: loc.receiveFees,
+      title: loc.receiveFeeDetails,
       onClose: () => Navigator.of(context).pop(),
       pending: total == null,
+      total: total == null ? null : row(loc.receiveTotalFee, total),
+      closeLabel: loc.closeDialogButton,
       fees: [
-        if (total != null) row(loc.receiveTotalFee, total),
-        if (fees != null && state.orderSwap == null) ...[
-          if (fees.lockupFee case final amount?)
-            row(loc.receiveSendNetworkFee, amount),
-          if (fees.refundFee ?? fees.claimFee case final amount?)
-            row(loc.receiveNetworkFee, amount),
-          if (fees.serverNetworkFees case final amount?)
-            row(loc.receiveServerNetworkFees, amount),
+        if (fees != null && boltz) ...[
           row(
             loc.receiveTransferFee,
             fees.boltzPercent != null
                 ? fees.boltzFeeFromPercent(swap?.amountSat ?? 0)
                 : fees.boltzFee ?? 0,
           ),
+          if (fees.lockupFee case final amount?)
+            row(loc.receiveSendNetworkFee, amount),
+          if (fees.refundFee ?? fees.claimFee case final amount?)
+            row(loc.receiveNetworkFee, amount),
+          if (fees.serverNetworkFees case final amount?)
+            row(loc.receiveServerNetworkFees, amount),
         ],
       ],
       explanation: loc.receiveFeeExplanation,
-      referenceLabel: loc.swapTransferTitle,
+      referenceLabel: boltz ? loc.receiveSwapId : loc.swapTransferTitle,
       reference: reference,
       copyLabel: loc.copyDialogButton,
       onCopyReference: reference == null

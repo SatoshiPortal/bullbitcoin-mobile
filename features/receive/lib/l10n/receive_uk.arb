@@ -61,5 +61,19 @@
   "receiveErrorNoteNotSaved": "Не вдалося зберегти примітку. Спробуйте ще раз.",
   "receiveErrorAddressUnavailable": "Не вдалося підготувати адресу для отримання. Спробуйте ще раз.",
   "receiveErrorBroadcastOriginal": "Не вдалося надіслати транзакцію. Перевірте підключення до Інтернету та спробуйте ще раз.",
-  "copiedToClipboard": "Скопійовано в буфер обміну"
+  "copiedToClipboard": "Скопійовано в буфер обміну",
+  "receiveMoreOptions": "Інші параметри",
+  "detailsShare": "Поділитися",
+  "detailsViewInExplorer": "Переглянути в оглядачі",
+  "receiveCopyAddress": "Копіювати адресу",
+  "receiveCopyInvoice": "Копіювати рахунок",
+  "receiveAmountPrompt": "Скільки ви хочете отримати?",
+  "receiveAddressNumber": "Адреса №{index}",
+  "receiveFewerOptions": "Менше параметрів",
+  "receiveEdit": "Змінити",
+  "receiveSwapId": "ID свопу",
+  "receiveAddAmount": "Додати суму",
+  "receiveRequestAmount": "Запросити суму",
+  "receiveDone": "Готово",
+  "receiveQrCode": "QR-код"
 }

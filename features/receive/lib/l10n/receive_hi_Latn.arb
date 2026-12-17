@@ -154,5 +154,19 @@
   "receiveErrorNoteNotSaved": "Aapka note save nahin ho saka. Kripya phir se prayas karein.",
   "receiveErrorAddressUnavailable": "Prapti pata taiyar nahin kiya ja saka. Kripya phir se prayas karein.",
   "receiveErrorBroadcastOriginal": "Hum lenden prasarit nahin kar sake. Apna internet connection janchein aur phir se prayas karein.",
-  "copiedToClipboard": "Clipboard par copy kiya gaya"
+  "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "receiveMoreOptions": "Aur vikalp",
+  "detailsShare": "Share karein",
+  "detailsViewInExplorer": "Explorer mein dekho",
+  "receiveCopyAddress": "Address copy karein",
+  "receiveCopyInvoice": "Invoice copy karein",
+  "receiveAmountPrompt": "Aap kitna receive karna chahte hain?",
+  "receiveAddressNumber": "Address #{index}",
+  "receiveFewerOptions": "Kam vikalp",
+  "receiveEdit": "Edit karein",
+  "receiveSwapId": "Swap ID",
+  "receiveAddAmount": "Amount jodein",
+  "receiveRequestAmount": "Amount request karein",
+  "receiveDone": "Ho gaya",
+  "receiveQrCode": "QR code"
 }

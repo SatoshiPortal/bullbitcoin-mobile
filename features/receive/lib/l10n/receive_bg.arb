@@ -147,5 +147,19 @@
   "receiveErrorNoteNotSaved": "Бележката ви не можа да бъде запазена. Опитайте отново.",
   "receiveErrorAddressUnavailable": "Не можа да бъде подготвен адрес за получаване. Опитайте отново.",
   "receiveErrorBroadcastOriginal": "Не успяхме да излъчим транзакцията. Проверете интернет връзката си и опитайте отново.",
-  "copiedToClipboard": "Копирано в клипборда"
+  "copiedToClipboard": "Копирано в клипборда",
+  "receiveMoreOptions": "Още опции",
+  "detailsShare": "Споделяне",
+  "detailsViewInExplorer": "Виж в експлорър",
+  "receiveCopyAddress": "Копирай адреса",
+  "receiveCopyInvoice": "Копирай фактурата",
+  "receiveAmountPrompt": "Колко искаш да получиш?",
+  "receiveAddressNumber": "Адрес #{index}",
+  "receiveFewerOptions": "По-малко опции",
+  "receiveEdit": "Редактирай",
+  "receiveSwapId": "ID на суапа",
+  "receiveAddAmount": "Добави сума",
+  "receiveRequestAmount": "Поискай сума",
+  "receiveDone": "Готово",
+  "receiveQrCode": "QR код"
 }

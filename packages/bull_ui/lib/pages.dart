@@ -295,16 +295,20 @@ export 'pages/receive/receive_advanced_settings_sheet.dart'
         ReceiveAdvancedSettingsSheet,
         ReceiveWalletChoice,
         ReceiveNewAddressTile,
-        ReceivePayjoinTile;
+        ReceivePayjoinTile,
+        ReceiveWalletField,
+        ReceiveAddressNumberRow;
+export 'pages/receive/receive_address_sheet.dart' show ReceiveAddressSheet;
 export 'pages/receive/receive_amount_page.dart' show ReceiveAmountPage;
 export 'pages/receive/receive_controls.dart'
     show
         ReceiveAmountField,
         ReceiveAmountQuote,
+        ReceiveAmountRequestRow,
+        ReceiveAmountRequestSheet,
         ReceiveInvoicePreview,
         ReceiveLiquidDisclosure,
         showReceiveCopiedMessage;
-export 'pages/receive/receive_enlarged_qr_page.dart' show ReceiveEnlargedQrPage;
 export 'pages/receive/receive_qr_page.dart'
     show
         ReceiveAmountData,

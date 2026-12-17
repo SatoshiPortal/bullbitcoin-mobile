@@ -17,7 +17,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, BitcoinUnit, Sats, ScriptType;
 
-class _Receive extends Mock implements ReceiveBloc {}
+class _Receive extends Mock implements ReceiveBloc {
+  // A set amount opens More options, whose note offers earlier notes.
+  @override
+  Future<Set<String>> fetchDistinctLabels() async => {};
+}
 
 class _Settings extends Mock implements SettingsCubit {}
 
