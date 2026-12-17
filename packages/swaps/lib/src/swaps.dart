@@ -16,9 +16,9 @@ import 'data/swap_server_setting_repository_impl.dart';
 import 'data/swap_storage.dart';
 import 'data/swap_store_impl.dart';
 import 'domain/auto_swap_settings_repository.dart';
+import 'domain/boltz_endpoints.dart';
 import 'domain/boltz_swaps.dart';
 import 'domain/entities/auto_swap.dart';
-import 'domain/entities/regtest_boltz_profile.dart';
 import 'domain/entities/swap.dart' show SwapProvider;
 import 'domain/entities/swap_failure.dart';
 import 'domain/entities/swap_route.dart';
@@ -113,33 +113,16 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
     );
 
     Future<SwapEngineParts> build({required NetworkEnv environment}) async {
-      final bitcoin = BitcoinNetwork.fromName(environment.name);
-      if (!NetworkCapabilities.supports(bitcoin, NetworkCapability.swaps)) {
-        throw const SwapsUnsupportedNetworkFailure();
-      }
-      final profile = RegtestBoltzProfile.forNetwork(
+      final (:server, :profile) = await resolveBoltzEndpoints(
         environment,
-        resolveProfile: regtestProfileResolver,
+        readServer: servers.fetch,
+        resolveRegtestProfile: regtestProfileResolver,
       );
-      if (environment == NetworkEnv.regtest && profile == null) {
-        throw const SwapsUnsupportedNetworkFailure();
-      }
-      final isTestnet = environment == NetworkEnv.testnet;
-      final String url;
-      SwapServerCredentials? credentials;
-      if (profile == null) {
-        final server = (await servers.fetch(isTestnet: isTestnet))
-            .forEnvironment(isTestnet: isTestnet);
-        url = server.host;
-        credentials = server.credentials;
-      } else {
-        url = profile.server.host;
-      }
       return (
         store: SwapStoreImpl(storage: storage, environment: environment),
         boltz: BoltzSwapRepository.connect(
-          url: url,
-          credentials: credentials,
+          url: server.host,
+          credentials: server.credentials,
           storage: storage,
           environment: environment,
           webSocketUrl: profile?.webSocket.toString(),

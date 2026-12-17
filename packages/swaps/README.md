@@ -11,6 +11,7 @@ The app opens the engine with `Swaps.open` after the single database has been ad
 ## Background claims
 
 `BackgroundSwapClaims` claims Lightning receives and chain swaps that have a stored claim address while the app is closed; it never refunds, coop-signs a send swap or broadcasts a lockup.
+It uses the same network support and Boltz endpoints as `Swaps.open`, including the build-selected Boltz and explorer endpoints for Regtest. An unsupported network or missing Regtest profile does not fall back to another network.
 Android schedules claims separately; on iOS they run after log pruning and before wallet sync in the single refresh.
 The iOS 20-second budget starts in Dart after Flutter engine boot and gates admission only; claims reserve 10 seconds and skip REST reconciliation when no time can be spared.
 Neither a claim nor a wallet sync has an end-to-end timeout: Electrum timeouts are per connection or read, and cooperative Boltz HTTP requests can take up to 30 seconds each.

@@ -14,6 +14,7 @@ import 'data/swap_integrations.dart';
 import 'data/swap_server_setting_repository_impl.dart';
 import 'data/swap_storage.dart';
 import 'data/swap_store_impl.dart';
+import 'domain/boltz_endpoints.dart';
 import 'domain/entities/swap.dart';
 import 'domain/entities/swap_failure.dart';
 import 'log.dart';
@@ -57,13 +58,16 @@ final class BackgroundSwapClaims {
   @visibleForTesting
   BackgroundSwapClaims.over(this._boltz, this._store);
 
-  /// Null when the environment or network preferences rule out headless claims.
+  /// Null when the configured network routes require Tor.
   @useResult
   static Future<Result<BackgroundSwapClaims?, SwapsFailure>> open({
     required Future<BoltzSwapsDatabase?> Function() openDatabase,
     required SwapKeychain keychain,
     required Preferences preferences,
     required Future<Electrum?> Function() openElectrum,
+    @visibleForTesting
+    RegtestProfile? Function() regtestProfileResolver =
+        RegtestProfile.fromBuildEnvironment,
   }) async {
     swapsLog = const BullSwapsLog();
     try {
@@ -72,11 +76,14 @@ final class BackgroundSwapClaims {
         Err() => throw const SwapsStorageFailure('Preferences read failed'),
       };
       final environment = settings.environment.networkEnv;
-      if (!supportsBackgroundClaimEnvironment(environment)) {
-        swapsLog.fine('background.swaps.skipped.unsupported_environment');
-        return const Ok(null);
-      }
       if (settings.useTorProxy) return _skipTorRequired();
+      final (:server, :profile) = await resolveBoltzEndpoints(
+        environment,
+        readServer: SwapServerSettingRepositoryImpl(secrets: keychain)
+            .fetchFresh,
+        resolveRegtestProfile: regtestProfileResolver,
+      );
+      if (isOnionHost(server.host)) return _skipTorRequired();
 
       final electrum = await openElectrum();
       if (electrum == null) {
@@ -109,11 +116,6 @@ final class BackgroundSwapClaims {
             );
         }
       }
-      final isTestnet = environment == NetworkEnv.testnet;
-      final server = (await SwapServerSettingRepositoryImpl(
-        secrets: keychain,
-      ).fetchFresh(isTestnet: isTestnet)).forEnvironment(isTestnet: isTestnet);
-      if (isOnionHost(server.host)) return _skipTorRequired();
       final database = await openDatabase();
       if (database == null) {
         return const Err(SwapsStorageFailure('Swaps store unavailable'));
@@ -129,6 +131,9 @@ final class BackgroundSwapClaims {
             credentials: server.credentials,
             storage: storage,
             environment: environment,
+            webSocketUrl: profile?.webSocket.toString(),
+            bitcoinExplorerUrl: profile?.bitcoinExplorer.toString(),
+            liquidExplorerUrl: profile?.liquidExplorer.toString(),
             electrum: SwapElectrumRunner(electrum.integrationRunner),
             lockupChain: const _NoLockupChain(),
             newAddressFor: (_) async =>
@@ -255,10 +260,6 @@ final class BackgroundSwapClaims {
     return host.endsWith('.onion') || url.contains('.onion');
   }
 }
-
-@visibleForTesting
-bool supportsBackgroundClaimEnvironment(NetworkEnv environment) =>
-    environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet;
 
 /// A claim never sends a lockup; any use is a bug.
 final class _NoLockupChain implements LockupChain {

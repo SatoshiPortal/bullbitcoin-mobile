@@ -77,6 +77,8 @@ Future<BackgroundTaskHandler> setupSwapClaimsBackgroundTask(
       claims = value;
     case Ok():
       return _done;
+    case Err(failure: SwapsUnsupportedNetworkFailure()):
+      return _done;
     case Err():
       return _retry;
   }
