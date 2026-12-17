@@ -19,6 +19,7 @@ class SettingsAppFrame extends StatefulWidget {
 class _SettingsAppFrameState extends State<SettingsAppFrame> {
   String currency = 'CAD';
   bool fiat = false;
+  String unit = 'sats';
   bool screenPrivacy = true;
   bool paymentAnimations = true;
 
@@ -27,125 +28,162 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) => SettingsListPage(
-        title: 'App Settings',
+        title: 'App',
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         rows: [
-          SettingsListRow(
-            icon: Icons.language,
-            title: 'Language',
-            trailing: SettingsLanguageControl<String>(
-              value: 'English',
-              languages: [
-                for (final label in const [
-                  'English',
-                  'العربية',
-                  'Български',
-                  'বাংলা',
-                  'Čeština',
-                  'Deutsch',
-                  'Ελληνικά',
-                  'Español',
-                  'فارسی',
-                  'Suomi',
-                  'Français',
-                  'हिन्दी',
-                  'Hinglish',
-                  'Italiano',
-                  '한국어',
-                  'Português',
-                  'Português (Brasil)',
-                  'Русский',
-                  'ภาษาไทย',
-                  'Türkçe',
-                  'Українська',
-                  '简体中文',
-                  'অসমীয়া',
-                ])
-                  (value: label, label: label),
-              ],
-              // Atlas fixtures supply their own English copy independently of
-              // MaterialApp's locale. Picking a language must not imply otherwise.
-              onChanged: (_) {},
-            ),
-          ),
-          SettingsListRow(
-            icon: Icons.attach_money,
-            title: 'Currency',
-            trailing: SettingsPickerControl<String>(
-              value: currency,
-              tooltip: 'Default fiat currency',
-              items: const [
-                (value: 'CAD', label: '🇨🇦 CAD'),
-                (value: 'USD', label: '🇺🇸 USD'),
-                (value: 'EUR', label: '🇪🇺 EUR'),
-              ],
-              onChanged: (value) => setPageState(() => currency = value),
-            ),
-          ),
-          SettingsListRow(
-            icon: BullIcons.payments,
-            title: 'Enter amounts in',
-            trailing: SettingsPickerControl<bool>(
-              value: fiat,
-              tooltip: 'Enter amounts in',
-              items: [
-                (value: false, label: 'Bitcoin'),
-                (value: true, label: currency),
-              ],
-              onChanged: (value) => setPageState(() => fiat = value),
-            ),
-          ),
-          for (final (title, icon, id) in const [
-            ('Quick Actions', Icons.tune, 'settings-quick-actions'),
-            ('Security PIN', Icons.fiber_pin, 'start-pin-settings'),
-            ('Tor Settings', Icons.vpn_lock, 'settings-tor'),
-          ])
-            SettingsListRow(
-              icon: icon,
-              title: title,
-              onTap: () => AtlasLink.open(context, id),
-            ),
-          SettingsListRow(
-            icon: Icons.palette,
-            title: 'Dark Mode',
-            trailing: SettingsNamedControl(
-              label: 'Dark Mode',
-              child: SettingsSwitchControl(
-                value: Theme.of(context).brightness == Brightness.dark,
-                onChanged: AtlasThemeControl.maybeOf(context),
+          SettingsListSection(
+            title: 'General',
+            rows: [
+              SettingsListRow(
+                icon: Icons.language,
+                title: 'Language',
+                trailing: SettingsLanguageControl<String>(
+                  value: 'English',
+                  languages: [
+                    for (final label in const [
+                      'English',
+                      'العربية',
+                      'Български',
+                      'বাংলা',
+                      'Čeština',
+                      'Deutsch',
+                      'Ελληνικά',
+                      'Español',
+                      'فارسی',
+                      'Suomi',
+                      'Français',
+                      'हिन्दी',
+                      'Hinglish',
+                      'Italiano',
+                      '한국어',
+                      'Português',
+                      'Português (Brasil)',
+                      'Русский',
+                      'ภาษาไทย',
+                      'Türkçe',
+                      'Українська',
+                      '简体中文',
+                      'অসমীয়া',
+                    ])
+                      (value: label, label: label),
+                  ],
+                  // Atlas fixtures supply their own English copy independently of
+                  // MaterialApp's locale. Picking a language must not imply otherwise.
+                  onChanged: (_) {},
+                ),
               ),
-            ),
-          ),
-          SettingsListRow(
-            icon: Icons.screenshot_monitor,
-            title: 'Screen Privacy',
-            trailing: SettingsNamedControl(
-              label: 'Screen Privacy',
-              child: SettingsSwitchControl(
-                useMaterialSwitch: true,
-                value: screenPrivacy,
-                onChanged: (value) => setPageState(() => screenPrivacy = value),
+              SettingsListRow(
+                icon: Icons.attach_money,
+                title: 'Currency',
+                trailing: SettingsPickerControl<String>(
+                  value: currency,
+                  tooltip: 'Default fiat currency',
+                  items: const [
+                    (value: 'CAD', label: '🇨🇦 CAD'),
+                    (value: 'USD', label: '🇺🇸 USD'),
+                    (value: 'EUR', label: '🇪🇺 EUR'),
+                  ],
+                  onChanged: (value) => setPageState(() => currency = value),
+                ),
               ),
-            ),
-          ),
-          SettingsListRow(
-            icon: Icons.animation,
-            title: 'Payment animations',
-            subtitle: 'When off, payments open their details directly.',
-            trailing: SettingsNamedControl(
-              label: 'Payment animations',
-              child: SettingsSwitchControl(
-                useMaterialSwitch: true,
-                value: paymentAnimations,
-                onChanged: (value) =>
-                    setPageState(() => paymentAnimations = value),
+              SettingsListRow(
+                icon: Icons.currency_bitcoin,
+                title: 'Bitcoin unit',
+                trailing: SettingsPickerControl<String>(
+                  tooltip: 'Bitcoin unit',
+                  value: unit,
+                  items: const [
+                    (value: 'BTC', label: 'BTC'),
+                    (value: 'sats', label: 'sats'),
+                  ],
+                  onChanged: (value) => setPageState(() => unit = value),
+                ),
               ),
-            ),
+              SettingsListRow(
+                icon: BullIcons.payments,
+                title: 'Default amount input',
+                trailing: SettingsPickerControl<bool>(
+                  value: fiat,
+                  tooltip: 'Default amount input',
+                  items: [
+                    (value: false, label: 'Bitcoin'),
+                    (value: true, label: currency),
+                  ],
+                  onChanged: (value) => setPageState(() => fiat = value),
+                ),
+              ),
+              SettingsListRow(
+                icon: Icons.tune,
+                title: 'Quick Actions',
+                onTap: () => AtlasLink.open(context, 'settings-quick-actions'),
+              ),
+            ],
           ),
-          SettingsListRow(
-            icon: Icons.verified_user_outlined,
-            title: 'Permissions',
-            onTap: () => AtlasLink.open(context, 'settings-permissions'),
+          SettingsListSection(
+            title: 'Security',
+            rows: [
+              SettingsListRow(
+                icon: Icons.fiber_pin,
+                title: 'Security PIN',
+                onTap: () => AtlasLink.open(context, 'start-pin-settings'),
+              ),
+              SettingsListRow(
+                icon: Icons.screenshot_monitor,
+                title: 'Screen Privacy',
+                trailing: SettingsNamedControl(
+                  label: 'Screen Privacy',
+                  child: SettingsSwitchControl(
+                    useMaterialSwitch: true,
+                    value: screenPrivacy,
+                    onChanged: (value) =>
+                        setPageState(() => screenPrivacy = value),
+                  ),
+                ),
+              ),
+              for (final (title, icon, id) in const [
+                ('Tor', Icons.vpn_lock, 'settings-tor'),
+                (
+                  'Permissions',
+                  Icons.verified_user_outlined,
+                  'settings-permissions',
+                ),
+              ])
+                SettingsListRow(
+                  icon: icon,
+                  title: title,
+                  onTap: () => AtlasLink.open(context, id),
+                ),
+            ],
+          ),
+          SettingsListSection(
+            title: 'Appearance',
+            rows: [
+              SettingsListRow(
+                icon: Icons.palette,
+                title: 'Dark Mode',
+                trailing: SettingsNamedControl(
+                  label: 'Dark Mode',
+                  child: SettingsSwitchControl(
+                    value: Theme.of(context).brightness == Brightness.dark,
+                    onChanged: AtlasThemeControl.maybeOf(context),
+                  ),
+                ),
+              ),
+              SettingsListRow(
+                icon: Icons.animation,
+                title: 'Payment animations',
+                subtitle: 'When off, payments open their details directly.',
+                trailing: SettingsNamedControl(
+                  label: 'Payment animations',
+                  child: SettingsSwitchControl(
+                    useMaterialSwitch: true,
+                    value: paymentAnimations,
+                    onChanged: (value) =>
+                        setPageState(() => paymentAnimations = value),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

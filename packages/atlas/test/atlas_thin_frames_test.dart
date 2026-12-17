@@ -123,7 +123,6 @@ const Set<_Violation> _allowedViolations = {
     'atlas-only-usage',
   ),
   ('backup_seed_viewer_frame.dart', 'BullConfirmDialog', 'bull-composition'),
-  ('backup_settings_frame.dart', 'BullSettingsEntryItem', 'bull-composition'),
   ('coins_frame.dart', 'CoinsPage.onOpenCoin', 'atlas-only-usage'),
   ('coins_frame.dart', 'BullDialog', 'bull-composition'),
   ('coins_frame.dart', 'BullSnackBar', 'bull-composition'),

@@ -425,6 +425,8 @@ void main() {
     'import-watch-only': ImportWatchOnlyPage,
     'import-watch-only-scan': ScanWatchOnlyPage,
     'settings-app': SettingsListPage,
+    'settings-about': SettingsListPage,
+    'settings-danger-zone': SettingsListPage,
     'settings-electrum': NetworkSettingsPage,
     'settings-exchange-quick-actions': QuickActionsSettingsPage,
     'settings-logs': LogSettingsPage,
@@ -602,7 +604,7 @@ void main() {
   });
 
   const backupToolFixtures = {
-    'backup-settings': 'Money backup',
+    'backup-settings': 'MONEY BACKUP',
     'backup-seed-viewer': 'Show Seeds',
     'backup-physical-test': 'Store it somewhere safe.',
     'tools-bip85': 'Next HEX',
@@ -644,12 +646,12 @@ void main() {
   }
 
   const backupSettingsLinks = {
-    'Start Backup': 'backup-options',
-    'Test Backup': 'backup-options',
-    'Recoverbull': 'backup-recoverbull',
-    'Metadata backup': 'backup-data-backup',
+    'Recovery phrase': 'backup-options',
+    'Test backup': 'backup-options',
+    'Encrypted vault': 'backup-recoverbull',
+    'Data backup': 'backup-data-backup',
     'Labels': 'tools-labels',
-    'Transaction History': 'activity-export',
+    'Transaction history': 'activity-export',
   };
   for (final MapEntry(key: label, value: target)
       in backupSettingsLinks.entries) {
@@ -722,7 +724,7 @@ void main() {
   ) async {
     final entry = entryOf('settings-wallet');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Bitcoin fee source'));
+    await tester.tap(find.text('Fee estimates source'));
     await tester.pumpAndSettle();
     expect(find.byType(FeeSourcePage), findsOneWidget);
     await tester.tap(find.text('Mempool'));
@@ -1610,14 +1612,11 @@ void main() {
       'Backup',
       'Wallet',
       'Exchange',
-      'Terms of Service',
-      'Service Status',
-      'Logs',
-      'Source code',
+      'Status',
+      'About',
     ]);
     expect(hub.entries[1].icon, Icons.backup_outlined);
-    expect(hub.entries[5].icon, Icons.monitor_heart);
-    expect(hub.entries.last.leading, isA<SettingsSourceCodeIcon>());
+    expect(hub.entries[4].icon, Icons.monitor_heart);
     expect(hub.onCopyVersion, isNotNull);
     final clipboard = <MethodCall>[];
     final messenger =
@@ -1632,14 +1631,14 @@ void main() {
     await tester.tap(find.text('App version: 27.01.0'));
     expect(clipboard.single.arguments, {'text': '27.01.0'});
 
-    await tester.tap(find.text('Service Status'));
+    await tester.tap(find.text('Status'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/service-status');
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Search settings'));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/search');
     expect(tester.takeException(), isNull);
@@ -1647,10 +1646,10 @@ void main() {
 
   for (final (hubRow, parent, row, destination) in [
     ('App', 'settings-app', 'Permissions', 'settings-permissions'),
-    ('App', 'settings-app', 'Tor Settings', 'settings-tor'),
+    ('App', 'settings-app', 'Tor', 'settings-tor'),
     ('App', 'settings-app', 'Quick Actions', 'settings-quick-actions'),
-    ('Wallet', 'settings-wallet', 'Electrum Server', 'settings-electrum'),
-    ('Wallet', 'settings-wallet', 'Mempool Server', 'settings-mempool'),
+    ('Wallet', 'settings-wallet', 'Electrum servers', 'settings-electrum'),
+    ('Wallet', 'settings-wallet', 'Mempool server', 'settings-mempool'),
   ]) {
     testWidgets('settings links $row and keeps the previous phone screen', (
       tester,
@@ -1932,7 +1931,9 @@ void main() {
     const id = 'tools-fee-source';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     final electrum = find.text('Fee estimate from your Electrum server.');
-    final mempool = find.text('Live fee rates from your Mempool server.');
+    final mempool = find.text(
+      'Live fee rates from your Mempool server (Wallet › Servers).',
+    );
     expect(
       tester.getTopLeft(mempool).dy,
       lessThan(tester.getTopLeft(electrum).dy),
@@ -2246,26 +2247,27 @@ void main() {
       [
         'Language',
         'Currency',
-        'Enter amounts in',
+        'Bitcoin unit',
+        'Default amount input',
         'Quick Actions',
         'Security PIN',
-        'Tor Settings',
-        'Dark Mode',
         'Screen Privacy',
-        'Payment animations',
+        'Tor',
         'Permissions',
+        'Dark Mode',
+        'Payment animations',
       ],
     ),
     (
       'settings-wallet',
       [
+        'Add a wallet',
+        'Broadcast a transaction',
+        'Fee estimates source',
         'Payjoin',
         'Swaps',
-        'Import Wallet',
-        'Electrum Server',
-        'Mempool Server',
-        'Bitcoin fee source',
-        'Broadcast Transaction',
+        'Electrum servers',
+        'Mempool server',
       ],
     ),
   ]) {
@@ -2339,7 +2341,7 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
-    await tester.tap(find.bySemanticsLabel('Search settings'));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     final input = find.byKey(const Key('settings-search-field'));
     await tester.enterText(input, 'logs');
@@ -2363,12 +2365,10 @@ void main() {
     final page = tester.widget<SettingsSearchPage>(
       find.byType(SettingsSearchPage),
     );
-    expect(page.search('sécurity').map((result) => result.title), [
-      'Security PIN',
-    ]);
+    expect(page.search('sécurity').first.title, 'Security PIN');
     expect(page.search('mempool').map((result) => result.title), [
-      'Mempool Server',
-      'Bitcoin fee source',
+      'Mempool server',
+      'Fee estimates source',
     ]);
     for (final term in ['autoswap', 'swap restore']) {
       expect(page.search(term).map((result) => result.id), [
@@ -2490,7 +2490,11 @@ void main() {
         ),
       ),
     );
-    for (final label in ['Auto Swap', 'Mempool Server', 'Bitcoin fee source']) {
+    for (final label in [
+      'Auto Swap',
+      'Mempool server',
+      'Fee estimates source',
+    ]) {
       expect(find.text(label), findsNothing);
     }
     expect(find.text('Routing, recovery'), findsOneWidget);

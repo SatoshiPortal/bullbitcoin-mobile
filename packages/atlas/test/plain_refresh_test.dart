@@ -48,7 +48,7 @@ void main() {
     (
       'settings-service-status',
       find.text('Internet connection'),
-      find.text('Service Status'),
+      find.text('Status'),
     ),
     (
       'settings-electrum',

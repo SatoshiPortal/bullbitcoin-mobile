@@ -5,22 +5,31 @@ import 'package:atlas/frames/settings_catalogue_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
 /// The settings hub (`settings-hub`, route `/settings`), as a real frame.
 ///
 /// The signed-out mainnet fixture uses the same rows as Settings search.
 class SettingsHubFrame extends StatelessWidget {
-  const SettingsHubFrame({required this.entry, super.key});
+  const SettingsHubFrame({
+    required this.entry,
+    super.key,
+    this.unlocked = false,
+  });
 
   static const _appVersion = '27.01.0';
 
   final AtlasEntry entry;
+  final bool unlocked;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
       final accountReady = settingsAccountReady(context);
+      final superuser =
+          unlocked ||
+          GoRouterState.of(context).uri.queryParameters['superuser'] == 'true';
       return SettingsHubPage(
         title: 'Settings',
         searchHint: 'Search settings',
@@ -40,11 +49,19 @@ class SettingsHubFrame extends StatelessWidget {
                     icon: item.icon,
                     health: SettingsEntryHealth.unhealthy,
                   ),
-                  'source-code' => const SettingsSourceCodeIcon(),
                   _ => null,
                 },
+                startsGroup: item.id == 'settings-service-status',
                 onTap: () => item.open(context, accountReady: accountReady),
               ),
+          if (superuser)
+            SettingsHubEntry(
+              title: 'Danger Zone',
+              icon: Icons.warning_amber_rounded,
+              isSuperuser: true,
+              startsGroup: true,
+              onTap: () => AtlasLink.open(context, 'settings-danger-zone'),
+            ),
         ],
         appVersion: _appVersion,
         appVersionLabel: 'App version: ',

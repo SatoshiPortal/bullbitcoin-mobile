@@ -4,7 +4,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
 
 class SettingsServiceStatusFrame extends StatefulWidget {
   final AtlasEntry entry;
@@ -26,7 +26,7 @@ class _SettingsServiceStatusFrameState
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) => NetworkSettingsPage(
-        title: 'Service Status',
+        title: 'Status',
         refreshLabel: 'Refresh service status',
         onRefresh: () => indicator.currentState?.requestRefresh(),
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
@@ -56,6 +56,11 @@ class _SettingsServiceStatusFrameState
               ),
           ],
           lastChecked: 'Last checked: $checked',
+          footer: SettingsListRow(
+            title: 'Logs',
+            icon: Icons.article_outlined,
+            onTap: () => AtlasLink.open(context, 'settings-logs'),
+          ),
         ),
       ),
     ),

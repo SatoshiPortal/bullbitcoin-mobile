@@ -14,7 +14,7 @@ class BackupDataFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => BackupMetadataIntroPage(
       data: const BackupMetadataIntroData(
-        title: 'Metadata backup',
+        title: 'Data backup',
         whatIsSaved: 'What is saved',
         labels: 'Labels',
         labelsDescription: 'Notes on transactions, addresses and coins, and which coins are frozen',

@@ -22,13 +22,17 @@ class _ToolsFeeSourceFrameState extends State<ToolsFeeSourceFrame> {
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) => FeeSourcePage(
-        title: 'Bitcoin fee source',
+        title: 'Fee estimates source',
         onBack: () => AtlasLink.back(context),
         busy: false,
+        defaultLabel: 'Default',
+        defaultOption: 'Mempool',
+        caption: 'Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.',
         options: [
           (
             label: 'Mempool',
-            description: 'Live fee rates from your Mempool server.',
+            description:
+                'Live fee rates from your Mempool server (Wallet › Servers).',
             icon: BullIcons.showChart,
             selected: !_electrum,
             onTap: () => setPageState(() => _electrum = false),

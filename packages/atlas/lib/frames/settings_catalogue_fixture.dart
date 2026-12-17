@@ -41,10 +41,15 @@ final class SettingsCatalogueEntry {
   }
 }
 
-const _app = ['App'];
+const _general = ['App', 'General'];
+const _security = ['App', 'Security'];
+const _appearance = ['App', 'Appearance'];
 const _wallet = ['Wallet'];
-const _backup = ['Backup'];
-const _permissions = ['App', 'Permissions'];
+const _payments = ['Wallet', 'Payments'];
+const _servers = ['Wallet', 'Servers'];
+const _money = ['Backup', 'Money backup'];
+const _notes = ['Backup', 'Notes & history'];
+const _permissions = ['App', 'Security', 'Permissions'];
 
 bool settingsAccountReady(BuildContext context) {
   final pathReady =
@@ -74,31 +79,31 @@ const settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'backup-options',
-    'Start Backup',
+    'Recovery phrase',
     Icons.save_as,
     'create backup|save backup|back up wallet',
-    sections: _backup,
+    sections: _money,
   ),
   SettingsCatalogueEntry(
     'backup-recoverbull',
-    'Recoverbull',
+    'Encrypted vault',
     Icons.cloud_circle,
     'encrypted backup|cloud backup|encrypted vault|vault recovery',
-    sections: _backup,
+    sections: _money,
   ),
   SettingsCatalogueEntry(
     'tools-labels',
     'Labels',
     Icons.sell,
     'wallet labels|transaction labels|BIP329|import labels|export labels',
-    sections: _backup,
+    sections: _notes,
   ),
   SettingsCatalogueEntry(
     'activity-export',
-    'Transaction History',
+    'Transaction history',
     Icons.file_download,
     'export transactions|transaction export|CSV|wallet history',
-    sections: _backup,
+    sections: _notes,
   ),
   SettingsCatalogueEntry(
     'settings-wallet',
@@ -116,14 +121,14 @@ const settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'terms-of-service',
-    'Terms of Service',
+    'Terms of service',
     Icons.description,
     'terms and conditions|legal|user agreement|TOS',
-    home: true,
+    sections: ['About'],
   ),
   SettingsCatalogueEntry(
     'settings-service-status',
-    'Service Status',
+    'Status',
     Icons.monitor_heart,
     'service health|system status|online|outage',
     home: true,
@@ -133,6 +138,13 @@ const settingsCatalogue = [
     'Logs',
     Icons.article,
     'debug logs|diagnostic logs|app logs|export logs',
+    sections: ['Status'],
+  ),
+  SettingsCatalogueEntry(
+    'settings-about',
+    'About',
+    Icons.info_outline,
+    'GitHub|source code|terms',
     home: true,
   ),
   SettingsCatalogueEntry(
@@ -140,18 +152,18 @@ const settingsCatalogue = [
     'Source code',
     Icons.code,
     'GitHub',
-    home: true,
+    sections: ['About'],
   ),
   SettingsCatalogueEntry(
     'import-home',
-    'Import Wallet',
+    'Add a wallet',
     Icons.sim_card_download,
     'add wallet|recover wallet|import mnemonic|watch-only wallet|hardware wallet',
     sections: _wallet,
   ),
   SettingsCatalogueEntry(
     'send-broadcast',
-    'Broadcast Transaction',
+    'Broadcast a transaction',
     Icons.satellite_alt,
     'broadcast signed transaction|push transaction|raw transaction|transaction hex|PSBT',
     sections: _wallet,
@@ -161,7 +173,7 @@ const settingsCatalogue = [
     'Payjoin',
     Icons.compare_arrows,
     'payjoin privacy|collaborative transaction|P2EP',
-    sections: _wallet,
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'move-swap-settings',
@@ -172,80 +184,94 @@ const settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'settings-electrum',
-    'Electrum Server',
+    'Electrum servers',
     Icons.hub,
     'bitcoin node|electrum node|custom server|personal node',
-    sections: _wallet,
+    sections: _servers,
   ),
   SettingsCatalogueEntry(
     'settings-mempool',
-    'Mempool Server',
+    'Mempool server',
     Icons.memory,
     'block explorer|fee estimation|transaction fees|mempool API',
-    sections: _wallet,
+    sections: _servers,
   ),
   SettingsCatalogueEntry(
     'tools-fee-source',
-    'Bitcoin fee source',
+    'Fee estimates source',
     Icons.tune,
     'Bitcoin fee source|Electrum|Mempool',
-    sections: _wallet,
+    sections: _payments,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Language',
     Icons.language,
     'locale|translation|display language|preferred language',
-    sections: _app,
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Currency',
     Icons.attach_money,
     'fiat currency|local currency|default currency|exchange currency',
-    sections: _app,
+    sections: _general,
+  ),
+  SettingsCatalogueEntry(
+    'settings-app',
+    'Bitcoin unit',
+    Icons.currency_bitcoin,
+    'BTC|sats',
+    sections: _general,
+  ),
+  SettingsCatalogueEntry(
+    'settings-app',
+    'Default amount input',
+    Icons.calculate_outlined,
+    'enter amounts in',
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'settings-quick-actions',
     'Quick Actions',
     Icons.tune,
     'quick actions',
-    sections: _app,
+    sections: _general,
   ),
   SettingsCatalogueEntry(
     'start-pin-settings',
     'Security PIN',
     Icons.fiber_pin,
     'PIN code|passcode|app lock|authentication|change PIN',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-tor',
-    'Tor Settings',
+    'Tor',
     Icons.vpn_lock,
     'Tor proxy|Orbot|onion routing|embedded Tor|privacy network|socks5|anonymous',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Dark Mode',
     Icons.palette,
     'appearance|dark mode|light mode|system theme|Theme',
-    sections: _app,
+    sections: _appearance,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Screen Privacy',
     Icons.screenshot_monitor,
     'screenshots|screen recording|capture protection|privacy',
-    sections: _app,
+    sections: _security,
   ),
   SettingsCatalogueEntry(
     'settings-app',
     'Payment animations',
     Icons.animation,
     'payment animation|animation|progress animation|transaction details|reduce motion',
-    sections: _app,
+    sections: _appearance,
   ),
   SettingsCatalogueEntry(
     'settings-permissions',
@@ -259,6 +285,6 @@ const settingsCatalogue = [
     'Permissions',
     Icons.verified_user_outlined,
     'notifications|background tasks|battery|alerts',
-    sections: _app,
+    sections: _security,
   ),
 ];
