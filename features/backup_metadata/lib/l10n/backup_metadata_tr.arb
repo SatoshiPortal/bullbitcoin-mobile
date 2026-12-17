@@ -172,5 +172,6 @@
   "failurePickBusy": "Başka bir BULL penceresi konum seçiyor. Birazdan tekrar deneyin.",
   "failureBusy": "Başka bir BULL penceresi veri yedekliyor. Birazdan tekrar deneyin.",
   "metadataBackupAlertTitle": "Meta veri yedekleme ilgi bekliyor",
-  "metadataBackupAlertBody": "BULL en son cüzdan verilerinizi kaydedemedi. Yedeğinizi gözden geçirmek için BULL'u açın."
+  "metadataBackupAlertBody": "BULL en son cüzdan verilerinizi kaydedemedi. Yedeğinizi gözden geçirmek için BULL'u açın.",
+  "statusOff": "Kapalı"
 }

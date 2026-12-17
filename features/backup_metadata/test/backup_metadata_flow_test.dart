@@ -476,8 +476,13 @@ void main() {
     expect(repository.calls, isNot(contains('stage')));
   });
 
+  /// The page titles and the main buttons are drawn in capitals.
+  Finder label(String text) => find.text(text).evaluate().isEmpty
+      ? find.text(text.toUpperCase())
+      : find.text(text);
+
   Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text));
+    await tester.tap(label(text));
     await tester.pumpAndSettle();
   }
 
@@ -518,7 +523,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pump(tester);
       expect(repository.calls, ['status'], reason: 'reading the status only');
-      expect(find.text(l10n.createBackup), findsOneWidget);
+      expect(label(l10n.createBackup), findsOneWidget);
       await accessible(tester);
 
       await tapText(tester, l10n.createBackup);
@@ -575,7 +580,7 @@ void main() {
       expect(find.text(l10n.successTitle), findsOneWidget);
       await accessible(tester);
       await tapText(tester, l10n.done);
-      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(label(l10n.statusUpToDate), findsOneWidget);
     });
 
     testWidgets('Back on the confirmation sends nothing and keeps it off', (
@@ -603,8 +608,8 @@ void main() {
       // A destination was granted, but never confirmed.
       repository.staged = BackupDestination.googleDrive;
       await pump(tester);
-      expect(find.text(l10n.createBackup), findsOneWidget);
-      expect(find.text(l10n.backUpNow), findsNothing);
+      expect(label(l10n.createBackup), findsOneWidget);
+      expect(label(l10n.backUpNow), findsNothing);
       expect(repository.calls, isNot(contains('run')));
     });
 
@@ -1416,7 +1421,7 @@ void main() {
       await tapText(tester, l10n.back);
       expect(find.text(l10n.chooseWhatToBackUp), findsOneWidget);
       await tapBack(tester);
-      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(label(l10n.statusUpToDate), findsOneWidget);
       expect(repository.reselects, [false]);
     });
   });
@@ -1428,12 +1433,12 @@ void main() {
       final handle = tester.ensureSemantics();
       on();
       await pump(tester);
-      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(label(l10n.statusUpToDate), findsOneWidget);
       expect(find.text(l10n.googleDrive), findsOneWidget);
       expect(find.text('Savings'), findsOneWidget);
       expect(
         tester
-            .getSemantics(find.text(l10n.statusUpToDate))
+            .getSemantics(label(l10n.statusUpToDate))
             .getSemanticsData()
             .flagsCollection
             .isHeader,
@@ -1452,7 +1457,7 @@ void main() {
       on();
       repository.pending = true;
       await pump(tester);
-      expect(find.text(l10n.statusWaiting(1)), findsOneWidget);
+      expect(label(l10n.statusWaiting(1)), findsOneWidget);
       expect(find.textContaining('Savings'), findsWidgets);
       await accessible(tester);
       await tapText(tester, l10n.retry);
@@ -1465,9 +1470,9 @@ void main() {
       on();
       repository.actionReason = BackupActionReason.unavailable;
       await pump(tester);
-      expect(find.text(l10n.statusUnavailable), findsOneWidget);
-      expect(find.text(l10n.reconnect(l10n.googleDrive)), findsNothing);
-      expect(find.text(l10n.retry), findsOneWidget);
+      expect(label(l10n.statusUnavailable), findsOneWidget);
+      expect(label(l10n.reconnect(l10n.googleDrive)), findsNothing);
+      expect(label(l10n.retry), findsOneWidget);
     });
 
     for (final reason in [
@@ -1478,7 +1483,7 @@ void main() {
         on();
         repository.actionReason = reason;
         await pump(tester);
-        expect(find.text(l10n.actionNeeded), findsOneWidget);
+        expect(label(l10n.actionNeeded), findsOneWidget);
         await tapText(tester, l10n.reconnect(l10n.googleDrive));
         expect(repository.reselects, [true]);
         expect(barTitle(l10n.confirmTitle), findsOneWidget);
@@ -1494,7 +1499,7 @@ void main() {
       on();
       repository.accountChanged = true;
       await pump(tester);
-      expect(find.text(l10n.actionNeeded), findsOneWidget);
+      expect(label(l10n.actionNeeded), findsOneWidget);
       expect(
         find.text(l10n.barAccessRemoved(l10n.googleDrive)),
         findsOneWidget,
@@ -1534,7 +1539,7 @@ void main() {
         ..destination = BackupDestination.googleDrive
         ..included = {'g', 's'};
       await pump(tester);
-      expect(find.text(l10n.actionNeeded), findsOneWidget);
+      expect(label(l10n.actionNeeded), findsOneWidget);
       expect(find.text(l10n.barSharedKey('Joint account')), findsOneWidget);
       await accessible(tester);
       await tapText(tester, l10n.learnMore);
@@ -1677,7 +1682,7 @@ void main() {
       expect(repository.included, {'g'});
       expect(repository.configured, isNull);
       expect(repository.calls, isNot(contains('stage')));
-      expect(find.text(l10n.statusUpToDate), findsOneWidget);
+      expect(label(l10n.statusUpToDate), findsOneWidget);
     });
 
     testWidgets('no match explains how to import the wallet first', (
@@ -2137,8 +2142,8 @@ void main() {
 
   testWidgets('the journey is translated in French', (tester) async {
     await pump(tester, locale: const Locale('fr'));
-    expect(find.text(french.createBackup), findsOneWidget);
-    expect(find.text(french.restoreBackup), findsOneWidget);
+    expect(label(french.createBackup), findsOneWidget);
+    expect(label(french.restoreBackup), findsOneWidget);
     expect(french.confirmTitle, isNot(l10n.confirmTitle));
     expect(french.restoreSecretsFailed, isNot(l10n.restoreSecretsFailed));
     await accessible(tester);
@@ -2155,7 +2160,7 @@ void main() {
   testWidgets('the management page is accessible in French', (tester) async {
     on();
     await pump(tester, locale: const Locale('fr'));
-    expect(find.text(french.statusUpToDate), findsOneWidget);
+    expect(label(french.statusUpToDate), findsOneWidget);
     expect(barTitle(french.metadataBackupBar), findsOneWidget);
     expect(findHeader(french.metadataBackupBar), findsOneWidget);
     await accessible(tester);

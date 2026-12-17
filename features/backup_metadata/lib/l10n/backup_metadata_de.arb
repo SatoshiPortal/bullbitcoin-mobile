@@ -172,5 +172,6 @@
   "failurePickBusy": "Ein anderes BULL-Fenster wählt gerade einen Speicherort. Versuche es gleich erneut.",
   "failureBusy": "Ein anderes BULL-Fenster sichert gerade Daten. Versuche es gleich erneut.",
   "metadataBackupAlertTitle": "Metadatensicherung braucht Aufmerksamkeit",
-  "metadataBackupAlertBody": "BULL konnte deine neuesten Wallet-Daten nicht speichern. Öffne BULL, um deine Sicherung zu prüfen."
+  "metadataBackupAlertBody": "BULL konnte deine neuesten Wallet-Daten nicht speichern. Öffne BULL, um deine Sicherung zu prüfen.",
+  "statusOff": "Aus"
 }

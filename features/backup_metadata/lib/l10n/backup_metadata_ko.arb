@@ -172,5 +172,6 @@
   "failurePickBusy": "다른 BULL 창에서 위치를 선택하고 있습니다. 잠시 후 다시 시도하세요.",
   "failureBusy": "다른 BULL 창에서 데이터를 백업하고 있습니다. 잠시 후 다시 시도하세요.",
   "metadataBackupAlertTitle": "메타데이터 백업에 확인이 필요합니다",
-  "metadataBackupAlertBody": "BULL이 최신 지갑 데이터를 저장하지 못했습니다. BULL을 열어 백업을 확인하세요."
+  "metadataBackupAlertBody": "BULL이 최신 지갑 데이터를 저장하지 못했습니다. BULL을 열어 백업을 확인하세요.",
+  "statusOff": "꺼짐"
 }
