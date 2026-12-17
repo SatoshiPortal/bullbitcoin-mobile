@@ -10,7 +10,7 @@ import '../widgets/wallet_picker.dart';
 import 'overview_home.dart';
 
 /// Builds the pinned header from Home's own display facts. The caller owns the
-/// artwork, quick actions, chart and currency callback, so Overview stays free
+/// artwork, shortcuts, chart and currency callback, so Overview stays free
 /// of settings and onboarding.
 typedef OverviewHomeHeaderBuilder = Widget Function(
   BuildContext context, {

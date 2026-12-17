@@ -313,5 +313,7 @@
   "permissionsTitle": "Permissões",
   "settingsSearchPermissionsKeywords": "notificações|tarefas em segundo plano|bateria|alertas",
   "errorReportingConsentTitle": "Enviar relatórios de erros",
-  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas."
+  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas.",
+  "settingsSearchShortcutsKeywords": "Ações rápidas",
+  "quickActionsSettingsTitle": "Atalhos"
 }

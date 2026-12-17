@@ -130,5 +130,7 @@
   "permissionsTitle": "Թույլտվություններ",
   "settingsSearchPermissionsKeywords": "ծանուցումներ|ֆոնային առաջադրանքներ|մարտկոց|ազդանշաններ",
   "errorReportingConsentTitle": "Ուղարկել սխալների հաշվետվություններ",
-  "errorReportingConsentDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։"
+  "errorReportingConsentDescription": "Ուղարկեք ապանձնավորված սխալների հաշվետվություններ և ախտորոշման մատյաններ՝ խնդիրները շտկելուն օգնելու համար։",
+  "settingsSearchShortcutsKeywords": "Արագ գործողություններ",
+  "quickActionsSettingsTitle": "Դյուրանցումներ"
 }

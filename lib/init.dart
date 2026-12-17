@@ -23,7 +23,7 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:mempool/migration.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, Failure, LiquidNetwork;
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:background_tasks/wallet_jobs.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotificationStore;
 import 'package:startup/startup.dart';
@@ -428,7 +428,7 @@ class Bull {
         ScreenCaptureProtection.instance.enabledByUser =
             value.screenCaptureProtectionEnabled;
       }
-      await locator<QuickActionsFeature>().preload();
+      await locator<ShortcutsFeature>().preload();
       await AppLocator.setupRecoverBull(locator);
       AppLocator.setupDataBackup(
         locator,

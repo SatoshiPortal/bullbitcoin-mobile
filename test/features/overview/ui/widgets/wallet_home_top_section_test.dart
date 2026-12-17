@@ -9,7 +9,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSnapshot,
         BullHeaderBackground,
-        BullQuickActionBar,
+        BullShortcutBar,
         BullShimmerBox,
         bullUiLocalizationsDelegate;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
-const _actionsKey = ValueKey('home-quick-actions');
+const _actionsKey = ValueKey('home-shortcuts');
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -85,7 +85,7 @@ Future<void> _pump(
                     actions: Builder(
                       builder: (context) => SizedBox(
                         key: _actionsKey,
-                        height: BullQuickActionBar.heightOf(context),
+                        height: BullShortcutBar.heightOf(context),
                       ),
                     ),
                   ),
@@ -170,7 +170,7 @@ void main() {
     expect(backdrop.darkImage, dark);
   });
 
-  testWidgets('background retains its quick-action overhang with large text', (
+  testWidgets('background retains its shortcut overhang with large text', (
     tester,
   ) async {
     await _pump(tester, scale: 1.5);

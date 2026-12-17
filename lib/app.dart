@@ -21,7 +21,7 @@ import 'package:bb_mobile/generated/novlang/novlang_swap_localizations.dart';
 import 'package:network/setup.dart' show NetworkLocalizations;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeSessionScope;
 import 'package:btc_map/btc_map.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
+import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:mempool/mempool.dart';
 
@@ -270,9 +270,9 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NetworkLocalizations.delegate,
                         BtcMapFeature.localizationsDelegate,
                         BackupsFeature.localizationsDelegate,
-                        NovlangQuickActionsLocalizationsDelegate(
+                        NovlangShortcutsLocalizationsDelegate(
                           novlangPolicy,
-                          const QuickActionsFallbackDelegate(),
+                          const ShortcutsFallbackDelegate(),
                         ),
                         Bip85Localizations.delegate,
                         NovlangAllSeedViewLocalizationsDelegate(novlangPolicy),

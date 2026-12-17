@@ -278,8 +278,8 @@ export 'pages/overview/wallet_home_app_bar.dart' show WalletHomeAppBar;
 export 'pages/overview/wallet_home_scaffold.dart' show WalletHomeScaffold;
 export 'pages/overview/wallet_home_top_section.dart' show WalletHomeTopSection;
 export 'pages/overview/wallet_home_page.dart' show WalletHomePage;
-export 'pages/overview/wallet_quick_actions.dart'
-    show WalletQuickAction, WalletQuickActionsCard, WalletQuickActionsMoreSheet;
+export 'pages/overview/wallet_shortcuts.dart'
+    show WalletShortcut, WalletShortcutsCard, WalletShortcutsMoreSheet;
 export 'pages/overview/wallet_refresh_body.dart' show WalletRefreshBody;
 export 'pages/receive/receive_address_view.dart'
     show
@@ -398,16 +398,16 @@ export 'pages/settings/payjoin_settings_page.dart'
     show PayjoinDisclaimerContent, PayjoinSettingsPage, PayjoinSwitchData;
 export 'pages/settings/permissions_page.dart'
     show BackgroundPermissionsSection, PermissionConsentRow, PermissionsPage;
-export 'pages/settings/quick_actions_settings_page.dart'
+export 'pages/settings/shortcuts_settings_page.dart'
     show
-        QuickActionsDropZone,
-        QuickActionsEditor,
-        QuickActionsEditorEmptySlot,
-        QuickActionsEditorFace,
-        QuickActionsEditorFeedback,
-        QuickActionsEditorMoreTile,
-        QuickActionsEditorTile,
-        QuickActionsSettingsPage;
+        ShortcutsDropZone,
+        ShortcutsEditor,
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorFace,
+        ShortcutsEditorFeedback,
+        ShortcutsEditorMoreTile,
+        ShortcutsEditorTile,
+        ShortcutsSettingsPage;
 export 'pages/settings/settings_hub_page.dart'
     show
         SettingsEntryHealth,
@@ -419,7 +419,7 @@ export 'pages/settings/settings_feedback.dart'
     show
         confirmSettingsChange,
         showErrorReportingConsent,
-        showQuickActionsRestored,
+        showShortcutsRestored,
         showRestartRequiredDialog,
         showSettingsFeedback;
 export 'pages/settings/settings_list_page.dart'

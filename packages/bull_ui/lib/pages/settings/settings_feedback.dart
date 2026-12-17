@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 void showSettingsFeedback(BuildContext context, {required String message}) =>
     BullSnackBar.show(context, message: message);
 
-void showQuickActionsRestored(
+void showShortcutsRestored(
   OverlayState overlay, {
   required String message,
   required String undoLabel,

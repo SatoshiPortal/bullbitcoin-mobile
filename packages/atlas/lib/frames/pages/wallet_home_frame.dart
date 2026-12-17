@@ -34,10 +34,10 @@ class WalletHomeFrame extends StatelessWidget {
           onRefresh: simulateAtlasRefresh,
           headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
           header: WalletHomeTopSection(
-            actions: WalletQuickActionsCard(
+            actions: WalletShortcutsCard(
               actions: [
                 _link(context, 'History', BullIcons.history, 'activity-list'),
-                // `QuickAction.transfer` is displayed as “Swap” in English.
+                // `Shortcut.transfer` is displayed as “Swap” in English.
                 _link(context, 'Swap', BullIcons.swapHoriz, 'move-swap'),
                 _link(
                   context,
@@ -118,17 +118,17 @@ class WalletHomeFrame extends StatelessWidget {
   );
 
   void _customize(BuildContext context) =>
-      AtlasLink.open(context, 'settings-quick-actions');
+      AtlasLink.open(context, 'settings-shortcuts');
 
   Future<void> _showMore(
     BuildContext context,
     AtlasWalletSession display,
   ) async {
-    final action = await WalletQuickActionsMoreSheet.show<VoidCallback>(
+    final action = await WalletShortcutsMoreSheet.show<VoidCallback>(
       context: context,
       child: Builder(
         builder: (sheetContext) {
-          WalletQuickAction link(
+          WalletShortcut link(
             String label,
             IconData icon,
             String entry, {
@@ -143,7 +143,7 @@ class WalletHomeFrame extends StatelessWidget {
             semanticLabel: semanticLabel,
           );
 
-          return WalletQuickActionsMoreSheet(
+          return WalletShortcutsMoreSheet(
             title: 'More',
             editLabel: 'Edit',
             closeLabel: 'Close',
@@ -184,14 +184,14 @@ class WalletHomeFrame extends StatelessWidget {
     if (context.mounted) action?.call();
   }
 
-  WalletQuickAction _link(
+  WalletShortcut _link(
     BuildContext context,
     String label,
     IconData icon,
     String entry,
   ) => _action(label, icon, () => AtlasLink.open(context, entry));
 
-  WalletQuickAction _action(
+  WalletShortcut _action(
     String label,
     IconData icon,
     VoidCallback onPressed, {
