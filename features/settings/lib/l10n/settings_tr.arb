@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Import Wallet",
+  "walletSettingsImportWalletTitle": "Cüzdan ekle",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Yayın İşlemleri",
+  "bitcoinSettingsBroadcastTransactionTitle": "İşlem yayınla",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "Gizli araçlar",
   "settingsSecuritySection": "Güvenlik",
   "settingsServersSection": "Sunucular",
-  "amountInputTitle": "Varsayılan tutar girişi"
+  "amountInputTitle": "Varsayılan tutar girişi",
+  "settingsAppTitle": "Uygulama",
+  "settingsWalletTitle": "Cüzdan",
+  "bitcoinSettingsElectrumServerTitle": "Electrum sunucuları",
+  "bitcoinSettingsMempoolServerTitle": "Mempool sunucusu",
+  "networkSelectorTitle": "Ağ",
+  "settingsBackupTitle": "Yedekleme",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

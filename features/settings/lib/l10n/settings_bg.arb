@@ -125,7 +125,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Импортиране на портфейл",
+  "walletSettingsImportWalletTitle": "Добавяне на портфейл",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -192,7 +192,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Изпрати транзакцията",
+  "bitcoinSettingsBroadcastTransactionTitle": "Излъчване на транзакция",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -320,5 +320,14 @@
   "settingsSecretToolsSection": "Тайни инструменти",
   "settingsSecuritySection": "Сигурност",
   "settingsServersSection": "Сървъри",
-  "amountInputTitle": "Въвеждане на сума по подразбиране"
+  "amountInputTitle": "Въвеждане на сума по подразбиране",
+  "settingsAppTitle": "Приложение",
+  "settingsWalletTitle": "Портфейл",
+  "bitcoinSettingsElectrumServerTitle": "Сървъри на Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Сървър на Mempool",
+  "networkSelectorTitle": "Мрежа",
+  "settingsBackupTitle": "Резервно копие",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

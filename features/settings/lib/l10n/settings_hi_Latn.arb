@@ -173,11 +173,11 @@
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
   },
-  "walletSettingsImportWalletTitle": "Wallet Import Karo",
+  "walletSettingsImportWalletTitle": "Wallet jodein",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Transaction Broadcast Karo",
+  "bitcoinSettingsBroadcastTransactionTitle": "Transaction broadcast karein",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -366,5 +366,14 @@
   "settingsSecretToolsSection": "Gupt upkaran",
   "settingsSecuritySection": "Suraksha",
   "settingsServersSection": "Server",
-  "amountInputTitle": "Rakam darj karne ka default tareeqa"
+  "amountInputTitle": "Rakam darj karne ka default tareeqa",
+  "settingsAppTitle": "App",
+  "settingsWalletTitle": "Wallet",
+  "bitcoinSettingsElectrumServerTitle": "Electrum servers",
+  "bitcoinSettingsMempoolServerTitle": "Mempool server",
+  "networkSelectorTitle": "Network",
+  "settingsBackupTitle": "Backup",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

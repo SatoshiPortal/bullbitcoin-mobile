@@ -56,8 +56,8 @@
   "settingsDevModeUnderstandButton": "Հասկանում եմ",
   "settingsSuperuserModeDisabledMessage": "Գերօգտագործողի ռեժիմն անջատված է։",
   "settingsSuperuserModeUnlockedMessage": "Գերօգտագործողի ռեժիմը բացված է!",
-  "walletSettingsImportWalletTitle": "Ներմուծել դրամապանակ",
-  "bitcoinSettingsBroadcastTransactionTitle": "Հեռարձակել գործարքը",
+  "walletSettingsImportWalletTitle": "Ավելացնել դրամապանակ",
+  "bitcoinSettingsBroadcastTransactionTitle": "Հեռարձակել գործարք",
   "bitcoinSettingsTestnetModeTitle": "Testnet ռեժիմ",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 դետերմինիստական էնտրոպիաներ",
   "logSettingsLogsTitle": "Մատյաններ",
@@ -152,5 +152,14 @@
   "settingsSecretToolsSection": "Գաղտնի գործիքներ",
   "settingsSecuritySection": "Անվտանգություն",
   "settingsServersSection": "Սերվերներ",
-  "amountInputTitle": "Գումարի լռելյայն մուտքագրում"
+  "amountInputTitle": "Գումարի լռելյայն մուտքագրում",
+  "settingsAppTitle": "Հավելված",
+  "settingsWalletTitle": "Դրամապանակ",
+  "bitcoinSettingsElectrumServerTitle": "Electrum սերվերներ",
+  "bitcoinSettingsMempoolServerTitle": "Mempool սերվեր",
+  "networkSelectorTitle": "Ցանց",
+  "settingsBackupTitle": "Պահուստ",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

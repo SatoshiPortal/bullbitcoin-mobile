@@ -31,7 +31,7 @@
   "bitcoinSettingsTestnetModeTitle": "Режим",
   "logSettingsLogsTitle": "Журналы",
   "currencySettingsDefaultFiatCurrencyLabel": "По умолчанию фиатная валюта",
-  "walletSettingsImportWalletTitle": "Импорт Wallet",
+  "walletSettingsImportWalletTitle": "Добавить кошелёк",
   "settingsServiceStatusTitle": "Состояние",
   "settingsSecurityPinTitle": "Блок безопасности",
   "backupSettingsLabelsButton": "Этикетки",
@@ -56,7 +56,7 @@
   "settingsSuperuserModeDisabledMessage": "Режим Superuser отключен.",
   "settingsTermsOfServiceTitle": "Условия службы",
   "settingsDevModeWarningMessage": "Этот режим рискованный. Позволяя это, вы признаете, что можете потерять деньги",
-  "bitcoinSettingsBroadcastTransactionTitle": "Трансляция",
+  "bitcoinSettingsBroadcastTransactionTitle": "Отправить транзакцию в сеть",
   "settingsThemeTitle": "Тема",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "settingsDevModeWarningTitle": "Режим Дев",
@@ -182,5 +182,14 @@
   "settingsSecretToolsSection": "Секретные инструменты",
   "settingsSecuritySection": "Безопасность",
   "settingsServersSection": "Серверы",
-  "amountInputTitle": "Ввод суммы по умолчанию"
+  "amountInputTitle": "Ввод суммы по умолчанию",
+  "settingsAppTitle": "Приложение",
+  "settingsWalletTitle": "Кошелёк",
+  "bitcoinSettingsElectrumServerTitle": "Серверы Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Сервер Mempool",
+  "networkSelectorTitle": "Сеть",
+  "settingsBackupTitle": "Резервная копия",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

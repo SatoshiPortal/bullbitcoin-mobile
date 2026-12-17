@@ -59,8 +59,8 @@
   "settingsDevModeUnderstandButton": "Nimeelewa",
   "settingsSuperuserModeDisabledMessage": "Hali ya msimamizi mkuu imezimwa.",
   "settingsSuperuserModeUnlockedMessage": "Hali ya msimamizi mkuu imefunguliwa!",
-  "walletSettingsImportWalletTitle": "Ingiza Pochi",
-  "bitcoinSettingsBroadcastTransactionTitle": "Tangaza Muamala",
+  "walletSettingsImportWalletTitle": "Ongeza pochi",
+  "bitcoinSettingsBroadcastTransactionTitle": "Tangaza muamala",
   "bitcoinSettingsTestnetModeTitle": "Hali ya Testnet",
   "bitcoinSettingsBip85EntropiesTitle": "Entropia za Kiyakinifu za BIP85",
   "logSettingsLogsTitle": "Kumbukumbu",
@@ -155,5 +155,14 @@
   "settingsSecretToolsSection": "Zana za siri",
   "settingsSecuritySection": "Usalama",
   "settingsServersSection": "Seva",
-  "amountInputTitle": "Njia chaguomsingi ya kuingiza kiasi"
+  "amountInputTitle": "Njia chaguomsingi ya kuingiza kiasi",
+  "settingsAppTitle": "Programu",
+  "settingsWalletTitle": "Pochi",
+  "bitcoinSettingsElectrumServerTitle": "Seva za Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Seva ya Mempool",
+  "networkSelectorTitle": "Mtandao",
+  "settingsBackupTitle": "Nakala rudufu",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

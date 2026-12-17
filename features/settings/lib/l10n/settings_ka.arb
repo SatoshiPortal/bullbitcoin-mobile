@@ -56,8 +56,8 @@
   "settingsDevModeUnderstandButton": "მესმის",
   "settingsSuperuserModeDisabledMessage": "სუპერმომხმარებლის რეჟიმი გამორთულია.",
   "settingsSuperuserModeUnlockedMessage": "სუპერმომხმარებლის რეჟიმი განბლოკილია!",
-  "walletSettingsImportWalletTitle": "საფულის იმპორტი",
-  "bitcoinSettingsBroadcastTransactionTitle": "ტრანზაქციის ტრანსლაცია",
+  "walletSettingsImportWalletTitle": "საფულის დამატება",
+  "bitcoinSettingsBroadcastTransactionTitle": "ტრანზაქციის გავრცელება",
   "bitcoinSettingsTestnetModeTitle": "Testnet რეჟიმი",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 დეტერმინისტული ენტროპიები",
   "logSettingsLogsTitle": "ჟურნალები",
@@ -152,5 +152,14 @@
   "settingsSecretToolsSection": "საიდუმლო ხელსაწყოები",
   "settingsSecuritySection": "უსაფრთხოება",
   "settingsServersSection": "სერვერები",
-  "amountInputTitle": "თანხის შეყვანის ნაგულისხმევი რეჟიმი"
+  "amountInputTitle": "თანხის შეყვანის ნაგულისხმევი რეჟიმი",
+  "settingsAppTitle": "აპი",
+  "settingsWalletTitle": "საფულე",
+  "bitcoinSettingsElectrumServerTitle": "Electrum-ის სერვერები",
+  "bitcoinSettingsMempoolServerTitle": "Mempool-ის სერვერი",
+  "networkSelectorTitle": "ქსელი",
+  "settingsBackupTitle": "სარეზერვო ასლი",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

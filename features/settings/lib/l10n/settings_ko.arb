@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "수입 지갑",
+  "walletSettingsImportWalletTitle": "지갑 추가",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "방송 거래",
+  "bitcoinSettingsBroadcastTransactionTitle": "트랜잭션 전파",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "비밀 도구",
   "settingsSecuritySection": "보안",
   "settingsServersSection": "서버",
-  "amountInputTitle": "기본 금액 입력 방식"
+  "amountInputTitle": "기본 금액 입력 방식",
+  "settingsAppTitle": "앱",
+  "settingsWalletTitle": "지갑",
+  "bitcoinSettingsElectrumServerTitle": "Electrum 서버",
+  "bitcoinSettingsMempoolServerTitle": "Mempool 서버",
+  "networkSelectorTitle": "네트워크",
+  "settingsBackupTitle": "백업",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Carteira de importação",
+  "walletSettingsImportWalletTitle": "Adicionar uma carteira",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -198,7 +198,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Transação de transmissão",
+  "bitcoinSettingsBroadcastTransactionTitle": "Transmitir uma transação",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "Ferramentas secretas",
   "settingsSecuritySection": "Segurança",
   "settingsServersSection": "Servidores",
-  "amountInputTitle": "Entrada de valor padrão"
+  "amountInputTitle": "Entrada de valor padrão",
+  "settingsAppTitle": "Aplicativo",
+  "settingsWalletTitle": "Carteira",
+  "bitcoinSettingsElectrumServerTitle": "Servidores Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Servidor Mempool",
+  "networkSelectorTitle": "Rede",
+  "settingsBackupTitle": "Backup",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

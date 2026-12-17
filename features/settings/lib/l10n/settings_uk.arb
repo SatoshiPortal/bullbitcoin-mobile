@@ -39,8 +39,8 @@
   "settingsLanguageTitle": "Українська",
   "settingsDevModeWarningTitle": "Режим Dev",
   "settingsDevModeWarningMessage": "Цей режим є ризикованим. За допомогою цього ви підтверджуєте, що ви можете втратити гроші",
-  "walletSettingsImportWalletTitle": "Імпорт Гаманець",
-  "bitcoinSettingsBroadcastTransactionTitle": "Трансмісія",
+  "walletSettingsImportWalletTitle": "Додати гаманець",
+  "bitcoinSettingsBroadcastTransactionTitle": "Поширити транзакцію",
   "bitcoinSettingsTestnetModeTitle": "Режим тестування",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 Визначення ентропії",
   "logSettingsLogsTitle": "Логін",
@@ -182,5 +182,14 @@
   "settingsSecretToolsSection": "Секретні інструменти",
   "settingsSecuritySection": "Безпека",
   "settingsServersSection": "Сервери",
-  "amountInputTitle": "Типове введення суми"
+  "amountInputTitle": "Типове введення суми",
+  "settingsAppTitle": "Застосунок",
+  "settingsWalletTitle": "Гаманець",
+  "bitcoinSettingsElectrumServerTitle": "Сервери Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Сервер Mempool",
+  "networkSelectorTitle": "Мережа",
+  "settingsBackupTitle": "Резервна копія",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

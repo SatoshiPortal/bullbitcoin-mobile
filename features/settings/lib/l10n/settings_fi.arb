@@ -44,8 +44,8 @@
   "settingsDevModeUnderstandButton": "Ymmärrän",
   "settingsSuperuserModeDisabledMessage": "Superkäyttäjätila poistettu käytöstä.",
   "settingsSuperuserModeUnlockedMessage": "Superkäyttäjätila avattu!",
-  "walletSettingsImportWalletTitle": "Tuo lompakko",
-  "bitcoinSettingsBroadcastTransactionTitle": "Lähetä transaktio",
+  "walletSettingsImportWalletTitle": "Lisää lompakko",
+  "bitcoinSettingsBroadcastTransactionTitle": "Lähetä tapahtuma",
   "bitcoinSettingsTestnetModeTitle": "Testnet-tila",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 Deterministiset entropiat",
   "logSettingsLogsTitle": "Lokitiedot",
@@ -183,5 +183,14 @@
   "settingsSecretToolsSection": "Salaiset työkalut",
   "settingsSecuritySection": "Suojaus",
   "settingsServersSection": "Palvelimet",
-  "amountInputTitle": "Summan syötön oletus"
+  "amountInputTitle": "Summan syötön oletus",
+  "settingsAppTitle": "Sovellus",
+  "settingsWalletTitle": "Lompakko",
+  "bitcoinSettingsElectrumServerTitle": "Electrum-palvelimet",
+  "bitcoinSettingsMempoolServerTitle": "Mempool-palvelin",
+  "networkSelectorTitle": "Verkko",
+  "settingsBackupTitle": "Varmuuskopio",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

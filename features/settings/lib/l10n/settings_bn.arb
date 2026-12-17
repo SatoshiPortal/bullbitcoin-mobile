@@ -125,7 +125,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "ওয়ালেট আমদানি করুন",
+  "walletSettingsImportWalletTitle": "ওয়ালেট যোগ করুন",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন ব্রডকাস্ট করুন",
+  "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন সম্প্রচার করুন",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -366,5 +366,14 @@
   "settingsSecretToolsSection": "গোপন সরঞ্জাম",
   "settingsSecuritySection": "নিরাপত্তা",
   "settingsServersSection": "সার্ভার",
-  "amountInputTitle": "পরিমাণ লেখার ডিফল্ট পদ্ধতি"
+  "amountInputTitle": "পরিমাণ লেখার ডিফল্ট পদ্ধতি",
+  "settingsAppTitle": "অ্যাপ",
+  "settingsWalletTitle": "ওয়ালেট",
+  "bitcoinSettingsElectrumServerTitle": "Electrum সার্ভারসমূহ",
+  "bitcoinSettingsMempoolServerTitle": "Mempool সার্ভার",
+  "networkSelectorTitle": "নেটওয়ার্ক",
+  "settingsBackupTitle": "ব্যাকআপ",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

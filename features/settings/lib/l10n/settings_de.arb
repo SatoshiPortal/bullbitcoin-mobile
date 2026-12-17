@@ -129,8 +129,8 @@
   "settingsWalletTitle": "Wallet",
   "settingsExchangeTitle": "Börse",
   "bitcoinSettingsAutoTransferTitle": "Auto-Swap",
-  "bitcoinSettingsElectrumServerTitle": "Electrum-Server-Einstellungen",
-  "bitcoinSettingsMempoolServerTitle": "Mempool-Server-Einstellungen",
+  "bitcoinSettingsElectrumServerTitle": "Electrum-Server",
+  "bitcoinSettingsMempoolServerTitle": "Mempool-Server",
   "settingsWalletSettingsTitle": "Wallet-Einstellungen",
   "settingsSearchWalletSettingsKeywords": "Wallet|Bitcoin|Netzwerkeinstellungen|On-Chain-Einstellungen|Bitcoin-Einstellungen",
   "settingsErrorSavingSetting": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
@@ -179,5 +179,7 @@
   "settingsSecretToolsSection": "Geheime Werkzeuge",
   "settingsSecuritySection": "Sicherheit",
   "settingsServersSection": "Server",
-  "amountInputTitle": "Standard für die Betragseingabe"
+  "amountInputTitle": "Standard für die Betragseingabe",
+  "networkSelectorTitle": "Netzwerk",
+  "electrumRegtest": "Regtest"
 }

@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "جدار استيراد",
+  "walletSettingsImportWalletTitle": "إضافة محفظة",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "المعاملات الإذاعية",
+  "bitcoinSettingsBroadcastTransactionTitle": "بث معاملة",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "الأدوات السرية",
   "settingsSecuritySection": "الأمان",
   "settingsServersSection": "الخوادم",
-  "amountInputTitle": "إدخال المبلغ الافتراضي"
+  "amountInputTitle": "إدخال المبلغ الافتراضي",
+  "settingsAppTitle": "التطبيق",
+  "settingsWalletTitle": "المحفظة",
+  "bitcoinSettingsElectrumServerTitle": "خوادم Electrum",
+  "bitcoinSettingsMempoolServerTitle": "خادم Mempool",
+  "networkSelectorTitle": "الشبكة",
+  "settingsBackupTitle": "النسخ الاحتياطي",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

@@ -50,7 +50,7 @@
   "settingsDevModeUnderstandButton": "মই বুজি পাইছোঁ",
   "settingsSuperuserModeDisabledMessage": "Superuser মোড অক্ষম কৰা হৈছে।",
   "settingsSuperuserModeUnlockedMessage": "Superuser মোড আনলক হৈছে!",
-  "walletSettingsImportWalletTitle": "Wallet আমদানি কৰক",
+  "walletSettingsImportWalletTitle": "এটা ৱালেট যোগ কৰক",
   "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন প্ৰচাৰ কৰক",
   "bitcoinSettingsTestnetModeTitle": "Testnet মোড",
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 নিৰ্ণায়ক Entropies",
@@ -215,5 +215,14 @@
   "settingsSecretToolsSection": "গোপন সঁজুলি",
   "settingsSecuritySection": "সুৰক্ষা",
   "settingsServersSection": "ছাৰ্ভাৰ",
-  "amountInputTitle": "পৰিমাণ লিখাৰ ডিফল্ট পদ্ধতি"
+  "amountInputTitle": "পৰিমাণ লিখাৰ ডিফল্ট পদ্ধতি",
+  "settingsAppTitle": "এপ",
+  "settingsWalletTitle": "ৱালেট",
+  "bitcoinSettingsElectrumServerTitle": "Electrum ছাৰ্ভাৰসমূহ",
+  "bitcoinSettingsMempoolServerTitle": "Mempool ছাৰ্ভাৰ",
+  "networkSelectorTitle": "নেটৱৰ্ক",
+  "settingsBackupTitle": "বেকআপ",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

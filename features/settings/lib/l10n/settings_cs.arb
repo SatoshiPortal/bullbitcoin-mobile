@@ -176,7 +176,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Import Peněženka",
+  "walletSettingsImportWalletTitle": "Přidat peněženku",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -219,7 +219,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Vysílání transakcí",
+  "bitcoinSettingsBroadcastTransactionTitle": "Odvysílat transakci",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "Tajné nástroje",
   "settingsSecuritySection": "Zabezpečení",
   "settingsServersSection": "Servery",
-  "amountInputTitle": "Výchozí zadávání částek"
+  "amountInputTitle": "Výchozí zadávání částek",
+  "settingsAppTitle": "Aplikace",
+  "settingsWalletTitle": "Peněženka",
+  "bitcoinSettingsElectrumServerTitle": "Servery Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Server Mempool",
+  "networkSelectorTitle": "Síť",
+  "settingsBackupTitle": "Záloha",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

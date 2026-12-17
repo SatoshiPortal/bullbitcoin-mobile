@@ -56,7 +56,7 @@
   "settingsDevModeUnderstandButton": "Tôi đã hiểu",
   "settingsSuperuserModeDisabledMessage": "Đã tắt chế độ superuser.",
   "settingsSuperuserModeUnlockedMessage": "Đã mở khóa chế độ superuser!",
-  "walletSettingsImportWalletTitle": "Nhập ví",
+  "walletSettingsImportWalletTitle": "Thêm ví",
   "bitcoinSettingsBroadcastTransactionTitle": "Phát giao dịch",
   "bitcoinSettingsTestnetModeTitle": "Chế độ Testnet",
   "bitcoinSettingsBip85EntropiesTitle": "Entropy tất định BIP85",
@@ -152,5 +152,14 @@
   "settingsSecretToolsSection": "Công cụ bí mật",
   "settingsSecuritySection": "Bảo mật",
   "settingsServersSection": "Máy chủ",
-  "amountInputTitle": "Cách nhập số tiền mặc định"
+  "amountInputTitle": "Cách nhập số tiền mặc định",
+  "settingsAppTitle": "Ứng dụng",
+  "settingsWalletTitle": "Ví",
+  "bitcoinSettingsElectrumServerTitle": "Máy chủ Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Máy chủ Mempool",
+  "networkSelectorTitle": "Mạng",
+  "settingsBackupTitle": "Sao lưu",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

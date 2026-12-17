@@ -132,7 +132,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "واردات کیف پول",
+  "walletSettingsImportWalletTitle": "افزودن کیف پول",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -207,7 +207,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "دانلود بازی Broadcast",
+  "bitcoinSettingsBroadcastTransactionTitle": "پخش تراکنش",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "ابزارهای محرمانه",
   "settingsSecuritySection": "امنیت",
   "settingsServersSection": "سرورها",
-  "amountInputTitle": "ورود پیش‌فرض مبلغ"
+  "amountInputTitle": "ورود پیش‌فرض مبلغ",
+  "settingsAppTitle": "برنامه",
+  "settingsWalletTitle": "کیف پول",
+  "bitcoinSettingsElectrumServerTitle": "سرورهای Electrum",
+  "bitcoinSettingsMempoolServerTitle": "سرور Mempool",
+  "networkSelectorTitle": "شبکه",
+  "settingsBackupTitle": "پشتیبان",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

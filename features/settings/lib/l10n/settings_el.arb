@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Εισαγωγή Wallet",
+  "walletSettingsImportWalletTitle": "Προσθήκη πορτοφολιού",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Broadcast Transaction",
+  "bitcoinSettingsBroadcastTransactionTitle": "Μετάδοση συναλλαγής",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "Μυστικά εργαλεία",
   "settingsSecuritySection": "Ασφάλεια",
   "settingsServersSection": "Διακομιστές",
-  "amountInputTitle": "Προεπιλεγμένη εισαγωγή ποσού"
+  "amountInputTitle": "Προεπιλεγμένη εισαγωγή ποσού",
+  "settingsAppTitle": "Εφαρμογή",
+  "settingsWalletTitle": "Πορτοφόλι",
+  "bitcoinSettingsElectrumServerTitle": "Διακομιστές Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Διακομιστής Mempool",
+  "networkSelectorTitle": "Δίκτυο",
+  "settingsBackupTitle": "Αντίγραφα ασφαλείας",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

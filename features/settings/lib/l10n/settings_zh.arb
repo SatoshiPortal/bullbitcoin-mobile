@@ -31,7 +31,7 @@
   "bitcoinSettingsTestnetModeTitle": "检测网",
   "logSettingsLogsTitle": "记录",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
-  "walletSettingsImportWalletTitle": "导入钱包",
+  "walletSettingsImportWalletTitle": "添加钱包",
   "settingsServiceStatusTitle": "状态",
   "settingsSecurityPinTitle": "安保科",
   "backupSettingsLabelsButton": "Labels",
@@ -182,5 +182,14 @@
   "settingsSecretToolsSection": "机密工具",
   "settingsSecuritySection": "安全",
   "settingsServersSection": "服务器",
-  "amountInputTitle": "默认金额输入方式"
+  "amountInputTitle": "默认金额输入方式",
+  "settingsAppTitle": "应用",
+  "settingsWalletTitle": "钱包",
+  "bitcoinSettingsElectrumServerTitle": "Electrum 服务器",
+  "bitcoinSettingsMempoolServerTitle": "Mempool 服务器",
+  "networkSelectorTitle": "网络",
+  "settingsBackupTitle": "备份",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

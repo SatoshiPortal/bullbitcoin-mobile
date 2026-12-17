@@ -124,7 +124,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "รหัส",
+  "walletSettingsImportWalletTitle": "เพิ่มกระเป๋าเงิน",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -203,7 +203,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "การทําธุรกรรม",
+  "bitcoinSettingsBroadcastTransactionTitle": "เผยแพร่ธุรกรรม",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -335,5 +335,14 @@
   "settingsSecretToolsSection": "เครื่องมือลับ",
   "settingsSecuritySection": "ความปลอดภัย",
   "settingsServersSection": "เซิร์ฟเวอร์",
-  "amountInputTitle": "ค่าเริ่มต้นในการป้อนจำนวนเงิน"
+  "amountInputTitle": "ค่าเริ่มต้นในการป้อนจำนวนเงิน",
+  "settingsAppTitle": "แอป",
+  "settingsWalletTitle": "กระเป๋าเงิน",
+  "bitcoinSettingsElectrumServerTitle": "เซิร์ฟเวอร์ Electrum",
+  "bitcoinSettingsMempoolServerTitle": "เซิร์ฟเวอร์ Mempool",
+  "networkSelectorTitle": "เครือข่าย",
+  "settingsBackupTitle": "การสำรองข้อมูล",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

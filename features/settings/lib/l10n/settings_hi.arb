@@ -125,7 +125,7 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "वॉलेट आयात करें",
+  "walletSettingsImportWalletTitle": "वॉलेट जोड़ें",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
@@ -366,5 +366,14 @@
   "settingsSecretToolsSection": "गुप्त उपकरण",
   "settingsSecuritySection": "सुरक्षा",
   "settingsServersSection": "सर्वर",
-  "amountInputTitle": "राशि दर्ज करने का डिफ़ॉल्ट तरीका"
+  "amountInputTitle": "राशि दर्ज करने का डिफ़ॉल्ट तरीका",
+  "settingsAppTitle": "ऐप",
+  "settingsWalletTitle": "वॉलेट",
+  "bitcoinSettingsElectrumServerTitle": "Electrum सर्वर",
+  "bitcoinSettingsMempoolServerTitle": "Mempool सर्वर",
+  "networkSelectorTitle": "नेटवर्क",
+  "settingsBackupTitle": "बैकअप",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }

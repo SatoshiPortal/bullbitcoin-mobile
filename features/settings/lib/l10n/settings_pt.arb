@@ -31,7 +31,7 @@
   "bitcoinSettingsTestnetModeTitle": "Modo de Testnet",
   "logSettingsLogsTitle": "Logs",
   "currencySettingsDefaultFiatCurrencyLabel": "Moeda de fiat padrão",
-  "walletSettingsImportWalletTitle": "Carteira de importação",
+  "walletSettingsImportWalletTitle": "Adicionar uma carteira",
   "settingsServiceStatusTitle": "Estado",
   "settingsSecurityPinTitle": "Pin de segurança",
   "backupSettingsLabelsButton": "Etiquetas",
@@ -56,7 +56,7 @@
   "settingsSuperuserModeDisabledMessage": "Modo Superuser desativado.",
   "settingsTermsOfServiceTitle": "Termos de Serviço",
   "settingsDevModeWarningMessage": "Este modo é arriscado. Ao habilitar, você reconhece que pode perder dinheiro",
-  "bitcoinSettingsBroadcastTransactionTitle": "Transação de transmissão",
+  "bitcoinSettingsBroadcastTransactionTitle": "Difundir uma transação",
   "settingsThemeTitle": "Tema",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "settingsDevModeWarningTitle": "Modo de desenvolvimento",
@@ -182,5 +182,14 @@
   "settingsSecretToolsSection": "Ferramentas secretas",
   "settingsSecuritySection": "Segurança",
   "settingsServersSection": "Servidores",
-  "amountInputTitle": "Introdução de montantes por defeito"
+  "amountInputTitle": "Introdução de montantes por defeito",
+  "settingsAppTitle": "Aplicação",
+  "settingsWalletTitle": "Carteira",
+  "bitcoinSettingsElectrumServerTitle": "Servidores Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Servidor Mempool",
+  "networkSelectorTitle": "Rede",
+  "settingsBackupTitle": "Backup",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin"
 }
