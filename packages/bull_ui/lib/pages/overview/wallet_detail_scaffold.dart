@@ -11,7 +11,6 @@ class WalletDetailScaffold extends StatelessWidget {
   final String unavailableMessage;
   final Widget? body;
   final Widget bottomActions;
-  final VoidCallback? onBack;
 
   const WalletDetailScaffold({
     super.key,
@@ -22,13 +21,11 @@ class WalletDetailScaffold extends StatelessWidget {
     required this.unavailableMessage,
     required this.body,
     required this.bottomActions,
-    this.onBack,
   });
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
       title: walletName.isEmpty
           ? const BullShimmerLine(width: 150)
           : BullText(

@@ -1,102 +1,207 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:atlas/frames/pages/receive_fixture.dart';
+import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/bull_ui.dart' show BullIcons;
+import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
 
-/// The app's wallet home with deterministic, public fixture amounts.
+/// Wallet Home with the default action order and public fixture balances.
 class WalletHomeFrame extends StatelessWidget {
-  final AtlasEntry entry;
-
   const WalletHomeFrame({required this.entry, super.key});
 
-  static const _walletIds = ['atlas-btc', 'atlas-lbtc', 'atlas-cold'];
+  final AtlasEntry entry;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: BitcoinUnit.sats,
-        hideAmounts: false,
-        isReady: true,
-      ),
-      writeUnit: (_) async => true,
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
+    builder: (context) {
+      final display = AtlasWalletScope.of(context);
+      final total = demoWallets.fold(0, (sum, wallet) => sum + wallet.sats);
+      return WalletHomeScaffold(
         appBar: WalletHomeAppBar(
           settingsTooltip: 'Settings',
           onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
+          logoActivation: (label: 'Bull Bitcoin', onActivated: () {}),
         ),
         body: WalletHomePage(
           waitForRefresh: () async {},
           onRefresh: simulateAtlasRefresh,
           headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
           header: WalletHomeTopSection(
-            actions: BullQuickActionBar(
-              children: [
-                BullQuickAction(
-                  icon: Icons.swap_horiz,
-                  label: 'Swap',
-                  onPressed: () => AtlasLink.open(context, 'move-swap'),
+            actions: WalletShortcutsCard(
+              actions: [
+                _link(context, 'History', BullIcons.history, 'activity-list'),
+                // `Shortcut.transfer` is displayed as “Swap” in English.
+                _link(context, 'Swap', BullIcons.swapHoriz, 'move-swap'),
+                _link(
+                  context,
+                  'Support',
+                  BullIcons.supportAgent,
+                  'exchange-support-chat',
                 ),
               ],
+              moreLabel: 'More',
+              showMore: true,
+              loading: false,
+              moreBadgeCount: 0,
+              onMore: () => _showMore(context, display),
+              onCustomize: () => _customize(context),
             ),
-            totalSat: 1665000,
+            background: const AssetImage('assets/backgrounds/bg-red.png'),
+            totalSat: total,
             isLoading: false,
-            hideAmounts: false,
-            fiat: null,
+            hideAmounts: display.hideAmounts,
+            fiat: WalletFiatBalance(
+              formattedAmount: demoWalletQuote(total, display.currency),
+              hideAmounts: display.hideAmounts,
+              tooltip: 'Default fiat currency',
+              currency: display.currency,
+              currencies: demoWalletCurrencies,
+              onCurrencyChanged: (currency) => display.currency = currency,
+            ),
             showChart: false,
-            chart: const SizedBox.shrink(),
+            chart: const WalletEmptySlot(),
             onCloseChart: () {},
-            closeChartLabel: 'Back to balance',
+            closeChartLabel: MaterialLocalizations.of(context)
+                .backButtonTooltip,
           ),
           wallets: WalletCardList(
-            unavailableLabel: 'Balance unavailable',
+            unavailableLabel: demoWalletUnavailable,
             rows: [
-              (
-                tagColor: context.appColors.onTertiary,
-                title: 'Bitcoin wallet',
-                description: 'Bitcoin network',
-                balanceSat: 1248000,
-                isSyncing: false,
-                fiat: null,
-              ),
-              (
-                tagColor: context.appColors.tertiary,
-                title: 'Liquid wallet',
-                description: 'Liquid and Lightning',
-                balanceSat: 375000,
-                isSyncing: false,
-                fiat: null,
-              ),
-              (
-                tagColor: context.appColors.secondary,
-                title: 'Cold storage',
-                description: 'Watch-only',
-                balanceSat: 42000,
-                isSyncing: false,
-                fiat: null,
-              ),
+              for (final wallet in demoWallets)
+                (
+                  tagColor: wallet.watchOnly
+                      ? context.appColors.secondary
+                      : wallet.liquid
+                      ? context.appColors.tertiary
+                      : context.appColors.onTertiary,
+                  title: wallet.title,
+                  description: wallet.description,
+                  balanceSat: wallet.sats,
+                  isSyncing: false,
+                  fiat: (_, style, color) => WalletFiatAmount(
+                    formattedAmount: demoWalletQuote(
+                      wallet.sats,
+                      display.currency,
+                    ),
+                    hideAmounts: display.hideAmounts,
+                    style: style,
+                    color: color,
+                  ),
+                ),
             ],
             onSelectWallet: (index) => AtlasLink.open(
               context,
               'accounts-wallet',
-              pathParameters: {'walletId': _walletIds[index]},
+              pathParameters: {'walletId': demoWallets[index].id},
             ),
           ),
-          bottomActions: BullReceiveSendButtons(
+          bottomActions: WalletPaymentActions(
             receiveLabel: 'Receive',
             sendLabel: 'Send',
-            onReceive: () => AtlasLink.open(context, 'receive-bitcoin'),
-            onSend: () => AtlasLink.open(context, 'send-payment'),
+            onReceive: () => context.push(
+              AtlasLink.locationOf('receive-bitcoin'),
+              extra: ReceiveEntryWallet.home,
+            ),
+            // The address-entry step is not framed in the Atlas.
+            onSend: () {},
           ),
         ),
+      );
+    },
+  );
+
+  void _customize(BuildContext context) =>
+      AtlasLink.open(context, 'settings-shortcuts');
+
+  Future<void> _showMore(
+    BuildContext context,
+    AtlasWalletSession display,
+  ) async {
+    final action = await WalletShortcutsMoreSheet.show<VoidCallback>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) {
+          WalletShortcut link(
+            String label,
+            IconData icon,
+            String entry, {
+            String? semanticLabel,
+          }) => _action(
+            label,
+            icon,
+            () => Navigator.pop(
+              sheetContext,
+              () => AtlasLink.open(context, entry),
+            ),
+            semanticLabel: semanticLabel,
+          );
+
+          return WalletShortcutsMoreSheet(
+            title: 'More',
+            editLabel: 'Edit',
+            closeLabel: 'Close',
+            actions: [
+              link('Pay', BullIcons.receiptLong, 'exchange-pay'),
+              link(
+                'Exchange',
+                BullIcons.candlestickChart,
+                'exchange-dashboard',
+              ),
+              _action(
+                display.hideAmounts ? 'Show' : 'Hide',
+                BullIcons.currencyBitcoin,
+                () => Navigator.pop(
+                  sheetContext,
+                  () => display.hideAmounts = !display.hideAmounts,
+                ),
+                semanticLabel: display.hideAmounts
+                    ? 'Show amounts'
+                    : 'Hide amounts',
+              ),
+              link(
+                'Price',
+                BullIcons.showChart,
+                'tools-price-history',
+                semanticLabel: 'Price history',
+              ),
+              link('Map', BullIcons.map, 'tools-map'),
+            ],
+            onEdit: () =>
+                Navigator.pop(sheetContext, () => _customize(context)),
+            onClose: () => Navigator.pop(sheetContext),
+            footer: null,
+          );
+        },
       ),
-    ),
+    );
+    if (context.mounted) action?.call();
+  }
+
+  WalletShortcut _link(
+    BuildContext context,
+    String label,
+    IconData icon,
+    String entry,
+  ) => _action(label, icon, () => AtlasLink.open(context, entry));
+
+  WalletShortcut _action(
+    String label,
+    IconData icon,
+    VoidCallback onPressed, {
+    String? semanticLabel,
+  }) => (
+    label: label,
+    semanticLabel: semanticLabel ?? label,
+    icon: icon,
+    disabled: false,
+    badgeCount: 0,
+    onPressed: onPressed,
   );
 }

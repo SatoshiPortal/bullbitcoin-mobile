@@ -212,42 +212,8 @@ class _SwapServerTestState extends State<_SwapServerTest> {
   Widget build(BuildContext context) {
     final copy = context.swapCopyForLocale;
     final result = widget.canTest ? _result : null;
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        BullButton.secondary(
-          label: _testing ? copy.swapServerTesting : copy.swapServerTest,
-          onPressed: _testing || !widget.canTest ? null : _test,
-        ),
-        if (_testing && widget.canTest) ...[
-          const Gap(16),
-          BullAsyncStatus.progress(
-            label: widget.server.host,
-            color: context.bull.textMuted,
-            textStyle: context.bullType.label,
-          ),
-        ],
-        if (result != null) ...[
-          const Gap(16),
-          _SwapServerTestOutcome(result: result, host: widget.server.host),
-        ],
-      ],
-    );
-  }
-}
-
-class _SwapServerTestOutcome extends StatelessWidget {
-  const _SwapServerTestOutcome({required this.result, required this.host});
-
-  final _SwapServerTestResult result;
-  final String host;
-
-  @override
-  Widget build(BuildContext context) {
-    final copy = context.swapCopyForLocale;
-    final answered = result == _SwapServerTestResult.answered;
-    final color = answered ? context.bull.success : context.bull.error;
-    final (title, detail) = switch (result) {
+    final copyForResult = switch (result) {
+      null => null,
       _SwapServerTestResult.answered => (
         copy.swapServerTestOkTitle,
         copy.swapServerTestOk,
@@ -261,49 +227,19 @@ class _SwapServerTestOutcome extends StatelessWidget {
         copy.swapServerTestUnreachable,
       ),
     };
-    return Semantics(
-      liveRegion: true,
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          BullIcon(
-            answered ? BullIcons.checkCircle : BullIcons.errorOutline,
-            color: color,
-            size: 24,
-          ),
-          const Gap(12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                BullText(
-                  title,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: color,
-                ),
-                const Gap(2),
-                BullText(
-                  detail,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                  color: context.bull.text,
-                ),
-                const Gap(2),
-                BullText(
-                  host,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                  color: context.bull.textMuted,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return SwapServerTestContent(
+      label: _testing ? copy.swapServerTesting : copy.swapServerTest,
+      host: widget.server.host,
+      testing: _testing && widget.canTest,
+      onTest: _testing || !widget.canTest ? null : _test,
+      outcome: switch (copyForResult) {
+        (final title, final detail) => (
+          answered: result == _SwapServerTestResult.answered,
+          title: title,
+          detail: detail,
+        ),
+        null => null,
+      },
     );
   }
 }
@@ -328,9 +264,9 @@ class _SwapServerEditor extends StatefulWidget {
             environment != NetworkEnv.testnet)) {
       return Future<void>.value();
     }
-    return BullDialog.show<void>(
-      context: context,
-      builder: (_) => BlocProvider.value(
+    return SwapServerEditorContent.show(
+      context,
+      (_) => BlocProvider.value(
         value: cubit,
         child: _SwapServerEditor(
           initial: cubit.state.swapServer,
@@ -392,99 +328,50 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
         SwapServerCredentials.of(username: _username, password: _password) ==
             widget.initial.credentials;
     final copy = context.swapCopyForLocale;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: .stretch,
-      children: [
-        Semantics(
-          header: true,
-          namesRoute: true,
-          child: BullText(
-            copy.swapServerTitle,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-            color: context.bull.text,
-          ),
-        ),
-        const Gap(8),
-        BullText(
-          copy.swapServerSubtitle,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.textMuted,
-        ),
-        const Gap(16),
-        BullInputText(
-          value: _input,
-          hint: widget.defaultServer.host,
-          semanticLabel: copy.swapServerTitle,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: (value) => setState(() {
-            _input = value;
-            _invalid = false;
-            // Credentials stored for one server are not sent to another.
-            if (_credentialsAreStored) {
-              _username = '';
-              _password = '';
-              _credentialsAreStored = false;
-            }
-          }),
-        ),
-        if (_invalid) ...[
-          const Gap(8),
-          BullText(
-            copy.swapServerInvalid,
-            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-            color: context.bull.error,
-          ),
-        ],
-        const Gap(16),
-        BullText(
-          copy.swapServerBasicAuthSubtitle,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.textMuted,
-        ),
-        const Gap(8),
-        BullInputText(
-          value: _username,
-          hint: copy.swapServerBasicAuthUsernameHint,
-          semanticLabel: copy.swapServerBasicAuthUsernameHint,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: (value) => setState(() {
-            _username = value;
+    return SwapServerEditorContent(
+      title: copy.swapServerTitle,
+      subtitle: copy.swapServerSubtitle,
+      address: (
+        value: _input,
+        hint: widget.defaultServer.host,
+        onChanged: (value) => setState(() {
+          _input = value;
+          _invalid = false;
+          // Credentials stored for one server are not sent to another.
+          if (_credentialsAreStored) {
+            _username = '';
+            _password = '';
             _credentialsAreStored = false;
-            _invalid = false;
-          }),
-        ),
-        const Gap(8),
-        BullInputText(
-          value: _password,
-          hint: copy.swapServerBasicAuthPasswordHint,
-          semanticLabel: copy.swapServerBasicAuthPasswordHint,
-          obscure: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: (value) => setState(() {
-            _password = value;
-            _credentialsAreStored = false;
-            _invalid = false;
-          }),
-        ),
-        const Gap(24),
-        BullButton.primary(
-          label: copy.save,
-          onPressed: (saving)
-              ? null
-              : () => _save(_input, username: _username, password: _password),
-        ),
-        const Gap(8),
-        BullButton.secondary(
-          label: copy.swapServerReset,
-          onPressed: (saving) ? null : () => _save(''),
-        ),
-        const Gap(BullSpacing.sm),
-        _SwapServerTest(server: widget.initial, canTest: canTest),
-      ],
+          }
+        }),
+      ),
+      error: _invalid ? copy.swapServerInvalid : null,
+      authSubtitle: copy.swapServerBasicAuthSubtitle,
+      username: (
+        value: _username,
+        hint: copy.swapServerBasicAuthUsernameHint,
+        onChanged: (value) => setState(() {
+          _username = value;
+          _credentialsAreStored = false;
+          _invalid = false;
+        }),
+      ),
+      password: (
+        value: _password,
+        hint: copy.swapServerBasicAuthPasswordHint,
+        onChanged: (value) => setState(() {
+          _password = value;
+          _credentialsAreStored = false;
+          _invalid = false;
+        }),
+      ),
+      saveLabel: copy.save,
+      onSave: saving
+          ? null
+          : () => _save(_input, username: _username, password: _password),
+      resetLabel: copy.swapServerReset,
+      onReset: saving ? null : () => _save(''),
+      connectionTest: _SwapServerTest(server: widget.initial, canTest: canTest),
     );
   }
 }

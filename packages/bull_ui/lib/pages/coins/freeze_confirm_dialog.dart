@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 
 /// Freeze confirmation modal (§14). Snowflake header, explanatory body, an
 /// optional [BullInfoBar] warning when freezing would drop the spendable
@@ -23,6 +24,11 @@ class FreezeConfirmDialog extends StatelessWidget {
   final String confirmLabel;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
+
+  static Future<void> show(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) => BullDialog.show<void>(context: context, builder: builder);
 
   @override
   Widget build(BuildContext context) {

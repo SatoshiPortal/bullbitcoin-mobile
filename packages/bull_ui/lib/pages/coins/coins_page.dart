@@ -53,7 +53,6 @@ class CoinsPage extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onToggle;
   final void Function(BuildContext context, String id) onCoinFreezeToggle;
-  final ValueChanged<String>? onOpenCoin;
   final ValueChanged<BuildContext> onAddressCopied;
   final Future<void> Function() onRefresh;
 
@@ -79,7 +78,6 @@ class CoinsPage extends StatelessWidget {
     required this.onSelect,
     required this.onToggle,
     required this.onCoinFreezeToggle,
-    this.onOpenCoin,
     required this.onAddressCopied,
     required this.onRefresh,
   });
@@ -87,6 +85,29 @@ class CoinsPage extends StatelessWidget {
   bool get _ready =>
       status == CoinsPageStatus.ready ||
       status == CoinsPageStatus.filteredEmpty;
+
+  static void showAddressCopied(
+    BuildContext context, {
+    required String message,
+  }) => BullSnackBar.show(
+    context,
+    message: message,
+    leadingIcon: BullIcons.contentCopy,
+  );
+
+  static void showFreezeResult(
+    BuildContext context, {
+    required String message,
+    required bool frozen,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) => BullSnackBar.show(
+    context,
+    message: message,
+    leadingIcon: frozen ? BullIcons.acUnit : BullIcons.lockOpen,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 
   @override
   Widget build(BuildContext context) =>
@@ -350,7 +371,6 @@ class _UtxoList extends StatelessWidget {
         itemCount: view.coins.length,
         itemBuilder: (context, index) {
           final coin = view.coins[index];
-          final open = view.onOpenCoin;
           return UtxoTile(
             key: ValueKey(coin.id),
             data: coin,
@@ -362,7 +382,6 @@ class _UtxoList extends StatelessWidget {
             onLongPress: () => view.onSelect(coin.id),
             onToggle: () => view.onToggle(coin.id),
             onSwipeAction: () => view.onCoinFreezeToggle(context, coin.id),
-            onOpen: open == null ? null : () => open(coin.id),
             onCopied: () => view.onAddressCopied(context),
           );
         },

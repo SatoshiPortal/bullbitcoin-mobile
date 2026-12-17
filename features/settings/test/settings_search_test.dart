@@ -175,16 +175,39 @@ void main() {
       expect(items.byId(SettingsItemId.mempool).title, 'Mempool Server');
     });
 
-    test('lists quick actions and the dark mode switch in App Settings', () {
+    test('lists shortcuts and the dark mode switch in App Settings', () {
       final items = _englishItems();
 
       expect(
-        items.byId(SettingsItemId.quickActions).section,
+        items.byId(SettingsItemId.shortcuts).section,
         SettingsItemSection.app,
       );
+      expect(items.byId(SettingsItemId.shortcuts).title, 'Shortcuts');
       final theme = items.byId(SettingsItemId.theme);
       expect(theme.title, 'Dark Mode');
       expect(theme.isInlineControl, isTrue);
+    });
+
+    test('finds Shortcuts under its former names in every locale', () async {
+      expect(SettingsLocalizations.supportedLocales, hasLength(27));
+      for (final locale in SettingsLocalizations.supportedLocales) {
+        final localization = await SettingsLocalizations.delegate.load(locale);
+        final items = buildSettingsItems(
+          environment: NetworkEnv.mainnet,
+          localization: localization,
+        );
+        final item = items.byId(SettingsItemId.shortcuts);
+        final legacyTerms = localization.settingsSearchShortcutsKeywords.split(
+          '|',
+        );
+        for (final query in [item.title, 'quick actions', ...legacyTerms]) {
+          expect(
+            searchSettings(items, query).map((result) => result.id),
+            contains(SettingsItemId.shortcuts),
+            reason: '$locale: $query',
+          );
+        }
+      }
     });
 
     test('account settings is listed only when exchange is ready', () {

@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show
         BuildContext,
+        BullAmount,
         BullThemeX,
         BullTypographyX,
         PlaceholderAlignment,
@@ -8,9 +9,9 @@ import 'package:bull_ui/bull_ui.dart'
         Text,
         TextBaseline,
         TextSpan,
-        TextStyle,
         Widget,
         WidgetSpan;
+import 'package:primitives/primitives.dart' show Sats;
 
 /// `{n} UTXOs · {frozen} frozen`, the frozen clause omitted when nothing is
 /// frozen. The frozen amount follows the default BTC/sats unit. It is
@@ -19,13 +20,13 @@ class CoinsEntrySubtitleText extends StatelessWidget {
   const CoinsEntrySubtitleText({
     super.key,
     required this.count,
-    required this.frozenAmount,
+    required this.frozenSat,
     required this.frozenPrefix,
     required this.frozenSuffix,
   });
 
   final String count;
-  final Widget Function(TextStyle style)? frozenAmount;
+  final BigInt frozenSat;
   final String frozenPrefix;
   final String frozenSuffix;
 
@@ -34,8 +35,7 @@ class CoinsEntrySubtitleText extends StatelessWidget {
     final style = context.bullType.caption.copyWith(
       color: context.bull.textMuted,
     );
-    final frozenAmount = this.frozenAmount;
-    if (frozenAmount == null) return Text(count, style: style);
+    if (frozenSat <= BigInt.zero) return Text(count, style: style);
 
     return Text.rich(
       TextSpan(
@@ -45,7 +45,12 @@ class CoinsEntrySubtitleText extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
-            child: frozenAmount(style),
+            child: BullAmount(
+              magnitude: Sats(frozenSat),
+              interactive: false,
+              style: style,
+              color: style.color,
+            ),
           ),
           if (frozenSuffix.isNotEmpty) TextSpan(text: frozenSuffix),
         ],

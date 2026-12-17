@@ -168,7 +168,7 @@ export 'src/buttons/bull_inline_buttons.dart';
 export 'src/buttons/bull_sync_button.dart';
 export 'src/buttons/bull_tab_menu_vertical_button.dart';
 export 'src/buttons/bull_tool_button.dart';
-export 'src/buttons/bull_quick_action.dart';
+export 'src/buttons/bull_shortcut.dart';
 export 'src/buttons/bull_viewer_action_button.dart';
 
 // Inputs.

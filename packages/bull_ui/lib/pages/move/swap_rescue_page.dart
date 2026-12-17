@@ -1,13 +1,23 @@
 import 'package:bull_ui/bull_ui.dart';
 
+typedef SwapRescueDetails = ({
+  ({String label, String value}) created,
+  ({String label, String value, String copiedMessage}) identifier,
+  ({String label, String value}) type,
+  ({String label, String value}) status,
+  ({String label, String value})? providerLockup,
+  ({String label, String value})? ownLockup,
+  ({String label, String value}) route,
+});
+
 class SwapRescuePage extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
-  final List<BullDetailsTableItem> details;
+  final SwapRescueDetails details;
   final ({String title, String description})? warning;
   final String walletLabel;
   final String walletHint;
-  final List<BullPickerItem<String>> wallets;
+  final List<({String value, String label})> wallets;
   final String? wallet;
   final ValueChanged<String> onWalletChanged;
   final ({String label, VoidCallback onPressed})? retry;
@@ -43,7 +53,28 @@ class SwapRescuePage extends StatelessWidget {
         crossAxisAlignment: .stretch,
         children: [
           if (hero case final amount?) ...[amount, const Gap(BullSpacing.lg)],
-          BullDetailsTable(items: details, framed: false),
+          BullDetailsTable(
+            framed: false,
+            items: [
+              _row(details.created, singleLine: true),
+              BullDetailsTableItem(
+                label: details.identifier.label,
+                mutedLabel: true,
+                singleLineLabel: true,
+                displayWidget: BullCopyValue(
+                  value: details.identifier.value,
+                  text: bullShortIdentifier(details.identifier.value),
+                  textAlign: TextAlign.end,
+                  copiedMessage: details.identifier.copiedMessage,
+                ),
+              ),
+              _row(details.type),
+              _row(details.status),
+              if (details.providerLockup case final row?) _row(row),
+              if (details.ownLockup case final row?) _row(row),
+              _row(details.route),
+            ],
+          ),
           if (warning case final warning?) ...[
             const Gap(BullSpacing.md),
             BullNotice(
@@ -59,7 +90,10 @@ class SwapRescuePage extends StatelessWidget {
           BullDropdown<String>(
             value: wallet,
             hint: walletHint,
-            items: wallets,
+            items: [
+              for (final wallet in wallets)
+                BullPickerItem(value: wallet.value, label: wallet.label),
+            ],
             onChanged: onWalletChanged,
           ),
         ],
@@ -72,4 +106,14 @@ class SwapRescuePage extends StatelessWidget {
       ),
     );
   }
+
+  BullDetailsTableItem _row(
+    ({String label, String value}) row, {
+    bool singleLine = false,
+  }) => BullDetailsTableItem(
+    label: row.label,
+    displayValue: row.value,
+    mutedLabel: true,
+    singleLineLabel: singleLine,
+  );
 }

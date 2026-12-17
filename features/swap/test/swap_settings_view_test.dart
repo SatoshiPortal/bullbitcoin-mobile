@@ -11,6 +11,7 @@ import 'package:swaps/swaps.dart'
         SwapsFailure;
 import 'package:bull_ui/bull_ui.dart'
     show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';
@@ -64,6 +65,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(SwapsSettingsPage), findsOneWidget);
   }
 
   testWidgets('an edited server form cannot test the saved configuration', (
@@ -213,6 +215,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Testing…'), findsOneWidget);
+      expect(find.byType(SwapServerTestContent), findsOneWidget);
       expect(
         find.widgetWithText(BullAsyncStatus, SwapServer.mainnetDefault.host),
         findsOneWidget,

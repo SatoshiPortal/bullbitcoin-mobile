@@ -1,12 +1,10 @@
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButtonSize, BullButton, BullSpacing, Gap, BullTypographyX;
 
 class SwapBalanceRow extends StatelessWidget {
   const SwapBalanceRow({super.key});
@@ -37,38 +35,15 @@ class SwapBalanceRow extends StatelessWidget {
       (TransferBloc bloc) => bloc.state.maxAmountSat,
     );
 
-    return Row(
-      children: [
-        Text(
-          context.swapCopyForLocale.swapAvailableBalance,
-          style: context.bullType.label.copyWith(
-            color: context.appColors.secondary,
-          ),
-        ),
-        const Gap(4),
-        // A missing balance reads as a sentence: it wraps beside MAX rather
-        // than running under it.
-        Expanded(child: Text(balance, style: context.bullType.label)),
-        const Gap(8),
-        // Inset like the field actions above, so the black boxes line up.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: BullSpacing.xs),
-          child: BullButton.secondary(
-            size: BullButtonSize.small,
-            label: context.swapCopyForLocale.swapMaxButton,
-            height: 48,
-            width: 48,
-            textStyle: context.bullType.label,
-            onPressed: (maxAmountSat == null || maxAmountSat <= 0)
-                ? null
-                : () {
-                    context.read<TransferBloc>().add(
-                      const TransferEvent.maxSelected(),
-                    );
-                  },
-          ),
-        ),
-      ],
+    return SwapAvailableBalance(
+      label: context.swapCopyForLocale.swapAvailableBalance,
+      balance: balance,
+      maxLabel: context.swapCopyForLocale.swapMaxButton,
+      onMax: (maxAmountSat == null || maxAmountSat <= 0)
+          ? null
+          : () => context.read<TransferBloc>().add(
+              const TransferEvent.maxSelected(),
+            ),
     );
   }
 }

@@ -24,20 +24,16 @@ class ExchangeDashboardFrame extends StatelessWidget {
           balances: const ['250.00 CAD', '0.00125000 BTC'],
           chart: const SizedBox.shrink(),
           showChart: false,
-          actions: BullQuickActionBar(
+          actions: BullShortcutBar(
             children: [
-              BullQuickAction(label: 'Buy', icon: Icons.add, onPressed: () {}),
-              BullQuickAction(
-                label: 'Sell',
-                icon: Icons.remove,
-                onPressed: () {},
-              ),
-              BullQuickAction(
+              BullShortcut(label: 'Buy', icon: Icons.add, onPressed: () {}),
+              BullShortcut(label: 'Sell', icon: Icons.remove, onPressed: () {}),
+              BullShortcut(
                 label: 'Pay',
                 icon: Icons.payments_outlined,
                 onPressed: () {},
               ),
-              BullQuickAction(
+              BullShortcut(
                 label: 'More',
                 icon: Icons.more_horiz,
                 outlined: true,

@@ -1,12 +1,15 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:material_ui/material_ui.dart'
+    show MaterialLocalizations, StatefulBuilder, TimeOfDay;
 import 'package:primitives/primitives.dart';
 
 class ActivityTransactionDetailsFrame extends StatefulWidget {
@@ -22,7 +25,7 @@ class ActivityTransactionDetailsFrame extends StatefulWidget {
 class _ActivityTransactionDetailsFrameState
     extends State<ActivityTransactionDetailsFrame> {
   bool _showingStatus = false;
-  BitcoinUnit _unit = BitcoinUnit.sats;
+  BitcoinUnit? _unit;
   String? _note;
 
   @override
@@ -44,54 +47,68 @@ class _ActivityTransactionDetailsFrameState
           final payjoin = fallback || entryId == 'activity-payjoin-tx';
           final path = GoRouterState.of(context).pathParameters;
           final linkId = path['txId'];
+          final session = AtlasWalletScope.of(context);
+          final tx = entryId == 'activity-transaction'
+              ? session.transactions
+                    .where((tx) => tx.id == linkId || tx.txId == linkId)
+                    .firstOrNull
+              : null;
+          final date = tx?.confirmedAt;
+          final unit = _unit ?? session.unit;
+          final liquid = tx?.walletId == demoLiquidWalletId;
           final buy = path['orderId'] == 'atlas-buy';
           final sell = path['orderId'] == 'atlas-sell';
           final funding = order && !buy && !sell;
-          final incoming =
-              (order && !sell) ||
-              orderSwap ||
-              const {
-                'sample-receive',
-                'sample-savings',
-                'sample-reserve',
-              }.contains(linkId);
-          final pending =
-              fallback ||
-              linkId == 'sample-pending' ||
-              linkId == 'sample-change';
-          final sats = switch (linkId) {
-            'sample-receive' || 'sample-savings' => 125000,
-            'sample-reserve' => 18000,
-            'sample-change' => 52000,
-            'sample-pending' => 24000,
-            'sample-send' => 56000,
-            _ =>
-              buy
-                  ? 150000
-                  : sell
-                  ? 200000
-                  : orderSwap
-                  ? 247500
-                  : 250000,
-          };
+          final incoming = tx != null
+              ? tx.sats > 0
+              : (order && !sell) ||
+                    orderSwap ||
+                    const {
+                      'sample-receive',
+                      'sample-savings',
+                      'sample-reserve',
+                    }.contains(linkId);
+          final pending = tx != null
+              ? date == null
+              : fallback || linkId == 'sample-pending';
+          final sats =
+              tx?.sats.abs() ??
+              switch (linkId) {
+                'sample-receive' || 'sample-savings' => 125000,
+                'sample-reserve' => 18000,
+                'sample-pending' => 24000,
+                'sample-send' => 56000,
+                _ =>
+                  buy
+                      ? 150000
+                      : sell
+                      ? 200000
+                      : orderSwap
+                      ? 247500
+                      : 250000,
+              };
           final title = switch ((entryId, path['orderId'])) {
             ('activity-order', 'atlas-buy') => 'Bought Bitcoin',
             ('activity-order', 'atlas-sell') => 'Sold Bitcoin',
             ('activity-order', _) => 'Funding',
             ('activity-order-swap', _) => 'Transfer details',
             ('activity-payjoin-tx', _) => 'Payjoin sent',
-            _ when pending => 'Bitcoin payment',
+            _ when pending => liquid ? 'Liquid payment' : 'Bitcoin payment',
             _ when incoming => 'Received',
             _ => 'Sent',
           };
-          final txId = linkId?.length == 64
-              ? linkId ?? activitySampleTxId
-              : activitySampleTxId;
-          final walletLabel = switch (linkId) {
-            'sample-savings' => 'Savings',
-            'sample-reserve' => 'Bitcoin Reserve',
-            _ => 'Secure Bitcoin',
-          };
+          final txId =
+              tx?.txId ??
+              (linkId?.length == 64
+                  ? linkId ?? activitySampleTxId
+                  : activitySampleTxId);
+          final walletLabel =
+              demoWallet(tx?.walletId)?.title ??
+              switch (linkId) {
+                'sample-savings' => 'Savings',
+                'sample-reserve' => 'Bitcoin Reserve',
+                _ => 'Secure Bitcoin',
+              };
           final note = _note;
           final steps = payjoin
               ? const ['Requested', 'Proposed', 'Broadcasted', 'Confirmed']
@@ -117,7 +134,11 @@ class _ActivityTransactionDetailsFrameState
             onClose: close,
             statusData: canSwitch
                 ? TransactionPaymentStatusData(
-                    network: payjoin ? .payjoin : .bitcoin,
+                    network: payjoin
+                        ? .payjoin
+                        : liquid
+                        ? .liquid
+                        : .bitcoin,
                     direction: incoming ? .incoming : .outgoing,
                     phase: pending ? .sending : .success,
                     progress: BullPaymentProgress(
@@ -163,7 +184,7 @@ class _ActivityTransactionDetailsFrameState
                   : transactionDetailsBitcoinHero(
                       context,
                       sats: sats,
-                      unit: _unit,
+                      unit: unit,
                       sign: incoming
                           ? BullAmountSign.credit
                           : BullAmountSign.debit,
@@ -178,16 +199,19 @@ class _ActivityTransactionDetailsFrameState
                           ? BullStatusTone.success
                           : BullStatusTone.neutral,
                       onToggleUnit: () => setPageState(
-                        () => _unit = _unit == BitcoinUnit.sats
+                        () => _unit = unit == BitcoinUnit.sats
                             ? BitcoinUnit.btc
                             : BitcoinUnit.sats,
                       ),
                     ),
               rows: [
                 if (!pending || order)
-                  const TransactionDetailsTextRow(
+                  TransactionDetailsTextRow(
                     label: 'Date',
-                    value: 'Dec 16, 2026, 9:41 AM',
+                    value: date == null
+                        ? 'Dec 16, 2026, 9:41 AM'
+                        : '${MaterialLocalizations.of(context).formatShortDate(date)}, '
+                              '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date))}',
                     singleLine: true,
                   ),
                 if (funding)
@@ -223,7 +247,7 @@ class _ActivityTransactionDetailsFrameState
                   activityIdentifier(
                     context,
                     'Address',
-                    activitySampleAddress,
+                    tx?.address ?? activitySampleAddress,
                     transactionId: false,
                     hasExplorer: !order,
                   ),

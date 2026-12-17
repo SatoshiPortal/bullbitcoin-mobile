@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BuildContext, BullReceiveSendButtons, StatelessWidget, Widget;
+    show BuildContext, StatelessWidget, Widget;
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show ScriptType;
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -25,7 +26,7 @@ class OverviewWalletButtons extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullReceiveSendButtons(
+  Widget build(BuildContext context) => WalletPaymentActions(
     receiveLabel: receiveLabel,
     sendLabel: sendLabel,
     onReceive: () {

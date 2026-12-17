@@ -37,8 +37,8 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBrandAssets, BullShareIdentifier, BullSnackBar;
 import 'package:settings/settings.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_logs/bull_logs.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
@@ -68,7 +68,8 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/pages.dart' show EyeToggle, WalletHomeAppBar;
+import 'package:bull_ui/pages.dart'
+    show EyeToggle, WalletHomeAppBar, WalletHomeScaffold;
 import 'package:overview/overview.dart'
     show
         OverviewHomeController,
@@ -215,51 +216,48 @@ class AppRouter {
   static void exitExchange(BuildContext context) =>
       context.goNamed(WalletRoute.walletHome.name);
 
-  static void customizeQuickActions(BuildContext context) =>
-      context.pushNamed(SettingsRoute.quickActions.name);
+  static void customizeShortcuts(BuildContext context) =>
+      context.pushNamed(SettingsRoute.shortcuts.routeName);
 
-  /// The Exchange home's quick actions, the same row and editor as Wallet
+  /// The Exchange home's shortcuts, the same row and editor as Wallet
   /// Home over the exchange's own actions.
-  static Widget _exchangeQuickActions(BuildContext context) => QuickActionsRow(
-    cubit: locator<QuickActionsFeature>().exchangeQuickActions,
-    onAction: (action) => _openExchangeQuickAction(context, action),
+  static Widget _exchangeShortcuts(BuildContext context) => ShortcutsRow(
+    cubit: locator<ShortcutsFeature>().exchangeShortcuts,
+    onAction: (action) => _openExchangeShortcut(context, action),
     onCustomize: () =>
-        context.pushNamed(SettingsRoute.exchangeQuickActions.name),
+        context.pushNamed(SettingsRoute.exchangeShortcuts.routeName),
     unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
       context,
     ),
   );
 
-  static void _openExchangeQuickAction(
-    BuildContext context,
-    QuickAction action,
-  ) {
+  static void _openExchangeShortcut(BuildContext context, Shortcut action) {
     switch (action) {
-      case QuickAction.buy:
+      case Shortcut.buy:
         context.pushNamed<void>(BuyRoute.buy.name);
-      case QuickAction.sell:
+      case Shortcut.sell:
         context.pushNamed<void>(SellRoute.sell.name);
-      case QuickAction.pay:
+      case Shortcut.pay:
         context.pushNamed<void>(PayRoute.pay.name);
-      case QuickAction.transfer:
+      case Shortcut.transfer:
         SwapNavigation.open(context);
-      case QuickAction.history:
+      case Shortcut.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.support:
+      case Shortcut.support:
         Support.contactSupport(context);
       // On the Exchange home the chart replaces the balances, as before.
-      case QuickAction.priceHistory:
+      case Shortcut.priceHistory:
         unawaited(BitcoinPriceFeature.showChart(context));
       // Wallet Home only: never offered on the Exchange home.
-      case QuickAction.map || QuickAction.exchange || QuickAction.toggleAmounts:
+      case Shortcut.map || Shortcut.exchange || Shortcut.toggleAmounts:
         break;
     }
   }
 
   static List<RouteBase> settingsChildren({
     required List<RouteBase> priceRoutes,
-    required QuickActionsCubit Function() quickActions,
-    required QuickActionsCubit Function() exchangeQuickActions,
+    required ShortcutsCubit Function() shortcuts,
+    required ShortcutsCubit Function() exchangeShortcuts,
     required List<RouteBase> exchangeSettingsRoutes,
     required List<RouteBase> swapRecoveryRoutes,
     RouteBase? autoswapSettingsRoute,
@@ -271,15 +269,14 @@ class AppRouter {
   }) => [
     ...priceRoutes,
     GoRoute(
-      name: SettingsRoute.quickActions.name,
-      path: SettingsRoute.quickActions.path,
-      builder: (_, _) => QuickActionsCustomizationView(cubit: quickActions()),
+      name: SettingsRoute.shortcuts.routeName,
+      path: SettingsRoute.shortcuts.path,
+      builder: (_, _) => ShortcutsCustomizationView(cubit: shortcuts()),
     ),
     GoRoute(
-      name: SettingsRoute.exchangeQuickActions.name,
-      path: SettingsRoute.exchangeQuickActions.path,
-      builder: (_, _) =>
-          QuickActionsCustomizationView(cubit: exchangeQuickActions()),
+      name: SettingsRoute.exchangeShortcuts.routeName,
+      path: SettingsRoute.exchangeShortcuts.path,
+      builder: (_, _) => ShortcutsCustomizationView(cubit: exchangeShortcuts()),
     ),
     ...exchangeSettingsRoutes,
     ...swapRecoveryRoutes,
@@ -292,30 +289,30 @@ class AppRouter {
     ?seedViewRoute,
   ];
 
-  static void _openQuickAction(BuildContext context, QuickAction action) {
+  static void _openShortcut(BuildContext context, Shortcut action) {
     switch (action) {
-      case QuickAction.toggleAmounts:
+      case Shortcut.toggleAmounts:
         Settings.toggleAmountVisibility(context);
-      case QuickAction.map:
+      case Shortcut.map:
         context.pushNamed(BtcMapFeature.routeName);
-      case QuickAction.transfer:
+      case Shortcut.transfer:
         SwapNavigation.open(context);
-      case QuickAction.history:
+      case Shortcut.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.support:
+      case Shortcut.support:
         Support.contactSupport(context);
-      case QuickAction.priceHistory:
+      case Shortcut.priceHistory:
         BitcoinPriceFeature.openHistory(context);
-      case QuickAction.pay:
+      case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
-      case QuickAction.exchange:
+      case Shortcut.exchange:
         if (locator<Exchange>().currentAccess is ExchangeAccessDisabled) {
           unawaited(_activateExchange(context));
         } else {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
       // Exchange home only: never offered on Wallet Home.
-      case QuickAction.buy || QuickAction.sell:
+      case Shortcut.buy || Shortcut.sell:
         break;
     }
   }
@@ -353,7 +350,7 @@ class AppRouter {
     homePath: WalletRoute.walletHome.path,
     onExit: exitExchange,
     onOpenSettings: SettingsNavigation.open,
-    quickActions: _exchangeQuickActions,
+    shortcuts: _exchangeShortcuts,
     settings: exchangeSettingsHost,
     purchases: (
       displayPreferences: () => locator<AmountDisplayPreferencesReader>(),
@@ -395,7 +392,7 @@ class AppRouter {
     watchAppUpdateRequired: () =>
         locator<OrderSwaps>().watchAppUpdateRequired(),
     openPayjoinSettings: (context) =>
-        context.pushNamed(SettingsRoute.payjoinSettings.name),
+        context.pushNamed(SettingsRoute.payjoinSettings.routeName),
   );
 
   static final _sendRoutes = SendFeature.mount(
@@ -468,11 +465,10 @@ class AppRouter {
               context.goNamed(WalletRoute.walletHome.name);
             },
             child: withBackupWarning(
-              Scaffold(
+              WalletHomeScaffold(
                 // The app bar of the exchange tab is rendered by the
                 // ExchangeHomeView itself, as an overlay.
                 appBar: tabIndex == 0 ? walletHomeAppBar() : null,
-                extendBodyBehindAppBar: true,
                 body: child,
               ),
             ),
@@ -486,10 +482,10 @@ class AppRouter {
             arkHost: locator.isRegistered<ArkForegroundHost>()
                 ? locator<ArkForegroundHost>()
                 : null,
-            quickActions: () => locator<QuickActionsFeature>().quickActions,
-            onQuickAction: _openQuickAction,
-            onCustomizeQuickActions: customizeQuickActions,
-            exchangePrompt: () => locator<QuickActionsFeature>().exchangePrompt,
+            shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+            onShortcut: _openShortcut,
+            onCustomizeShortcuts: customizeShortcuts,
+            exchangePrompt: () => locator<ShortcutsFeature>().exchangePrompt,
             onActivateExchange: _activateExchange,
             watchUnreadSupportMessages:
                 ExchangeSessionScope.watchUnreadSupportMessages,
@@ -517,9 +513,9 @@ class AppRouter {
         appSettingsRoutes: locator<NetworkFeature>().routes.appSettings,
         status: locator<NetworkFeature>().status,
         childRoutes: settingsChildren(
-          quickActions: () => locator<QuickActionsFeature>().quickActions,
-          exchangeQuickActions: () =>
-              locator<QuickActionsFeature>().exchangeQuickActions,
+          shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+          exchangeShortcuts: () =>
+              locator<ShortcutsFeature>().exchangeShortcuts,
           swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
           autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
           addressRoutes: [locator<AddressViewFeature>().route],

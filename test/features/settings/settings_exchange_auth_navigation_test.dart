@@ -46,7 +46,7 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   homePath: WalletRoute.walletHome.path,
   onExit: AppRouter.exitExchange,
   onOpenSettings: (_) {},
-  quickActions: (_) => const SizedBox.shrink(),
+  shortcuts: (_) => const SizedBox.shrink(),
   settings: AppRouter.exchangeSettingsHost,
 ).settingsRoutes;
 
@@ -82,7 +82,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          quickActions: (_) => const SizedBox.shrink(),
+          shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -155,9 +155,9 @@ void main() {
     locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
     addTearDown(() => locator.unregister<Exchange>());
     final settingsRoutes = AppRouter.settingsChildren(
-      exchangeQuickActions: () =>
+      exchangeShortcuts: () =>
           fail('Unexpected Exchange Quick Actions resolution'),
-      quickActions: () => fail('Unexpected Quick Actions resolution'),
+      shortcuts: () => fail('Unexpected Quick Actions resolution'),
       swapRecoveryRoutes: const [],
       accessRoutes: const [],
       addressRoutes: const [],
@@ -168,7 +168,7 @@ void main() {
         homePath: '/home',
         onExit: (_) {},
         onOpenSettings: (_) {},
-        quickActions: (_) => const SizedBox.shrink(),
+        shortcuts: (_) => const SizedBox.shrink(),
         settings: AppRouter.exchangeSettingsHost,
       ).settingsRoutes,
       backupRoutes: const [],
@@ -269,7 +269,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          quickActions: (_) => const SizedBox.shrink(),
+          shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
