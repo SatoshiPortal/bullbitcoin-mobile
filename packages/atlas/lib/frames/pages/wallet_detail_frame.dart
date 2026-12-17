@@ -150,7 +150,7 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   AtlasLink.locationOf(receiveWallet.defaultEntry),
                   extra: receiveWallet,
                 ),
-          onSend: null,
+          onSend: wallet == null || watchOnly ? null : () {},
         );
       },
     ),

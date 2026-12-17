@@ -28,7 +28,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullInfoCard,
         BullQuickAction,
         BullQuickActionBar,
-        BullReceiveSendButtons,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         BullSettingsEntryItem,
@@ -940,6 +939,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('wallet Send matches app availability without navigating', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final entry = entryOf('home-wallet');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final send = find.bySemanticsLabel(RegExp(r'^Send$'));
+
+    Future<void> expectSend({required bool enabled}) async {
+      expect(send, findsOneWidget);
+      expect(
+        tester.getSemantics(send),
+        matchesSemantics(
+          label: 'Send',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: enabled,
+          hasTapAction: enabled,
+          isFocusable: enabled,
+          hasFocusAction: enabled,
+          textDirection: TextDirection.ltr,
+        ),
+      );
+      if (enabled) {
+        final location = _location(tester);
+        await tester.tap(send);
+        await tester.pumpAndSettle();
+        expect(_location(tester), location);
+        expect(find.byType(PaymentReviewPage), findsNothing);
+      }
+    }
+
+    // The app's home action has no selected account. Its detail action is
+    // enabled only when the selected wallet has a signer.
+    await expectSend(enabled: true);
+    for (final (title, id, enabled) in [
+      ('Secure Bitcoin', demoBitcoinWalletId, true),
+      ('Instant payments', demoLiquidWalletId, true),
+      ('Cold storage', demoColdWalletId, false),
+    ]) {
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/wallet/$id');
+      await expectSend(enabled: enabled);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/wallet');
+    }
+    await expectSend(enabled: true);
+    semantics.dispose();
+  });
+
   testWidgets('wallet home follows linked routes and returns on back', (
     tester,
   ) async {
@@ -947,11 +998,6 @@ void main() {
     await pumpFrame(tester, frameOf(entry.id)(entry));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
-
-    await tester.tap(find.text('Send'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/wallet');
-    expect(find.byType(PaymentReviewPage), findsNothing);
 
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
@@ -1069,11 +1115,6 @@ void main() {
     await tester.tap(find.byTooltip('Show amounts'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Send'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/wallet/atlas-btc');
-    expect(find.byType(PaymentReviewPage), findsNothing);
-
     await tester.tap(find.byTooltip('Wallet Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc');
@@ -1140,12 +1181,6 @@ void main() {
         find.byType(WalletDetailPage),
       );
       expect(detail.wallet.name, title);
-      expect(
-        tester
-            .widget<BullReceiveSendButtons>(find.byType(BullReceiveSendButtons))
-            .onSend,
-        isNull,
-      );
       if (!watchOnly) {
         expect(find.byType(CoinsEntryCard), findsNothing);
         final detailContext = tester.element(find.byType(WalletDetailPage));

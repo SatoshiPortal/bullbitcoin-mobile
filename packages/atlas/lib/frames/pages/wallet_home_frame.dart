@@ -104,7 +104,8 @@ class WalletHomeFrame extends StatelessWidget {
             receiveLabel: 'Receive',
             sendLabel: 'Send',
             onReceive: () => AtlasLink.open(context, 'receive-bitcoin'),
-            onSend: null,
+            // The address-entry step is not framed in the Atlas.
+            onSend: () {},
           ),
         ),
       );
