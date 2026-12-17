@@ -112,14 +112,10 @@ class _BackendConfigSection extends StatelessWidget {
       onTestElectrum: cubit.testElectrum,
       // Network is fixed once the wallet exists: changing it would be a
       // different wallet. Read-only in settings; only editable at creation.
-      networkField: TextFormField(
-        key: ValueKey('settings_network_${state.network.name}'),
-        initialValue: state.network.name,
-        enabled: false,
-        decoration: InputDecoration(
-          labelText: context.silentLoc.silentNetworkLabel,
-          helperText: context.silentLoc.silentSettingsNetworkHelper,
-        ),
+      networkField: SpSettingsNetwork(
+        network: state.network.name,
+        label: context.silentLoc.silentNetworkLabel,
+        helperText: context.silentLoc.silentSettingsNetworkHelper,
       ),
       submit: SpBackendSubmit(
         onPressed: (!state.canSave || isWalletBusy)

@@ -445,7 +445,7 @@ export 'pages/tools/silent/sp_backend_form_section.dart'
 export 'pages/tools/silent/sp_coins_page.dart'
     show SpBadge, SpCoinRowData, SpCoinsPage;
 export 'pages/tools/silent/sp_header_validation_page.dart'
-    show SpHeaderValidationPage;
+    show SpHeaderValidationCard, SpHeaderValidationPage;
 export 'pages/tools/silent/sp_receive_page.dart'
     show SpReceiveCopy, SpReceivePage;
 export 'pages/tools/silent/sp_scan_page.dart'
@@ -457,7 +457,12 @@ export 'pages/tools/silent/sp_scan_page.dart'
         SpScanStatusSection,
         SpScanPage;
 export 'pages/tools/silent/sp_settings_page.dart'
-    show SpAutoScanEntry, SpSettingsCopy, SpSettingsEntry, SpSettingsPage;
+    show
+        SpAutoScanEntry,
+        SpSettingsCopy,
+        SpSettingsEntry,
+        SpSettingsNetwork,
+        SpSettingsPage;
 export 'pages/tools/silent/sp_setup_page.dart'
     show SpScanStartOptions, SpSetupNetwork, SpSetupPage;
 export 'pages/tools/silent/sp_transaction_page.dart'

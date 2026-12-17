@@ -10,6 +10,27 @@ typedef SpSettingsCopy = ({
   String clearConsole,
 });
 
+class SpSettingsNetwork extends StatelessWidget {
+  final String network;
+  final String label;
+  final String helperText;
+
+  const SpSettingsNetwork({
+    super.key,
+    required this.network,
+    required this.label,
+    required this.helperText,
+  });
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    key: ValueKey('settings_network_$network'),
+    initialValue: network,
+    enabled: false,
+    decoration: InputDecoration(labelText: label, helperText: helperText),
+  );
+}
+
 class SpSettingsEntry extends StatelessWidget {
   final IconData icon;
   final String title;

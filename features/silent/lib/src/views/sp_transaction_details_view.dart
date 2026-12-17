@@ -84,7 +84,8 @@ class SpTransactionDetailsView extends StatelessWidget {
         if (payment.timestamp case final timestamp?)
           SpTransactionTextRow(
             label: loc.silentTransactionDateLabel,
-            value: DateFormat.yMMMd(locale).add_jm().format(
+            value: bullDateAndTime(
+              context,
               DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
             ),
           ),
