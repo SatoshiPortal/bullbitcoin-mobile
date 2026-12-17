@@ -227,7 +227,7 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
         ],
         onChanged: canChoose ? onWalletChanged : null,
       ),
-      maxLabel: 'Max',
+      maxLabel: 'MAX',
       settingsLabel: 'Advanced settings',
       continueLabel: 'Continue',
       recipientReady: ready,

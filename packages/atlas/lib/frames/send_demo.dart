@@ -6,7 +6,13 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinUnit, Outpoint, Sats, SendRouteArgs;
+    show
+        BitcoinUnit,
+        ConvertAmount,
+        FormatAmount,
+        Outpoint,
+        Sats,
+        SendRouteArgs;
 
 void openDemoSend(BuildContext context, SendRouteArgs<DemoWallet> args) =>
     context.push<void>(AtlasLink.locationOf('send-payment'), extra: args);
@@ -76,8 +82,12 @@ final class DemoSendReviewMoney {
   String sats(int value, {bool debit = false}) =>
       '${debit && !hidden ? '−' : ''}${_magnitude(value, BitcoinUnit.sats)} sats';
 
-  String? fiat(int sats) =>
-      hidden ? null : '≈ ${demoWalletQuote(sats, session.currency)}';
+  String? fiat(int sats) {
+    if (hidden) return null;
+    final currency = session.currency;
+    final fiat = ConvertAmount.satsToFiat(sats, demoWalletPrice(currency));
+    return '≈ ${FormatAmount.fiat(fiat, currency)}';
+  }
 }
 
 final sendDemoCurrencies = List<BullAmountCurrency>.unmodifiable([

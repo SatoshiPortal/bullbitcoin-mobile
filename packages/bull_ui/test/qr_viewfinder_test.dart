@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scanning/src/qr_viewfinder.dart';
+import 'package:bull_ui/src/inputs/bull_qr_viewfinder.dart';
 
 /// A notched phone, or a small one with only a status bar.
 EdgeInsets _safeAreaOf(Size size) => size.height < 700
@@ -291,7 +291,7 @@ void main() {
       final bounds = path.getBounds();
       expect(_touches(path, landscape.actionStrip.inflate(4)), isFalse);
       final close = Rect.fromCenter(
-        center: Offset(915 / 2, 412 * 0.98 - 40),
+        center: const Offset(915 / 2, 412 * 0.98 - 40),
         width: 80,
         height: 80,
       );

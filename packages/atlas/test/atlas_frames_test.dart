@@ -36,6 +36,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullIdentifierSheet,
         BullInfoCard,
         BullLabeledTextInput,
+        BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
         BullRefreshIndicator,
@@ -2040,6 +2041,23 @@ void main() {
     expect(input, findsOneWidget);
   });
 
+  testWidgets('Broadcast QR shows inert scanner controls', (tester) async {
+    final entry = entryOf('send-broadcast-scan-qr');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+
+    for (final icon in [
+      Icons.flash_off,
+      Icons.photo_library,
+      Icons.switch_camera,
+    ]) {
+      final control = find.widgetWithIcon(IconButton, icon);
+      expect(control, findsOneWidget);
+      expect(tester.widget<IconButton>(control).onPressed, isNull);
+    }
+    expect(find.byType(BullQrViewfinder), findsOneWidget);
+    expect(find.text('2 / 5'), findsOneWidget);
+  });
+
   testWidgets('QR opens at its own path and closes to broadcast', (
     tester,
   ) async {
@@ -2149,6 +2167,20 @@ void main() {
     final router = GoRouter.of(tester.element(page));
     expect(router.routerDelegate.currentConfiguration.uri.path, entry.path);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Send Amount shows the app MAX label', (tester) async {
+    await pumpVariant(tester, 'send-payment', 'amount');
+    expect(find.text('MAX'), findsOneWidget);
+    expect(find.text('Max'), findsNothing);
+  });
+
+  testWidgets('Send Confirm keeps two fiat decimals for a round quote', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'send-payment', 'confirm');
+    expect(find.text('≈ 230.00 USD'), findsOneWidget);
+    expect(find.text('≈ 231.14 USD'), findsOneWidget);
   });
 
   testWidgets('Send Amount gates Continue on the current entry', (
