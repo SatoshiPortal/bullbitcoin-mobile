@@ -158,9 +158,8 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
                 logo: AssetImage('assets/logos/bitcoin.png'),
               ),
             ],
-            hint: 'Select a Bitcoin wallet *',
-            validator: (value) =>
-                value == null ? 'Select a Bitcoin wallet *' : null,
+            hint: 'Select a Bitcoin wallet',
+            validator: null,
             description: 'Choose which Bitcoin wallet will receive the transferred funds (required)',
             descriptionIsError: false,
             onChanged: (value) => setPageState(() => _wallet = value),

@@ -26,7 +26,8 @@ class SettingsHubFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
-      final accountReady = settingsAccountReady(context);
+      final exchangeVariant = settingsExchangeVariant(context);
+      final accountReady = exchangeVariant == 'signed-in';
       final query = GoRouterState.of(context).uri.queryParameters;
       final superuser = unlocked || query['superuser'] == 'true';
       final regtest = settingsFixtureRegtest(context);
@@ -62,7 +63,11 @@ class SettingsHubFrame extends StatelessWidget {
                   'settings-service-status' => const SettingsInlineLabel(
                     'Degraded',
                   ),
-                  'exchange-access' => const SettingsInlineLabel('On'),
+                  'exchange-access' => switch (exchangeVariant) {
+                    'disabled' => const SettingsInlineLabel('Off'),
+                    'unreadable' => null,
+                    _ => const SettingsInlineLabel('On'),
+                  },
                   _ => null,
                 },
                 onTap: () => item.open(context, accountReady: accountReady),

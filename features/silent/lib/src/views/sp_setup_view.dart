@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullTypographyX, Gap;
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_state.dart';
@@ -48,16 +47,9 @@ class SpSetupView extends StatelessWidget {
             onTestBlindbit: cubit.testBlindbit,
             onElectrumChanged: cubit.setElectrumUrl,
             onTestElectrum: cubit.testElectrum,
-            networkField: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.silentLoc.silentNetworkLabel,
-                  style: context.bullType.body,
-                ),
-                const Gap(4),
-                Text(state.network.name),
-              ],
+            networkField: SpSetupNetwork(
+              label: loc.silentNetworkLabel,
+              network: state.network.name,
             ),
             extraFields: SpScanStartOptions(
               label: loc.silentSetupScanStartLabel,
@@ -76,8 +68,8 @@ class SpSetupView extends StatelessWidget {
                 ),
               ],
             ),
-            submit: BullButton.primary(
-              onPressed: (!state.canCreate) ? null : cubit.create,
+            submit: SpBackendSubmit(
+              onPressed: state.canCreate ? cubit.create : null,
               label: context.silentLoc.silentCreateButton,
             ),
           ),

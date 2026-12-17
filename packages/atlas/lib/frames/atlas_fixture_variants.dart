@@ -19,7 +19,16 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
     },
-    'settings-hub': {'signed-out': 'Signed out', 'signed-in': 'Signed in'},
+    'settings-hub': {
+      'signed-out': 'Signed out',
+      'signed-in': 'Signed in',
+      'disabled': 'Exchange Off',
+      'unreadable': 'Exchange unavailable',
+    },
+    'settings-danger-zone': {
+      'silent-unconfigured': 'Silent Payments not set up',
+      'silent-configured': 'Silent Payments set up',
+    },
     'exchange-auth': {
       'unavailable': 'Unavailable',
       'loading': 'Loading',

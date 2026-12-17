@@ -19,6 +19,8 @@ class MockLoadAutoswapSettingsUsecase extends Mock
 class MockSaveAutoswapSettingsUsecase extends Mock
     implements SaveAutoswapSettingsUsecase {}
 
+class MockAutoSwapSettings extends Mock implements AutoSwapSettings {}
+
 void main() {
   late MockLoadAutoswapSettingsUsecase load;
   late MockSaveAutoswapSettingsUsecase save;
@@ -77,6 +79,57 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const AutoSwap());
     registerFallbackValue(LiquidNetwork.mainnet);
+  });
+
+  testWidgets('the editor rejects fees above ten percent before saving', (
+    tester,
+  ) async {
+    final settings = MockAutoSwapSettings();
+    when(() => load.execute())
+        .thenAnswer((_) async => Ok(form(LiquidNetwork.mainnet)));
+    when(
+      () => settings.saveAutoSwap(
+        any(),
+        network: LiquidNetwork.mainnet,
+        canCommit: any(named: 'canCommit'),
+      ),
+    ).thenAnswer((_) async => const Ok(null));
+    final cubit = AutoSwapSettingsCubit(
+      loadAutoswapSettingsUsecase: load,
+      saveAutoswapSettingsUsecase: SaveAutoswapSettingsUsecase(settings),
+    );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      app(
+        BlocProvider.value(
+          value: cubit..loadSettings(),
+          child: const AutoSwapSettingsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fee = find.byType(TextField).last;
+    final error = find.text('Maximum fee threshold is 10%');
+    await tester.enterText(fee, '11');
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(error, findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(error, findsOneWidget);
+    verifyZeroInteractions(settings);
+
+    await tester.enterText(fee, '10');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(error, findsNothing);
+    verify(
+      () => settings.saveAutoSwap(
+        any(
+          that: isA<AutoSwap>().having((s) => s.feeThresholdPercent, 'fee', 10),
+        ),
+        network: LiquidNetwork.mainnet,
+        canCommit: any(named: 'canCommit'),
+      ),
+    ).called(1);
   });
 
   testWidgets('a recipient picker open during a network change cannot save', (

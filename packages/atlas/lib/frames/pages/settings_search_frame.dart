@@ -21,6 +21,7 @@ class SettingsSearchFrame extends StatelessWidget {
       final experimental = query['experimental'] == 'true';
       final regtest = settingsFixtureRegtest(context);
       final superuser = query['superuser'] == 'true';
+      final silent = silentPaymentsSettingsEntry(context);
       final metadataAvailable =
           superuser && experimental && query['dataBackupAvailable'] == 'true';
       return SettingsSearchPage(
@@ -34,7 +35,7 @@ class SettingsSearchFrame extends StatelessWidget {
               ...settingsCatalogue,
               if (metadataAvailable) metadataSettingsEntry,
               if (superuser && regtest) arkSettingsEntry,
-              if (experimental && !regtest) ...experimentalSettingsCatalogue,
+              if (superuser && experimental && !regtest) silent,
             ],
             query,
             title: (item) => item.title,
@@ -46,9 +47,7 @@ class SettingsSearchFrame extends StatelessWidget {
               title: item.title,
               breadcrumbs: item.path,
               icon: item.icon,
-              isSuperuser:
-                  item == arkSettingsEntry ||
-                  experimentalSettingsCatalogue.contains(item),
+              isSuperuser: item == arkSettingsEntry || item == silent,
               onOpen: () => item.open(context, accountReady: accountReady),
             ),
         ],

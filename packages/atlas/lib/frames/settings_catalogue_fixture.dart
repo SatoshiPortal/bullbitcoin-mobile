@@ -67,31 +67,35 @@ const metadataSettingsEntry = SettingsCatalogueEntry(
   sections: _dataBackup,
 );
 
-const experimentalSettingsCatalogue = [
-  SettingsCatalogueEntry(
-    'tools-sp-setup',
-    'Silent Payments',
-    Icons.visibility_off_outlined,
-    'create silent payments wallet|silent payments wallet settings',
-    sections: ['Danger Zone', 'Experimental'],
-  ),
-];
+SettingsCatalogueEntry silentPaymentsSettingsEntry(BuildContext context) =>
+    SettingsCatalogueEntry(
+      AtlasFixtureVariants.of(context, 'settings-danger-zone') ==
+              'silent-configured'
+          ? 'tools-sp-settings'
+          : 'tools-sp-setup',
+      'Silent Payments',
+      Icons.visibility_off_outlined,
+      'create silent payments wallet|silent payments wallet settings',
+      sections: const ['Danger Zone', 'Experimental'],
+    );
 
 bool settingsFixtureRegtest(BuildContext context) =>
     (GoRouterState.of(context).uri.queryParameters['walletNetwork'] ??
         Uri.base.queryParameters['walletNetwork']) ==
     'regtest';
 
-bool settingsAccountReady(BuildContext context) {
+String settingsExchangeVariant(BuildContext context) {
   final pathReady =
       GoRouterState.of(context).uri.queryParameters['accountReady'] == 'true';
   return AtlasFixtureVariants.of(
-        context,
-        'settings-hub',
-        fallback: pathReady ? 'signed-in' : 'signed-out',
-      ) ==
-      'signed-in';
+    context,
+    'settings-hub',
+    fallback: pathReady ? 'signed-in' : 'signed-out',
+  );
 }
+
+bool settingsAccountReady(BuildContext context) =>
+    settingsExchangeVariant(context) == 'signed-in';
 
 const settingsCatalogue = [
   SettingsCatalogueEntry(

@@ -2,6 +2,7 @@ import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
 
 import 'ark_amount.dart';
@@ -22,44 +23,35 @@ class ArkReviewAddress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.loc;
-    final text = bullShortIdentifier(address);
-    return BullDetailsTableItem(
+    final onExplorer = AddressIdentifierSheet.explorerAction(
+      context,
+      address: address,
+      network: network,
+      failureMessage: loc.unavailable,
+    );
+    return ArkReviewAddressRow(
       label: label,
-      mutedLabel: true,
-      displayWidget: BullTextLink(
-        text: text,
-        textAlign: TextAlign.end,
-        semanticsLabel: '$label: $text',
-        onTap: () => AddressIdentifierSheet.show(
-          context,
-          title: label,
-          address: address,
-          network: network,
-          copyLabel: loc.copy,
-          copiedMessage: loc.copied,
-          shareLabel: loc.detailsShare,
-          explorerLabel: loc.detailsViewInExplorer,
-          failureMessage: loc.unavailable,
-        ),
+      address: address,
+      copyLabel: loc.copy,
+      copiedMessage: loc.copied,
+      shareLabel: loc.detailsShare,
+      onShare: AddressIdentifierSheet.shareAction(
+        context,
+        address: address,
+        failureMessage: loc.unavailable,
       ),
+      explorerLabel: onExplorer == null ? null : loc.detailsViewInExplorer,
+      onExplorer: onExplorer,
     );
   }
 }
 
-Widget arkReviewCopy(BuildContext context, String label, String value) {
-  final text = bullShortIdentifier(value);
-  return BullDetailsTableItem(
-    label: label,
-    mutedLabel: true,
-    displayWidget: BullCopyValue(
+Widget arkReviewCopy(BuildContext context, String label, String value) =>
+    ArkReviewCopyRow(
+      label: label,
       value: value,
-      text: text,
-      textAlign: TextAlign.end,
-      semanticsLabel: '$label: $text',
       copiedMessage: context.loc.copied,
-    ),
-  );
-}
+    );
 
 Widget arkReviewDestination(
   BuildContext context,
@@ -75,8 +67,8 @@ Widget arkReviewDestination(
         network: kind == ArkDestinationKind.bitcoin ? network : null,
       );
 
-BullDetailsTableItem arkReviewRow(String label, String value) =>
-    BullDetailsTableItem(label: label, displayValue: value, mutedLabel: true);
+ArkReviewRow arkReviewRow(String label, String value) =>
+    ArkReviewRow(label: label, value: value);
 
 String arkReviewAmount(
   BuildContext context,
@@ -92,7 +84,7 @@ String arkReviewAmount(
 Widget arkReviewFees(
   BuildContext context, {
   required Sats total,
-  required List<BullFeeLine> lines,
+  required List<({String label, String value})> lines,
   String? totalLabel,
   bool estimated = false,
   String explanation = '',
@@ -101,26 +93,14 @@ Widget arkReviewFees(
   final label = loc.sendReviewFees;
   final value = arkReviewAmount(context, total, BullAmountSign.debit);
   final text = estimated && arkAmountsVisible(context) ? '≈ $value' : value;
-  return BullDetailsTableItem(
+  return ArkReviewFeeRow(
     label: label,
-    mutedLabel: true,
-    displayWidget: BullTextLink(
-      text: text,
-      textAlign: TextAlign.end,
-      semanticsLabel: '$label: $text',
-      onTap: () => BullBottomSheet.show<void>(
-        context: context,
-        child: BullFeeSheet(
-          title: loc.txDetailsFeeDetails,
-          rows: lines,
-          total: BullFeeLine(
-            label: totalLabel ?? loc.txDetailsTotalFees,
-            value: value,
-          ),
-          explanation: explanation,
-        ),
-      ),
-    ),
+    value: text,
+    total: value,
+    title: loc.txDetailsFeeDetails,
+    totalLabel: totalLabel ?? loc.txDetailsTotalFees,
+    lines: lines,
+    explanation: explanation,
   );
 }
 
@@ -133,7 +113,7 @@ List<Widget> arkPaymentReview(
   final loc = context.loc;
   final visible = arkAmountsVisible(context);
   return [
-    BullAmountHero(
+    ArkReviewAmount(
       amount: visible
           ? formatArkSatsMagnitude(context, quote.net)
           : loc.hiddenAmount,
@@ -141,9 +121,7 @@ List<Widget> arkPaymentReview(
       sign: visible ? BullAmountSign.debit : BullAmountSign.none,
       fiat: arkFiatText(context, quote.net, price, approximate: true),
     ),
-    const Gap(BullSpacing.lg),
-    BullDetailsTable(
-      framed: false,
+    ArkReviewTable(
       items: [
         arkReviewRow(loc.fromLabel, loc.title),
         if (quote.destination case final value?)
@@ -160,7 +138,7 @@ List<Widget> arkPaymentReview(
           context,
           total: quote.fee,
           lines: [
-            BullFeeLine(
+            (
               label: loc.networkFees,
               value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
             ),

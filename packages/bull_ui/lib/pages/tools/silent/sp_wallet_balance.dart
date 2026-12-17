@@ -1,6 +1,8 @@
-import 'package:bull_ui/pages.dart' show WalletDetailBalanceCard;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show ImageProvider;
+
+import '../../overview/wallet_detail_balance_card.dart'
+    show WalletDetailBalanceCard;
 
 /// Displays the Silent route's already observed balance. The route owner
 /// supplies the artwork, preference control and fiat presentation.

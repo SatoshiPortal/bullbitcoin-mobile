@@ -19,7 +19,7 @@ class SwapServerEditorContent extends StatelessWidget {
   final VoidCallback? onSave;
   final String resetLabel;
   final VoidCallback? onReset;
-  final Widget? test;
+  final Widget? connectionTest;
 
   const SwapServerEditorContent({
     super.key,
@@ -34,7 +34,7 @@ class SwapServerEditorContent extends StatelessWidget {
     required this.onSave,
     required this.resetLabel,
     required this.onReset,
-    this.test,
+    this.connectionTest,
   });
 
   static Future<void> show(BuildContext context, WidgetBuilder builder) =>
@@ -77,29 +77,118 @@ class SwapServerEditorContent extends StatelessWidget {
         color: context.bull.textMuted,
       ),
       const Gap(8),
-      _input(username, named: true),
+      _input(username, label: username.hint),
       const Gap(8),
-      _input(password, named: true, obscure: true),
+      _input(password, label: password.hint, obscure: true),
       const Gap(24),
       BullButton.primary(label: saveLabel, onPressed: onSave),
       const Gap(8),
       BullButton.secondary(label: resetLabel, onPressed: onReset),
-      if (test case final content?) ...[const Gap(BullSpacing.sm), content],
+      if (connectionTest case final test?) ...[const Gap(BullSpacing.sm), test],
     ],
   );
 
   Widget _input(
     SwapServerEditorField field, {
-    bool named = false,
+    required String label,
     bool obscure = false,
-    String? label,
   }) => BullInputText(
     value: field.value,
     hint: field.hint,
-    semanticLabel: label ?? (named ? field.hint : null),
+    semanticLabel: label,
     autocorrect: false,
     enableSuggestions: false,
     obscure: obscure,
     onChanged: field.onChanged,
   );
+}
+
+class SwapServerTestContent extends StatelessWidget {
+  final String label;
+  final String host;
+  final bool testing;
+  final VoidCallback? onTest;
+  final ({bool answered, String title, String detail})? outcome;
+
+  const SwapServerTestContent({
+    super.key,
+    required this.label,
+    required this.host,
+    required this.testing,
+    required this.onTest,
+    required this.outcome,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      BullButton.secondary(label: label, onPressed: onTest),
+      if (testing) ...[
+        const Gap(16),
+        BullAsyncStatus.progress(
+          label: host,
+          color: context.bull.textMuted,
+          textStyle: context.bullType.label,
+        ),
+      ],
+      if (outcome case final outcome?) ...[
+        const Gap(16),
+        _outcome(context, outcome.answered, outcome.title, outcome.detail),
+      ],
+    ],
+  );
+
+  Widget _outcome(
+    BuildContext context,
+    bool answered,
+    String title,
+    String detail,
+  ) {
+    final color = answered ? context.bull.success : context.bull.error;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: .start,
+        children: [
+          BullIcon(
+            answered ? BullIcons.checkCircle : BullIcons.errorOutline,
+            color: color,
+            size: 24,
+          ),
+          const Gap(12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                BullText(
+                  title,
+                  style: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  color: color,
+                ),
+                const Gap(2),
+                BullText(
+                  detail,
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                  color: context.bull.text,
+                ),
+                const Gap(2),
+                BullText(
+                  host,
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                  ),
+                  color: context.bull.textMuted,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

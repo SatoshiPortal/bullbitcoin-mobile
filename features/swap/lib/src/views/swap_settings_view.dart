@@ -211,7 +211,8 @@ class _SwapServerTestState extends State<_SwapServerTest> {
   @override
   Widget build(BuildContext context) {
     final copy = context.swapCopyForLocale;
-    final copyForResult = switch (widget.canTest ? _result : null) {
+    final result = widget.canTest ? _result : null;
+    final copyForResult = switch (result) {
       null => null,
       _SwapServerTestResult.answered => (
         copy.swapServerTestOkTitle,
@@ -233,7 +234,7 @@ class _SwapServerTestState extends State<_SwapServerTest> {
       onTest: _testing || !widget.canTest ? null : _test,
       outcome: switch (copyForResult) {
         (final title, final detail) => (
-          answered: _result == _SwapServerTestResult.answered,
+          answered: result == _SwapServerTestResult.answered,
           title: title,
           detail: detail,
         ),
@@ -370,7 +371,7 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
           : () => _save(_input, username: _username, password: _password),
       resetLabel: copy.swapServerReset,
       onReset: saving ? null : () => _save(''),
-      test: _SwapServerTest(server: widget.initial, canTest: canTest),
+      connectionTest: _SwapServerTest(server: widget.initial, canTest: canTest),
     );
   }
 }

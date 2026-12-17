@@ -68,6 +68,7 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
         final network =
             selectedNetwork ??
             (settingsFixtureRegtest(context) ? 'Regtest' : 'Mainnet');
+        final silent = silentPaymentsSettingsEntry(context);
         return SettingsListPage(
           title: 'Danger Zone',
           onBack: () =>
@@ -113,9 +114,9 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                   ),
                 if (experimental && network != 'Regtest')
                   SettingsListRow(
-                    icon: Icons.visibility_off_outlined,
-                    title: 'Silent Payments',
-                    onTap: () => AtlasLink.open(context, 'tools-sp-setup'),
+                    icon: silent.icon,
+                    title: silent.title,
+                    onTap: () => silent.open(context),
                   ),
                 if (experimental)
                   SettingsListRow(

@@ -1,6 +1,23 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+class SpSetupNetwork extends StatelessWidget {
+  final String label;
+  final String network;
+
+  const SpSetupNetwork({super.key, required this.label, required this.network});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: context.bullType.body),
+      const Gap(4),
+      Text(network),
+    ],
+  );
+}
+
 class SpSetupPage extends StatelessWidget {
   final String title;
   final bool isBusy;

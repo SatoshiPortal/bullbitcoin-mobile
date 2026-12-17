@@ -46,7 +46,6 @@ class SpTransactionDetailsView extends StatelessWidget {
     final hasExplorer =
         network != null &&
         NetworkCapabilities.supports(network, NetworkCapability.publicExplorer);
-    final shortened = bullShortIdentifier(identifier);
     void showFailure() {
       if (context.mounted) {
         BullSnackBar.show(context, message: loc.oopsSomethingWentWrong);
@@ -83,26 +82,24 @@ class SpTransactionDetailsView extends StatelessWidget {
       hideSign: hidden || payment.direction == SpPaymentDirection.selfSend,
       topRows: [
         if (payment.timestamp case final timestamp?)
-          BullDetailsTableItem(
+          SpTransactionTextRow(
             label: loc.silentTransactionDateLabel,
-            displayValue: DateFormat.yMMMd(locale).add_jm().format(
+            value: bullDateAndTime(
+              context,
               DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
             ),
-            mutedLabel: true,
           ),
       ],
       rows: [
-        BullDetailsTableItem(
+        SpTransactionTextRow(
           label: loc.silentNetworkLabel,
-          displayValue: loc.silentNetworkName,
-          mutedLabel: true,
+          value: loc.silentNetworkName,
           singleLineLabel: true,
         ),
         if (payment.height case final height?)
-          BullDetailsTableItem(
+          SpTransactionTextRow(
             label: loc.silentBlockRowLabel,
-            displayValue: '$height',
-            mutedLabel: true,
+            value: '$height',
             singleLineLabel: true,
           ),
         if (payment.feeSat case final fee? when fee.value > BigInt.zero)
@@ -113,48 +110,41 @@ class SpTransactionDetailsView extends StatelessWidget {
           ),
       ],
       transactionIdLabel: loc.silentTransactionIdLabel,
-      transactionId: BullTextLink(
-        text: shortened,
-        textAlign: TextAlign.end,
-        onTap: () => BullBottomSheet.show<void>(
-          context: context,
-          child: BullIdentifierSheet(
-            title: loc.silentTransactionIdLabel,
-            value: identifier,
-            copyLabel: loc.copyDialogButton,
-            copiedMessage: loc.copiedToClipboard,
-            splitTransactionId: true,
-            explorerLabel: hasExplorer ? loc.viewerViewInExplorer : null,
-            onExplorer: hasExplorer
-                ? () async {
-                    try {
-                      final result = await context
-                          .read<MempoolLinks>()
-                          .transaction(identifier, network: network);
-                      if (result case Ok(:final value)) {
-                        if (await launchUrl(
-                          value,
-                          mode: LaunchMode.externalApplication,
-                        )) {
-                          return;
-                        }
-                      }
-                    } on Exception {
-                      // The platform error can include the identifier.
+      transactionId: SpTransactionIdentifier(
+        title: loc.silentTransactionIdLabel,
+        value: identifier,
+        copyLabel: loc.copyDialogButton,
+        copiedMessage: loc.copiedToClipboard,
+        explorerLabel: hasExplorer ? loc.viewerViewInExplorer : null,
+        onExplorer: hasExplorer
+            ? () async {
+                try {
+                  final result = await context.read<MempoolLinks>().transaction(
+                    identifier,
+                    network: network,
+                  );
+                  if (result case Ok(:final value)) {
+                    if (await launchUrl(
+                      value,
+                      mode: LaunchMode.externalApplication,
+                    )) {
+                      return;
                     }
-                    showFailure();
                   }
-                : null,
-            shareLabel: share == null ? null : loc.silentShare,
-            onShare: share == null
-                ? null
-                : () async {
-                    if (await share(context, identifier) case Err()) {
-                      showFailure();
-                    }
-                  },
-          ),
-        ),
+                } on Exception {
+                  // The platform error can include the identifier.
+                }
+                showFailure();
+              }
+            : null,
+        shareLabel: share == null ? null : loc.silentShare,
+        onShare: share == null
+            ? null
+            : () async {
+                if (await share(context, identifier) case Err()) {
+                  showFailure();
+                }
+              },
       ),
     );
   }
