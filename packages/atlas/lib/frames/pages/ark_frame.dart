@@ -1,9 +1,13 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/ark_demo.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/services.dart' show Clipboard;
+import 'package:material_ui/material_ui.dart' show AssetImage;
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// The Ark routes render from deterministic observations, never a native Ark
 /// client or a real payment. Only fixture editing and navigation live here.
@@ -15,66 +19,83 @@ class ArkFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => _ArkFixture(id: entry.id),
+    builder: (_) => ArkRouteFixture(entryId: entry.id),
   );
 }
 
-class _ArkFixture extends StatefulWidget {
-  final String id;
-  const _ArkFixture({required this.id});
+/// Route-local editing and selected rows, below the nested router.
+class ArkRouteFixture extends StatefulWidget {
+  final String entryId;
+
+  const ArkRouteFixture({super.key, required this.entryId});
 
   @override
-  State<_ArkFixture> createState() => _ArkFixtureState();
+  State<ArkRouteFixture> createState() => _ArkRouteFixtureState();
 }
 
-class _ArkFixtureState extends State<_ArkFixture> {
+class _ArkRouteFixtureState extends State<ArkRouteFixture> {
   static const _balance = '150,000 sats';
-  static const _address = 'atlas-ark-demo-address';
-  final _amountController = TextEditingController();
-  bool _enabled = true;
+  static const _boardAvailable = 250000;
+  static const _boardMinerFee = 500;
+  static const _boardArkFee = 40;
+  static const _paymentFee = 40;
+  static const _renewalThresholdBlocks = 1008;
+  static const _vtxoBlocksLeft = 288;
+  static const _vtxoExpiryHeight = 720;
+  static const _blocksPerDay = 144;
+  static const _vtxo =
+      '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
+  static const _vtxoDisplay = '9f52dc08…4ef1:0';
+  static const _copied = 'Copied to clipboard';
+  final _exitRefresh = GlobalKey<BullRefreshIndicatorState>();
   bool _selectedOnly = false;
   bool _selected = false;
   bool _boardReview = false;
+  bool _boardQuoteInsufficient = false;
+  int _boardEditingRevision = 0;
   bool _vtxoDetails = false;
   bool _exitDetails = false;
   int _filter = 0;
   String _amount = '';
   String _destination = '';
+  String? _paymentFailure;
   ArkPaymentPageStep _paymentStep = ArkPaymentPageStep.address;
 
   @override
-  void dispose() {
-    _amountController.dispose();
-    super.dispose();
-  }
-
-  void _open(String id) => AtlasLink.open(context, id);
-  void _back() => AtlasLink.back(context);
-  void _demo() => BullSnackBar.show(context, message: 'Atlas fixture only');
-
-  @override
-  Widget build(BuildContext context) => switch (widget.id) {
-    'ark-root' => _settings(),
-    'ark-account' => _account(),
-    'ark-board' => _board(),
-    'ark-exit-request' => _exitRequest(),
-    'ark-exits' => _exits(),
-    'ark-info' => _info(),
-    'ark-pay' => _pay(),
-    'ark-review' => _review(),
-    'ark-vtxos' => _vtxos(),
+  Widget build(BuildContext context) => switch (widget.entryId) {
+    'ark-root' => _settings(context),
+    'ark-account' => _account(context),
+    'ark-board' => _board(context),
+    'ark-exit-request' => _exitRequest(context),
+    'ark-exits' => PopScope(
+      canPop: !_exitDetails,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _exitDetails) setState(() => _exitDetails = false);
+      },
+      child: _exitDetails ? _exitDetail(context) : _exits(context),
+    ),
+    'ark-info' => _info(context),
+    'ark-pay' => _pay(context),
+    'ark-review' => _review(context),
+    'ark-vtxos' => PopScope(
+      canPop: !_vtxoDetails,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _vtxoDetails) setState(() => _vtxoDetails = false);
+      },
+      child: _vtxos(context),
+    ),
     'ark-claim-recovery' || 'ark-unavailable' => ArkUnavailablePage(
       data: const ArkUnavailableData(
         title: 'Ark',
         message: 'This Ark action is unavailable in this build.',
       ),
-      onBack: _back,
+      onBack: () => AtlasLink.back(context),
     ),
-    _ => throw StateError('No Ark fixture for ${widget.id}'),
+    _ => throw StateError('No Ark fixture for ${widget.entryId}'),
   };
 
-  Widget _settings() => ArkSettingsPage(
-    data: ArkSettingsData(enabled: _enabled, busy: false, failure: null),
+  Widget _settings(BuildContext context) => ArkSettingsPage(
+    data: const ArkSettingsData(enabled: true, busy: false, failure: null),
     copy: const ArkSettingsCopy(
       title: 'Ark',
       settingsOffTitle: 'Ark is off',
@@ -89,18 +110,19 @@ class _ArkFixtureState extends State<_ArkFixture> {
       unavailable: 'Ark is unavailable. Try again.',
       retry: 'Retry',
     ),
-    nextRound: const ArkNextRoundCard(label: 'Next round', value: 'in 3 min.'),
-    onBack: _back,
-    onRetry: _demo,
-    onToggle: (value) => setState(() => _enabled = value),
-    onAccount: () => _open('ark-account'),
-    onInfo: () => _open('ark-info'),
-    onVtxos: () => _open('ark-vtxos'),
-    onBoard: () => _open('ark-board'),
-    onExits: () => _open('ark-exits'),
+    nextRound: const ArkNextRoundCard(label: 'Next round', value: 'in 45 sec.'),
+    onBack: () => AtlasLink.back(context),
+    onRetry: () {},
+    // This is an already admitted regtest fixture, not a consent flow.
+    onToggle: (_) {},
+    onAccount: () => AtlasLink.open(context, 'ark-account'),
+    onInfo: () => AtlasLink.open(context, 'ark-info'),
+    onVtxos: () => AtlasLink.open(context, 'ark-vtxos'),
+    onBoard: () => AtlasLink.open(context, 'ark-board'),
+    onExits: () => AtlasLink.open(context, 'ark-exits'),
   );
 
-  Widget _account() => ArkAccountPage(
+  Widget _account(BuildContext context) => ArkAccountPage(
     data: const ArkAccountData(
       enabled: true,
       hasSnapshot: true,
@@ -128,7 +150,7 @@ class _ArkFixtureState extends State<_ArkFixture> {
                 amount: _balance,
                 kind: 'Board',
                 status: '2 hours ago',
-                semantics: '150,000 sats, Board, Confirmed',
+                semantics: '150,000 sats, Board, Completed',
                 icon: BullIcons.arrowDownward,
                 tone: ArkActivityTone.settled,
               ),
@@ -148,7 +170,8 @@ class _ArkFixtureState extends State<_ArkFixture> {
               incoming: true,
               failed: false,
               kind: 'Board',
-              amount: _balance,
+              amount: '150,000',
+              unit: 'SATS',
               rows: [
                 ArkMovementDetailRowData(
                   label: 'To wallet',
@@ -156,72 +179,83 @@ class _ArkFixtureState extends State<_ArkFixture> {
                 ),
                 ArkMovementDetailRowData(
                   label: 'Status',
-                  displayValue: 'Confirmed',
+                  displayValue: 'Completed',
                 ),
               ],
             ),
             copy: const ArkMovementDetailsCopy(
               movementDetailsTitle: 'Transaction details',
-              copied: 'Copied',
+              copied: _copied,
             ),
             onClose: () => Navigator.pop(context),
           ),
         ),
       ),
     ),
-    fiat: const BullText(r'≈ $105.00', role: BullTextRole.caption),
-    walletBackground: null,
-    onBack: _back,
-    onSend: () => _open('ark-pay'),
-    onReceive: () => _open('ark-receive'),
-    onVtxos: () => _open('ark-vtxos'),
-    onSettings: () => _open('ark-root'),
+    fiat: ArkFiatEquivalent(
+      value: '150.00 USD',
+      color: context.bull.onPrimary,
+      chip: true,
+    ),
+    walletBackground: const ArkWalletArtwork(
+      image: AssetImage('assets/backgrounds/bg_secure_wallet.png'),
+    ),
+    onBack: () => AtlasLink.back(context),
+    onSend: () => AtlasLink.open(context, 'ark-pay'),
+    onReceive: () => AtlasLink.open(context, 'ark-receive'),
+    onVtxos: () => AtlasLink.open(context, 'ark-vtxos'),
+    onSettings: () => AtlasLink.open(context, 'ark-root'),
     onRefresh: simulateAtlasRefresh,
-    onRetry: _demo,
+    onRetry: () {},
   );
 
-  Widget _board() => _boardReview
+  Widget _board(BuildContext context) => _boardReview
       ? ArkBoardPage(
           data: ArkBoardData(
             title: 'Board to Ark',
             loadingLabel: 'Loading Ark…',
             busy: false,
             review: ArkBoardReviewData(
-              amount: _amount,
+              amount: FormatAmount.satsApprox(_enteredSats - _boardArkFee),
               unit: 'sats',
+              fiat: '~${demoArkFiat(_enteredSats - _boardArkFee)}',
               confirm: 'Confirm',
               failure: null,
             ),
           ),
           facts: [
-            const BullDetailsTableItem(
-              label: 'From',
-              displayValue: 'Secure Bitcoin',
-              mutedLabel: true,
+            const ArkReviewRow(label: 'From', value: 'Secure Bitcoin'),
+            const ArkReviewRow(label: 'To', value: 'Ark'),
+            _reviewFees(
+              '−${FormatAmount.sats(_boardMinerFee + _boardArkFee)}',
+              const [
+                (label: 'Network fees', value: '−$_boardMinerFee sats'),
+                (label: 'Ark boarding fee', value: '−$_boardArkFee sats'),
+              ],
             ),
-            const BullDetailsTableItem(
-              label: 'To',
-              displayValue: 'Ark',
-              mutedLabel: true,
+            ArkReviewRow(
+              label: 'Total debit',
+              value: '−${FormatAmount.sats(_enteredSats + _boardMinerFee)}',
             ),
-            _reviewFees('−540 sats'),
-            if (int.tryParse(_amount) case final amount?)
-              BullDetailsTableItem(
-                label: 'Total debit',
-                displayValue: '−${amount + 540} sats',
-                mutedLabel: true,
-              ),
           ],
-          onBack: () => setState(() => _boardReview = false),
-          onConfirm: _demo,
+          onBack: () => AtlasLink.back(context),
+          onConfirm: () {},
         )
       : ArkBoardAmountPage(
+          key: ValueKey(_boardEditingRevision),
           data: ArkBoardAmountData(
-            available: '250,000 sats',
+            available: FormatAmount.sats(_boardAvailable),
             amount: _amount,
-            amountError: null,
+            amountError: switch (_enteredSats) {
+              <= 0 when _amount.isNotEmpty => 'Enter a positive whole amount in sats within the Bitcoin supply limit.',
+              _
+                  when _enteredSats > _boardAvailable ||
+                      _boardQuoteInsufficient =>
+                'Insufficient funds, including fees.',
+              _ => null,
+            },
             minimumText: 'Minimum: 1,000 sats',
-            minimumMissed: false,
+            minimumMissed: _enteredSats > 0 && _enteredSats < 1000,
             failure: null,
             busy: false,
             inputDisabled: false,
@@ -237,15 +271,35 @@ class _ArkFixtureState extends State<_ArkFixture> {
             maxAmount: 'Max',
             nativeUnavailable: 'This Ark action is unavailable in this build.',
           ),
-          fiat: null,
-          onBack: _back,
-          onContinue: _amount.isEmpty
+          fiat: _enteredSats <= 0
               ? null
-              : () => setState(() => _boardReview = true),
-          onEdit: (amount) => setState(() => _amount = amount),
+              : ArkFiatEquivalent(
+                  value: demoArkFiat(_enteredSats),
+                  color: null,
+                  chip: false,
+                ),
+          onBack: () => AtlasLink.back(context),
+          onContinue: _enteredSats < 1000 || _enteredSats > _boardAvailable
+              ? null
+              : _prepareBoard,
+          onEdit: (amount) => setState(() {
+            _amount = amount;
+            _boardQuoteInsufficient = false;
+          }),
         );
 
-  Widget _exitRequest() {
+  int get _enteredSats => int.tryParse(_amount) ?? 0;
+
+  void _prepareBoard() => setState(() {
+    _boardQuoteInsufficient = _enteredSats + _boardMinerFee > _boardAvailable;
+    _boardReview = !_boardQuoteInsufficient;
+    if (_boardQuoteInsufficient) {
+      _amount = '';
+      _boardEditingRevision++;
+    }
+  });
+
+  Widget _exitRequest(BuildContext context) {
     final hasSelection = !_selectedOnly || _selected;
     return ArkExitRequestPage(
       data: ArkExitRequestData(
@@ -253,15 +307,15 @@ class _ArkFixtureState extends State<_ArkFixture> {
         ready: hasSelection,
         selectedOnly: _selectedOnly,
         consumed: false,
-        ids: hasSelection ? const ['atlas-vtxo-01'] : const [],
+        ids: hasSelection ? const [_vtxo] : const [],
         value: hasSelection ? _balance : '0 sats',
         destination: '',
         maximum: '',
         eligible: [
           ArkExitChoiceData(
-            id: 'atlas-vtxo-01',
+            id: _vtxo,
             amount: _balance,
-            expiry: 'Expires in 216 blocks',
+            expiry: 'Expires in $_vtxoBlocksLeft blocks',
             selected: _selected,
           ),
         ],
@@ -270,11 +324,11 @@ class _ArkFixtureState extends State<_ArkFixture> {
           failure: null,
           total: hasSelection ? '1,200 sats' : null,
           breakdown: hasSelection
-              ? (broadcast: '800 sats', claim: '400 sats', net: '148,800 sats')
+              ? (broadcast: '800 sats', claim: '400 sats', net: '149,600 sats')
               : null,
         ),
       ),
-      copy: const ArkExitRequestCopy(
+      copy: ArkExitRequestCopy(
         exitChooseAtLeastOne: 'Choose at least one VTXO.',
         exitAllEligible: 'All eligible VTXOs',
         exitSelected: 'Selected VTXOs',
@@ -299,13 +353,13 @@ class _ArkFixtureState extends State<_ArkFixture> {
         title: 'New emergency exit',
         intro:
             'Choose whether to exit all eligible VTXOs or only specific ones.',
-        count: 'Available VTXOs',
-        value: 'Available value',
+        count: _selectedOnly ? 'Selected VTXOs' : 'Available VTXOs',
+        value: _selectedOnly ? 'Selected value' : 'Available value',
       ),
-      onBack: _back,
+      onBack: () => AtlasLink.back(context),
       // Starting an emergency exit opens a native-quote-backed sheet in the
       // app, not the standalone operation review route.
-      onContinue: _demo,
+      onContinue: () {},
       onSelectMode: (value) => setState(() => _selectedOnly = value),
       onSelectAll: (value) => setState(() => _selected = value),
       onSelectVtxo: (_, value) => setState(() => _selected = value),
@@ -314,7 +368,13 @@ class _ArkFixtureState extends State<_ArkFixture> {
     );
   }
 
-  Widget _exits() => ArkExitsPage(
+  static const _exitCopy = ArkExitStepsCopy(
+    exitStepDoneSemantics: 'Done',
+    exitStepCurrentSemantics: 'In progress',
+    exitStepUpcomingSemantics: 'Not started',
+  );
+
+  Widget _exits(BuildContext context) => ArkExitsPage(
     data: const ArkExitsData(
       online: true,
       empty: false,
@@ -323,10 +383,10 @@ class _ArkFixtureState extends State<_ArkFixture> {
       waiting: null,
       rows: [
         ArkExitRowData(
-          id: 'atlas-exit-01',
+          id: '85cf7412dbe356273a1f0698c42cc99d3327d7ff7e90c64663bfa1673f0752ad:0',
           amount: '25,000 sats',
           status: 'Pending',
-          semantics: '25,000 sats, Pending',
+          semantics: '25,000 sats, Pending. Show details',
           countLabel: '1 VTXO',
           tone: ArkExitTone.warning,
         ),
@@ -345,117 +405,127 @@ class _ArkFixtureState extends State<_ArkFixture> {
       exitServerOffline: 'Ark server is offline',
       exitSendOnChain: 'Send on-chain',
       exitDone: 'Done',
-      claimTxid: 'Claim transaction ID',
-      copied: 'Copied',
-      steps: ArkExitStepsCopy(
-        exitStepDoneSemantics: 'Done',
-        exitStepCurrentSemantics: 'Current',
-        exitStepUpcomingSemantics: 'Upcoming',
-      ),
+      claimTxid: 'Claim transaction',
+      copied: _copied,
+      steps: _exitCopy,
     ),
-    detail: _exitDetails
-        ? const ArkExitDetailData(
-            amount: '25,000 sats',
-            status: 'Pending',
-            tone: ArkExitTone.warning,
-            stale: null,
-            waiting: null,
-            unavailable: 'Exit details are unavailable.',
-            claimTxid: null,
-            steps: [
-              ArkExitStep(
-                title: 'Started',
-                detail: 'Exit requested',
-                state: ArkExitStepState.done,
-              ),
-              ArkExitStep(
-                title: 'Broadcast',
-                detail: 'Waiting for confirmation',
-                state: ArkExitStepState.current,
-              ),
-              ArkExitStep(
-                title: 'Wait',
-                detail: 'Delay has not started',
-                state: ArkExitStepState.upcoming,
-              ),
-              ArkExitStep(
-                title: 'Claim',
-                detail: 'Not yet claimable',
-                state: ArkExitStepState.upcoming,
-              ),
-            ],
-          )
-        : null,
-    onBack: _exitDetails ? () => setState(() => _exitDetails = false) : _back,
-    onNewExit: () => _open('ark-exit-request'),
-    onSendOnChain: () => _open('ark-pay'),
+    detail: null,
+    onBack: () => AtlasLink.back(context),
+    onNewExit: () => AtlasLink.open(context, 'ark-exit-request'),
+    onSendOnChain: () => AtlasLink.open(context, 'ark-pay'),
     onRefresh: simulateAtlasRefresh,
     onDetails: (_) => setState(() => _exitDetails = true),
   );
 
-  Widget _info() => ArkInformationPage(
-    data: const ArkInformationData(
+  Widget _exitDetail(BuildContext context) => ArkExitDetailsPage(
+    title: 'Emergency exit',
+    amount: const ArkDetailsAmountHero(
+      amount: '25,000',
+      unit: 'SATS',
+      sign: BullAmountSign.debit,
+      fiat: null,
+    ),
+    rows: const [ArkReviewRow(label: 'Status', value: 'Pending')],
+    explanation: null,
+    failed: false,
+    steps: const ArkExitSteps(
+      copy: _exitCopy,
+      steps: [
+        ArkExitStep(
+          title: 'Exit started',
+          detail: 'These VTXOs can no longer be used for Ark payments.',
+          state: ArkExitStepState.done,
+        ),
+        ArkExitStep(
+          title: 'Unrolling exit transactions',
+          detail: 'The app broadcasts the next transactions by itself while it’s open. Keep it open until this step is done.',
+          state: ArkExitStepState.current,
+        ),
+        ArkExitStep(
+          title: 'Exit delay',
+          detail: 'Starts after the last exit transaction confirms.',
+          state: ArkExitStepState.upcoming,
+        ),
+        ArkExitStep(
+          title: 'Claim',
+          detail: 'After the exit delay, the app claims the funds to the wallet you chose.',
+          state: ArkExitStepState.upcoming,
+        ),
+      ],
+    ),
+    doneLabel: 'Done',
+    onBack: () => setState(() => _exitDetails = false),
+    refreshLabel: 'Refresh',
+    onRefresh: simulateAtlasRefresh,
+    refreshKey: _exitRefresh,
+  );
+
+  Widget _info(BuildContext context) => ArkInformationPage(
+    data: ArkInformationData(
       sections: [
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Ark server',
           rows: [
             ArkInformationRowData(
               label: 'Ark server',
-              displayValue: 'ark.example',
-              copyValue: 'https://ark.example',
+              displayValue: 'ark.regtest.example.invalid',
+              copyValue: 'https://ark.regtest.example.invalid',
             ),
           ],
         ),
-        ArkInformationSectionData(
-          title: 'Chain sources',
+        const ArkInformationSectionData(
+          title: 'Blockchain data',
+          footer: 'Ark connects directly without Tor. The configured Ark and Esplora providers can see your IP and wallet queries. The fallback is used only if the primary cannot be reached and has the same privacy exposure.',
           rows: [
             ArkInformationRowData(
-              label: 'Primary chain source',
-              displayValue: 'explorer.example',
-              copyValue: 'https://explorer.example',
+              label: 'Primary Esplora',
+              displayValue: 'esplora.regtest.example.invalid',
+              copyValue: 'https://esplora.regtest.example.invalid',
             ),
           ],
         ),
-        ArkInformationSectionData(
+        const ArkInformationSectionData(
           title: 'Keys',
           rows: [
             ArkInformationRowData(
               label: 'Server public key',
-              displayValue: '02a8bd…691ff2',
+              displayValue: '0279be…f81798',
+              copyValue: '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
             ),
           ],
         ),
-        ArkInformationSectionData(
-          title: 'Limits',
+        const ArkInformationSectionData(
+          title: 'Boarding limits',
           rows: [
             ArkInformationRowData(
-              label: 'Minimum board',
+              label: 'Minimum board amount',
               displayValue: '1,000 sats',
             ),
             ArkInformationRowData(
-              label: 'Maximum VTXO',
+              label: 'Maximum VTXO amount',
               displayValue: 'No limit',
             ),
             ArkInformationRowData(
               label: 'Required confirmations',
-              displayValue: '6',
+              displayValue: '1',
             ),
           ],
         ),
         ArkInformationSectionData(
           title: 'Timing',
           rows: [
-            ArkInformationRowData(
+            const ArkInformationRowData(
               label: 'VTXO lifetime',
               displayValue: '4,320 blocks (~30 days)',
             ),
-            ArkInformationRowData(
+            const ArkInformationRowData(
               label: 'Round interval',
-              displayValue: '60 seconds (1 minute)',
+              displayValue: '60 sec (1 min)',
             ),
             ArkInformationRowData(
-              label: 'Automatic renewal',
-              displayValue: '144 blocks (~1 day)',
+              label: 'Auto-renew before expiry',
+              displayValue:
+                  '${FormatAmount.satsApprox(_renewalThresholdBlocks)} blocks (~${_renewalThresholdBlocks ~/ _blocksPerDay} days)',
             ),
           ],
         ),
@@ -466,176 +536,206 @@ class _ArkFixtureState extends State<_ArkFixture> {
       backgroundNotice: 'Open Ark from time to time so your VTXOs are renewed before they expire.',
       copied: 'Copied to clipboard',
     ),
-    onBack: _back,
+    onBack: () => AtlasLink.back(context),
   );
 
-  Widget _pay() => ArkPaymentPage(
-    data: ArkPaymentData(
-      step: _paymentStep,
-      editable: true,
-      unavailable: false,
-      scanFailed: false,
-      failure: null,
-      amount: _amount,
-      destination: _destination,
-      balance: _balance,
-    ),
-    copy: const ArkPaymentCopy(
-      send: 'Send',
-      continueAction: 'Continue',
-      confirm: 'Confirm',
-      unavailable: 'Ark is unavailable. Try again.',
-      retry: 'Retry',
-      recipientAddress: 'Recipient\'s address',
-      paymentAddressHint: 'Paste a payment address or invoice',
-      paymentPaste: 'Paste',
-      paymentScan: 'Scan',
-      paymentClear: 'Clear',
-      cameraUnavailable:
-          'Camera is unavailable. Enter the recipient\'s address.',
-      title: 'Ark',
-      satsUnit: 'sats',
-      amountLabel: 'Amount',
-      walletLabel: 'Wallet:',
-      balanceLabel: 'Balance:',
-      maxAmount: 'Max',
-      maxPaymentUnavailable: 'Max requires a current payment fee quote.',
-      loadingLabel: 'Loading Ark…',
-    ),
-    fiat: null,
-    review: [
-      BullAmountHero(amount: _amount, unit: 'sats', sign: BullAmountSign.debit),
-      const Gap(BullSpacing.lg),
-      BullDetailsTable(
-        framed: false,
-        items: [
-          const BullDetailsTableItem(
-            label: 'From',
-            displayValue: 'Ark',
-            mutedLabel: true,
-          ),
-          BullDetailsTableItem(
-            label: 'To',
-            displayValue: bullShortIdentifier(_destination),
-            mutedLabel: true,
-          ),
-          _reviewFees('−40 sats'),
-          if (int.tryParse(_amount) case final amount?)
-            BullDetailsTableItem(
-              label: 'Total debit',
-              displayValue: '−${amount + 40} sats',
-              mutedLabel: true,
-            ),
-        ],
+  Widget _pay(BuildContext context) => PopScope(
+    canPop: _paymentStep == ArkPaymentPageStep.address,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _backPayment(context);
+    },
+    child: ArkPaymentPage(
+      data: ArkPaymentData(
+        step: _paymentStep,
+        editable: _paymentStep != ArkPaymentPageStep.review,
+        unavailable: false,
+        scanFailed: false,
+        failure: _paymentFailure,
+        amount: _amount,
+        destination: _destination,
+        balance: _balance,
       ),
-    ],
-    onBack: () {
-      switch (_paymentStep) {
-        case ArkPaymentPageStep.address:
-          _back();
-        case ArkPaymentPageStep.amount:
-          setState(() => _paymentStep = ArkPaymentPageStep.address);
-        case ArkPaymentPageStep.review:
-          setState(() => _paymentStep = ArkPaymentPageStep.amount);
-        case ArkPaymentPageStep.submitting:
-          _back();
-      }
-    },
-    onRetry: _demo,
-    onPaste: () => setState(() => _destination = _address),
-    onScan: _demo,
-    onAddress: (value) => setState(() => _destination = value),
-    onAmount: (value) => setState(() => _amount = value),
-    onContinue: switch (_paymentStep) {
-      ArkPaymentPageStep.address =>
-        _destination.isEmpty
-            ? null
-            : () => setState(() => _paymentStep = ArkPaymentPageStep.amount),
-      ArkPaymentPageStep.amount =>
-        _amount.isEmpty
-            ? null
-            : () => setState(() => _paymentStep = ArkPaymentPageStep.review),
-      ArkPaymentPageStep.review => _demo,
-      ArkPaymentPageStep.submitting => null,
-    },
+      copy: const ArkPaymentCopy(
+        send: 'Send',
+        continueAction: 'Continue',
+        confirm: 'Confirm',
+        unavailable: 'Ark is unavailable. Try again.',
+        retry: 'Retry',
+        recipientAddress: 'Recipient\'s address',
+        paymentAddressHint: 'Paste a payment address or invoice',
+        paymentPaste: 'Paste',
+        paymentScan: 'Scan',
+        paymentClear: 'Clear',
+        cameraUnavailable:
+            'Camera is unavailable. Enter the recipient\'s address.',
+        title: 'Ark',
+        satsUnit: 'sats',
+        amountLabel: 'Amount',
+        walletLabel: 'Wallet:',
+        balanceLabel: 'Balance:',
+        maxAmount: 'Max',
+        maxPaymentUnavailable: 'Max requires a current payment fee quote.',
+        loadingLabel: 'Loading Ark…',
+      ),
+      fiat: _enteredSats <= 0
+          ? null
+          : ArkFiatEquivalent(
+              value: '~${demoArkFiat(_enteredSats)}',
+              color: null,
+              chip: false,
+            ),
+      review: _paymentStep == ArkPaymentPageStep.review
+          ? _paymentReview(_enteredSats, _destination)
+          : const [],
+      onBack: () => _backPayment(context),
+      onRetry: () => setState(() => _paymentFailure = null),
+      onPaste: () async {
+        final text = (await Clipboard.getData('text/plain'))?.text;
+        if (mounted && text != null) _editDestination(text);
+      },
+      onScan: () {},
+      onAddress: _editDestination,
+      onAmount: (value) => setState(() {
+        _amount = value;
+        _paymentFailure = null;
+      }),
+      onContinue: switch (_paymentStep) {
+        ArkPaymentPageStep.address =>
+          _destination.trim().isEmpty
+              ? null
+              : () => setState(() => _paymentStep = ArkPaymentPageStep.amount),
+        ArkPaymentPageStep.amount => _amount.isEmpty ? null : _preparePayment,
+        ArkPaymentPageStep.review => () {},
+        ArkPaymentPageStep.submitting => null,
+      },
+    ),
   );
 
-  Widget _review() => ArkOperationReviewPage(
-    data: ArkOperationReviewData(
+  void _editDestination(String text) => setState(() {
+    _destination = text;
+    _paymentFailure = null;
+  });
+
+  void _preparePayment() => setState(() {
+    final destination = _destination.trim();
+    final amount = _enteredSats;
+    if (amount <= 0 ||
+        (destination == demoArkAddress && amount < demoArkMinimumNet) ||
+        amount + _paymentFee > 150000 ||
+        (destination != demoArkAddress &&
+            destination != demoArkInvoice(amount))) {
+      _paymentFailure = 'Check the destination and amount.';
+      return;
+    }
+    _destination = destination;
+    _paymentFailure = null;
+    _paymentStep = ArkPaymentPageStep.review;
+  });
+
+  void _backPayment(BuildContext context) {
+    switch (_paymentStep) {
+      case ArkPaymentPageStep.address || ArkPaymentPageStep.submitting:
+        AtlasLink.back(context);
+      case ArkPaymentPageStep.amount:
+        setState(() {
+          _paymentStep = ArkPaymentPageStep.address;
+          _paymentFailure = null;
+        });
+      case ArkPaymentPageStep.review:
+        setState(() => _paymentStep = ArkPaymentPageStep.amount);
+    }
+  }
+
+  Widget _review(BuildContext context) => ArkOperationReviewPage(
+    data: const ArkOperationReviewData(
       loading: false,
       unavailable: false,
       canConfirm: true,
       failure: null,
-      rows: [
-        const BullDetailsTableItem(
-          label: 'Amount',
-          displayValue: '−150,000 sats',
-          mutedLabel: true,
-        ),
-        _reviewFees('−1,200 sats'),
-        const BullDetailsTableItem(
-          label: 'ID',
-          mutedLabel: true,
-          displayWidget: BullCopyValue(
-            value: 'atlas-vtxo-01',
-            copiedMessage: 'Copied',
-            textAlign: TextAlign.end,
-          ),
-        ),
-      ],
+      rows: [],
     ),
     copy: const ArkOperationReviewCopy(
       confirm: 'Confirm',
-      title: 'Review',
+      title: 'Send',
       review: 'Review',
       unavailable: 'Ark is unavailable. Try again.',
       loadingLabel: 'Loading Ark…',
     ),
-    header: const [
-      BullAmountHero(
-        amount: '148,800',
-        unit: 'sats',
-        sign: BullAmountSign.credit,
-        status: 'Net amount',
-      ),
-      Gap(BullSpacing.lg),
-    ],
-    onBack: _back,
+    // The internal transfer opens Ark's payment review, not a renewal quote.
+    header: _paymentReview(25000, demoArkBitcoinAddress),
+    onBack: () => AtlasLink.back(context),
     onRetry: null,
-    onConfirm: _demo,
+    onConfirm: () {},
   );
 
-  Widget _reviewFees(String value) => BullDetailsTableItem(
-    label: 'Fees',
-    mutedLabel: true,
-    displayWidget: BullTextLink(
-      text: value,
-      textAlign: TextAlign.end,
-      semanticsLabel: 'Fees: $value',
-      onTap: () => BullBottomSheet.show<void>(
-        context: context,
-        child: BullFeeSheet(
-          title: 'Fee details',
-          rows: [BullFeeLine(label: 'Network fees', value: value)],
-          total: BullFeeLine(label: 'Total fees', value: value),
-          explanation: '',
-        ),
-      ),
+  List<Widget> _paymentReview(int net, String destination) => [
+    ArkReviewAmount(
+      amount: FormatAmount.satsApprox(net),
+      unit: 'sats',
+      sign: BullAmountSign.debit,
+      fiat: '~${demoArkFiat(net)}',
     ),
+    ArkReviewTable(
+      items: [
+        const ArkReviewRow(label: 'From', value: 'Ark'),
+        if (destination.startsWith('lnbcrt'))
+          ArkReviewCopyRow(
+            label: 'To',
+            value: destination,
+            copiedMessage: _copied,
+          )
+        else
+          ArkReviewAddressRow(
+            label: 'To',
+            address: destination,
+            copyLabel: 'Copy',
+            copiedMessage: _copied,
+            shareLabel: 'Share',
+            onShare: () {},
+          ),
+        _reviewFees('−$_paymentFee sats', const [
+          (label: 'Network fees', value: '−$_paymentFee sats'),
+        ], explanation: 'Fee amounts shown are for this payment.'),
+        ArkReviewRow(
+          label: 'Total debit',
+          value: '−${FormatAmount.sats(net + _paymentFee)}',
+        ),
+      ],
+    ),
+  ];
+
+  Widget _reviewFees(
+    String value,
+    List<({String label, String value})> lines, {
+    String explanation = '',
+  }) => ArkReviewFeeRow(
+    label: 'Fees',
+    value: value,
+    total: value,
+    title: 'Fee details',
+    totalLabel: 'Total fees',
+    lines: lines,
+    explanation: explanation,
   );
 
-  Widget _vtxos() => ArkVtxosPage(
+  Widget _vtxos(BuildContext context) => ArkVtxosPage(
     data: ArkVtxosData(
       warning: null,
       emptyLabel: null,
-      noneLabel: 'No VTXOs in this category',
+      noneLabel: const [
+        'No VTXOs.',
+        'No active VTXOs.',
+        'Nothing is expiring soon.',
+        'No expired VTXOs.',
+        'No locked VTXOs.',
+      ][_filter],
       filters: [
         for (final (index, label) in [
-          'All (1)',
-          'Active (1)',
-          'Expiring (0)',
-          'Expired (0)',
-          'Locked (0)',
+          'All 1',
+          'Active 0',
+          'Expiring 1',
+          'Expired 0',
+          'Locked 0',
         ].indexed)
           ArkVtxoFilterData(
             index: index,
@@ -648,13 +748,13 @@ class _ArkFixtureState extends State<_ArkFixture> {
         detail: '1 VTXO · Next expiry in ~2 days',
       ),
       rows: [
-        if (_filter < 2)
+        if (_filter == 0 || _filter == 2)
           const ArkVtxoRowData(
-            id: 'atlas-vtxo-01',
+            id: _vtxo,
             amount: _balance,
-            status: 'Expires in ~2 days',
-            semantics: '150,000 sats, Expires in ~2 days',
-            tone: ArkVtxoTone.normal,
+            status: 'Expiring · in ~2 days',
+            semantics: '150,000 sats, Expiring · in ~2 days. Show details',
+            tone: ArkVtxoTone.expiring,
           ),
       ],
     ),
@@ -668,23 +768,34 @@ class _ArkFixtureState extends State<_ArkFixture> {
         ? ArkVtxoDetailsPage(
             data: const ArkVtxoDetailsData(
               amount: _balance,
-              headline: 'Expires in ~2 days',
+              headline: 'Expiring',
               warning: null,
-              note: 'Renewal extends the time before this VTXO expires.',
-              noteWarning: false,
+              note:
+                  'Less than $_renewalThresholdBlocks blocks left. Renew now so this VTXO does not expire.',
+              noteWarning: true,
               canRenew: true,
-              tone: ArkVtxoDetailTone.active,
+              tone: ArkVtxoDetailTone.expiring,
               rows: [
-                ArkVtxoDetailRowData(label: 'State', displayValue: 'Active'),
+                ArkVtxoDetailRowData(label: 'State', displayValue: 'Spendable'),
                 ArkVtxoDetailRowData(
                   label: 'Expires',
-                  displayValue: 'Block 720',
+                  displayValue: 'Block $_vtxoExpiryHeight',
+                ),
+                ArkVtxoDetailRowData(
+                  label: 'Blocks left',
+                  displayValue: '$_vtxoBlocksLeft (~2 days)',
                 ),
                 ArkVtxoDetailRowData(
                   label: 'VTXO ID',
-                  displayValue: 'atlas-vtxo-01',
-                  copyValue: 'atlas-vtxo-01',
-                  copiedMessage: 'Copied VTXO ID',
+                  displayValue: _vtxoDisplay,
+                  copyValue: _vtxo,
+                  copiedMessage: 'VTXO ID copied',
+                ),
+                ArkVtxoDetailRowData(
+                  label: 'Anchor point',
+                  displayValue: _vtxoDisplay,
+                  copyValue: _vtxo,
+                  copiedMessage: 'Anchor point copied',
                 ),
               ],
             ),
@@ -693,11 +804,11 @@ class _ArkFixtureState extends State<_ArkFixture> {
               vtxosRenew: 'Renew',
             ),
             onBack: () => setState(() => _vtxoDetails = false),
-            onRenew: _demo,
+            onRenew: () {},
           )
         : null,
-    onBack: _back,
-    onBoard: () => _open('ark-board'),
+    onBack: () => AtlasLink.back(context),
+    onBoard: () => AtlasLink.open(context, 'ark-board'),
     onFilter: (index) => setState(() => _filter = index),
     onOpen: (_) => setState(() => _vtxoDetails = true),
   );

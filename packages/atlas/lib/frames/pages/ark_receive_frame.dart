@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/ark_demo.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
@@ -25,10 +26,9 @@ class ArkReceiveFixture extends StatefulWidget {
 }
 
 class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
-  static const _address =
-      'ark1pwh9vsmezqqpharv69q4z8m6x364d5m5prnmcalcalq9pdmzw0y7mpveck4pcfhezqypczkrrj3lkx5ue4qrf4jc7ztpt9htdttmh2judhqnu7aue8p0y9mqkr4cq';
   final _controller = TextEditingController();
   bool _lightning = false;
+  bool _requestRejected = false;
   int? _requested;
   String _amount = '';
 
@@ -47,18 +47,18 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
       data: ArkReceiveData(
         lightning: _lightning,
         loading: false,
-        failure: null,
+        failure: _requestRejected ? 'Check the destination and amount.' : null,
         destination: !_lightning
-            ? _address
+            ? demoArkAddress
             : invoice
-            ? receiveInvoicePayload(requested).toLowerCase()
+            ? demoArkInvoice(requested)
             : null,
         destinationLabel: invoice ? 'Invoice' : 'Address',
         qrLabel: !_lightning
             ? 'Ark address'
             : invoice
             ? 'Lightning invoice'
-            : 'Unavailable',
+            : 'Unknown',
       ),
       copy: const ArkReceiveCopy(
         receive: 'Receive',
@@ -72,18 +72,26 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
           ? ArkReceiveAmountField(
               controller: _controller,
               readOnly: false,
-              equivalent: entered == null
-                  ? ''
-                  : '~${receiveFixtureAmount(entered).fiat}',
-              onAmountChanged: (text) => setState(() => _amount = text),
+              equivalent: entered == null ? '' : '~${demoArkFiat(entered)}',
+              onAmountChanged: (text) => setState(() {
+                _amount = text;
+                _requested = null;
+                _requestRejected = false;
+              }),
             )
           : null,
       facts: invoice
-          ? const ArkReviewFacts(
+          ? ArkReviewFacts(
               children: [
+                const ArkReviewFact(
+                  label: 'Fee (sats)',
+                  value: '$demoArkLightningReceiveFee',
+                ),
                 ArkReviewFact(
-                  label: 'Invoice expires',
-                  value: '2026-12-16 12:15:00.000',
+                  label: 'Net amount (sats)',
+                  value: '${requested - demoArkLightningReceiveFee}',
+                  detail:
+                      '~${demoArkFiat(requested - demoArkLightningReceiveFee)}',
                 ),
               ],
             )
@@ -93,11 +101,16 @@ class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
         if (_lightning == value) return;
         _lightning = value;
         _requested = null;
+        _requestRejected = false;
       }),
       onCopy: (value) => copyReceiveFixture(context, value),
-      onGenerate: entered == null || entered <= 0
+      onGenerate: _amount.isEmpty
           ? null
-          : () => setState(() => _requested = entered),
+          : () => setState(() {
+              final minimum = demoArkMinimumNet + demoArkLightningReceiveFee;
+              _requestRejected = entered == null || entered < minimum;
+              _requested = _requestRejected ? null : entered;
+            }),
     );
   }
 }
