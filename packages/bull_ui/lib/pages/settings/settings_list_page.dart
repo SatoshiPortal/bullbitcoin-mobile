@@ -75,26 +75,6 @@ class SettingsListRow extends StatelessWidget {
   }
 }
 
-class SettingsLanguageControl<T> extends StatelessWidget {
-  final T value;
-  final List<PickerChoice<T>> languages;
-  final ValueChanged<T> onChanged;
-
-  const SettingsLanguageControl({
-    super.key,
-    required this.value,
-    required this.languages,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullLanguagePicker<T>(
-    value: value,
-    languages: pickerItemsOf(languages),
-    onChanged: onChanged,
-  );
-}
-
 class SettingsPickerControl<T> extends StatelessWidget {
   final T value;
   final String tooltip;

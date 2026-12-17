@@ -16,6 +16,7 @@ class AmountInputModeSetting extends StatefulWidget {
 
 class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   bool _writing = false;
+  int _resetEpoch = 0;
 
   Future<void> _select(bool fiat) async {
     if (_writing) return;
@@ -24,7 +25,14 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
       fiat,
     );
     if (!mounted) return;
-    setState(() => _writing = false);
+    final failed = switch (result) {
+      Ok() => false,
+      Err() => true,
+    };
+    setState(() {
+      _writing = false;
+      if (failed) _resetEpoch++;
+    });
     if (result case Err(:final failure)) {
       BullSnackBar.show(context, message: failure.toTranslated(context));
     }
@@ -34,25 +42,20 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
     if (settings == null) return const SizedBox.shrink();
-    return SettingsListRow(
+    return SettingsSegmentedRow<bool>(
+      key: ValueKey<int>(_resetEpoch),
       icon: Icons.calculate_outlined,
       title: context.loc.amountInputTitle,
-      density: BullListRowDensity.compact,
-      trailing: IgnorePointer(
-        ignoring: _writing,
-        child: SettingsPickerControl<bool>(
-          tooltip: context.loc.amountInputTitle,
-          value: settings.startAmountsInFiat,
-          items: [
-            (value: false, label: context.loc.amountInputBitcoin),
-            (value: true, label: settings.currencyCode),
-          ],
-          onChanged: (fiat) {
-            if (fiat == settings.startAmountsInFiat) return;
-            _select(fiat);
-          },
-        ),
-      ),
+      value: settings.startAmountsInFiat,
+      enabled: !_writing,
+      options: [
+        (value: false, label: BitcoinUnit.btc.code),
+        (value: true, label: settings.currencyCode),
+      ],
+      onChanged: (fiat) {
+        if (fiat == settings.startAmountsInFiat) return;
+        _select(fiat);
+      },
     );
   }
 }

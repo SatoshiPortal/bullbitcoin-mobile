@@ -448,7 +448,6 @@ export 'pages/settings/settings_list_page.dart'
     show
         SettingsExperimentalFeatureRow,
         SettingsInlineLabel,
-        SettingsLanguageControl,
         SettingsListGroup,
         SettingsListPage,
         SettingsListRow,
