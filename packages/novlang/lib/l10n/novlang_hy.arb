@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Չհաջողվեց բեռնել ինքնաշխատ փոխանցման կարգավորումները",
   "app__autoswapUpdateSettingsError_apple": "Չհաջողվեց թարմացնել ինքնաշխատ փոխանցման կարգավորումները",
   "app__confirmLogoutMessage_apple": "Համոզվա՞ծ եք, որ ցանկանում եք դուրս գալ ձեր Bull Bitcoin հաշվից։ Հաշվի գործառույթներին հասանելիություն ունենալու համար ձեզ նորից անհրաժեշտ կլինի մուտք գործել։",
-  "app__notLoggedInMessage_apple": "Խնդրում ենք մուտք գործել ձեր Bull Bitcoin հաշիվ՝ հաշվի կարգավորումներին հասանելիություն ունենալու համար։",
   "app__sendSubmarineSwap_apple": "Ստորջրյա փոխանցում",
   "app__sendInitiatingSwap_apple": "Փոխանցումը սկսվում է...",
   "app__sendSwapDetails_apple": "Փոխանցման մանրամասներ",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Փոխանցման mnemonic",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Ջնջե՞լ փոխանցման mnemonic-ը",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Սա հեռացնում է փոխանցման գլխավոր բանալին անվտանգ պահոցից։ Հավելվածին հաջորդ անգամ անհրաժեշտ լինելու դեպքում այն կվերստացվի ձեր դրամապանակի seed-ից՝ նույն մատնահետքով։ Ընթացիկ փոխանցումների վրա դա չի ազդում։",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Փոխանցման mnemonic",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Ջնջե՞լ փոխանցման mnemonic-ը",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Ինքնաշխատ փոխանցման կարգավորումներ",
   "settings__settingsExchangeTitle_apple": "Հաշիվ",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Ինքնաշխատ փոխանցում",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin հաշվի հետ"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin հաշվի հետ",
+  "bull_exchange__exchangeSettingsTitle_apple": "Հաշիվ",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Հաշվի գործառույթներ",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Անջատե՞լ հաշվի գործառույթները։",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Չհաջողվեց կարդալ հաշվի մուտքի տվյալները։ Կրկին փորձեք կամ վերակայեք հաշվի հասանելիությունը։",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Չհաջողվեց կարդալ հաշվի հասանելիության կարգավորումները։ Կրկին փորձեք կամ վերակայեք դրանք։",
+  "bull_exchange__exchangeAccessReset_apple": "Վերակայել հաշվի հասանելիությունը",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Հաշվից դուրս գալը չի ավարտվել։ Ավարտեք այն նախքան հաշվի գործառույթները միացնելը։"
 }

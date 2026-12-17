@@ -865,10 +865,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "Čeština",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "Aplikaci se nepodařilo spustit. Zkuste ji úplně zavřít a znovu spustit. Pokud problém přetrvává, kontaktujte podporu a sdílejte své logy.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1317,10 +1313,6 @@
   "importColdcardSuccess": "Dovážené peněženky",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "Hledat",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "Obnovit peněženku",
   "@testBackupRecoverWallet": {
@@ -3616,10 +3608,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "Přihlaste se k účtu Bull Bitcoin pro přístup k nastavení výměny.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "Celkové poplatky ",
   "@swapTotalFees": {

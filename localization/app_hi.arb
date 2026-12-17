@@ -777,10 +777,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "लॉग-इन",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "ऐप स्टार्टअप में विफल रहा। पूरी तरह से एप्लिकेशन को रोकने और पुनः आरंभ करने की कोशिश करें। यदि त्रुटि बनी रहती है, तो अपने लॉग को समर्थन देने और साझा करने के लिए मुद्दे को रिपोर्ट करें।।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1266,10 +1262,6 @@
   "importColdcardSuccess": "कोल्डकार्ड वॉलेट आयातित",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "रद्द करना",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "वॉलेट को पुनर्प्राप्त करें",
   "@testBackupRecoverWallet": {
@@ -3726,10 +3718,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "कृपया एक्सचेंज सेटिंग्स तक पहुंचने के लिए अपने बुल बिटकॉइन खाते में लॉग इन करें।।",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "कुल शुल्क ",
   "@swapTotalFees": {

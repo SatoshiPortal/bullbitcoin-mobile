@@ -16,8 +16,7 @@ class ExchangeStatisticsFrame extends StatelessWidget {
       title: 'Statistics',
       noData: 'No statistics available',
       retry: 'Retry',
-      onBack: () =>
-          AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       onRetry: () {},
       data: const (

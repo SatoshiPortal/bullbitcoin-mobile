@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "فشل تحميل إعدادات التحويل التلقائي",
   "app__autoswapUpdateSettingsError_apple": "فشل تحديث إعدادات التحويل التلقائي",
   "app__confirmLogoutMessage_apple": "هل أنت متأكد أنك تريد تسجيل الخروج من حساب Bull Bitcoin؟ ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى ميزات الحساب.",
-  "app__notLoggedInMessage_apple": "يرجى تسجيل الدخول إلى حساب Bull Bitcoin للوصول إلى إعدادات الحساب.",
   "app__sendSubmarineSwap_apple": "تحويل غوّاصة",
   "app__sendInitiatingSwap_apple": "جارٍ بدء التحويل…",
   "app__sendSwapDetails_apple": "تفاصيل التحويل",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "الكلمات الاستذكارية للتحويل",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "حذف الكلمات الاستذكارية للتحويل؟",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "تؤدي هذه العملية إلى إزالة المفتاح الرئيسي للتحويل من التخزين الآمن. سيُشتق من جديد من seed محفظتك عند الحاجة إليه في المرة القادمة، بنفس البصمة. التحويلات الجارية لا تتأثر.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "الكلمات الاستذكارية للتحويل",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "حذف الكلمات الاستذكارية للتحويل؟",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "إعدادات التحويل التلقائي",
   "settings__settingsExchangeTitle_apple": "الحساب",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "التحويل التلقائي",
-  "settings__settingsPayjoinExchangeSection_apple": "مع حساب Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "مع حساب Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "الحساب",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "ميزات الحساب",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "هل تريد إيقاف ميزات الحساب؟",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "تعذّرت قراءة بيانات اعتماد الحساب. أعد المحاولة أو أعد ضبط الوصول إلى الحساب.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "تعذّرت قراءة إعدادات الوصول إلى الحساب. أعد المحاولة أو أعد ضبطها.",
+  "bull_exchange__exchangeAccessReset_apple": "إعادة ضبط الوصول إلى الحساب",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "لم يكتمل تسجيل الخروج. أكمل تسجيل الخروج قبل تفعيل ميزات الحساب."
 }

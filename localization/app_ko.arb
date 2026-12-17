@@ -776,10 +776,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "로그아웃",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "앱을 시작하지 못했습니다. 앱을 완전히 종료한 후 다시 시작해 보세요. 오류가 계속되면 지원팀에 문의하고 로그를 공유하세요.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1265,10 +1261,6 @@
   "importColdcardSuccess": "Coldcard 지갑 수입",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "이름 *",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "지갑 복구",
   "@testBackupRecoverWallet": {
@@ -3725,10 +3717,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "Bull Bitcoin 계정에 로그인하여 교환 설정을 액세스하십시오.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "총 요금 ",
   "@swapTotalFees": {

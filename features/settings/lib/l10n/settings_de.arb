@@ -127,7 +127,7 @@
   "settingsSearchBackupKeywords": "Sicherung|Wiederherstellung|Wallet wiederherstellen|Seed sichern",
   "settingsAppTitle": "App",
   "settingsWalletTitle": "Wallet",
-  "settingsExchangeTitle": "Handel",
+  "settingsExchangeTitle": "Börse",
   "bitcoinSettingsAutoTransferTitle": "Auto-Swap",
   "bitcoinSettingsElectrumServerTitle": "Electrum-Server-Einstellungen",
   "bitcoinSettingsMempoolServerTitle": "Mempool-Server-Einstellungen",

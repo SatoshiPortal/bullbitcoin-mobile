@@ -33,7 +33,6 @@ import 'settings_menu.dart';
 
 enum SettingsItemId {
   exchange,
-  exchangeAccountSettings,
   shortcuts,
   backup,
   startBackup,
@@ -167,10 +166,7 @@ extension SettingsItemsX on Iterable<SettingsItem> {
 /// gating and the platform-dependent exchange title are decided in exactly one
 /// place. Search depends on that: it surfaces items from every section at once,
 /// so a screen-local approximation of these flags would show the wrong rows.
-List<SettingsItem> settingsItemsOf(
-  BuildContext context, {
-  bool accountReady = false,
-}) {
+List<SettingsItem> settingsItemsOf(BuildContext context) {
   final isSuperuser = context.select(
     (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
   );
@@ -187,7 +183,6 @@ List<SettingsItem> settingsItemsOf(
     isSuperuser: isSuperuser,
     isDevModeEnabled: isDevModeEnabled,
     isSpWalletSetup: isSpWalletSetup,
-    accountReady: accountReady,
     environment: context.select(
       (SettingsCubit cubit) => cubit.state.storedSettings?.activeNetwork,
     ),
@@ -199,7 +194,6 @@ List<SettingsItem> buildSettingsItems({
   bool isSuperuser = false,
   bool isDevModeEnabled = false,
   bool isSpWalletSetup = false,
-  bool accountReady = false,
   required NetworkEnv? environment,
 }) {
   final english = SettingsLocalizationsEn();
@@ -361,22 +355,6 @@ List<SettingsItem> buildSettingsItems({
         ],
       ),
     ),
-    if (accountReady)
-      SettingsItem(
-        id: SettingsItemId.exchangeAccountSettings,
-        section: SettingsItemSection.root,
-        title: localization.settingsAccountSettingsTitle,
-        path: path(
-          SettingsItemSection.root,
-          localization.settingsAccountSettingsTitle,
-        ),
-        icon: Icons.account_circle_outlined,
-        open: ExchangeSettingsRoute.home.open,
-        keywords: [
-          localization.settingsAccountSettingsTitle,
-          english.settingsAccountSettingsTitle,
-        ],
-      ),
     SettingsItem(
       id: SettingsItemId.termsOfService,
       section: SettingsItemSection.root,
@@ -857,7 +835,6 @@ List<SettingsItem> buildSettingsItems({
   ].where((item) {
     final capability = switch (item.id) {
       SettingsItemId.exchange ||
-      SettingsItemId.exchangeAccountSettings ||
       SettingsItemId.testnetCredentials => NetworkCapability.exchange,
       SettingsItemId.payjoin => NetworkCapability.payjoin,
       SettingsItemId.ark => NetworkCapability.ark,

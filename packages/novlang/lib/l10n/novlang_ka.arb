@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "ავტომატური გადარიცხვის პარამეტრების ჩატვირთვა ვერ მოხერხდა",
   "app__autoswapUpdateSettingsError_apple": "ავტომატური გადარიცხვის პარამეტრების განახლება ვერ მოხერხდა",
   "app__confirmLogoutMessage_apple": "დარწმუნებული ხართ, რომ გსურთ გახვიდეთ თქვენი Bull Bitcoin ანგარიშიდან? ანგარიშის ფუნქციებზე წვდომისთვის ხელახლა მოგიწევთ სისტემაში შესვლა.",
-  "app__notLoggedInMessage_apple": "ანგარიშის პარამეტრებზე წვდომისთვის გთხოვთ შეხვიდეთ თქვენს Bull Bitcoin ანგარიშში.",
   "app__sendSubmarineSwap_apple": "წყალქვეშა გადარიცხვა (Submarine Transfer)",
   "app__sendInitiatingSwap_apple": "გადარიცხვის ინიცირება…",
   "app__sendSwapDetails_apple": "გადარიცხვის დეტალები",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "გადარიცხვების მნემონიკა",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "წაიშალოს გადარიცხვების მნემონიკა?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "ეს წაშლის გადარიცხვების მთავარ გასაღებს უსაფრთხო საცავიდან. ის ხელახლა მიიღება თქვენი საფულის seed-იდან, როცა აპს მომდევნო ჯერზე დასჭირდება, იმავე ანაბეჭდით. მიმდინარე გადარიცხვები არ შეიცვლება.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "გადარიცხვების მნემონიკა",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "წაიშალოს გადარიცხვების მნემონიკა?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "ავტომატური გადარიცხვის პარამეტრები",
   "settings__settingsExchangeTitle_apple": "ანგარიში",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "ავტომატური გადარიცხვა",
-  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin ანგარიშით"
+  "settings__settingsPayjoinExchangeSection_apple": "Bull Bitcoin ანგარიშით",
+  "bull_exchange__exchangeSettingsTitle_apple": "ანგარიში",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "ანგარიშის ფუნქციები",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "გამოირთოს ანგარიშის ფუნქციები?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "ანგარიშზე შესვლის მონაცემების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ანგარიშზე წვდომა.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "ანგარიშზე წვდომის პარამეტრების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ისინი.",
+  "bull_exchange__exchangeAccessReset_apple": "ანგარიშზე წვდომის განულება",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "ანგარიშიდან გამოსვლა არ დასრულებულა. დაასრულეთ გამოსვლა ანგარიშის ფუნქციების ჩართვამდე."
 }

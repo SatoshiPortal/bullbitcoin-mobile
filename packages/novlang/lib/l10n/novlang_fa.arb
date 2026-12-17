@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "بارگذاری تنظیمات انتقال خودکار ناموفق بود",
   "app__autoswapUpdateSettingsError_apple": "به‌روزرسانی تنظیمات انتقال خودکار ناموفق بود",
   "app__confirmLogoutMessage_apple": "آیا مطمئن هستید که می‌خواهید از حساب Bull Bitcoin خود خارج شوید؟ برای دسترسی به ویژگی‌های حساب باید دوباره وارد شوید.",
-  "app__notLoggedInMessage_apple": "لطفاً برای دسترسی به تنظیمات حساب، وارد حساب Bull Bitcoin خود شوید.",
   "app__sendSubmarineSwap_apple": "انتقال زیردریایی",
   "app__sendInitiatingSwap_apple": "در حال آغاز انتقال…",
   "app__sendSwapDetails_apple": "جزئیات انتقال",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "عبارت یادآور انتقال",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "عبارت یادآور انتقال حذف شود؟",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "این کار کلید اصلی انتقال را از حافظه امن حذف می‌کند. دفعه بعد که برنامه به آن نیاز داشته باشد، با همان اثر انگشت دوباره از seed کیف پول شما استخراج می‌شود. انتقال‌های در حال انجام تحت تأثیر قرار نمی‌گیرند.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "عبارت یادآور انتقال",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "عبارت یادآور انتقال حذف شود؟",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "تنظیمات انتقال خودکار",
   "settings__settingsExchangeTitle_apple": "حساب",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "انتقال خودکار",
-  "settings__settingsPayjoinExchangeSection_apple": "با حساب Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "با حساب Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "حساب",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "امکانات حساب",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "امکانات حساب غیرفعال شود؟",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "اطلاعات ورود به حساب شما خوانده نشد. دوباره تلاش کنید یا دسترسی به حساب را بازنشانی کنید.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "تنظیمات دسترسی به حساب خوانده نشد. دوباره تلاش کنید یا آن را بازنشانی کنید.",
+  "bull_exchange__exchangeAccessReset_apple": "بازنشانی دسترسی به حساب",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "خروج از حساب کامل نشده است. پیش از فعال‌کردن امکانات حساب، خروج را کامل کنید."
 }

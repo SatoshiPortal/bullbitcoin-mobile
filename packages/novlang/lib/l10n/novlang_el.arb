@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Αποτυχία φόρτωσης των ρυθμίσεων αυτόματης μεταφοράς",
   "app__autoswapUpdateSettingsError_apple": "Αποτυχία ενημέρωσης των ρυθμίσεων αυτόματης μεταφοράς",
   "app__confirmLogoutMessage_apple": "Είστε σίγουροι ότι θέλετε να αποσυνδεθείτε από τον λογαριασμό σας Bull Bitcoin; Θα χρειαστεί να συνδεθείτε ξανά για να αποκτήσετε πρόσβαση στις λειτουργίες του λογαριασμού.",
-  "app__notLoggedInMessage_apple": "Συνδεθείτε στον λογαριασμό σας Bull Bitcoin για να αποκτήσετε πρόσβαση στις ρυθμίσεις του λογαριασμού.",
   "app__sendSubmarineSwap_apple": "Υποβρύχια μεταφορά",
   "app__sendInitiatingSwap_apple": "Έναρξη μεταφοράς…",
   "app__sendSwapDetails_apple": "Λεπτομέρειες μεταφοράς",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Μνημονική φράση μεταφοράς",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Διαγραφή μνημονικής φράσης μεταφοράς;",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Αυτό αφαιρεί το κύριο κλειδί μεταφορών από την ασφαλή αποθήκευση. Θα παραχθεί ξανά από το seed του πορτοφολιού σας την επόμενη φορά που θα το χρειαστεί η εφαρμογή, με το ίδιο αποτύπωμα. Οι μεταφορές σε εξέλιξη δεν επηρεάζονται.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Μνημονική φράση μεταφοράς",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Διαγραφή μνημονικής φράσης μεταφοράς;",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Ρυθμίσεις αυτόματης μεταφοράς",
   "settings__settingsExchangeTitle_apple": "Λογαριασμός",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Αυτόματη μεταφορά",
-  "settings__settingsPayjoinExchangeSection_apple": "Με τον λογαριασμό Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Με τον λογαριασμό Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Λογαριασμός",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Λειτουργίες λογαριασμού",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Απενεργοποίηση λειτουργιών λογαριασμού;",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σου. Δοκίμασε ξανά ή επανάφερε την πρόσβαση στον λογαριασμό.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων πρόσβασης στον λογαριασμό. Δοκίμασε ξανά ή επανάφερέ τες.",
+  "bull_exchange__exchangeAccessReset_apple": "Επαναφορά πρόσβασης στον λογαριασμό",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Η αποσύνδεση δεν ολοκληρώθηκε. Ολοκλήρωσε την αποσύνδεση πριν ενεργοποιήσεις τις λειτουργίες του λογαριασμού."
 }

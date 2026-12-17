@@ -755,7 +755,7 @@ void main() {
       ]);
     });
 
-    test('a key that cannot be read keeps the exchange enabled', () async {
+    test('retry does not delete an unreadable key', () async {
       SharedPreferences.setMockInitialValues({
         'exchange_access': '{"enabled":true,"signOutPending":false}',
       });
@@ -775,6 +775,14 @@ void main() {
         repository.current,
         const ExchangeAccessCredentialUnreadable(ExchangeEnvironment.testnet),
       );
+      expect(await repository.resolve(), isA<Err>());
+      expect(
+        repository.current,
+        const ExchangeAccessCredentialUnreadable(ExchangeEnvironment.testnet),
+      );
+      verify(() => keys.readActiveApiKey(isTestnet: true)).called(2);
+      verifyNever(() => keys.deleteApiKey(isTestnet: false));
+      verifyNever(() => keys.deleteApiKey(isTestnet: true));
     });
   });
 }

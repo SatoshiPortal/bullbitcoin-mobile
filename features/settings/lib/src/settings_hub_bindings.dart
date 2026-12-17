@@ -1,8 +1,11 @@
+import 'package:bull_exchange/bull_exchange.dart';
 import 'package:exchange/exchange.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:settings/generated/l10n/settings_localizations.dart';
 
 import 'settings_menu.dart';
 
@@ -12,19 +15,55 @@ import 'settings_item.dart';
 abstract final class SettingsHubBindings {
   static SettingsMenu menuOf(BuildContext context) {
     final access = context.watch<ExchangeAccess?>();
-    final items = settingsItemsOf(
-      context,
-      accountReady:
-          access != null && ExchangeAvailability.canManageAccount(access),
+    final items = settingsItemsOf(context);
+    final isSuperuser = context.select(
+      (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
     );
     return (
       entries: [
         for (final item in items) item.hubEntry(homeIcon: item.assetIcon()),
+        ...exchangeSectionEntries(
+          context.loc,
+          access: access,
+          exchangeVisible: items.any(
+            (item) => item.id == SettingsItemId.exchange,
+          ),
+          websiteOnly: ExchangePlatform.current.websiteOnly(
+            isSuperuser: isSuperuser,
+          ),
+        ),
       ],
       appVersion: context.select(
         (SettingsCubit cubit) => cubit.state.appVersion,
       ),
     );
+  }
+
+  static Iterable<SettingsEntry> exchangeSectionEntries(
+    SettingsLocalizations loc, {
+    required ExchangeAccess? access,
+    required bool exchangeVisible,
+    required bool websiteOnly,
+  }) sync* {
+    if (!exchangeVisible || websiteOnly || access is! ExchangeAccessSignedIn) {
+      return;
+    }
+    for (final entry in exchangeSettingsSearchEntries(loc.localeName)) {
+      yield SettingsEntry(
+        id: 'exchange-${entry.id}',
+        title: entry.title,
+        breadcrumbs: [
+          loc.settingsScreenTitle,
+          loc.settingsExchangeTitle,
+          entry.groupTitle,
+          if (entry.title != entry.groupTitle) entry.title,
+        ],
+        icon: Icons.currency_exchange,
+        open: (context) =>
+            ExchangeAccessSettingsNavigation.open(context, group: entry.group),
+        keywords: entry.keywords,
+      );
+    }
   }
 
   static SettingsLabels labelsOf(BuildContext context) => (

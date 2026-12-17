@@ -8,24 +8,25 @@ abstract final class ExchangeAccountSheets {
   static Future<void> confirmDeletion(
     BuildContext context, {
     required Future<void> Function() onConfirm,
-  }) {
-    return _showConfirmation(
-      context,
-      kind: ExchangeAccountConfirmation.deletion,
-      onConfirm: onConfirm,
-    );
-  }
-
-  static Future<void> confirmLogout(
-    BuildContext context, {
-    required Future<void> Function() onConfirm,
-  }) {
-    return _showConfirmation(
-      context,
-      kind: ExchangeAccountConfirmation.signOut,
-      onConfirm: onConfirm,
-    );
-  }
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: Builder(
+      builder: (context) {
+        final loc = context.loc;
+        return ExchangeAccountDeletionSheet(
+          title: loc.deleteAccountConfirmationTitle,
+          description: loc.deleteAccountConfirmationDescription,
+          cancelLabel: loc.deleteAccountConfirmationCancel,
+          confirmLabel: loc.deleteAccountConfirmationDelete,
+          onCancel: () => Navigator.of(context).pop(),
+          onConfirm: () async {
+            Navigator.of(context).pop();
+            await onConfirm();
+          },
+        );
+      },
+    ),
+  );
 
   static Future<void> showDeletionRequested(BuildContext context) {
     return BullBottomSheet.show<void>(
@@ -39,49 +40,6 @@ abstract final class ExchangeAccountSheets {
             description: loc.deleteAccountSuccessDescription,
             closeLabel: loc.deleteAccountSuccessClose,
             onClose: () => Navigator.of(context).pop(),
-          );
-        },
-      ),
-    );
-  }
-
-  static Future<void> _showConfirmation(
-    BuildContext context, {
-    required ExchangeAccountConfirmation kind,
-    required Future<void> Function() onConfirm,
-  }) {
-    return BullBottomSheet.show<void>(
-      context: context,
-      child: Builder(
-        builder: (context) {
-          final loc = context.loc;
-          final (title, description, cancel, confirm) = switch (kind) {
-            ExchangeAccountConfirmation.deletion => (
-              loc.deleteAccountConfirmationTitle,
-              loc.deleteAccountConfirmationDescription,
-              loc.deleteAccountConfirmationCancel,
-              loc.deleteAccountConfirmationDelete,
-            ),
-            ExchangeAccountConfirmation.signOut => (
-              loc.logoutConfirmationTitle,
-              loc.logoutConfirmationDescription,
-              loc.logoutConfirmationCancel,
-              loc.logoutConfirmationLogout,
-            ),
-          };
-          return ExchangeAccountConfirmationSheet(
-            data: (
-              kind: kind,
-              title: title,
-              description: description,
-              cancelLabel: cancel,
-              confirmLabel: confirm,
-            ),
-            onCancel: () => Navigator.of(context).pop(),
-            onConfirm: () async {
-              Navigator.of(context).pop();
-              await onConfirm();
-            },
           );
         },
       ),

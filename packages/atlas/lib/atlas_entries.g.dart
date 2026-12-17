@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '2569fb2f1ee11a596b8082465da87490043a967e44eb5b10bdd0ec2f6620dc58';
+    '58a4c1ce146a920902b86d78151ba544d982d51d24e91e368fe26db70512926c';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1153,11 +1153,11 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
   AtlasEntry(
     id: 'exchange-access',
     flow: 'exchange',
-    title: 'Exchange access',
+    title: 'Exchange settings',
     kind: 'route',
     name: 'exchangeAccess',
     path: '/settings/exchange-access',
-    source: 'features/bull_exchange/lib/src/settings/exchange_access_settings_route.dart:30',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:82',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1167,7 +1167,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'accountInfo',
     path: '/settings/exchange-account-info',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:149',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:116',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1177,7 +1177,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'preferences',
     path: '/settings/exchange-app-settings',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:159',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:126',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1197,7 +1197,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'referrals',
     path: '/settings/exchange-referrals',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:144',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:111',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1207,18 +1207,18 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'security',
     path: '/settings/exchange-security',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:127',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:94',
     status: 'covered',
     note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
   ),
   AtlasEntry(
     id: 'exchange-settings',
     flow: 'exchange',
-    title: 'Exchange settings',
+    title: 'Exchange settings (existing deep link)',
     kind: 'route',
     name: 'home',
     path: '/settings/exchange-settings',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:106',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:88',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1228,7 +1228,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'statistics',
     path: '/settings/exchange-statistics',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:197',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:164',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1238,7 +1238,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'secureFileUpload',
     path: '/settings/secure-file-upload',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:148',
     status: 'placeholder',
     note: 'Exchange supplies the authenticated document status. Upload needs the platform file picker and an authenticated document submission.',
   ),

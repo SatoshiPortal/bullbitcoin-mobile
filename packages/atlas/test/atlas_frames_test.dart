@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
@@ -194,9 +195,10 @@ void main() {
         child: frameOf(id)(entryOf(id)),
       ),
     );
-    await tester.tap(find.text('Account Settings'));
+    await tester.tap(find.text('Exchange'));
     await tester.pumpAndSettle();
-    expect(_location(tester), entryOf('exchange-settings').path);
+    expect(_location(tester), entryOf('exchange-access').path);
+    expect(find.text('Account information'), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -510,7 +512,7 @@ void main() {
     'move-swap-restore': SwapRestorePage,
     'move-autoswap': AutoSwapSettingsPage,
     'exchange-buy-accelerate': ExchangeAcceleratePage,
-    'exchange-access': ExchangeAccessPage,
+    'exchange-access': ExchangeSettingsPage,
     'exchange-account-info': ExchangeAccountInfoPage,
     'exchange-app-settings': ExchangeAppSettingsPage,
     'exchange-auth': ExchangeAuthPage,
@@ -4459,11 +4461,11 @@ void main() {
   });
 
   const exchangeSettingsLinks = {
-    'Account Information': 'exchange-account-info',
-    'App Settings': 'exchange-app-settings',
-    'Default Bitcoin Wallets': 'exchange-default-wallets',
+    'Account information': 'exchange-account-info',
+    'Preferences': 'exchange-app-settings',
+    'Default Bitcoin wallets': 'exchange-default-wallets',
     'Referrals': 'exchange-referrals',
-    'Security Settings': 'exchange-security',
+    'Security': 'exchange-security',
     'Statistics': 'exchange-statistics',
   };
   for (final MapEntry(key: label, value: id) in exchangeSettingsLinks.entries) {
@@ -4520,6 +4522,7 @@ void main() {
   testWidgets('signed-in settings opens Recipients at Pay', (tester) async {
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.ensureVisible(find.text('Recipients'));
     await tester.tap(find.text('Recipients'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-pay').path);
@@ -4535,23 +4538,20 @@ void main() {
         .widgetList<BullSettingsEntryItem>(rows)
         .map((row) => row.title);
     expect(titles, [
-      'Account Information',
-      'Security Settings',
-      'Recipients',
-      'Transactions',
-      'Default Bitcoin Wallets',
-      'App Settings',
-      'Secure File Upload',
+      'Account information',
+      'Security',
       'Statistics',
       'Referrals',
-      'Log Out',
+      'Recipients',
+      'Default Bitcoin wallets',
+      'Transactions',
+      'Preferences',
+      'Secure file upload',
     ]);
-    for (final label in ['Account Information', 'Log Out']) {
+    for (final label in ['Account information', 'Secure file upload']) {
       final row = find.widgetWithText(BullSettingsEntryItem, label);
       await tester.ensureVisible(row);
       final context = tester.element(row);
-      expect(tester.getTopLeft(row).dx, 16);
-      expect(tester.getSize(row).width, 358);
       expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
       expect(
         tester.widget<Text>(find.text(label)).style,
@@ -4597,15 +4597,14 @@ void main() {
     });
   }
 
-  testWidgets('exchange sign-out feedback stays in the simulated phone', (
+  testWidgets('exchange sign-out recovery stays in the simulated phone', (
     tester,
   ) async {
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, AtlasFramePane(entry: entry));
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
+    await tester.tap(find.text('Signed in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
+    await tester.tap(find.text('Sign-out incomplete').last);
     await tester.pumpAndSettle();
     final toastAction = find.text('Finish signing out');
     expect(toastAction, findsOneWidget);
@@ -4613,9 +4612,7 @@ void main() {
       find.descendant(of: find.byType(AtlasPhoneFrame), matching: toastAction),
       findsOneWidget,
     );
-    await tester.tap(toastAction);
-    await tester.pumpAndSettle();
-    expect(_location(tester), entryOf('exchange-access').path);
+    expect(_location(tester), entry.path);
     expect(
       find.text(
         'Sign out is incomplete. Finish signing out before enabling exchange.',
@@ -4623,66 +4620,58 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Finish signing out'), findsOneWidget);
-    final access = tester.widget<ExchangeAccessPage>(
-      find.byType(ExchangeAccessPage),
+    final access = tester.widget<ExchangeSettingsPage>(
+      find.byType(ExchangeSettingsPage),
     );
     expect(access.enabled, isFalse);
-    await tester.pump(const Duration(seconds: 3));
+    expect(access.onChanged, isNull);
+    await tester.tap(toastAction);
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(toastAction, findsNothing);
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
   });
 
-  testWidgets('explicit access fixture overrides incomplete route state', (
+  testWidgets('changing the access fixture replaces incomplete recovery', (
     tester,
   ) async {
-    final entry = entryOf('exchange-settings');
-    await pumpFrame(
-      tester,
-      AtlasFramePane(
-        entry: entry,
-        shown: entryOf('exchange-access'),
-        fitWidth: true,
-      ),
-    );
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
+    final entry = entryOf('exchange-access');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    await tester.tap(find.text('Signed out'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Finish signing out'));
+    await tester.tap(find.text('Sign-out incomplete').last);
     await tester.pumpAndSettle();
     expect(find.text('Finish signing out'), findsOneWidget);
     expect(find.text('Sign-out incomplete'), findsOneWidget);
     await tester.tap(find.text('Sign-out incomplete'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enabled').last);
+    await tester.tap(find.text('Signed out').last);
     await tester.pumpAndSettle();
     expect(find.text('Finish signing out'), findsNothing);
     expect(find.text('Exchange features'), findsOneWidget);
     expect(
       tester
-          .widget<ExchangeAccessPage>(find.byType(ExchangeAccessPage))
+          .widget<ExchangeSettingsPage>(find.byType(ExchangeSettingsPage))
           .enabled,
       isTrue,
     );
   });
 
-  testWidgets('signed-out settings keeps sign-in behind account entries', (
-    tester,
-  ) async {
-    final entry = entryOf('exchange-settings');
-    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
-    await tester.tap(find.text('Signed in'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Signed out').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Log Out'), findsNothing);
-    await tester.tap(find.text('Account Information'));
-    await tester.pumpAndSettle();
-    expect(find.text('You Are Not Logged in'), findsOneWidget);
-    await tester.ensureVisible(find.text('LOGIN'));
-    await tester.tap(find.text('LOGIN'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entryOf('exchange-landing').path);
-  });
+  testWidgets(
+    'signed-out settings offers direct sign-in without account rows',
+    (tester) async {
+      final entry = entryOf('exchange-settings');
+      await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+      await tester.tap(find.text('Signed in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Signed out').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Account information'), findsNothing);
+      await tester.tap(find.text('Sign in or create an account'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf('exchange-auth').path);
+    },
+  );
 
   testWidgets('auth previews the native browsing state without a website', (
     tester,
@@ -4847,7 +4836,7 @@ void main() {
     expect(find.text('Account Deletion Requested'), findsNothing);
   });
 
-  testWidgets('exchange dashboard opens incomplete access and returns', (
+  testWidgets('exchange dashboard opens the merged settings and returns', (
     tester,
   ) async {
     final dashboard = entryOf('exchange-dashboard');
@@ -4857,22 +4846,29 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
-    await tester.tap(find.text('Account Settings'));
+    await tester.tap(find.text('Exchange'));
     await tester.pumpAndSettle();
-    final settings = entryOf('exchange-settings');
+    final settings = entryOf('exchange-access');
     expect(_location(tester), settings.path);
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
+    expect(find.text('Account information'), findsOneWidget);
+    final toggle = find.byType(BullSwitch);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
+    await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Finish signing out'));
+    expect(tester.widget<BullSwitch>(toggle).value, isTrue);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(_location(tester), '/settings/exchange-access');
-    expect(find.text('Finish signing out'), findsOneWidget);
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<BullSwitch>(toggle).value, isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in or create an account'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), settings.path);
+    expect(_location(tester), '/settings');
   });
 
   testWidgets('exchange dashboard links to limit order creation', (
@@ -4889,27 +4885,48 @@ void main() {
     expect(find.text('Not framed by the atlas'), findsOneWidget);
   });
 
-  testWidgets('signed-in Exchange settings offers to finish signing out', (
+  testWidgets('Exchange preview keeps unreadable distinct from signed out', (
     tester,
   ) async {
-    final entry = entryOf('exchange-settings');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    final logout = find.text('Log Out');
-    await tester.ensureVisible(logout);
-    await tester.tap(logout);
-    await tester.pumpAndSettle();
-    expect(find.text('Confirm Logout'), findsOneWidget);
-    await tester.tap(find.text('Logout'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entry.path);
-    expect(find.text("Sign out didn't finish on this device."), findsOneWidget);
-    await tester.tap(find.text('Finish signing out'));
-    await tester.pumpAndSettle();
-    // The Exchange fixture owns the access variant; its PR covers the
-    // incomplete state separately. This is the shared navigation contract.
-    expect(_location(tester), entryOf('exchange-access').path);
-    expect(find.byType(ExchangeAccessPage), findsOneWidget);
+    final entry = entryOf('exchange-access');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: {entry.id: 'unreadable'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(
+      find.text('Exchange access could not be read. Retry or reset it.'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<BullSwitch>(find.byType(BullSwitch)).onChanged,
+      isNull,
+    );
+    expect(find.text('Sign in or create an account'), findsNothing);
   });
+
+  testWidgets(
+    'Exchange preview retains the switch state when its route rebuilds',
+    (tester) async {
+      final entry = entryOf('exchange-access');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Turn off'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+
+      final page = tester.element(find.byType(ExchangeSettingsPage));
+      unawaited(
+        GoRouter.of(page).replace<void>('${entry.path}?preview=updated'),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    },
+  );
 
   testWidgets('exchange accelerate wait and Back return to the dashboard', (
     tester,

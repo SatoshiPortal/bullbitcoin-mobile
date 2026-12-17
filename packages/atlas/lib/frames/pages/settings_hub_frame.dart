@@ -30,7 +30,7 @@ class SettingsHubFrame extends StatelessWidget {
           queryParameters: {if (accountReady) 'accountReady': 'true'},
         ),
         entries: [
-          for (final item in settingsCatalogueFor(accountReady: accountReady))
+          for (final item in settingsCatalogue)
             if (item.home)
               SettingsHubEntry(
                 title: item.title,
@@ -43,7 +43,7 @@ class SettingsHubFrame extends StatelessWidget {
                   'source-code' => const SettingsSourceCodeIcon(),
                   _ => null,
                 },
-                onTap: () => item.open(context),
+                onTap: () => item.open(context, accountReady: accountReady),
               ),
         ],
         appVersion: _appVersion,

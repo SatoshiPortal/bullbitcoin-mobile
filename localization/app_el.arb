@@ -622,10 +622,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "Η εφαρμογή απέτυχε να ξεκινήσει. Δοκιμάστε να την κλείσετε εντελώς και να την επανεκκινήσετε. Αν το πρόβλημα συνεχιστεί, επικοινωνήστε με την υποστήριξη και μοιραστείτε τα logs σας.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1025,10 +1021,6 @@
   "importColdcardSuccess": "Coldcard πορτοφόλι εισαγόμενο",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "Ακύρωση",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "coreScreensTransferIdLabel": "ID ανταλλαγής",
   "@coreScreensTransferIdLabel": {
@@ -2845,10 +2837,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "Παρακαλούμε συνδεθείτε στο λογαριασμό Bitcoin της Bull σας για την πρόσβαση σε ρυθμίσεις ανταλλαγής.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "Ολοκληρωμένες χρεώσεις ",
   "@swapTotalFees": {

@@ -3,147 +3,211 @@ import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
 import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ExchangeSettingsFrame extends StatelessWidget {
-  final AtlasEntry entry;
+enum _Preview { signedIn, signedOut, disabled, unreadable, incomplete }
 
+class ExchangeSettingsFrame extends StatefulWidget {
+  final AtlasEntry entry;
   const ExchangeSettingsFrame({required this.entry, super.key});
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (context) {
-      final variant = AtlasFixtureVariants.of(context, entry.id);
-      final websiteOnly = variant == 'website-only';
-      final signedOut = variant == 'signed-out';
-      void signIn() => AtlasLink.open(context, 'exchange-landing');
-      void open(String target) {
-        if (signedOut) {
-          AtlasExchangeAccountOverlays.requireSignIn(
-            context,
-            title: 'You Are Not Logged in',
-            message: 'Please log in to your Bull Bitcoin account to access exchange settings.',
-            signInLabel: 'LOGIN',
-            onSignIn: signIn,
-          );
-        } else {
-          AtlasLink.open(context, target);
-        }
-      }
-
-      return ExchangeSettingsPage(
-        title: 'Exchange Settings',
-        entries: websiteOnly
-            ? const []
-            : [
-                (
-                  action: ExchangeSettingsAction.accountInformation,
-                  label: 'Account Information',
-                  onTap: () => open('exchange-account-info'),
-                ),
-                (
-                  action: ExchangeSettingsAction.security,
-                  label: 'Security Settings',
-                  onTap: () => open('exchange-security'),
-                ),
-                (
-                  action: ExchangeSettingsAction.recipients,
-                  label: 'Recipients',
-                  onTap: () => open('exchange-pay'),
-                ),
-                (
-                  action: ExchangeSettingsAction.transactions,
-                  label: 'Transactions',
-                  onTap: () => open('activity-exchange'),
-                ),
-                (
-                  action: ExchangeSettingsAction.defaultWallets,
-                  label: 'Default Bitcoin Wallets',
-                  onTap: () => open('exchange-default-wallets'),
-                ),
-                (
-                  action: ExchangeSettingsAction.appPreferences,
-                  label: 'App Settings',
-                  onTap: () => open('exchange-app-settings'),
-                ),
-                (
-                  action: ExchangeSettingsAction.secureUpload,
-                  label: 'Secure File Upload',
-                  onTap: () => open('exchange-secure-upload'),
-                ),
-                (
-                  action: ExchangeSettingsAction.statistics,
-                  label: 'Statistics',
-                  onTap: () => open('exchange-statistics'),
-                ),
-                (
-                  action: ExchangeSettingsAction.referrals,
-                  label: 'Referrals',
-                  onTap: () => open('exchange-referrals'),
-                ),
-                if (signedOut)
-                  (
-                    action: ExchangeSettingsAction.signIn,
-                    label: 'Log In',
-                    onTap: signIn,
-                  ),
-              ],
-        accountActions: signedOut
-            ? null
-            : [
-                if (websiteOnly)
-                  (
-                    action: ExchangeSettingsAction.deletion,
-                    label: 'Delete Account',
-                    onTap: () => _confirmDeletion(context),
-                  ),
-                (
-                  action: ExchangeSettingsAction.signOut,
-                  label: 'Log Out',
-                  onTap: () => _confirmLogout(context),
-                ),
-              ],
-      );
-    },
-  );
+  State<ExchangeSettingsFrame> createState() => _ExchangeSettingsFrameState();
 }
 
-Future<void> _confirmDeletion(BuildContext context) async {
-  final confirmed = await AtlasExchangeAccountOverlays.confirm(context, (
-    kind: ExchangeAccountConfirmation.deletion,
-    title: 'Delete Account',
-    description: 'This will send an account deletion request to our support team. Your account will be deleted within 5 working days.',
-    cancelLabel: 'Cancel',
-    confirmLabel: 'Delete Account',
-  ));
-  if (confirmed && context.mounted) {
-    await AtlasExchangeAccountOverlays.showDeletionRequested(context);
+class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
+  final _preview = ValueNotifier<(String, _Preview)?>(null);
+
+  @override
+  void dispose() {
+    _preview.dispose();
+    super.dispose();
   }
-}
 
-// The real account screen offers Exchange Access through its failed logout
-// snackbar, not through an additional row in the settings list.
-Future<void> _confirmLogout(BuildContext context) async {
-  final confirmed = await AtlasExchangeAccountOverlays.confirm(context, (
-    kind: ExchangeAccountConfirmation.signOut,
-    title: 'Confirm Logout',
-    description: 'Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.',
-    cancelLabel: 'Cancel',
-    confirmLabel: 'Logout',
-  ));
-  if (!confirmed || !context.mounted) return;
-  AtlasExchangeAccountOverlays.showIncompleteSignOut(
-    context,
-    message: 'Sign out didn\'t finish on this device.',
-    actionLabel: 'Finish signing out',
-    onAction: () {
-      AtlasLink.open(
+  @override
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: widget.entry,
+    builder: (context) {
+      final entry = widget.entry;
+      final ready =
+          GoRouterState.of(context).uri.queryParameters['accountReady'] ==
+          'true';
+      final variant = AtlasFixtureVariants.of(
         context,
-        'exchange-access',
-        queryParameters: {'signOutIncomplete': 'true'},
+        entry.id,
+        fallback: ready || entry.id == 'exchange-settings'
+            ? 'signed-in'
+            : 'signed-out',
+      );
+      return ValueListenableBuilder(
+        valueListenable: _preview,
+        builder: (context, change, _) {
+          final websiteOnly = variant == 'website-only';
+          final preview = switch (change) {
+            (final source, final preview) when source == variant => preview,
+            _ => switch (variant) {
+              'website-only' || 'signed-in' => _Preview.signedIn,
+              'unreadable' => _Preview.unreadable,
+              'sign-out-incomplete' => _Preview.incomplete,
+              'disabled' => _Preview.disabled,
+              _ => _Preview.signedOut,
+            },
+          };
+          void update(_Preview next) => _preview.value = (variant, next);
+          return ExchangeSettingsPage(
+            title: 'Exchange',
+            switchTitle: 'Exchange features',
+            switchSubtitle: 'Turning this off signs you out',
+            enabled:
+                preview == _Preview.signedIn || preview == _Preview.signedOut,
+            onChanged:
+                preview == _Preview.unreadable ||
+                    preview == _Preview.incomplete ||
+                    (websiteOnly && preview == _Preview.disabled)
+                ? null
+                : (enabled) async {
+                    if (enabled) {
+                      update(_Preview.signedOut);
+                      return;
+                    }
+                    final confirmed = await _confirmTurnOff(context);
+                    if (context.mounted && confirmed == true) {
+                      update(_Preview.disabled);
+                    }
+                  },
+            onBack: () =>
+                AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+            notices: [
+              if (preview == _Preview.incomplete)
+                (
+                  message: 'Sign out is incomplete. Finish signing out before enabling exchange.',
+                  tone: BullInfoTone.warning,
+                  primary: (
+                    label: 'Finish signing out',
+                    onPressed: () => update(_Preview.disabled),
+                  ),
+                  secondary: null,
+                ),
+              if (preview == _Preview.unreadable)
+                (
+                  message:
+                      'Exchange access could not be read. Retry or reset it.',
+                  tone: BullInfoTone.warning,
+                  primary: (label: 'Retry', onPressed: () {}),
+                  secondary: (
+                    label: 'Reset exchange access',
+                    onPressed: () async {
+                      final confirmed = await _confirmTurnOff(context);
+                      if (context.mounted && confirmed == true) {
+                        update(_Preview.disabled);
+                      }
+                    },
+                  ),
+                ),
+              if (websiteOnly)
+                (
+                  message: 'Cryptocurrency exchange services are not available in the Bull Bitcoin mobile application.',
+                  tone: BullInfoTone.info,
+                  primary: null,
+                  secondary: null,
+                ),
+            ],
+            signIn: preview == _Preview.signedOut && !websiteOnly
+                ? (
+                    label: 'Sign in or create an account',
+                    onPressed: () => AtlasLink.open(
+                      context,
+                      'exchange-auth',
+                      queryParameters: const {'from': 'settings'},
+                    ),
+                  )
+                : null,
+            sections: preview == _Preview.signedIn && !websiteOnly
+                ? _sections(context)
+                : const [],
+            accountActions: preview == _Preview.signedIn && websiteOnly
+                ? ExchangeDeleteAccountEntry(
+                    label: 'Delete Account',
+                    onTap: () =>
+                        AtlasExchangeAccountOverlays.requestDeletion(context),
+                  )
+                : null,
+          );
+        },
       );
     },
   );
+}
+
+Future<bool?> _confirmTurnOff(BuildContext context) =>
+    ExchangeDisableSheet.show(
+      context,
+      title: 'Turn off Exchange?',
+      message: 'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
+      cancel: 'Cancel',
+      turnOff: 'Turn off',
+    );
+
+List<ExchangeSettingsSection> _sections(BuildContext context) {
+  ExchangeSettingsEntry row(
+    String label,
+    IconData icon,
+    String destination, {
+    String? subtitle,
+  }) => (
+    label: label,
+    icon: icon,
+    subtitle: subtitle,
+    onTap: () => AtlasLink.open(context, destination),
+  );
+  return [
+    (
+      key: null,
+      title: 'Account',
+      entries: [
+        row(
+          'Account information',
+          Icons.account_circle_outlined,
+          'exchange-account-info',
+        ),
+        row(
+          'Security',
+          Icons.security,
+          'exchange-security',
+          subtitle: 'Password and 2FA on bullbitcoin.com',
+        ),
+        row('Statistics', Icons.bar_chart, 'exchange-statistics'),
+        row('Referrals', Icons.share_outlined, 'exchange-referrals'),
+      ],
+    ),
+    (
+      key: null,
+      title: 'Payments',
+      entries: [
+        row('Recipients', Icons.people_outline, 'exchange-pay'),
+        row(
+          'Default Bitcoin wallets',
+          Icons.account_balance_wallet_outlined,
+          'exchange-default-wallets',
+        ),
+        row('Transactions', Icons.receipt_long_outlined, 'activity-exchange'),
+      ],
+    ),
+    (
+      key: null,
+      title: 'Account settings',
+      entries: [
+        row(
+          'Preferences',
+          Icons.settings_outlined,
+          'exchange-app-settings',
+          subtitle: 'Language, currency, email',
+        ),
+        row('Secure file upload', Icons.upload_file, 'exchange-secure-upload'),
+      ],
+    ),
+  ];
 }

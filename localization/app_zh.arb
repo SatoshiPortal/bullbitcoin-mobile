@@ -1214,7 +1214,6 @@
       }
     }
   },
-  "notLoggedInMessage": "请登录在您的“Bu”账户中,以便进入交换环境.",
   "swapTotalFees": "总费用 ",
   "receiveContinue": "继续",
   "testBackupLastKnownVault": "密执安 不详:{timestamp}",
@@ -1343,8 +1342,6 @@
   "autoswapRecipientWalletRequired": "* E/CN.6/2009/1",
   "importWatchOnlyCancel": "Cancel",
   "exchangeSettingsSecuritySettingsTitle": "安全设置",
-  "logoutConfirmationCancel": "取消",
-  "logoutConfirmationLogout": "退出",
   "autoswapInfoSettingsButton": "配置设置",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"

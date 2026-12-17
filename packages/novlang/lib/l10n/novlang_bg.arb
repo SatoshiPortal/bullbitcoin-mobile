@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Неуспешно зареждане на настройките за автоматично прехвърляне",
   "app__autoswapUpdateSettingsError_apple": "Неуспешно актуализиране на настройките за автоматично прехвърляне",
   "app__confirmLogoutMessage_apple": "Сигурни ли сте, че искате да излезете от акаунта си в Bull Bitcoin? За да имате достъп до функциите на сметката, трябва да се впишете отново.",
-  "app__notLoggedInMessage_apple": "Моля, влезте в акаунта си в Bull Bitcoin, за да получите достъп до настройките на сметката.",
   "app__sendSubmarineSwap_apple": "Подводно прехвърляне",
   "app__sendInitiatingSwap_apple": "Започване на прехвърлянето…",
   "app__sendSwapDetails_apple": "Подробности за прехвърлянето",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Мнемоника за прехвърляне",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Да се изтрие ли мнемониката за прехвърляне?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Това премахва главния ключ за прехвърляне от защитеното хранилище. Той ще бъде извлечен отново от seed-а на портфейла ви следващия път, когато приложението го поиска, със същия отпечатък. Текущите прехвърляния не се засягат.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Мнемоника за прехвърляне",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Да се изтрие ли мнемониката за прехвърляне?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Настройки за автоматично прехвърляне",
   "settings__settingsExchangeTitle_apple": "Сметка",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Автоматично прехвърляне",
-  "settings__settingsPayjoinExchangeSection_apple": "Със сметката в Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Със сметката в Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Сметка",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Функции на акаунта",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Да изключиш ли функциите на акаунта?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Данните ти за вход в акаунта не могат да бъдат прочетени. Опитай отново или нулирай достъпа.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Настройките за достъп до акаунта не могат да бъдат прочетени. Опитай отново или ги нулирай.",
+  "bull_exchange__exchangeAccessReset_apple": "Нулирай достъпа до акаунта",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Излизането от акаунта не е завършено. Завърши го, преди да включиш функциите на акаунта."
 }
