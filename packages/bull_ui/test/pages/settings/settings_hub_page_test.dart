@@ -56,7 +56,7 @@ void main() {
       app(hub(onSearch: () => searches++, onCopyVersion: () => copies++)),
     );
 
-    await tester.tap(find.byKey(const Key('settings-search-bar')));
+    await tester.tap(find.byTooltip('Search settings'));
     expect(searches, 1);
 
     expect(find.text('Version 1.2.3'), findsOneWidget);
@@ -99,17 +99,17 @@ void main() {
     );
 
     expect(
-      tester.getSemantics(find.text('Settings')),
+      tester.getSemantics(find.bySemanticsLabel('Settings')),
       isSemantics(label: 'Settings', isHeader: true),
     );
-    final search = tester.getSemantics(
-      find.bySemanticsLabel('Search settings'),
-    );
-    expect(search.getSemanticsData().label, 'Search settings');
-    expect(search.getSemanticsData().tooltip, isEmpty);
+    final search = tester.getSemantics(find.byTooltip('Search settings'));
     expect(
       search,
-      isSemantics(label: 'Search settings', isButton: true, hasTapAction: true),
+      isSemantics(
+        tooltip: 'Search settings',
+        isButton: true,
+        hasTapAction: true,
+      ),
     );
     final row = tester.getSemantics(find.bySemanticsLabel('PIN settings'));
     expect(
