@@ -1,7 +1,12 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullBrandAssets, BullPickerChip, BullSevenTapAction, BullSwitch;
+    show
+        BullBrandAssets,
+        BullButton,
+        BullPickerChip,
+        BullSevenTapAction,
+        BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -359,6 +364,26 @@ void main() {
       await _revealSuperuserRows(tester);
       expect(find.text('Network'), findsOneWidget);
       expect(find.text('Metadata backup'), findsNothing);
+    });
+
+    testWidgets('scrolls into view above the pinned continue button', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await developerNetwork(tester);
+      await chooseTestnet(tester);
+
+      final tile = find.ancestor(
+        of: find.text('Metadata backup'),
+        matching: find.byType(ListTile),
+      );
+      final footer = find.widgetWithText(BullButton, 'CONTINUE');
+      expect(
+        tester.getBottomLeft(tile).dy,
+        lessThanOrEqualTo(tester.getTopLeft(footer).dy),
+      );
     });
 
     testWidgets('appears with a developer network, named and with its state', (

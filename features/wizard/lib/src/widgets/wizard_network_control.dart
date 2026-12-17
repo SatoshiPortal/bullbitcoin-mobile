@@ -182,17 +182,19 @@ class WizardSuperuserOptions extends StatelessWidget {
                 ),
               ),
             if (network != Environment.mainnet)
-              Semantics(
-                identifier: 'wizard.data_backup',
-                child: BullSettingsEntryItem(
-                  icon: Icons.cloud_upload_outlined,
-                  title: dataBackupTitle,
-                  subtitle: dataBackupDetail,
-                  contentPadding: EdgeInsets.zero,
-                  trailing: BullSwitch(
-                    value: dataBackup,
-                    semanticLabel: dataBackupTitle,
-                    onChanged: onDataBackupPicked,
+              _ScrollIntoViewOnAppear(
+                child: Semantics(
+                  identifier: 'wizard.data_backup',
+                  child: BullSettingsEntryItem(
+                    icon: Icons.cloud_upload_outlined,
+                    title: dataBackupTitle,
+                    subtitle: dataBackupDetail,
+                    contentPadding: EdgeInsets.zero,
+                    trailing: BullSwitch(
+                      value: dataBackup,
+                      semanticLabel: dataBackupTitle,
+                      onChanged: onDataBackupPicked,
+                    ),
                   ),
                 ),
               ),
@@ -201,4 +203,33 @@ class WizardSuperuserOptions extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Brings its child fully into view when it first appears, so a row added
+/// below the fold is not left cut by the pinned footer.
+class _ScrollIntoViewOnAppear extends StatefulWidget {
+  const _ScrollIntoViewOnAppear({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ScrollIntoViewOnAppear> createState() =>
+      _ScrollIntoViewOnAppearState();
+}
+
+class _ScrollIntoViewOnAppearState extends State<_ScrollIntoViewOnAppear> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
