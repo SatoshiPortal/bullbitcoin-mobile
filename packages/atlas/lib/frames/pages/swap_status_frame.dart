@@ -4,6 +4,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ class SwapStatusFrame extends StatefulWidget {
 
 class _SwapStatusFrameState extends State<SwapStatusFrame> {
   bool? _status;
+  var _statusHasOpened = false;
   var _unit = BitcoinUnit.sats;
 
   @override
@@ -30,6 +32,10 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
     builder: (context) => StatefulBuilder(
       builder: (context, refresh) {
         final location = GoRouterState.of(context);
+        final extra = location.extra;
+        final quote = extra is SwapQuoteFixture
+            ? extra
+            : const SwapQuoteFixture();
         final id = location.pathParameters['swapId'] ?? 'atlas-completed-swap';
         final returningHome =
             location.uri.queryParameters['returnHome'] == 'true';
@@ -42,13 +48,22 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
         );
         final preparing = state == 'pending';
         final failed = state == 'failed';
-        final complete = state == 'completed';
+        final adjusted = state == 'completed-adjusted';
+        final complete = state == 'completed' || adjusted;
+        final funded = complete || state == 'funded';
+        final observedCredit = complete && !quote.external
+            ? quote.credit - (adjusted ? 17 : 0)
+            : null;
+        final adjustment = observedCredit == null
+            ? 0
+            : quote.credit - observedCredit;
         final canSwitch =
             !MediaQuery.disableAnimationsOf(context) &&
             !MediaQuery.reduceMotionOf(context);
         final showingStatus =
             canSwitch &&
             (_status ?? location.uri.queryParameters['view'] != 'details');
+        if (showingStatus) _statusHasOpened = true;
         void close() {
           if (returningHome) {
             context.go(AtlasLink.locationOf('home-wallet'));
@@ -58,22 +73,34 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
         }
 
         final progress = transactionSwapProgress(
-          steps: const [
+          steps: [
             'Sending lockup',
             'Lockup sent',
             'Claimable',
             'Claim broadcast',
-            'Confirmed',
+            if (!quote.external) 'Confirmed',
           ],
           completed: complete
-              ? 4
-              : failed
+              ? (quote.external ? 3 : 4)
+              : failed || funded
               ? 1
               : 0,
           failedAt: failed ? 1 : null,
         );
-        final fiat = FormatAmount.fiat(124.481, 'CAD', simpleFormat: true);
-        final qualifier = complete
+        final magnitude = quote.external
+            ? quote.lockupAmount
+            : observedCredit ?? quote.credit;
+        final sign = quote.external
+            ? BullAmountSign.debit
+            : BullAmountSign.credit;
+        final fiat = FormatAmount.fiat(
+          magnitude * swapDemoCadPerBitcoin / 100000000,
+          'CAD',
+          simpleFormat: true,
+        );
+        final qualifier = quote.external
+            ? (funded ? null : 'Requested amount')
+            : observedCredit != null
             ? 'Credited to destination'
             : 'Expected credit';
         return TransactionDetailsStatusSwitcher(
@@ -81,7 +108,7 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
           statusTitle: 'Transaction status',
           loadingLabel: 'Loading',
           onClose: close,
-          statusData: showingStatus
+          statusData: _statusHasOpened
               ? TransactionPaymentStatusData(
                   network: .boltz,
                   direction: .outgoing,
@@ -92,14 +119,18 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                       : .sending,
                   progress: progress,
                   status: complete
-                      ? 'Confirmed'
+                      ? (quote.external ? 'Claim broadcast' : 'Confirmed')
                       : failed
                       ? 'Failed'
+                      : funded
+                      ? 'Lockup sent'
                       : 'Sending lockup',
-                  amountSat: 124481,
-                  amountSign: .credit,
+                  amountSat: magnitude,
+                  amountSign: sign,
                   fiatEquivalent: fiat,
-                  amountQualifier: complete
+                  amountQualifier: quote.external
+                      ? (funded ? null : 'Requested amount')
+                      : observedCredit != null
                       ? null
                       : 'Expected destination credit',
                 )
@@ -116,9 +147,9 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
             loadingLabel: 'Loading',
             hero: transactionDetailsBitcoinHero(
               context,
-              sats: 124481,
+              sats: magnitude,
               unit: _unit,
-              sign: .credit,
+              sign: sign,
               muted: false,
               fiat: fiat,
               status: qualifier,
@@ -135,7 +166,7 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                 value: 'Dec 16, 2026, 2:32 PM',
                 singleLine: true,
               ),
-              if (complete)
+              if (funded)
                 TransactionDetailsIdentifierRow(
                   label: 'Transaction ID',
                   value: activitySampleTxId,
@@ -153,16 +184,34 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                   value: id,
                   copiedMessage: activityCopiedMessage,
                 ),
-              const TransactionDetailsTextRow(
-                label: 'To wallet',
-                value: 'Instant payments',
-              ),
-              const TransactionDetailsTextRow(
-                label: 'From Secure Bitcoin',
-                value: '−125,400 sats',
-                wideLabel: true,
-              ),
-              if (complete)
+              if (!quote.external) ...[
+                TransactionDetailsTextRow(
+                  label: 'To wallet',
+                  value: quote.destinationWallet,
+                ),
+                TransactionDetailsTextRow(
+                  label: 'From ${quote.fromLabel}',
+                  value: swapDemoDebit(quote.debit),
+                  wideLabel: true,
+                ),
+              ] else
+                TransactionDetailsTextRow(
+                  label: 'From wallet',
+                  value: quote.fromLabel,
+                ),
+              if (quote.externalAddress case final address?)
+                TransactionDetailsIdentifierRow(
+                  label: 'Address',
+                  value: address,
+                  copyLabel: 'Copy',
+                  copiedMessage: activityCopiedMessage,
+                  transactionId: false,
+                  shareLabel: 'Share',
+                  onShare: () {},
+                  explorerLabel: 'View in explorer',
+                  onExplorer: () {},
+                ),
+              if (funded)
                 TransactionDetailsCopyRow(
                   label: 'Transfer ID',
                   value: id,
@@ -174,6 +223,8 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                     ? 'Completed'
                     : failed
                     ? 'Failed'
+                    : funded
+                    ? 'In Progress'
                     : 'Pending',
                 tone: complete
                     ? .success
@@ -181,27 +232,39 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
                     ? .error
                     : .warning,
               ),
-              const TransactionDetailsFeeRow(
+              TransactionDetailsFeeRow(
                 label: 'Fees',
                 title: 'Fee details',
                 fees: [
-                  (label: 'Lockup network fee', value: '−400 sats'),
-                  (label: 'Receive network fee', value: '−23 sats'),
-                  (label: 'Server network fees', value: '−178 sats'),
-                  (label: 'Swap fee', value: '−318 sats'),
+                  ...quote.feeLines,
+                  if (adjustment != 0)
+                    (
+                      label: 'Fee adjustment',
+                      value: adjustment > 0
+                          ? swapDemoDebit(adjustment)
+                          : swapDemoCredit(-adjustment),
+                    ),
                 ],
-                total: (label: 'Total fees', value: '−919 sats'),
+                total: (
+                  label: funded ? 'Total fees' : 'Estimated total fees',
+                  value: swapDemoDebit(quote.totalFees + adjustment),
+                ),
                 afterTotal: [
-                  (label: 'Original funding', value: '−125,000 sats'),
-                  (label: 'Expected credit', value: '+124,481 sats'),
+                  (
+                    label: 'Lockup amount',
+                    value: swapDemoDebit(quote.lockupAmount),
+                  ),
+                  if (observedCredit != null)
+                    (label: 'Received', value: swapDemoCredit(observedCredit)),
                 ],
                 explanation: 'Fee amounts shown are for this payment.',
               ),
             ],
             extras: [
-              if (preparing)
-                const TransactionDetailsNotice(
-                  message: 'Do not uninstall the app until the swap completes.\n\nOpen the app within 24 hours to complete your swap.\n\nSwap is not yet initialized.',
+              if (preparing || (funded && !complete))
+                TransactionDetailsNotice(
+                  message:
+                      'Do not uninstall the app until the swap completes.\n\nOpen the app within 24 hours to complete your swap.\n\n${preparing ? 'Swap is not yet initialized.' : "Waiting for swap provider's payment to receive confirmation. This may take a while to complete."}',
                   tone: .warning,
                 ),
               if (failed)

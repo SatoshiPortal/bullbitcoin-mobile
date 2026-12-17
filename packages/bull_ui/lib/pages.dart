@@ -215,6 +215,7 @@ export 'pages/move/swap_page.dart'
         SwapCurrencyQuote,
         SwapDestinationFields,
         SwapExternalDestinationFields,
+        SwapFormErrorContent,
         SwapPage,
         SwapWalletField,
         SwapWalletOption;

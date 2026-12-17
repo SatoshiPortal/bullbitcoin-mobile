@@ -17,6 +17,20 @@ import 'package:material_ui/material_ui.dart'
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 typedef SwapWalletOption<T> = ({T value, String label, ImageProvider logo});
+
+class SwapFormErrorContent extends StatelessWidget {
+  final String message;
+
+  const SwapFormErrorContent({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    message,
+    style: context.bullType.label.copyWith(color: context.appColors.error),
+    maxLines: 4,
+  );
+}
+
 typedef SwapCurrencyQuote = ({
   String code,
   int decimals,

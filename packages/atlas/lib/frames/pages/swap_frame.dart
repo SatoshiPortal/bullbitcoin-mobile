@@ -1,10 +1,19 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/receive_fixture.dart' show receiveQuotes;
+import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show AssetImage, MaterialLocalizations, StatefulBuilder, TextInputType;
+    show
+        AssetImage,
+        MaterialLocalizations,
+        StatefulBuilder,
+        TextInputType,
+        TimeOfDay;
 import 'package:primitives/primitives.dart';
 
 class SwapFrame extends StatefulWidget {
@@ -35,16 +44,98 @@ class _SwapFrameState extends State<SwapFrame> {
   var _exact = false;
   var _max = false;
   var _rbf = true;
-  var _matchesQuote = true;
+  var _amountValid = true;
+  var _busy = false;
+  String? _creationError;
+  String? _conversion;
   var _external = false;
   var _address = '';
+  String? _variant;
+
+  bool get _fromLiquid => _from == 'liquid';
+  int get _amountSat =>
+      Sats.tryParseBitcoin(_amount.text, BitcoinUnit.sats)?.value.toInt() ?? 0;
 
   void _reverse() {
     final previous = _from;
     _from = _to;
     _to = previous;
-    _max = false;
+    if (_max) {
+      _amount.text = '${SwapQuoteFixture.maxAmount(_fromLiquid)}';
+    }
+    _creationError = null;
   }
+
+  Future<void> _prepare(
+    BuildContext context,
+    void Function(VoidCallback) refresh,
+    SwapQuoteFixture quote,
+  ) async {
+    if (_busy) return;
+    refresh(() {
+      _busy = true;
+      _creationError = null;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!context.mounted || !mounted) {
+      _busy = false;
+      return;
+    }
+    if (_amountSat != quote.amount ||
+        _fromLiquid != quote.fromLiquid ||
+        _exact != quote.receiveExact ||
+        _rbf != quote.rbf ||
+        (_external ? _address.trim() : null) != quote.externalAddress) {
+      refresh(() => _busy = false);
+      return;
+    }
+    final problem = switch (quote) {
+      SwapQuoteFixture(:final externalAddress, :final fromLiquid)
+          when externalAddress != null &&
+              externalAddress != SwapQuoteFixture.address(fromLiquid) =>
+        'Failed to create swap.',
+      SwapQuoteFixture(:final debit, :final fromLiquid)
+          when debit > SwapQuoteFixture.balance(fromLiquid) =>
+        'Insufficient Funds',
+      _ => null,
+    };
+    refresh(() {
+      _busy = false;
+      _creationError = problem;
+    });
+    if (problem == null) {
+      context.push(AtlasLink.locationOf('move-swap-confirm'), extra: quote);
+    }
+  }
+
+  void _openAddress(BuildContext context, String address) =>
+      ReceiveAddressDetailDialog.show(
+        context,
+        builder: (context) {
+          void copyAndClose(String value) {
+            copyWithFeedback(context, value, 'Copied to clipboard');
+            Navigator.pop(context);
+          }
+
+          return ReceiveAddressDetailDialog(
+            data: address,
+            clipboardText: address,
+            copy: const (
+              title: 'Address',
+              addressTab: 'Address',
+              paymentUriTab: 'Payment URI',
+              copy: 'Tap to copy',
+              copyLink: 'Copy link',
+              viewInExplorer: 'View in explorer',
+            ),
+            getExplorerUrl: () async =>
+                'https://explorer.example.invalid/address/$address',
+            onCopy: copyAndClose,
+            onCopyLink: copyAndClose,
+            onOpenLink: (_) => Navigator.pop(context),
+          );
+        },
+      );
 
   @override
   void dispose() {
@@ -58,11 +149,38 @@ class _SwapFrameState extends State<SwapFrame> {
     initialParentEntryId: 'home-wallet',
     builder: (context) => StatefulBuilder(
       builder: (context, refresh) {
-        final liquid = _from == 'liquid';
-        final max = liquid ? 274500 : 339600;
+        final liquid = _fromLiquid;
+        final variant = AtlasFixtureVariants.of(context, widget.entry.id);
+        if (_variant != variant) {
+          _variant = variant;
+          _external = variant != 'internal';
+          _exact = _external && !_max;
+          _address = switch (variant) {
+            'external-valid' => SwapQuoteFixture.address(liquid),
+            'external-invalid' => 'not-an-address',
+            _ => '',
+          };
+          _creationError = null;
+        }
+        final max = SwapQuoteFixture.maxAmount(liquid);
+        final balance = SwapQuoteFixture.balance(liquid);
+        final amount = _amountSat;
+        final normalizedAddress = _address.trim();
+        final recognized =
+            normalizedAddress == SwapQuoteFixture.address(liquid);
+        final addressKind = liquid ? 'Bitcoin address' : 'Liquid address';
+        final amountError = switch (amount) {
+          _ when amount > balance => 'Insufficient Funds',
+          _ when amount > 0 && amount < SwapQuoteFixture.minimum =>
+            'Amount is below minimum swap amount: ${SwapQuoteFixture.minimum} sats',
+          _ when amount > SwapQuoteFixture.maximum =>
+            'Amount exceeds maximum swap amount: ${SwapQuoteFixture.maximum} sats',
+          _ => null,
+        };
         return SwapPage(
           title: 'Swap',
           doneLabel: 'Done',
+          loading: _busy,
           description: 'Swap Bitcoin seamlessly between your wallets. Only keep funds in the Instant Payment Wallet for day-to-day spending.',
           transferMode: (
             label: _external ? 'External Swap' : 'Internal Swap',
@@ -70,7 +188,8 @@ class _SwapFrameState extends State<SwapFrame> {
             onChanged: (value) => refresh(() {
               _external = value;
               if (!value) _address = '';
-              _exact = value;
+              _exact = value && !_max;
+              _creationError = null;
             }),
           ),
           from: SwapWalletField(
@@ -91,7 +210,10 @@ class _SwapFrameState extends State<SwapFrame> {
                     hint: 'Enter external wallet address',
                     enabled: true,
                     keyboardType: TextInputType.text,
-                    onChanged: (value) => refresh(() => _address = value),
+                    onChanged: (value) => refresh(() {
+                      _address = value;
+                      _creationError = null;
+                    }),
                     pasteLabel: MaterialLocalizations.of(context)
                         .pasteButtonLabel,
                     scanLabel: 'Scan',
@@ -99,6 +221,23 @@ class _SwapFrameState extends State<SwapFrame> {
                     onPaste: () {},
                     onScan: () {},
                     onClear: () => refresh(() => _address = ''),
+                    validAddress: recognized
+                        ? ReceiveAddressText(
+                            normalizedAddress,
+                            style: context.bullType.body,
+                            onOpen: () =>
+                                _openAddress(context, normalizedAddress),
+                            onCopy: () => copyWithFeedback(
+                              context,
+                              normalizedAddress,
+                              'Copied to clipboard',
+                            ),
+                          )
+                        : null,
+                    kind: recognized ? addressKind : null,
+                    error: normalizedAddress.isEmpty || recognized
+                        ? null
+                        : 'Please enter a valid $addressKind',
                   ),
                 )
               : SwapDestinationFields(
@@ -119,40 +258,62 @@ class _SwapFrameState extends State<SwapFrame> {
             label: 'Amount',
             canonicalUnit: BitcoinUnit.sats,
             amountController: _amount,
-            readOnly: false,
+            readOnly: _busy,
             defaultCurrencyCode: 'CAD',
             isLiquid: liquid,
             isMax: _max,
             maxLoading: false,
             maxAmountSat: BigInt.from(max),
             currencies: [
-              (
-                code: 'CAD',
-                decimals: 2,
-                price: 100000,
-                priceAt: DateTime.utc(2026, 12, 16, 14, 32),
-              ),
+              for (final currency in receiveQuotes)
+                (
+                  code: currency.code,
+                  decimals: currency.decimals,
+                  price: swapDemoFiatRates[currency.code],
+                  priceAt: swapDemoQuoteTime,
+                ),
             ],
+            error: amountError,
             onEntryChanged: (entry) {
-              if (!entry.isEdit) return;
+              if (_busy || (!entry.isEdit && _amountValid == entry.isValid)) {
+                return;
+              }
               refresh(() {
+                _amountValid = entry.isValid;
+                if (!entry.isEdit) return;
                 _max = false;
-                _matchesQuote =
-                    entry.isValid && entry.sats == BigInt.from(125000);
+                _creationError = null;
+                _conversion = switch (entry) {
+                  BullAmountInputValue(
+                    :final price?,
+                    :final priceAt?,
+                    :final text,
+                    :final currencyCode,
+                  )
+                      when entry.isValid && price > 0 =>
+                    'You entered $text $currencyCode · rate of ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(priceAt.toLocal()), alwaysUse24HourFormat: true)}',
+                  _ => null,
+                };
               });
             },
           ),
           balance: SwapAvailableBalance(
             label: 'Available balance',
-            balance: FormatAmount.sats(liquid ? 275000 : 340000),
+            balance: FormatAmount.sats(balance),
             maxLabel: 'MAX',
             onMax: () => refresh(() {
               _max = true;
               _exact = false;
-              _matchesQuote = false;
+              _amountValid = true;
+              _creationError = null;
+              _conversion = null;
               _amount.text = '$max';
             }),
           ),
+          error: switch (_creationError) {
+            final message? => SwapFormErrorContent(message: message),
+            null => null,
+          },
           feeMode: (
             label: _exact
                 ? 'Receive exact amount'
@@ -184,10 +345,21 @@ class _SwapFrameState extends State<SwapFrame> {
                   ),
                 ),
           continueLabel: 'Continue',
-          // A deterministic quote cannot stand in for other routes or amounts.
-          onContinue: _matchesQuote && !liquid && !_external && !_exact && _rbf
-              ? () => AtlasLink.open(context, 'move-swap-confirm')
-              : null,
+          onContinue:
+              _busy || !_amountValid || amountError != null || amount <= 0
+              ? null
+              : () => _prepare(
+                  context,
+                  refresh,
+                  SwapQuoteFixture(
+                    amount: amount,
+                    fromLiquid: liquid,
+                    receiveExact: _exact,
+                    rbf: _rbf,
+                    externalAddress: _external ? normalizedAddress : null,
+                    conversion: _conversion,
+                  ),
+                ),
         );
       },
     ),

@@ -15,6 +15,7 @@ class AutoSwapSettingsFrame extends StatefulWidget {
 }
 
 class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
+  static const _minimumSats = 50000;
   bool _enabled = true;
   bool _btc = false;
   String _target = '50000';
@@ -29,12 +30,26 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
         : ConvertAmount.btcToSats(double.tryParse(raw) ?? 0).toString();
   }
 
+  String _balanceInput(String raw) =>
+      _btc ? raw : raw.replaceAll(RegExp(r'[^\d]'), '');
+
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
         final unit = _btc ? 'BTC' : 'sats';
+        final bitcoinUnit = _btc ? BitcoinUnit.btc : BitcoinUnit.sats;
+        final target =
+            Sats.tryParseBitcoin(_target, bitcoinUnit)?.value ?? BigInt.zero;
+        final trigger =
+            Sats.tryParseBitcoin(_maximum, bitcoinUnit)?.value ?? BigInt.zero;
+        final targetTooLow =
+            target > BigInt.zero && target < BigInt.from(_minimumSats);
+        final triggerTooLow =
+            target > BigInt.zero &&
+            trigger > BigInt.zero &&
+            trigger < target * BigInt.two;
         void toggleUnit() => setPageState(() {
           _btc = !_btc;
           _target = _convert(_target, toBtc: _btc);
@@ -52,20 +67,26 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
             value: _target,
             unit: unit,
             onToggleUnit: toggleUnit,
-            error: null,
+            error: targetTooLow
+                ? 'Minimum balance threshold is ${_btc ? ConvertAmount.satsToBtc(_minimumSats) : _minimumSats} $unit'
+                : null,
             description: 'Your instant payment wallet balance will return to this target balance after an autoswap.',
             focusNode: null,
-            onChanged: (value) => setPageState(() => _target = value),
+            onChanged: (value) =>
+                setPageState(() => _target = _balanceInput(value)),
           ),
           triggerBalance: (
             label: 'Maximum Instant Wallet Balance',
             value: _maximum,
             unit: unit,
             onToggleUnit: toggleUnit,
-            error: null,
+            error: triggerTooLow
+                ? 'Maximum balance must be at least 2x the target balance'
+                : null,
             description: 'Autoswap will trigger when your balance goes above this maximum balance.',
             focusNode: null,
-            onChanged: (value) => setPageState(() => _maximum = value),
+            onChanged: (value) =>
+                setPageState(() => _maximum = _balanceInput(value)),
           ),
           maximumFee: (
             label: 'Max Swap Fee',

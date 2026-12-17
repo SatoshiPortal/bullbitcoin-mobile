@@ -1,5 +1,4 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -139,16 +138,13 @@ class SwapPageState extends State<SwapView> {
             : null,
         error: swapFailure == null && creationError == null
             ? null
-            : Text(
-                swapFailure?.toTranslated(context) ??
+            : SwapFormErrorContent(
+                message:
+                    swapFailure?.toTranslated(context) ??
                     (creationError is InsufficientFundsSwapException
                         ? copy.swapInsufficientFunds
                         : copy.sendErrorSwapCreationFailed),
                 key: _errorKey,
-                style: context.bullType.label.copyWith(
-                  color: context.appColors.error,
-                ),
-                maxLines: 4,
               ),
         feeMode: state.shouldShowReceiveExactAmount
             ? (

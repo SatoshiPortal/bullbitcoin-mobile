@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
@@ -18,6 +19,27 @@ class _SwapSettingsFrameState extends State<SwapSettingsFrame> {
   static const _host = 'api.boltz.exchange/v2';
   var _fallback = false;
   var _tested = false;
+  var _testing = false;
+
+  Future<void> _test(
+    BuildContext context,
+    void Function(VoidCallback) refresh,
+  ) async {
+    if (_testing) return;
+    refresh(() {
+      _testing = true;
+      _tested = false;
+    });
+    await simulateAtlasRefresh();
+    if (!context.mounted || !mounted) {
+      _testing = false;
+      return;
+    }
+    refresh(() {
+      _testing = false;
+      _tested = true;
+    });
+  }
 
   Future<void> _edit(BuildContext context) {
     var address = '';
@@ -72,10 +94,10 @@ class _SwapSettingsFrameState extends State<SwapSettingsFrame> {
           host: 'Default',
           onEdit: () => _edit(context),
           test: SwapServerTestContent(
-            label: 'Test connection',
+            label: _testing ? 'Testing…' : 'Test connection',
             host: _host,
-            testing: false,
-            onTest: () => refresh(() => _tested = true),
+            testing: _testing,
+            onTest: _testing ? null : () => _test(context, refresh),
             outcome: _tested
                 ? (
                     answered: true,
