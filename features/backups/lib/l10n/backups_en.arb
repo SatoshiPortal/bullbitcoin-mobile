@@ -47,11 +47,11 @@
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
   },
-  "backupSettingsNotTested": "Not Tested",
+  "backupSettingsNotTested": "Not tested",
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "backupSettingsTestBackup": "Test Backup",
+  "backupSettingsTestBackup": "Test backup",
   "@backupSettingsTestBackup": {
     "description": "Button text to test existing backup"
   },
@@ -59,7 +59,7 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsViewVaultKey": "View Vault Key",
+  "backupSettingsViewVaultKey": "Vault key",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },
@@ -227,7 +227,7 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "transactionHistoryTitle": "Transaction History",
+  "transactionHistoryTitle": "Transaction history",
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"
   },

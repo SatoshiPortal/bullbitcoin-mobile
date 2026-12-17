@@ -31,7 +31,7 @@
   "bitcoinSettingsTestnetModeTitle": "Testnet-Modus",
   "logSettingsLogsTitle": "Protokolle",
   "currencySettingsDefaultFiatCurrencyLabel": "Standard-Fiatwährung",
-  "walletSettingsImportWalletTitle": "Wallet importieren",
+  "walletSettingsImportWalletTitle": "Wallet hinzufügen",
   "settingsServiceStatusTitle": "Status",
   "settingsSecurityPinTitle": "Sicherheits-PIN",
   "backupSettingsLabelsButton": "Labels",

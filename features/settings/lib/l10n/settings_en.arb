@@ -152,7 +152,7 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "settingsTermsOfServiceTitle": "Terms of Service",
+  "settingsTermsOfServiceTitle": "Terms of service",
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
@@ -192,11 +192,11 @@
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
   },
-  "walletSettingsImportWalletTitle": "Import Wallet",
+  "walletSettingsImportWalletTitle": "Add a wallet",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Broadcast Transaction",
+  "bitcoinSettingsBroadcastTransactionTitle": "Broadcast a transaction",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -272,7 +272,7 @@
   "@backupSettingsRecoverBullSettings": {
     "description": "Button text for Recoverbull"
   },
-  "transactionHistoryTitle": "Transaction History",
+  "transactionHistoryTitle": "Transaction history",
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"
   },
@@ -288,7 +288,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "Tor Settings",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -540,11 +540,11 @@
   "@bitcoinSettingsAutoTransferTitle": {
     "description": "Bitcoin settings list entry for automatic transfers"
   },
-  "bitcoinSettingsElectrumServerTitle": "Electrum Server",
+  "bitcoinSettingsElectrumServerTitle": "Electrum servers",
   "@bitcoinSettingsElectrumServerTitle": {
     "description": "Bitcoin settings list entry for Electrum server configuration"
   },
-  "bitcoinSettingsMempoolServerTitle": "Mempool Server",
+  "bitcoinSettingsMempoolServerTitle": "Mempool server",
   "@bitcoinSettingsMempoolServerTitle": {
     "description": "Bitcoin settings list entry for Mempool server configuration"
   },
