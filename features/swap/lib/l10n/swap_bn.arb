@@ -477,5 +477,14 @@
   "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
   "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
   "transactionDetailLabelTransferFee": "সোয়াপ ফি",
-  "swapConfirmFees": "ফি"
+  "swapConfirmFees": "ফি",
+  "swapSettingsSubtitle": "অটো সোয়াপ, রাউটিং, পুনরুদ্ধার",
+  "swapSettingsAutoSwap": "অটো সোয়াপ",
+  "swapSettingsAutoSwapDescription": "ব্যালেন্স বেড়ে গেলে Instant (Liquid) থেকে বিটকয়েনে তহবিল সরান",
+  "swapSettingsAutoSwapSummary": "{trigger} ছাড়ালে → রাখুন {target} · সর্বোচ্চ {fee} · {wallet}",
+  "swapSettingsRouting": "রাউটিং",
+  "swapSettingsProviderOverride": "প্রদানকারী নির্বাচন",
+  "swapSettingsRecovery": "পুনরুদ্ধার",
+  "swapSettingsRecover": "একটি সোয়াপ পুনরুদ্ধার করুন",
+  "swapSettingsRoutingRecoverySubtitle": "রাউটিং, পুনরুদ্ধার"
 }

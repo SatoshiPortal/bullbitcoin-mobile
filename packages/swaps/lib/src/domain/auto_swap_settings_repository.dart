@@ -6,5 +6,9 @@ import 'entities/auto_swap.dart';
 abstract interface class AutoSwapSettingsRepository {
   Future<AutoSwap> getAutoSwapParams(LiquidNetwork network);
 
-  Future<void> updateAutoSwapParams(LiquidNetwork network, AutoSwap params);
+  Future<void> updateAutoSwapParams(
+    LiquidNetwork network,
+    AutoSwap params, {
+    bool Function()? canCommit,
+  });
 }

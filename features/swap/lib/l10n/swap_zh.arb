@@ -205,5 +205,14 @@
   "transactionLabelReceiveNetworkFee": "接待网",
   "transactionLabelServerNetworkFees": "服务器网",
   "transactionDetailLabelTransferFee": "Swap 费用",
-  "swapConfirmFees": "手续费"
+  "swapConfirmFees": "手续费",
+  "swapSettingsSubtitle": "自动兑换、路由和恢复",
+  "swapSettingsAutoSwap": "自动兑换",
+  "swapSettingsAutoSwapDescription": "余额较高时将资金从即时钱包（Liquid）转入比特币钱包",
+  "swapSettingsAutoSwapSummary": "超过 {trigger} → 保留 {target} · 最高 {fee} · {wallet}",
+  "swapSettingsRouting": "路由",
+  "swapSettingsProviderOverride": "指定服务商",
+  "swapSettingsRecovery": "恢复",
+  "swapSettingsRecover": "恢复兑换",
+  "swapSettingsRoutingRecoverySubtitle": "路由和恢复"
 }

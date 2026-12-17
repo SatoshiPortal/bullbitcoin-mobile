@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:swap_feature/src/domain/entities/swap_wallet.dart';
 import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
@@ -14,22 +16,52 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
   final LoadAutoswapSettingsUsecase _loadAutoswapSettingsUsecase;
   final SaveAutoswapSettingsUsecase _saveAutoswapSettingsUsecase;
 
-  /// The Liquid network the form was populated from. Every save writes this one
-  /// rather than re-reading the environment, so a network switch while the
-  /// screen is open cannot store one network's thresholds or recipient wallet
-  /// under another network.
+  StreamSubscription<bool>? _environmentSubscription;
+  bool _environmentChanging;
+  bool _leaving = false;
+  bool _backInProgress = false;
+  Timer? _debounce;
+  Future<void>? _writes;
+  int _formGeneration = 0;
+  int _editRevision = 0;
   LiquidNetwork? _network;
 
   AutoSwapSettingsCubit({
     required this._loadAutoswapSettingsUsecase,
     required this._saveAutoswapSettingsUsecase,
-  }) : super(const AutoSwapSettingsState());
+    Stream<bool>? environmentTransitions,
+    this._environmentChanging = false,
+  }) : super(const AutoSwapSettingsState()) {
+    _environmentSubscription = environmentTransitions?.listen((changing) {
+      _environmentChanging = changing;
+      if (changing) {
+        _invalidateForm();
+        if (!_leaving) emit(const AutoSwapSettingsState(loading: true));
+      } else if (!_leaving) {
+        unawaited(loadSettings());
+      }
+    });
+  }
 
   Future<void> loadSettings() async {
-    emit(state.copyWith(loading: true, failure: null));
+    if (_leaving) return;
+    _invalidateForm();
+    final generation = _formGeneration;
+    emit(
+      state.copyWith(
+        loading: true,
+        saving: false,
+        successfullySaved: false,
+        failure: null,
+        amountThresholdFailure: null,
+        triggerBalanceFailure: null,
+        feeThresholdFailure: null,
+      ),
+    );
+    if (_environmentChanging) return;
 
     final result = await _loadAutoswapSettingsUsecase.execute();
-    if (isClosed) return;
+    if (_leaving || generation != _formGeneration) return;
 
     switch (result) {
       case Ok(value: final data):
@@ -48,7 +80,7 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
               data.bitcoinUnit,
             ),
             feeThresholdInput: settings.feeThresholdPercent.toString(),
-            enabledToggle: settings.enabled,
+            enabledToggle: settings.hasConsent,
             alwaysBlock: settings.alwaysBlock,
             bitcoinUnit: data.bitcoinUnit,
             availableBitcoinWallets: data.bitcoinWallets,
@@ -56,13 +88,40 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
           ),
         );
       case Err(:final failure):
-        emit(state.copyWith(loading: false, failure: failure));
+        emit(AutoSwapSettingsState(failure: failure));
     }
   }
 
-  Future<void> updateSettings() => _save(enabled: state.enabledToggle);
+  void scheduleSave({Duration delay = const Duration(milliseconds: 500)}) {
+    if (_leaving || _network == null) return;
+    _debounce?.cancel();
+    _editRevision++;
+    _debounce = Timer(delay, () => unawaited(updateSettings()));
+  }
 
-  Future<void> _save({required bool enabled}) async {
+  Future<void> updateSettings() async {
+    if (_leaving || _environmentChanging) return;
+    _debounce?.cancel();
+    final revision = ++_editRevision;
+    final generation = _formGeneration;
+    final network = _network;
+    if (network == null) {
+      emit(state.copyWith(failure: const AutoswapSettingsUnavailableFailure()));
+      return;
+    }
+
+    final unit = state.unit;
+    final draft = AutoSwap(
+      enabled: state.enabledToggle,
+      balanceThresholdSats: _toSats(state.amountThresholdInput ?? '0', unit),
+      triggerBalanceSats: _toSats(state.triggerBalanceSatsInput ?? '0', unit),
+      feeThresholdPercent: _toFeePercent(state.feeThresholdInput ?? ''),
+      alwaysBlock: state.alwaysBlock,
+      recipientWalletId: state.selectedBitcoinWalletId,
+      // Saving enabled settings is the user's explicit consent to run.
+      showWarning: false,
+    );
+    bool canCommit() => !_leaving && generation == _formGeneration;
     emit(
       state.copyWith(
         saving: true,
@@ -74,40 +133,80 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
       ),
     );
 
-    final network = _network;
-    if (network == null) {
-      // Nothing loaded means no network these inputs belong to; writing them
-      // anywhere would be a guess.
-      emit(
-        state.copyWith(
-          saving: false,
-          failure: const AutoswapSettingsUnavailableFailure(),
-        ),
+    final write = (_writes ?? Future<void>.value()).then((_) async {
+      if (!canCommit() || revision != _editRevision) return;
+      final result = await _saveAutoswapSettingsUsecase.execute(
+        draft,
+        network: network,
+        canCommit: canCommit,
       );
-      return;
+      if (!canCommit() || revision != _editRevision) return;
+      switch (result) {
+        case Ok():
+          emit(
+            state.copyWith(
+              saving: false,
+              successfullySaved: true,
+              settings: draft,
+            ),
+          );
+        case Err(:final failure):
+          emit(_withFailurePlaced(failure));
+      }
+    });
+    _writes = write;
+    try {
+      await write;
+    } finally {
+      if (identical(_writes, write)) _writes = null;
     }
+  }
 
-    final unit = state.unit;
-    final result = await _saveAutoswapSettingsUsecase.execute(
-      AutoSwap(
-        enabled: enabled,
-        balanceThresholdSats: _toSats(state.amountThresholdInput ?? '0', unit),
-        triggerBalanceSats: _toSats(state.triggerBalanceSatsInput ?? '0', unit),
-        feeThresholdPercent: _toFeePercent(state.feeThresholdInput ?? ''),
-        alwaysBlock: state.alwaysBlock,
-        recipientWalletId: state.selectedBitcoinWalletId,
-        // Saving enabled settings is the user's explicit consent to run.
-        showWarning: false,
-      ),
-      network: network,
-    );
-    if (isClosed) return;
+  void _invalidateForm() {
+    _debounce?.cancel();
+    _network = null;
+    _formGeneration++;
+  }
 
-    switch (result) {
-      case Ok():
-        emit(state.copyWith(saving: false, successfullySaved: true));
-      case Err(:final failure):
-        emit(_withFailurePlaced(failure));
+  void leave() {
+    _leaving = true;
+    _invalidateForm();
+  }
+
+  bool get hasPendingSave => _writes != null || (_debounce?.isActive ?? false);
+
+  /// Flush only this form's edits before Back. Invalidation during a network
+  /// transition or disposal still revokes the writes that have not committed.
+  Future<bool> leaveAfterCurrentWrite() async {
+    if (_leaving || _backInProgress) return false;
+    _backInProgress = true;
+    final generation = _formGeneration;
+    try {
+      while (!_leaving && generation == _formGeneration) {
+        if (_debounce?.isActive == true) {
+          await updateSettings();
+        } else if (_writes case final write?) {
+          await write;
+        } else {
+          break;
+        }
+      }
+      if (_leaving) return false;
+      leave();
+      return true;
+    } finally {
+      _backInProgress = false;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    leave();
+    await _environmentSubscription?.cancel();
+    try {
+      await _writes;
+    } finally {
+      await super.close();
     }
   }
 
@@ -190,8 +289,8 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
   }
 
   void onFeeThresholdChanged(String value) {
-    // Remove any decimal points from fee input
-    final sanitizedValue = value.replaceAll(RegExp(r'[^\d]'), '');
+    final sanitizedValue = value.replaceAll(',', '.');
+    if (!RegExp(r'^\d*(\.\d*)?$').hasMatch(sanitizedValue)) return;
     emit(
       state.copyWith(
         feeThresholdInput: sanitizedValue,
@@ -203,8 +302,8 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
   void onEnabledToggleChanged(bool value) {
     emit(state.copyWith(enabledToggle: value));
 
-    // Auto-save and close when disabled
-    if (!value) _save(enabled: false);
+    // Disabling is saved immediately without validating the inactive form.
+    if (!value) unawaited(updateSettings());
   }
 
   void onInfoToggleChanged() {
@@ -215,7 +314,15 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     emit(state.copyWith(alwaysBlock: value));
   }
 
-  void onWalletSelected(String? walletId) {
+  bool onWalletSelected(String? walletId) {
+    if (_leaving ||
+        _network == null ||
+        (walletId != null &&
+            !state.availableBitcoinWallets.any(
+              (wallet) => wallet.id == walletId,
+            ))) {
+      return false;
+    }
     emit(
       state.copyWith(
         selectedBitcoinWalletId: walletId,
@@ -223,6 +330,17 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
         failure: null,
       ),
     );
+    return true;
+  }
+
+  /// Binds the picker callback to the form that supplied its choices.
+  Future<void> Function(String) walletPickerCallback() {
+    final generation = _formGeneration;
+    return (walletId) async {
+      if (generation == _formGeneration && onWalletSelected(walletId)) {
+        await updateSettings();
+      }
+    };
   }
 
   void toggleBitcoinUnit() {

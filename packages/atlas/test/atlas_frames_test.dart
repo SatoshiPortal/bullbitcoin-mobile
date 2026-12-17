@@ -11,6 +11,7 @@ import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
+import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:bull_ui/pages.dart';
@@ -444,7 +445,7 @@ void main() {
     'tools-sp-wallet-detail': SpWalletDetailPage,
     'move-swap': SwapPage,
     'move-swap-confirm': SwapConfirmPage,
-    'move-swap-settings': SwapSettingsPage,
+    'move-swap-settings': SwapsSettingsPage,
     'move-swap-rescue': SwapRescuePage,
     'move-swap-restore': SwapRestorePage,
     'move-autoswap': AutoSwapSettingsPage,
@@ -2257,9 +2258,7 @@ void main() {
       'settings-wallet',
       [
         'Payjoin',
-        'Auto Swap',
         'Swaps',
-        'Swap Restore',
         'Import Wallet',
         'Electrum Server',
         'Mempool Server',
@@ -2369,6 +2368,11 @@ void main() {
       'Mempool Server',
       'Bitcoin fee source',
     ]);
+    for (final term in ['autoswap', 'swap restore']) {
+      expect(page.search(term).map((result) => result.id), [
+        'move-swap-settings',
+      ]);
+    }
     final input = find.byKey(const Key('settings-search-field'));
     await tester.enterText(input, 'sécurity');
     await tester.pumpAndSettle();
@@ -2487,6 +2491,7 @@ void main() {
     for (final label in ['Auto Swap', 'Mempool Server', 'Bitcoin fee source']) {
       expect(find.text(label), findsNothing);
     }
+    expect(find.text('Routing, recovery'), findsOneWidget);
     final link = find.text('Ark');
     await tester.ensureVisible(link);
     await tester.tap(link);
@@ -2496,6 +2501,13 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf(source).path);
+    final swaps = find.text('Swaps');
+    await tester.ensureVisible(swaps);
+    await tester.tap(swaps);
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapsSettingsPage), findsOneWidget);
+    expect(find.text('Auto swap'), findsNothing);
+    expect(find.text('Recover a swap'), findsOneWidget);
   });
 
   for (final (id, findControl, targetId, targetPage) in [
@@ -3002,11 +3014,11 @@ void main() {
       tester,
       frameOf('move-swap-settings')(entryOf('move-swap-settings')),
     );
-    await tester.tap(find.text('Auto Swap Settings'));
+    await tester.tap(find.text('Auto swap settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
     expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
-    await tester.tap(find.byTooltip('Show this amount in BTC').first);
+    await tester.tap(find.bySemanticsLabel('Show this amount in BTC').first);
     await tester.pumpAndSettle();
     final autoswap = tester.widget<AutoSwapSettingsPage>(
       find.byType(AutoSwapSettingsPage),
@@ -3018,6 +3030,39 @@ void main() {
     expect(_location(tester), '/swap-settings');
   });
 
+  testWidgets('merged swaps settings hides only the editor when switched off', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    final editor = find.text('Auto swap settings');
+    expect(editor, findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullSwitch && widget.semanticLabel == 'Auto swap',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(editor, findsNothing);
+    expect(find.text('Recover a swap'), findsOneWidget);
+    expect(find.text('Provider override'), findsNothing);
+  });
+
+  testWidgets('developer frame lets a provider be pinned', (tester) async {
+    await pumpFrame(
+      tester,
+      SwapSettingsFrame(entry: entryOf('move-swap-settings'), devMode: true),
+    );
+    await tester.tap(find.text('Provider override'));
+    await tester.pumpAndSettle();
+    expect(find.text('Boltz only'), findsOneWidget);
+    await tester.tap(find.text('Trusted only'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted only'), findsOneWidget);
+  });
+
   testWidgets('restore and rescue keep their nested settings stack', (
     tester,
   ) async {
@@ -3025,7 +3070,9 @@ void main() {
       tester,
       frameOf('move-swap-settings')(entryOf('move-swap-settings')),
     );
-    await tester.tap(find.text('Swap Restore'));
+    final recover = find.text('Recover a swap');
+    await tester.ensureVisible(recover);
+    await tester.tap(recover);
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/swap-restore');
     await tester.tap(find.text('Cross Chain'));

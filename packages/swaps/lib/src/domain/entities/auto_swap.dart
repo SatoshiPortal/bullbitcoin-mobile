@@ -26,6 +26,9 @@ sealed class AutoSwap with _$AutoSwap {
 
   const AutoSwap._();
 
+  /// Whether the user enabled automatic swaps and acknowledged the warning.
+  bool get hasConsent => enabled && !showWarning;
+
   /// Below this a swap would move less than it costs in fees.
   static const int minimumBalanceThresholdSats = 50000;
 

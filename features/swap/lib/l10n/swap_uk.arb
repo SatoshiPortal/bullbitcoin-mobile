@@ -199,5 +199,14 @@
   "transactionLabelReceiveNetworkFee": "Отримувати Мережі",
   "transactionLabelServerNetworkFees": "Статус на сервери",
   "transactionDetailLabelTransferFee": "Комісія обміну",
-  "swapConfirmFees": "Комісії"
+  "swapConfirmFees": "Комісії",
+  "swapSettingsSubtitle": "Автообмін, маршрутизація, відновлення",
+  "swapSettingsAutoSwap": "Автообмін",
+  "swapSettingsAutoSwapDescription": "Переміщує кошти з Instant (Liquid) у біткоїн, коли баланс зростає",
+  "swapSettingsAutoSwapSummary": "Понад {trigger} → залишити {target} · макс. {fee} · {wallet}",
+  "swapSettingsRouting": "Маршрутизація",
+  "swapSettingsProviderOverride": "Вибір провайдера",
+  "swapSettingsRecovery": "Відновлення",
+  "swapSettingsRecover": "Відновити обмін",
+  "swapSettingsRoutingRecoverySubtitle": "Маршрутизація, відновлення"
 }

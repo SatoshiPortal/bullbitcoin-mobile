@@ -474,5 +474,14 @@
   "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
   "transactionLabelServerNetworkFees": "Server Síťové poplatky",
   "transactionDetailLabelTransferFee": "Poplatek za swap",
-  "swapConfirmFees": "Poplatky"
+  "swapConfirmFees": "Poplatky",
+  "swapSettingsSubtitle": "Automatický swap, směrování, obnovení",
+  "swapSettingsAutoSwap": "Automatický swap",
+  "swapSettingsAutoSwapDescription": "Při vyšším zůstatku přesune prostředky z Instant (Liquid) do Bitcoinu",
+  "swapSettingsAutoSwapSummary": "Nad {trigger} → ponechat {target} · max. {fee} · {wallet}",
+  "swapSettingsRouting": "Směrování",
+  "swapSettingsProviderOverride": "Vynutit poskytovatele",
+  "swapSettingsRecovery": "Obnovení",
+  "swapSettingsRecover": "Obnovit swap",
+  "swapSettingsRoutingRecoverySubtitle": "Směrování, obnovení"
 }

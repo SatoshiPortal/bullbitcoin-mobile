@@ -192,7 +192,12 @@ export 'pages/move/swap_confirm_page.dart'
 export 'pages/move/swap_rescue_page.dart' show SwapRescuePage;
 export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
-export 'pages/move/swap_settings_page.dart' show SwapSettingsPage;
+export 'pages/move/swaps_settings_page.dart'
+    show
+        SwapSettingAction,
+        SwapSettingChoice,
+        SwapSettingToggle,
+        SwapsSettingsPage;
 export 'pages/move/swap_page.dart' show SwapPage;
 export 'pages/onboarding/onboarding_physical_recovery_page.dart'
     show OnboardingPhysicalRecoveryPage;

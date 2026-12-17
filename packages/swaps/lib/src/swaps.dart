@@ -46,10 +46,13 @@ abstract interface class AutoSwapSettings {
     required LiquidNetwork network,
   });
 
+  /// [canCommit] may revoke the write until the store submits its transaction
+  /// for commit. A revoked write is a successful no-op.
   @useResult
   Future<Result<void, SwapsFailure>> saveAutoSwap(
     AutoSwap settings, {
     required LiquidNetwork network,
+    bool Function()? canCommit,
   });
 }
 
@@ -272,12 +275,17 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
   Future<Result<void, SwapsFailure>> saveAutoSwap(
     AutoSwap settings, {
     required LiquidNetwork network,
+    bool Function()? canCommit,
   }) async {
     if (settings.violation != null) {
       return const Err(SwapsInvalidAutoSwapSettingsFailure());
     }
     try {
-      await _autoSwap.updateAutoSwapParams(network, settings);
+      await _autoSwap.updateAutoSwapParams(
+        network,
+        settings,
+        canCommit: canCommit,
+      );
       return const Ok(null);
     } on SwapsFailure catch (failure) {
       return Err(failure);

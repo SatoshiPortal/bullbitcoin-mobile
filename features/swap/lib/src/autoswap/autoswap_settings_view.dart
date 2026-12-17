@@ -1,10 +1,13 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:flutter/widgets.dart' show AssetImage;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
-import 'package:swap_feature/src/autoswap/presentation/autoswap_failure_l10n.dart';
-import 'package:swap_feature/src/autoswap/presentation/autoswap_settings_cubit.dart';
-import 'package:swap_feature/src/swap_l10n.dart';
+
+import '../swap_l10n.dart';
+import 'presentation/autoswap_failure_l10n.dart';
+import 'presentation/autoswap_settings_cubit.dart';
 
 class AutoSwapSettingsView extends StatefulWidget {
   const AutoSwapSettingsView({super.key});
@@ -14,135 +17,107 @@ class AutoSwapSettingsView extends StatefulWidget {
 }
 
 class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
-  final FocusNode _amountNode = FocusNode();
-  final FocusNode _triggerNode = FocusNode();
-  final FocusNode _feeNode = FocusNode();
+  bool _finishing = false;
 
-  @override
-  void dispose() {
-    _amountNode.dispose();
-    _triggerNode.dispose();
-    _feeNode.dispose();
-    super.dispose();
-  }
-
-  void _toggleUnit(BuildContext context) {
-    context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit();
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (context.mounted) {
-        context.read<AutoSwapSettingsCubit>().updateSettings();
-      }
-    });
+  Future<void> _goBack(AutoSwapSettingsCubit cubit) async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    if (await cubit.leaveAfterCurrentWrite() && mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AutoSwapSettingsCubit>().state;
-    final cubit = context.read<AutoSwapSettingsCubit>();
+    final cubit = context.watch<AutoSwapSettingsCubit>();
+    final state = cubit.state;
     final copy = context.swapCopyForLocale;
-    final unit = state.bitcoinUnit == BitcoinUnit.btc ? 'BTC' : 'sats';
-    final selectedWalletId = state.availableBitcoinWallets
-        .where((wallet) => wallet.id == state.selectedBitcoinWalletId)
-        .firstOrNull
-        ?.id;
+    final unit = state.unit == BitcoinUnit.btc ? 'BTC' : 'sats';
+    void toggleUnit() {
+      cubit.toggleBitcoinUnit();
+      cubit.scheduleSave(delay: const Duration(milliseconds: 300));
+    }
 
-    return AutoSwapSettingsPage(
-      title: copy.autoswapSettingsTitle,
-      doneLabel: copy.doneButton,
-      loading: state.loading,
-      enabled: state.enabledToggle,
-      enabledLabel: copy.autoswapEnableToggleLabel,
-      onEnabledChanged: (value) {
-        cubit.onEnabledToggleChanged(value);
-        if (value) cubit.updateSettings();
+    return PopScope<void>(
+      canPop: !_finishing && !cubit.hasPendingSave,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) {
+          cubit.leave();
+        } else {
+          await _goBack(cubit);
+        }
       },
-      error: state.failure?.toTranslated(context),
-      targetBalance: (
-        label: copy.autoswapTargetBalanceLabel,
-        value: state.amountThresholdInput ?? '',
-        unit: unit,
-        onToggleUnit: () => _toggleUnit(context),
-        error: state.amountThresholdFailure?.toTranslated(
-          context,
-          unit: state.bitcoinUnit,
-        ),
-        description: copy.autoswapBaseBalanceInfoText,
-        focusNode: _amountNode,
-        onChanged: (value) {
-          cubit.onAmountThresholdChanged(value);
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (context.mounted && cubit.state.amountThresholdFailure == null) {
-              cubit.updateSettings();
-            }
-          });
-        },
-      ),
-      triggerBalance: (
-        label: copy.autoswapMaximumBalanceLabel,
-        value: state.triggerBalanceSatsInput ?? '',
-        unit: unit,
-        onToggleUnit: () => _toggleUnit(context),
-        error: state.triggerBalanceFailure?.toTranslated(
-          context,
-          unit: state.bitcoinUnit,
-        ),
-        description: copy.autoswapTriggerAtBalanceInfoText,
-        focusNode: _triggerNode,
-        onChanged: (value) {
-          cubit.onTriggerBalanceChanged(value);
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (context.mounted) cubit.updateSettings();
-          });
-        },
-      ),
-      maximumFee: (
-        label: copy.autoswapMaxFeeLabel,
-        value: state.feeThresholdInput ?? '',
-        unit: '%',
-        onToggleUnit: null,
-        error: state.feeThresholdFailure?.toTranslated(context),
-        description: copy.autoswapMaxFeeInfoText,
-        focusNode: _feeNode,
-        onChanged: (value) {
-          cubit.onFeeThresholdChanged(value);
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (context.mounted) cubit.updateSettings();
-          });
-        },
-      ),
-      wallet: (
-        label: copy.autoswapRecipientWalletLabel,
-        requiredLabel: state.enabledToggle
-            ? copy.autoswapRecipientWalletRequired
-            : null,
-        value: selectedWalletId,
-        items: [
-          for (final wallet in state.availableBitcoinWallets)
-            (
-              value: wallet.id,
-              label: wallet.swapWalletLabel(context),
-              logo: AssetImage(
-                wallet.isLiquid
-                    ? 'assets/logos/liquid.png'
-                    : 'assets/logos/bitcoin.png',
-              ),
+      child: AbsorbPointer(
+        absorbing: _finishing,
+        child: AutoSwapSettingsPage(
+          title: copy.swapSettingsAutoSwap,
+          doneLabel: copy.doneButton,
+          onBack: () => _goBack(cubit),
+          loading: state.loading,
+          ready: state.settings != null,
+          error: state.failure?.toTranslated(context),
+          targetBalance: (
+            label: copy.autoswapTargetBalanceLabel,
+            description: copy.autoswapBaseBalanceInfoText,
+            value: state.amountThresholdInput ?? '',
+            focusNode: null,
+            unit: unit,
+            onToggleUnit: toggleUnit,
+            error: state.amountThresholdFailure?.toTranslated(
+              context,
+              unit: state.unit,
             ),
-        ],
-        validator: state.enabledToggle
-            ? (value) => value == null
-                  ? copy.autoswapRecipientWalletPlaceholderRequired
-                  : null
-            : null,
-        hint: state.enabledToggle
-            ? copy.autoswapRecipientWalletPlaceholderRequired
-            : copy.autoswapRecipientWalletPlaceholder,
-        description: copy.autoswapRecipientWalletInfoText,
-        descriptionIsError:
-            state.enabledToggle && state.selectedBitcoinWalletId == null,
-        onChanged: (walletId) {
-          cubit.onWalletSelected(walletId);
-          cubit.updateSettings();
-        },
+            onChanged: (value) {
+              cubit.onAmountThresholdChanged(value);
+              cubit.scheduleSave();
+            },
+          ),
+          triggerBalance: (
+            label: copy.autoswapMaximumBalanceLabel,
+            description: copy.autoswapTriggerAtBalanceInfoText,
+            value: state.triggerBalanceSatsInput ?? '',
+            focusNode: null,
+            unit: unit,
+            onToggleUnit: toggleUnit,
+            error: state.triggerBalanceFailure?.toTranslated(
+              context,
+              unit: state.unit,
+            ),
+            onChanged: (value) {
+              cubit.onTriggerBalanceChanged(value);
+              cubit.scheduleSave();
+            },
+          ),
+          maximumFee: (
+            label: copy.autoswapMaxFeeLabel,
+            description: copy.autoswapMaxFeeInfoText,
+            value: state.feeThresholdInput ?? '',
+            focusNode: null,
+            unit: '%',
+            onToggleUnit: null,
+            error: state.feeThresholdFailure?.toTranslated(context),
+            onChanged: (value) {
+              cubit.onFeeThresholdChanged(value);
+              cubit.scheduleSave();
+            },
+          ),
+          wallet: (
+            label: copy.autoswapRecipientWalletLabel,
+            hint: copy.autoswapRecipientWalletPlaceholderRequired,
+            description: copy.autoswapRecipientWalletInfoText,
+            items: [
+              for (final wallet in state.availableBitcoinWallets)
+                (
+                  value: wallet.id,
+                  label: wallet.swapWalletLabel(context),
+                  logo: const AssetImage('assets/logos/bitcoin.png'),
+                ),
+            ],
+            value: state.selectedBitcoinWalletId,
+            requiredLabel: null,
+            validator: null,
+            descriptionIsError: false,
+            onChanged: cubit.walletPickerCallback(),
+          ),
+        ),
       ),
     );
   }

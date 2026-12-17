@@ -260,13 +260,19 @@ void main() {
     bool? changed;
     await tester.pumpWidget(
       _app(
-        SwapSettingsPage(
+        SwapsSettingsPage(
           title: 'Swaps',
           onBack: () {},
-          fallbackLabel: 'Fallback swap provider',
-          fallbackDescription: 'Use another provider if Boltz is unavailable.',
-          fallbackEnabled: false,
-          onFallbackChanged: (value) => changed = value,
+          autoSwapHeading: 'Auto swap',
+          routingHeading: 'Routing',
+          fallback: (
+            title: 'Fallback swap provider',
+            detail: 'Use another provider if Boltz is unavailable.',
+            value: false,
+            onChanged: (value) => changed = value,
+          ),
+          recoveryHeading: 'Recovery',
+          recovery: (title: 'Recover a swap', detail: null, onTap: () {}),
         ),
       ),
     );
@@ -378,20 +384,19 @@ void main() {
     await _checkActions(tester);
   });
 
-  testPage('autoswap toggle and thresholds represent supplied state', (
+  testPage('autoswap thresholds and wallet represent supplied state', (
     tester,
   ) async {
-    bool? changed;
+    var wentBack = false;
     var unitChanges = 0;
     String? walletChanged;
 
-    Widget page(bool enabled) => AutoSwapSettingsPage(
+    Widget page(bool ready) => AutoSwapSettingsPage(
       title: 'Auto Swap Settings',
       doneLabel: 'Done',
       loading: false,
-      enabled: enabled,
-      enabledLabel: 'Enable Auto Swap',
-      onEnabledChanged: (value) => changed = value,
+      ready: ready,
+      onBack: () => wentBack = true,
       targetBalance: (
         label: 'Target Balance',
         value: '50000',
@@ -424,7 +429,7 @@ void main() {
       ),
       wallet: (
         label: 'Recipient Bitcoin Wallet',
-        requiredLabel: '*',
+        requiredLabel: null,
         value: 'savings',
         items: const [
           (
@@ -448,9 +453,6 @@ void main() {
 
     await tester.pumpWidget(_app(page(false)));
     expect(find.text('Target Balance'), findsNothing);
-    final toggle = find.bySemanticsLabel('Enable Auto Swap');
-    await tester.tap(toggle);
-    expect(changed, isTrue);
     await tester.pumpWidget(_app(page(true)));
     expect(find.text('Target Balance'), findsOneWidget);
     expect(find.text('Bitcoin savings'), findsOneWidget);
@@ -480,10 +482,8 @@ void main() {
     expect(badge, findsOneWidget);
     await tester.tapAt(bounds.topLeft + const Offset(2, 2));
     expect(unitChanges, 1);
-    expect(
-      tester.getSemantics(toggle),
-      isSemantics(hasToggledState: true, isToggled: true),
-    );
+    await tester.tap(find.byTooltip('Back'));
+    expect(wentBack, isTrue);
     await _checkActions(tester);
   });
 }

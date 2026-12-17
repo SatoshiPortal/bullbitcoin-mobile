@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -15,7 +16,6 @@ class AutoSwapSettingsFrame extends StatefulWidget {
 }
 
 class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
-  bool _enabled = true;
   bool _btc = false;
   String _target = '50000';
   String _maximum = '150000';
@@ -44,9 +44,9 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
           title: 'Auto Swap Settings',
           doneLabel: 'Done',
           loading: false,
-          enabled: _enabled,
-          enabledLabel: 'Enable Auto Swap',
-          onEnabledChanged: (value) => setPageState(() => _enabled = value),
+          ready: true,
+          onBack: () =>
+              AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
           targetBalance: (
             label: 'Target Instant Wallet Balance',
             value: _target,
@@ -79,7 +79,7 @@ class _AutoSwapSettingsFrameState extends State<AutoSwapSettingsFrame> {
           ),
           wallet: (
             label: 'Recipient Bitcoin Wallet',
-            requiredLabel: _enabled ? '*' : null,
+            requiredLabel: null,
             value: _wallet,
             items: const [
               (

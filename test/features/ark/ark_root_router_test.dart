@@ -158,6 +158,7 @@ class _SwapRoutes extends Fake implements SwapFeature {
       _UnusedSwapRouting(),
       _UnusedSwapServers(),
       _UnusedSwaps(),
+      createAutoSwapSettings: () => throw StateError('Unused swap settings'),
     ),
   ];
 

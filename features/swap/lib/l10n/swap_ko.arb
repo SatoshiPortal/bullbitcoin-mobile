@@ -474,5 +474,14 @@
   "transactionLabelReceiveNetworkFee": "네트워크 수수료",
   "transactionLabelServerNetworkFees": "서버 네트워크 요금",
   "transactionDetailLabelTransferFee": "스왑 수수료",
-  "swapConfirmFees": "수수료"
+  "swapConfirmFees": "수수료",
+  "swapSettingsSubtitle": "자동 스왑, 경로 설정, 복구",
+  "swapSettingsAutoSwap": "자동 스왑",
+  "swapSettingsAutoSwapDescription": "잔액이 커지면 Instant(Liquid)에서 비트코인으로 자금을 옮깁니다",
+  "swapSettingsAutoSwapSummary": "{trigger} 초과 → {target} 유지 · 최대 {fee} · {wallet}",
+  "swapSettingsRouting": "경로 설정",
+  "swapSettingsProviderOverride": "제공업체 지정",
+  "swapSettingsRecovery": "복구",
+  "swapSettingsRecover": "스왑 복구",
+  "swapSettingsRoutingRecoverySubtitle": "경로 설정, 복구"
 }

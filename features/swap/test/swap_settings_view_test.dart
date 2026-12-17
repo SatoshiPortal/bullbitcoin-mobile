@@ -1,17 +1,22 @@
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:swaps/swaps.dart'
     show
+        AutoSwap,
+        AutoswapUnsupportedNetworkFailure,
+        SwapRouteOverride,
         SwapServer,
         SwapServerCredentials,
         SwapsBoltzRejectedFailure,
         SwapsBoltzUnavailableFailure,
         SwapsFailure;
-import 'package:bull_ui/bull_ui.dart' show BullBorderedTile;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';
 
 import 'package:swap_feature/src/presentation/swap_settings_cubit.dart';
+import 'package:swap_feature/src/autoswap/presentation/autoswap_settings_cubit.dart';
 import 'package:swap_feature/src/views/swap_settings_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,10 +25,19 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockSwapSettingsCubit extends Mock implements SwapSettingsCubit {}
 
+class _MockAutoSwapSettingsCubit extends Mock
+    implements AutoSwapSettingsCubit {}
+
 void main() {
   late _MockSwapSettingsCubit cubit;
 
-  Future<void> pump(WidgetTester tester, SwapSettingsState state) async {
+  Future<void> pump(
+    WidgetTester tester,
+    SwapSettingsState state, {
+    AutoSwapSettingsState autoswapState = const AutoSwapSettingsState(
+      failure: AutoswapUnsupportedNetworkFailure(),
+    ),
+  }) async {
     cubit = _MockSwapSettingsCubit();
     when(() => cubit.state).thenReturn(state);
     when(
@@ -32,17 +46,77 @@ void main() {
     when(() => cubit.close()).thenAnswer((_) async {});
     when(() => cubit.setExchangeFallbackEnabled(any()))
         .thenAnswer((_) async {});
+    final autoswap = _MockAutoSwapSettingsCubit();
+    when(() => autoswap.state).thenReturn(autoswapState);
+    when(() => autoswap.stream)
+        .thenAnswer((_) => const Stream<AutoSwapSettingsState>.empty());
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        home: BlocProvider<SwapSettingsCubit>.value(
-          value: cubit,
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<SwapSettingsCubit>.value(value: cubit),
+            BlocProvider<AutoSwapSettingsCubit>.value(value: autoswap),
+          ],
           child: const SwapSettingsView(),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('an edited server form cannot test the saved configuration', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const SwapSettingsState(
+        loaded: true,
+        swapServerEnvironment: NetworkEnv.mainnet,
+      ),
+    );
+    when(() => cubit.checkSwapServer()).thenAnswer((_) async => null);
+    await tester.tap(find.text('Swap server'));
+    await tester.pumpAndSettle();
+    final connectionTest = find.widgetWithText(BullButton, 'Test connection');
+    expect(tester.widget<BullButton>(connectionTest).disabled, isFalse);
+    final fields = find.byType(TextField);
+    for (final (index, value) in [
+      (0, 'other.example.com'),
+      (1, 'demo-user'),
+      (2, 'demo-password'),
+    ]) {
+      final field = fields.at(index);
+      await tester.enterText(field, value);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(connectionTest);
+      expect(tester.widget<BullButton>(connectionTest).disabled, isTrue);
+      await tester.tap(connectionTest);
+      verifyNever(() => cubit.checkSwapServer());
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '');
+      await tester.pumpAndSettle();
+      expect(tester.widget<BullButton>(connectionTest).disabled, isFalse);
+    }
+  });
+
+  testWidgets('auto swap is off until its warning has been accepted', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const SwapSettingsState(loaded: true),
+      autoswapState: const AutoSwapSettingsState(
+        settings: AutoSwap(enabled: true, showWarning: true),
+      ),
+    );
+    final toggle = find.byWidgetPredicate(
+      (widget) => widget is BullSwitch && widget.semanticLabel == 'Auto swap',
+    );
+    expect(tester.widget<BullSwitch>(toggle).value, isFalse);
+    expect(find.text('Auto swap settings'), findsNothing);
+  });
 
   for (final environment in [null, ...NetworkEnv.values]) {
     testWidgets(
@@ -53,7 +127,7 @@ void main() {
           SwapSettingsState(loaded: true, swapServerEnvironment: environment),
         );
         expect(
-          find.byType(BullBorderedTile),
+          find.text('Swap server'),
           environment == NetworkEnv.mainnet || environment == NetworkEnv.testnet
               ? findsOneWidget
               : findsNothing,
@@ -82,7 +156,7 @@ void main() {
         password: any(named: 'password'),
       ),
     ).thenAnswer((_) async => null);
-    await tester.tap(find.byType(BullBorderedTile));
+    await tester.tap(find.text('Swap server'));
     await tester.pumpAndSettle();
     expect(find.text('bull'), findsOneWidget);
 
@@ -90,7 +164,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('bull'), findsNothing);
-    await tester.tap(find.text('Save'));
+    final save = find.text('Save');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
     await tester.pumpAndSettle();
     verify(
       () =>
@@ -116,7 +192,7 @@ void main() {
           'connection.',
     ),
   ]) {
-    testWidgets('the connection test stays on the page as "$title"', (
+    testWidgets('the connection test stays in the server editor as "$title"', (
       tester,
     ) async {
       await pump(
@@ -129,11 +205,18 @@ void main() {
       final answer = Completer<SwapsFailure?>();
       when(() => cubit.checkSwapServer()).thenAnswer((_) => answer.future);
 
-      await tester.tap(find.text('Test connection'));
+      await tester.tap(find.text('Swap server'));
+      await tester.pumpAndSettle();
+      final testConnection = find.text('Test connection');
+      await tester.ensureVisible(testConnection);
+      await tester.tap(testConnection);
       await tester.pump();
 
       expect(find.text('Testing…'), findsOneWidget);
-      expect(find.text(SwapServer.mainnetDefault.host), findsOneWidget);
+      expect(
+        find.widgetWithText(BullAsyncStatus, SwapServer.mainnetDefault.host),
+        findsOneWidget,
+      );
 
       answer.complete(failure);
       await tester.pumpAndSettle();
@@ -141,7 +224,7 @@ void main() {
       verify(() => cubit.checkSwapServer()).called(1);
       expect(find.text(title), findsOneWidget);
       expect(find.text(detail), findsOneWidget);
-      expect(find.text(SwapServer.mainnetDefault.host), findsOneWidget);
+      expect(find.text(SwapServer.mainnetDefault.host), findsWidgets);
       expect(find.text('Test connection'), findsOneWidget);
     });
   }
@@ -150,14 +233,22 @@ void main() {
     tester,
   ) async {
     await pump(tester, const SwapSettingsState(loaded: true));
-    expect(find.text('Swap provider'), findsNothing);
+    expect(find.text('Provider override'), findsNothing);
 
     await pump(
       tester,
       const SwapSettingsState(loaded: true, devModeEnabled: true),
     );
-    expect(find.text('Swap provider'), findsOneWidget);
+    when(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly))
+        .thenAnswer((_) async {});
+    expect(find.text('Provider override'), findsOneWidget);
+    expect(find.text('Boltz only'), findsNothing);
+    await tester.tap(find.text('Provider override'));
+    await tester.pumpAndSettle();
     expect(find.text('Boltz only'), findsOneWidget);
+    await tester.tap(find.text('Boltz only'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly)).called(1);
   });
 
   testWidgets('the fallback switch turns the fallback on', (tester) async {
