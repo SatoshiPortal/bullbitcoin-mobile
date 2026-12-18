@@ -4,15 +4,21 @@ import 'package:material_ui/material_ui.dart';
 /// The wallet balance on the wallet detail screen: tap switches BTC/sats,
 /// long press changes the default unit, as everywhere else in the app.
 class WalletDetailBalanceAmount extends StatelessWidget {
-  const WalletDetailBalanceAmount({super.key, required this.balanceSat});
+  const WalletDetailBalanceAmount({
+    super.key,
+    required this.balanceSat,
+    this.forceHideAmounts = false,
+  });
 
   final int balanceSat;
+  final bool forceHideAmounts;
 
   @override
   Widget build(BuildContext context) {
     return BullAmount.signedSats(
       balanceSat,
       interactive: true,
+      forceHideAmounts: forceHideAmounts,
       contentBuilder: (context, unit, hidden) => WalletDetailAmountText(
         amount: hidden
             ? '**'

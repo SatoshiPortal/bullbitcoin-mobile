@@ -40,7 +40,6 @@ class _CoinsEntryState extends State<CoinsEntry> {
   void initState() {
     super.initState();
     _subscribe();
-    _reload();
   }
 
   void _subscribe() {
@@ -80,20 +79,23 @@ class _CoinsEntryState extends State<CoinsEntry> {
   @override
   Widget build(BuildContext context) {
     final summary = _summary;
-    return CoinsEntryCard(
-      label: widget.label,
-      subtitle: summary == null
-          ? null
-          : CoinsEntrySubtitle(
-              utxoCount: summary.count,
-              frozenSat: summary.frozenSat,
-            ),
-      onOpen: () async {
-        final walletId = widget.walletId;
-        final walletGeneration = _walletGeneration;
-        await widget.onOpen(context, walletId);
-        if (mounted && _walletGeneration == walletGeneration) _reload();
-      },
+    return BullAfterRouteTransition(
+      onReady: _reload,
+      child: CoinsEntryCard(
+        label: widget.label,
+        subtitle: summary == null
+            ? null
+            : CoinsEntrySubtitle(
+                utxoCount: summary.count,
+                frozenSat: summary.frozenSat,
+              ),
+        onOpen: () async {
+          final walletId = widget.walletId;
+          final walletGeneration = _walletGeneration;
+          await widget.onOpen(context, walletId);
+          if (mounted && _walletGeneration == walletGeneration) _reload();
+        },
+      ),
     );
   }
 }

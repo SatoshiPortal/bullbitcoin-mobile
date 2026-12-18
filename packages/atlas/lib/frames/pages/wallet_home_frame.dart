@@ -6,7 +6,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullIcons;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +37,7 @@ class WalletHomeFrame extends StatelessWidget {
           header: WalletHomeTopSection(
             actions: WalletShortcutsCard(
               actions: [
-                _link(context, 'History', BullIcons.history, 'activity-list'),
+                _link(context, 'Activity', BullIcons.history, 'activity-list'),
                 // `Shortcut.transfer` is displayed as “Swap” in English.
                 _link(context, 'Swap', BullIcons.swapHoriz, 'move-swap'),
                 _link(
@@ -55,17 +54,17 @@ class WalletHomeFrame extends StatelessWidget {
               onMore: () => _showMore(context, display),
               onCustomize: () => _customize(context),
             ),
-            background: const AssetImage('assets/backgrounds/bg-red.png'),
             totalSat: total,
             isLoading: false,
             hideAmounts: display.hideAmounts,
             fiat: WalletFiatBalance(
-              formattedAmount: demoWalletQuote(total, display.currency),
+              formattedAmount: demoWalletQuoteAmount(total, display.currency),
               hideAmounts: display.hideAmounts,
               tooltip: 'Default fiat currency',
               currency: display.currency,
               currencies: demoWalletCurrencies,
               onCurrencyChanged: (currency) => display.currency = currency,
+              fieldManual: true,
             ),
             showChart: false,
             chart: const WalletEmptySlot(),
@@ -78,24 +77,15 @@ class WalletHomeFrame extends StatelessWidget {
             rows: [
               for (final wallet in demoWallets)
                 (
-                  tagColor: wallet.watchOnly
-                      ? context.appColors.secondary
+                  kind: wallet.watchOnly
+                      ? WalletCardKind.device
                       : wallet.liquid
-                      ? context.appColors.tertiary
-                      : context.appColors.onTertiary,
+                      ? WalletCardKind.liquid
+                      : WalletCardKind.bitcoin,
                   title: wallet.title,
-                  description: wallet.description,
+                  description: wallet.watchOnly ? wallet.description : null,
                   balanceSat: wallet.sats,
                   isSyncing: false,
-                  fiat: (_, style, color) => WalletFiatAmount(
-                    formattedAmount: demoWalletQuote(
-                      wallet.sats,
-                      display.currency,
-                    ),
-                    hideAmounts: display.hideAmounts,
-                    style: style,
-                    color: color,
-                  ),
                 ),
             ],
             onSelectWallet: (index) => AtlasLink.open(

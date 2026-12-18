@@ -1,24 +1,20 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 
 import '../presentation/overview_home_state.dart';
-import 'wallet_card_fiat.dart';
 
 /// Resolves the Home balance and fiat/chart presentation from display state.
 WalletHomeTopSection overviewHomeHeader(
   BuildContext context, {
   required Widget actions,
-  required ImageProvider<Object> background,
   required int? totalSat,
   required bool isLoading,
   required bool? hideAmounts,
   required void Function(BuildContext, String) onCurrencyChanged,
 }) => WalletHomeTopSection(
   actions: actions,
-  background: background,
   totalSat: totalSat,
   isLoading: isLoading,
   hideAmounts: hideAmounts,
@@ -29,6 +25,7 @@ WalletHomeTopSection overviewHomeHeader(
           showBalanceLoading: isLoading,
           forceHideAmounts: hideAmounts ?? true,
           onCurrencyChanged: onCurrencyChanged,
+          fieldManual: true,
         ),
   showChart: BitcoinPriceFeature.watchChartVisible(context),
   chart: const PriceChartWidget(),
@@ -45,11 +42,10 @@ WalletCard overviewArkCard(
   required bool isSyncing,
   required VoidCallback onTap,
 }) => WalletCard(
-  tagColor: context.appColors.bitcoinOrange,
+  kind: WalletCardKind.ark,
   title: title,
   description: description,
   balanceSat: balanceSat,
-  fiat: walletCardFiat(balanceSat),
   isSyncing: isSyncing,
   onTap: onTap,
 );

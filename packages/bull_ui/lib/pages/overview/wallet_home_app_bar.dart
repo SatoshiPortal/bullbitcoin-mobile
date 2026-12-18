@@ -8,6 +8,7 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onOpenSettings;
   final ({String label, VoidCallback onActivated})? logoActivation;
   final ValueChanged<int>? onLogoRemainingTaps;
+  final String? networkBadge;
 
   const WalletHomeAppBar({
     super.key,
@@ -15,6 +16,7 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onOpenSettings,
     this.logoActivation,
     this.onLogoRemainingTaps,
+    this.networkBadge,
   });
 
   @override
@@ -22,39 +24,53 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    const title = SizedBox.square(
+    final colors = context.bull;
+    const mark = SizedBox.square(
       dimension: BullSpacing.xxl,
       child: Center(
         child: Image(image: BullBrandAssets.mark, width: 40, height: 40),
       ),
     );
     final activation = logoActivation;
+    final logo = activation == null
+        ? mark
+        : BullSevenTapAction(
+            label: activation.label,
+            onActivated: activation.onActivated,
+            onRemainingTaps: onLogoRemainingTaps,
+            child: mark,
+          );
+    final badge = networkBadge;
     return AppBar(
       backgroundColor: context.appColors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       automaticallyImplyLeading: false,
-      centerTitle: true,
-      title: activation == null
-          ? title
-          : BullSevenTapAction(
-              label: activation.label,
-              onActivated: activation.onActivated,
-              onRemainingTaps: onLogoRemainingTaps,
-              child: title,
-            ),
+      centerTitle: false,
+      titleSpacing: 16,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          logo,
+          if (badge != null && badge.isNotEmpty) ...[
+            const Gap(6),
+            BullNetworkBadge(label: badge),
+          ],
+        ],
+      ),
       actionsPadding: const EdgeInsets.only(right: 8),
       actions: [
         IconButton(
           tooltip: settingsTooltip,
           onPressed: onOpenSettings,
-          icon: Image(
-            image: BullBrandAssets.settings,
-            width: 32,
-            height: 32,
-            color: context.bull.onPrimary,
+          iconSize: 24,
+          color: colors.onPrimary,
+          style: IconButton.styleFrom(
+            minimumSize: const Size.square(BullSizes.touchTarget),
+            padding: const EdgeInsets.all(12),
           ),
+          icon: const BullIcon(BullIcons.settings),
         ),
       ],
     );

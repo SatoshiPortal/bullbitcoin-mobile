@@ -93,6 +93,7 @@ import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
+import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -103,16 +104,25 @@ class AppRouter {
   static PreferredSizeWidget walletHomeAppBar() => PreferredSize(
     preferredSize: const Size.fromHeight(kToolbarHeight),
     child: Builder(
-      builder: (context) => WalletHomeAppBar(
-        settingsTooltip: context.loc.settingsScreenTitle,
-        onOpenSettings: () => SettingsNavigation.open(context),
-        logoActivation: (
-          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
-          onActivated: () => Settings.toggleSuperuserFromLogo(context),
-        ),
-        onLogoRemainingTaps: (remaining) =>
-            Settings.notifySuperuserCountdown(context, remaining),
-      ),
+      builder: (context) {
+        final networkBadge = switch (Settings.networkOf(context)) {
+          NetworkEnv.regtest => 'REGTEST',
+          NetworkEnv.testnet => 'TESTNET',
+          NetworkEnv.signet => 'SIGNET',
+          NetworkEnv.mainnet || null => null,
+        };
+        return WalletHomeAppBar(
+          settingsTooltip: context.loc.settingsScreenTitle,
+          onOpenSettings: () => SettingsNavigation.open(context),
+          networkBadge: networkBadge,
+          logoActivation: (
+            label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+            onActivated: () => Settings.toggleSuperuserFromLogo(context),
+          ),
+          onLogoRemainingTaps: (remaining) =>
+              Settings.notifySuperuserCountdown(context, remaining),
+        );
+      },
     ),
   );
 

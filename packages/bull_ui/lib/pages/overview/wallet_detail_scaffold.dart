@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
@@ -31,12 +32,14 @@ class WalletDetailScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: false,
     body: WalletDetailChrome(
       tone: tone,
       title: walletName,
       settingsTooltip: settingsTooltip,
       onSettings: onSettings,
       onBack: () => Navigator.maybePop(context),
+      hasHero: !isLoading && body != null,
       child: isLoading
           ? Semantics(
               container: true,
@@ -71,13 +74,31 @@ class WalletDetailScaffold extends StatelessWidget {
   );
 }
 
-/// The toolbar owns the system inset and sits outside the scroll viewport.
-class WalletDetailChrome extends StatelessWidget {
+class _WalletDetailTopInset extends InheritedWidget {
+  final double topInset;
+
+  const _WalletDetailTopInset({required this.topInset, required super.child});
+
+  static double maybeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_WalletDetailTopInset>()
+          ?.topInset ??
+      0;
+
+  @override
+  bool updateShouldNotify(_WalletDetailTopInset oldWidget) =>
+      oldWidget.topInset != topInset;
+}
+
+/// The toolbar owns the system inset and floats transparently over the
+/// continuous [WalletDetailHero] pattern at rest, fading in a scrim on scroll.
+class WalletDetailChrome extends StatefulWidget {
   final BullPatternTone tone;
   final String title;
   final String settingsTooltip;
   final VoidCallback onBack;
   final VoidCallback? onSettings;
+  final bool hasHero;
   final Widget child;
 
   const WalletDetailChrome({
@@ -87,54 +108,123 @@ class WalletDetailChrome extends StatelessWidget {
     required this.settingsTooltip,
     required this.onBack,
     required this.onSettings,
+    this.hasHero = true,
     required this.child,
   });
 
   @override
-  Widget build(BuildContext context) {
+  State<WalletDetailChrome> createState() => _WalletDetailChromeState();
+}
+
+class _WalletDetailChromeState extends State<WalletDetailChrome> {
+  static const double _topBarContentHeight = BullSizes.touchTarget + 8;
+
+  final ValueNotifier<double> _barScrimOpacity = ValueNotifier<double>(0);
+
+  @override
+  void didUpdateWidget(WalletDetailChrome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hasHero != widget.hasHero) {
+      _barScrimOpacity.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _barScrimOpacity.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (!widget.hasHero ||
+        notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final next = (notification.metrics.pixels / 48).clamp(0.0, 1.0);
+    if ((next - _barScrimOpacity.value).abs() > 0.01) {
+      _barScrimOpacity.value = next;
+    }
+    return false;
+  }
+
+  Widget _buildTopBar(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.bull;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Theme(
+      data: theme.copyWith(
+        extensions: [
+          ...theme.extensions.values.where((value) => value is! BullTheme),
+          colors.copyWith(text: colors.onPrimary),
+        ],
+      ),
+      child: BullTopBar(
+        title: widget.title,
+        titleWidget: widget.title.isEmpty
+            ? const BullShimmerLine(width: 150)
+            : null,
+        onBack: widget.onBack,
+        onAction: widget.onSettings,
+        actionIcon: BullIcons.settings,
+        actionTooltip: widget.settingsTooltip,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top + _topBarContentHeight;
+    final scrimColor = context.bull.onSurfaceFixed;
+
+    return Stack(
       children: [
-        AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            statusBarBrightness: Brightness.dark,
-            statusBarIconBrightness: Brightness.light,
-          ),
-          child: _WalletDetailPattern(
-            tone: tone,
-            pinned: true,
-            child: SafeArea(
-              bottom: false,
-              child: Theme(
-                data: theme.copyWith(
-                  extensions: [
-                    ...theme.extensions.values.where(
-                      (value) => value is! BullTheme,
-                    ),
-                    colors.copyWith(text: colors.onPrimary),
-                  ],
-                ),
-                child: BullTopBar(
-                  title: title,
-                  titleWidget: title.isEmpty
-                      ? const BullShimmerLine(width: 150)
-                      : null,
-                  onBack: onBack,
-                  onAction: onSettings,
-                  actionIcon: BullIcons.settings,
-                  actionTooltip: settingsTooltip,
+        Positioned.fill(
+          child: Semantics(
+            sortKey: const OrdinalSortKey(1),
+            child: Padding(
+              padding: EdgeInsets.only(top: widget.hasHero ? 0 : topInset),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: _WalletDetailTopInset(
+                  topInset: widget.hasHero ? topInset : 0,
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: widget.child,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: child,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: Semantics(
+            sortKey: const OrdinalSortKey(0),
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: const SystemUiOverlayStyle(
+                statusBarBrightness: Brightness.dark,
+                statusBarIconBrightness: Brightness.light,
+              ),
+              child: widget.hasHero
+                  ? ValueListenableBuilder<double>(
+                      valueListenable: _barScrimOpacity,
+                      builder: (context, opacity, bar) => ColoredBox(
+                        color: opacity == 0
+                            ? Colors.transparent
+                            : scrimColor.withValues(alpha: 0.92 * opacity),
+                        child: bar,
+                      ),
+                      child: _buildTopBar(context),
+                    )
+                  : _WalletDetailPattern(
+                      tone: widget.tone,
+                      pinned: true,
+                      child: _buildTopBar(context),
+                    ),
+            ),
           ),
         ),
       ],
@@ -150,8 +240,17 @@ class WalletDetailHero extends StatelessWidget {
   const WalletDetailHero({super.key, required this.tone, required this.child});
 
   @override
-  Widget build(BuildContext context) =>
-      _WalletDetailPattern(tone: tone, pinned: false, child: child);
+  Widget build(BuildContext context) {
+    final topInset = _WalletDetailTopInset.maybeOf(context);
+    return _WalletDetailPattern(
+      tone: tone,
+      pinned: false,
+      child: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: child,
+      ),
+    );
+  }
 }
 
 class _WalletDetailPattern extends StatelessWidget {

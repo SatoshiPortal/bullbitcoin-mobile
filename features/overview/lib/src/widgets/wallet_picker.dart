@@ -1,11 +1,9 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import '../domain/overview_catalogue.dart' show OverviewWalletSelection;
-import 'wallet_card_fiat.dart';
 
 typedef WalletPickerRow = ({
   OverviewWalletSelection selection,
@@ -85,7 +83,7 @@ class WalletPicker extends StatelessWidget {
     return WalletCardList(
       padding: padding,
       unavailableLabel: copy.unavailableLabel,
-      rows: [for (final row in ordered) _card(context, row)],
+      rows: [for (final row in ordered) _card(row)],
       onSelectWallet: select == null
           ? null
           : (index) => select(ordered[index].selection),
@@ -93,40 +91,37 @@ class WalletPicker extends StatelessWidget {
       silent: silentCard == null
           ? null
           : (
-              tagColor: context.appColors.tertiary,
+              kind: WalletCardKind.silent,
               title: copy.silentTitle,
               description: copy.silentDescription,
               balanceSat: silentCard.balanceSat,
               isSyncing: silentCard.isSyncing,
-              fiat: walletCardFiat(silentCard.balanceSat),
             ),
     );
   }
 
-  WalletCardData _card(BuildContext context, WalletPickerRow row) {
+  WalletCardData _card(WalletPickerRow row) {
     final selection = row.selection;
     final bitcoin = selection.key.network is BitcoinNetwork;
-    final colors = context.appColors;
     return (
-      tagColor: switch (row.signer) {
-        WalletSigner.local => bitcoin ? colors.onTertiary : colors.tertiary,
-        WalletSigner.remote || WalletSigner.none => colors.secondary,
+      kind: switch (row.signer) {
+        WalletSigner.local =>
+          bitcoin ? WalletCardKind.bitcoin : WalletCardKind.liquid,
+        WalletSigner.remote || WalletSigner.none => WalletCardKind.device,
       },
       title: selection.isDefault
           ? (bitcoin ? copy.defaultBitcoinTitle : copy.defaultLiquidTitle)
           : selection.label ?? row.origin,
-      description: switch (row.signer) {
-        WalletSigner.remote => copy.remoteDescription,
-        WalletSigner.none => copy.watchOnlyDescription,
-        WalletSigner.local =>
-          bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
-      },
+      description: selection.isDefault
+          ? null
+          : switch (row.signer) {
+              WalletSigner.remote => copy.remoteDescription,
+              WalletSigner.none => copy.watchOnlyDescription,
+              WalletSigner.local =>
+                bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
+            },
       balanceSat: row.balanceSat,
       isSyncing: row.isSyncing,
-      fiat: switch (row.balanceSat) {
-        final balance? => walletCardFiat(balance),
-        null => null,
-      },
     );
   }
 }

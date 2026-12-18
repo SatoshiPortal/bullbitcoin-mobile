@@ -151,10 +151,10 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    for (final label in ['Swap', 'History', 'Support', 'Price']) {
+    for (final label in ['Swap', 'Activity', 'Support', 'Price']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     expect(picked, [Shortcut.history]);
 
@@ -181,7 +181,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    for (final label in ['Buy', 'Sell', 'Pay', 'Swap', 'History']) {
+    for (final label in ['Buy', 'Sell', 'Pay', 'Swap', 'Activity']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });

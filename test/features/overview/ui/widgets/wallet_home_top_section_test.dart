@@ -1,4 +1,3 @@
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bitcoin_price/testing.dart';
@@ -8,7 +7,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmount,
         BullAmountScope,
         BullAmountSnapshot,
-        BullHeaderBackground,
+        BullPatternBackground,
+        BullPatternTone,
         BullShortcutBar,
         BullShimmerBox,
         bullUiLocalizationsDelegate;
@@ -27,7 +27,6 @@ Future<void> _pump(
   bool chart = false,
   VoidCallback? closeChart,
   double scale = 1,
-  ImageProvider? darkBackground,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -66,8 +65,6 @@ Future<void> _pump(
                 child: SizedBox(
                   width: 360,
                   child: WalletHomeTopSection(
-                    background: AssetImage(Assets.backgrounds.bgRed.path),
-                    darkBackground: darkBackground,
                     totalSat: total,
                     isLoading: false,
                     hideAmounts: hide,
@@ -110,7 +107,8 @@ void main() {
     expect(find.byType(BullAmount), findsNothing);
     expect(find.byType(HomeFiatBalance), findsNothing);
     await _pump(tester, total: 0);
-    expect(find.text('0 sats'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
     expect(find.text('Balance unavailable'), findsNothing);
     expect(find.byType(HomeFiatBalance), findsOneWidget);
     expect(find.byIcon(Icons.visibility), findsNothing);
@@ -124,13 +122,15 @@ void main() {
     final visibleFiat = tester.widget<WalletFiatAmount>(
       find.byType(WalletFiatAmount),
     );
-    expect(find.text('12,345 sats'), findsOneWidget);
+    expect(find.text('12,345'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('12,345')).dx, closeTo(20.0, 0.01));
+    expect(find.text('SATS'), findsOneWidget);
     expect(visibleFiat.hideAmounts, isFalse);
     final quote = visibleFiat.formattedAmount;
     if (quote == null) throw StateError('Expected a readable fiat quote');
     for (final hide in <bool?>[true, null]) {
       await _pump(tester, hide: hide);
-      expect(find.text('12,345 sats'), findsNothing);
+      expect(find.text('12,345'), findsNothing);
       expect(find.text(quote), findsNothing);
       expect(
         tester
@@ -159,16 +159,14 @@ void main() {
     },
   );
 
-  testWidgets('hands the dark background to the header backdrop', (
+  testWidgets('uses the bitcoin pattern background in the header backdrop', (
     tester,
   ) async {
-    final dark = AssetImage(Assets.backgrounds.bgLong.path);
-    await _pump(tester, darkBackground: dark);
-    final backdrop = tester.widget<BullHeaderBackground>(
-      find.byType(BullHeaderBackground),
+    await _pump(tester);
+    final backdrop = tester.widget<BullPatternBackground>(
+      find.byType(BullPatternBackground),
     );
-    expect(backdrop.image, AssetImage(Assets.backgrounds.bgRed.path));
-    expect(backdrop.darkImage, dark);
+    expect(backdrop.tone, BullPatternTone.bitcoin);
   });
 
   testWidgets('background retains its shortcut overhang with large text', (
@@ -176,7 +174,7 @@ void main() {
   ) async {
     await _pump(tester, scale: 1.5);
     expect(tester.takeException(), isNull);
-    final background = tester.getRect(find.byType(BullHeaderBackground));
+    final background = tester.getRect(find.byType(BullPatternBackground));
     final actions = tester.getRect(find.byKey(_actionsKey));
     expect(
       background.height,

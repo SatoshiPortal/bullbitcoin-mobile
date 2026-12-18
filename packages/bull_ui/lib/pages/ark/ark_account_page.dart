@@ -142,10 +142,12 @@ class ArkAccountPage extends StatelessWidget {
         onBack: onBack,
         onSettings: onSettings,
         settingsTooltip: copy.walletArkSettings,
+        hasHero: data.hasSnapshot,
         child: SafeArea(
           top: false,
           child: BullPullableBody(
             onRefresh: onRefresh,
+            showProgress: false,
             slowPlane: data.hasSnapshot ? _hero() : null,
             slivers: [
               SliverToBoxAdapter(

@@ -12,6 +12,10 @@ class WalletHomeScaffold extends StatelessWidget {
   final Widget body;
 
   @override
-  Widget build(BuildContext context) =>
-      Scaffold(appBar: appBar, extendBodyBehindAppBar: true, body: body);
+  Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: false,
+    appBar: appBar,
+    extendBodyBehindAppBar: true,
+    body: body,
+  );
 }

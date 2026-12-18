@@ -42,12 +42,11 @@ void main() {
                   unavailableLabel: 'Balance unavailable',
                   rows: [
                     (
-                      tagColor: context.appColors.onTertiary,
+                      kind: WalletCardKind.bitcoin,
                       title: 'Bitcoin wallet',
-                      description: 'Bitcoin network',
+                      description: null,
                       balanceSat: 21000,
                       isSyncing: isSyncing,
-                      fiat: null,
                     ),
                   ],
                 ),
@@ -249,24 +248,22 @@ void main() {
                 ),
                 wallets: WalletCardList(
                   unavailableLabel: 'Balance unavailable',
-                  rows: [
+                  rows: const [
                     (
-                      tagColor: context.appColors.onTertiary,
+                      kind: WalletCardKind.bitcoin,
                       title: 'Bitcoin wallet',
-                      description: 'Bitcoin network',
+                      description: null,
                       balanceSat: 21000,
                       isSyncing: false,
-                      fiat: null,
                     ),
                   ],
                   onSelectWallet: selections.add,
                   silent: (
-                    tagColor: context.appColors.tertiary,
+                    kind: WalletCardKind.silent,
                     title: 'Silent Payments',
                     description: 'Private payments',
                     balanceSat: 5000,
                     isSyncing: false,
-                    fiat: null,
                   ),
                   onOpenSilent: () => silentOpens++,
                 ),
@@ -361,5 +358,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(refreshes, 1);
     semantics.dispose();
+  });
+
+  testWidgets('tapping Home total balance switches wallet row units in sync', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.dark),
+        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        home: BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: Scaffold(
+            body: WalletHomePage(
+              waitForRefresh: () async {},
+              onRefresh: () async {},
+              headerBackgroundHeight: WalletHomeTopSection.minBackgroundHeight,
+              header: WalletHomeTopSection(
+                actions: const SizedBox(height: 48),
+                totalSat: 1250000,
+                isLoading: false,
+                hideAmounts: false,
+                showChart: false,
+                chart: const SizedBox.shrink(),
+                onCloseChart: () {},
+                closeChartLabel: 'Back',
+              ),
+              wallets: const WalletCardList(
+                unavailableLabel: 'Unavailable',
+                rows: [
+                  (
+                    kind: WalletCardKind.bitcoin,
+                    title: 'Bitcoin',
+                    description: null,
+                    balanceSat: 1000000,
+                    isSyncing: false,
+                  ),
+                  (
+                    kind: WalletCardKind.liquid,
+                    title: 'Instant',
+                    description: null,
+                    balanceSat: 250000,
+                    isSyncing: false,
+                  ),
+                ],
+              ),
+              bottomActions: const SizedBox(height: 52),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('1,250,000'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
+    expect(find.text('1,000,000'), findsOneWidget);
+    expect(find.text('250,000'), findsOneWidget);
+
+    await tester.tap(find.text('1,250,000'));
+    await tester.pump();
+
+    expect(find.text('0.0125'), findsOneWidget);
+    expect(find.text('BTC'), findsOneWidget);
+    expect(find.text('0.01'), findsOneWidget);
+    expect(find.text('0.0025'), findsOneWidget);
   });
 }

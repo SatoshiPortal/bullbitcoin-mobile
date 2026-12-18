@@ -70,7 +70,6 @@ abstract final class OverviewRouter {
                     onActivateExchange: onActivateExchange,
                     unreadSupportMessages: watchUnreadSupportMessages(context),
                   ),
-                  background: AssetImage(Assets.backgrounds.bgRed.path),
                   totalSat: totalSat,
                   isLoading: isLoading,
                   hideAmounts: hideAmounts,

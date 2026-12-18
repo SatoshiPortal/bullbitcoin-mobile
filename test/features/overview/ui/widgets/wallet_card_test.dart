@@ -1,6 +1,5 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:overview/overview.dart' show walletCardFiat;
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:bb_mobile/localizations.dart';
@@ -57,22 +56,20 @@ Future<void> _pumpCard(
                 ? BullScrollableColumn(
                     children: [
                       WalletCard(
-                        tagColor: const Color(0xFF000000),
+                        kind: WalletCardKind.bitcoin,
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
-                        fiat: walletCardFiat(balanceSat),
                       ),
                     ],
                   )
                 : Column(
                     children: [
                       WalletCard(
-                        tagColor: const Color(0xFF000000),
+                        kind: WalletCardKind.bitcoin,
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
-                        fiat: walletCardFiat(balanceSat),
                       ),
                     ],
                   ),
@@ -113,7 +110,7 @@ void main() {
     expect(find.textContaining('100,000,000,000'), findsOneWidget);
   });
 
-  testWidgets('centres its content vertically in the card', (tester) async {
+  testWidgets('centres its content vertically in the flat row', (tester) async {
     await _pumpCard(
       tester,
       title: 'Secure Bitcoin',
@@ -121,19 +118,14 @@ void main() {
       balanceSat: 0,
     );
 
-    final card = tester.getRect(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.chevron_right),
-            matching: find.byType(Stack),
-          )
-          .first,
-    );
-    final chevron = tester.getRect(find.byIcon(Icons.chevron_right));
-    expect(chevron.center.dy, moreOrLessEquals(card.center.dy, epsilon: 0.5));
+    final row = tester.getRect(find.byType(WalletCard));
+    final amount = tester.getRect(find.text('0'));
+    expect(amount.center.dy, moreOrLessEquals(row.center.dy, epsilon: 1.0));
   });
 
-  testWidgets('outlines the card in the cardBorder role', (tester) async {
+  testWidgets('separates flat rows with a hairline divider and no chevron', (
+    tester,
+  ) async {
     await _pumpCard(
       tester,
       title: 'Secure Bitcoin',
@@ -141,18 +133,13 @@ void main() {
       balanceSat: 0,
     );
 
-    final shape =
-        tester
-                .widget<Material>(
-                  find
-                      .descendant(
-                        of: find.byType(WalletCard),
-                        matching: find.byType(Material),
-                      )
-                      .first,
-                )
-                .shape
-            as RoundedRectangleBorder;
-    expect(shape.side.color, AppColors.light.cardBorder);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    final divider = tester.widget<Divider>(
+      find.descendant(
+        of: find.byType(WalletCard),
+        matching: find.byType(Divider),
+      ),
+    );
+    expect(divider.thickness, 1);
   });
 }

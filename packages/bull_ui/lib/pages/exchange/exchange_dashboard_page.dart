@@ -141,12 +141,15 @@ class ExchangeDashboardPage extends StatelessWidget {
                         IconButton(
                           tooltip: settingsScreenTitle,
                           onPressed: onOpenSettings,
-                          icon: Image(
-                            image: BullBrandAssets.settings,
-                            width: 32,
-                            height: 32,
-                            color: context.bull.onPrimary,
+                          iconSize: 24,
+                          color: context.bull.onPrimary,
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size.square(
+                              BullSizes.touchTarget,
+                            ),
+                            padding: const EdgeInsets.all(12),
                           ),
+                          icon: const BullIcon(BullIcons.settings),
                         ),
                       ],
               );

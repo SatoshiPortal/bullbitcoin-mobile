@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 const _lightLogo = 'assets/logos/bb-logo-white.png';
 const _mark = 'assets/logos/bb-logo-small.png';
-const _settings = 'assets/icons/settings-line.png';
 const _encrypted = 'assets/misc/encrypted_vault.png';
 const _physical = 'assets/misc/physical_backup.png';
 const _success = 'assets/animations/success_tick.gif';
@@ -20,9 +19,9 @@ void main() {
   for (final theme in AppThemeType.values) {
     for (final (name, build, assets) in [
       ('onboarding splash', _splash, [_lightLogo]),
-      ('wallet app bar', _wallet, [_mark, _settings]),
+      ('wallet app bar', _wallet, [_mark]),
       ('exchange landing', _landing, [_mark]),
-      ('exchange dashboard', _dashboard, [_mark, _settings]),
+      ('exchange dashboard', _dashboard, [_mark]),
       ('backup options', _backup, [_encrypted, _physical]),
     ]) {
       testWidgets('$name owns and loads its brand in $theme', (tester) async {

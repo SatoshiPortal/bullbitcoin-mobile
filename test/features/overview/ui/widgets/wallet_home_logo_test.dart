@@ -1,6 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:settings/testing.dart';
-import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullSevenTapAction;
+import 'package:bull_ui/bull_ui.dart'
+    show BullIcon, BullIcons, BullSevenTapAction;
+import 'package:preferences/preferences.dart' show Environment, SettingsEntity;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:bb_mobile/router.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,7 +36,7 @@ void main() {
       final appBar = tester.widget<AppBar>(find.byType(AppBar));
       expect(appBar.systemOverlayStyle, SystemUiOverlayStyle.light);
       expect(appBar.automaticallyImplyLeading, isFalse);
-      expect(appBar.centerTitle, isTrue);
+      expect(appBar.centerTitle, isFalse);
       expect(appBar.elevation, 0);
       expect(appBar.scrolledUnderElevation, 0);
       expect(AppRouter.walletHomeAppBar().preferredSize.height, kToolbarHeight);
@@ -60,10 +63,52 @@ void main() {
     expect(gear, findsOneWidget);
     expect(tester.getSize(gear).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(gear).height, greaterThanOrEqualTo(48));
-    final icon = tester.widget<Image>(
-      find.descendant(of: gear, matching: find.byType(Image)),
+    final icon = tester.widget<BullIcon>(
+      find.descendant(of: gear, matching: find.byType(BullIcon)),
     );
-    expect(icon.image, BullBrandAssets.settings);
+    expect(icon.icon, BullIcons.settings);
+  });
+
+  testWidgets('the top bar displays non-mainnet network badge only', (
+    tester,
+  ) async {
+    for (final (env, expected) in [
+      (Environment.regtest, 'REGTEST'),
+      (Environment.testnet, 'TESTNET'),
+      (Environment.mainnet, null),
+    ]) {
+      final settings = _Settings();
+      when(() => settings.state).thenReturn(
+        SettingsState(
+          storedSettings: SettingsEntity(
+            environment: env,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'CAD',
+            hideAmounts: false,
+            isSuperuser: false,
+            isDevModeEnabled: false,
+          ),
+        ),
+      );
+      when(() => settings.stream).thenAnswer((_) => const Stream.empty());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<SettingsCubit>.value(
+            value: settings,
+            child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+          ),
+        ),
+      );
+      if (expected == null) {
+        expect(find.text('REGTEST'), findsNothing);
+        expect(find.text('TESTNET'), findsNothing);
+      } else {
+        expect(find.text(expected), findsOneWidget);
+      }
+    }
   });
 
   testWidgets('the wallet logo keeps its size and seven-tap activation', (

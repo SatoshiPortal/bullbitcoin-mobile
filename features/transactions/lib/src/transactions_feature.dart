@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullAfterRouteTransition;
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,8 +30,13 @@ final class TransactionsFeature {
 
   Widget scopeWalletHistory(String walletId, Widget child) => BlocProvider(
     key: ValueKey(walletId),
-    create: (_) => _services<TransactionsCubit>(param1: walletId)..loadTxs(),
-    child: child,
+    create: (_) => _services<TransactionsCubit>(param1: walletId),
+    child: Builder(
+      builder: (context) => BullAfterRouteTransition(
+        onReady: () => context.read<TransactionsCubit>().loadTxs(),
+        child: child,
+      ),
+    ),
   );
 
   static TransactionsFeature mount(

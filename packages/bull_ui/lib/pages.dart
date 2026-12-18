@@ -254,7 +254,7 @@ export 'pages/overview/home_warning_carousel.dart'
         HomeWarningCarousel,
         HomeWarningCopy,
         HomeWarningDestination;
-export 'pages/overview/wallet_card.dart' show WalletCard, WalletCardFiatBuilder;
+export 'pages/overview/wallet_card.dart' show WalletCard, WalletCardKind;
 export 'pages/overview/wallet_card_list.dart'
     show WalletCardData, WalletCardList;
 export 'pages/overview/wallet_detail_balance_amount.dart'
