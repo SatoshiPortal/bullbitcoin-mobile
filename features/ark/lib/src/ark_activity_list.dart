@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'presentation/ark_l10n.dart';
 import 'presentation/ark_movement_l10n.dart';
 import 'ark_amount.dart';
+import 'domain/ark_movement_direction.dart';
 import 'views/ark_movement_details_view.dart';
 
 /// Observed Ark movements, laid out like the app's wallet transactions and
@@ -50,27 +51,23 @@ class ArkActivityList extends StatelessWidget {
               movement.amount?.value == BigInt.zero ||
               movement.status != ArkMovementStatus.successful
           ? BullAmountSign.none
-          : switch (movement.direction) {
+          : switch (movement.displayDirection) {
               ArkMovementDirection.incoming => BullAmountSign.credit,
               ArkMovementDirection.outgoing => BullAmountSign.debit,
-              ArkMovementDirection.unknown => switch (movement.kind) {
-                ArkMovementKind.board ||
-                ArkMovementKind.lightningReceive => BullAmountSign.credit,
-                ArkMovementKind.exit => BullAmountSign.debit,
-                _ => BullAmountSign.none,
-              },
+              ArkMovementDirection.unknown => BullAmountSign.none,
             };
-      final amount = bullSignedAmount(magnitude, sign);
+      final amount = bullSignedAmount(
+        magnitude,
+        sign,
+        locale: Localizations.localeOf(context).toString(),
+      );
       final kind = movement.kind.toTranslated(context);
       final status = movement.status.toTranslated(context);
       final time = movement.createdAt;
-      final display = switch (movement.status) {
-        ArkMovementStatus.failed || ArkMovementStatus.pending => status,
-        _ =>
-          time == null
-              ? status
-              : DateFormat.jm(bullDateLocale(context)).format(time.toLocal()),
-      };
+      final display =
+          movement.status == ArkMovementStatus.successful && time != null
+          ? bullTimeOfDay(context, time)
+          : status;
       groups
           .putIfAbsent(_day(context, movement.createdAt), () => [])
           .add(

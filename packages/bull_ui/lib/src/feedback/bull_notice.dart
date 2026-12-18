@@ -1,4 +1,5 @@
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
@@ -146,7 +147,7 @@ class BullNotice extends StatelessWidget {
         ),
         if (onTap != null && actionHint != null) ...[
           const Gap(BullSpacing.xs),
-          Icon(Icons.chevron_right, size: 18, color: colors.textMuted),
+          BullIcon(BullIcons.chevronRight, size: 18, color: colors.textMuted),
         ],
       ],
     );
