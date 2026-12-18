@@ -123,7 +123,10 @@ flutter.ThemeData _catalogueShellTheme() {
     canvasColor: theme.canvasColor,
     colorScheme: flutter.ColorScheme(
       brightness: scheme.brightness,
-      primary: scheme.primary,
+      // Widgetbook uses colorScheme.primary for Addons labels and thin
+      // indicators on surface (#181A20); use primaryText (#FF5A4E) for AA
+      // contrast without altering the use-case theme.
+      primary: AppColors.dark.primaryText,
       onPrimary: scheme.onPrimary,
       primaryContainer: scheme.primaryContainer,
       onPrimaryContainer: scheme.onPrimaryContainer,

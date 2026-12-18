@@ -8,7 +8,7 @@ real words.
 
 | Piece | Role |
 |---|---|
-| `manifest.yaml` | The catalogues (`app`, the root one, and feature catalogues such as `quick_actions`, each named by the package whose `l10n.yaml` generates it) and each forced word: store, the word, its substitute, the catalogue keys that carry it |
+| `manifest.yaml` | The catalogue IDs and package paths, and each forced word: store, the word, its substitute, and the catalogue keys that carry it. The Shortcuts feature keeps the `quick_actions` catalogue ID to preserve existing ARB override keys. |
 | `lib/l10n/novlang_<lang>.arb` | One override per manifest entry and language (27), keyed `<catalogue>__<key>_<store>`; gen-l10n turns them into `NovlangLocalizations` |
 | `lib/src/policy.dart` | `NovlangPolicy` and the pure `resolveNovlangPolicy(platform, isSuperuser)` |
 | `../../tools/novlang_bridge.dart` | Dev-only, run by `make translations`: generates (git-ignored) `lib/generated/novlang/novlang_<catalogue>_localizations.dart`, one `Novlang<Class>Delegate` per catalogue that wraps the catalogue's own delegate and that the app composes in its place (`novlangLocalizationsDelegates` for the root one) |

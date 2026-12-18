@@ -44,5 +44,19 @@
   "receiveErrorNoteNotSaved": "Kumbukumbu yako haikuweza kuhifadhiwa. Tafadhali jaribu tena.",
   "receiveErrorAddressUnavailable": "Haikuwezekana kutayarisha anwani ya kupokea. Tafadhali jaribu tena.",
   "receiveErrorBroadcastOriginal": "Hatukuweza kutangaza muamala. Angalia muunganisho wako wa intaneti na ujaribu tena.",
-  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili"
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "receiveMoreOptions": "Chaguo zaidi",
+  "detailsShare": "Shiriki",
+  "detailsViewInExplorer": "Tazama kwenye kivinjari",
+  "receiveCopyAddress": "Nakili anwani",
+  "receiveCopyInvoice": "Nakili ankara",
+  "receiveAmountPrompt": "Unataka kupokea kiasi gani?",
+  "receiveAddressNumber": "Anwani #{index}",
+  "receiveFewerOptions": "Chaguo chache",
+  "receiveEdit": "Hariri",
+  "receiveSwapId": "Kitambulisho cha swap",
+  "receiveAddAmount": "Ongeza kiasi",
+  "receiveRequestAmount": "Omba kiasi",
+  "receiveDone": "Imekamilika",
+  "receiveQrCode": "Msimbo wa QR"
 }

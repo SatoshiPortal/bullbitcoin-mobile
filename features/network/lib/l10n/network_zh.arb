@@ -169,7 +169,7 @@
   "torSettingsStatusConnecting": "连接......",
   "electrumDeletePrivacyNotice": "隐私通知:\n\n利用你自己的节点,确保任何第三方都不得将你的IP地址与你的交易联系起来。 您将删除其最后的海关服务器,与一台Bit硬币服务器连接。\n.\n",
   "electrumDelete": "删除",
-  "statusCheckTitle": "服务",
+  "statusCheckTitle": "状态",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "doneButton": "Done",
   "electrumNetworkBitcoin": "页: 1",

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:bull_recoverbull/src/domain/entities/drive_vault_read_receipt.dart';
+
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/domain/entities/drive_file_metadata.dart';
@@ -137,7 +140,7 @@ void main() {
           expect(drive.reads, 1);
           router.pop();
           await tester.pumpAndSettle();
-          drive.readAnswer.complete(Ok(drive.vault));
+          drive.readAnswer.complete(Ok(drive.receipt));
         }
         await tester.pumpAndSettle();
         if (scenario == 'exit' || scenario == 'exit_read') {
@@ -175,7 +178,8 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   _Drive({this.holdRead = false});
   bool listStarted = false;
   int reads = 0;
-  final readAnswer = Completer<Result<EncryptedVault, RecoverBullFailure>>();
+  final readAnswer =
+      Completer<Result<DriveVaultReadReceipt, RecoverBullFailure>>();
   String? readId;
   final vault = EncryptedVault(
     id: '11' * 32,
@@ -183,10 +187,13 @@ final class _Drive extends Fake implements GoogleDriveRepository {
     ciphertext: List.filled(64, 0),
     createdAt: DateTime.utc(2026),
   );
+  DriveVaultReadReceipt get receipt =>
+      (vault: vault, account: const StorageAccount(id: 'drive'));
   final answer =
       Completer<Result<List<DriveFileMetadata>, RecoverBullFailure>>();
   @override
-  Future<Result<Null, RecoverBullFailure>> connect() async => const Ok(null);
+  Future<Result<StorageAccount, RecoverBullFailure>> connect() async =>
+      const Ok(StorageAccount(id: 'drive'));
   @override
   Future<Result<List<DriveFileMetadata>, RecoverBullFailure>>
   fetchAllMetadata() {
@@ -195,11 +202,11 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   }
 
   @override
-  Future<Result<EncryptedVault, RecoverBullFailure>> fetchVault(
+  Future<Result<DriveVaultReadReceipt, RecoverBullFailure>> fetchVault(
     DriveFileMetadata file,
   ) async {
     reads++;
     readId = file.id;
-    return holdRead ? readAnswer.future : Ok(vault);
+    return holdRead ? readAnswer.future : Ok(receipt);
   }
 }

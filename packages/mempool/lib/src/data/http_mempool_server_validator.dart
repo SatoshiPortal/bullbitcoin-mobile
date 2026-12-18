@@ -7,7 +7,6 @@ import 'package:meta/meta.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/ports/mempool_server_validator_port.dart';
 import 'package:mempool/src/domain/ports/mempool_tor_session_port.dart';
-import 'package:mempool/src/domain/services/mempool_url_parser.dart';
 import 'package:mempool/src/domain/value_objects/normalized_mempool_url.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';

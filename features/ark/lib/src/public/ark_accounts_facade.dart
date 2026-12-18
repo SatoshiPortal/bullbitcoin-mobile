@@ -12,9 +12,12 @@ import '../domain/ark_failure.dart';
 final class ArkAccountsFacade {
   final Future<Result<List<ArkAccountId>, ArkFailure>> Function(BitcoinNetwork)
   _listEnabled;
-  const ArkAccountsFacade(this._listEnabled);
+  final bool Function()? _isAvailable;
+  const ArkAccountsFacade(this._listEnabled, {this._isAvailable});
   @useResult
   Future<Result<List<ArkAccountId>, ArkFailure>> listEnabled(
     BitcoinNetwork network,
-  ) => _listEnabled(network);
+  ) => _isAvailable?.call() == false
+      ? Future.value(const Ok([]))
+      : _listEnabled(network);
 }

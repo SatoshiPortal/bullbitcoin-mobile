@@ -11,6 +11,7 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     // resolved by the cubit. Used as the received amount because the canonical
     // tx shown can be the lockup (send) leg, whose amount is what was sent.
     int? swapClaimedAmountSat,
+    WalletTransaction? swapRefundTransaction,
     @Default(false) bool isBroadcastingPayjoinOriginalTx,
     @Default(false) bool isRetryingPayjoinProposal,
     @Default(false) bool retryingSwap,

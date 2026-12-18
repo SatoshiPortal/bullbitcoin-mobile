@@ -22,6 +22,12 @@ final class PreviewRestoreUsecase {
     if (!backup.scope.isCurrent) {
       return const Err(BackupMetadataScopeChangedFailure());
     }
+    if (backup.verifySource case final verify?) {
+      if (await verify() case Err(:final failure)) return Err(failure);
+      if (!backup.scope.isCurrent) {
+        return const Err(BackupMetadataScopeChangedFailure());
+      }
+    }
     final plan = await _labels.preview(
       backup.scope,
       backup.group,

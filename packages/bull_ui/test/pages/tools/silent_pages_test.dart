@@ -271,7 +271,6 @@ void main() {
             today: 'Today',
             yesterday: 'Yesterday',
           ),
-          settingsIcon: const Icon(Icons.settings),
           balance: const Text('42,000 sats'),
           isLoading: false,
           historyByDay: const {},

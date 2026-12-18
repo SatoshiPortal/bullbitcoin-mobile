@@ -2,10 +2,12 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullDetailsTableItem,
-        BullPickerItem,
+        BullDetailsSkeleton,
+        BullBrandAssets,
+        BullFeeSheet,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +22,49 @@ Future<void> _checkActions(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+SwapConfirmPage _internalReview({
+  bool confirming = false,
+  VoidCallback? onConfirm,
+}) => SwapConfirmPage(
+  title: 'Confirm Swap',
+  transferLabel: 'Internal Swap',
+  amount: '100,000 sats',
+  confirming: confirming,
+  onBack: () {},
+  details: const SizedBox.shrink(),
+  actionLabel: 'Confirm',
+  onAction: onConfirm,
+  internalReview: const (
+    amount: '99,549',
+    unit: 'SATS',
+    amountsHidden: false,
+    fiat: null,
+    qualifier: 'Expected credit',
+    fromLabel: 'From Bitcoin Wallet',
+    debit: '−100,017 sats',
+    toLabel: 'To',
+    destination: 'Instant Payment Wallet',
+    idLabel: 'Swap ID',
+    id: 'demo-swap-id-0123456789',
+    copiedMessage: 'Copied to clipboard',
+    feesLabel: 'Fees',
+    fees: (
+      title: 'Fee details',
+      rows: [
+        (label: 'Lockup network fee', value: '−17 sats'),
+        (label: 'Receive network fee', value: '−23 sats'),
+        (label: 'Server network fees', value: '−178 sats'),
+        (label: 'Swap fee', value: '−250 sats'),
+      ],
+      total: (label: 'Total fees', value: '−468 sats'),
+      afterTotal: [(label: 'Expected credit', value: '+99,549 sats')],
+      explanation: 'Fee amounts shown are for this payment.',
+    ),
+    loadingLabel: 'Loading',
+    warnings: [],
+  ),
+);
 
 void main() {
   void testPage(String name, Future<void> Function(WidgetTester) body) {
@@ -42,7 +87,6 @@ void main() {
       title: 'Swap',
       doneLabel: 'Done',
       description: 'Swap between wallets',
-      onBack: () {},
       transferMode: const (
         label: 'Internal Swap',
         value: false,
@@ -128,19 +172,100 @@ void main() {
     await _checkActions(tester);
   });
 
+  testPage(
+    'internal swap reviews the credit, copies the full ID and opens fees',
+    (tester) async {
+      final clipboard = <Object?>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+      var confirmed = false;
+      await tester.pumpWidget(
+        _app(_internalReview(onConfirm: () => confirmed = true)),
+      );
+      expect(find.text('+99,549'), findsOneWidget);
+      expect(find.text('−100,017 sats'), findsOneWidget);
+      expect(find.text('Instant Payment Wallet'), findsOneWidget);
+      expect(find.text('Send Amount'), findsNothing);
+      expect(find.text('Receive Amount'), findsNothing);
+      expect(find.text('Swap fee'), findsNothing);
+      expect(find.byIcon(Icons.copy), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
+        isSemantics(isHeader: true),
+      );
+      final id = find.bySemanticsLabel('Swap ID: demo-sw…3456789');
+      final fees = find.bySemanticsLabel('Fees: −468 sats');
+      for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
+        expect(
+          tester.getSemantics(control),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+      }
+      await _checkActions(tester);
+      await tester.tap(id);
+      await tester.pumpAndSettle();
+      expect(clipboard, [
+        {'text': 'demo-swap-id-0123456789'},
+      ]);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullFeeSheet), findsNothing);
+      await tester.tap(fees);
+      await tester.pumpAndSettle();
+      expect(find.byType(BullFeeSheet), findsOneWidget);
+      final total = find.text('Total fees');
+      final settlement = find.text('+99,549 sats');
+      expect(
+        tester.getTopLeft(settlement).dy,
+        greaterThan(tester.getTopLeft(total).dy),
+      );
+      expect(find.text('−17 sats'), findsOneWidget);
+      expect(find.text('−23 sats'), findsOneWidget);
+      expect(find.text('−178 sats'), findsOneWidget);
+      expect(find.text('−250 sats'), findsOneWidget);
+      Navigator.of(tester.element(settlement)).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Confirm'));
+      expect(confirmed, isTrue);
+    },
+  );
+
+  testPage('internal swap confirmation uses an inert loading skeleton', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_internalReview(confirming: true)));
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.bySemanticsLabel('Confirm'), findsNothing);
+  });
+
   testPage('settings names the fallback switch and delegates changes', (
     tester,
   ) async {
     bool? changed;
     await tester.pumpWidget(
       _app(
-        SwapSettingsPage(
+        SwapsSettingsPage(
           title: 'Swaps',
           onBack: () {},
-          fallbackLabel: 'Fallback swap provider',
-          fallbackDescription: 'Use another provider if Boltz is unavailable.',
-          fallbackEnabled: false,
-          onFallbackChanged: (value) => changed = value,
+          autoSwapHeading: 'Auto swap',
+          routingHeading: 'Routing',
+          fallback: (
+            title: 'Fallback swap provider',
+            detail: 'Use another provider if Boltz is unavailable.',
+            value: false,
+            onChanged: (value) => changed = value,
+          ),
+          recoveryHeading: 'Recovery',
+          recovery: (title: 'Recover a swap', detail: null, onTap: () {}),
         ),
       ),
     );
@@ -219,18 +344,26 @@ void main() {
         SwapRescuePage(
           title: 'Rescue swap',
           onBack: () {},
-          details: const [
-            BullDetailsTableItem(label: 'Route', displayValue: 'BTC → L-BTC'),
-          ],
+          details: const (
+            created: (label: 'Created', value: '2026-12-01 14:32'),
+            identifier: (
+              label: 'Transfer ID',
+              value: 'sample-id',
+              copiedMessage: 'Copied to clipboard',
+            ),
+            type: (label: 'Type', value: 'Cross-chain'),
+            status: (label: 'Transfer status', value: 'Pending'),
+            providerLockup: null,
+            ownLockup: null,
+            route: (label: 'Route', value: 'BTC → L-BTC'),
+          ),
           warning: (
             title: 'Amount could not be checked',
             description: 'Verify the amounts before restoring.',
           ),
           walletLabel: 'Restore to wallet',
           walletHint: 'Select a wallet',
-          wallets: const [
-            BullPickerItem(value: 'liquid', label: 'Liquid wallet'),
-          ],
+          wallets: const [(value: 'liquid', label: 'Liquid wallet')],
           wallet: 'liquid',
           onWalletChanged: (_) {},
           retry: (
@@ -252,36 +385,106 @@ void main() {
     await _checkActions(tester);
   });
 
-  testPage('autoswap toggle and thresholds represent supplied state', (
+  testPage('autoswap thresholds and wallet represent supplied state', (
     tester,
   ) async {
-    bool? changed;
+    var wentBack = false;
+    var unitChanges = 0;
+    String? walletChanged;
 
-    Widget page(bool enabled) => AutoSwapSettingsPage(
+    Widget page(bool ready) => AutoSwapSettingsPage(
       title: 'Auto Swap Settings',
       doneLabel: 'Done',
-      onBack: () {},
       loading: false,
-      enabled: enabled,
-      enabledLabel: 'Enable Auto Swap',
-      onEnabledChanged: (value) => changed = value,
-      targetBalance: const Text('50,000 sats'),
-      triggerBalance: const Text('150,000 sats'),
-      maximumFee: const Text('1.5%'),
-      wallet: const Text('Bitcoin wallet'),
+      ready: ready,
+      onBack: () => wentBack = true,
+      targetBalance: (
+        label: 'Target Balance',
+        value: '50000',
+        unit: 'sats',
+        onToggleUnit: () => unitChanges++,
+        error: null,
+        description: 'Target description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      triggerBalance: (
+        label: 'Maximum Balance',
+        value: '150000',
+        unit: 'sats',
+        onToggleUnit: () {},
+        error: null,
+        description: 'Maximum description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      maximumFee: (
+        label: 'Max Swap Fee',
+        value: '1.5',
+        unit: '%',
+        onToggleUnit: null,
+        error: null,
+        description: 'Fee description',
+        focusNode: null,
+        onChanged: (_) {},
+      ),
+      wallet: (
+        label: 'Recipient Bitcoin Wallet',
+        requiredLabel: null,
+        value: 'savings',
+        items: const [
+          (
+            value: 'savings',
+            label: 'Bitcoin savings',
+            logo: BullBrandAssets.mark,
+          ),
+          (
+            value: 'reserve',
+            label: 'Bitcoin reserve',
+            logo: BullBrandAssets.mark,
+          ),
+        ],
+        hint: 'Select wallet',
+        validator: null,
+        description: 'Wallet description',
+        descriptionIsError: false,
+        onChanged: (value) => walletChanged = value,
+      ),
     );
 
     await tester.pumpWidget(_app(page(false)));
-    expect(find.text('50,000 sats'), findsNothing);
-    final toggle = find.bySemanticsLabel('Enable Auto Swap');
-    await tester.tap(toggle);
-    expect(changed, isTrue);
+    expect(find.text('Target Balance'), findsNothing);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('50,000 sats'), findsOneWidget);
+    expect(find.text('Target Balance'), findsOneWidget);
+    expect(find.text('Bitcoin savings'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bitcoin savings'));
+    await tester.tap(find.text('Bitcoin savings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitcoin reserve'));
+    await tester.pumpAndSettle();
+    expect(walletChanged, 'reserve');
+    await tester.ensureVisible(find.text('Target Balance'));
+    final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
     expect(
-      tester.getSemantics(toggle),
-      isSemantics(hasToggledState: true, isToggled: true),
+      tester.getSemantics(unitSwitch),
+      isSemantics(isButton: true, hasTapAction: true),
     );
+    final bounds = tester.getRect(unitSwitch);
+    expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
+    final badge = find.descendant(
+      of: unitSwitch,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.padding ==
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+    );
+    expect(badge, findsOneWidget);
+    await tester.tapAt(bounds.topLeft + const Offset(2, 2));
+    expect(unitChanges, 1);
+    await tester.tap(find.byTooltip('Back'));
+    expect(wentBack, isTrue);
     await _checkActions(tester);
   });
 }

@@ -20,6 +20,16 @@
       }
     }
   },
+  "dataBackupFlagTitle": "Data backup",
+  "@dataBackupFlagTitle": {},
+  "restoreUnmatchedAccounts": "{count, plural, one{1 account in this archive does not match a wallet on this phone and was not restored.} other{{count} accounts in this archive do not match a wallet on this phone and were not restored.}}",
+  "@restoreUnmatchedAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "restoreFilteredFields": "{count, plural, one{1 text field resembled secret material and was filtered when reading this archive.} other{{count} text fields resembled secret material and were filtered when reading this archive.}} An ordinary note can resemble a recovery phrase. This count does not include fields omitted before the archive was created.",
   "@restoreFilteredFields": {
     "placeholders": {
@@ -118,12 +128,12 @@
   "continueAction": "Continue",
   "restore": "Restore",
   "restorePrompt": "Restore your labels?",
-  "restorePromptMessage": "If automatic data backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
+  "restorePromptMessage": "If automatic metadata backup was on, your labels and frozen coins can come back. BULL looks for the backup of this wallet only.",
   "lookInDrive": "Look in Google Drive",
   "lookInICloud": "Look in iCloud",
   "chooseFile": "Choose a backup file",
   "notNow": "Not now",
-  "restoreLater": "You can do it later in Backup › Data backup.",
+  "restoreLater": "You can do it later in Backup › Metadata backup.",
   "off": "Off",
   "backUpNow": "Back up now",
   "turnOff": "Turn off",
@@ -145,7 +155,7 @@
   "restoreBackup": "Restore a backup",
   "whereToSave": "Where to save",
   "restoreFromTitle": "Restore from",
-  "driveDescription": "Saved in your Google account.",
+  "driveDescription": "Saved in your Google account. Keeps the 3 latest copies.",
   "folderDescription": "A folder you choose: phone, SD card, USB drive or another app.",
   "folderExplorerNow": "Continue opens the system file explorer so you can pick the folder.",
   "howToDecide": "How to decide?",
@@ -392,32 +402,13 @@
   },
   "useBackupNote": "The label in the backup",
   "nothingDeleted": "Nothing is deleted from this phone. Your recovery phrase is not in this file.",
-  "restoredTitle": "Metadata restored",
+  "restoredTitle": "Data restored",
   "restoredPartialTitle": "Restored, with items waiting",
   "differencesKept": "{count, plural, one{1 label kept as on this phone.} other{{count} labels kept as on this phone.}}",
   "@differencesKept": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "summaryOn": "On · {place} · Last backup {when}",
-  "@summaryOn": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryOnNoBackup": "On · {place} · No backup yet",
-  "@summaryOnNoBackup": {
-    "placeholders": {
-      "place": {
-        "type": "String"
       }
     }
   },
@@ -457,5 +448,32 @@
   "failurePickBusy": "Another BULL window is choosing a location. Try again in a moment.",
   "failureBusy": "Another BULL window is backing up data. Try again in a moment.",
   "metadataBackupAlertTitle": "Metadata backup needs attention",
-  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup."
+  "metadataBackupAlertBody": "BULL could not save your latest wallet data. Open BULL to review your backup.",
+  "statusOff": "Off",
+  "@statusOff": {},
+  "summaryEnabled": "On",
+  "@summaryEnabled": {
+    "description": "Short status for an active data backup"
+  },
+  "summaryDetails": "{place} · Last backup {when}",
+  "@summaryDetails": {
+    "description": "Data backup destination and last backup time",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDetailsNoBackup": "{place} · No backup yet",
+  "@summaryDetailsNoBackup": {
+    "description": "Data backup destination without a completed backup",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  }
 }

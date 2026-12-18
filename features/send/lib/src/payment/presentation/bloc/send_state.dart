@@ -850,32 +850,38 @@ abstract class SendState with _$SendState {
 }
 
 extension SendStateFeePercent on SendState {
-  double getFeeAsPercentOfAmount() {
+  ({int amountSat, int feeSat})? get _feeFigures {
+    final fundingFee = absoluteFees ?? 0;
     final payout = lightningPayoutAmountSat;
     if (lightningPayinAmountSat != null && payout != null) {
-      return calculatePercentage(payout, totalSwapFees ?? 0);
+      return (amountSat: payout, feeSat: (totalSwapFees ?? 0) + fundingFee);
     }
     if (chainSwap case final swap?) {
-      return swap.getFeeAsPercentOfAmount();
+      return (
+        amountSat: swap.amountSat,
+        feeSat: (swap.totalFeesSat ?? 0) + fundingFee,
+      );
     }
-    final fee = absoluteFees ?? 0;
     final amount = confirmedAmountSat ?? 0;
-    if (fee == 0 || amount == 0) return 0.0;
-    return calculatePercentage(amount, fee);
+    if (amount == 0) return null;
+    return (amountSat: amount, feeSat: fundingFee);
+  }
+
+  double getFeeAsPercentOfAmount() {
+    final figures = _feeFigures;
+    if (figures == null || figures.feeSat == 0 || figures.amountSat == 0) {
+      return 0.0;
+    }
+    return calculatePercentage(figures.amountSat, figures.feeSat);
   }
 
   bool get showFeeWarning {
-    final payout = lightningPayoutAmountSat;
-    if (lightningSwap != null &&
-        lightningPayinAmountSat != null &&
-        payout != null) {
-      return SwapFeePercent.isHighTotalFee(
-        amountSat: payout,
-        feeSat: totalSwapFees ?? 0,
-      );
-    }
-    if (chainSwap case final swap?) return swap.showFeeWarning();
-    return getFeeAsPercentOfAmount() > SwapFeePercent.highTotalFeePercent;
+    final figures = _feeFigures;
+    if (figures == null) return false;
+    return SwapFeePercent.isHighTotalFee(
+      amountSat: figures.amountSat,
+      feeSat: figures.feeSat,
+    );
   }
 
   double get providerFeePercent => boltzSendSwap?.providerFeePercent ?? 0.0;

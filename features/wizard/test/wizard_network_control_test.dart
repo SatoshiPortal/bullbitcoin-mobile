@@ -1,20 +1,35 @@
-import 'dart:io';
 import 'dart:ui' show SemanticsAction, Tristate;
 
-import 'package:bull_ui/bull_ui.dart' show BullPickerChip, BullSwitch;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullBrandAssets,
+        BullButton,
+        BullPickerChip,
+        BullSevenTapAction,
+        BullSwitch;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart'
-    show SettingsLocalizations, SevenTapUnlocker;
+import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/widgets/setup_step.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/src/widgets/wizard_network_control.dart';
 
 import 'test_branding.dart';
 import 'wizard_test_support.dart';
+
+final _dataBackupSwitch = find.descendant(
+  of: find.ancestor(
+    of: find.text('Metadata backup'),
+    matching: find.byType(ListTile),
+  ),
+  matching: find.byType(BullSwitch),
+);
 
 final _privacySwitch = find.descendant(
   of: find.ancestor(
@@ -69,9 +84,7 @@ void main() {
   testWidgets('the logo keeps its aspect ratio inside a 48 dp tap target', (
     tester,
   ) async {
-    final logo = MemoryImage(
-      File('../../assets/logos/bb-logo-white.png').readAsBytesSync(),
-    );
+    const logo = BullBrandAssets.lightLogo;
     await pumpWizard(
       tester,
       Scaffold(
@@ -87,7 +100,7 @@ void main() {
     await tester.pump();
 
     final target = find.descendant(
-      of: find.byType(SevenTapUnlocker),
+      of: find.byType(BullSevenTapAction),
       matching: find.byType(GestureDetector),
     );
     final semantics = tester.ensureSemantics();
@@ -254,6 +267,10 @@ void main() {
             onScreenPrivacyPicked: (_) {},
             onNetworkPicked: (_) {},
             allowDeveloperNetwork: true,
+            dataBackup: false,
+            onDataBackupPicked: (_) {},
+            dataBackupTitle: 'Metadata backup',
+            dataBackupDetail: 'Detail',
             regtestProfileResolver: () => configured
                 ? RegtestProfile.forRegtest(host: 'stack', defines: const {})
                 : null,
@@ -311,5 +328,183 @@ void main() {
     expect(staged?.touched, isNot(contains(WizardField.network)));
     expect(staged?.screenPrivacy, isTrue);
     expect(staged?.touched, isNot(contains(WizardField.screenPrivacy)));
+  });
+
+  group('the Data backup option', () {
+    Future<FakeWizardRepository> developerNetwork(WidgetTester tester) async {
+      final repository = await _pump(tester);
+      await unlockSuperuser(tester);
+      await openSetup(tester);
+      await _revealSuperuserRows(tester);
+      return repository;
+    }
+
+    Future<void> chooseTestnet(WidgetTester tester) async {
+      await tester.tap(find.text('Mainnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Testnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          SettingsLocalizations.of(tester.element(find.text('Network')))
+              .settingsDevModeUnderstandButton,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Finder dataBackup() => find.bySemanticsLabel('Metadata backup');
+
+    testWidgets('is absent without superuser, then on mainnet', (tester) async {
+      await _pump(tester);
+      await openSetup(tester);
+      expect(find.text('Metadata backup'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await unlockSuperuser(tester);
+      await openSetup(tester);
+      await _revealSuperuserRows(tester);
+      expect(find.text('Network'), findsOneWidget);
+      expect(find.text('Metadata backup'), findsNothing);
+    });
+
+    testWidgets(
+      're-entering the step with testnet chosen opens it at the top',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await developerNetwork(tester);
+        await chooseTestnet(tester);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await openSetup(tester);
+
+        final pages = tester.widget<PageView>(find.byType(PageView));
+        expect(pages.controller?.page, 1);
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SetupStep),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scrollable.position.pixels, 0);
+        final top = tester.getTopLeft(find.text('Usage statistics')).dy;
+        expect(top, lessThan(300));
+      },
+    );
+
+    testWidgets('shows its whole French detail on a small screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fr = await WizardLocalizations.delegate.load(const Locale('fr'));
+      await pumpWizard(
+        tester,
+        Scaffold(
+          body: WizardSuperuserOptions(
+            title: 'Superuser',
+            screenPrivacy: true,
+            network: Environment.testnet,
+            onScreenPrivacyPicked: (_) {},
+            onNetworkPicked: (_) {},
+            allowDeveloperNetwork: true,
+            dataBackup: false,
+            onDataBackupPicked: (_) {},
+            dataBackupTitle: fr.wizardDataBackupTitle,
+            dataBackupDetail: fr.wizardDataBackupDetail,
+          ),
+        ),
+      );
+      final detail = tester.renderObject<RenderParagraph>(
+        find.text(fr.wizardDataBackupDetail),
+      );
+      expect(detail.didExceedMaxLines, isFalse);
+    });
+
+    testWidgets('scrolls into view above the pinned continue button', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await developerNetwork(tester);
+      await chooseTestnet(tester);
+
+      final tile = find.ancestor(
+        of: find.text('Metadata backup'),
+        matching: find.byType(ListTile),
+      );
+      final footer = find.widgetWithText(BullButton, 'CONTINUE');
+      expect(
+        tester.getBottomLeft(tile).dy,
+        lessThanOrEqualTo(tester.getTopLeft(footer).dy),
+      );
+    });
+
+    testWidgets('appears with a developer network, named and with its state', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await developerNetwork(tester);
+      await chooseTestnet(tester);
+
+      expect(find.text('Metadata backup'), findsOneWidget);
+      expect(dataBackup(), findsWidgets);
+      expect(
+        tester.getSemantics(dataBackup().last).flagsCollection.isToggled,
+        Tristate.isFalse,
+      );
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(dataBackup().last).flagsCollection.isToggled,
+        Tristate.isTrue,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('is staged for the module that owns it', (tester) async {
+      final repository = await developerNetwork(tester);
+      await chooseTestnet(tester);
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+
+      final staged = await _finish(tester, repository);
+      expect(staged?.dataBackup, isTrue);
+      expect(staged?.touched, contains(WizardField.dataBackup));
+      expect(staged?.network, Environment.testnet);
+    });
+
+    testWidgets('is dropped when the network goes back to mainnet', (
+      tester,
+    ) async {
+      final repository = await developerNetwork(tester);
+      await chooseTestnet(tester);
+      await tester.ensureVisible(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(_dataBackupSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Testnet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mainnet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Metadata backup'), findsNothing);
+
+      final staged = await _finish(tester, repository);
+      expect(
+        staged?.touched ?? const <WizardField>{},
+        isNot(contains(WizardField.dataBackup)),
+      );
+    });
   });
 }

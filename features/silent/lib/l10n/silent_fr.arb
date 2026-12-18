@@ -174,5 +174,9 @@
   "silentFailureBroadcastUncertain": "Votre transaction a peut-être déjà été envoyée. Vérifiez votre historique de transactions avant de réessayer.",
   "silentBlindbitBehindWarning": "Le serveur d’analyse a {count} blocs de retard sur la chaîne. Les paiements récents peuvent manquer jusqu’à ce qu’il rattrape son retard.",
   "silentHeaderValidationInvalidChain": "Le serveur Electrum fournit une chaîne incorrecte",
-  "silentHeaderValidationInvalidChainDetail": "Ce serveur ne suit pas la véritable chaîne Bitcoin. Sélectionnez un autre serveur Electrum dans les paramètres."
+  "silentHeaderValidationInvalidChainDetail": "Ce serveur ne suit pas la véritable chaîne Bitcoin. Sélectionnez un autre serveur Electrum dans les paramètres.",
+  "silentIncomingPayment": "Paiement entrant",
+  "silentShare": "Partager",
+  "silentTransactionStatus": "Statut",
+  "silentNetworkName": "Silent Payments"
 }

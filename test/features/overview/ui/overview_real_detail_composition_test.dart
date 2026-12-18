@@ -343,15 +343,17 @@ void main() {
       final body = tester.widget<BullPullableBody>(
         find.byType(BullPullableBody),
       );
+      expect(body.slowPlane, same(card));
+      expect(body.pinSlowPlane, isFalse);
       expect(body.slivers.last, isA<WalletDetailTxsList>());
       final context = tester.element(find.byType(BullReceiveSendButtons));
       expect(find.text(context.loc.walletButtonReceive), findsOneWidget);
       expect(find.text(context.loc.walletButtonSend), findsOneWidget);
       if (scenario == 'liquid-watch') {
         expect(find.byType(BullDisclosureLink), findsOneWidget);
-        expect(body.slivers, hasLength(7));
+        expect(body.slivers, hasLength(6));
         expect(
-          (body.slivers[1] as SliverToBoxAdapter).child,
+          (body.slivers.first as SliverToBoxAdapter).child,
           isA<ValueListenableBuilder<OverviewHomeState>>(),
         );
         expect(summaryIds, isEmpty);
@@ -373,7 +375,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
       } else {
-        expect(body.slivers, hasLength(5));
+        expect(body.slivers, hasLength(4));
         expect(summaryIds, [key.id]);
         final coins = find.text(context.loc.walletButtonCoins);
         await tester.ensureVisible(coins);

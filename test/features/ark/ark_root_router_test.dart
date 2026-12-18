@@ -62,8 +62,8 @@ import 'package:bb_mobile/router.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkFacade, ArkAccountId;
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullTopBar, bullUiLocalizationsDelegate;
@@ -74,6 +74,8 @@ import 'package:go_router/go_router.dart';
 import 'package:signers/routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:network/network.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart'
@@ -130,7 +132,7 @@ class _Silent extends Mock implements Silent {}
 
 class Wallets extends Mock implements RecoverBullWalletPort {}
 
-class Memory implements QuickActionsStorage {
+class Memory implements ShortcutsStorage {
   @override
   Future<String?> read(String key) async => null;
   @override
@@ -158,6 +160,7 @@ class _SwapRoutes extends Fake implements SwapFeature {
       _UnusedSwapRouting(),
       _UnusedSwapServers(),
       _UnusedSwaps(),
+      createAutoSwapSettings: () => throw StateError('Unused swap settings'),
     ),
   ];
 
@@ -268,7 +271,7 @@ void main() {
       final exchange = _ExchangeAccess();
       final wallets = Wallets();
       var promptFactories = 0;
-      final quickActions = QuickActionsFeature.mount(
+      final shortcuts = ShortcutsFeature.mount(
         storage: Memory(),
         warning: (_) {},
         isIOS: false,
@@ -287,8 +290,8 @@ void main() {
           listAnnouncements: (_) async => const Ok([]),
         ),
       );
-      locator.registerSingleton<QuickActionsFeature>(
-        quickActions,
+      locator.registerSingleton<ShortcutsFeature>(
+        shortcuts,
         dispose: (owner) => owner.close(),
       );
       FakeSecureStoragePlatform().install();
@@ -342,12 +345,32 @@ void main() {
         ),
       );
       locator.registerSingleton(
-        FeesFeature.mount(fees: () => throw StateError('Unexpected fees read')),
+        FeesFeature.mount(
+          fees: () => throw StateError('Unexpected fees read'),
+          readBitcoinNetwork: () async =>
+              throw StateError('Unexpected fee network read'),
+        ),
       );
       locator.registerSingleton<SwapFeature>(_SwapRoutes());
+      final sharedPreferences = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      addTearDown(
+        () => SharedPreferencesAsyncPlatform.instance = sharedPreferences,
+      );
+      final silentPreferences = SilentPreferences();
+      when(silentPreferences.readDeveloperEnvironment).thenAnswer(
+        (_) async => const Ok((
+          environment: Environment.mainnet,
+          isSuperuser: false,
+          isDevModeEnabled: false,
+        )),
+      );
+      when(silentPreferences.watchDeveloperEnvironment)
+          .thenAnswer((_) => const Stream.empty());
       locator.registerSingleton(
-        SilentFeature.mount(
-          preferences: SilentPreferences(),
+        await SilentFeature.mount(
+          preferences: silentPreferences,
           secrets: Secrets(
             authority: unlockedSessionAuthority(),
             scratchDirectory: () async => directory.path,
@@ -358,8 +381,10 @@ void main() {
           walletHomePath: '/wallet-home',
           openSend: (_) {},
           balanceBuilder: (_, _) => const SizedBox(),
-          settingsIconBuilder: (_) => const SizedBox(),
         ),
+        dispose: (feature) async {
+          await feature.close();
+        },
       );
       final preferences = PricePreferences();
       final electrum = _MockElectrum();
@@ -523,16 +548,18 @@ void main() {
           records: (_) => throw StateError('Unexpected backup records'),
           walletImport: locator<ImportFeature>(),
           onWalletReady: (_) {},
-          logo: const SizedBox.shrink(),
         ),
       );
+      final retiredRouter = AppRouter.router;
+      await locator.unregister<GoRouter>();
       final router = AppRouter.router;
+      expect(router, isNot(same(retiredRouter)));
       expect(locator.isRegistered<PayjoinSender>(), isFalse);
       expect(router.namedLocation(PayRoute.pay.name), PayRoute.pay.path);
       expect(router.namedLocation(SellRoute.sell.name), SellRoute.sell.path);
       expect(promptFactories, 0);
       addTearDown(() async {
-        router.dispose();
+        await locator.unregister<GoRouter>();
         await recovery.dispose();
         await locator.unregister<AccessFeature>();
         await locator.unregister<ViewsFeature>();
@@ -543,7 +570,7 @@ void main() {
         await locator.unregister<SignersFeature>();
         await signerServices.reset();
         await locator.unregister<Exchange>();
-        await locator.unregister<QuickActionsFeature>();
+        await locator.unregister<ShortcutsFeature>();
         await locator.unregister<RecoverBullFeature>();
         await locator.unregister<NetworkFeature>();
         await locator.unregister<FeesFeature>();
@@ -752,7 +779,7 @@ void main() {
               routerConfig: router,
               theme: ThemeData(extensions: testBullExtensions),
               localizationsDelegates: const [
-                QuickActionsLocalizations.delegate,
+                ShortcutsLocalizations.delegate,
                 bullUiLocalizationsDelegate,
                 ...appLocalizationsDelegates,
               ],

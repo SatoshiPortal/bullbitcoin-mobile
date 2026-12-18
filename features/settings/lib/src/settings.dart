@@ -1,8 +1,8 @@
 import 'domain/usecases/background_preferences_usecase.dart';
 import 'presentation/bloc/background_preferences_cubit.dart';
 import 'background_setup.dart';
-import 'settings_item.dart';
 import 'settings_route.dart';
+import 'l10n.dart';
 import 'data/payjoin_disclaimer_repository_impl.dart';
 import 'widgets/error_reporting_switch.dart';
 import 'widgets/settings_failure_listener.dart';
@@ -39,11 +39,18 @@ import 'dart:async';
 
 import 'package:provider/single_child_widget.dart';
 import 'package:silent/silent.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
+import 'package:bull_ark/ark_foreground_setup.dart' show ArkExperimental;
+import 'package:silent/setup.dart' show SilentExperimental;
+
+import 'domain/usecases/set_ark_experimental_usecase.dart';
+
 import 'package:preferences/preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:exchange/exchange.dart';
 import 'package:electrum/setup.dart';
 import 'package:background_tasks/background_tasks.dart';
+import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +65,19 @@ part 'amount_preferences_binder.dart';
 
 /// Public settings contract consumed by other features.
 class Settings {
+  /// Toggles developer settings after the host's brand gesture activates.
+  static void toggleSuperuserFromLogo(BuildContext context) {
+    final cubit = context.read<SettingsCubit>();
+    final isSuperuser = cubit.state.isSuperuser ?? false;
+    unawaited(cubit.toggleSuperuserMode(!isSuperuser));
+    BullSnackBar.show(
+      context,
+      message: isSuperuser
+          ? context.loc.settingsSuperuserModeDisabledMessage
+          : context.loc.settingsSuperuserModeUnlockedMessage,
+    );
+  }
+
   /// Captures the active environment when a new account journey starts.
   static NetworkEnv? networkOf(BuildContext context) => context.select(
     (SettingsCubit cubit) => cubit.state.environment?.networkEnv,
@@ -82,17 +102,6 @@ class Settings {
     String currencyCode,
   ) => context.read<SettingsCubit>().changeCurrency(currencyCode);
 
-  /// The testnet exchange credentials entry, when the active context offers it.
-  static Widget exchangeTestnetCredentials() => Builder(
-    builder: (context) {
-      final item = settingsItemsOf(context)
-          .inSection(SettingsItemSection.exchange)
-          .where((item) => item.id == SettingsItemId.testnetCredentials)
-          .firstOrNull;
-      return item?.buildTile(context) ?? const SizedBox.shrink();
-    },
-  );
-
   static Widget amountScope({
     required Widget child,
     required GlobalKey<NavigatorState> navigatorKey,
@@ -105,6 +114,10 @@ class Settings {
   final SetEnvironmentUsecase _setEnvironment;
   final SetIsDevModeUsecase _setDevMode;
   final SetIsSuperuserUsecase _setSuperuser;
+  final List<WidgetBuilder> _developerSwitches;
+  final ArkAvailability? _arkAvailability;
+  final SilentAvailability? _silentAvailability;
+  final Listenable _experimentalChanges;
   SettingsCubit? _state;
 
   Settings._(
@@ -115,7 +128,13 @@ class Settings {
     this._setEnvironment,
     this._setDevMode,
     this._setSuperuser,
-  );
+    this._developerSwitches,
+    this._arkAvailability,
+    this._silentAvailability,
+  ) : _experimentalChanges = Listenable.merge([
+        _arkAvailability,
+        _silentAvailability,
+      ]);
 
   static Settings open({
     required Preferences preferences,
@@ -125,6 +144,9 @@ class Settings {
     required PayjoinPolicyAccess payjoin,
     required BackgroundSchedule backgroundSchedule,
     required String notificationChannelId,
+    List<WidgetBuilder> developerSwitches = const [],
+    ArkExperimental? arkExperimental,
+    SilentExperimental? silentExperimental,
   }) {
     final disclaimer = PayjoinDisclaimerRepositoryImpl();
     final setPayjoinEnabled = SetPayjoinEnabledUsecase(
@@ -167,7 +189,13 @@ class Settings {
         setThemeModeUsecase: SetThemeModeUsecase(
           settingsRepository: preferences,
         ),
-        revokeSpWalletUsecase: RevokeSpWalletForSettingsUsecase(silent: silent),
+        revokeSpWalletUsecase: RevokeSpWalletForSettingsUsecase(
+          silent: silent,
+          setExperimental: silentExperimental?.setEnabled,
+        ),
+        setArkExperimentalUsecase: arkExperimental == null
+            ? null
+            : SetArkExperimentalUsecase(arkExperimental.setEnabled),
         checkSpWalletSetupUsecase: CheckSpWalletSetupForSettingsUsecase(
           silent: silent,
         ),
@@ -201,6 +229,9 @@ class Settings {
       setEnvironment,
       setDevMode,
       setSuperuser,
+      developerSwitches,
+      arkExperimental,
+      silentExperimental,
     );
   }
 
@@ -224,6 +255,18 @@ class Settings {
 
   bool get isSuperuser => _cubit.state.isSuperuser ?? false;
 
+  /// Developer options are offered only with superuser and dev mode together,
+  /// the rule that already gates the network selection.
+  bool get developerOptionsEnabled =>
+      _cubit.state.isSuperuser == true && _cubit.state.isDevModeEnabled == true;
+
+  Stream<bool> watchDeveloperOptions() => _cubit.stream
+      .where((state) => state.storedSettings != null)
+      .map(
+        (state) => state.isSuperuser == true && state.isDevModeEnabled == true,
+      )
+      .distinct();
+
   Stream<bool> watchSuperuser() => _cubit.stream
       .where((state) => state.storedSettings != null)
       .map((state) => state.isSuperuser ?? false);
@@ -234,7 +277,13 @@ class Settings {
       unawaited(cubit.init());
       return cubit;
     },
-    child: child,
+    child: DeveloperSwitchesScope(
+      switches: _developerSwitches,
+      ark: _arkAvailability,
+      silent: _silentAvailability,
+      notifier: _experimentalChanges,
+      child: child,
+    ),
   );
 
   static SingleChildWidget failureListener({
@@ -286,19 +335,22 @@ class Settings {
     );
   }
 
-  static List<RouteBase> walletRoutes() => [
+  static List<RouteBase> walletRoutes({
+    Future<String?> Function(String localeName)? readFeeSourceLabel,
+  }) => [
     GoRoute(
-      name: SettingsRoute.walletSettings.name,
+      name: SettingsRoute.walletSettings.routeName,
       path: SettingsRoute.walletSettings.path,
-      builder: (_, _) => const WalletSettingsView(),
+      builder: (_, _) =>
+          WalletSettingsView(readFeeSourceLabel: readFeeSourceLabel),
     ),
     GoRoute(
-      name: SettingsRoute.payjoinSettings.name,
+      name: SettingsRoute.payjoinSettings.routeName,
       path: SettingsRoute.payjoinSettings.path,
       builder: (_, _) => const PayjoinSettingsView(),
     ),
     GoRoute(
-      name: SettingsRoute.payjoinAdvancedSettings.name,
+      name: SettingsRoute.payjoinAdvancedSettings.routeName,
       path: SettingsRoute.payjoinAdvancedSettings.path,
       builder: (_, _) => const PayjoinAdvancedSettingsView(),
     ),
@@ -308,13 +360,13 @@ class Settings {
     List<RouteBase> routes, {
     required Settings Function() settings,
   }) => GoRoute(
-    name: SettingsRoute.appSettings.name,
+    name: SettingsRoute.appSettings.routeName,
     path: SettingsRoute.appSettings.path,
     builder: (_, _) => const AppSettingsView(),
     routes: [
       ...routes,
       GoRoute(
-        name: SettingsRoute.permissions.name,
+        name: SettingsRoute.permissions.routeName,
         path: SettingsRoute.permissions.path,
         builder: (_, _) => BlocProvider(
           create: (_) =>

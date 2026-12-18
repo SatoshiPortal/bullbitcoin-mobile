@@ -67,5 +67,19 @@
   "receiveErrorNoteNotSaved": "Deine Notiz konnte nicht gespeichert werden. Bitte versuche es erneut.",
   "receiveErrorAddressUnavailable": "Es konnte keine Empfangsadresse erstellt werden. Bitte versuche es erneut.",
   "receiveErrorBroadcastOriginal": "Wir konnten die Transaktion nicht senden. Überprüfe deine Internetverbindung und versuche es erneut.",
-  "copiedToClipboard": "In die Zwischenablage kopiert"
+  "copiedToClipboard": "In die Zwischenablage kopiert",
+  "receiveMoreOptions": "Weitere Optionen",
+  "detailsShare": "Teilen",
+  "detailsViewInExplorer": "Im Explorer anzeigen",
+  "receiveCopyAddress": "Adresse kopieren",
+  "receiveCopyInvoice": "Rechnung kopieren",
+  "receiveAmountPrompt": "Wie viel möchtest du empfangen?",
+  "receiveAddressNumber": "Adresse #{index}",
+  "receiveFewerOptions": "Weniger Optionen",
+  "receiveEdit": "Bearbeiten",
+  "receiveSwapId": "Swap-ID",
+  "receiveAddAmount": "Betrag hinzufügen",
+  "receiveRequestAmount": "Betrag anfordern",
+  "receiveDone": "Fertig",
+  "receiveQrCode": "QR-Code"
 }

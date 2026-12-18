@@ -1,4 +1,52 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show BoxFit, Image, ImageProvider, SliverToBoxAdapter;
+
+class ArkWalletArtwork extends StatelessWidget {
+  final ImageProvider image;
+
+  const ArkWalletArtwork({super.key, required this.image});
+
+  @override
+  Widget build(BuildContext context) => Image(image: image, fit: BoxFit.cover);
+}
+
+/// An already formatted fiat equivalent; pricing and privacy stay in the view.
+class ArkFiatEquivalent extends StatelessWidget {
+  final String value;
+  final Color? color;
+  final bool chip;
+
+  const ArkFiatEquivalent({
+    super.key,
+    required this.value,
+    required this.color,
+    required this.chip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = color ?? context.bull.textMuted;
+    if (!chip) {
+      return BullText(
+        value,
+        role: BullTextRole.label,
+        color: foreground,
+        textAlign: TextAlign.center,
+      );
+    }
+    final fill = context.bull.border.withValues(alpha: 0.3);
+    return BullBadge(
+      label: value,
+      background: fill,
+      foreground: foreground,
+      border: Border.all(color: fill),
+      radius: context.bullShapes.button,
+      textStyle: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    );
+  }
+}
 
 final class ArkAccountData {
   final bool enabled;
@@ -23,7 +71,6 @@ final class ArkAccountCopy {
   final String send;
   final String title;
   final String walletArkSettings;
-  final String refresh;
   final String unavailable;
   final String tryAgain;
 
@@ -32,7 +79,6 @@ final class ArkAccountCopy {
     required this.send,
     required this.title,
     required this.walletArkSettings,
-    required this.refresh,
     required this.unavailable,
     required this.tryAgain,
   });
@@ -106,21 +152,14 @@ class ArkAccountPage extends StatelessWidget {
               onAction: onSettings,
             ),
             Expanded(
-              // Pull-to-refresh, as on the app's wallets; the named semantics
-              // action keeps refresh reachable without the gesture.
-              child: Semantics(
-                customSemanticsActions: {
-                  CustomSemanticsAction(label: copy.refresh): () => onRefresh(),
-                },
-                child: BullRefreshIndicator(
-                  onRefresh: onRefresh,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: BullSpacing.sm),
+              child: BullPullableBody(
+                onRefresh: onRefresh,
+                slowPlane: data.hasSnapshot ? _hero(context) : null,
+                slivers: [
+                  SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (data.hasSnapshot) _hero(context),
                         const Gap(BullSpacing.xs),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -157,10 +196,11 @@ class ArkAccountPage extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const Gap(BullSpacing.sm),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -173,35 +213,48 @@ class ArkAccountPage extends StatelessWidget {
     final background = walletBackground;
     // Same card as the app's Secure Bitcoin wallet: full width, its artwork
     // behind the balance, and its orange bottom edge.
-    return Container(
+    return SizedBox(
       key: const ValueKey('ark-wallet-balance'),
       height: 185,
-      decoration: BoxDecoration(
-        color: context.bull.secondaryFixed,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        border: Border(
-          bottom: BorderSide(color: context.bull.onTertiary, width: 9),
-        ),
-      ),
       child: Stack(
         children: [
-          if (background != null)
-            Positioned.fill(child: ExcludeSemantics(child: background)),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BullText(
-                  data.balance,
-                  role: BullTextRole.headline,
-                  color: context.bull.onPrimary,
-                  textAlign: TextAlign.center,
+          Positioned.fill(
+            child: BullPullableBody.stationaryBackdrop(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.bull.secondaryFixed,
+                  borderRadius: BorderRadius.circular(context.bullShapes.card),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: context.bull.onTertiary,
+                      width: 9,
+                    ),
+                  ),
                 ),
-                if (fiat case final value?) ...[
-                  const Gap(BullSpacing.sm),
-                  value,
+                child: background == null
+                    ? null
+                    : ExcludeSemantics(child: background),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BullText(
+                    data.balance,
+                    role: BullTextRole.headline,
+                    color: context.bull.onPrimary,
+                    textAlign: TextAlign.center,
+                  ),
+                  if (fiat case final value?) ...[
+                    const Gap(BullSpacing.sm),
+                    value,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],

@@ -2,6 +2,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullQrCode, ValueKey;
+import 'package:bull_ui/pages.dart' show ArkReceivePage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:primitives/primitives.dart';
@@ -34,10 +35,12 @@ void main() {
       );
       await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
+      expect(find.byType(ArkReceivePage), findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
-      expect(qr.size, 240);
+      // The QR spans the content width: the 390 screen less 16 each side.
+      expect(qr.size, 358);
       final square = find.byKey(const ValueKey('ark-receive-qr'));
-      expect(tester.getSize(square), const Size(240, 240));
+      expect(tester.getSize(square), const Size(358, 358));
       expect(tester.getCenter(square).dx, 195);
       expect(qr.data, 'public-layout-fixture-$kind');
       // The published kind names the value under the QR, in its tile.

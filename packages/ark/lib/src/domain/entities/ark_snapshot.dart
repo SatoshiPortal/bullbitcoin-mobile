@@ -57,6 +57,9 @@ final class ArkMovement {
   final ArkMovementDirection direction;
   final Sats? amount;
 
+  /// An on-chain send reports the recipient principal in [amount].
+  final bool isOnchainSend;
+
   /// True only when the native signed effective balance was positive.
   final bool positiveEffectiveAmount;
   final Sats? fee;
@@ -79,6 +82,7 @@ final class ArkMovement {
     required this.status,
     this.direction = ArkMovementDirection.unknown,
     this.amount,
+    this.isOnchainSend = false,
     this.positiveEffectiveAmount = false,
     this.fee,
     this.createdAt,
@@ -100,6 +104,21 @@ final class ArkMovement {
       kind == ArkMovementKind.board &&
       status == ArkMovementStatus.failed &&
       amount?.value == BigInt.zero;
+
+  /// Only a pending movement can show a quoted net alongside its fee.
+  Sats? get pendingRecipientAmount {
+    final principal = amount;
+    final cost = fee;
+    if (status != ArkMovementStatus.pending ||
+        principal == null ||
+        cost == null) {
+      return null;
+    }
+    if (isOnchainSend) return principal;
+    return cost.value <= principal.value
+        ? Sats(principal.value - cost.value)
+        : null;
+  }
 }
 
 final class ArkServerInfo {

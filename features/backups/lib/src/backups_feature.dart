@@ -1,6 +1,8 @@
 import 'package:access/access.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart' as rb;
 import 'package:bull_recoverbull/storage.dart';
+import 'package:flutter/foundation.dart'
+    show ValueListenable, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +31,8 @@ const _dataBackupRoute = 'dataBackup';
 
 enum _BackupIntent { start, verify }
 
+enum _DataBackupIntent { restore }
+
 final class BackupsFeature {
   final GoRoute route;
 
@@ -44,6 +48,14 @@ final class BackupsFeature {
     Err() => null,
   };
 
+  /// Where a data backup link goes while the entry is hidden: the settings it
+  /// would have been opened from. Null keeps the route.
+  @visibleForTesting
+  static String? redirectHiddenDataBackup({
+    required bool available,
+    required String location,
+  }) => available ? null : location.replaceFirst(RegExp(r'/data-backup$'), '');
+
   static BackupsFeature mount({
     required Secrets Function() secrets,
     required WalletInventory Function() inventory,
@@ -53,15 +65,15 @@ final class BackupsFeature {
       rb.VaultContext,
     )
     vaultStatus,
-    required Widget encryptedIcon,
-    required Widget physicalIcon,
     required ImageProvider successImage,
     required void Function(BuildContext) onTestSucceeded,
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
-    Widget Function(BuildContext)? dataBackup,
-    String Function(BuildContext)? dataBackupStatus,
+    Widget Function(BuildContext, {required bool restore})? dataBackup,
+    ({String status, String? detail})? Function(BuildContext)?
+    dataBackupSummary,
     Listenable? dataBackupChanges,
+    ValueListenable<bool>? dataBackupAvailable,
   }) {
     return BackupsFeature._(
       GoRoute(
@@ -81,9 +93,10 @@ final class BackupsFeature {
             onExportTransactions: () => onExportTransactions(context),
             onOpenAutomaticBackup: dataBackup == null
                 ? null
-                : () => context.pushNamed(_dataBackupRoute),
-            automaticBackupStatus: dataBackupStatus,
+                : () => BackupsNavigation.openDataBackup(context),
+            automaticBackupSummary: dataBackupSummary,
             automaticBackupChanges: dataBackupChanges,
+            dataBackupAvailable: dataBackupAvailable,
           ),
         ),
         routes: [
@@ -91,12 +104,18 @@ final class BackupsFeature {
             GoRoute(
               name: _dataBackupRoute,
               path: 'data-backup',
-              builder: (context, _) => dataBackup(context),
+              // The entry points are hidden, and a stale deep link leaves too.
+              redirect: (context, state) => redirectHiddenDataBackup(
+                available: dataBackupAvailable?.value ?? true,
+                location: state.matchedLocation,
+              ),
+              builder: (context, state) => dataBackup(
+                context,
+                restore: state.extra == _DataBackupIntent.restore,
+              ),
             ),
           backupOptionsRoute(
             copyOf: _copyOf,
-            encryptedIcon: encryptedIcon,
-            physicalIcon: physicalIcon,
             onStartPhysical: (context) =>
                 BackupsNavigation.openPhysical(context),
             onVerifyPhysical: (context) =>
@@ -147,8 +166,6 @@ TestWalletBackupBloc createBackupBloc(
 
 GoRoute backupOptionsRoute({
   required BackupsCopy Function(BuildContext) copyOf,
-  required Widget encryptedIcon,
-  required Widget physicalIcon,
   required void Function(BuildContext) onStartPhysical,
   required void Function(BuildContext) onVerifyPhysical,
 }) => GoRoute(
@@ -159,14 +176,38 @@ GoRoute backupOptionsRoute({
     return BackupOptionsView(
       copy: copyOf(context),
       verify: verify,
-      encryptedIcon: encryptedIcon,
-      physicalIcon: physicalIcon,
       onOpenPhysical: verify ? onVerifyPhysical : onStartPhysical,
     );
   },
 );
 
 abstract final class BackupsNavigation {
+  static ({String section, String metadata, String transactions})
+  dataSectionLabels(String localeName) {
+    final tag = localeName.replaceAll('_', '-').toLowerCase();
+    final supported = BackupsLocalizations.supportedLocales;
+    final language = Locale(tag.split('-').first);
+    final locale = supported.firstWhere(
+      (locale) => locale.toLanguageTag().toLowerCase() == tag,
+      orElse: () =>
+          supported.contains(language) ? language : const Locale('en'),
+    );
+    final copy = lookupBackupsLocalizations(locale);
+    return (
+      section: copy.backupSettingsDataSection,
+      metadata: copy.backupSettingsMetadataTitle,
+      transactions: copy.backupSettingsTransactionsTitle,
+    );
+  }
+
+  static Future<bool?> openDataBackup(
+    BuildContext context, {
+    bool restore = false,
+  }) => context.pushNamed<bool>(
+    _dataBackupRoute,
+    extra: restore ? _DataBackupIntent.restore : null,
+  );
+
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);
 

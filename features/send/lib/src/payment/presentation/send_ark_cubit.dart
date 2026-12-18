@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
 
@@ -29,10 +32,26 @@ final class SendArkUnavailable extends SendArkState {
 
 final class SendArkCubit extends Cubit<SendArkState> {
   final RecognizeArkAddressUsecase _recognize;
+  final ValueListenable<bool>? _availability;
+  ({String input, Network? network, bool restricted})? _lastRequest;
   int _epoch = 0;
-  SendArkCubit(RecognizeArkAddressUsecase? recognize)
+  SendArkCubit(RecognizeArkAddressUsecase? recognize, {this._availability})
     : _recognize = recognize ?? const RecognizeArkAddressUsecase(null),
-      super(const SendArkHidden());
+      super(const SendArkHidden()) {
+    _availability?.addListener(_availabilityChanged);
+  }
+
+  void _availabilityChanged() {
+    final request = _lastRequest;
+    if (request != null) unawaited(_resolve(request));
+  }
+
+  @override
+  Future<void> close() {
+    _availability?.removeListener(_availabilityChanged);
+    return super.close();
+  }
+
   Future<void> resolve({
     required String input,
     required Network? network,
@@ -41,10 +60,25 @@ final class SendArkCubit extends Cubit<SendArkState> {
     required bool silentPayments,
     required bool multipleRecipients,
   }) async {
+    final request = (
+      input: input,
+      network: network,
+      restricted: coinControl || sweep || silentPayments || multipleRecipients,
+    );
+    _lastRequest = request;
+    await _resolve(request);
+  }
+
+  Future<void> _resolve(
+    ({String input, Network? network, bool restricted}) request,
+  ) async {
     if (isClosed) return;
     final epoch = ++_epoch;
     final usecase = _recognize;
-    if (network == null || !usecase.recognizes(input, network)) {
+    final (:input, :network, :restricted) = request;
+    if (_availability?.value == false ||
+        network == null ||
+        !usecase.recognizes(input, network)) {
       emit(const SendArkHidden());
       return;
     }
@@ -52,7 +86,7 @@ final class SendArkCubit extends Cubit<SendArkState> {
     final result = await usecase.execute(
       input: input,
       network: network,
-      restricted: coinControl || sweep || silentPayments || multipleRecipients,
+      restricted: restricted,
     );
     if (isClosed || epoch != _epoch) return;
     switch (result) {

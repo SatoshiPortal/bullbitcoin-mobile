@@ -12,6 +12,7 @@ final class TorSettingsView extends StatelessWidget {
     return TorSettingsPage(
       title: context.loc.torSettingsTitle,
       panel: const TorSettingsPanel(),
+      onBack: () => Navigator.maybePop(context),
     );
   }
 }

@@ -9,9 +9,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullDialog,
         BullShimmerLine,
         BullSpacing,
-        BullSwitch,
         Gap,
         BullTypographyX;
+import 'package:bull_ui/pages.dart' show ExchangeDashboardToggleTile;
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,48 +38,47 @@ class AutoBuyHomeCard extends StatelessWidget {
     final label = state.active
         ? context.loc.autoBuyDeactivate
         : context.loc.autoBuyActivate;
-    final Widget control = switch (state) {
-      SwitchDeactivating(confirm: ConfirmUnverified()) => BullButton.secondary(
-        label: context.loc.exchangeStepCheckAgain,
-        size: BullButtonSize.small,
-        compact: true,
-        onPressed: () =>
-            context.read<AutoBuySwitchBloc>().add(const SwitchRetryPressed()),
-      ),
-      SwitchDeactivating() => const BullShimmerLine(
-        width: 48,
-        height: 24,
-        padding: EdgeInsets.zero,
-      ),
-      SwitchShown(:final active, :final restricted) => MergeSemantics(
-        child: Semantics(
+    final subtitle = problem == null
+        ? null
+        : Text(problem, style: TextStyle(color: context.appColors.error));
+    return switch (state) {
+      SwitchDeactivating(confirm: ConfirmUnverified()) =>
+        ExchangeDashboardToggleTile.withControl(
           label: label,
-          child: BullSwitch(
-            value: active,
-            onChanged: restricted
-                ? null
-                : (value) => value ? onActivate() : _confirmDeactivate(context),
+          control: BullButton.secondary(
+            label: context.loc.exchangeStepCheckAgain,
+            size: BullButtonSize.small,
+            compact: true,
+            onPressed: () => context.read<AutoBuySwitchBloc>().add(
+              const SwitchRetryPressed(),
+            ),
           ),
+          subtitle: subtitle,
         ),
+      SwitchDeactivating() => ExchangeDashboardToggleTile.withControl(
+        label: label,
+        control: const BullShimmerLine(
+          width: 48,
+          height: 24,
+          padding: EdgeInsets.zero,
+        ),
+        subtitle: subtitle,
       ),
-      SwitchSessionEnded(:final active) => MergeSemantics(
-        child: Semantics(
+      SwitchShown(:final active, :final restricted) =>
+        ExchangeDashboardToggleTile(
           label: label,
-          child: BullSwitch(value: active, onChanged: null),
+          value: active,
+          onChanged: restricted
+              ? null
+              : (value) => value ? onActivate() : _confirmDeactivate(context),
+          subtitle: subtitle,
         ),
+      SwitchSessionEnded(:final active) => ExchangeDashboardToggleTile(
+        label: label,
+        value: active,
+        onChanged: null,
       ),
     };
-    return ListTile(
-      title: Row(
-        children: [
-          Expanded(child: ExcludeSemantics(child: Text(label))),
-          control,
-        ],
-      ),
-      subtitle: problem == null
-          ? null
-          : Text(problem, style: TextStyle(color: context.appColors.error)),
-    );
   }
 
   void _confirmDeactivate(BuildContext context) {

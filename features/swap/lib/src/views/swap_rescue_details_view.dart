@@ -38,10 +38,21 @@ class SwapRescueDetailsView extends StatelessWidget {
         return SwapRescuePage(
           title: copy.swapRescueTitle,
           onBack: () => context.pop(),
-          details: [
-            BullDetailsTableItem(
+          details: (
+            created: (
+              label: copy.swapRescueCreatedLabel,
+              value: _formatDate(swap.createdAt),
+            ),
+            identifier: (
+              label: swap.kind == RestoredSwapKind.crossChain
+                  ? copy.swapRescueTransferId
+                  : copy.swapRescueIdLabel,
+              value: swap.id,
+              copiedMessage: copy.copiedToClipboard,
+            ),
+            type: (
               label: copy.swapRescueTypeLabel,
-              displayValue: switch (swap.kind) {
+              value: switch (swap.kind) {
                 RestoredSwapKind.lightningSend =>
                   copy.swapRestoreKindLightningSend,
                 RestoredSwapKind.lightningReceive =>
@@ -49,53 +60,36 @@ class SwapRescueDetailsView extends StatelessWidget {
                 RestoredSwapKind.crossChain => copy.swapRestoreKindCrossChain,
               },
             ),
-            BullDetailsTableItem(
-              label: copy.swapRescueStatusLabel,
-              displayValue: restorable.isRescuable
+            status: (
+              label: swap.kind == RestoredSwapKind.crossChain
+                  ? copy.swapRescueTransferStatus
+                  : copy.swapRescueStatusLabel,
+              value: restorable.isRescuable
                   ? copy.coreSwapsStatusPending
                   : copy.coreSwapsStatusCompleted,
             ),
-            BullDetailsTableItem(
-              label: copy.swapRescueAmountLabel,
-              displayValue: swap.amountSat > 0
-                  ? FormatAmount.sats(swap.amountSat)
-                  : copy.swapRescueAmountUnknown,
-            ),
-            if (swap.claimsProviderLockup) ...[
-              BullDetailsTableItem(
+            providerLockup: switch (state.lockup.providerLockupSat) {
+              final sats? when swap.claimsProviderLockup => (
                 label: copy.swapRescueProviderLockupLabel,
-                displayValue: _lockupValue(
-                  context,
-                  state,
-                  state.lockup.providerLockupSat,
-                ),
+                value: _lockupValue(context, sats),
               ),
-              if (swap.kind == RestoredSwapKind.crossChain)
-                BullDetailsTableItem(
+              _ => null,
+            },
+            ownLockup: switch (state.lockup.ownLockupSat) {
+              final sats?
+                  when swap.claimsProviderLockup &&
+                      swap.kind == RestoredSwapKind.crossChain =>
+                (
                   label: copy.swapRescueOwnLockupLabel,
-                  displayValue: _lockupValue(
-                    context,
-                    state,
-                    state.lockup.ownLockupSat,
-                  ),
+                  value: _lockupValue(context, sats),
                 ),
-            ],
-            BullDetailsTableItem(
+              _ => null,
+            },
+            route: (
               label: copy.swapRescueRouteLabel,
-              displayValue: '${swap.fromAsset} → ${swap.toAsset}',
+              value: '${swap.fromAsset} → ${swap.toAsset}',
             ),
-            BullDetailsTableItem(
-              label: copy.swapRescueCreatedLabel,
-              displayValue: _formatDate(swap.createdAt),
-            ),
-            BullDetailsTableItem(
-              label: copy.swapRescueIdLabel,
-              displayValue: swap.id,
-              copyValue: swap.id,
-              onCopied: () =>
-                  BullSnackBar.show(context, message: copy.copiedToClipboard),
-            ),
-          ],
+          ),
           warning: needsWarning
               ? (
                   title: short
@@ -114,10 +108,7 @@ class SwapRescueDetailsView extends StatelessWidget {
               ?.id,
           wallets: [
             for (final wallet in state.wallets)
-              BullPickerItem(
-                value: wallet.id,
-                label: _displayLabel(context, wallet),
-              ),
+              (value: wallet.id, label: _displayLabel(context, wallet)),
           ],
           onWalletChanged: cubit.selectWallet,
           retry: state.lockupStatus == SwapRescueLockupStatus.unavailable
@@ -134,15 +125,13 @@ class SwapRescueDetailsView extends StatelessWidget {
     );
   }
 
-  String _lockupValue(BuildContext context, SwapRescueState state, int? sats) {
-    if (sats != null) return FormatAmount.sats(sats);
-    return switch (state.lockupStatus) {
-      SwapRescueLockupStatus.loading => '…',
-      SwapRescueLockupStatus.unavailable =>
-        context.loc.swapRescueLockupUnavailable,
-      SwapRescueLockupStatus.loaded || SwapRescueLockupStatus.notNeeded =>
-        context.loc.swapRescueLockupNotVisible,
-    };
+  String _lockupValue(BuildContext context, int sats) {
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    return preferences == null ||
+            !preferences.isReady ||
+            preferences.hideAmounts
+        ? BullUiLocalizations.of(context).amountHidden
+        : FormatAmount.sats(sats);
   }
 
   String _displayLabel(BuildContext context, WalletRegistration wallet) {

@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} aç",
+  "settingsSilentExperimentalOffTitle": "Silent Payments kapatılsın mı?",
+  "settingsSilentExperimentalOffMessage": "Silent Payments cüzdanınız iptal edilecek ve tarama duracaktır.",
   "translationWarningContributeButton": "Çevirileri Geliştirmeye Yardım",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"
@@ -124,11 +127,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Import Wallet",
+  "walletSettingsImportWalletTitle": "Cüzdan ekle",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "Servis Durumu",
+  "settingsServiceStatusTitle": "Durum",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +171,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
-  "exchangeTestnetBasicAuthTitle": "Testnet borsa kimlik bilgileri",
+  "appSettingsDevModeTitle": "Deneysel özellikler",
+  "exchangeTestnetBasicAuthTitle": "Exchange Testnet kimlik bilgileri",
   "exchangeTestnetBasicAuthDescription": "Testnet borsa web sayfaları için HTTP basic auth (giriş ve KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Kullanıcı adı",
   "exchangeTestnetBasicAuthPasswordLabel": "Parola",
@@ -203,7 +206,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Yayın İşlemleri",
+  "bitcoinSettingsBroadcastTransactionTitle": "İşlem yayınla",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -243,7 +246,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "Tor Ayarları",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -313,5 +316,45 @@
   "permissionsTitle": "İzinler",
   "settingsSearchPermissionsKeywords": "bildirimler|arka plan görevleri|pil|uyarılar",
   "errorReportingConsentTitle": "Hata raporlarını gönder",
-  "errorReportingConsentDescription": "Sorunların giderilmesine yardımcı olmak için anonimleştirilmiş hata raporları ve tanılama günlükleri gönderin."
+  "errorReportingConsentDescription": "Sorunların giderilmesine yardımcı olmak için anonimleştirilmiş hata raporları ve tanılama günlükleri gönderin.",
+  "settingsAboutTitle": "Hakkında",
+  "settingsAppearanceSection": "Görünüm",
+  "settingsBitcoinUnitTitle": "Bitcoin birimi",
+  "settingsDangerZoneTitle": "Tehlike bölgesi",
+  "settingsDataBackupTitle": "Veri yedekleme",
+  "settingsDeveloperNetworkSection": "Geliştirici ağı",
+  "settingsEncryptedVaultTitle": "Şifreli kasa",
+  "settingsExperimentalOffMessage": "Uygulama Mainnet’e döner. Silent Payments iptal edilir. Diğer seçimlerin korunur.",
+  "settingsExperimentalOffTitle": "Deneysel özellikler kapatılsın mı?",
+  "settingsExperimentalSection": "Deneysel",
+  "settingsExperimentalTurnOff": "Kapat",
+  "settingsGeneralSection": "Genel",
+  "settingsMoneyBackupSection": "Varlık yedeği",
+  "settingsNotesHistorySection": "Notlar ve geçmiş",
+  "settingsPaymentsSection": "Ödemeler",
+  "settingsRecoveryPhraseTitle": "Kurtarma ifadesi",
+  "settingsSecretToolsSection": "Gizli araçlar",
+  "settingsSecuritySection": "Güvenlik",
+  "settingsServersSection": "Sunucular",
+  "amountInputTitle": "Tutar girişi",
+  "settingsAppTitle": "Uygulama",
+  "settingsWalletTitle": "Cüzdan",
+  "bitcoinSettingsElectrumServerTitle": "Electrum sunucuları",
+  "bitcoinSettingsMempoolServerTitle": "Mempool sunucusu",
+  "networkSelectorTitle": "Ağ",
+  "settingsBackupTitle": "Yedekleme",
+  "settingsExchangeTitle": "Borsa",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Hızlı işlemler",
+  "quickActionsSettingsTitle": "Kısayollar",
+  "settingsHubChecking": "Kontrol ediliyor",
+  "settingsHubOperational": "Çalışıyor",
+  "settingsHubDegraded": "Aksaklık var",
+  "settingsHubCopyVersion": "Uygulama sürümünü kopyala",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Ücret tahminleri",
+  "settingsHubExchangeOn": "Açık",
+  "settingsHubExchangeOff": "Kapalı",
+  "settingsSearchFeeSourceKeywords": "ücret kaynağı"
 }

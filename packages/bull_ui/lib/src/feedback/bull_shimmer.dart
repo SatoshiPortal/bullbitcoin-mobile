@@ -30,6 +30,7 @@ class BullShimmerBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     return Shimmer.fromColors(
+      enabled: !MediaQuery.disableAnimationsOf(context),
       baseColor: colors.shimmerBase,
       highlightColor: colors.shimmerHighlight,
       child: Padding(
@@ -79,6 +80,7 @@ class BullShimmerLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     return Shimmer.fromColors(
+      enabled: !MediaQuery.disableAnimationsOf(context),
       baseColor: colors.shimmerBase,
       highlightColor: colors.shimmerHighlight,
       child: Padding(

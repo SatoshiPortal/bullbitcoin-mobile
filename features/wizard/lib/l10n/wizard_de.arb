@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "Dieser Server befindet sich in einem anderen Bitcoin-Netzwerk.",
   "wizardServerNotElectrum": "Das scheint kein Electrum-Server zu sein.",
   "wizardServerNotMempool": "Das scheint kein Mempool-Server zu sein.",
-  "wizardServerTimedOut": "Der Server hat nicht rechtzeitig geantwortet. Versuch es erneut."
+  "wizardServerTimedOut": "Der Server hat nicht rechtzeitig geantwortet. Versuch es erneut.",
+  "wizardDataBackupTitle": "Metadatensicherung",
+  "wizardDataBackupDetail": "Biete die Metadatensicherung an und speichere deine Metadaten in einem verschlüsselten Tresor. Experimentell."
 }

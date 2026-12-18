@@ -5,7 +5,7 @@ abstract final class BullSizes {
   static const double homeCard = 80;
 
   /// Space between the cards stacked on a home screen, and between the
-  /// quick action bar and the first card.
+  /// shortcuts bar and the first card.
   static const double homeCardGap = 8;
 
   /// Minimum interactive tap target across the design system (accessibility floor).
@@ -22,6 +22,12 @@ abstract final class BullSizes {
 
   /// Letter spacing for button labels (validated against long FR/DE/RU copy).
   static const double buttonTracking = 0.4;
+
+  /// Inline glyph for a role action button.
+  static const double buttonIcon = 20;
+
+  /// Ink outline on secondary and on-dark actions.
+  static const double outlinedButtonBorder = 1.5;
 
   /// Standard top app bar height.
   static const double topBar = 52;

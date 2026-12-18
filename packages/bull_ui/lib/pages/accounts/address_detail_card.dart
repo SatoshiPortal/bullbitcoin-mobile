@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmount, BullThemeX, BullTypographyX, Gap;
 import 'package:material_ui/material_ui.dart';
 
 class AddressDetailCard extends StatelessWidget {
@@ -58,5 +59,18 @@ class AddressDetailCard extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+class AddressDetailBalance extends StatelessWidget {
+  const AddressDetailBalance({super.key, required this.balanceSat});
+
+  final int balanceSat;
+
+  @override
+  Widget build(BuildContext context) => BullAmount.signedSats(
+    balanceSat,
+    style: context.bullType.body.copyWith(color: context.bull.textMuted),
+    interactive: false,
   );
 }

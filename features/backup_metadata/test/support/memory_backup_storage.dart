@@ -46,6 +46,9 @@ final class MemoryBackupStorage implements BackupStorage {
   /// Fails every create before the object exists, as a network drop does.
   bool failCreate = false;
 
+  /// Fails deletion without removing the object.
+  bool failDelete = false;
+
   /// Fails every interactive authorization, as a dismissed picker does.
   BackupStorageFailure? failInteractive;
 
@@ -56,9 +59,11 @@ final class MemoryBackupStorage implements BackupStorage {
   /// Runs at the start of every read / listing: a test ends a session here.
   Future<void> Function()? onRead;
   Future<void> Function()? onList;
+  BackupStorageFailure? failBoundedList;
   Future<void> Function()? onAuthorize;
   Future<void> Function()? onCommit;
   Future<void> Function()? onDiscover;
+  BackupStorageFailure? Function(String? selectedAccount)? failReconcile;
 
   /// Fails every noninteractive authorization, as a storage that is down.
   BackupStorageFailure? failAuthorize;
@@ -111,6 +116,7 @@ final class MemoryBackupStorage implements BackupStorage {
         account,
         accounts.putIfAbsent(account, () => {}),
         name: displayName,
+        scope: scope,
       ),
     );
   }
@@ -168,6 +174,8 @@ final class MemoryBackupStorage implements BackupStorage {
     Set<String> keepPicks = const {},
   }) async {
     reconciles++;
+    final failure = failReconcile?.call(selectedAccount);
+    if (failure != null) return Err(failure);
     final pending = _pending[scope];
     if (pending != null && !keepPicks.contains(pending.pick)) {
       _pending.remove(scope);
@@ -200,9 +208,10 @@ final class MemoryBackupStorage implements BackupStorage {
   }
 }
 
-final class _Session implements StorageSession {
+final class _Session implements AccountBoundStorageSession {
   final MemoryBackupStorage storage;
   final Map<StoredObject, Uint8List> objects;
+  final String scope;
 
   @override
   final StorageAccount account;
@@ -213,11 +222,15 @@ final class _Session implements StorageSession {
     this.objects, {
     String? pick,
     String? name,
+    this.scope = '',
   }) : account = StorageAccount(
          id: accountId,
          displayName: name,
          pendingPick: pick,
        );
+
+  @override
+  bool get isAccountCurrent => storage.accountOf(scope) == account.id;
 
   @override
   Future<Result<StoredObject, BackupStorageFailure>> create({
@@ -249,6 +262,8 @@ final class _Session implements StorageSession {
     String? namePrefix,
   }) async {
     await storage.onList?.call();
+    final failure = storage.failBoundedList;
+    if (failure != null) return Err(failure);
     return Ok((
       objects: objects.keys.take(maxObjects).toList(),
       truncated: objects.length > maxObjects,
@@ -283,6 +298,9 @@ final class _Session implements StorageSession {
 
   @override
   Future<Result<void, BackupStorageFailure>> delete(StoredObject object) async {
+    if (storage.failDelete) {
+      return const Err(BackupStorageUnavailableFailure());
+    }
     storage.deleted.add(object.id);
     objects.remove(object);
     return const Ok(null);

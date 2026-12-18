@@ -9,7 +9,6 @@ import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/testing.dart';
 import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -60,9 +59,7 @@ BullExchangeFeature _mount({
   homePath: '/home',
   onExit: onExit ?? (_) {},
   onOpenSettings: (_) {},
-  quickActions: (_) => const SizedBox.shrink(),
-  brandAssetPath: Assets.logos.bbLogoSmall.path,
-  settingsAssetPath: Assets.icons.settingsLine.path,
+  shortcuts: (_) => const SizedBox.shrink(),
 );
 
 List<RouteBase> _routes(BullExchangeFeature feature) => [

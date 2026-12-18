@@ -9,7 +9,7 @@ import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AssetIdBTreeMapInt`, `AssetIdBTreeMapUInt`, `AssetIdHashMapInt`, `AssetIdHashMapUInt`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `try_from`
 
 /// Get balance value for a specific asset ID from a list of balances
 BigInt getBalanceByAssetId({
@@ -102,6 +102,31 @@ class Balance {
           value == other.value;
 }
 
+/// Public script and standard address of an output not unblinded by the wallet.
+class ExternalTxOut {
+  final int vout;
+  final String scriptPubkey;
+  final String address;
+
+  const ExternalTxOut({
+    required this.vout,
+    required this.scriptPubkey,
+    required this.address,
+  });
+
+  @override
+  int get hashCode => vout.hashCode ^ scriptPubkey.hashCode ^ address.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExternalTxOut &&
+          runtimeType == other.runtimeType &&
+          vout == other.vout &&
+          scriptPubkey == other.scriptPubkey &&
+          address == other.address;
+}
+
 enum LiquidNetwork {
   mainnet,
   testnet,
@@ -183,6 +208,7 @@ class Tx {
   final List<Balance> balances;
   final String txid;
   final List<TxOut> outputs;
+  final List<ExternalTxOut> externalOutputs;
   final List<TxOut> inputs;
   final BigInt fee;
   final int? height;
@@ -195,6 +221,7 @@ class Tx {
     required this.balances,
     required this.txid,
     required this.outputs,
+    required this.externalOutputs,
     required this.inputs,
     required this.fee,
     this.height,
@@ -209,6 +236,7 @@ class Tx {
       balances.hashCode ^
       txid.hashCode ^
       outputs.hashCode ^
+      externalOutputs.hashCode ^
       inputs.hashCode ^
       fee.hashCode ^
       height.hashCode ^
@@ -225,6 +253,7 @@ class Tx {
           balances == other.balances &&
           txid == other.txid &&
           outputs == other.outputs &&
+          externalOutputs == other.externalOutputs &&
           inputs == other.inputs &&
           fee == other.fee &&
           height == other.height &&

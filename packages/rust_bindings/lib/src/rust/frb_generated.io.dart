@@ -381,6 +381,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   Encoding dco_decode_encoding(dynamic raw);
 
   @protected
+  ExternalTxOut dco_decode_external_tx_out(dynamic raw);
+
+  @protected
   double dco_decode_f_32(dynamic raw);
 
   @protected
@@ -430,6 +433,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   List<ChainSwap> dco_decode_list_chain_swap(dynamic raw);
+
+  @protected
+  List<ExternalTxOut> dco_decode_list_external_tx_out(dynamic raw);
 
   @protected
   List<LbtcLnSwap> dco_decode_list_lbtc_ln_swap(dynamic raw);
@@ -1059,6 +1065,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   Encoding sse_decode_encoding(SseDeserializer deserializer);
 
   @protected
+  ExternalTxOut sse_decode_external_tx_out(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
@@ -1112,6 +1121,11 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   List<ChainSwap> sse_decode_list_chain_swap(SseDeserializer deserializer);
+
+  @protected
+  List<ExternalTxOut> sse_decode_list_external_tx_out(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<LbtcLnSwap> sse_decode_list_lbtc_ln_swap(SseDeserializer deserializer);
@@ -1850,6 +1864,18 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     final ans = wire.cst_new_list_chain_swap(raw.length);
     for (var i = 0; i < raw.length; ++i) {
       cst_api_fill_to_wire_chain_swap(raw[i], ans.ref.ptr[i]);
+    }
+    return ans;
+  }
+
+  @protected
+  ffi.Pointer<wire_cst_list_external_tx_out> cst_encode_list_external_tx_out(
+    List<ExternalTxOut> raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ans = wire.cst_new_list_external_tx_out(raw.length);
+    for (var i = 0; i < raw.length; ++i) {
+      cst_api_fill_to_wire_external_tx_out(raw[i], ans.ref.ptr[i]);
     }
     return ans;
   }
@@ -2611,6 +2637,16 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   }
 
   @protected
+  void cst_api_fill_to_wire_external_tx_out(
+    ExternalTxOut apiObj,
+    wire_cst_external_tx_out wireObj,
+  ) {
+    wireObj.vout = cst_encode_u_32(apiObj.vout);
+    wireObj.script_pubkey = cst_encode_String(apiObj.scriptPubkey);
+    wireObj.address = cst_encode_String(apiObj.address);
+  }
+
+  @protected
   void cst_api_fill_to_wire_fees(Fees apiObj, wire_cst_fees wireObj) {
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
   }
@@ -3217,6 +3253,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.balances = cst_encode_list_balance(apiObj.balances);
     wireObj.txid = cst_encode_String(apiObj.txid);
     wireObj.outputs = cst_encode_list_tx_out(apiObj.outputs);
+    wireObj.external_outputs = cst_encode_list_external_tx_out(
+      apiObj.externalOutputs,
+    );
     wireObj.inputs = cst_encode_list_tx_out(apiObj.inputs);
     wireObj.fee = cst_encode_u_64(apiObj.fee);
     wireObj.height = cst_encode_opt_box_autoadd_u_32(apiObj.height);
@@ -3980,6 +4019,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   void sse_encode_encoding(Encoding self, SseSerializer serializer);
 
   @protected
+  void sse_encode_external_tx_out(ExternalTxOut self, SseSerializer serializer);
+
+  @protected
   void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
@@ -4042,6 +4084,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   void sse_encode_list_chain_swap(
     List<ChainSwap> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_external_tx_out(
+    List<ExternalTxOut> self,
     SseSerializer serializer,
   );
 
@@ -4976,6 +5024,21 @@ class BullSdkWire implements BaseWire {
       >('frbgen_rust_bindings_cst_new_list_chain_swap');
   late final _cst_new_list_chain_swap = _cst_new_list_chain_swapPtr
       .asFunction<ffi.Pointer<wire_cst_list_chain_swap> Function(int)>();
+
+  ffi.Pointer<wire_cst_list_external_tx_out> cst_new_list_external_tx_out(
+    int len,
+  ) {
+    return _cst_new_list_external_tx_out(len);
+  }
+
+  late final _cst_new_list_external_tx_outPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<wire_cst_list_external_tx_out> Function(ffi.Int32)
+        >
+      >('frbgen_rust_bindings_cst_new_list_external_tx_out');
+  late final _cst_new_list_external_tx_out = _cst_new_list_external_tx_outPtr
+      .asFunction<ffi.Pointer<wire_cst_list_external_tx_out> Function(int)>();
 
   ffi.Pointer<wire_cst_list_lbtc_ln_swap> cst_new_list_lbtc_ln_swap(int len) {
     return _cst_new_list_lbtc_ln_swap(len);
@@ -12516,6 +12579,25 @@ final class wire_cst_electrum_settings extends ffi.Struct {
     ..ref.timeout = timeout;
 }
 
+final class wire_cst_external_tx_out extends ffi.Struct {
+  @ffi.Uint32()
+  external int vout;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> script_pubkey;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> address;
+
+  static ffi.Pointer<wire_cst_external_tx_out> $allocate(
+    ffi.Allocator $allocator, {
+    required int vout,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> script_pubkey,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> address,
+  }) => $allocator<wire_cst_external_tx_out>()
+    ..ref.vout = vout
+    ..ref.script_pubkey = script_pubkey
+    ..ref.address = address;
+}
+
 final class wire_cst_fees extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url;
 
@@ -12691,6 +12773,21 @@ final class wire_cst_list_chain_swap extends ffi.Struct {
     required ffi.Pointer<wire_cst_chain_swap> ptr,
     required int len,
   }) => $allocator<wire_cst_list_chain_swap>()
+    ..ref.ptr = ptr
+    ..ref.len = len;
+}
+
+final class wire_cst_list_external_tx_out extends ffi.Struct {
+  external ffi.Pointer<wire_cst_external_tx_out> ptr;
+
+  @ffi.Int32()
+  external int len;
+
+  static ffi.Pointer<wire_cst_list_external_tx_out> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_external_tx_out> ptr,
+    required int len,
+  }) => $allocator<wire_cst_list_external_tx_out>()
     ..ref.ptr = ptr
     ..ref.len = len;
 }
@@ -13661,6 +13758,8 @@ final class wire_cst_tx extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_tx_out> outputs;
 
+  external ffi.Pointer<wire_cst_list_external_tx_out> external_outputs;
+
   external ffi.Pointer<wire_cst_list_tx_out> inputs;
 
   @ffi.Uint64()
@@ -13680,6 +13779,7 @@ final class wire_cst_tx extends ffi.Struct {
     required ffi.Pointer<wire_cst_list_balance> balances,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
     required ffi.Pointer<wire_cst_list_tx_out> outputs,
+    required ffi.Pointer<wire_cst_list_external_tx_out> external_outputs,
     required ffi.Pointer<wire_cst_list_tx_out> inputs,
     required int fee,
     required ffi.Pointer<ffi.Uint32> height,
@@ -13691,6 +13791,7 @@ final class wire_cst_tx extends ffi.Struct {
     ..ref.balances = balances
     ..ref.txid = txid
     ..ref.outputs = outputs
+    ..ref.external_outputs = external_outputs
     ..ref.inputs = inputs
     ..ref.fee = fee
     ..ref.height = height

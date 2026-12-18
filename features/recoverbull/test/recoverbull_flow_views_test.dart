@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:backup_metadata/backup_metadata.dart' as data;
+import 'package:backup_storage/backup_storage.dart'
+    show FolderBackupStorage, FolderGrantStore, StorageAccount;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';
@@ -26,20 +29,32 @@ import 'package:bull_recoverbull/src/domain/usecases/read_drive_vault_usecase.da
 import 'package:bull_recoverbull/src/domain/usecases/delete_drive_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/export_drive_vault_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/restore_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/restore_drive_vault_data_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/restore_folder_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/test_vault_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_cubit.dart';
 import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/password_input_view.dart';
+import 'package:bull_recoverbull/src/views/vault_data_backup_notice.dart';
 import 'package:bull_recoverbull/src/views/fetch_vault_key_view.dart';
 import 'package:bull_recoverbull/src/views/view_vault_key_view.dart';
+import 'package:bull_recoverbull/src/views/vault_completed_pages.dart';
+import 'package:bull_recoverbull/src/views/vault_data_restore_notice.dart';
+import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart'
+    show KeyServerStatusWidget;
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show MatrixUtils, RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
+
+import 'support/live_notice.dart';
 
 const _channel = MethodChannel('com.flutterplaza.no_screenshot_methods');
 
@@ -55,6 +70,35 @@ void usePhoneScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
+}
+
+Future<void> tapRestoreAction(WidgetTester tester, String label) async {
+  final action = find.bySemanticsLabel(label);
+  expect(action, findsOneWidget);
+  await tester.ensureVisible(action);
+  await tester.pump();
+  final node = tester.getSemantics(action);
+  expect(node.flagsCollection.isButton, isTrue);
+  var bounds = node.rect;
+  for (var current = node; ;) {
+    if (current.transform case final transform?) {
+      bounds = MatrixUtils.transformRect(transform, bounds);
+    }
+    final parent = current.parent;
+    if (parent == null) break;
+    current = parent;
+  }
+  final ratio = tester.view.devicePixelRatio;
+  final logicalBounds = Rect.fromLTRB(
+    bounds.left / ratio,
+    bounds.top / ratio,
+    bounds.right / ratio,
+    bounds.bottom / ratio,
+  );
+  expect(logicalBounds, tester.getRect(action));
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await tester.tapAt(logicalBounds.center);
 }
 
 /// The recovery password screen of [presentation]'s flow.
@@ -87,6 +131,10 @@ VaultFlowPresentation flow({
   BackupMetadataRepository? metadata,
   AttemptMonitoringRepository? monitoring,
   ManageVaultSessionUsecase? session,
+  RestoreDriveVaultDataUsecase? driveRestore,
+  BackUpDriveVaultDataUsecase? driveBackup,
+  bool Function()? dataAvailable,
+  RestoreFolderVaultDataUsecase? folderRestore,
 }) => VaultFlowPresentation(
   VaultFlowCubit(
     const ManageBackupSettingsUsecase(null, RecoverBullStorageFullFailure()),
@@ -105,6 +153,10 @@ VaultFlowPresentation flow({
       monitoring,
     ),
     unavailable: const RecoverBullStorageFullFailure(),
+    driveDataRestore: driveRestore,
+    driveDataBackup: driveBackup,
+    dataAvailable: dataAvailable,
+    folderDataRestore: folderRestore,
     vault: EncryptedVault(
       id: '11' * 32,
       salt: '22' * 16,
@@ -122,6 +174,993 @@ void main() {
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null),
   );
+
+  const drive = StorageAccount(id: 'reading-session');
+  testWidgets(
+    'provider title fits at 360 dp and server status is in the body',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final presentation = flow();
+      addTearDown(presentation.close);
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.secureVault,
+            presentation: presentation,
+            page: VaultProviderSelectionView(
+              password: SealingPassword('example'),
+            ),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.text('Select Vault Provider');
+      expect(title, findsOneWidget);
+      expect(find.byType(KeyServerStatusWidget), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(KeyServerStatusWidget),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  const network = BitcoinNetwork.testnet;
+  const counts = data.DriveRestoreCounts(
+    labels: 1,
+    walletNames: 2,
+    walletBirthdays: 0,
+    derivations: 0,
+  );
+  testWidgets(
+    'folder restore link opens the copy list at its semantic center',
+    (tester) async {
+      usePhoneScreen(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Builder(
+              builder: (context) => VaultDataRestoreCallout(
+                result: (
+                  status: DriveVaultDataRestoreStatus.restored,
+                  counts: counts,
+                ),
+                folderName: 'Bull Backup',
+                copyStoredAt: DateTime(2026, 12, 9, 14, 22),
+                hasAlternatives: true,
+                onChooseCopy: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('Backups found')),
+                      body: ListView(
+                        children: const [ListTile(title: Text('Dec 9 copy'))],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<BullNotice>(find.byType(BullNotice)).body,
+        matches(
+          r'^1 label and 2 wallet names, from the latest copy in Bull Backup \(Dec 9,? 2:22\sPM\)\.$',
+        ),
+      );
+      await tapRestoreAction(tester, 'Choose another copy');
+      await tester.pumpAndSettle();
+      expect(find.text('Backups found'), findsOneWidget);
+      expect(find.text('Dec 9 copy'), findsOneWidget);
+      handle.dispose();
+    },
+  );
+
+  final backupOutcomes =
+      <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
+        'Data restored': const Ok(data.DriveBackupRestored(counts)),
+        'No metadata backup for this wallet': const Ok(
+          data.DriveBackupNotFound(),
+        ),
+        'Some data could not be restored': const Ok(
+          data.DriveBackupPartiallyRestored(counts, 1),
+        ),
+        'Data not restored': const Err(
+          data.BackupMetadataScanIncompleteFailure(),
+        ),
+      };
+
+  for (final scenario in ['drive', 'file', 'test']) {
+    testWidgets('data restore switch and consent for $scenario', (
+      tester,
+    ) async {
+      usePhoneScreen(tester);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        _channel,
+        (_) async => true,
+      );
+      var calls = 0;
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async {
+          calls++;
+          return const Ok(data.DriveBackupNotFound());
+        }),
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(
+        vault,
+        driveAccount: scenario == 'file' ? null : drive,
+      );
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: scenario == 'test'
+                ? RecoverBullFlow.testVault
+                : RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: const PasswordInputView(),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final toggle = find.descendant(
+        of: find.byType(BullSwitch),
+        matching: find.bySemanticsLabel('Also restore my data'),
+      );
+      expect(toggle, scenario == 'drive' ? findsOneWidget : findsNothing);
+      if (scenario == 'drive') {
+        expect(
+          tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+          isTrue,
+        );
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(toggle).flagsCollection.isToggled.toBoolOrNull(),
+          isFalse,
+        );
+      }
+      await cubit.manual(
+        VaultKey('ab' * 32),
+        scenario == 'test' ? null : network,
+      );
+      expect(cubit.state.completion, isNotNull);
+      expect(cubit.state.driveRestore, isNull);
+      expect(calls, 0);
+      handle.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
+  }
+
+  testWidgets(
+    'changing the folder vault keeps an explicit data restore choice',
+    (tester) async {
+      usePhoneScreen(tester);
+      const folderChannel = MethodChannel(
+        'com.bullbitcoin.backup_storage/folder',
+      );
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(folderChannel, (call) async {
+        switch (call.method) {
+          case 'pickVaultFolder':
+            return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+          case 'closeSelection':
+            return null;
+          default:
+            throw StateError('Unexpected folder operation');
+        }
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(folderChannel, null),
+      );
+      final selected = await FolderBackupStorage(_NoGrantWrites())
+          .selectVaultFolder(writable: false);
+      final folder = switch (selected) {
+        Ok(:final value) => value,
+        Err() => fail('Expected a folder selection'),
+      };
+      addTearDown(folder.close);
+      var calls = 0;
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        folderRestore: RestoreFolderVaultDataUsecase(({
+          required folder,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async {
+          calls++;
+          return const Err(data.BackupMetadataScanIncompleteFailure());
+        }),
+      );
+      final cubit = presentation.cubit;
+      final older = EncryptedVault(
+        id: '33' * 32,
+        salt: '22' * 16,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2025),
+      );
+      final newer = EncryptedVault(
+        id: '44' * 32,
+        salt: '22' * 16,
+        ciphertext: List.filled(64, 0),
+        createdAt: DateTime.utc(2026),
+      );
+      cubit.adoptSelectedVault(
+        newer,
+        folder: folder,
+        folderVaults: [newer, older],
+        allowFolderRestore: true,
+      );
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(recovery(presentation));
+      await tester.pumpAndSettle();
+      final toggle = find.descendant(
+        of: find.byType(BullSwitch),
+        matching: find.bySemanticsLabel('Also restore my data'),
+      );
+      bool isOn() =>
+          tester
+              .getSemantics(toggle)
+              .flagsCollection
+              .isToggled
+              .toBoolOrNull() ??
+          false;
+      expect(isOn(), isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(isOn(), isFalse);
+
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(older.id));
+      await tester.pumpAndSettle();
+      expect(identical(cubit.state.vault, older), isTrue);
+      expect(isOn(), isFalse, reason: 'the explicit choice survives Change');
+
+      await cubit.manual(
+        VaultKey('ab' * 32),
+        network,
+        capturedSettings: BackupSettings(
+          server: Uri.parse('http://backup.onion'),
+          permissionGranted: true,
+          monitoringEnabled: true,
+          generation: 0,
+        ),
+      );
+      expect(cubit.state.completion, isNotNull);
+      expect(cubit.state.driveRestore, isNull);
+      expect(calls, 0);
+      handle.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    },
+  );
+
+  test(
+    'retry keeps Drive consent and calls once only after provisioning',
+    () async {
+      final wallets = _RecoveryWallets()..failProvisioning = true;
+      final calls = <(StorageAccount, Fingerprint, BitcoinNetwork)>[];
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: wallets,
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async {
+          calls.add((readVaultAccount, recoveredParent, network));
+          return const Ok(data.DriveBackupNotFound());
+        }),
+      );
+      addTearDown(presentation.close);
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      await cubit.manual(VaultKey('ab' * 32), network);
+      final awaiting = cubit.state.completion;
+      if (awaiting == null) fail('Expected recovery awaiting wallets');
+      expect(calls, isEmpty);
+      expect(cubit.state.restoreDriveData, isTrue);
+      wallets.failProvisioning = false;
+      await cubit.retryWallets(awaiting);
+      await cubit.retryWallets(awaiting);
+      expect(calls, [(drive, Fingerprint('73c5da0a'), network)]);
+    },
+  );
+
+  for (final entry in backupOutcomes.entries) {
+    testWidgets('wallet success displays ${entry.key}', (tester) async {
+      usePhoneScreen(tester);
+      final answer =
+          Completer<
+            Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+          >();
+      var opened = 0;
+      final standalone = Completer<bool?>();
+      Future<bool?> openStandalone() {
+        opened++;
+        return standalone.future;
+      }
+
+      final presentation = flow(
+        vaults: _PlainVaults(),
+        wallets: _RecoveryWallets(),
+        metadata: _Metadata(),
+        monitoring: _Monitoring(),
+        driveRestore: RestoreDriveVaultDataUsecase(
+          ({
+            required readVaultAccount,
+            required recoveredParent,
+            required network,
+            required provisioningSession,
+          }) => answer.future,
+        ),
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      await cubit.manual(VaultKey('ab' * 32), network);
+      final completion = cubit.state.completion;
+      if (completion == null) fail('Expected wallet recovery');
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: VaultVerifiedView(completion: completion),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+            onOpenDataRestore: openStandalone,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('Restoring data from Google Drive…'), findsOneWidget);
+      final pendingNotice = liveNoticeId('Restoring data from Google Drive…');
+      answer.complete(entry.value);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.key), findsOneWidget);
+      expect(liveNoticeId(entry.key), pendingNotice);
+      expect(find.text('Got it'), findsOneWidget);
+      if (entry.value case Ok(value: data.DriveBackupNotFound())) {
+        expect(
+          find.text(
+            'No metadata backup for this wallet was found in this Google Drive. Your wallet is restored.',
+          ),
+          findsOneWidget,
+        );
+      }
+      if (entry.value case Ok(value: data.DriveBackupPartiallyRestored())) {
+        expect(
+          find.text('You can try again from Metadata backup.'),
+          findsOneWidget,
+        );
+      }
+      if (entry.value case Ok(value: data.DriveBackupRestored())) {
+        expect(
+          find.text(
+            '1 label and 2 wallet names, from the latest copy in Google Drive.',
+          ),
+          findsOneWidget,
+        );
+      }
+      if (entry.value
+          case Err() || Ok(value: data.DriveBackupPartiallyRestored())) {
+        final handle = tester.ensureSemantics();
+        await tapRestoreAction(tester, 'Restore from Metadata backup');
+        handle.dispose();
+        expect(opened, 1);
+        final restored = entry.value is Ok;
+        standalone.complete(restored ? true : null);
+        await tester.pumpAndSettle();
+        expect(find.text(entry.key), restored ? findsNothing : findsOneWidget);
+        expect(find.text('Got it'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
+  }
+
+  for (final stored in [true, false]) {
+    testWidgets(
+      'the recovery screen ${stored ? 'offers' : 'hides'} the data switch '
+      'when the Data backup flag is ${stored ? 'on' : 'off'}',
+      (tester) async {
+        usePhoneScreen(tester);
+        var flag = stored;
+        final presentation = flow(
+          driveRestore: RestoreDriveVaultDataUsecase(
+            ({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) async => fail('Only the offer is looked at here'),
+          ),
+          dataAvailable: () => flag,
+        );
+        final cubit = presentation.cubit;
+        final vault = cubit.state.vault;
+        if (vault == null) fail('Expected fixture vault');
+        cubit.adoptSelectedVault(vault, driveAccount: drive);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(recovery(presentation));
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel('Also restore my data'),
+          stored ? findsWidgets : findsNothing,
+        );
+        if (stored) {
+          expect(cubit.offersDriveRestore, isTrue);
+          flag = false;
+          // Turned off meanwhile: no data operation may start any more.
+          expect(cubit.offersDriveRestore, isFalse);
+        }
+        handle.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await presentation.close();
+      },
+    );
+  }
+
+  group('the data backup notice names where the backup is kept', () {
+    Future<void> show(
+      WidgetTester tester,
+      DriveVaultDataBackup state, {
+      required bool folder,
+    }) async {
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: VaultDataBackupCallout(state: state, folder: folder),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final state in DriveVaultDataBackup.values) {
+      testWidgets('${state.name} in a folder never speaks of Drive', (
+        tester,
+      ) async {
+        await show(tester, state, folder: true);
+        expect(find.textContaining('Google Drive'), findsNothing);
+        expect(find.textContaining('this account'), findsNothing);
+      });
+    }
+
+    testWidgets('a verified copy is said to be in the folder', (tester) async {
+      await show(tester, DriveVaultDataBackup.verified, folder: true);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
+      expect(
+        find.text(
+          'Metadata backup goes in the same folder. BULL keeps the 3 latest copies.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a verified copy is said to be in Google Drive', (
+      tester,
+    ) async {
+      await show(tester, DriveVaultDataBackup.verified, folder: false);
+      expect(find.textContaining('Google Drive'), findsOneWidget);
+    });
+
+    for (final state in [
+      DriveVaultDataBackup.notConfigured,
+      DriveVaultDataBackup.elsewhere,
+    ]) {
+      testWidgets('${state.name} says it is not on for this folder', (
+        tester,
+      ) async {
+        await show(tester, state, folder: true);
+        expect(
+          find.text('Metadata backup is not on for this folder'),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  test('a folder recovery marks the data backup as the folder\'s', () async {
+    const folderChannel = MethodChannel(
+      'com.bullbitcoin.backup_storage/folder',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(folderChannel, (call) async {
+      switch (call.method) {
+        case 'pickVaultFolder':
+          return {'id': 'directory', 'token': 'tree', 'lease': 'first'};
+        case 'closeSelection':
+          return null;
+        default:
+          throw StateError('Unexpected folder operation');
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(folderChannel, null));
+    final selected = await FolderBackupStorage(_NoGrantWrites())
+        .selectVaultFolder(writable: true);
+    final folder = switch (selected) {
+      Ok(:final value) => value,
+      Err() => fail('Expected a folder selection'),
+    };
+    addTearDown(folder.close);
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      folderRestore: RestoreFolderVaultDataUsecase(
+        ({
+          required folder,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async => const Err(data.BackupMetadataScanIncompleteFailure()),
+      ),
+    );
+    addTearDown(presentation.close);
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(
+      vault,
+      folder: folder,
+      folderVaults: [vault],
+      allowFolderRestore: true,
+    );
+    expect(cubit.dataBackupInFolder, isFalse);
+    await cubit.manual(
+      VaultKey('ab' * 32),
+      network,
+      capturedSettings: BackupSettings(
+        server: Uri.parse('http://backup.onion'),
+        permissionGranted: true,
+        monitoringEnabled: true,
+        generation: 0,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.dataBackupInFolder, isTrue);
+  });
+
+  test('unverified recovery never asks for Drive data', () async {
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      driveRestore: RestoreDriveVaultDataUsecase(
+        ({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async => fail('Unverified recovery must not auto-restore data'),
+      ),
+    );
+    addTearDown(presentation.close);
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(vault, driveAccount: drive);
+    await cubit.manual(VaultKey('ab' * 32), network, allowUnverified: true);
+    expect(
+      cubit.state.driveRestore?.status,
+      DriveVaultDataRestoreStatus.skipped,
+    );
+    expect(cubit.state.completion, isNotNull);
+  });
+
+  group('data backup after a restore with data', () {
+    /// A Data backup usecase whose Drive state and save outcome are scripted.
+    ({BackUpDriveVaultDataUsecase usecase, List<StorageAccount> saved})
+    reactivation({
+      data.DriveBackupState state = data.DriveBackupState.off,
+      DriveVaultDataBackup outcome = DriveVaultDataBackup.verified,
+      List<String>? inspected,
+    }) {
+      final saved = <StorageAccount>[];
+      return (
+        saved: saved,
+        usecase: BackUpDriveVaultDataUsecase(
+          () async => const Err(RecoverBullStorageFullFailure()),
+          (_) async => null,
+          readLocalDefault: () async => state,
+          reactivate: (account, _) async {
+            inspected?.add(account.id);
+            if (state == data.DriveBackupState.elsewhere) {
+              return DriveVaultDataBackup.elsewhere;
+            }
+            saved.add(account);
+            return outcome;
+          },
+        ),
+      );
+    }
+
+    VaultFlowPresentation restoring(
+      Result<data.DriveBackupRestore, data.BackupMetadataFailure> answer,
+      BackUpDriveVaultDataUsecase backup,
+    ) => flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      driveRestore: RestoreDriveVaultDataUsecase(
+        ({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) async => answer,
+      ),
+      driveBackup: backup,
+    );
+
+    Future<VaultFlowCubit> recover(
+      VaultFlowPresentation presentation, {
+      bool restoreData = true,
+    }) async {
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      cubit.setRestoreDriveData(restoreData);
+      await cubit.manual(VaultKey('ab' * 32), network);
+      // The reactivation follows the restore without blocking the result.
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      return cubit;
+    }
+
+    final results =
+        <String, Result<data.DriveBackupRestore, data.BackupMetadataFailure>>{
+          'restored': const Ok(data.DriveBackupRestored(counts)),
+          'not found': const Ok(data.DriveBackupNotFound()),
+        };
+    for (final entry in results.entries) {
+      test(
+        'turns the data backup on in the reading account when ${entry.key}',
+        () async {
+          final inspected = <String>[];
+          final backup = reactivation(inspected: inspected);
+          final presentation = restoring(entry.value, backup.usecase);
+          addTearDown(presentation.close);
+          final cubit = await recover(presentation);
+          expect(inspected, [drive.id]);
+          expect(backup.saved, [drive]);
+          expect(cubit.state.driveBackup, DriveVaultDataBackup.verified);
+          expect(cubit.state.driveRestore, isNotNull);
+        },
+      );
+    }
+
+    test('a partial restore never turns the data backup on', () async {
+      final inspected = <String>[];
+      final backup = reactivation(inspected: inspected);
+      final presentation = restoring(
+        const Ok(data.DriveBackupPartiallyRestored(counts, 1)),
+        backup.usecase,
+      );
+      addTearDown(presentation.close);
+      final cubit = await recover(presentation);
+      expect(inspected, isEmpty);
+      expect(backup.saved, isEmpty);
+      expect(cubit.state.driveBackup, DriveVaultDataBackup.notConfigured);
+      expect(
+        cubit.state.driveRestore?.status,
+        DriveVaultDataRestoreStatus.partial,
+      );
+    });
+
+    test(
+      'an active data backup elsewhere is reported and left unchanged',
+      () async {
+        final backup = reactivation(state: data.DriveBackupState.elsewhere);
+        final presentation = restoring(
+          const Ok(data.DriveBackupRestored(counts)),
+          backup.usecase,
+        );
+        addTearDown(presentation.close);
+        final cubit = await recover(presentation);
+        expect(backup.saved, isEmpty);
+        expect(cubit.state.driveBackup, DriveVaultDataBackup.elsewhere);
+      },
+    );
+
+    test('a switch left off changes nothing', () async {
+      final inspected = <String>[];
+      final backup = reactivation(inspected: inspected);
+      final presentation = restoring(
+        const Ok(data.DriveBackupRestored(counts)),
+        backup.usecase,
+      );
+      addTearDown(presentation.close);
+      final cubit = await recover(presentation, restoreData: false);
+      expect(inspected, isEmpty);
+      expect(backup.saved, isEmpty);
+      expect(cubit.state.driveBackup, isNull);
+    });
+
+    test('a failed restore never turns the data backup on', () async {
+      final backup = reactivation();
+      final presentation = restoring(
+        const Err(data.BackupMetadataScanIncompleteFailure()),
+        backup.usecase,
+      );
+      addTearDown(presentation.close);
+      final cubit = await recover(presentation);
+      expect(backup.saved, isEmpty);
+      expect(cubit.state.driveBackup, isNull);
+    });
+
+    test(
+      'closing the flow waits for the restore and its reactivation',
+      () async {
+        final restoreAnswer =
+            Completer<
+              Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+            >();
+        final backup = reactivation();
+        final presentation = flow(
+          vaults: _PlainVaults(),
+          wallets: _RecoveryWallets(),
+          metadata: _Metadata(),
+          monitoring: _Monitoring(),
+          driveRestore: RestoreDriveVaultDataUsecase(
+            ({
+              required readVaultAccount,
+              required recoveredParent,
+              required network,
+              required provisioningSession,
+            }) => restoreAnswer.future,
+          ),
+          driveBackup: backup.usecase,
+        );
+        final cubit = presentation.cubit;
+        final vault = cubit.state.vault;
+        if (vault == null) fail('Expected fixture vault');
+        cubit.adoptSelectedVault(vault, driveAccount: drive);
+        await cubit.manual(VaultKey('ab' * 32), network);
+        expect(cubit.dataOperationPending, isTrue);
+
+        var closed = false;
+        final closing = presentation.close().then((_) => closed = true);
+        await Future<void>.delayed(Duration.zero);
+        expect(closed, isFalse, reason: 'the restore is still running');
+
+        restoreAnswer.complete(const Ok(data.DriveBackupRestored(counts)));
+        await closing;
+        expect(backup.saved, [
+          drive,
+        ], reason: 'the reactivation ran to its end');
+      },
+    );
+
+    test('a failed activation keeps the wallet and data results', () async {
+      final presentation = restoring(
+        const Ok(data.DriveBackupRestored(counts)),
+        BackUpDriveVaultDataUsecase(
+          () async => const Err(RecoverBullStorageFullFailure()),
+          (_) async => null,
+          readLocalDefault: () async => data.DriveBackupState.off,
+        ),
+      );
+      addTearDown(presentation.close);
+      final cubit = await recover(presentation);
+      expect(cubit.state.completion?.recovery, isA<VaultRecovered>());
+      expect(
+        cubit.state.driveRestore?.status,
+        DriveVaultDataRestoreStatus.restored,
+      );
+      expect(cubit.state.driveBackup, DriveVaultDataBackup.unknown);
+    });
+
+    for (final (outcome, text) in [
+      (DriveVaultDataBackup.verified, 'Metadata backup is on'),
+      (
+        DriveVaultDataBackup.elsewhere,
+        'Metadata backup already saves elsewhere',
+      ),
+    ]) {
+      testWidgets('the result shows "$text"', (tester) async {
+        usePhoneScreen(tester);
+        final backup = reactivation(
+          state: outcome == DriveVaultDataBackup.elsewhere
+              ? data.DriveBackupState.elsewhere
+              : data.DriveBackupState.off,
+        );
+        final presentation = restoring(
+          const Ok(data.DriveBackupRestored(counts)),
+          backup.usecase,
+        );
+        final cubit = presentation.cubit;
+        final vault = cubit.state.vault;
+        if (vault == null) fail('Expected fixture vault');
+        cubit.adoptSelectedVault(vault, driveAccount: drive);
+        await cubit.manual(VaultKey('ab' * 32), network);
+        final completion = cubit.state.completion;
+        if (completion == null) fail('Expected wallet recovery');
+        await tester.pumpWidget(
+          app(
+            RecoverBullFlowHost(
+              flow: RecoverBullFlow.recoverVault,
+              presentation: presentation,
+              page: VaultVerifiedView(completion: completion),
+              copiedMessage: 'Copied',
+              onTestVault: () {},
+              onFinished: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Wallet recovered'), findsOneWidget);
+        expect(find.text('Data restored'), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await presentation.close();
+      });
+    }
+
+    testWidgets('the result action stays on screen on a small phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backup = reactivation(state: data.DriveBackupState.off);
+      final presentation = restoring(
+        const Ok(data.DriveBackupRestored(counts)),
+        backup.usecase,
+      );
+      final cubit = presentation.cubit;
+      final vault = cubit.state.vault;
+      if (vault == null) fail('Expected fixture vault');
+      cubit.adoptSelectedVault(vault, driveAccount: drive);
+      final anchor = GlobalKey();
+      await tester.pumpWidget(
+        app(
+          RecoverBullFlowHost(
+            flow: RecoverBullFlow.recoverVault,
+            presentation: presentation,
+            page: SizedBox(key: anchor),
+            copiedMessage: 'Copied',
+            onTestVault: () {},
+            onFinished: () {},
+          ),
+        ),
+      );
+      final outcome = startVaultKeyFetch(
+        anchor.currentContext as BuildContext,
+        input: 'ab' * 32,
+        inputType: InputType.vaultKey,
+      );
+      unawaited(
+        Navigator.of(anchor.currentContext as BuildContext).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                FetchVaultKeyView(withVaultKey: true, outcome: outcome),
+          ),
+        ),
+      );
+      final gotIt = find.widgetWithText(BullButton, 'Got it');
+      for (var i = 0; i < 120 && gotIt.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Wallet recovered'), findsOneWidget);
+      expect(find.text('Metadata backup is on'), findsOneWidget);
+      final rect = tester.getRect(gotIt);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(360));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await presentation.close();
+    });
+  });
+
+  testWidgets('the result cannot be left while the data is being restored', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final answer =
+        Completer<
+          Result<data.DriveBackupRestore, data.BackupMetadataFailure>
+        >();
+    var finished = 0;
+    final presentation = flow(
+      vaults: _PlainVaults(),
+      wallets: _RecoveryWallets(),
+      metadata: _Metadata(),
+      monitoring: _Monitoring(),
+      driveRestore: RestoreDriveVaultDataUsecase(
+        ({
+          required readVaultAccount,
+          required recoveredParent,
+          required network,
+          required provisioningSession,
+        }) => answer.future,
+      ),
+    );
+    final cubit = presentation.cubit;
+    final vault = cubit.state.vault;
+    if (vault == null) fail('Expected fixture vault');
+    cubit.adoptSelectedVault(vault, driveAccount: drive);
+    await cubit.manual(VaultKey('ab' * 32), network);
+    final completion = cubit.state.completion;
+    if (completion == null) fail('Expected wallet recovery');
+    await tester.pumpWidget(
+      app(
+        RecoverBullFlowHost(
+          flow: RecoverBullFlow.recoverVault,
+          presentation: presentation,
+          page: VaultVerifiedView(completion: completion),
+          copiedMessage: 'Copied',
+          onTestVault: () {},
+          onFinished: () => finished++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    expect(finished, 0, reason: 'the restore is still running');
+
+    answer.complete(const Ok(data.DriveBackupNotFound()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    expect(finished, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await presentation.close();
+  });
 
   testWidgets('replacement route builder works after fetch page disposal', (
     tester,
@@ -631,6 +1670,65 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  for (final height in [640.0, 800.0]) {
+    testWidgets(
+      'the PIN action sits above the keypad on a 360x${height.toInt()} '
+      'screen',
+      (tester) async {
+        tester.view.physicalSize = Size(360, height);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          _channel,
+          (_) async => true,
+        );
+        await tester.pumpWidget(secure(flow()));
+        await tester.pumpAndSettle();
+
+        void expectActionAboveKeypad(String label) {
+          final action = find.widgetWithText(BullButton, label);
+          final keypad = find.byType(BullPinPad);
+          expect(action, findsOneWidget);
+          expect(keypad, findsOneWidget);
+          final button = tester.getRect(action);
+          final pad = tester.getRect(keypad);
+          expect(
+            button.bottom,
+            lessThanOrEqualTo(pad.top),
+            reason: '$label must be above the keypad',
+          );
+          final screen = Offset.zero & Size(360, height);
+          expect(screen.contains(button.topLeft), isTrue);
+          expect(screen.contains(button.bottomRight), isTrue);
+          expect(screen.contains(pad.topLeft), isTrue);
+          expect(screen.contains(pad.bottomRight), isTrue);
+          expect(button.height, greaterThanOrEqualTo(48));
+          expect(button.width, greaterThanOrEqualTo(48));
+          for (final finder in [action, keypad]) {
+            expect(
+              find.ancestor(of: finder, matching: find.byType(Scrollable)),
+              findsNothing,
+              reason: 'visible without scrolling',
+            );
+          }
+        }
+
+        expectActionAboveKeypad('Continue');
+        for (final digit in '482913'.split('')) {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(BullPinPad),
+              matching: find.text(digit),
+            ),
+          );
+        }
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+        expectActionAboveKeypad('Confirm');
+      },
+    );
+  }
+
   testWidgets('a new backup refuses a short or common PIN', (tester) async {
     usePhoneScreen(tester);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -766,6 +1864,13 @@ final class _PlainVaults extends Fake implements VaultRepository {
   int imported = 0;
 
   @override
+  Future<Result<Fingerprint, RecoverBullFailure>> fingerprint(
+    EncryptedVault vault,
+    VaultKey key, {
+    String passphrase = '',
+  }) async => Ok(Fingerprint('73c5da0a'));
+
+  @override
   Future<Result<Fingerprint, RecoverBullFailure>> restore(
     EncryptedVault vault,
     VaultKey key, {
@@ -779,11 +1884,22 @@ final class _PlainVaults extends Fake implements VaultRepository {
 
 final class _RecoveryWallets extends Fake implements RecoverBullWalletPort {
   int restores = 0;
+  bool failProvisioning = false;
+
+  @override
+  Future<Result<VaultContext?, RecoverBullFailure>> currentDefault() async =>
+      Ok(
+        VaultContext(
+          fingerprint: Fingerprint('73c5da0a'),
+          network: BitcoinNetwork.testnet,
+        ),
+      );
   @override
   Future<Result<VaultContext, RecoverBullFailure>> restoreDefaults(
     VaultContext requested,
   ) async {
     restores++;
+    if (failProvisioning) return const Err(VaultStorageFailure());
     return Ok(requested);
   }
 }
@@ -868,4 +1984,17 @@ final class _KeyServer extends Fake implements KeyServerRepository {
 
   @override
   Future<void> close() async {}
+}
+
+final class _NoGrantWrites implements FolderGrantStore {
+  @override
+  Future<T> exclusive<T>(Future<T> Function() operation) =>
+      throw StateError('Vault-only access must not enter the grant store');
+
+  @override
+  Future<String?> read() => throw StateError('No grant read expected');
+
+  @override
+  Future<void> write(String? state) =>
+      throw StateError('No grant write expected');
 }

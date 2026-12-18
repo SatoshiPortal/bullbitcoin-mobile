@@ -8,13 +8,13 @@
   "passphraseLabel": "Suojaussana",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "closeDialogButton": "Sulje",
-  "backupSettingsPhysicalBackup": "Fyysinen varmuuskopio",
+  "backupSettingsPhysicalBackup": "Palautuslause",
   "backupSettingsEncryptedVault": "Salattu holvi",
   "backupSettingsTested": "Testattu",
   "backupSettingsNotTested": "Ei testattu",
   "backupSettingsTestBackup": "Testaa varmuuskopio",
   "backupSettingsStartBackup": "Aloita varmuuskopiointi",
-  "backupSettingsViewVaultKey": "Näytä holviavain",
+  "backupSettingsViewVaultKey": "Holvin avain",
   "backupSettingsLabelsButton": "Tunnisteet",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. Varmuuskopiointi on ehdottoman tärkeää.",
@@ -73,7 +73,6 @@
   "testBackupSuccessMessage": "Pystyt palauttamaan pääsyn kadonneeseen Bitcoin-lompakkoon",
   "testBackupSuccessButton": "Selvä",
   "testBackupErrorIncorrectOrder": "Sanat väärässä järjestyksessä. Yritä uudelleen.",
-  "transactionHistoryTitle": "Tapahtumahistoria",
   "retry": "Yritä uudelleen",
   "@retry": {
     "description": "Generic retry button label"
@@ -96,5 +95,17 @@
   "backupWarningLoseReasonKeystore": "laitteesi mitätöi keystoren, kun vaihdat lukitusnäytön tai laitteen tunnistautumistavan",
   "backupWarningLoseReasonLostPhone": "kadotat puhelimesi",
   "backupWarningNoRecovery": "Lompakkoasi ei voi palauttaa ilman varmuuskopiota.",
-  "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT"
+  "backupWarningTitle": "VARMUUSKOPIOI LOMPAKKOSI NYT",
+  "backupSettingsDataSection": "Tietojen varmuuskopiointi",
+  "backupSettingsMoneySection": "Varojen varmuuskopiointi",
+  "settingsBackupTitle": "Varmuuskopio",
+  "screenPrivacyUnavailable": "Näytönsuojausta ei voitu ottaa käyttöön, joten tämä salaisuus pysyy piilossa.",
+  "passphraseShow": "Näytä suojaussana",
+  "passphraseHide": "Piilota suojaussana",
+  "passphraseWhitespaceWarning": "Alussa tai lopussa olevat välilyönnit ovat osa suojaussanaasi.",
+  "passphraseBackupPrompt": "Anna suojaussanasi vahvistaaksesi varmuuskopion.",
+  "passphraseIncorrect": "Väärä suojaussana.",
+  "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen.",
+  "backupSettingsMetadataTitle": "Metatiedot",
+  "backupSettingsTransactionsTitle": "Transaktiot"
 }

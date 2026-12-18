@@ -61,5 +61,19 @@
   "receiveErrorNoteNotSaved": "Não foi possível guardar a sua nota. Tente novamente.",
   "receiveErrorAddressUnavailable": "Não foi possível preparar um endereço de receção. Tente novamente.",
   "receiveErrorBroadcastOriginal": "Não foi possível transmitir a transação. Verifique a sua ligação à Internet e tente novamente.",
-  "copiedToClipboard": "Copiado para a área de transferência"
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "receiveMoreOptions": "Mais opções",
+  "detailsShare": "Partilhar",
+  "detailsViewInExplorer": "Ver no explorador",
+  "receiveCopyAddress": "Copiar endereço",
+  "receiveCopyInvoice": "Copiar fatura",
+  "receiveAmountPrompt": "Quanto quer receber?",
+  "receiveAddressNumber": "Endereço n.º {index}",
+  "receiveFewerOptions": "Menos opções",
+  "receiveEdit": "Editar",
+  "receiveSwapId": "ID do swap",
+  "receiveAddAmount": "Adicionar um montante",
+  "receiveRequestAmount": "Pedir um montante",
+  "receiveDone": "Concluído",
+  "receiveQrCode": "Código QR"
 }

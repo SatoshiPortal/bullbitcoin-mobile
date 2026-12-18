@@ -169,7 +169,7 @@
   "torSettingsStatusConnecting": "З'єднання.",
   "electrumDeletePrivacyNotice": "Повідомлення про конфіденційність:\n\nВикористання власного вузла забезпечує, що жодна третя сторона може зв'язатися з вашим IP-адресою з вашими операціями. Після видалення останнього користувацького сервера ви будете підключені до сервера BullBitcoin.\n.\n",
   "electrumDelete": "Видалення",
-  "statusCheckTitle": "Статус на сервери",
+  "statusCheckTitle": "Стан",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "doneButton": "Сонце",
   "electrumNetworkBitcoin": "Bitcoin у USD",

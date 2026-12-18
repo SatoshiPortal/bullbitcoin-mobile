@@ -2,6 +2,7 @@ import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
 import 'package:electrum/electrum.dart';
 import 'package:fees/fees.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
 import 'package:spend/spend.dart';
@@ -40,6 +41,8 @@ abstract final class SendFeature {
     required void Function(BuildContext, WalletKey) openCoins,
     required Widget Function(OrderSwapRecord) orderUnderReview,
     ArkAccountsFacade? Function()? arkAccounts,
+    ValueListenable<bool>? Function()? arkAvailability,
+    bool Function()? allowSilentPayments,
   }) => (
     payment: paymentRoute(
       createCubit: (args, spWalletLabel) => createPaymentCubit(
@@ -50,7 +53,13 @@ abstract final class SendFeature {
         fees: fees,
         environment: environment,
       ),
-      createArkCubit: () => createPaymentArkCubit(arkAccounts?.call()),
+      createArkCubit: () => createPaymentArkCubit(
+        arkAccounts?.call(),
+        availability: arkAvailability?.call(),
+      ),
+      silentRedirect: allowSilentPayments == null
+          ? null
+          : () => allowSilentPayments() ? null : missingWalletRedirect,
       openSignedTransactionReader: (context, prepared, network) =>
           GoRouter.of(context).pushNamed<String>(
             BroadcastSignedTxRoute.broadcastHome.name,

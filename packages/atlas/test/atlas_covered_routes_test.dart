@@ -10,9 +10,7 @@ import 'package:path/path.dart' as p;
 import '../tool/atlas_manifest.dart';
 import '../tool/atlas_paths.dart';
 
-// The swap-id route still has no standalone fixture. Its parent frame links
-// to the route with a fixture id. Remove this exception when it has a frame.
-const _linkedOnly = {'activity-swap'};
+const _linkedOnly = <String>{};
 
 void main() {
   final coveredRoutes = loadAtlasManifest(atlasManifestPath).entries

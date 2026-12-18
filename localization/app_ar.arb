@@ -666,10 +666,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "appStartupErrorMessage": "فشل تشغيل التطبيق. حاول إيقاف التطبيق بالكامل وإعادة تشغيله. إذا استمر الخطأ، تواصل مع الدعم وشارك السجلات.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -1115,10 +1111,6 @@
   "importColdcardSuccess": "محفظة البطاقات الباردة المستوردة",
   "@importColdcardSuccess": {
     "description": "Success message"
-  },
-  "logoutConfirmationCancel": "إلغاء",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "testBackupRecoverWallet": "Recover Wallet",
   "@testBackupRecoverWallet": {
@@ -3290,10 +3282,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "من فضلك أدخل إلى حساب (بول بيتكوين) الخاص بك إلى مبادلات الدخول.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "مجموع الرسوم ",
   "@swapTotalFees": {

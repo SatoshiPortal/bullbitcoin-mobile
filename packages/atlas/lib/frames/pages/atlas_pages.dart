@@ -6,6 +6,7 @@ import 'package:atlas/frames/pages/activity_export_frame.dart';
 import 'package:atlas/frames/pages/activity_pending_frame.dart';
 import 'package:atlas/frames/pages/activity_transaction_details_frame.dart';
 import 'package:atlas/frames/pages/ark_frame.dart';
+import 'package:atlas/frames/pages/ark_receive_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_data_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
@@ -15,7 +16,6 @@ import 'package:atlas/frames/pages/backup_seed_viewer_frame.dart';
 import 'package:atlas/frames/pages/backup_settings_frame.dart';
 import 'package:atlas/frames/pages/coins_frame.dart';
 import 'package:atlas/frames/pages/exchange_accelerate_frame.dart';
-import 'package:atlas/frames/pages/exchange_access_frame.dart';
 import 'package:atlas/frames/pages/exchange_account_info_frame.dart';
 import 'package:atlas/frames/pages/exchange_app_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_auth_frame.dart';
@@ -39,7 +39,6 @@ import 'package:atlas/frames/pages/onboarding_start_frame.dart';
 import 'package:atlas/frames/pages/pin_settings_frame.dart';
 import 'package:atlas/frames/pages/pin_unlock_frame.dart';
 import 'package:atlas/frames/pages/receive_bitcoin_frame.dart';
-import 'package:atlas/frames/pages/receive_lightning_amount_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_frame.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart';
 import 'package:atlas/frames/pages/receive_liquid_frame.dart';
@@ -51,15 +50,16 @@ import 'package:atlas/frames/pages/send_consolidation_frame.dart';
 import 'package:atlas/frames/pages/send_payment_frame.dart';
 import 'package:atlas/frames/pages/send_replace_by_fee_frame.dart';
 import 'package:atlas/frames/pages/settings_app_frame.dart';
+import 'package:atlas/frames/pages/settings_destination_frames.dart';
 import 'package:atlas/frames/pages/settings_electrum_frame.dart';
-import 'package:atlas/frames/pages/settings_exchange_quick_actions_frame.dart';
+import 'package:atlas/frames/pages/settings_exchange_shortcuts_frame.dart';
 import 'package:atlas/frames/pages/settings_hub_frame.dart';
 import 'package:atlas/frames/pages/settings_logs_frame.dart';
 import 'package:atlas/frames/pages/settings_mempool_frame.dart';
 import 'package:atlas/frames/pages/settings_payjoin_advanced_frame.dart';
 import 'package:atlas/frames/pages/settings_payjoin_frame.dart';
 import 'package:atlas/frames/pages/settings_permissions_frame.dart';
-import 'package:atlas/frames/pages/settings_quick_actions_frame.dart';
+import 'package:atlas/frames/pages/settings_shortcuts_frame.dart';
 import 'package:atlas/frames/pages/settings_search_frame.dart';
 import 'package:atlas/frames/pages/settings_service_status_frame.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
@@ -80,6 +80,7 @@ import 'package:atlas/frames/pages/swap_frame.dart';
 import 'package:atlas/frames/pages/swap_rescue_frame.dart';
 import 'package:atlas/frames/pages/swap_restore_frame.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
+import 'package:atlas/frames/pages/swap_status_frame.dart';
 import 'package:atlas/frames/pages/tools_bip85_frame.dart';
 import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
 import 'package:atlas/frames/pages/tools_labels_frame.dart';
@@ -109,7 +110,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-exits': (entry) => ArkFrame(entry: entry),
   'ark-info': (entry) => ArkFrame(entry: entry),
   'ark-pay': (entry) => ArkFrame(entry: entry),
-  'ark-receive': (entry) => ArkFrame(entry: entry),
+  'ark-receive': (entry) => ArkReceiveFrame(entry: entry),
   'ark-review': (entry) => ArkFrame(entry: entry),
   'ark-unavailable': (entry) => ArkFrame(entry: entry),
   'ark-vtxos': (entry) => ArkFrame(entry: entry),
@@ -122,8 +123,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'backup-options': (entry) => BackupOptionsFrame(entry: entry),
   'receive-bitcoin': (entry) => ReceiveBitcoinFrame(entry: entry),
   'receive-lightning': (entry) => ReceiveLightningFrame(entry: entry),
-  'receive-lightning-amount': (entry) =>
-      ReceiveLightningAmountFrame(entry: entry),
   'receive-lightning-qr': (entry) => ReceiveLightningQrFrame(entry: entry),
   'receive-liquid': (entry) => ReceiveLiquidFrame(entry: entry),
   'send-broadcast': (entry) => SendBroadcastFrame(entry: entry),
@@ -156,21 +155,26 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'import-watch-only': (entry) => ImportWatchOnlyFrame(entry: entry),
   'import-watch-only-scan': (entry) => ScanWatchOnlyFrame(entry: entry),
   'settings-app': (entry) => SettingsAppFrame(entry: entry),
+  'settings-about': (entry) => SettingsAboutFrame(entry: entry),
+  'settings-danger-zone': (entry) => SettingsDangerZoneFrame(entry: entry),
   'settings-electrum': (entry) => SettingsElectrumFrame(entry: entry),
-  'settings-exchange-quick-actions': (entry) =>
-      SettingsExchangeQuickActionsFrame(entry: entry),
+  'settings-exchange-shortcuts': (entry) =>
+      SettingsExchangeShortcutsFrame(entry: entry),
   'settings-logs': (entry) => SettingsLogsFrame(entry: entry),
   'settings-mempool': (entry) => SettingsMempoolFrame(entry: entry),
   'settings-payjoin-advanced': (entry) =>
       SettingsPayjoinAdvancedFrame(entry: entry),
   'settings-payjoin': (entry) => SettingsPayjoinFrame(entry: entry),
   'settings-permissions': (entry) => SettingsPermissionsFrame(entry: entry),
-  'settings-quick-actions': (entry) => SettingsQuickActionsFrame(entry: entry),
+  'settings-shortcuts': (entry) => SettingsShortcutsFrame(entry: entry),
   'settings-search': (entry) => SettingsSearchFrame(entry: entry),
   'settings-service-status': (entry) =>
       SettingsServiceStatusFrame(entry: entry),
   'settings-tor': (entry) => SettingsTorFrame(entry: entry),
-  'settings-wallet': (entry) => SettingsWalletFrame(entry: entry),
+  'settings-wallet': (entry) => SettingsWalletFrame(
+    entry: entry,
+    network: SettingsWalletFrame.networkFromUri(Uri.base),
+  ),
   'tools-sp-coins': (entry) => SpCoinsFrame(entry: entry),
   'tools-sp-header-validation': (entry) =>
       SpHeaderValidationFrame(entry: entry),
@@ -182,12 +186,13 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'tools-sp-wallet-detail': (entry) => SpWalletDetailFrame(entry: entry),
   'move-swap': (entry) => SwapFrame(entry: entry),
   'move-swap-confirm': (entry) => SwapConfirmFrame(entry: entry),
+  'activity-swap': (entry) => SwapStatusFrame(entry: entry),
   'move-swap-settings': (entry) => SwapSettingsFrame(entry: entry),
   'move-swap-rescue': (entry) => SwapRescueFrame(entry: entry),
   'move-swap-restore': (entry) => SwapRestoreFrame(entry: entry),
   'move-autoswap': (entry) => AutoSwapSettingsFrame(entry: entry),
   'exchange-buy-accelerate': (entry) => ExchangeAccelerateFrame(entry: entry),
-  'exchange-access': (entry) => ExchangeAccessFrame(entry: entry),
+  'exchange-access': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-account-info': (entry) => ExchangeAccountInfoFrame(entry: entry),
   'exchange-app-settings': (entry) => ExchangeAppSettingsFrame(entry: entry),
   'exchange-auth': (entry) => ExchangeAuthFrame(entry: entry),

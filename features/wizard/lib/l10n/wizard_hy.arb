@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "Այս սերվերը Bitcoin-ի այլ ցանցում է։",
   "wizardServerNotElectrum": "Կարծես սա Electrum սերվեր չէ։",
   "wizardServerNotMempool": "Կարծես սա Mempool սերվեր չէ։",
-  "wizardServerTimedOut": "Սերվերը ժամանակին չպատասխանեց։ Նորից փորձեք։"
+  "wizardServerTimedOut": "Սերվերը ժամանակին չպատասխանեց։ Նորից փորձեք։",
+  "wizardDataBackupTitle": "Մետատվյալների կրկնօրինակում",
+  "wizardDataBackupDetail": "Առաջարկում է Մետատվյալների կրկնօրինակում և ձեր մետատվյալների պահումը գաղտնագրված պահոցում։ Փորձարարական։"
 }

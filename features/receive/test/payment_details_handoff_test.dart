@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/receive_router.dart';
+import 'package:receive/src/widgets/receive_request_amount.dart';
 import 'package:swaps/swaps.dart'
     show LnReceiveSwap, Swap, SwapStatus, SwapType;
 import 'package:transactions/routes.dart';
@@ -158,6 +160,46 @@ void main() {
         failure: const ReceiveAddressUnavailableFailure(),
         tx: _tx(txId),
       );
+
+  testWidgets('Bitcoin Receive mounts the shared QR layout', (tester) async {
+    await pump(
+      tester,
+      reduced: false,
+      location: '/receive/bitcoin',
+      type: ReceiveType.bitcoin,
+    );
+    expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    // The amount to request opens from a shared row under "More options"
+    // (prototype `r-btc-more`), not a field on the QR screen.
+    expect(find.byType(BullMoreOptionsLink), findsOneWidget);
+    expect(
+      tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).amountInput,
+      isA<ReceiveRequestAmountField>(),
+    );
+  });
+
+  testWidgets('Lightning entry mounts the same amount layout as its frame', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      reduced: false,
+      location: '/receive/lightning',
+      type: ReceiveType.lightning,
+    );
+    expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
+    expect(find.byType(ReceiveAmountPage), findsOneWidget);
+    expect(find.byType(ReceiveAmountField), findsOneWidget);
+    expect(find.byType(ReceiveAdvancedSettingsTile), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is BullButton && w.label == 'Create invoice',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(ReceiveQrPage), findsNothing);
+  });
 
   ReceiveState lightning(SwapStatus status, {bool? animations = true}) =>
       ReceiveState(

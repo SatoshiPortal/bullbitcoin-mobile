@@ -20,5 +20,9 @@
   "cancel": "Ghairi",
   "delete": "Futa",
   "save": "Hifadhi",
-  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili"
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "silentIncomingPayment": "Malipo yanayoingia",
+  "silentShare": "Shiriki",
+  "silentTransactionStatus": "Hali",
+  "silentNetworkName": "Silent Payments"
 }

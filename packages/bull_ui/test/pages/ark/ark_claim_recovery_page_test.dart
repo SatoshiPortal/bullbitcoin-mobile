@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,7 +14,7 @@ void main() {
       ArkClaimRecoveryPage(
         data: const ArkClaimRecoveryData(
           rows: [
-            ArkInformationRowData(
+            BullDetailsTableItem(
               label: 'Claim txid',
               displayValue: 'atlas-claim',
             ),
@@ -26,7 +27,7 @@ void main() {
           signedClaimRecovery: 'Signed claim recovery',
           reannounceSignedClaim: 'Reannounce claim',
           refresh: 'Refresh',
-          copied: 'Copied',
+          loadingLabel: 'Loading Ark',
         ),
         onBack: () {},
         onRefresh: () {},
@@ -35,7 +36,7 @@ void main() {
     );
     expect(find.text('atlas-claim'), findsOneWidget);
     expect(find.bySemanticsLabel('Reannounce claim'), findsOneWidget);
-    await tester.tap(find.text('Reannounce claim'));
+    await tester.tap(find.bySemanticsLabel('Reannounce claim'));
     expect(actions, 1);
   });
 }

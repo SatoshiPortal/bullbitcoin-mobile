@@ -7,7 +7,6 @@ import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/presentation/sp_coin_source_l10n.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
-import 'package:silent/src/widgets/sp_badge.dart';
 
 class SpCoinsView extends StatelessWidget {
   const SpCoinsView({super.key});

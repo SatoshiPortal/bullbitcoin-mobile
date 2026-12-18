@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} खोलें",
+  "settingsSilentExperimentalOffTitle": "Silent Payments बंद करें?",
+  "settingsSilentExperimentalOffMessage": "आपका Silent Payments वॉलेट रद्द कर दिया जाएगा और स्कैनिंग बंद हो जाएगी।",
   "@@locale": "hi",
   "translationWarningContributeButton": "अनुवाद सुधारने में सहायता करें",
   "@translationWarningContributeButton": {
@@ -125,11 +128,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "वॉलेट आयात करें",
+  "walletSettingsImportWalletTitle": "वॉलेट जोड़ें",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "सेवाओं की स्थिति",
+  "settingsServiceStatusTitle": "स्थिति",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -169,8 +172,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Dev मोड",
-  "exchangeTestnetBasicAuthTitle": "Testnet एक्सचेंज क्रेडेंशियल",
+  "appSettingsDevModeTitle": "प्रयोगात्मक सुविधाएँ",
+  "exchangeTestnetBasicAuthTitle": "Testnet के लिए Exchange क्रेडेंशियल",
   "exchangeTestnetBasicAuthDescription": "Testnet एक्सचेंज वेब पेजों के लिए HTTP बेसिक ऑथ (लॉगिन और KYC)।",
   "exchangeTestnetBasicAuthUsernameLabel": "उपयोगकर्ता नाम",
   "exchangeTestnetBasicAuthPasswordLabel": "पासवर्ड",
@@ -244,7 +247,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "Tor सेटिंग्स",
+  "torSettingsTitle": "टॉर",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -344,5 +347,45 @@
   "permissionsTitle": "अनुमतियाँ",
   "settingsSearchPermissionsKeywords": "सूचनाएँ|बैकग्राउंड कार्य|बैटरी|अलर्ट",
   "errorReportingConsentTitle": "गड़बड़ी की रिपोर्ट भेजें",
-  "errorReportingConsentDescription": "समस्याएँ ठीक करने में मदद के लिए पहचान हटाकर गड़बड़ी की रिपोर्ट और डायग्नोस्टिक लॉग भेजें।"
+  "errorReportingConsentDescription": "समस्याएँ ठीक करने में मदद के लिए पहचान हटाकर गड़बड़ी की रिपोर्ट और डायग्नोस्टिक लॉग भेजें।",
+  "settingsAboutTitle": "ऐप के बारे में",
+  "settingsAppearanceSection": "दिखावट",
+  "settingsBitcoinUnitTitle": "बिटकॉइन इकाई",
+  "settingsDangerZoneTitle": "ख़तरे का क्षेत्र",
+  "settingsDataBackupTitle": "डेटा बैकअप",
+  "settingsDeveloperNetworkSection": "डेवलपर नेटवर्क",
+  "settingsEncryptedVaultTitle": "एन्क्रिप्टेड वॉल्ट",
+  "settingsExperimentalOffMessage": "ऐप Mainnet पर लौटेगा। Silent Payments रद्द हो जाएगा। आपकी बाकी पसंद बनी रहेंगी।",
+  "settingsExperimentalOffTitle": "प्रयोगात्मक सुविधाएँ बंद करें?",
+  "settingsExperimentalSection": "प्रयोगात्मक",
+  "settingsExperimentalTurnOff": "बंद करें",
+  "settingsGeneralSection": "सामान्य",
+  "settingsMoneyBackupSection": "धन का बैकअप",
+  "settingsNotesHistorySection": "नोट्स और इतिहास",
+  "settingsPaymentsSection": "भुगतान",
+  "settingsRecoveryPhraseTitle": "रिकवरी वाक्यांश",
+  "settingsSecretToolsSection": "गुप्त उपकरण",
+  "settingsSecuritySection": "सुरक्षा",
+  "settingsServersSection": "सर्वर",
+  "amountInputTitle": "राशि प्रविष्टि",
+  "settingsAppTitle": "ऐप",
+  "settingsWalletTitle": "वॉलेट",
+  "bitcoinSettingsElectrumServerTitle": "Electrum सर्वर",
+  "bitcoinSettingsMempoolServerTitle": "Mempool सर्वर",
+  "networkSelectorTitle": "नेटवर्क",
+  "settingsBackupTitle": "बैकअप",
+  "settingsExchangeTitle": "एक्सचेंज",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "त्वरित कार्रवाइयाँ",
+  "quickActionsSettingsTitle": "शॉर्टकट",
+  "settingsHubChecking": "जाँच हो रही है",
+  "settingsHubOperational": "कार्यरत",
+  "settingsHubDegraded": "सेवा बाधित",
+  "settingsHubCopyVersion": "ऐप वर्शन कॉपी करें",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "शुल्क अनुमान",
+  "settingsHubExchangeOn": "चालू",
+  "settingsHubExchangeOff": "बंद",
+  "settingsSearchFeeSourceKeywords": "शुल्क का स्रोत"
 }

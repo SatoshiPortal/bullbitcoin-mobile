@@ -5,8 +5,18 @@ import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 
-/// Semantic accent applied to the status icon, never to its text.
+/// Semantic status accent. The status block applies it to its icon only.
 enum BullStatusTone { neutral, warning, success, error }
+
+extension BullStatusToneText on BullStatusTone {
+  /// The corresponding theme foreground for a short status label.
+  Color textColor(BuildContext context) => switch (this) {
+    BullStatusTone.neutral => context.bull.textMuted,
+    BullStatusTone.warning => context.bull.warning,
+    BullStatusTone.success => context.bull.success,
+    BullStatusTone.error => context.bull.error,
+  };
+}
 
 /// A heading and optional details, progress, and action for a single status.
 final class BullStatusBlock extends StatelessWidget {
@@ -30,12 +40,7 @@ final class BullStatusBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final iconColor = switch (tone) {
-      BullStatusTone.neutral => colors.textMuted,
-      BullStatusTone.warning => colors.warning,
-      BullStatusTone.success => colors.success,
-      BullStatusTone.error => colors.error,
-    };
+    final iconColor = tone.textColor(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

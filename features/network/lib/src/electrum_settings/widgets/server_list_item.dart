@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:electrum/electrum.dart';
 
 import '../../network_l10n.dart';
@@ -20,34 +21,36 @@ class ServerListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, label) = switch (server.status) {
+    final (status, label) = switch (server.status) {
       ElectrumServerStatus.online => (
-        context.bull.success,
+        NetworkServerStatus.online,
         context.loc.electrumServerOnline,
       ),
       ElectrumServerStatus.offline => (
-        context.bull.warning,
+        NetworkServerStatus.offline,
         context.loc.electrumServerOffline,
       ),
       ElectrumServerStatus.unknown => (
-        context.bull.textMuted,
+        NetworkServerStatus.unknown,
         context.loc.statusCheckUnknown,
       ),
     };
 
-    return BullServerTile(
-      title: server.displayName,
-      statusColor: color,
-      statusLabel: label,
-      badgeLabel: server.isEncrypted
-          ? context.loc.serverEncrypted
-          : context.loc.serverUnencrypted,
-      badgeIsWarning: !server.isEncrypted,
-      showDragHandle: isDraggable,
-      disabled: disabled,
-      disabledLabel: context.loc.electrumServerNotUsed,
-      onDelete: onDelete,
-      deleteTooltip: context.loc.electrumDelete,
+    return NetworkServerTile(
+      server: (
+        title: server.displayName,
+        status: status,
+        statusLabel: label,
+        badgeLabel: server.isEncrypted
+            ? context.loc.serverEncrypted
+            : context.loc.serverUnencrypted,
+        encrypted: server.isEncrypted,
+        showDragHandle: isDraggable,
+        disabled: disabled,
+        disabledLabel: context.loc.electrumServerNotUsed,
+        onDelete: onDelete,
+        deleteTooltip: context.loc.electrumDelete,
+      ),
     );
   }
 }

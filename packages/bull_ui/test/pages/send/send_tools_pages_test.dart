@@ -1,10 +1,78 @@
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  for (final theme in AppThemeType.values) {
+    testWidgets('broadcast input actions work in $theme', (tester) async {
+      var cameras = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: BroadcastSignedTxPage(
+            title: 'Broadcast signed transaction',
+            pasteHint: 'Paste a PSBT or transaction HEX',
+            cameraLabel: 'Camera',
+            nfcLabel: 'NFC',
+            pushTxLabel: 'PushTx',
+            broadcastLabel: 'Broadcast',
+            doneLabel: 'Done',
+            onBack: () {},
+            onPaste: (_) {},
+            onCamera: () => cameras++,
+            onNfc: null,
+            onScanPushTx: () {},
+            onDone: () {},
+          ),
+        ),
+      );
+      expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Camera')).dy,
+        lessThan(tester.getTopLeft(find.text('NFC')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('NFC')).dy,
+        lessThan(tester.getTopLeft(find.text('PushTx')).dy),
+      );
+      await tester.tap(find.text('Camera'));
+      expect(cameras, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('broadcast input fits large text in $theme', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: BroadcastSignedTxPage(
+              title: 'Broadcast signed transaction',
+              pasteHint: 'Paste a PSBT or transaction HEX',
+              cameraLabel: 'Camera',
+              nfcLabel: 'NFC',
+              pushTxLabel: 'PushTx',
+              broadcastLabel: 'Broadcast',
+              doneLabel: 'Done',
+              onBack: () {},
+              onPaste: (_) {},
+              onCamera: () {},
+              onNfc: () {},
+              onScanPushTx: () {},
+              onDone: () {},
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   const copy = (
     title: 'Consolidate',
     description: 'Combine wallet outputs.',
@@ -20,6 +88,44 @@ void main() {
     successBody: 'Waiting for confirmation.',
     done: 'Done',
   );
+
+  for (final theme in AppThemeType.values) {
+    testWidgets('consolidation review order and large text in $theme', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: ConsolidationPage(
+              copy: copy,
+              status: ConsolidationPageStatus.review,
+              review: const (
+                amount: '612 000 sats',
+                fee: '960 sats',
+                outputs: 48,
+                transactions: 2,
+              ),
+              onBack: () {},
+              onSubmit: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Consolidate'), findsWidgets);
+      expect(find.text('Outputs'), findsOneWidget);
+      expect(find.text('Network fees'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Outputs')).dy,
+        lessThan(tester.getTopLeft(find.text('Network fees')).dy),
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+  }
 
   testWidgets('broadcast pins named input and review actions', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -202,7 +308,17 @@ void main() {
             fastestRate: 'Fee Rate: 8.5 sat/vbyte',
             fastestSelected: selected,
             onSelectFastest: () => fastest++,
-            customFee: const Text('Custom fee editor'),
+            customFee: (
+              title: 'Custom fee',
+              hint: 'Enter relative fee in sats/vB',
+              suffix: 'sat/vB',
+              initialValue: '3',
+              selected: !selected,
+              focusNode: null,
+              previewRateFor: (input) => '${double.parse(input)} sat/vB',
+              warningFor: (_) => null,
+              onChanged: (_) {},
+            ),
           ),
           onBroadcast: broadcast,
         );
@@ -210,7 +326,13 @@ void main() {
     await tester.pumpWidget(wrapWithTheme(page(selected: false)));
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-    expect(find.text('Custom fee editor'), findsOneWidget);
+    expect(find.text('Custom fee'), findsOneWidget);
+    final title = find.text('Custom fee');
+    final rate = find.text('3.0 sat/vB');
+    final field = find.byType(TextField);
+    expect(rate, findsOneWidget);
+    expect(tester.getTopLeft(rate).dy - tester.getBottomLeft(title).dy, 2);
+    expect(tester.getTopLeft(field).dy - tester.getBottomLeft(rate).dy, 8);
     _expectEnabled(tester, 'Broadcast', false);
     await tester.tap(find.text('Fastest'));
     expect(fastest, 1);

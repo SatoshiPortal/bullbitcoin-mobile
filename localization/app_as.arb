@@ -1123,10 +1123,6 @@
   "@okButton": {
     "description": "Button to dismiss coming soon message"
   },
-  "notLoggedInMessage": "Exchange ছেটিংছ ব্যৱহাৰ কৰিবলৈ অনুগ্ৰহ কৰি আপোনাৰ Bull Bitcoin একাউণ্টত লগইন কৰক।",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
-  },
   "loginButton": "লগইন",
   "@loginButton": {
     "description": "Button to navigate to login screen"
@@ -3198,14 +3194,6 @@
   "coreScreensConfirmButton": "নিশ্চিত কৰক",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
-  },
-  "logoutConfirmationCancel": "বাতিল কৰক",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
-  },
-  "logoutConfirmationLogout": "লগআউট",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
   },
   "coreScreensResolvingInputs": "লেনদেনৰ ইনপুট সমাধান কৰা হৈছে...",
   "coreScreensFeeRateLabel": "Fee rate",

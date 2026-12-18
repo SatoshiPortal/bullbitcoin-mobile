@@ -31,6 +31,12 @@ final class ApplyRestoreUsecase {
     if (!backup.scope.isCurrent) {
       return const Err(BackupMetadataScopeChangedFailure());
     }
+    if (backup.verifySource case final verify?) {
+      if (await verify() case Err(:final failure)) return Err(failure);
+      if (!backup.scope.isCurrent) {
+        return const Err(BackupMetadataScopeChangedFailure());
+      }
+    }
     final secrets = await _secrets.restore(
       backup.scope,
       backup.group,
@@ -47,6 +53,7 @@ final class ApplyRestoreUsecase {
     return Ok(
       RestoreReport(
         excluded: backup.content.excluded,
+        unmatchedAccounts: backup.unmatchedAccounts,
         labels: labels is Ok<ApplyReport, BackupMetadataFailure>
             ? labels.value
             : null,
@@ -56,10 +63,10 @@ final class ApplyRestoreUsecase {
         secrets: secrets is Ok<SecretsRestoreReport, BackupMetadataFailure>
             ? secrets.value
             : null,
-        secretsFailure:
-            secrets is Err<SecretsRestoreReport, BackupMetadataFailure>
-            ? secrets.failure
-            : null,
+        secretsFailure: secrets.fold(
+          (report) => report.interruption,
+          (failure) => failure,
+        ),
       ),
     );
   }

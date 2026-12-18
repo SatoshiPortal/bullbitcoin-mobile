@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 
-/// Freeze confirmation modal (§14). Snowflake header, explanatory body, an
+/// Freeze confirmation modal (prototype `wa-freeze`). Title, explanatory body, an
 /// optional [BullInfoBar] warning when freezing would drop the spendable
 /// balance to zero, and Cancel / Freeze buttons. Outcome is delivered via the
 /// [onCancel] / [onConfirm] callbacks — [BullDialog.show] returns no value.
@@ -24,71 +25,54 @@ class FreezeConfirmDialog extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
+  static Future<void> show(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) => BullDialog.show<void>(context: context, builder: builder);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final warning = this.warning;
 
+    // Prototype `wa-freeze`: the shared dialog shell, Freeze in ink.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.info.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: BullIcon(BullIcons.acUnit, size: 22, color: colors.info),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Semantics(
-                namesRoute: true,
-                header: true,
-                child: Text(
-                  title,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.text,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          body,
-          style: context.bullType.label.copyWith(
-            fontWeight: FontWeight.w400,
-            color: colors.textMuted,
+        Semantics(
+          namesRoute: true,
+          header: true,
+          child: Text(
+            title,
+            style: context.bullType.sheetTitle.copyWith(color: colors.text),
           ),
         ),
+        const Gap(BullSpacing.sm),
+        Text(
+          body,
+          style: context.bullType.body.copyWith(color: colors.textSecondary),
+        ),
         if (warning != null) ...[
-          const SizedBox(height: 16),
+          const Gap(16),
           BullInfoBar(message: warning, tone: BullInfoTone.warning),
         ],
-        const SizedBox(height: 20),
+        const Gap(20),
         Row(
           children: [
             Expanded(
               child: BullButton.secondary(
                 label: cancelLabel,
+                uppercase: true,
                 onPressed: onCancel,
-                height: 48,
               ),
             ),
-            const SizedBox(width: 12),
+            const Gap(10),
             Expanded(
-              child: BullButton.primary(
+              child: BullButton.ink(
                 label: confirmLabel,
+                uppercase: true,
                 onPressed: onConfirm,
-                height: 48,
               ),
             ),
           ],

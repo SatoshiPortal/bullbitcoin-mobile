@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "Abrir {feature}",
+  "settingsSilentExperimentalOffTitle": "Desativar Silent Payments?",
+  "settingsSilentExperimentalOffMessage": "Sua carteira Silent Payments será revogada e a varredura será interrompida.",
   "translationWarningContributeButton": "Melhorar as traduções",
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"
@@ -124,11 +127,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "Carteira de importação",
+  "walletSettingsImportWalletTitle": "Adicionar uma carteira",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "Estado dos serviços",
+  "settingsServiceStatusTitle": "Status",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -168,8 +171,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "Modo de desenvolvimento",
-  "exchangeTestnetBasicAuthTitle": "Credenciais da exchange testnet",
+  "appSettingsDevModeTitle": "Recursos experimentais",
+  "exchangeTestnetBasicAuthTitle": "Credenciais de Exchange na Testnet",
   "exchangeTestnetBasicAuthDescription": "Autenticação básica HTTP para as páginas web da exchange testnet (login e KYC).",
   "exchangeTestnetBasicAuthUsernameLabel": "Nome de usuário",
   "exchangeTestnetBasicAuthPasswordLabel": "Senha",
@@ -198,7 +201,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Transação de transmissão",
+  "bitcoinSettingsBroadcastTransactionTitle": "Transmitir uma transação",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -222,7 +225,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "torSettingsTitle": "Configurações do Tor",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -313,5 +316,45 @@
   "permissionsTitle": "Permissões",
   "settingsSearchPermissionsKeywords": "notificações|tarefas em segundo plano|bateria|alertas",
   "errorReportingConsentTitle": "Enviar relatórios de erros",
-  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas."
+  "errorReportingConsentDescription": "Envie relatórios de erros e registros de diagnóstico anonimizados para ajudar a corrigir problemas.",
+  "settingsAboutTitle": "Sobre",
+  "settingsAppearanceSection": "Aparência",
+  "settingsBitcoinUnitTitle": "Unidade de Bitcoin",
+  "settingsDangerZoneTitle": "Zona de perigo",
+  "settingsDataBackupTitle": "Backup de dados",
+  "settingsDeveloperNetworkSection": "Rede de desenvolvimento",
+  "settingsEncryptedVaultTitle": "Cofre criptografado",
+  "settingsExperimentalOffMessage": "O app retorna à Mainnet. Silent Payments será revogado. Suas outras escolhas são mantidas.",
+  "settingsExperimentalOffTitle": "Desativar recursos experimentais?",
+  "settingsExperimentalSection": "Experimental",
+  "settingsExperimentalTurnOff": "Desativar",
+  "settingsGeneralSection": "Geral",
+  "settingsMoneyBackupSection": "Backup dos fundos",
+  "settingsNotesHistorySection": "Notas e histórico",
+  "settingsPaymentsSection": "Pagamentos",
+  "settingsRecoveryPhraseTitle": "Frase de recuperação",
+  "settingsSecretToolsSection": "Ferramentas secretas",
+  "settingsSecuritySection": "Segurança",
+  "settingsServersSection": "Servidores",
+  "amountInputTitle": "Entrada de valor",
+  "settingsAppTitle": "Aplicativo",
+  "settingsWalletTitle": "Carteira",
+  "bitcoinSettingsElectrumServerTitle": "Servidores Electrum",
+  "bitcoinSettingsMempoolServerTitle": "Servidor Mempool",
+  "networkSelectorTitle": "Rede",
+  "settingsBackupTitle": "Backup",
+  "settingsExchangeTitle": "Exchange",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "Ações rápidas",
+  "quickActionsSettingsTitle": "Atalhos",
+  "settingsHubChecking": "Verificando",
+  "settingsHubOperational": "Operacional",
+  "settingsHubDegraded": "Funcionamento degradado",
+  "settingsHubCopyVersion": "Copiar versão do aplicativo",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "Estimativas de taxas",
+  "settingsHubExchangeOn": "Ativo",
+  "settingsHubExchangeOff": "Inativo",
+  "settingsSearchFeeSourceKeywords": "fonte das taxas"
 }

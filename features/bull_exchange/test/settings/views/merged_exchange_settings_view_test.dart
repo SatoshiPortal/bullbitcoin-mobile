@@ -1,0 +1,440 @@
+import 'dart:async';
+
+import 'package:bull_exchange/bull_exchange.dart';
+import 'package:bull_exchange/src/settings/domain/manage_exchange_access_usecase.dart';
+import 'package:bull_exchange/src/settings/presentation/exchange_access_settings_bloc.dart';
+import 'package:bull_exchange/testing.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:exchange/exchange.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
+
+const _environment = ExchangeEnvironment.mainnet;
+const _session = ExchangeSession(
+  environment: _environment,
+  epoch: 1,
+  sessionId: 'test',
+);
+
+final class _AccessFixture {
+  ExchangeAccess access;
+  final updates = StreamController<ExchangeAccess>.broadcast();
+  Future<Result<void, ExchangeFailure>> Function()? signOut;
+  int disables = 0;
+  int enables = 0;
+  int signIns = 0;
+  int retries = 0;
+
+  _AccessFixture(this.access);
+
+  void emit(ExchangeAccess next) {
+    access = next;
+    updates.add(next);
+  }
+
+  Future<void> mount(
+    WidgetTester tester, {
+    bool websiteOnly = false,
+    ExchangeSettingsGroup? initialGroup,
+    Widget accountDeletion = const Text('Delete account'),
+    Widget footer = const Text('Host footer'),
+    VoidCallback? onSessionLostUnderAccountRoute,
+  }) async {
+    addTearDown(updates.close);
+    final actions = (
+      current: () => access,
+      watch: () => updates.stream,
+      enable: () async {
+        enables++;
+        emit(const ExchangeAccessSignedOut(_environment));
+        return const Ok<void, ExchangeFailure>(null);
+      },
+      signOut: () async {
+        disables++;
+        if (signOut case final command?) return command();
+        emit(const ExchangeAccessDisabled());
+        return const Ok<void, ExchangeFailure>(null);
+      },
+      resolve: () async {
+        retries++;
+        return const Ok<void, ExchangeFailure>(null);
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: BlocProvider(
+          create: (_) => ExchangeAccessSettingsBloc(
+            WatchExchangeAccessUsecase(actions),
+            ManageExchangeAccessUsecase(actions),
+          ),
+          child: ExchangeSettingsView(
+            websiteOnly: websiteOnly,
+            initialGroup: initialGroup,
+            onBack: () {},
+            onAuthenticate: () async {
+              signIns++;
+            },
+            onSessionLostUnderAccountRoute:
+                onSessionLostUnderAccountRoute ??
+                () => fail('Settings is current'),
+            accountDeletion: accountDeletion,
+            onOpenRecipients: () async {},
+            onOpenTransactions: () async {},
+            onOpenDefaultWallets: () async {},
+            footer: footer,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
+void main() {
+  final toggle = find.byType(Switch);
+  final signIn = find.text('Sign in or create an account');
+
+  testWidgets('cancel preserves the account; turn off disables it once', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(tester);
+    expect(find.text('Account information'), findsOneWidget);
+    expect(find.text('Log out'), findsNothing);
+    expect(signIn, findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+    expect(
+      find.text(
+        'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.bySemanticsLabel('Cancel'));
+    await tester.pumpAndSettle();
+    expect(fixture.disables, 0);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(find.text('Account information'), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+    expect(fixture.disables, 1);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(find.text('Account information'), findsNothing);
+    expect(signIn, findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(fixture.enables, 1);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(signIn, findsOneWidget);
+    expect(fixture.signIns, 0);
+    await tester.tap(signIn);
+    expect(fixture.signIns, 1);
+  });
+
+  testWidgets('a turn-off confirmation cannot sign out a replacement session', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    const replacement = ExchangeSession(
+      environment: _environment,
+      epoch: 2,
+      sessionId: 'replacement',
+    );
+    await fixture.mount(tester);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+
+    fixture.emit(const ExchangeAccessSignedIn(replacement));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.disables, 0);
+    expect(fixture.access.signedInSession, replacement);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+  });
+
+  for (final (access, text, enabled) in [
+    (const ExchangeAccessResolving(), 'Loading', false),
+    (
+      const ExchangeAccessSignOutIncomplete(),
+      'Sign out is incomplete. Finish signing out before enabling exchange.',
+      false,
+    ),
+    (
+      const ExchangeAccessUnreadable(),
+      'Exchange access could not be read. Retry or reset it.',
+      false,
+    ),
+    (
+      const ExchangeAccessCredentialUnreadable(_environment),
+      'Your Exchange credentials could not be read. Retry or reset Exchange access.',
+      true,
+    ),
+    (
+      const ExchangeAccessExpiring(_session),
+      'Your session expired. Signing you out on this device.',
+      true,
+    ),
+  ]) {
+    testWidgets('${access.runtimeType} has a notice, not sign-in', (
+      tester,
+    ) async {
+      await _AccessFixture(access).mount(tester);
+      expect(find.text(text), findsOneWidget);
+      expect(signIn, findsNothing);
+      expect(find.text('Account information'), findsNothing);
+      final control = tester.widget<Switch>(toggle);
+      expect(control.value, enabled);
+      expect(control.onChanged, isNull);
+    });
+  }
+
+  testWidgets('unreadable access permits retry and a confirmed reset', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessUnreadable());
+    await fixture.mount(tester);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(fixture.retries, 1);
+    await tester.tap(find.text('Reset exchange access'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+    expect(fixture.disables, 1);
+  });
+
+  testWidgets('retrying an unreadable credential does not request sign-out', (
+    tester,
+  ) async {
+    const unreadable = ExchangeAccessCredentialUnreadable(_environment);
+    final fixture = _AccessFixture(unreadable);
+    await fixture.mount(tester);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.retries, 1);
+    expect(fixture.disables, 0);
+    expect(fixture.access, unreadable);
+    expect(signIn, findsNothing);
+  });
+
+  testWidgets('finishing sign-out is single-flight with inactive recovery', (
+    tester,
+  ) async {
+    final pending = Completer<Result<void, ExchangeFailure>>();
+    final fixture = _AccessFixture(const ExchangeAccessSignOutIncomplete())
+      ..signOut = () => pending.future;
+    await fixture.mount(tester);
+    final finish = find.text('Finish signing out');
+    await tester.tap(finish);
+    await tester.pumpAndSettle();
+    expect(find.text('Loading'), findsOneWidget);
+    expect(tester.widget<Switch>(toggle).onChanged, isNull);
+    expect(
+      tester
+          .widget<BullButton>(
+            find.ancestor(of: finish, matching: find.byType(BullButton)),
+          )
+          .disabled,
+      isTrue,
+    );
+    expect(fixture.disables, 1);
+    fixture.emit(const ExchangeAccessDisabled());
+    pending.complete(const Ok(null));
+    await tester.pumpAndSettle();
+    expect(find.text('Loading'), findsNothing);
+  });
+
+  testWidgets('failed cleanup leaves a retry rather than allowing sign-in', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    fixture.signOut = () async {
+      fixture.emit(const ExchangeAccessSignOutIncomplete());
+      return const Err(ExchangeSessionClearFailure());
+    };
+    await fixture.mount(tester);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish signing out'), findsOneWidget);
+    expect(
+      find.text('That setting could not be saved. Please try again.'),
+      findsOneWidget,
+    );
+    expect(signIn, findsNothing);
+    expect(tester.widget<Switch>(toggle).onChanged, isNull);
+  });
+
+  testWidgets('website-only hides sign-in and retains signed-in deletion', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(tester, websiteOnly: true);
+    expect(find.text('Delete account'), findsOneWidget);
+    expect(find.text('Account information'), findsNothing);
+    expect(find.byType(BullInfoBar), findsOneWidget);
+    fixture.emit(const ExchangeAccessSignedOut(_environment));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete account'), findsNothing);
+    expect(signIn, findsNothing);
+    expect(tester.widget<Switch>(toggle).onChanged, isNotNull);
+  });
+
+  testWidgets('website-only access can turn off but not back on', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedOut(_environment));
+    await fixture.mount(tester, websiteOnly: true);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(signIn, findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off Exchange?'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Turn off'));
+    await tester.pumpAndSettle();
+
+    expect(fixture.disables, 1);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(tester.widget<Switch>(toggle).onChanged, isNull);
+    expect(fixture.enables, 0);
+    expect(signIn, findsNothing);
+  });
+
+  for (final fromDeletion in [true, false]) {
+    final label = fromDeletion ? 'Delete account' : 'Testnet credentials';
+    testWidgets('session loss does not redirect above the $label dialog', (
+      tester,
+    ) async {
+      final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+      var redirects = 0;
+      final opener = Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('$label dialog'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+          child: Text(label),
+        ),
+      );
+
+      await fixture.mount(
+        tester,
+        websiteOnly: fromDeletion,
+        accountDeletion: fromDeletion ? opener : const SizedBox.shrink(),
+        footer: fromDeletion ? const SizedBox.shrink() : opener,
+        onSessionLostUnderAccountRoute: () => redirects++,
+      );
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final dialogTitle = find.text('$label dialog');
+      expect(dialogTitle, findsOneWidget);
+
+      fixture.emit(const ExchangeAccessSignedOut(_environment));
+      await tester.pumpAndSettle();
+      expect(redirects, 0);
+      expect(dialogTitle, findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(dialogTitle, findsNothing);
+    });
+  }
+
+  testWidgets('hidden deletion cannot take focus or be activated by keyboard', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var requests = 0;
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      accountDeletion: TextButton(
+        focusNode: focus,
+        onPressed: () => requests++,
+        child: const Text('Delete account'),
+      ),
+    );
+
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(requests, 0);
+    expect(focus.hasFocus, isFalse);
+    expect(find.bySemanticsLabel('Delete account'), findsNothing);
+  });
+
+  testWidgets('losing access removes focus from the deletion action', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var requests = 0;
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      websiteOnly: true,
+      accountDeletion: TextButton(
+        focusNode: focus,
+        onPressed: () => requests++,
+        child: const Text('Delete account'),
+      ),
+    );
+    expect(find.bySemanticsLabel('Delete account'), findsOneWidget);
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    fixture.emit(const ExchangeAccessSignedOut(_environment));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(requests, 0);
+    expect(focus.hasFocus, isFalse);
+    expect(find.bySemanticsLabel('Delete account'), findsNothing);
+  });
+
+  testWidgets('search anchor reveals the requested section', (tester) async {
+    tester.view.physicalSize = const Size(390, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      initialGroup: ExchangeSettingsGroup.accountSettings,
+    );
+    expect(find.text('ACCOUNT SETTINGS').hitTestable(), findsOneWidget);
+    expect(find.text('Preferences').hitTestable(), findsOneWidget);
+  });
+}

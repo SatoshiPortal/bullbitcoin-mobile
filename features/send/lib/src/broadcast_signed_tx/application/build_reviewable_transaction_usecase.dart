@@ -66,7 +66,11 @@ class BuildReviewableTransactionUsecase {
         );
       }
       return Ok(
-        ReviewableTransaction(transaction: tx, resolvedInputs: resolvedInputs),
+        ReviewableTransaction(
+          transaction: tx,
+          resolvedInputs: resolvedInputs,
+          network: bitcoinNetwork,
+        ),
       );
     } on Exception catch (error, trace) {
       log.severe(

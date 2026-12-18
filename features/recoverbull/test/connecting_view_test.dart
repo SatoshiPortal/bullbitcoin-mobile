@@ -30,6 +30,8 @@ import 'package:bull_recoverbull/src/presentation/vault_flow_presentation.dart';
 import 'package:bull_recoverbull/src/views/connecting_view.dart';
 import 'package:bull_recoverbull/src/views/password_input_view.dart';
 import 'package:bull_recoverbull/src/views/server_confirmation_view.dart';
+import 'package:bull_recoverbull/src/views/settings_view.dart';
+import 'package:bull_recoverbull/src/views/vault_setup_intro_view.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_tor/tor.dart';
@@ -39,6 +41,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionPose,
         BullConnectionRoute,
         BullConnectionStepState,
+        BullIdentifierSheet,
         BullRecoverBullConnection;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart'
@@ -114,6 +117,7 @@ void main() {
     bool alreadyOnline = false,
     bool viaNestedPush = false,
     bool throughFlowNavigator = false,
+    Widget? page,
     bool muteTicker = false,
     RecoverBullFailure? settingsFailure,
     TextScaler? textScaler,
@@ -158,22 +162,24 @@ void main() {
               : RecoverBullFlowHost(
                   flow: flow,
                   presentation: presentation,
-                  page: viaNestedPush
-                      ? Builder(
-                          builder: (context) => Scaffold(
-                            body: TextButton(
-                              onPressed: () => unawaited(
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const ConnectingView(),
+                  page:
+                      page ??
+                      (viaNestedPush
+                          ? Builder(
+                              builder: (context) => Scaffold(
+                                body: TextButton(
+                                  onPressed: () => unawaited(
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const ConnectingView(),
+                                      ),
+                                    ),
                                   ),
+                                  child: const Text('Start connection'),
                                 ),
                               ),
-                              child: const Text('Start connection'),
-                            ),
-                          ),
-                        )
-                      : const ConnectingView(),
+                            )
+                          : const ConnectingView()),
                   copiedMessage: 'Copied',
                   onTestVault: () {},
                   onFinished: () {},
@@ -779,6 +785,179 @@ void main() {
     },
   );
 
+  group('the vault setup page before the destination', () {
+    Future<void> pumpIntro(
+      WidgetTester tester, {
+      bool consent = false,
+      Size size = const Size(360, 780),
+    }) async {
+      await pumpPage(
+        tester,
+        consent: consent,
+        page: const VaultSetupIntroView(),
+        size: size,
+        pixelRatio: 1,
+      );
+      await presentation.cubit.settings();
+      await tester.pump();
+    }
+
+    testWidgets('lists the vault, its key server and the way in, in order', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpIntro(tester);
+      await tester.pumpAndSettle();
+      final order = [
+        find.text('ENCRYPTED VAULT'),
+        find.text('NOT SET UP'),
+        find.textContaining('An encrypted copy of your wallet'),
+        find.text('KEY SERVER'),
+        find.text('Server'),
+        find.text('URL'),
+        find.bySemanticsLabel('Learn more about RecoverBull'),
+        find.byType(BullButton),
+      ];
+      var previous = -1.0;
+      for (final finder in order) {
+        expect(finder, findsOneWidget);
+        final top = tester.getTopLeft(finder).dy;
+        expect(top, greaterThan(previous), reason: '$finder is out of order');
+        previous = top;
+      }
+      expect(find.text('Default'), findsOneWidget);
+      expect(find.bySemanticsLabel('URL: 5m7enm5…d.onion'), findsOneWidget);
+      expect(find.text('Using Default Server'), findsNothing);
+      expect(
+        find.text('We will connect to this server through Tor'),
+        findsNothing,
+      );
+      expect(find.text('Status'), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Key server')),
+        isSemantics(isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Not set up')),
+        isSemantics(isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Set up vault')),
+        isSemantics(isButton: true, isEnabled: true),
+      );
+      expect(find.bySemanticsLabel('Change'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('URL: 5m7enm5…d.onion')),
+        isSemantics(isButton: true, isEnabled: true),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+      await leave(tester);
+    });
+
+    testWidgets('the truncated URL opens its full value with Copy only', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpIntro(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsNothing);
+      await tester.tap(find.bySemanticsLabel('URL: 5m7enm5…d.onion'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      expect(find.text('Server URL'), findsOneWidget);
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, presentation.cubit.state.settings?.server.toString());
+      expect(sheet.value.length, greaterThan('5m7enm5…d.onion'.length));
+      expect(
+        find.descendant(
+          of: find.byType(BullIdentifierSheet),
+          matching: find.text(sheet.value),
+        ),
+        findsOneWidget,
+      );
+      final actions = find.descendant(
+        of: find.byType(BullIdentifierSheet),
+        matching: find.byType(BullButton),
+      );
+      expect(actions, findsOneWidget);
+      expect(
+        find.descendant(
+          of: actions,
+          matching: find.textContaining(RegExp('copy', caseSensitive: false)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(RegExp('share', caseSensitive: false)),
+        findsNothing,
+      );
+      expect(find.text('Share'), findsNothing);
+      handle.dispose();
+      await leave(tester);
+    });
+
+    testWidgets('an unreachable key server has no variant of this page', (
+      tester,
+    ) async {
+      await pumpIntro(tester, consent: true);
+      await tester.pumpAndSettle();
+      sessions.pending.complete(
+        const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
+      );
+      unawaited(presentation.cubit.connect());
+      await tester.pumpAndSettle();
+      expect(presentation.cubit.state.keyServer, KeyServerStatus.offline);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Unreachable'), findsNothing);
+      expect(find.text('Key server unreachable'), findsNothing);
+      expect(find.textContaining('Connection failed over Tor'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('RETRY'), findsNothing);
+      expect(find.text('NOT SET UP'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Set up vault')),
+        isSemantics(isButton: true),
+      );
+      await leave(tester);
+    });
+
+    testWidgets('Change opens the key server change page', (tester) async {
+      await pumpIntro(tester, size: const Size(900, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsView), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('creating a vault shows one page before the connection', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        consent: false,
+        throughFlowNavigator: true,
+        size: const Size(360, 780),
+        pixelRatio: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(VaultSetupIntroView), findsOneWidget);
+      expect(find.byType(ServerConfirmationView), findsNothing);
+      await tester.tap(find.byType(BullButton));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.byType(VaultSetupIntroView), findsNothing);
+      expect(find.byType(ServerConfirmationView), findsNothing);
+      expect(find.byType(BullRecoverBullConnection), findsOneWidget);
+      await leave(tester);
+    });
+  });
+
   for (final storageFailure in const [
     RecoverBullStorageFullFailure(),
     RecoverBullStorageDamagedFailure(),
@@ -1244,9 +1423,17 @@ final class _HangingServer extends Fake implements KeyServerRepository {
 }
 
 final class _Metadata extends Fake implements BackupMetadataRepository {
-  final bool consent;
+  bool consent;
 
   _Metadata({required this.consent});
+
+  @override
+  Future<Result<void, RecoverBullFailure>> acceptServer(
+    Uri displayedServer,
+  ) async {
+    consent = true;
+    return const Ok(null);
+  }
 
   @override
   Future<Result<BackupSettings, RecoverBullFailure>> settings() async => Ok(

@@ -36,7 +36,7 @@ final class OnboardingFeature {
     required RecoverBullWalletBackups Function(Network) records,
     required ImportFeature walletImport,
     required void Function(BuildContext) onWalletReady,
-    required Widget logo,
+    OnboardingLogoActivation? logoActivation,
     OnboardingConnectivity? connectivity,
   }) => mountOnboardingRoutes(
     createWallet: CreateOnboardingWalletUsecase(defaultWallets: defaultWallets)
@@ -48,7 +48,7 @@ final class OnboardingFeature {
     ).execute,
     walletImport: walletImport,
     onWalletReady: onWalletReady,
-    logo: logo,
+    logoActivation: logoActivation,
     connectivity: connectivity,
   );
 
@@ -83,13 +83,13 @@ OnboardingFeature mountOnboardingRoutes({
   required RecoverOnboardingWallet recoverWallet,
   required ImportFeature walletImport,
   required void Function(BuildContext) onWalletReady,
-  required Widget logo,
+  OnboardingLogoActivation? logoActivation,
   OnboardingConnectivity? connectivity,
 }) {
   final shellNavigatorKey = GlobalKey<NavigatorState>();
   Widget splash(bool loading) => OnboardingSplash(
     loading: loading,
-    logo: logo,
+    logoActivation: logoActivation,
     connectivity: connectivity,
   );
 

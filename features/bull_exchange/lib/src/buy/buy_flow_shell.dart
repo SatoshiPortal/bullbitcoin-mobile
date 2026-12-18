@@ -11,19 +11,23 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/payin/review_details.dart';
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountHero, BullAmountSign, bullSignedAmount;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinUnit, ConvertAmount, FormatAmount;
+    show BitcoinNetwork, BitcoinUnit, FormatAmount, LiquidNetwork;
 
 /// What the buy pages need from the host.
 typedef BuyFlowUi = ({
@@ -278,23 +282,45 @@ List<Page<void>> buyPagesFor(
     Builder(
       builder: (context) => QuoteReviewView(
         title: context.loc.buyConfirmTitle,
-        rows: buyReviewRows(context, open, request, quote.quoted.order, unit),
+        rows: buyReviewRows(context, open, request, quote.quoted.order),
+        orderReference: quote.quoted.order.orderNumber.toString(),
+        hero: BullAmountHero(
+          amount: exchangeDetailsBitcoin(
+            context,
+            quote.quoted.order.payoutAmount,
+            unit: unit,
+          ),
+          unit: unit.code.toUpperCase(),
+          status: context.loc.buyConfirmYouReceive,
+          sign: BullAmountSign.credit,
+        ),
         deadline: quote.quoted.order.confirmationDeadline,
         refreshLabel: context.loc.buyConfirmAwaitingConfirmation,
+        notice: switch (notice) {
+          null => null,
+          BuyQuoteLapsed() => context.loc.buyQuoteExpiredError,
+          BuyConfirmNotApplied(:final problem) => problem.toTranslated(context),
+          BuyConfirmGateRefused(:final refusal) => refusal.toTranslated(
+            context,
+          ),
+        },
         details: [
-          if (notice != null)
-            Text(
-              switch (notice) {
-                BuyQuoteLapsed() => context.loc.buyQuoteExpiredError,
-                BuyConfirmNotApplied(:final problem) => problem.toTranslated(
-                  context,
-                ),
-                BuyConfirmGateRefused(:final refusal) => refusal.toTranslated(
-                  context,
-                ),
-              },
-              style: TextStyle(color: context.appColors.error),
-              textAlign: TextAlign.center,
+          if (request.destination
+              case DestinationAddress(:final rail, :final address)
+              when rail != BtcNetwork.lightning)
+            reviewAddressRow(
+              context,
+              rail == BtcNetwork.liquid
+                  ? context.loc.exchangeDcaAddressLabelLiquid
+                  : context.loc.exchangeDcaAddressLabelBitcoin,
+              address,
+              rail == BtcNetwork.liquid
+                  ? (quote.quoted.order.isTestnet
+                        ? LiquidNetwork.testnet
+                        : LiquidNetwork.mainnet)
+                  : (quote.quoted.order.isTestnet
+                        ? BitcoinNetwork.testnet
+                        : BitcoinNetwork.mainnet),
             ),
         ],
         status: quote.status,
@@ -452,7 +478,6 @@ List<(String, String)> buyReviewRows(
   BuyOpen open,
   BuyRequest request,
   BuyOrder order,
-  BitcoinUnit unit,
 ) {
   final wallet = switch (request.walletId) {
     final id? => open.context.walletOf(id),
@@ -464,9 +489,16 @@ List<(String, String)> buyReviewRows(
   return [
     (
       context.loc.buyConfirmYouPay,
-      FormatAmount.fiat(order.payinAmount, order.payinCurrency),
+      bullSignedAmount(
+        FormatAmount.fiat(order.payinAmount, order.payinCurrency),
+        BullAmountSign.debit,
+      ),
     ),
-    (context.loc.buyConfirmYouReceive, formatBuyBitcoin(order, unit)),
+    if (order.payinMethod.isBalance)
+      (
+        context.loc.buyPaymentMethod,
+        reviewBalanceLabel(context, request.currency),
+      ),
     (
       context.loc.buyConfirmBitcoinPrice,
       FormatAmount.fiat(
@@ -476,7 +508,14 @@ List<(String, String)> buyReviewRows(
     ),
     (
       context.loc.buyConfirmPayoutWallet,
-      wallet?.displayLabel(context) ?? context.loc.buyConfirmExternalWallet,
+      wallet?.displayLabel(context) ??
+          switch (request.destination) {
+            DestinationDefaultWallet(rail: BtcNetwork.liquid) =>
+              context.loc.globalDefaultLiquidWalletLabel,
+            DestinationDefaultWallet() =>
+              context.loc.globalDefaultBitcoinWalletLabel,
+            _ => context.loc.buyConfirmExternalWallet,
+          },
     ),
     (
       context.loc.buyConfirmPayoutMethod,
@@ -487,8 +526,3 @@ List<(String, String)> buyReviewRows(
     ),
   ];
 }
-
-String formatBuyBitcoin(BuyOrder order, BitcoinUnit unit) =>
-    unit == BitcoinUnit.sats
-    ? FormatAmount.sats(ConvertAmount.btcToSats(order.payoutAmount))
-    : FormatAmount.btc(order.payoutAmount);

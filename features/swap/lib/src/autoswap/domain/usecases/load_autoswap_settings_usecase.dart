@@ -8,9 +8,7 @@ import 'package:meta/meta.dart';
 
 /// Everything the settings form needs to populate itself.
 ///
-/// [network] is the Liquid network these settings and wallets belong to, so a
-/// save made from this form writes the same one even if the environment names
-/// another by then.
+/// [network] is the Liquid network these settings and wallets belong to.
 typedef AutoswapSettingsData = ({
   LiquidNetwork network,
   AutoSwap settings,
@@ -40,7 +38,11 @@ class LoadAutoswapSettingsUsecase {
       // Resolved once, here: the form and the wallets it offers are of this
       // network, and the cubit keeps it for the save.
       final network = LiquidNetwork.tryFromName(appSettings.environment.name);
-      if (network == null) {
+      if (network == null ||
+          !NetworkCapabilities.supports(
+            network,
+            NetworkCapability.automaticSwaps,
+          )) {
         return const Err(AutoswapUnsupportedNetworkFailure());
       }
       final AutoSwap autoSwapSettings;

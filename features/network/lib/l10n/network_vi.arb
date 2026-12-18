@@ -94,7 +94,7 @@
   "cancel": "Hủy",
   "delete": "Xóa",
   "save": "Lưu",
-  "statusCheckTitle": "Trạng thái dịch vụ",
+  "statusCheckTitle": "Trạng thái",
   "statusCheckLastChecked": "Lần kiểm tra gần nhất: {time}",
   "statusCheckOnline": "Trực tuyến",
   "statusCheckOffline": "Ngoại tuyến",

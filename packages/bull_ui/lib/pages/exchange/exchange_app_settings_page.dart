@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef ExchangePreferenceOption = ({String value, String label});
+
 class ExchangeAppSettingsPage extends StatelessWidget {
   final String settingsAppSettingsTitle;
   final String preferredLanguageLabel;
@@ -25,8 +27,8 @@ class ExchangeAppSettingsPage extends StatelessWidget {
   final ValueChanged<String> onCurrency;
   final ValueChanged<bool> onEmail;
   final VoidCallback onSave;
-  final List<BullPickerItem<String>> languages;
-  final List<BullPickerItem<String>> currencies;
+  final List<ExchangePreferenceOption> languages;
+  final List<ExchangePreferenceOption> currencies;
 
   const ExchangeAppSettingsPage({
     required this.settingsAppSettingsTitle,
@@ -170,7 +172,7 @@ class ExchangeAppSettingsPage extends StatelessWidget {
     BuildContext context,
     String label,
     String? selectedValue,
-    List<BullPickerItem<String>> items,
+    List<ExchangePreferenceOption> items,
     ValueChanged<String> onChanged,
   ) {
     return Column(
@@ -189,7 +191,10 @@ class ExchangeAppSettingsPage extends StatelessWidget {
             label: label,
             child: BullDropdown<String>(
               value: selectedValue,
-              items: items,
+              items: [
+                for (final item in items)
+                  BullPickerItem(value: item.value, label: item.label),
+              ],
               onChanged: onChanged,
             ),
           ),

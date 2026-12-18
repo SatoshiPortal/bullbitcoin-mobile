@@ -153,5 +153,19 @@
   "receiveErrorNoteNotSaved": "لم نتمكن من حفظ ملاحظتك. حاول مرة أخرى.",
   "receiveErrorAddressUnavailable": "لم نتمكن من تجهيز عنوان استلام. حاول مرة أخرى.",
   "receiveErrorBroadcastOriginal": "لم نتمكن من بث المعاملة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
-  "copiedToClipboard": "تم النسخ إلى الحافظة"
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
+  "receiveMoreOptions": "خيارات إضافية",
+  "detailsShare": "مشاركة",
+  "detailsViewInExplorer": "عرض في المستكشف",
+  "receiveCopyAddress": "نسخ العنوان",
+  "receiveCopyInvoice": "نسخ الفاتورة",
+  "receiveAmountPrompt": "كم تريد أن تستلم؟",
+  "receiveAddressNumber": "العنوان #{index}",
+  "receiveFewerOptions": "خيارات أقل",
+  "receiveEdit": "تعديل",
+  "receiveSwapId": "معرّف المبادلة",
+  "receiveAddAmount": "أضف مبلغًا",
+  "receiveRequestAmount": "اطلب مبلغًا",
+  "receiveDone": "تم",
+  "receiveQrCode": "رمز QR"
 }

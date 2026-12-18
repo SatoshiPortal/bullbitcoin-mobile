@@ -4,6 +4,8 @@ import 'package:network/src/electrum_settings/widgets/add_custom_server_bottom_s
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:primitives/primitives.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,17 +16,20 @@ class _MockElectrumSettingsBloc extends Mock implements ElectrumSettingsBloc {}
 class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 
 void main() {
-  group('isOnionCustomServerInput', () {
+  group('isOnionInput', () {
     test('recognizes supported onion server formats', () {
-      expect(isOnionCustomServerInput('hidden.onion:50002'), isTrue);
-      expect(isOnionCustomServerInput('hidden.onion:50002:t'), isTrue);
-      expect(isOnionCustomServerInput('hidden.onion:50002:s'), isTrue);
+      expect(ElectrumUrlParser.isOnionInput('hidden.onion:50002'), isTrue);
+      expect(ElectrumUrlParser.isOnionInput('hidden.onion:50002:t'), isTrue);
+      expect(ElectrumUrlParser.isOnionInput('hidden.onion:50002:s'), isTrue);
     });
 
     test('rejects clearnet and incomplete inputs', () {
-      expect(isOnionCustomServerInput('electrum.example.com:50002'), isFalse);
-      expect(isOnionCustomServerInput('hidden.onion'), isFalse);
-      expect(isOnionCustomServerInput(''), isFalse);
+      expect(
+        ElectrumUrlParser.isOnionInput('electrum.example.com:50002'),
+        isFalse,
+      );
+      expect(ElectrumUrlParser.isOnionInput('hidden.onion'), isFalse);
+      expect(ElectrumUrlParser.isOnionInput(''), isFalse);
     });
   });
 
@@ -65,6 +70,11 @@ void main() {
 
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
+    final url = find.byType(NetworkServerUrlField);
+    final ssl = find.byType(NetworkServerEncryptionOption);
+    final help = find.byType(NetworkServerHelp);
+    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
+    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
     await tester.enterText(find.byType(TextFormField), 'abc');
     await tester.pump();
 

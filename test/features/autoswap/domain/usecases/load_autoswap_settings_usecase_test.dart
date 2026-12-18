@@ -96,36 +96,32 @@ void main() {
       expect(data.bitcoinUnit, BitcoinUnit.sats);
     });
 
-    test('resolves regtest and loads only its own settings', () async {
-      // Regtest starts disabled and inherits no other network's consent or
-      // recipient: the use case names the environment's network explicitly.
-      when(() => getSettings.fetch()).thenAnswer(
-        (_) async => const Ok(
-          SettingsEntity(
-            environment: Environment.regtest,
-            bitcoinUnit: BitcoinUnit.sats,
-            currencyCode: 'CAD',
+    test(
+      'does not load settings or wallets where auto swap is unavailable',
+      () async {
+        when(() => getSettings.fetch()).thenAnswer(
+          (_) async => const Ok(
+            SettingsEntity(
+              environment: Environment.regtest,
+              bitcoinUnit: BitcoinUnit.sats,
+              currencyCode: 'CAD',
+            ),
           ),
-        ),
-      );
-      when(() => getAutoSwap.readAutoSwap(network: LiquidNetwork.regtest))
-          .thenAnswer((_) async => const Ok(AutoSwap(enabled: false)));
-      when(() => wallets.execute(NetworkEnv.regtest)).thenAnswer(
-        (_) async => Ok<List<SwapWallet>, SwapFailure>([
-          fakeWallet(id: 'btc', isLiquid: false, isDefault: true),
-        ]),
-      );
+        );
+        final result = await usecase.execute();
 
-      final result = await usecase.execute();
-
-      final data = (result as Ok<AutoswapSettingsData, AutoswapFailure>).value;
-      expect(data.network, LiquidNetwork.regtest);
-      expect(data.settings.enabled, isFalse);
-      expect(data.recipientWalletId, 'btc');
-      verifyNever(
-        () => getAutoSwap.readAutoSwap(network: LiquidNetwork.mainnet),
-      );
-    });
+        expect(
+          result,
+          isA<Err<AutoswapSettingsData, AutoswapFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<AutoswapUnsupportedNetworkFailure>(),
+          ),
+        );
+        verifyZeroInteractions(getAutoSwap);
+        verifyZeroInteractions(wallets);
+      },
+    );
 
     test(
       'falls back to the default bitcoin wallet when none is stored',

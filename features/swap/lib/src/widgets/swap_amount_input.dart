@@ -2,6 +2,7 @@ import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SwapAmountInput extends StatelessWidget {
@@ -29,12 +30,11 @@ class SwapAmountInput extends StatelessWidget {
             ? context.swapCopyForLocale.swapInsufficientFunds
             : null,
     };
-    final input = BullAmountInput(
+    return SwapAmountField(
+      label: context.swapCopyForLocale.swapAmountLabel,
       canonicalUnit: state.bitcoinUnit,
       amountController: amountController,
       focusNode: focusNode,
-      inCard: true,
-      framed: true,
       readOnly: state.continueClicked || state.isCreatingSwap,
       defaultCurrencyCode: state.fiatCurrencyCode,
       isLiquid: state.fromWallet?.isLiquid == true,
@@ -43,7 +43,7 @@ class SwapAmountInput extends StatelessWidget {
       maxAmountSat: max == null ? null : BigInt.from(max),
       currencies: [
         for (final currency in SupportedCurrency.values)
-          BullAmountCurrency(
+          (
             code: currency.code,
             decimals: currency.decimals,
             price: state.amountQuotes[currency]?.fiatAmount,
@@ -62,17 +62,6 @@ class SwapAmountInput extends StatelessWidget {
         ),
       ),
       error: error,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.swapCopyForLocale.swapAmountLabel,
-          style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const Gap(BullSpacing.xs),
-        input,
-      ],
     );
   }
 }

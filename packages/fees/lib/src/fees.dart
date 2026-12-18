@@ -12,6 +12,8 @@ import 'domain/fees_failure.dart';
 
 enum FeeSource { electrum, mempool }
 
+typedef _SourceSelection = ({FeeSource source, Uri? base});
+
 /// Provides fee estimates for the requested network.
 class Fees {
   final ElectrumFeeSource _electrum;
@@ -19,6 +21,7 @@ class Fees {
   final FeesDatasource _http;
   final Future<String?> Function(String key) _readPreference;
   final Future<void> Function(String key, String value) _writePreference;
+  final Future<bool> Function(BitcoinNetwork network) _allowsDirectFees;
 
   static const _sourceKey = 'bitcoinFeeSource';
 
@@ -28,6 +31,7 @@ class Fees {
     this._http,
     this._readPreference,
     this._writePreference,
+    this._allowsDirectFees,
   );
 
   static Fees open({
@@ -35,6 +39,7 @@ class Fees {
     required Mempool mempool,
     required Future<String?> Function(String key) readPreference,
     required Future<void> Function(String key, String value) writePreference,
+    required Future<bool> Function(BitcoinNetwork network) allowsDirectFees,
     Dio Function(String baseUrl)? mempoolHttpClient,
   }) => Fees._(
     ElectrumFeeSource(connections),
@@ -42,20 +47,70 @@ class Fees {
     FeesDatasource(dioBuilder: mempoolHttpClient),
     readPreference,
     writePreference,
+    allowsDirectFees,
   );
 
   @useResult
-  Future<Result<FeeSource, FeesFailure>> readSource() async {
+  Future<Result<FeeSource, FeesFailure>> readSource({
+    required BitcoinNetwork network,
+  }) async => (await _selectSource(network)).map((choice) => choice.source);
+
+  /// The selected source and the network default, even if they differ.
+  @useResult
+  Future<Result<({FeeSource selected, FeeSource defaultSource}), FeesFailure>>
+  readSourceSettings({required BitcoinNetwork network}) async {
+    switch (await _readSavedSource()) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final saved):
+        final defaultSource = (await _defaultSelection(network)).source;
+        return Ok((
+          selected: saved ?? defaultSource,
+          defaultSource: defaultSource,
+        ));
+    }
+  }
+
+  Future<Result<FeeSource?, FeesFailure>> _readSavedSource() async {
     try {
       final saved = await _readPreference(_sourceKey);
-      return Ok(
-        saved == FeeSource.mempool.name
-            ? FeeSource.mempool
-            : FeeSource.electrum,
-      );
+      return Ok(switch (saved) {
+        null => null,
+        final value when value == FeeSource.mempool.name => FeeSource.mempool,
+        _ => FeeSource.electrum,
+      });
     } on Exception {
       return const Err(FeeSourceReadFailure());
     }
+  }
+
+  Future<Result<_SourceSelection, FeesFailure>> _selectSource(
+    BitcoinNetwork network,
+  ) async => switch (await _readSavedSource()) {
+    Ok(value: final source?) => Ok((source: source, base: null)),
+    Ok() => Ok(await _defaultSelection(network)),
+    Err(:final failure) => Err(failure),
+  };
+
+  Future<_SourceSelection> _defaultSelection(BitcoinNetwork network) async {
+    const electrum = (source: FeeSource.electrum, base: null);
+    if (!NetworkCapabilities.supports(
+      network,
+      NetworkCapability.publicFeeEstimates,
+    )) {
+      return electrum;
+    }
+    try {
+      if (!await _allowsDirectFees(network)) return electrum;
+      if (await _mempool.servers.activeBase(network: network)
+          case Ok(:final value) when !_isOnion(value)) {
+        return (source: FeeSource.mempool, base: value);
+      }
+    } on Exception {
+      // Unknown routing must not turn an unsaved choice into direct HTTP.
+      return electrum;
+    }
+    return electrum;
   }
 
   @useResult
@@ -102,24 +157,36 @@ class Fees {
     BitcoinNetwork network,
     FeeSource? override,
   ) async {
-    final Result<FeeSource, FeesFailure> source = override == null
-        ? await readSource()
-        : Ok(override);
+    final Result<_SourceSelection, FeesFailure> source = override == null
+        ? await _selectSource(network)
+        : Ok((source: override, base: null));
     return switch (source) {
       Err(:final failure) => Err(failure),
-      Ok(value: FeeSource.electrum) => _electrum.estimate(network),
-      Ok(value: FeeSource.mempool) => _estimateMempool(network),
+      Ok(value: (source: FeeSource.electrum, base: _)) => _electrum.estimate(
+        network,
+      ),
+      Ok(value: (source: FeeSource.mempool, :final base)) => _estimateMempool(
+        network,
+        base,
+      ),
     };
   }
 
   Future<Result<FeeOptions, FeesFailure>> _estimateMempool(
     BitcoinNetwork network,
+    Uri? base,
   ) async {
     try {
-      switch (await _mempool.servers.activeBase(network: network)) {
+      final selection = base == null
+          ? await _mempool.servers.activeBase(network: network)
+          : Ok<Uri, MempoolFailure>(base);
+      switch (selection) {
         case Err():
           return const Err(FeeEstimateUnavailableFailure());
         case Ok(:final value):
+          if (_isOnion(value)) {
+            return const Err(FeeEstimateUnavailableFailure());
+          }
           final fees = await _http.fetchBitcoinNetworkFees(
             baseUrl: value.toString(),
           );
@@ -129,6 +196,9 @@ class Fees {
       return const Err(FeeEstimateUnavailableFailure());
     }
   }
+
+  static bool _isOnion(Uri base) =>
+      base.host.endsWith('.onion') || base.host.endsWith('.onion.');
 
   static const _liquidFees = FeeOptions(
     fastest: NetworkFeeRelayPolicy.minRelay,

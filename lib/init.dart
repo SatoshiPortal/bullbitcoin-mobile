@@ -23,7 +23,7 @@ import 'package:legacy_storage/legacy_storage.dart';
 import 'package:mempool/migration.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, Failure, LiquidNetwork;
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:background_tasks/wallet_jobs.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotificationStore;
 import 'package:startup/startup.dart';
@@ -31,6 +31,7 @@ import 'package:startup/startup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 
 import 'package:bull_ark/ark_foreground_setup.dart';
+import 'package:bull_ui/pages.dart' show ArkWalletArtwork;
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
 import 'package:sync/sync.dart' show Sync, SyncReason;
@@ -39,7 +40,7 @@ import 'package:overview/routes.dart' show WalletRoute;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart' show Assets;
 import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:material_ui/material_ui.dart' show BoxFit, Image;
+import 'package:material_ui/material_ui.dart' show AssetImage, Image;
 import 'package:fees/fees.dart';
 import 'package:sync/setup.dart'
     show ForegroundWalletSynchronization, WalletCatalogPort;
@@ -362,6 +363,7 @@ class Bull {
           'ark-funding.sqlite',
         ),
         initializeArkFunding: _arkProfileAdmitted && _arkInitializeNew,
+        arkProfileAdmitted: _arkProfileAdmitted,
         prepareInitialNetwork: selectedNetwork == null
             ? null
             : (preferences, electrum) async {
@@ -427,8 +429,7 @@ class Bull {
         ScreenCaptureProtection.instance.enabledByUser =
             value.screenCaptureProtectionEnabled;
       }
-      await locator<QuickActionsFeature>().preload();
-      await AppLocator.setupRecoverBull(locator);
+      await locator<ShortcutsFeature>().preload();
       AppLocator.setupDataBackup(
         locator,
         journalPath: p.join(
@@ -437,6 +438,12 @@ class Bull {
           'backup_metadata.sqlite',
         ),
       );
+      // The wizard ran before this module existed: its Data backup choice is
+      // stored now, before any flow reads the switch.
+      await startupWizard.applyPendingDataBackup(
+        apply: (enabled) => AppLocator.storeDataBackup(locator, enabled),
+      );
+      await AppLocator.setupRecoverBull(locator);
       if (!pinProtected) {
         locator<OverviewHomeController>().startBackupChecks();
         unawaited(locator<RecoverBullFacade>().checkAtColdStart());
@@ -521,14 +528,30 @@ const _arkEsploraUrl = String.fromEnvironment('BULL_ARK_REGTEST_ESPLORA_URL');
 const _arkInitializeNew = bool.fromEnvironment(
   'BULL_ARK_REGTEST_INITIALIZE_NEW',
 );
-const _arkProfileAdmitted = _arkUrl != '' && _arkEsploraUrl != '';
+final _arkEndpoint = _arkProfileEndpoint(_arkUrl);
+final _arkEsploraEndpoint = _arkProfileEndpoint(_arkEsploraUrl);
+bool get _arkProfileAdmitted =>
+    _arkEndpoint != null && _arkEsploraEndpoint != null;
+
+Uri? _arkProfileEndpoint(String value) {
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+          uri.host.isNotEmpty &&
+          uri.userInfo.isEmpty &&
+          !uri.hasQuery &&
+          !uri.hasFragment &&
+          (uri.scheme == 'http' || uri.scheme == 'https')
+      ? uri
+      : null;
+}
 
 Future<void> _setupArkRegtestProfile() async {
-  final arkUrl = Uri.tryParse(_arkUrl);
-  final esploraUrl = Uri.tryParse(_arkEsploraUrl);
-  if (!_arkProfileAdmitted || arkUrl == null || esploraUrl == null) return;
+  final arkUrl = _arkEndpoint;
+  final esploraUrl = _arkEsploraEndpoint;
+  if (arkUrl == null || esploraUrl == null) return;
   await ArkForegroundHost.setup(
     locator,
+    availability: locator<ArkExperimental>(),
     inventory: locator<SecretsInventory>(),
     boardFunding: () => arkBoardFundingBinding(
       authority: locator<SqliteArkFundingReservations>(),
@@ -550,9 +573,8 @@ Future<void> _setupArkRegtestProfile() async {
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,
-      walletBackground: Image.asset(
-        Assets.backgrounds.bgSecureWallet.path,
-        fit: BoxFit.cover,
+      walletBackground: ArkWalletArtwork(
+        image: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       ),
       confirmIcon: Image.asset(
         Assets.icons.rightArrow.path,

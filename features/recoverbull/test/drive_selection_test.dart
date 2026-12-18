@@ -12,7 +12,14 @@ void main() {
     );
     addTearDown(repository.dispose);
 
-    expect(await repository.connect(), isA<Ok<Null, RecoverBullFailure>>());
+    expect(
+      await repository.connect(),
+      isA<Ok<StorageAccount, RecoverBullFailure>>().having(
+        (result) => result.value.id,
+        'connected account',
+        drive.account,
+      ),
+    );
     final files = await repository.fetchAllMetadata();
     final selected = files.fold(
       (files) => files.single,

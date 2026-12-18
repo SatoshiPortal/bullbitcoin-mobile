@@ -56,5 +56,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο"
+  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
+  "silentIncomingPayment": "Εισερχόμενη πληρωμή",
+  "silentShare": "Κοινοποίηση",
+  "silentTransactionStatus": "Κατάσταση status status",
+  "silentNetworkName": "Silent Payments"
 }

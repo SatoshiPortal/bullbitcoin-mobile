@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'ark_test_app.dart';
 
 void main() {
-  testWidgets('movement details displays a resolved status and names Close', (
+  testWidgets('movement details displays a resolved status and names Back', (
     tester,
   ) async {
     var actions = 0;
@@ -15,7 +15,8 @@ void main() {
           incoming: true,
           failed: false,
           kind: 'Board',
-          amount: '125,000 sats',
+          amount: '125,000',
+          unit: 'sats',
           rows: [
             ArkMovementDetailRowData(
               label: 'Status',
@@ -30,10 +31,10 @@ void main() {
         onClose: () => actions++,
       ),
     );
-    expect(find.text('125,000 sats'), findsOneWidget);
+    expect(find.text('+125,000'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
-    expect(find.byTooltip('Close'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
     expect(actions, 1);
   });
 }

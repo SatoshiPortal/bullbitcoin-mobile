@@ -14,6 +14,7 @@ export 'src/domain/address_view_failure.dart';
 export 'src/domain/wallet_address.dart';
 export 'src/address_view_navigation.dart';
 export 'src/address_viewer.dart' show AddressViewer;
+export 'src/address_identifier_sheet.dart' show AddressIdentifierSheet;
 
 /// Wallet address reads and presentation.
 abstract interface class AddressView {

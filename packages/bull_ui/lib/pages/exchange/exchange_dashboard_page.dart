@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
 import 'package:material_ui/material_ui.dart';
 
 class ExchangeDashboardPage extends StatelessWidget {
@@ -6,8 +8,6 @@ class ExchangeDashboardPage extends StatelessWidget {
   final String withdrawButton;
   final String settingsScreenTitle;
   final Widget top;
-  final Widget brand;
-  final Widget settingsIcon;
   final Widget announcements;
   final List<Widget> cards;
   final Future<void> Function() onRefresh;
@@ -23,8 +23,6 @@ class ExchangeDashboardPage extends StatelessWidget {
     required this.withdrawButton,
     required this.settingsScreenTitle,
     required this.top,
-    required this.brand,
-    required this.settingsIcon,
     required this.announcements,
     required this.cards,
     required this.onRefresh,
@@ -38,24 +36,17 @@ class ExchangeDashboardPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BullRefreshLineAnchor(builder: (line) => _buildDashboard(context, line));
+
+  Widget _buildDashboard(BuildContext context, Widget line) {
     return Stack(
       children: [
         BullPullableBody(
           onRefresh: onRefresh,
+          slowPlane: top,
+          pinSlowPlane: true,
           slivers: [
-            PinnedHeaderSliver(
-              child: Semantics(
-                container: true,
-                customSemanticsActions: {
-                  CustomSemanticsAction(
-                    label: MaterialLocalizations.of(context)
-                        .refreshIndicatorSemanticLabel,
-                  ): onRefresh,
-                },
-                child: top,
-              ),
-            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -102,11 +93,17 @@ class ExchangeDashboardPage extends StatelessWidget {
             builder: (context) {
               final showChart = chartVisible(context);
 
-              return AppBar(
+              final bar = AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
-                title: showChart ? null : brand,
+                title: showChart
+                    ? null
+                    : const Image(
+                        image: BullBrandAssets.mark,
+                        width: 40,
+                        height: 40,
+                      ),
                 leading: Padding(
                   // 48 dp targets keep the back arrow where it was at 16.
                   padding: EdgeInsets.only(left: showChart ? 16.0 : 4.0),
@@ -144,10 +141,16 @@ class ExchangeDashboardPage extends StatelessWidget {
                         IconButton(
                           tooltip: settingsScreenTitle,
                           onPressed: onOpenSettings,
-                          icon: settingsIcon,
+                          icon: Image(
+                            image: BullBrandAssets.settings,
+                            width: 32,
+                            height: 32,
+                            color: context.bull.onPrimary,
+                          ),
                         ),
                       ],
               );
+              return BullRefreshLineAnchor.below(bar, line);
             },
           ),
         ),
@@ -173,7 +176,7 @@ class ExchangeDashboardTop extends StatelessWidget {
   static const double _balanceAreaHeight = 264 + 78;
 
   static double _actionsOverhang(BuildContext context) =>
-      BullQuickActionBar.heightOf(context) / 2;
+      BullShortcutBar.heightOf(context) / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -193,12 +196,14 @@ class ExchangeDashboardTop extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                color: context.bull.secondaryFixed,
+              SizedBox(
                 height: _balanceAreaHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    BullPullableBody.stationaryBackdrop(
+                      child: ColoredBox(color: context.bull.secondaryFixed),
+                    ),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
                       transitionBuilder: (child, animation) {

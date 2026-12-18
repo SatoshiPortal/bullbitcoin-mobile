@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show NetworkSettingsPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +32,7 @@ void main() {
     return refresh;
   }
 
-  testWidgets('a refresh shows a line along the top, never a spinner', (
+  testWidgets('a refresh shows a pinned line, never a circular spinner', (
     tester,
   ) async {
     final refresh = await pull(tester);
@@ -39,10 +40,12 @@ void main() {
     final line = find.byType(LinearProgressIndicator);
     expect(line, findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
     expect(
-      tester.getRect(line).top,
-      tester.getRect(find.byType(CustomScrollView)).top,
+      tester.getTopLeft(line).dy,
+      tester.getTopLeft(find.byType(BullRefreshIndicator)).dy,
     );
+    expect(tester.getBottomLeft(line).dy, lessThan(tester.getTopLeft(mark).dy));
 
     refresh.complete();
     await tester.pumpAndSettle();
@@ -55,6 +58,69 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets(
+    'a pull hides active body and app-bar lines until its own fades',
+    (tester) async {
+      final work = Completer<void>();
+      await tester.pumpWidget(
+        wrapWithTheme(
+          NetworkSettingsPage(
+            title: 'Servers',
+            refreshLabel: 'Refresh servers',
+            onRefresh: null,
+            busy: true,
+            body: BullPullableBody(
+              onRefresh: () => work.future,
+              slivers: const [
+                SliverToBoxAdapter(
+                  child: BullFadingLinearProgress(trigger: true),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final lines = find.byType(LinearProgressIndicator);
+      Iterable<Element> visibleLines() => lines.evaluate().where((element) {
+        final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+        return fade == null || fade.opacity.value > 0;
+      });
+      expect(visibleLines(), hasLength(2));
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final finished = indicator.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(lines, findsOneWidget);
+      expect(
+        tester.getTopLeft(lines).dy,
+        tester.getBottomLeft(find.byType(AppBar)).dy,
+      );
+
+      work.complete();
+      await finished;
+      await tester.pump();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(lines, findsOneWidget);
+      }
+      final opacity = tester
+          .element(lines)
+          .findAncestorWidgetOfExactType<FadeTransition>()
+          ?.opacity
+          .value;
+      expect(opacity, inExclusiveRange(0, 1));
+
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(visibleLines(), hasLength(2));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('a screen with its own progress can hide the line', (
     tester,

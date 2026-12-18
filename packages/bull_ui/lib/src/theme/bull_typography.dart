@@ -110,6 +110,26 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// [display] at 30 on a single-line height.
   TextStyle get sheetTitle => display.copyWith(fontSize: 30, height: 1);
 
+  /// Field Manual amount being entered or reviewed (prototype `.amt .big`):
+  /// [display] at 72 on a tight 0.95 line height.
+  TextStyle get heroAmount => display.copyWith(fontSize: 72, height: 0.95);
+
+  /// The unit beside a hero amount (prototype `.amt .unit`): 42 % of the
+  /// number's own size, so it shrinks with a long amount.
+  TextStyle heroUnit(TextStyle amount) {
+    final size = amount.fontSize ?? heroAmount.fontSize;
+    return amount.copyWith(fontSize: size == null ? null : size * 0.42);
+  }
+
+  /// Field Manual amount summary at the top of a review or result screen
+  /// (prototype `.big`): [display] at 60.
+  TextStyle get bigAmount => display.copyWith(fontSize: 60, height: 0.95);
+
+  /// Field Manual uppercase section label (prototype `.sec`): bold tracked
+  /// caption.
+  TextStyle get sectionLabel =>
+      caption.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2);
+
   /// Compact Field Manual heading (prototype `.h2` at 20): [display] on a
   /// single-line height, for a screen title that carries no bar.
   TextStyle get compactHeading => display.copyWith(fontSize: 20, height: 1);
@@ -117,6 +137,22 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// Tabular numeric / identifier style derived from [label].
   TextStyle get mono =>
       label.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Full identifiers use equally wide glyphs so split lines align.
+  TextStyle get identifier => body.copyWith(
+    fontFamily: 'monospace',
+    fontFamilyFallback: const ['Menlo', 'Courier New'],
+  );
+
+  /// Display magnitude and accompanying unit in a transaction hero.
+  TextStyle get transactionAmount =>
+      display.copyWith(fontSize: 60, height: .95);
+  TextStyle get transactionUnit => display.copyWith(fontSize: 30);
+
+  /// Compact magnitude and unit for a caption below the Status scene.
+  TextStyle get transactionStatusAmount =>
+      display.copyWith(fontSize: 44, height: .95);
+  TextStyle get transactionStatusUnit => display.copyWith(fontSize: 22);
 
   /// Resolves the scale once at the theme boundary, before projecting it.
   ///

@@ -3413,6 +3413,7 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         let mut var_completedAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_offboardTxid = <Option<String>>::sse_decode(deserializer);
+        let mut var_offboardAddress = <Option<String>>::sse_decode(deserializer);
         return crate::api::payments::ScuttleMovement {
             id: var_id,
             subsystem: var_subsystem,
@@ -3425,6 +3426,7 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
             updated_at: var_updatedAt,
             completed_at: var_completedAt,
             offboard_txid: var_offboardTxid,
+            offboard_address: var_offboardAddress,
         };
     }
 }
@@ -4254,6 +4256,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleMovement {
             self.updated_at.into_into_dart().into_dart(),
             self.completed_at.into_into_dart().into_dart(),
             self.offboard_txid.into_into_dart().into_dart(),
+            self.offboard_address.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5122,6 +5125,7 @@ impl SseEncode for crate::api::payments::ScuttleMovement {
         <i64>::sse_encode(self.updated_at, serializer);
         <Option<i64>>::sse_encode(self.completed_at, serializer);
         <Option<String>>::sse_encode(self.offboard_txid, serializer);
+        <Option<String>>::sse_encode(self.offboard_address, serializer);
     }
 }
 
@@ -5832,6 +5836,7 @@ mod io {
                 updated_at: self.updated_at.cst_decode(),
                 completed_at: self.completed_at.cst_decode(),
                 offboard_txid: self.offboard_txid.cst_decode(),
+                offboard_address: self.offboard_address.cst_decode(),
             }
         }
     }
@@ -6216,6 +6221,7 @@ mod io {
                 updated_at: Default::default(),
                 completed_at: core::ptr::null_mut(),
                 offboard_txid: core::ptr::null_mut(),
+                offboard_address: core::ptr::null_mut(),
             }
         }
     }
@@ -7436,6 +7442,7 @@ mod io {
         updated_at: i64,
         completed_at: *mut i64,
         offboard_txid: *mut wire_cst_list_prim_u_8_strict,
+        offboard_address: *mut wire_cst_list_prim_u_8_strict,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

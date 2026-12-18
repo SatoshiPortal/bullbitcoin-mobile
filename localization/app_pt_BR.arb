@@ -763,10 +763,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "logoutConfirmationLogout": "Logotipo",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "lastKnownEncryptedVault": "Última criptografia conhecida Vault: {date}",
   "@lastKnownEncryptedVault": {
     "description": "Label showing last known encrypted vault date",
@@ -1166,10 +1162,6 @@
   "backupWalletVaultProviderTakeYourTime": "Leve o seu tempo",
   "@backupWalletVaultProviderTakeYourTime": {
     "description": "Tag for custom location provider"
-  },
-  "logoutConfirmationCancel": "Cancelar",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
   },
   "importMnemonicImport": "Importação",
   "@importMnemonicImport": {
@@ -3107,10 +3099,6 @@
   "coldcardStep10": "Clique nos botões para assinar a transação no seu Coldcard.",
   "@coldcardStep10": {
     "description": "Coldcard instruction for signing"
-  },
-  "notLoggedInMessage": "Faça login na sua conta Bull Bitcoin para acessar as configurações de troca.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "coreSwapsActionClaim": "Reivindicação",
   "@coreSwapsActionClaim": {

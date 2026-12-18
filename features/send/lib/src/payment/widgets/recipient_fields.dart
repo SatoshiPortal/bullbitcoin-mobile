@@ -13,10 +13,13 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullDropdown,
+        BullFieldAction,
         BullPickerItem,
         BullInputText,
         BullPaymentDestinationInput,
+        BullShapesX,
         BullSpacing,
+        BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:material_ui/material_ui.dart';
@@ -49,24 +52,28 @@ class RecipientAddressFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (collapsePrimary) ...[
-          Text(context.loc.sendRecipients, style: context.bullType.body),
-          const Gap(8),
-          _RecipientRow(recipient: recipients.first, number: 1),
+          _RecipientHeader(label: context.loc.sendRecipientNumber(1)),
+          _RecipientRow(recipient: recipients.first),
         ] else
           primaryField,
         for (var index = 1; index < recipients.length; index++) ...[
-          const Gap(16),
+          const Gap(BullSpacing.md),
+          // Prototype `s-multi`: each recipient under its own section label,
+          // with Remove Recipient beside it.
+          _RecipientHeader(
+            label: context.loc.sendRecipientNumber(index + 1),
+            removeLabel: context.loc.sendRemoveRecipient,
+            removeText: context.loc.sendRemove,
+            onRemove: () => onRemoveRecipient(recipients[index].id),
+          ),
           if (recipients[index].isValid)
             _RecipientRow(
               recipient: recipients[index],
-              number: index + 1,
               wallet: internalRecipientWallets[recipients[index].id],
-              onRemove: () => onRemoveRecipient(recipients[index].id),
             )
           else
             BullPaymentDestinationInput(
               key: ValueKey('send-recipient-address-${recipients[index].id}'),
-              label: context.loc.sendRecipientAddressNumber(index + 1),
               value: recipients[index].address,
               hint: context.loc.sendPasteAddressOrInvoice,
               onChanged: (value) =>
@@ -74,8 +81,6 @@ class RecipientAddressFields extends StatelessWidget {
               pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
               scanLabel: context.silentLoc.silentScan,
               clearLabel: context.silentLoc.silentClearButton,
-              removeLabel: context.loc.sendRemoveRecipient,
-              onRemove: () => onRemoveRecipient(recipients[index].id),
               onClear: () => onAddressChanged(recipients[index].id, ''),
               error: recipients[index].address.isNotEmpty
                   ? context.loc.sendErrorInvalidAddressOrInvoice
@@ -103,100 +108,140 @@ class RecipientAddressFields extends StatelessWidget {
   }
 }
 
-class _RecipientRow extends StatelessWidget {
-  const _RecipientRow({
-    required this.recipient,
-    required this.number,
-    this.wallet,
+/// "RECIPIENT 2" as a section label (prototype `.sec`), with a red Remove
+/// link on its right.
+class _RecipientHeader extends StatelessWidget {
+  const _RecipientHeader({
+    required this.label,
+    this.removeLabel,
+    this.removeText,
     this.onRemove,
   });
 
-  final SendRecipientDraft recipient;
-  final int number;
-  final SendSource? wallet;
+  final String label;
+
+  /// The control's name, "Remove Recipient"; [removeText] is what it shows.
+  final String? removeLabel;
+  final String? removeText;
   final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 56,
-    decoration: BoxDecoration(
-      color: context.appColors.surface,
-      border: Border(bottom: BorderSide(color: context.appColors.border)),
-    ),
-    child: Row(
-      children: [
-        CircleAvatar(
-          radius: 12,
-          backgroundColor: context.appColors.surfaceContainerHighest,
-          child: Text(
-            '$number',
-            style: context.bullType.caption.copyWith(
-              color: context.appColors.text,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final style = context.bullType.sectionLabel;
+    final removeLabel = this.removeLabel;
+    final onRemove = this.onRemove;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                label.toUpperCase(),
+                style: style.copyWith(color: context.bull.textMuted),
+              ),
             ),
           ),
-        ),
-        const Gap(12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (wallet case final ownWallet?)
-                Text(
-                  ownWallet.displayLabel(context),
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                )
-              else
-                AddressViewer(recipient.address, style: context.bullType.body),
-              if (wallet != null)
-                Row(
-                  children: [
-                    Text(
-                      '${context.loc.sendMyWallet} · ',
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: context.appColors.textMuted,
-                      ),
-                    ),
-                    Expanded(
-                      child: AddressViewer(
-                        recipient.address,
-                        style: context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                Text(
-                  context.loc.exchangeDcaAddressLabelBitcoin,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: context.appColors.textMuted,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (onRemove != null)
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: context.loc.sendRemoveRecipient,
+          if (removeLabel != null && onRemove != null)
+            BullFieldAction(
+              label: removeLabel,
               onPressed: onRemove,
-              icon: Icon(Icons.close, size: 20, color: context.appColors.text),
+              decorateChild: false,
+              child: Text(
+                (removeText ?? removeLabel).toUpperCase(),
+                style: style.copyWith(color: context.bull.primary),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A confirmed recipient, drawn as the Send page draws a recognised
+/// address: the white field with the destination and its kind below.
+class _RecipientRow extends StatelessWidget {
+  const _RecipientRow({required this.recipient, this.wallet});
+
+  final SendRecipientDraft recipient;
+  final SendSource? wallet;
+
+  @override
+  Widget build(BuildContext context) => _RecipientCard(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: BullSpacing.md,
+        vertical: BullSpacing.xs,
+      ),
+      child: _RecipientDestination(recipient: recipient, wallet: wallet),
     ),
   );
+}
+
+/// The white field shared by every recipient (prototype `.field`).
+class _RecipientCard extends StatelessWidget {
+  const _RecipientCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 56),
+    alignment: AlignmentDirectional.centerStart,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: context.bull.cardBackground,
+      borderRadius: BorderRadius.circular(context.bullShapes.input),
+      border: Border.all(color: context.bull.border),
+    ),
+    child: child,
+  );
+}
+
+/// The destination and its kind: "Bitcoin address", or the wallet's name
+/// with "My wallet · address" below.
+class _RecipientDestination extends StatelessWidget {
+  const _RecipientDestination({required this.recipient, this.wallet});
+
+  final SendRecipientDraft recipient;
+  final SendSource? wallet;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final caption = context.bullType.label.copyWith(
+      fontWeight: FontWeight.w400,
+      color: colors.textMuted,
+    );
+    final ownWallet = wallet;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (ownWallet != null) ...[
+          Text(
+            ownWallet.displayLabel(context),
+            style: context.bullType.body.copyWith(color: colors.text),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Row(
+            children: [
+              Text('${context.loc.sendMyWallet} · ', style: caption),
+              Expanded(child: AddressViewer(recipient.address, style: caption)),
+            ],
+          ),
+        ] else ...[
+          AddressViewer(
+            recipient.address,
+            style: context.bullType.body.copyWith(color: colors.text),
+          ),
+          Text(context.loc.exchangeDcaAddressLabelBitcoin, style: caption),
+        ],
+      ],
+    );
+  }
 }
 
 class AddRecipientButton extends StatelessWidget {
@@ -315,24 +360,26 @@ class RecipientAmounts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Prototype `s-multi`: section labels, the unit on the right.
         Row(
           children: [
             Expanded(
-              child: Text(
-                context.loc.sendRecipients,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w600,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.loc.sendRecipients.toUpperCase(),
+                  style: context.bullType.sectionLabel.copyWith(
+                    color: context.bull.textMuted,
+                  ),
                 ),
               ),
             ),
             ?amountHeader,
           ],
         ),
-        const Gap(BullSpacing.xs),
-        Divider(height: 1, color: context.appColors.border),
         for (var index = 0; index < recipients.length; index++)
           _RecipientAmountRow(
-            number: index + 1,
+            label: context.loc.sendRecipientNumber(index + 1),
             recipient: recipients[index],
             wallet: internalRecipientWallets[recipients[index].id],
             note: recipients[index].receivesRemainder
@@ -370,13 +417,11 @@ class RecipientAmounts extends StatelessWidget {
                     disabled: recipients[index].receivesRemainder,
                   ),
           ),
-        const Gap(12),
+        const Gap(BullSpacing.md),
+        _RecipientHeader(label: context.loc.sendRestGoesTo),
         Row(
           children: [
-            Expanded(child: Text(context.loc.sendRestGoesTo, style: muted)),
-            // Wide enough that "Recipient 3" keeps clear of the dropdown button.
-            SizedBox(
-              width: 200,
+            Expanded(
               child: BullDropdown<int>(
                 value: remainderId ?? -1,
                 items: [
@@ -439,18 +484,17 @@ class RecipientAmounts extends StatelessWidget {
   }
 }
 
-/// One recipient: number, destination and an optional note on the left, the
-/// amount on the right. Every row has the same height and the same amount
-/// column, whether it holds a typed amount or the rest.
+/// One recipient (prototype `s-multi`): its section label, then one field
+/// with the destination on the left and the amount on the right.
 class _RecipientAmountRow extends StatelessWidget {
-  final int number;
+  final String label;
   final SendRecipientDraft recipient;
   final SendSource? wallet;
   final String? note;
   final Widget amount;
 
   const _RecipientAmountRow({
-    required this.number,
+    required this.label,
     required this.recipient,
     required this.wallet,
     required this.note,
@@ -458,67 +502,56 @@ class _RecipientAmountRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final ownWallet = wallet;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.appColors.border)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: context.appColors.surfaceContainerHighest,
-            child: Text(
-              '$number',
-              style: context.bullType.caption.copyWith(
-                color: context.appColors.text,
-                fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: BullSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _RecipientHeader(label: label),
+        // One field per recipient: where it goes, then how much.
+        _RecipientCard(
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    BullSpacing.md,
+                    BullSpacing.xs,
+                    BullSpacing.sm,
+                    BullSpacing.xs,
+                  ),
+                  child: _RecipientDestination(
+                    recipient: recipient,
+                    wallet: wallet,
+                  ),
+                ),
               ),
+              // The amount input measures its own width, so the divider
+              // takes a fixed height rather than the row's intrinsic one.
+              SizedBox(
+                height: 32,
+                child: VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: context.bull.outlineVariant,
+                ),
+              ),
+              SizedBox(width: 128, child: amount),
+            ],
+          ),
+        ),
+        if (note case final text?) ...[
+          const Gap(BullSpacing.xxs),
+          Text(
+            text,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
             ),
           ),
-          const Gap(BullSpacing.sm),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (ownWallet == null)
-                  AddressViewer(
-                    recipient.address,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                  )
-                else
-                  Text(
-                    ownWallet.displayLabel(context),
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                if (note case final text?) ...[
-                  const Gap(BullSpacing.xxs),
-                  Text(
-                    text,
-                    style: context.bullType.caption.copyWith(
-                      color: context.appColors.textMuted,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const Gap(BullSpacing.sm),
-          SizedBox(width: 112, child: amount),
         ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 class _AmountSummaryRow extends StatelessWidget {

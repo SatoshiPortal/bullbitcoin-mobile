@@ -175,6 +175,8 @@ the phone frame mounts a nested `GoRouter` that owns the URL fragment (`#/...`),
 so fragment parameters are not used and keeping `?entry=` read-only avoids
 fighting that router or adding web-only history dependencies.
 
+Wallet Settings defaults to the mainnet fixture. Open `atlas/?entry=settings-wallet&walletNetwork=regtest` to review the regtest wallet list and follow its Ark link. This changes only the Wallet Settings fixture, not the environment of other Atlas pages.
+
 ### Semantics in the web build
 
 Flutter's web build keeps its semantics tree off until a reader asks for it,
@@ -244,6 +246,8 @@ A frame is one builder in a map plus the widget it builds:
 3. Keep the existing copy strings in the fixture file, not in the viewer. They are
    hard-coded English: an atlas frame proves a screen's structure and semantics,
    never the shipped copy, which stays in the owning feature's `context.loc`.
+
+The Atlas bundles `cupertino_icons` for the shared QR scanner close icon. The Atlas is a separate Flutter root, so it cannot rely on the production app to supply that font.
 
 A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
 ...)`, which supplies the atlas theme, the bull_ui localizations and a nested

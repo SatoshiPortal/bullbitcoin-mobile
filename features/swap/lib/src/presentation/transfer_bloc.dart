@@ -10,6 +10,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../domain/swap_amount_conversion.dart';
 import '../domain/usecases/get_swap_amount_quotes_usecase.dart';
+import '../domain/usecases/read_prepared_transfer_fee_usecase.dart';
 
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:swap_feature/src/domain/boltz_lockup_estimate_address.dart';
@@ -390,9 +391,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   }
 
   Future<void> _resumePendingTransfer(Emitter<TransferState> emit) async {
+    final generation = _transactionGeneration;
     final fromWallet = state.fromWallet;
     if (fromWallet == null) return;
     final pendingResult = await _orders.getPendingOrders();
+    if (generation != _transactionGeneration || emit.isDone) return;
     if (pendingResult case Err()) return;
     final pending =
         (pendingResult as Ok<List<OrderSwapRecord>, SwapFailure>).value;
@@ -451,12 +454,17 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     final resumable =
         record.localStatus == OrderSwapLocalStatus.readyToBroadcast ||
         record.localStatus == OrderSwapLocalStatus.broadcastUnknown;
-    if (!resumable || !record.hasPreparedPayin) return;
+    final signedPayin = record.signedPayinTransaction;
+    if (!resumable || !record.hasPreparedPayin || signedPayin == null) return;
+    final fee = await const ReadPreparedTransferFeeUsecase().execute(record);
+    if (generation != _transactionGeneration || emit.isDone) return;
     emit(
       state.copyWith(
         orderSwap: record,
         swap: displaySwap,
-        signedPsbt: record.signedPayinTransaction!,
+        signedPsbt: signedPayin,
+        bitcoinAbsoluteFeesSat: fromWallet.isLiquid ? null : fee,
+        liquidAbsoluteFeesSat: fromWallet.isLiquid ? fee : null,
         amount: state.bitcoinUnit == BitcoinUnit.sats
             ? record.requestedAmountSat.toString()
             : ConvertAmount.satsToBtc(record.requestedAmountSat.toInt())
@@ -902,6 +910,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             signedPsbt: signedPsbt,
             bitcoinSignature: signedPsbtAndTxSize,
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
+            preparedBitcoinRecipientSat: unsignedPsbtAndTxSize
+                .recipientAmountsSat
+                .firstOrNull
+                ?.value
+                .toInt(),
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             receiveAddress: receiveAddress,
             amount: event.amount,
@@ -2311,6 +2324,11 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
             signedPsbt: signedPsbtAndTxSize.signedTransaction,
             bitcoinSignature: signedPsbtAndTxSize,
             bitcoinAbsoluteFeesSat: bitcoinAbsoluteFeesSat,
+            preparedBitcoinRecipientSat: unsignedPsbtAndTxSize
+                .recipientAmountsSat
+                .firstOrNull
+                ?.value
+                .toInt(),
             bitcoinTxSize: signedPsbtAndTxSize.txSize,
             buildTransactionException: null,
           ),

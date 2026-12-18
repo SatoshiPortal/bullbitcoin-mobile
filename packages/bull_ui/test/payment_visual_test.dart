@@ -45,10 +45,24 @@ void main() {
     const p = PaymentAnimationPalette.standard;
     expect(p.background, AppColors.dark.background);
     expect(p.background, const Color(0xFF000000));
+    expect(p.foreground, AppColors.dark.text);
+    expect(p.broadcast, AppColors.dark.warning);
+    expect(p.gray, AppColors.dark.textMuted);
+    expect(p.liquid, AppColors.dark.liquidTeal);
     expect(p.failure, AppColors.dark.primary);
     expect(p.failure, const Color(0xFFC50909));
     expect(p.success, AppColors.dark.success);
     expect(p.grid, p.foreground.withValues(alpha: .15));
+  });
+
+  test('other network accents keep their storyboard colours', () {
+    const p = PaymentAnimationPalette.standard;
+    expect(p.bitcoin, const Color(0xFFF7931A));
+    expect(p.lightning, const Color(0xFFFFD84A));
+    expect(p.ark, const Color(0xFF6D9BFF));
+    expect(p.boltz, const Color(0xFFB38CFF));
+    expect(p.payjoin, const Color(0xFFE86BD8));
+    expect(p.tor, const Color(0xFFA07CCC));
   });
 
   for (final network in [
@@ -64,7 +78,7 @@ void main() {
       expect(pixel(d, 48, 300), isNot(0x000000), reason: 'inside the frame');
       expect(pixel(d, 24, 300), 0x000000, reason: 'left of the corners');
       expect(pixel(d, 312, 300), 0x000000, reason: 'right of the corners');
-      // 15 % of #F2F2F2 over black.
+      // The themed foreground is at 15 % opacity over black.
       final grey = pixel(d, 48, 300) & 0xff;
       expect(grey, inInclusiveRange(0x23, 0x25));
     });

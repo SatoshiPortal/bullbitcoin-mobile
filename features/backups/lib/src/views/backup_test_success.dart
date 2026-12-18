@@ -1,6 +1,5 @@
 import 'package:backups/src/backups_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:gif/gif.dart';
 import 'package:material_ui/material_ui.dart' show ImageProvider, MediaQuery;
 
 class BackupTestSuccessView extends StatelessWidget {
@@ -26,15 +25,9 @@ class BackupTestSuccessView extends StatelessWidget {
             const Spacer(),
             Column(
               children: [
-                SizedBox(
-                  height: 200,
-                  width: 200,
-                  child: Gif(
-                    image: successImage,
-                    autostart: Autostart.once,
-                    height: 200,
-                    width: 200,
-                  ),
+                SizedBox.square(
+                  dimension: 200,
+                  child: BullSuccessAnimation(image: successImage),
                 ),
                 const Gap(8),
                 Semantics(

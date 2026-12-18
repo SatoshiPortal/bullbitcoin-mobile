@@ -7,6 +7,7 @@ import 'package:send/src/payment/presentation/send_ark_cubit.dart';
 import 'package:bull_ark/bull_ark.dart'
     show ArkAccountsFacade, ArkFacade, ArkFailure, ArkFeatureStorageFailure;
 import 'package:bull_ark/ark_setup.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -147,6 +148,33 @@ void main() {
     verify(() => fixture.registry.list()).called(1);
     verifyZeroInteractions(fixture.client);
   });
+  test(
+    'restored availability resolves the recipient already entered',
+    () async {
+      final available = ValueNotifier(false);
+      addTearDown(available.dispose);
+      final accounts = ArkAccountsFacade((_) async => Ok([account]));
+      final cubit = SendArkCubit(
+        RecognizeArkAddressUsecase(accounts),
+        availability: available,
+      );
+      addTearDown(cubit.close);
+      await cubit.resolve(
+        input: address,
+        network: BitcoinNetwork.regtest,
+        coinControl: false,
+        sweep: false,
+        silentPayments: false,
+        multipleRecipients: false,
+      );
+      expect(cubit.state, isA<SendArkHidden>());
+      final ready = cubit.stream.firstWhere((state) => state is SendArkReady);
+      available.value = true;
+      expect(await ready, isA<SendArkReady>());
+      available.value = false;
+      expect(cubit.state, isA<SendArkHidden>());
+    },
+  );
   test(
     'late local account response cannot revive an older pasted recipient',
     () async {

@@ -51,10 +51,11 @@ use lwk_wollet::{
     elements::{
         self,
         pset::PartiallySignedTransaction,
-        Address as LwkAddress, AddressParams, AssetId, Script,
+        Address as LwkAddress, AddressParams, AssetId, OutPoint as LwkOutPoint, Script,
     },
     secp256k1, AddressResult, WalletTx, WalletTxOut,
 };
+use std::collections::HashSet;
 pub use std::collections::{BTreeMap, HashMap};
 use std::str::FromStr;
 pub use std::vec::Vec;
@@ -526,6 +527,60 @@ pub struct TxOutSecrets {
     pub asset_bf: String,
 }
 
+/// Public script and standard address of an output not unblinded by the wallet.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExternalTxOut {
+    pub vout: u32,
+    pub script_pubkey: String,
+    pub address: String,
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::*;
+
+    #[test]
+    fn history_recovers_only_addressable_external_outputs() {
+        let network = LiquidNetwork::Regtest;
+        let address = LwkAddress::from_str("ert1qw508d6qejxtdg4y5r3zarvary0c5xw7kuu73e0")
+            .unwrap();
+        let output = elements::TxOut {
+            script_pubkey: address.script_pubkey(),
+            ..Default::default()
+        };
+        let tx = elements::Transaction {
+            version: 2,
+            lock_time: elements::LockTime::ZERO,
+            input: vec![],
+            output: vec![
+                output.clone(),
+                output,
+                elements::TxOut::new_fee(26, AssetId::LIQUID_BTC),
+            ],
+        };
+        let txid = tx.txid();
+        let wallet_tx = WalletTx {
+            tx,
+            txid,
+            height: None,
+            balance: BTreeMap::new().into(),
+            fee: 26,
+            type_: "outgoing".into(),
+            timestamp: None,
+            inputs: vec![],
+            outputs: vec![None, None, None],
+        };
+        let projected = Tx::from_wallet(
+            &wallet_tx,
+            network,
+            &HashSet::from([LwkOutPoint::new(txid, 0)]),
+        );
+        assert_eq!(projected.external_outputs.len(), 1);
+        assert_eq!(projected.external_outputs[0].vout, 1);
+        assert_eq!(projected.external_outputs[0].address, address.to_string());
+    }
+}
+
 /// Transaction object returned by getTransactions.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tx {
@@ -534,6 +589,7 @@ pub struct Tx {
     pub balances: Balances,
     pub txid: String,
     pub outputs: Vec<TxOut>,
+    pub external_outputs: Vec<ExternalTxOut>,
     pub inputs: Vec<TxOut>,
     pub fee: u64,
     pub height: Option<u32>,
@@ -541,8 +597,12 @@ pub struct Tx {
     pub vsize: usize,
 }
 
-impl From<WalletTx> for Tx {
-    fn from(wallet_tx: WalletTx) -> Self {
+impl Tx {
+    pub(crate) fn from_wallet(
+        wallet_tx: &WalletTx,
+        network: LiquidNetwork,
+        cannot_unblind: &HashSet<LwkOutPoint>,
+    ) -> Self {
         let mut outputs: Vec<TxOut> = Vec::new();
         let mut inputs: Vec<TxOut> = Vec::new();
 
@@ -579,6 +639,30 @@ impl From<WalletTx> for Tx {
                 })
             }
         }
+        // LWK's wallet outputs omit recipients. Recover their standard address
+        // from the script; the original confidential address is not on chain.
+        let external_outputs = wallet_tx
+            .outputs
+            .iter()
+            .zip(&wallet_tx.tx.output)
+            .enumerate()
+            .filter_map(|(vout, (owned, output))| {
+                let vout = u32::try_from(vout).ok()?;
+                if owned.is_some()
+                    || output.is_fee()
+                    || cannot_unblind.contains(&LwkOutPoint::new(wallet_tx.txid, vout))
+                {
+                    return None;
+                }
+                let address =
+                    LwkAddress::from_script(&output.script_pubkey, None, network.address_params())?;
+                Some(ExternalTxOut {
+                    vout,
+                    script_pubkey: hex::encode(output.script_pubkey.as_bytes()),
+                    address: address.to_string(),
+                })
+            })
+            .collect();
         // let now = SystemTime::now();
         // let since_the_epoch = now.duration_since(UNIX_EPOCH).expect("Time went backwards");
         Tx {
@@ -586,6 +670,7 @@ impl From<WalletTx> for Tx {
             balances: Balances::from(AssetIdBTreeMapInt(wallet_tx.balance.as_ref().clone())),
             txid: wallet_tx.tx.txid().to_string().clone(),
             outputs: outputs,
+            external_outputs,
             inputs: inputs,
             fee: wallet_tx.fee,
             timestamp: wallet_tx.timestamp,

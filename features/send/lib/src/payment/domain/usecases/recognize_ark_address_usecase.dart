@@ -15,6 +15,7 @@ final class SendArkRequest {
 final class RecognizeArkAddressUsecase {
   final ArkAccountsFacade? _ark;
   const RecognizeArkAddressUsecase(this._ark);
+
   Future<Result<SendArkRequest?, SendFailure>> execute({
     required String input,
     required Network network,

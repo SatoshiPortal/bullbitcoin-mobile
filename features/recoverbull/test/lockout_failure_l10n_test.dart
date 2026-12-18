@@ -63,7 +63,7 @@ void main() {
           messages[i],
           contains(
             locale == 'fr'
-                ? 'réessayez dans $french.'
+                ? 'réessaie dans $french.'
                 : 'try again in $english.',
           ),
           reason: 'Retry delay: ${cases[i].$1}',

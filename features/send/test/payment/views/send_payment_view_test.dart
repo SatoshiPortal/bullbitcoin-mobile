@@ -1,5 +1,5 @@
 // Keep Send tests independent of the application namespace.
-import 'package:send/src/payment/views/send_payment_view.dart';
+import 'package:bull_ui/pages.dart' show SendPaymentPage;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -11,6 +11,7 @@ void main() {
     bool ready = false,
     VoidCallback? onContinue,
     Widget amount = const Text('Amount editor'),
+    Widget? summary,
   }) => MaterialApp(
     theme: ThemeData(
       extensions: testBullExtensions,
@@ -19,10 +20,8 @@ void main() {
     localizationsDelegates: bullUiLocalizationsDelegates,
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: Builder(
-      builder: (context) => SendPaymentView(
+      builder: (context) => SendPaymentPage(
         title: 'Send',
-        stepLabels: const ['Recipient', 'Amount', 'Confirm'],
-        stepSemanticLabel: (index, label) => 'Step ${index + 1}: $label',
         recipientLabel: 'To',
         recipient: const Text('Recipient editor'),
         amountLabel: 'Amount',
@@ -38,6 +37,7 @@ void main() {
         onMax: () {},
         onContinue: onContinue,
         recipientReady: ready,
+        recipientSummary: summary,
       ),
     ),
   );
@@ -47,33 +47,43 @@ void main() {
   ) async {
     var continued = false;
     await tester.pumpWidget(page());
-    expect(find.text('Amount'), findsOneWidget, reason: 'only the step bar');
-    expect(find.text('From'), findsNothing);
+    // Before a recipient there is only To: no amount and no wallet.
+    expect(find.text('TO'), findsOneWidget);
+    expect(find.text('FROM'), findsNothing);
     expect(find.text('Amount editor'), findsNothing);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
     expect(continued, isFalse);
     await tester.pumpWidget(
-      page(ready: true, onContinue: () => continued = true),
+      page(
+        ready: true,
+        onContinue: () => continued = true,
+        summary: const Text('To bc1qaq…ccyl'),
+      ),
     );
-    expect(find.text('Recipient editor'), findsOneWidget);
+    // Prototype `s-amount`: a "To …" line replaces the recipient field.
+    expect(find.text('Recipient editor'), findsNothing);
+    expect(find.text('TO'), findsNothing);
     expect(find.text('Amount editor'), findsOneWidget);
+    // Max is a link after the balance, under the amount.
     final maxAction = find.ancestor(
       of: find.text('MAX'),
-      matching: find.byType(BullFieldAction),
+      matching: find.byType(BullInlineTextButton),
+    );
+    expect(maxAction, findsOneWidget);
+    expect(
+      tester.getTopLeft(maxAction).dy,
+      greaterThan(tester.getBottomLeft(find.text('Amount editor')).dy),
+    );
+    // To, then the amount, then the paying wallet.
+    expect(
+      tester.getTopLeft(find.text('Amount editor')).dy,
+      greaterThan(tester.getBottomLeft(find.text('To bc1qaq…ccyl')).dy),
     );
     expect(
-      tester.getBottomRight(maxAction).dx,
-      tester.view.physicalSize.width / tester.view.devicePixelRatio - 24,
+      tester.getTopLeft(find.text('Wallet picker')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Amount editor')).dy),
     );
-    expect(
-      tester.getTopLeft(find.text('From')).dy,
-      greaterThan(tester.getBottomLeft(find.text('Recipient editor')).dy),
-    );
-    expect(
-      tester.getBottomLeft(find.text('Wallet picker')).dy,
-      lessThan(tester.getTopLeft(find.text('Amount').last).dy),
-    );
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.bySemanticsLabel('Continue'));
     expect(continued, isTrue);
   });
 
@@ -83,17 +93,20 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(page(ready: true, onContinue: () {}));
-    expect(find.text('Advanced settings'), findsOneWidget);
+    // Advanced settings live on the recipient step (prototype `s-manual`).
+    await tester.pumpWidget(page(onContinue: () {}));
+    expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pumpAndSettle();
-    expect(find.text('Advanced settings'), findsNothing);
-    expect(tester.getBottomLeft(find.text('Continue')).dy, lessThan(544));
-    expect(
-      tester.getBottomLeft(find.text('Balance 1,250,000 sats')).dy,
-      lessThan(tester.getTopLeft(find.text('Continue')).dy),
-    );
+    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
+    expect(tester.getBottomLeft(find.text('CONTINUE')).dy, lessThan(544));
     expect(tester.takeException(), isNull);
+
+    // The amount step ends on From and its button (prototype `s-amount`).
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpWidget(page(ready: true, onContinue: () {}));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
   });
 
   testWidgets('tapping outside the amount closes the keyboard', (tester) async {
@@ -105,7 +118,7 @@ void main() {
     await tester.tap(find.byType(TextField));
     await tester.pump();
     expect(focus.hasFocus, isTrue);
-    await tester.tap(find.text('From'));
+    await tester.tap(find.text('Wallet picker'));
     await tester.pump();
     expect(focus.hasFocus, isFalse);
   });

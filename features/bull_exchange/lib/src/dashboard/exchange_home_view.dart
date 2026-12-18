@@ -25,8 +25,6 @@ class ExchangeHomeView extends StatelessWidget {
 
   final Exchange Function() exchange;
   final Preferences Function() preferences;
-  final String brandAsset;
-  final String settingsAsset;
   final Future<void> Function() refreshAccount;
   final Future<void> Function() stopDca;
   final VoidCallback onOpenDca;
@@ -36,16 +34,14 @@ class ExchangeHomeView extends StatelessWidget {
   final VoidCallback onHomeRefresh;
   final VoidCallback onOpenSettings;
 
-  /// The quick action row the host provides, as on Wallet Home.
-  final Widget Function(BuildContext) quickActions;
+  /// The shortcuts row the host provides, as on Wallet Home.
+  final Widget Function(BuildContext) shortcuts;
   final VoidCallback onExit;
 
   const ExchangeHomeView({
     required this.watchDashboard,
     required this.exchange,
     required this.preferences,
-    required this.brandAsset,
-    required this.settingsAsset,
     required this.refreshAccount,
     required this.stopDca,
     required this.onOpenDca,
@@ -54,7 +50,7 @@ class ExchangeHomeView extends StatelessWidget {
     required this.homeCards,
     required this.onHomeRefresh,
     required this.onOpenSettings,
-    required this.quickActions,
+    required this.shortcuts,
     required this.onExit,
     super.key,
   });
@@ -120,18 +116,11 @@ class ExchangeHomeView extends StatelessWidget {
       onExit: onExit,
       onOpenSettings: onOpenSettings,
       top: ExchangeHomeTopSection(
-        actions: quickActions(context),
+        actions: shortcuts(context),
         balances: state.displayBalances,
       ),
       chartVisible: BitcoinPriceFeature.watchChartVisible,
       onHideChart: BitcoinPriceFeature.hideChart,
-      brand: Image.asset(brandAsset, width: 40, height: 40),
-      settingsIcon: Image.asset(
-        settingsAsset,
-        width: 32,
-        height: 32,
-        color: context.appColors.onPrimary,
-      ),
       cards: [
         if (getUserSummaryFailure != null)
           BullInfoCard(

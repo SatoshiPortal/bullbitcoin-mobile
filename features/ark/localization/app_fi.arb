@@ -1,0 +1,16 @@
+{
+  "@@locale": "fi",
+  "detailsDate": "Päivämäärä",
+  "detailsPayment": "Ark-maksu",
+  "detailsPaymentSent": "Ark-maksu lähetetty",
+  "detailsExpectedCredit": "Odotettu hyvitys",
+  "detailsShare": "Jaa",
+  "detailsViewInExplorer": "Näytä selaimessa",
+  "sendReviewFees": "Maksut",
+  "sendTotalDebited": "Kokonaisveloitus",
+  "txDetailsFeeDetails": "Kulujen erittely",
+  "txDetailsTotalFees": "Kokonaiskulut",
+  "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
+  "txDetailsNetworkFee": "Verkkokulut",
+  "txDetailsFees": "Maksut"
+}

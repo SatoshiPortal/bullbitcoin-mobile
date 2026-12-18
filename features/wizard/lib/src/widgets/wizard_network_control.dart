@@ -5,14 +5,15 @@ import 'package:bull_ui/bull_ui.dart'
         BullPickerChip,
         BullPickerItem,
         BullSectionHeader,
+        BullSevenTapAction,
         BullSettingsEntryItem,
+        BullSnackBar,
         BullSwitch,
         Gap,
         BullSpacing;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart'
-    show SettingsLocalizations, SevenTapUnlocker;
+import 'package:settings/settings.dart' show SettingsLocalizations;
 
 /// The welcome logo, whose seven taps toggle the superuser mode.
 ///
@@ -39,12 +40,18 @@ class WizardNetworkControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = SettingsLocalizations.of(context);
-    return SevenTapUnlocker(
+    return BullSevenTapAction(
       semanticsIdentifier: 'wizard.superuser.unlock',
-      tapsReachedMessage: unlocked
-          ? loc.settingsSuperuserModeDisabledMessage
-          : loc.settingsSuperuserModeUnlockedMessage,
-      onRequiredTaps: onToggled,
+      label: loc.onboardingBullBitcoin,
+      onActivated: () {
+        onToggled();
+        BullSnackBar.show(
+          context,
+          message: unlocked
+              ? loc.settingsSuperuserModeDisabledMessage
+              : loc.settingsSuperuserModeUnlockedMessage,
+        );
+      },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: Align(
@@ -84,7 +91,7 @@ Future<bool> confirmDeveloperNetwork(BuildContext context) async {
 /// The Screen Privacy and Network section appended to the settings step once
 /// the superuser mode is unlocked. A pre-initialization choice; no application
 /// services are opened here.
-class WizardSuperuserOptions extends StatelessWidget {
+class WizardSuperuserOptions extends StatefulWidget {
   const WizardSuperuserOptions({
     super.key,
     required this.screenPrivacy,
@@ -93,6 +100,10 @@ class WizardSuperuserOptions extends StatelessWidget {
     required this.onNetworkPicked,
     required this.allowDeveloperNetwork,
     required this.title,
+    required this.dataBackup,
+    required this.onDataBackupPicked,
+    required this.dataBackupTitle,
+    required this.dataBackupDetail,
     @visibleForTesting
     this.regtestProfileResolver = RegtestProfile.fromBuildEnvironment,
   });
@@ -107,7 +118,41 @@ class WizardSuperuserOptions extends StatelessWidget {
 
   /// Section header naming the superuser rows.
   final String title;
+
+  /// The Data backup switch, offered only once a developer network is chosen:
+  /// the module applies it after startup, where superuser and the developer
+  /// network are what make it effective.
+  final bool dataBackup;
+  final ValueChanged<bool> onDataBackupPicked;
+  final String dataBackupTitle;
+  final String dataBackupDetail;
   final RegtestProfile? Function() regtestProfileResolver;
+
+  @override
+  State<WizardSuperuserOptions> createState() => _WizardSuperuserOptionsState();
+}
+
+class _WizardSuperuserOptionsState extends State<WizardSuperuserOptions> {
+  final _dataBackupKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(WizardSuperuserOptions oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Only a row that appears while the step is open is brought into view:
+    // opening the step with the network already chosen keeps its top.
+    if (oldWidget.network == Environment.mainnet &&
+        widget.network != Environment.mainnet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = _dataBackupKey.currentContext;
+        if (!mounted || row == null) return;
+        Scrollable.ensureVisible(
+          row,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: const Duration(milliseconds: 200),
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +161,7 @@ class WizardSuperuserOptions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Gap(BullSpacing.lg),
-        BullSectionHeader(title: title),
+        BullSectionHeader(title: widget.title),
         BullListGroup(
           children: [
             MergeSemantics(
@@ -127,13 +172,13 @@ class WizardSuperuserOptions extends StatelessWidget {
                   title: loc.settingsScreenPrivacyTitle,
                   contentPadding: EdgeInsets.zero,
                   trailing: BullSwitch(
-                    value: screenPrivacy,
-                    onChanged: onScreenPrivacyPicked,
+                    value: widget.screenPrivacy,
+                    onChanged: widget.onScreenPrivacyPicked,
                   ),
                 ),
               ),
             ),
-            if (allowDeveloperNetwork)
+            if (widget.allowDeveloperNetwork)
               Semantics(
                 identifier: 'wizard.network.selector',
                 child: BullSettingsEntryItem(
@@ -142,7 +187,7 @@ class WizardSuperuserOptions extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   trailing: BullPickerChip<Environment>(
                     tooltip: loc.networkSelectorTitle,
-                    value: network,
+                    value: widget.network,
                     items: [
                       BullPickerItem(
                         value: Environment.mainnet,
@@ -152,13 +197,30 @@ class WizardSuperuserOptions extends StatelessWidget {
                         value: Environment.testnet,
                         label: loc.electrumTestnet,
                       ),
-                      if (regtestProfileResolver() != null)
+                      if (widget.regtestProfileResolver() != null)
                         BullPickerItem(
                           value: Environment.regtest,
                           label: loc.electrumRegtest,
                         ),
                     ],
-                    onChanged: onNetworkPicked,
+                    onChanged: widget.onNetworkPicked,
+                  ),
+                ),
+              ),
+            if (widget.network != Environment.mainnet)
+              Semantics(
+                key: _dataBackupKey,
+                identifier: 'wizard.data_backup',
+                child: BullSettingsEntryItem(
+                  icon: Icons.cloud_upload_outlined,
+                  title: widget.dataBackupTitle,
+                  subtitle: widget.dataBackupDetail,
+                  subtitleMaxLines: 4,
+                  contentPadding: EdgeInsets.zero,
+                  trailing: BullSwitch(
+                    value: widget.dataBackup,
+                    semanticLabel: widget.dataBackupTitle,
+                    onChanged: widget.onDataBackupPicked,
                   ),
                 ),
               ),

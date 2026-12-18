@@ -1,4 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem, BullSwitch;
+import 'package:bull_ui/pages.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/widgets/error_reporting_confirmation_bottom_sheet.dart';
@@ -26,14 +26,13 @@ class ErrorReportingConsentTile extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: BullSettingsEntryItem(
-      icon: Icons.bug_report_outlined,
-      contentPadding: contentPadding,
-      title: title ?? context.loc.errorReportingConsentTitle,
-      subtitle: subtitle ?? context.loc.errorReportingConsentDescription,
-      trailing: BullSwitch(value: value, onChanged: onChanged),
-    ),
+  Widget build(BuildContext context) => PermissionConsentRow(
+    icon: Icons.bug_report_outlined,
+    contentPadding: contentPadding,
+    title: title ?? context.loc.errorReportingConsentTitle,
+    subtitle: subtitle ?? context.loc.errorReportingConsentDescription,
+    value: value,
+    onChanged: onChanged,
   );
 }
 

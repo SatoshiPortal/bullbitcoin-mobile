@@ -1,4 +1,5 @@
 import 'package:atlas/viewer/atlas_viewer.dart';
+import 'package:atlas/frames/atlas_theme_control.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,10 +56,8 @@ class _AtlasAppState extends State<AtlasApp> {
   late final String? _initialEntryId =
       widget.initialEntryId ?? atlasEntryIdFromUri(Uri.base);
 
-  void _toggleTheme() => setState(
-    () => _themeType = _themeType == AppThemeType.light
-        ? AppThemeType.dark
-        : AppThemeType.light,
+  void _setDark(bool dark) => setState(
+    () => _themeType = dark ? AppThemeType.dark : AppThemeType.light,
   );
 
   @override
@@ -67,10 +66,13 @@ class _AtlasAppState extends State<AtlasApp> {
       title: 'Bull Bitcoin app atlas',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.themeData(_themeType),
-      home: AtlasViewer(
-        themeType: _themeType,
-        onToggleTheme: _toggleTheme,
-        initialEntryId: _initialEntryId,
+      home: AtlasThemeControl(
+        setDark: _setDark,
+        child: AtlasViewer(
+          themeType: _themeType,
+          onToggleTheme: () => _setDark(_themeType == AppThemeType.light),
+          initialEntryId: _initialEntryId,
+        ),
       ),
     );
   }

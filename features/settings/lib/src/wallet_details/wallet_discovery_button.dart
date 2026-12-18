@@ -2,7 +2,9 @@ import '../../generated/l10n/settings_localizations.dart';
 import 'presentation/wallet_details_failure_l10n.dart';
 import 'presentation/wallet_discovery_cubit.dart';
 
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BuildContext, StatelessWidget, Widget;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WalletDiscoveryButton extends StatelessWidget {
@@ -14,29 +16,19 @@ class WalletDiscoveryButton extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<WalletDiscoveryCubit, WalletDiscoveryState>(
         builder: (context, state) {
-          final running = state is WalletDiscoveryRunning;
-          return Column(
-            children: [
-              BullButton.primary(
-                label: SettingsLocalizations.of(context).walletDiscoveryButton,
-                onPressed: (running)
-                    ? null
-                    : () => context.read<WalletDiscoveryCubit>().discover(
-                        walletId,
-                      ),
+          final loc = SettingsLocalizations.of(context);
+          return WalletDiscoveryControl(
+            label: loc.walletDiscoveryButton,
+            running: state is WalletDiscoveryRunning,
+            message: switch (state) {
+              WalletDiscoverySucceeded() => loc.walletDiscoverySucceeded,
+              WalletDiscoveryFailed(:final failure) => failure.toTranslated(
+                context,
               ),
-              BullFadingLinearProgress(trigger: running),
-              if (state is WalletDiscoverySucceeded)
-                BullText(
-                  SettingsLocalizations.of(context).walletDiscoverySucceeded,
-                  style: context.bullType.body,
-                ),
-              if (state case WalletDiscoveryFailed(:final failure))
-                BullText(
-                  failure.toTranslated(context),
-                  style: context.bullType.body,
-                ),
-            ],
+              _ => null,
+            },
+            onScan: () =>
+                context.read<WalletDiscoveryCubit>().discover(walletId),
           );
         },
       );

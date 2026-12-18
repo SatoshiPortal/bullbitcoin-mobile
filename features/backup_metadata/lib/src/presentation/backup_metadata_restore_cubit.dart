@@ -87,6 +87,9 @@ final class BackupMetadataRestoreCubit
     current: (backups) => backups.every((backup) => backup.scope.isCurrent),
   );
 
+  void showFolderCopies(List<DiscoveredBackup> copies) =>
+      emit(BackupMetadataRestoreDiscovered(List.unmodifiable(copies)));
+
   Future<void> preview(DiscoveredBackup backup) => _perform(
     () => _preview.execute(backup),
     (plan) => BackupMetadataRestorePreview(backup, plan, MergeChoices({})),

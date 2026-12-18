@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Impossibile caricare le impostazioni del trasferimento automatico",
   "app__autoswapUpdateSettingsError_apple": "Impossibile aggiornare le impostazioni del trasferimento automatico",
   "app__confirmLogoutMessage_apple": "Vuoi davvero uscire dal tuo account Bull Bitcoin? Dovrai accedere di nuovo per usare le funzioni dell'account.",
-  "app__notLoggedInMessage_apple": "Accedi al tuo account Bull Bitcoin per aprire le impostazioni dell'account.",
   "app__sendSubmarineSwap_apple": "Trasferimento submarine",
   "app__sendInitiatingSwap_apple": "Avvio del trasferimento…",
   "app__sendSwapDetails_apple": "Dettagli del trasferimento",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Frase mnemonica dei trasferimenti",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Eliminare la frase mnemonica dei trasferimenti?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Questa operazione rimuove la chiave master dei trasferimenti dall'archivio sicuro. Verrà ricavata di nuovo dalla frase di recupero del portafoglio la prossima volta che l'app ne avrà bisogno, con la stessa impronta. I trasferimenti in corso non vengono toccati.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Frase mnemonica dei trasferimenti",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Eliminare la frase mnemonica dei trasferimenti?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Impostazioni di trasferimento automatico",
   "settings__settingsExchangeTitle_apple": "Account",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Trasferimento automatico",
-  "settings__settingsPayjoinExchangeSection_apple": "Con l'account Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "Con l'account Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Account",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Funzioni dell'account",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Disattivare le funzioni dell'account?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Impossibile leggere le credenziali dell'account. Riprova o ripristina l'accesso all'account.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Impossibile leggere le impostazioni di accesso all'account. Riprova o ripristinale.",
+  "bull_exchange__exchangeAccessReset_apple": "Ripristina l'accesso all'account",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "La disconnessione non è stata completata. Completa la disconnessione prima di attivare le funzioni dell'account."
 }

@@ -11,7 +11,14 @@ import 'package:bull_ark/src/presentation/ark_claim_recovery_cubit.dart';
 import 'package:bull_ark/src/views/ark_claim_recovery_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullDetailsTable, BullDetailsTableItem;
+    show
+        BullAmountHero,
+        BullAmountScope,
+        BullAmountSign,
+        BullAmountSnapshot,
+        BullCopyValue,
+        BullDetailsSkeleton,
+        bullShortIdentifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -57,9 +64,17 @@ ArkClaimRecoveryCubit controller(Client client) {
   );
 }
 
-Widget app(ArkClaimRecoveryCubit cubit) => MaterialApp(
+Widget app(ArkClaimRecoveryCubit cubit, {bool hidden = false}) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  home: ArkClaimRecoveryView(cubit: cubit),
+  home: BullAmountScope(
+    snapshot: BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: hidden,
+      isReady: true,
+    ),
+    writeUnit: (_) async => false,
+    child: ArkClaimRecoveryView(cubit: cubit),
+  ),
 );
 void main() {
   testWidgets('opening displays saved fee and destination without submitting', (
@@ -69,29 +84,34 @@ void main() {
     final cubit = controller(client);
     await tester.pumpWidget(app(cubit));
     await tester.pumpAndSettle();
-    expect(find.text(txid), findsOneWidget);
-    expect(find.text('saved-public-destination'), findsOneWidget);
-    expect(find.text('900'), findsOneWidget);
-    expect(find.text('100'), findsOneWidget);
+    expect(find.text(bullShortIdentifier(txid)), findsOneWidget);
+    expect(
+      tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+      txid,
+    );
+    expect(
+      find.text(bullShortIdentifier('saved-public-destination')),
+      findsOneWidget,
+    );
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect((hero.amount, hero.sign), ('900', BullAmountSign.credit));
+    expect(find.text('−100 sats'), findsOneWidget);
     expect(find.text('Net amount (sats)'), findsOneWidget);
-    expect(find.text('Fee (sats)'), findsOneWidget);
-    final rows = tester
-        .widget<BullDetailsTable>(find.byType(BullDetailsTable))
-        .items
-        .whereType<BullDetailsTableItem>();
-    expect(
-      rows.singleWhere((row) => row.label == 'Net amount (sats)').displayValue,
-      '900',
-    );
-    expect(
-      rows.singleWhere((row) => row.label == 'Fee (sats)').displayValue,
-      '100',
-    );
+    expect(find.bySemanticsLabel('Fees: −100 sats'), findsOneWidget);
     expect(client.calls, ['read']);
     await tester.pumpWidget(app(cubit));
     await tester.pumpAndSettle();
     expect(client.calls, ['read']);
     await cubit.close();
+  });
+  testWidgets('a saved claim keeps its credit and fee private', (tester) async {
+    final cubit = controller(Client()..snapshot = Ok(journal()));
+    addTearDown(cubit.close);
+    await tester.pumpWidget(app(cubit, hidden: true));
+    await tester.pumpAndSettle();
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect((hero.amount, hero.sign), ('••••', BullAmountSign.none));
+    expect(find.bySemanticsLabel('Fees: ••••'), findsOneWidget);
   });
   testWidgets(
     'double confirmation and lost response never automatically resubmit',
@@ -100,7 +120,7 @@ void main() {
       final cubit = controller(client);
       await tester.pumpWidget(app(cubit));
       await tester.pumpAndSettle();
-      final confirm = find.text('Resubmit this signed claim');
+      final confirm = find.bySemanticsLabel('Resubmit this signed claim');
       await tester.ensureVisible(confirm);
       await tester.tap(confirm);
       await tester.pump();
@@ -118,15 +138,18 @@ void main() {
         const Err(ArkOutcomeUnknownFailure('original-claim')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Resubmit this signed claim'), findsNothing);
+      expect(find.bySemanticsLabel('Resubmit this signed claim'), findsNothing);
       expect(client.calls, ['read', 'submit']);
-      final refresh = find.text('Refresh');
+      final refresh = find.bySemanticsLabel('Refresh');
       await tester.ensureVisible(refresh);
       await tester.tap(refresh);
       await tester.pumpAndSettle();
       expect(client.calls, ['read', 'submit', 'read']);
       expect(client.commands, hasLength(1));
-      expect(find.text('Resubmit this signed claim'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Resubmit this signed claim'),
+        findsOneWidget,
+      );
       await cubit.close();
     },
   );
@@ -137,7 +160,7 @@ void main() {
       final cubit = controller(client);
       await tester.pumpWidget(app(cubit));
       await tester.pumpAndSettle();
-      final confirm = find.text('Resubmit this signed claim');
+      final confirm = find.bySemanticsLabel('Resubmit this signed claim');
       await tester.ensureVisible(confirm);
       await tester.tap(confirm);
       client.pending.complete(Ok(saved(status: ArkOperationStatus.conflicted)));
@@ -148,7 +171,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Resubmit this signed claim'), findsNothing);
+      expect(find.bySemanticsLabel('Resubmit this signed claim'), findsNothing);
       expect(client.commands, hasLength(1));
       await cubit.close();
     },
@@ -161,7 +184,7 @@ void main() {
     final cubit = controller(client);
     await tester.pumpWidget(app(cubit));
     await tester.pumpAndSettle();
-    expect(find.text('Resubmit this signed claim'), findsNothing);
+    expect(find.bySemanticsLabel('Resubmit this signed claim'), findsNothing);
     expect(client.calls, ['read']);
     await cubit.close();
   });
@@ -196,7 +219,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Review saved claim'));
       await tester.pumpAndSettle();
-      expect(find.text(txid), findsOneWidget);
+      expect(find.text(bullShortIdentifier(txid)), findsOneWidget);
       expect(client.calls, ['read']);
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
@@ -255,7 +278,9 @@ void main() {
         '/ark/claim-recovery',
         extra: ArkClaimRecoveryEntry(account(), 'original-claim'),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(BullDetailsSkeleton), findsOneWidget);
       final originalController = tester
           .widget<ArkClaimRecoveryView>(find.byType(ArkClaimRecoveryView))
           .cubit;
@@ -272,12 +297,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(originalController.isClosed, true);
       expect(first.arguments, [account(), other]);
-      expect(find.text('saved-public-destination'), findsNothing);
-      expect(find.text('other-account-destination'), findsOneWidget);
+      expect(
+        find.text(bullShortIdentifier('saved-public-destination')),
+        findsNothing,
+      );
+      expect(
+        find.text(bullShortIdentifier('other-account-destination')),
+        findsOneWidget,
+      );
       first.firstRead.complete(Ok(journal()));
       await tester.pumpAndSettle();
-      expect(find.text('saved-public-destination'), findsNothing);
-      expect(find.text('other-account-destination'), findsOneWidget);
+      expect(
+        find.text(bullShortIdentifier('saved-public-destination')),
+        findsNothing,
+      );
+      expect(
+        find.text(bullShortIdentifier('other-account-destination')),
+        findsOneWidget,
+      );
       final accountController = tester
           .widget<ArkClaimRecoveryView>(find.byType(ArkClaimRecoveryView))
           .cubit;
@@ -290,8 +327,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(accountController.isClosed, true);
       expect(second.arguments, [other]);
-      expect(find.text('other-account-destination'), findsNothing);
-      expect(find.text('second-client-destination'), findsOneWidget);
+      expect(
+        find.text(bullShortIdentifier('other-account-destination')),
+        findsNothing,
+      );
+      expect(
+        find.text(bullShortIdentifier('second-client-destination')),
+        findsOneWidget,
+      );
       expect(first.calls, ['read', 'read']);
       expect(second.calls, ['read']);
       expect(first.commands, isEmpty);

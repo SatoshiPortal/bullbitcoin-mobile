@@ -166,5 +166,9 @@
   "silentHeaderValidationInvalidChain": "Electrum-Server liefert eine falsche Blockchain",
   "silentHeaderValidationInvalidChainDetail": "Dieser Server folgt nicht der echten Bitcoin-Blockchain. Wechsle in den Einstellungen zu einem anderen Electrum-Server.",
   "copiedToClipboard": "In die Zwischenablage kopiert",
-  "silentFailurePassphraseUnsupported": "Silent Payments ist für eine Wallet mit Passphrase nicht verfügbar."
+  "silentFailurePassphraseUnsupported": "Silent Payments ist für eine Wallet mit Passphrase nicht verfügbar.",
+  "silentIncomingPayment": "Eingehende Zahlung",
+  "silentShare": "Teilen",
+  "silentTransactionStatus": "Status",
+  "silentNetworkName": "Silent Payments"
 }

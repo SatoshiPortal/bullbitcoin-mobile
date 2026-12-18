@@ -15,8 +15,8 @@ class BullBottomSheet extends StatelessWidget {
   final Widget child;
 
   /// Present [child] as a modal bottom sheet.
-  /// With [avoidKeyboard], inset the sheet above the IME. Leave it off when
-  /// [child] already consumes viewInsets to avoid adding the inset twice.
+  /// With [avoidKeyboard], the route applies and consumes the bottom IME
+  /// inset. Leave it off to let the sheet content handle the inset instead.
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,
@@ -34,14 +34,7 @@ class BullBottomSheet extends StatelessWidget {
     final sheet = BullBottomSheet(child: child);
     final topPadding = EdgeInsets.only(top: shape.side.width);
     final content = avoidKeyboard
-        ? Builder(
-            builder: (context) => Padding(
-              padding: topPadding.copyWith(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
-              ),
-              child: sheet,
-            ),
-          )
+        ? _KeyboardInsetPadding(topPadding: topPadding, child: sheet)
         : Padding(padding: topPadding, child: sheet);
     return navigator.push(
       _BullSheetRoute<T>(
@@ -96,6 +89,27 @@ class BullBottomSheet extends StatelessWidget {
           ),
           Flexible(child: child),
         ],
+      ),
+    );
+  }
+}
+
+/// Keep the IME padding at the route boundary without republishing the
+/// consumed inset to sheet content on each keyboard animation tick.
+final class _KeyboardInsetPadding extends StatelessWidget {
+  final EdgeInsets topPadding;
+  final Widget child;
+
+  const _KeyboardInsetPadding({required this.topPadding, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: topPadding.copyWith(bottom: media.viewInsets.bottom),
+      child: MediaQuery(
+        data: media.copyWith(viewInsets: media.viewInsets.copyWith(bottom: 0)),
+        child: child,
       ),
     );
   }

@@ -1212,7 +1212,6 @@
       }
     }
   },
-  "notLoggedInMessage": "Пожалуйста, войдите в свою учетную запись Bull Bitcoin, чтобы получить доступ к настройкам обмена.",
   "swapTotalFees": "Итого ",
   "receiveContinue": "Продолжить",
   "testBackupLastKnownVault": "Last Known Encrypted {timestamp}",
@@ -1340,8 +1339,6 @@
   "autoswapSelectWallet": "Выберите биткойн-кошелек",
   "autoswapRecipientWalletRequired": "*",
   "importWatchOnlyCancel": "Отмена",
-  "logoutConfirmationCancel": "Отмена",
-  "logoutConfirmationLogout": "Выйти",
   "autoswapInfoSettingsButton": "Настройка",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"

@@ -1,4 +1,13 @@
 {
+  "settingsOpenExperimentalFeature": "Open {feature}",
+  "@settingsOpenExperimentalFeature": {
+    "description": "Accessibility label for opening an experimental feature, distinct from its on/off switch.",
+    "placeholders": {"feature": {"type": "String"}}
+  },
+  "settingsSilentExperimentalOffTitle": "Turn off Silent Payments?",
+  "@settingsSilentExperimentalOffTitle": {"description": "Confirmation title when turning off just Silent Payments."},
+  "settingsSilentExperimentalOffMessage": "Your Silent Payments wallet will be revoked and scanning will stop.",
+  "@settingsSilentExperimentalOffMessage": {"description": "Explanation when turning off just Silent Payments."},
   "@@locale": "en",
   "translationWarningTitle": "AI-Generated Translations",
   "@translationWarningTitle": {
@@ -152,7 +161,7 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "settingsTermsOfServiceTitle": "Terms of Service",
+  "settingsTermsOfServiceTitle": "Terms of service",
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
@@ -160,7 +169,7 @@
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
   },
-  "settingsServiceStatusTitle": "Service Status",
+  "settingsServiceStatusTitle": "Status",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -192,11 +201,11 @@
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
   },
-  "walletSettingsImportWalletTitle": "Import Wallet",
+  "walletSettingsImportWalletTitle": "Add a wallet",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "Broadcast Transaction",
+  "bitcoinSettingsBroadcastTransactionTitle": "Broadcast a transaction",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -212,11 +221,11 @@
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
   },
-  "appSettingsDevModeTitle": "Dev Mode",
+  "appSettingsDevModeTitle": "Experimental features",
   "@appSettingsDevModeTitle": {
     "description": "Title for the developer mode toggle in app settings"
   },
-  "exchangeTestnetBasicAuthTitle": "Testnet exchange credentials",
+  "exchangeTestnetBasicAuthTitle": "Exchange testnet credentials",
   "@exchangeTestnetBasicAuthTitle": {
     "description": "Title for the testnet exchange basic auth credentials tile and dialog"
   },
@@ -272,7 +281,7 @@
   "@backupSettingsRecoverBullSettings": {
     "description": "Button text for Recoverbull"
   },
-  "transactionHistoryTitle": "Transaction History",
+  "transactionHistoryTitle": "Transaction history",
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"
   },
@@ -288,7 +297,7 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "torSettingsTitle": "Tor Settings",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -392,10 +401,6 @@
   "@settingsPaymentAnimationsTitle": {
     "description": "Settings entry title for the toggle that enables payment progress animations"
   },
-  "settingsPaymentAnimationsSubtitle": "When off, payments open their details directly.",
-  "@settingsPaymentAnimationsSubtitle": {
-    "description": "Subtitle of the payment animations toggle: when off, the app opens the transaction details directly"
-  },
   "settingsSearchPaymentAnimationsKeywords": "payment animation|animation|progress animation|transaction details|reduce motion",
   "@settingsSearchPaymentAnimationsKeywords": {
     "description": "Pipe-separated search keywords for the payment animations setting"
@@ -420,7 +425,7 @@
   "@settingsSearchStartBackupKeywords": {
     "description": "Pipe-separated search aliases for Start Backup. Search metadata; not displayed."
   },
-  "settingsSearchRecoverbullKeywords": "encrypted backup|cloud backup|encrypted vault|vault recovery",
+  "settingsSearchRecoverbullKeywords": "RecoverBull|encrypted backup|cloud backup|encrypted vault|vault recovery",
   "@settingsSearchRecoverbullKeywords": {
     "description": "Pipe-separated search aliases for Recoverbull. Search metadata; not displayed."
   },
@@ -496,7 +501,7 @@
   "@settingsSearchLogsKeywords": {
     "description": "Pipe-separated search aliases for Logs. Search metadata; not displayed."
   },
-  "settingsSearchDevModeKeywords": "developer mode|development settings|debug mode|advanced testing",
+  "settingsSearchDevModeKeywords": "dev mode|developer mode|development settings|debug mode|advanced testing",
   "@settingsSearchDevModeKeywords": {
     "description": "Pipe-separated search aliases for Dev Mode. Search metadata; not displayed."
   },
@@ -540,11 +545,11 @@
   "@bitcoinSettingsAutoTransferTitle": {
     "description": "Bitcoin settings list entry for automatic transfers"
   },
-  "bitcoinSettingsElectrumServerTitle": "Electrum Server",
+  "bitcoinSettingsElectrumServerTitle": "Electrum servers",
   "@bitcoinSettingsElectrumServerTitle": {
     "description": "Bitcoin settings list entry for Electrum server configuration"
   },
-  "bitcoinSettingsMempoolServerTitle": "Mempool Server",
+  "bitcoinSettingsMempoolServerTitle": "Mempool server",
   "@bitcoinSettingsMempoolServerTitle": {
     "description": "Bitcoin settings list entry for Mempool server configuration"
   },
@@ -632,9 +637,9 @@
   "@settingsSearchSwapRestoreKeywords": {
     "description": "Pipe-separated search keywords for the swap restore row"
   },
-  "quickActionsSettingsTitle": "Quick Actions",
+  "quickActionsSettingsTitle": "Shortcuts",
   "@quickActionsSettingsTitle": {
-    "description": "Optional exchange access or wallet quick action setting."
+    "description": "Settings entry for customizing the wallet shortcuts."
   },
   "electrumRegtest": "Regtest",
   "@electrumRegtest": {
@@ -684,9 +689,7 @@
   "@settingsSearchPermissionsKeywords": {
     "description": "Pipe-separated search aliases for the permissions screen. Search metadata; not displayed."
   },
-  "amountInputBitcoin": "Bitcoin",
-  "@amountInputBitcoin": {},
-  "amountInputTitle": "Enter amounts in",
+  "amountInputTitle": "Amount input",
   "@amountInputTitle": {},
   "statisticsConsentTitle": "Share usage statistics",
   "@statisticsConsentTitle": {},
@@ -699,5 +702,121 @@
   "errorReportingConsentTitle": "Send error reports",
   "@errorReportingConsentTitle": {},
   "errorReportingConsentDescription": "Send anonymized error reports and diagnostic logs to help fix issues.",
-  "@errorReportingConsentDescription": {}
+  "@errorReportingConsentDescription": {},
+  "settingsAboutTitle": "About",
+  "@settingsAboutTitle": {
+    "description": "Settings page copy: About"
+  },
+  "settingsAppearanceSection": "Appearance",
+  "@settingsAppearanceSection": {
+    "description": "Settings page copy: Appearance"
+  },
+  "settingsBitcoinUnitTitle": "Bitcoin unit",
+  "@settingsBitcoinUnitTitle": {
+    "description": "Settings page copy: Bitcoin unit"
+  },
+  "settingsDangerZoneTitle": "Danger Zone",
+  "@settingsDangerZoneTitle": {
+    "description": "Settings page copy: Danger Zone"
+  },
+  "settingsDataBackupTitle": "Data backup",
+  "@settingsDataBackupTitle": {
+    "description": "Settings page copy: Data backup"
+  },
+  "settingsDeveloperNetworkSection": "Developer network",
+  "@settingsDeveloperNetworkSection": {
+    "description": "Settings page copy: Developer network"
+  },
+  "settingsEncryptedVaultTitle": "Encrypted vault",
+  "@settingsEncryptedVaultTitle": {
+    "description": "Settings page copy: Encrypted vault"
+  },
+  "settingsExperimentalOffMessage": "The app returns to Mainnet. Silent Payments will be revoked. Your other choices are kept.",
+  "@settingsExperimentalOffMessage": {
+    "description": "Settings page copy: The app returns to Mainnet. Silent Payments will be revoked. Your other choices are kept."
+  },
+  "settingsExperimentalOffTitle": "Turn off experimental features?",
+  "@settingsExperimentalOffTitle": {
+    "description": "Settings page copy: Turn off experimental features?"
+  },
+  "settingsExperimentalSection": "Experimental",
+  "@settingsExperimentalSection": {
+    "description": "Settings page copy: Experimental"
+  },
+  "settingsExperimentalTurnOff": "Turn off",
+  "@settingsExperimentalTurnOff": {
+    "description": "Settings page copy: Turn off"
+  },
+  "settingsGeneralSection": "General",
+  "@settingsGeneralSection": {
+    "description": "Settings page copy: General"
+  },
+  "settingsMoneyBackupSection": "Money backup",
+  "@settingsMoneyBackupSection": {
+    "description": "Settings page copy: Money backup"
+  },
+  "settingsNotesHistorySection": "Notes & history",
+  "@settingsNotesHistorySection": {
+    "description": "Former Backup section name retained for settings search"
+  },
+  "settingsPaymentsSection": "Payments",
+  "@settingsPaymentsSection": {
+    "description": "Settings page copy: Payments"
+  },
+  "settingsRecoveryPhraseTitle": "Recovery phrase",
+  "@settingsRecoveryPhraseTitle": {
+    "description": "Settings page copy: Recovery phrase"
+  },
+  "settingsSecretToolsSection": "Secret tools",
+  "@settingsSecretToolsSection": {
+    "description": "Settings page copy: Secret tools"
+  },
+  "settingsSecuritySection": "Security",
+  "@settingsSecuritySection": {
+    "description": "Settings page copy: Security"
+  },
+  "settingsServersSection": "Servers",
+  "@settingsServersSection": {
+    "description": "Settings page copy: Servers"
+  },
+  "settingsSearchShortcutsKeywords": "quick actions",
+  "@settingsSearchShortcutsKeywords": {
+    "description": "Pipe-separated legacy names to find Shortcuts in Settings search."
+  },
+  "settingsHubChecking": "Checking",
+  "@settingsHubChecking": {
+    "description": "Settings hub and tools: Checking"
+  },
+  "settingsHubOperational": "Operational",
+  "@settingsHubOperational": {
+    "description": "Settings hub and tools: Operational"
+  },
+  "settingsHubDegraded": "Degraded",
+  "@settingsHubDegraded": {
+    "description": "Settings hub and tools: Degraded"
+  },
+  "settingsHubCopyVersion": "Copy app version",
+  "@settingsHubCopyVersion": {
+    "description": "Settings hub and tools: Copy app version"
+  },
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "@settingsSilentPaymentsTitle": {
+    "description": "Settings hub and tools: Silent Payments"
+  },
+  "settingsWalletFeeEstimatesTitle": "Fee estimates",
+  "@settingsWalletFeeEstimatesTitle": {
+    "description": "Title of the fee estimates row in Wallet settings"
+  },
+  "settingsHubExchangeOn": "On",
+  "@settingsHubExchangeOn": {
+    "description": "Short Exchange setting value: On"
+  },
+  "settingsHubExchangeOff": "Off",
+  "@settingsHubExchangeOff": {
+    "description": "Short Exchange setting value: Off"
+  },
+  "settingsSearchFeeSourceKeywords": "fee source|Bitcoin fee source",
+  "@settingsSearchFeeSourceKeywords": {
+    "description": "Search aliases for the fee source, separated by |; retain former localized settings titles"
+  }
 }

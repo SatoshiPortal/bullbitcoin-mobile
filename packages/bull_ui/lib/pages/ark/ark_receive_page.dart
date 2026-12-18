@@ -1,4 +1,30 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+class ArkReceiveAmountField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool readOnly;
+  final String equivalent;
+  final ValueChanged<String> onAmountChanged;
+
+  const ArkReceiveAmountField({
+    super.key,
+    required this.controller,
+    required this.readOnly,
+    required this.equivalent,
+    required this.onAmountChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullAmountInput(
+    canonicalUnit: BitcoinUnit.sats,
+    amountController: controller,
+    framed: true,
+    readOnly: readOnly,
+    amountEquivalent: equivalent,
+    onEntryChanged: (entry) => onAmountChanged(entry.sats?.toString() ?? ''),
+  );
+}
 
 final class ArkReceiveData {
   final bool lightning;
@@ -127,26 +153,30 @@ class ArkReceivePage extends StatelessWidget {
                     ],
                     // The QR, or its shimmer while the request is made.
                     if (data.destination != null || data.loading)
-                      Center(
-                        child: destination == null
-                            ? const BullShimmerBox(width: 240, height: 240)
-                            : SizedBox.square(
-                                key: const ValueKey('ark-receive-qr'),
-                                dimension: 240,
-                                child: BullQrCode(
-                                  data: destination,
-                                  size: 240,
-                                  semanticsLabel: data.qrLabel,
-                                  errorBuilder: (context) => Center(
-                                    child: BullText(
-                                      copy.unavailable,
-                                      role: BullTextRole.body,
-                                      color: context.bull.error,
-                                      textAlign: TextAlign.center,
+                      // The QR spans the content width.
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final side = constraints.maxWidth;
+                          return destination == null
+                              ? BullShimmerBox(width: side, height: side)
+                              : SizedBox.square(
+                                  key: const ValueKey('ark-receive-qr'),
+                                  dimension: side,
+                                  child: BullQrCode(
+                                    data: destination,
+                                    size: side,
+                                    semanticsLabel: data.qrLabel,
+                                    errorBuilder: (context) => Center(
+                                      child: BullText(
+                                        copy.unavailable,
+                                        role: BullTextRole.body,
+                                        color: context.bull.error,
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
+                                );
+                        },
                       ),
                     if (data.destination case final destination?) ...[
                       const Gap(BullSpacing.md),

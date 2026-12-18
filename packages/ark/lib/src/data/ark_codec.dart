@@ -70,6 +70,7 @@ Map<String, Object?> movementToJson(ArkMovement v) => {
   'status': v.status.name,
   'direction': v.direction.name,
   'amount': v.amount?.toString(),
+  'isOnchainSend': v.isOnchainSend,
   'positiveEffectiveAmount': v.positiveEffectiveAmount,
   'fee': v.fee?.toString(),
   'createdAt': v.createdAt?.toIso8601String(),
@@ -89,6 +90,7 @@ ArkMovement movementFromJson(Map<String, Object?> m) => _decode(
         ? ArkMovementDirection.unknown
         : ArkMovementDirection.values.byName(m['direction'] as String),
     amount: nullableSats(m['amount']),
+    isOnchainSend: m['isOnchainSend'] as bool? ?? false,
     positiveEffectiveAmount: m['positiveEffectiveAmount'] as bool? ?? false,
     fee: nullableSats(m['fee']),
     createdAt: m['createdAt'] == null

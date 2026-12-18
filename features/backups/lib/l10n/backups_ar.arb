@@ -108,8 +108,7 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "سجل المعاملات",
-  "backupSettingsPhysicalBackup": "الدعم المادي",
+  "backupSettingsPhysicalBackup": "عبارة الاسترداد",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -155,7 +154,7 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "View Vault المفتاح",
+  "backupSettingsViewVaultKey": "مفتاح الخزنة",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },
@@ -242,5 +241,17 @@
   "backupWarningLoseReasonKeystore": "يقوم جهازك بإبطال مخزن المفاتيح (keystore) عند تغيير طريقة قفل الشاشة أو مصادقة الجهاز",
   "backupWarningLoseReasonLostPhone": "فقدان هاتفك",
   "backupWarningNoRecovery": "لا توجد طريقة لاستعادة محفظتك بدون نسخة احتياطية.",
-  "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن"
+  "backupWarningTitle": "انسخ محفظتك احتياطيًا الآن",
+  "backupSettingsDataSection": "النسخ الاحتياطي للبيانات",
+  "backupSettingsMoneySection": "النسخ الاحتياطي للأموال",
+  "settingsBackupTitle": "النسخ الاحتياطي",
+  "screenPrivacyUnavailable": "تعذّر تشغيل حماية الشاشة، لذلك يبقى هذا السر مخفيًا.",
+  "passphraseShow": "إظهار عبارة المرور",
+  "passphraseHide": "إخفاء عبارة المرور",
+  "passphraseWhitespaceWarning": "المسافات في البداية أو النهاية جزء من عبارة المرور.",
+  "passphraseBackupPrompt": "أدخل عبارة المرور للتحقق من نسختك الاحتياطية.",
+  "passphraseIncorrect": "عبارة المرور غير صحيحة.",
+  "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة.",
+  "backupSettingsMetadataTitle": "البيانات الوصفية",
+  "backupSettingsTransactionsTitle": "المعاملات"
 }

@@ -3,6 +3,7 @@ import 'package:settings/testing.dart';
 import 'dart:async';
 
 import 'package:preferences/preferences.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkFeatureStorageFailure;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,8 +85,10 @@ SettingsEntity _settings({bool isDevModeEnabled = true}) => SettingsEntity(
 class _SetAmountMode extends Mock implements SetAmountInputModeUsecase {}
 
 void main() {
+  late _MockSetIsSuperuserUsecase setIsSuperuserUsecase;
   late _MockSetIsDevModeUsecase setIsDevModeUsecase;
   late _MockRevokeSpWalletUsecase revokeSpWalletUsecase;
+  late int arkExperimentalWrites;
   late _MockCheckSpWalletSetupUsecase checkSpWalletSetupUsecase;
   late SettingsCubit cubit;
   late _SetAmountMode setAmountMode;
@@ -96,11 +99,15 @@ void main() {
     setAmountMode = _SetAmountMode();
     setCurrency = _MockSetCurrencyUsecase();
     syncCurrency = _MockSyncExchangeCurrencyUsecase();
+    setIsSuperuserUsecase = _MockSetIsSuperuserUsecase();
     setIsDevModeUsecase = _MockSetIsDevModeUsecase();
     revokeSpWalletUsecase = _MockRevokeSpWalletUsecase();
+    arkExperimentalWrites = 0;
     checkSpWalletSetupUsecase = _MockCheckSpWalletSetupUsecase();
 
     when(() => setIsDevModeUsecase.execute(any()))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => setIsSuperuserUsecase.execute(false))
         .thenAnswer((_) async => const Ok(null));
     when(() => revokeSpWalletUsecase.execute())
         .thenAnswer((_) async => const Ok(null));
@@ -120,10 +127,15 @@ void main() {
       setCurrencyUsecase: setCurrency,
       syncExchangeCurrencyUsecase: syncCurrency,
       setHideAmountsUsecase: _MockSetHideAmountsUsecase(),
-      setIsSuperuserUsecase: _MockSetIsSuperuserUsecase(),
+      setIsSuperuserUsecase: setIsSuperuserUsecase,
       setIsDevModeUsecase: setIsDevModeUsecase,
       setThemeModeUsecase: _MockSetThemeModeUsecase(),
       revokeSpWalletUsecase: revokeSpWalletUsecase,
+      setArkExperimentalUsecase: SetArkExperimentalUsecase((enabled) async {
+        expect(enabled, false);
+        arkExperimentalWrites++;
+        return const Err(ArkFeatureStorageFailure());
+      }),
       checkSpWalletSetupUsecase: checkSpWalletSetupUsecase,
       setErrorReportingUsecase: _MockSetErrorReportingUsecase(),
       setScreenCaptureProtectionUsecase:
@@ -140,6 +152,35 @@ void main() {
   });
 
   tearDown(() => cubit.close());
+
+  test('Silent opt-out uses one owner command and refreshes setup even if saving fails', () async {
+    const failure = SettingsStorageFailure('Opt-out write failed');
+    cubit.emit(
+      cubit.state.copyWith(storedSettings: _settings(), isSpWalletSetup: true),
+    );
+    when(() => revokeSpWalletUsecase.setExperimental(false))
+        .thenAnswer((_) async => const Err(failure));
+    await cubit.setSilentExperimental(false);
+    expect(cubit.state.failure, same(failure));
+    expect(cubit.state.isSpWalletSetup, false);
+    expect(cubit.state.isDevModeEnabled, true);
+    verifyInOrder([
+      () => revokeSpWalletUsecase.setExperimental(false),
+      checkSpWalletSetupUsecase.execute,
+    ]);
+    verifyNever(revokeSpWalletUsecase.execute);
+  });
+
+  test(
+    'Ark write failure stays in Settings state without revoking SP',
+    () async {
+      cubit.emit(cubit.state.copyWith(storedSettings: _settings()));
+      await cubit.setArkExperimental(false);
+      expect(cubit.state.failure, isA<SettingsStorageFailure>());
+      expect(arkExperimentalWrites, 1);
+      verifyZeroInteractions(revokeSpWalletUsecase);
+    },
+  );
 
   test('currency completion preserves the persisted input mode and Undo preserves currency', () async {
     cubit.emit(cubit.state.copyWith(storedSettings: _settings()));
@@ -186,6 +227,41 @@ void main() {
     await cubit.setStartAmountsInFiat(true);
     expect(cubit.state.storedSettings?.startAmountsInFiat, isFalse);
     expect(cubit.state.failure, isA<SettingsStorageFailure>());
+  });
+
+  group('toggleSuperuserMode', () {
+    for (final environment in [Environment.testnet, Environment.regtest]) {
+      test(
+        'revoking Superuser presents mainnet instead of $environment',
+        () async {
+          cubit.emit(
+            cubit.state.copyWith(
+              storedSettings: _settings().copyWith(environment: environment),
+            ),
+          );
+
+          await cubit.toggleSuperuserMode(false);
+
+          expect(cubit.state.isSuperuser, isFalse);
+          expect(cubit.state.environment, Environment.mainnet);
+          expect(cubit.state.isDevModeEnabled, isFalse);
+          verify(() => setIsSuperuserUsecase.execute(false)).called(1);
+        },
+      );
+    }
+
+    test(
+      'revoking Superuser on mainnet leaves Experimental unchanged',
+      () async {
+        cubit.emit(cubit.state.copyWith(storedSettings: _settings()));
+
+        await cubit.toggleSuperuserMode(false);
+
+        expect(cubit.state.isSuperuser, isFalse);
+        expect(cubit.state.environment, Environment.mainnet);
+        expect(cubit.state.isDevModeEnabled, isTrue);
+      },
+    );
   });
 
   group('toggleDevMode', () {

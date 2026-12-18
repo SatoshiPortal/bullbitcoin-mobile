@@ -15,6 +15,7 @@ abstract final class SpendFixtures {
     int txSize = 0,
     bool isToSelf = false,
     List<Sats> recipientAmountsSat = const [],
+    int? totalOutputsSat,
     UnsignedSpend? native,
   }) => PreparedBitcoinSpend._(
     native,
@@ -23,6 +24,7 @@ abstract final class SpendFixtures {
     txSize: txSize,
     isToSelf: isToSelf,
     recipientAmountsSat: recipientAmountsSat,
+    totalOutputsSat: totalOutputsSat,
   );
 
   static PreparedLiquidSpend preparedLiquid({

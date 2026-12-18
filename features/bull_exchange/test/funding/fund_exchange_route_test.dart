@@ -8,7 +8,6 @@ void main() {
     networkUnavailable: () async => false,
     showWebsiteOnly: (_) => false,
     unavailableRedirectPath: '/wallet',
-    brandAssetPath: 'unused',
     onExit: (_) {},
     funding: (exchange: () => fail('unexpected exchange operation')),
   );

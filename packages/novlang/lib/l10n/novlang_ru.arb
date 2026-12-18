@@ -131,7 +131,6 @@
   "app__autoswapLoadSettingsError_apple": "Не удалось загрузить настройки автоперевода",
   "app__autoswapUpdateSettingsError_apple": "Не удалось обновить настройки автоперевода",
   "app__confirmLogoutMessage_apple": "Вы уверены, что хотите выйти из аккаунта Bull Bitcoin? Чтобы получить доступ к функциям аккаунта, потребуется войти снова.",
-  "app__notLoggedInMessage_apple": "Войдите в свой аккаунт Bull Bitcoin, чтобы получить доступ к настройкам аккаунта.",
   "app__sendSubmarineSwap_apple": "Подводный перевод",
   "app__sendInitiatingSwap_apple": "Запуск перевода…",
   "app__sendSwapDetails_apple": "Детали перевода",
@@ -206,7 +205,6 @@
   "app__allSeedViewSwapMnemonicTitle_apple": "Мнемоника переводов",
   "app__allSeedViewDeleteSwapMnemonicTitle_apple": "Удалить мнемонику переводов?",
   "app__allSeedViewDeleteSwapMnemonicMessage_apple": "Это удаляет мастер-ключ переводов из защищённого хранилища. При следующем обращении приложения он будет заново получен из сида вашего кошелька с тем же отпечатком. Текущие переводы не затрагиваются.",
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
   "quick_actions__transfer_apple": "Transfer",
   "all_seed_view__allSeedViewSwapMnemonicTitle_apple": "Мнемоника переводов",
   "all_seed_view__allSeedViewDeleteSwapMnemonicTitle_apple": "Удалить мнемонику переводов?",
@@ -224,5 +222,12 @@
   "settings__autoswapSettingsTitle_apple": "Настройки автоперевода",
   "settings__settingsExchangeTitle_apple": "Аккаунт",
   "settings__bitcoinSettingsAutoTransferTitle_apple": "Автоперевод",
-  "settings__settingsPayjoinExchangeSection_apple": "С аккаунтом Bull Bitcoin"
+  "settings__settingsPayjoinExchangeSection_apple": "С аккаунтом Bull Bitcoin",
+  "bull_exchange__exchangeSettingsTitle_apple": "Аккаунт",
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Функции аккаунта",
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Отключить функции аккаунта?",
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Не удалось прочитать данные для входа в аккаунт. Повторите попытку или сбросьте доступ к аккаунту.",
+  "bull_exchange__exchangeAccessUnreadable_apple": "Не удалось прочитать настройки доступа к аккаунту. Повторите попытку или сбросьте настройки.",
+  "bull_exchange__exchangeAccessReset_apple": "Сбросить доступ к аккаунту",
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Выход из аккаунта не завершён. Завершите его, прежде чем включать функции аккаунта."
 }

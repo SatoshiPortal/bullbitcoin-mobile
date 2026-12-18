@@ -148,7 +148,6 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         send: l10n.send,
         title: l10n.title,
         walletArkSettings: l10n.walletArkSettings,
-        refresh: l10n.refresh,
         unavailable: l10n.unavailable,
         tryAgain: l10n.tryAgain,
       ),

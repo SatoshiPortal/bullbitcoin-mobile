@@ -120,8 +120,7 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "transactionHistoryTitle": "İşlem geçmişi",
-  "backupSettingsPhysicalBackup": "Fiziksel yedekleme",
+  "backupSettingsPhysicalBackup": "Kurtarma ifadesi",
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
@@ -167,7 +166,7 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "Manzara Anahtar Anahtar Anahtar Anahtar",
+  "backupSettingsViewVaultKey": "Kasa anahtarı",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
   },
@@ -216,7 +215,7 @@
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "backupSettingsEncryptedVault": "Encrypted Vault",
+  "backupSettingsEncryptedVault": "Şifreli kasa",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
   },
@@ -242,5 +241,17 @@
   "backupWarningLoseReasonKeystore": "Kilit ekranını veya cihaz kimlik doğrulamasını değiştirdiğinizde cihazınız keystore'u geçersiz kılar",
   "backupWarningLoseReasonLostPhone": "Telefonunuzu kaybederseniz",
   "backupWarningNoRecovery": "Yedek olmadan cüzdanınızı kurtarmanın hiçbir yolu yoktur.",
-  "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN"
+  "backupWarningTitle": "CÜZDANINIZI ŞİMDİ YEDEKLEYİN",
+  "backupSettingsDataSection": "Veri yedekleme",
+  "backupSettingsMoneySection": "Para yedekleme",
+  "settingsBackupTitle": "Yedekleme",
+  "screenPrivacyUnavailable": "Ekran koruması açılamadı, bu yüzden bu gizli değer gizli kalıyor.",
+  "passphraseShow": "Parolayı göster",
+  "passphraseHide": "Parolayı gizle",
+  "passphraseWhitespaceWarning": "Baştaki veya sondaki boşluklar parolanızın parçasıdır.",
+  "passphraseBackupPrompt": "Yedeğinizi doğrulamak için parolanızı girin.",
+  "passphraseIncorrect": "Parola yanlış.",
+  "passphraseWordsIncompleteWarning": "Bu sözcükler tek başına bu cüzdanı geri yükleyemez. Parolanızı ayrı yerde saklayın.",
+  "backupSettingsMetadataTitle": "Meta veriler",
+  "backupSettingsTransactionsTitle": "İşlemler"
 }

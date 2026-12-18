@@ -46,9 +46,7 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   homePath: WalletRoute.walletHome.path,
   onExit: AppRouter.exitExchange,
   onOpenSettings: (_) {},
-  quickActions: (_) => const SizedBox.shrink(),
-  brandAssetPath: 'unused',
-  settingsAssetPath: 'unused',
+  shortcuts: (_) => const SizedBox.shrink(),
   settings: AppRouter.exchangeSettingsHost,
 ).settingsRoutes;
 
@@ -73,7 +71,7 @@ void main() {
     when(() => exchange.current)
         .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
     when(exchange.watch).thenAnswer((_) => const Stream.empty());
-    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => settings.state).thenReturn(_settingsState(Environment.mainnet));
     locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
     addTearDown(() => locator.unregister<Exchange>());
     final manage =
@@ -84,9 +82,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
+          shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -135,7 +131,7 @@ void main() {
     await settings.close();
   });
 
-  testWidgets('real manage route reaches account settings and security route', (
+  testWidgets('both Exchange settings routes open the same signed-in screen', (
     tester,
   ) async {
     final exchange = _Exchange();
@@ -159,9 +155,9 @@ void main() {
     locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
     addTearDown(() => locator.unregister<Exchange>());
     final settingsRoutes = AppRouter.settingsChildren(
-      exchangeQuickActions: () =>
+      exchangeShortcuts: () =>
           fail('Unexpected Exchange Quick Actions resolution'),
-      quickActions: () => fail('Unexpected Quick Actions resolution'),
+      shortcuts: () => fail('Unexpected Quick Actions resolution'),
       swapRecoveryRoutes: const [],
       accessRoutes: const [],
       addressRoutes: const [],
@@ -172,9 +168,7 @@ void main() {
         homePath: '/home',
         onExit: (_) {},
         onOpenSettings: (_) {},
-        quickActions: (_) => const SizedBox.shrink(),
-        brandAssetPath: 'unused',
-        settingsAssetPath: 'unused',
+        shortcuts: (_) => const SizedBox.shrink(),
         settings: AppRouter.exchangeSettingsHost,
       ).settingsRoutes,
       backupRoutes: const [],
@@ -228,24 +222,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    var context = tester.element(
-      find.byWidgetPredicate((widget) => widget is Navigator).first,
+    final loc = ExchangeLocalizations.of(
+      tester.element(find.byType(ExchangeSettingsView)),
     );
-    final accessTitle = ExchangeLocalizations.of(context)
-        .exchangeAccessSettingsTitle;
-    expect(barTitle(accessTitle), findsOneWidget);
-    await tester.tap(
-      find.text(ExchangeLocalizations.of(context).settingsAccountSettingsTitle),
-    );
-    await tester.pumpAndSettle();
-    context = tester.element(find.byType(ExchangeSettingsView));
-    await tester.tap(
-      find.text(
-        AppLocalizations.of(context).exchangeSettingsSecuritySettingsTitle,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Security destination'), findsOneWidget);
+    final security = find.text(loc.exchangeSettingsSecuritySettingsTitle);
+    for (final name in [
+      ExchangeAccessSettingsNavigation.name,
+      ExchangeSettingsRoute.home.name,
+    ]) {
+      router.goNamed(name);
+      await tester.pumpAndSettle();
+      expect(barTitle(loc.exchangeSettingsTitle), findsOneWidget);
+      await tester.tap(security);
+      await tester.pumpAndSettle();
+      expect(find.text('Security destination'), findsOneWidget);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();
     await settings.close();
@@ -256,7 +247,7 @@ void main() {
   ) async {
     final exchange = _Exchange();
     final settings = _Settings();
-    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => settings.state).thenReturn(_settingsState(Environment.mainnet));
     when(() => exchange.current).thenReturn(const ExchangeAccessDisabled());
     var listens = 0;
     var cancels = 0;
@@ -275,9 +266,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           onOpenSettings: (_) {},
-          quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
+          shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -404,7 +393,7 @@ void main() {
     await settings.close();
   });
 
-  testWidgets('Pay and exchange-only history push; disabling goes to Wallet', (
+  testWidgets('Pay and history push; turn-off stays in settings', (
     tester,
   ) async {
     final lifecycle = _Exchange();
@@ -414,8 +403,10 @@ void main() {
     when(() => exchangeBloc.state)
         .thenReturn(const ExchangeLoading(_testSession));
     ExchangeAccess current = const ExchangeAccessSignedIn(_testSession);
+    final changes = StreamController<ExchangeAccess>.broadcast();
+    addTearDown(changes.close);
     when(() => lifecycle.current).thenAnswer((_) => current);
-    when(lifecycle.watch).thenAnswer((_) => const Stream.empty());
+    when(lifecycle.watch).thenAnswer((_) => changes.stream);
     when(lifecycle.signOut).thenAnswer((_) async {
       current = const ExchangeAccessDisabled();
       return const Ok(null);
@@ -487,11 +478,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.exchangeAccessDisableConfirm));
+    await tester.tap(find.bySemanticsLabel(loc.exchangeAccessDisableConfirm));
     await tester.pumpAndSettle();
     verify(lifecycle.signOut).called(1);
-    expect(find.text('Wallet destination'), findsOneWidget);
-    expect(router.canPop(), isFalse);
+    expect(find.byType(ExchangeSettingsView), findsOneWidget);
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+    expect(find.text(loc.exchangeAccessSignIn), findsNothing);
+
+    current = const ExchangeAccessSignedIn(_testSession);
+    changes.add(current);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(loc.exchangeSettingsRecipientsTitle));
+    await tester.pumpAndSettle();
+    expect(find.text('Pay destination'), findsOneWidget);
+    current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
+    changes.add(current);
+    await tester.pumpAndSettle();
+    expect(find.text('Pay destination'), findsNothing);
+    expect(find.text(loc.exchangeAccessSignIn), findsOneWidget);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/settings/exchange-access',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

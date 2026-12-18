@@ -1,10 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import 'backup_metadata_layout.dart';
-
 final class BackupMetadataIntroData {
   const BackupMetadataIntroData({
     required this.title,
+    required this.offTitle,
     required this.whatIsSaved,
     required this.labels,
     required this.labelsDescription,
@@ -20,6 +19,9 @@ final class BackupMetadataIntroData {
   });
 
   final String title;
+
+  /// The status heading of the page: the backup is off.
+  final String offTitle;
   final String whatIsSaved;
   final String labels;
   final String labelsDescription;
@@ -50,35 +52,63 @@ class BackupMetadataIntroPage extends StatelessWidget {
   final VoidCallback onRestore;
 
   @override
-  Widget build(BuildContext context) => BackupPage(
+  Widget build(BuildContext context) => BullPageShell(
     title: data.title,
     onBack: onBack,
-    footer: BackupActions([
-      BullButton.primary(label: data.createLabel, onPressed: onCreate),
-      BullButton.secondary(label: data.restoreLabel, onPressed: onRestore),
-    ]),
-    children: [
-      BackupSectionTitle(data.whatIsSaved),
-      BackupPickerRow(
-        icon: BullIcons.sell,
-        title: data.labels,
-        subtitle: data.labelsDescription,
+    footerActions: [
+      BullButton.primary(
+        label: data.createLabel,
+        uppercase: true,
+        onPressed: onCreate,
       ),
-      BackupPickerRow(
-        icon: BullIcons.accountBalanceWallet,
-        title: data.walletNames,
+      BullButton.secondary(
+        label: data.restoreLabel,
+        uppercase: true,
+        onPressed: onRestore,
       ),
-      BackupPickerRow(icon: BullIcons.accountTree, title: data.derivedAccounts),
-      const Gap(BullSpacing.md),
-      BackupSectionTitle(data.neverSaved),
-      BackupPickerRow(
-        icon: BullIcons.lockOpen,
-        title: data.recoveryPhrase,
-        subtitle: data.keepPhysicalBackup,
-      ),
-      const Gap(BullSpacing.md),
-      BackupSectionTitle(data.whoCanRead),
-      Text(data.privacy, style: context.bullType.body),
     ],
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Gap(BullSpacing.sm),
+        Semantics(
+          header: true,
+          label: data.offTitle,
+          excludeSemantics: true,
+          child: Text(
+            data.offTitle.toUpperCase(),
+            style: context.bullType.pageTitle.copyWith(
+              color: context.bull.text,
+            ),
+          ),
+        ),
+        BullSectionHeader(title: data.whatIsSaved),
+        BullListGroup(
+          children: [
+            BullListRow(
+              icon: BullIcons.sell,
+              title: data.labels,
+              subtitle: data.labelsDescription,
+            ),
+            BullListRow(
+              icon: BullIcons.accountBalanceWallet,
+              title: data.walletNames,
+            ),
+            BullListRow(
+              icon: BullIcons.accountTree,
+              title: data.derivedAccounts,
+            ),
+          ],
+        ),
+        BullSectionHeader(title: data.neverSaved),
+        BullListRow(
+          icon: BullIcons.lockOpen,
+          title: data.recoveryPhrase,
+          subtitle: data.keepPhysicalBackup,
+        ),
+        BullSectionHeader(title: data.whoCanRead),
+        Text(data.privacy, style: context.bullType.body),
+      ],
+    ),
   );
 }

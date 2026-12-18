@@ -201,7 +201,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(destination?.name, expectedRoute.name);
       expect(destination?.pathParameters, path);
-      expect(destination?.uri.queryParameters, {...query, 'view': 'details'});
+      expect(destination?.uri.queryParameters, {
+        ...query,
+        'view': 'details',
+        'fromHistory': 'true',
+      });
       // The details render what the row already holds while they load.
       expect(
         destination?.extra,

@@ -8,11 +8,11 @@ import 'package:material_ui/material_ui.dart'
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_exit_candidates.dart';
+import '../domain/ark_display_data_port.dart';
 
 import '../../generated/l10n/ark_localizations.dart';
 import '../presentation/ark_l10n.dart';
 import '../ark_amount.dart';
-import '../ark_short_id.dart';
 import '../ark_exit_animation_policy.dart';
 
 /// Observation and navigation only. Foreground reviews recheck spending rules.
@@ -21,6 +21,7 @@ class ArkExitsView extends StatefulWidget {
   final VoidCallback onReviewExit;
   final VoidCallback? onRefresh;
   final VoidCallback? onSendOnChain;
+  final ArkDisplayData? displayData;
 
   /// How much the Secure Bitcoin wallet must receive before started exits
   /// can pay their next fees; null when they are not waiting for it.
@@ -35,6 +36,7 @@ class ArkExitsView extends StatefulWidget {
     required this.onReviewExit,
     this.onRefresh,
     this.onSendOnChain,
+    this.displayData,
     this.waitingForFunds,
     this.readPaymentAnimations,
   });
@@ -44,6 +46,7 @@ class ArkExitsView extends StatefulWidget {
 }
 
 class _ArkExitsViewState extends State<ArkExitsView> {
+  final _detailRefresh = GlobalKey<BullRefreshIndicatorState>();
   String? _selected;
 
   // Null until the preference is read: the details show meanwhile, so the
@@ -260,23 +263,42 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     if (animated) {
       final showingStatus = !_showDetails;
       if (showingStatus) _statusBuilt = true;
-      body = BullPaymentViews(
-        showingStatus: showingStatus,
-        switcher: _switcher(context, showingStatus),
-        views: IndexedStack(
-          sizing: StackFit.expand,
-          index: showingStatus ? 0 : 1,
-          children: [
-            // A hidden view must not tick: its scene stops animating.
-            TickerMode(
-              enabled: showingStatus,
-              child: !_statusBuilt
-                  ? const SizedBox.shrink()
-                  : _status(context, detail, phase),
-            ),
-            TickerMode(enabled: !showingStatus, child: _page(context)),
-          ],
-        ),
+      body = IndexedStack(
+        sizing: StackFit.expand,
+        index: showingStatus ? 0 : 1,
+        children: [
+          // A hidden view must not tick: its scene stops animating.
+          TickerMode(
+            enabled: showingStatus,
+            child: !_statusBuilt
+                ? const SizedBox.shrink()
+                : Column(
+                    children: [
+                      Expanded(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeBottom: true,
+                          child: _status(context, detail, phase),
+                        ),
+                      ),
+                      BullActionBarSurface(
+                        onScene: true,
+                        child: BullActionStack(
+                          primary: BullStackAction(
+                            label: context.loc.exitViewDetails,
+                            onPressed: () =>
+                                setState(() => _showDetails = true),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          TickerMode(
+            enabled: !showingStatus,
+            child: _exitDetails(context, detail, offerStatus: true),
+          ),
+        ],
       );
     } else {
       _statusBuilt = false;
@@ -293,22 +315,6 @@ class _ArkExitsViewState extends State<ArkExitsView> {
   }
 
   bool _statusBuilt = false;
-
-  Widget _switcher(BuildContext context, bool showingStatus) {
-    final l10n = arkLocalizationsOf(context);
-    return BullPaymentViewSwitch(
-      showingStatus: showingStatus,
-      statusLabel: l10n.exitViewStatus,
-      detailsLabel: l10n.exitViewDetails,
-      semanticsLabel: l10n.exitViewsLabel,
-      onStatus: () {
-        if (mounted) setState(() => _showDetails = false);
-      },
-      onDetails: () {
-        if (mounted) setState(() => _showDetails = true);
-      },
-    );
-  }
 
   Widget _status(BuildContext context, ArkExit exit, BullPaymentPhase phase) {
     final l10n = arkLocalizationsOf(context);
@@ -328,10 +334,20 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       ),
       status: label,
       statusTag: label,
+      useStatusCaption: true,
       // Claimed VTXOs without individual observations contribute no known value.
       amount: exit.amount == Sats.zero
           ? null
-          : BullAmount(magnitude: exit.amount, interactive: false),
+          : BullAmount.statusHero(
+              magnitude: exit.amount,
+              sign: BullAmountSign.debit,
+              fiatEquivalent: arkFiatText(
+                context,
+                exit.amount,
+                widget.displayData?.price,
+                approximate: true,
+              ),
+            ),
       explanation: _steps(context, exit)
           ?.where((step) => step.state == ArkExitStepState.current)
           .firstOrNull
@@ -346,6 +362,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     final account = widget.snapshot.account;
     final detail = _detail;
     final snapshot = widget.snapshot;
+    if (detail != null) return _exitDetails(context, detail);
     return ArkExitsPage(
       data: ArkExitsData(
         online: !snapshot.stale && snapshot.serverInfo != null,
@@ -378,7 +395,6 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         exitServerOnline: l10n.exitServerOnline,
         exitServerOffline: l10n.exitServerOffline,
         exitSendOnChain: l10n.exitSendOnChain,
-        refresh: l10n.refresh,
         exitDone: l10n.exitDone,
         claimTxid: l10n.claimTxid,
         copied: l10n.copied,
@@ -388,37 +404,94 @@ class _ArkExitsViewState extends State<ArkExitsView> {
           exitStepUpcomingSemantics: l10n.exitStepUpcomingSemantics,
         ),
       ),
-      detail: detail == null
-          ? null
-          : ArkExitDetailData(
-              amount: formatArkObservedSats(context, detail.amount),
-              status: arkExitStatusLabel(l10n, detail.status),
-              tone: _tone(detail.status),
-              steps: _steps(context, detail),
-              unavailable: detail.status == ArkExitStatus.failed
-                  ? l10n.exitDetailFailed
-                  : l10n.exitDetailUnknown,
-              stale: snapshot.stale ? l10n.stale : null,
-              waiting: switch ((detail.status, widget.waitingForFunds)) {
-                (ArkExitStatus.pending, final amount?) =>
-                  l10n.exitWaitingForFunds(formatArkSats(context, amount)),
-                _ => null,
-              },
-              claimTxid: switch (detail.claimTxid) {
-                final String txid when txid.isNotEmpty => (
-                  short: arkShortId(txid),
-                  full: txid,
-                ),
-                _ => null,
-              },
-            ),
-      onBack: detail == null ? () => Navigator.pop(context) : _closeDetails,
+      detail: null,
+      onBack: () => Navigator.pop(context),
       onNewExit: () => _review(account),
       onRefresh: () async => _refresh(account),
       onDetails: (id) => _details(account, id),
       onSendOnChain: widget.onSendOnChain == null
           ? null
           : () => _sendOnChain(account),
+    );
+  }
+
+  Widget _exitDetails(
+    BuildContext context,
+    ArkExit exit, {
+    bool offerStatus = false,
+  }) {
+    final loc = context.loc;
+    final steps = _steps(context, exit);
+    final current = offerStatus
+        ? steps
+              ?.where((step) => step.state == ArkExitStepState.current)
+              .firstOrNull
+              ?.detail
+        : null;
+    final explanations = [
+      if (steps != null && offerStatus) loc.exitStepStartedDetail,
+      ?current,
+      if (exit.status == ArkExitStatus.failed) loc.exitDetailFailed,
+      if (exit.status == ArkExitStatus.unknown) loc.exitDetailUnknown,
+      if (widget.snapshot.stale) loc.stale,
+      if (widget.waitingForFunds case final amount?
+          when exit.status == ArkExitStatus.pending)
+        loc.exitWaitingForFunds(formatArkSats(context, amount)),
+    ];
+    final amount = exit.amount == Sats.zero
+        ? null
+        : ArkDetailsAmount(amount: exit.amount, sign: BullAmountSign.debit);
+    final account = widget.snapshot.account;
+    return ArkExitDetailsPage(
+      title: loc.exits,
+      amount: amount,
+      rows: [
+        if (exit.claimTxid case final txid? when txid.isNotEmpty)
+          BullDetailsTableItem(
+            label: loc.claimTxid,
+            mutedLabel: true,
+            displayWidget: BullTextLink(
+              text: bullShortIdentifier(txid),
+              textAlign: TextAlign.end,
+              onTap: () => BullBottomSheet.show<void>(
+                context: context,
+                child: BullIdentifierSheet(
+                  title: loc.claimTxid,
+                  value: txid,
+                  copyLabel: loc.copy,
+                  copiedMessage: loc.copied,
+                  splitTransactionId: true,
+                ),
+              ),
+            ),
+          ),
+        if (exit.status != ArkExitStatus.unknown)
+          ArkReviewRow(
+            label: loc.movementStatus,
+            value: arkExitStatusLabel(loc, exit.status),
+          ),
+      ],
+      explanation: explanations.isEmpty ? null : explanations.join('\n\n'),
+      failed: exit.status == ArkExitStatus.failed,
+      steps: !offerStatus && steps != null
+          ? ArkExitSteps(
+              steps: steps,
+              copy: ArkExitStepsCopy(
+                exitStepDoneSemantics: loc.exitStepDoneSemantics,
+                exitStepCurrentSemantics: loc.exitStepCurrentSemantics,
+                exitStepUpcomingSemantics: loc.exitStepUpcomingSemantics,
+              ),
+            )
+          : null,
+      doneLabel: loc.exitDone,
+      statusLabel: offerStatus ? loc.exitViewStatus : null,
+      onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
+      onBack: _closeDetails,
+      refreshLabel: loc.refresh,
+      onRefresh: widget.onRefresh == null
+          ? null
+          : () async => _refresh(account),
+      refreshKey: _detailRefresh,
     );
   }
 

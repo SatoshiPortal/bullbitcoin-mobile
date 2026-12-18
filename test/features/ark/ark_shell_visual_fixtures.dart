@@ -20,7 +20,7 @@ import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart'
 import 'package:bb_mobile/locator.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkLocalizations;
-import 'package:bull_quick_actions/bull_quick_actions.dart';
+import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -41,7 +41,7 @@ class _Settings extends MockCubit<SettingsState> implements SettingsCubit {}
 
 class _ExchangeAccess extends Mock implements ExchangeAccessLifecycle {}
 
-class _MemoryQuickActionsStorage implements QuickActionsStorage {
+class _MemoryShortcutsStorage implements ShortcutsStorage {
   final Map<String, String> _values = {};
 
   @override
@@ -74,7 +74,7 @@ class ArkShellVisualFixtures {
   final _hostDependencies = GetIt.asNewInstance();
   final _settingsNavigator = GlobalKey<NavigatorState>();
   final _homeNavigator = GlobalKey<NavigatorState>();
-  final QuickActionsCubit _quickActions;
+  final ShortcutsCubit _shortcuts;
   late final ExchangePromptCubit _exchangePrompt;
   late final ArkForegroundHost _host;
   late final GoRouter _settingsRouter;
@@ -82,8 +82,8 @@ class ArkShellVisualFixtures {
   bool _closed = false;
 
   ArkShellVisualFixtures._()
-    : _quickActions = createQuickActionsCubit(
-        storage: _MemoryQuickActionsStorage(),
+    : _shortcuts = createShortcutsCubit(
+        storage: _MemoryShortcutsStorage(),
         warning: (_) {},
         // Exchange is unavailable in this regtest fixture. The genuine row
         // chooses its ordinary non-exchange actions through its public API.
@@ -104,7 +104,7 @@ class ArkShellVisualFixtures {
       ]),
     );
     fixture._exchangePrompt = createExchangePromptCubit(
-      storage: _MemoryQuickActionsStorage(),
+      storage: _MemoryShortcutsStorage(),
       warning: (_) {},
       offered: const Stream.empty(),
     );
@@ -114,7 +114,7 @@ class ArkShellVisualFixtures {
       hideAmounts: false,
     ));
     fixture._configureStates();
-    await fixture._quickActions.load();
+    await fixture._shortcuts.load();
     fixture._host = ArkForegroundHost(
       fixture._hostDependencies,
       inventory: _Inventory(),
@@ -164,10 +164,10 @@ class ArkShellVisualFixtures {
           routes: [
             OverviewRouter.walletHomeRoute(
               arkHost: fixture._host,
-              quickActions: () => fixture._quickActions,
+              shortcuts: () => fixture._shortcuts,
               exchangePrompt: () => fixture._exchangePrompt,
-              onQuickAction: (_, _) {},
-              onCustomizeQuickActions: (_) {},
+              onShortcut: (_, _) {},
+              onCustomizeShortcuts: (_) {},
               onActivateExchange: (_) {},
               watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
@@ -242,9 +242,9 @@ class ArkShellVisualFixtures {
             ...novlangLocalizationsDelegates(NovlangPolicy.apple),
             bullUiLocalizationsDelegate,
             ArkLocalizations.delegate,
-            const NovlangQuickActionsLocalizationsDelegate(
+            const NovlangShortcutsLocalizationsDelegate(
               NovlangPolicy.apple,
-              QuickActionsFallbackDelegate(),
+              ShortcutsFallbackDelegate(),
             ),
           ],
           child: Settings.amountScope(navigatorKey: navigatorKey, child: child),
@@ -258,7 +258,7 @@ class ArkShellVisualFixtures {
     _closed = true;
     _settingsRouter.dispose();
     _homeRouter.dispose();
-    await _quickActions.close();
+    await _shortcuts.close();
     await _exchangePrompt.close();
     await _host.close();
     await locator.popScope();

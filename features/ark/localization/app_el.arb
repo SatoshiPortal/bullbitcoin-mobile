@@ -1,0 +1,16 @@
+{
+  "@@locale": "el",
+  "detailsDate": "Ημερομηνία",
+  "detailsPayment": "Πληρωμή Ark",
+  "detailsPaymentSent": "Η πληρωμή Ark εστάλη",
+  "detailsExpectedCredit": "Αναμενόμενη πίστωση",
+  "detailsShare": "Κοινοποίηση",
+  "detailsViewInExplorer": "Προβολή στον εξερευνητή",
+  "sendReviewFees": "Χρεώσεις",
+  "sendTotalDebited": "Συνολική χρέωση",
+  "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
+  "txDetailsTotalFees": "Σύνολο τελών",
+  "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
+  "txDetailsNetworkFee": "Network χρεώσεις",
+  "txDetailsFees": "Χρεώσεις"
+}

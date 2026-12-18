@@ -125,19 +125,23 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Amount: High to Low",
+  "coinsSort": "Sort",
+  "@coinsSort": {
+    "description": "Coins sort & filter: label of the sort section"
+  },
+  "coinsSortAmountDesc": "Largest",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Amount: Low to High",
+  "coinsSortAmountAsc": "Smallest",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Date: Newest",
+  "coinsSortDateNew": "Newest",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Date: Oldest",
+  "coinsSortDateOld": "Oldest",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -157,7 +161,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Frozen status",
+  "coinsFrozenStatus": "Status",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -219,7 +223,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Frozen coins stay in your wallet but are excluded from spending until you unfreeze them.",
+  "coinsFreezeConfirmBody": "Frozen coins aren't used when you send. Unfreeze any time.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -278,9 +282,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Swipe a coin to freeze · long-press to select",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Tap coins to select them, then choose an action",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Couldn't load your coins. Pull to refresh to try again.",
   "@coinsErrorLoadFailed": {

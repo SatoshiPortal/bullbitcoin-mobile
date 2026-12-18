@@ -1,24 +1,33 @@
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class DevModeSwitch extends StatelessWidget {
   const DevModeSwitch({super.key});
 
-  Future<void> _showWarningBottomSheet(BuildContext context) {
+  Future<void> _confirm(BuildContext context, bool enable) async {
     final loc = context.loc;
-    return BullBottomSheet.show<void>(
-      context: context,
-      child: _DevModeWarningSheet(
-        title: loc.settingsDevModeWarningTitle,
-        message: loc.settingsDevModeWarningMessage,
-        confirmLabel: loc.settingsDevModeUnderstandButton,
-        onConfirm: () => context.read<SettingsCubit>().toggleDevMode(true),
-      ),
+    final confirmed = await confirmSettingsChangeInSheet(
+      context,
+      title: enable
+          ? loc.appSettingsDevModeTitle
+          : loc.settingsExperimentalOffTitle,
+      message: enable
+          ? loc.settingsDevModeWarningMessage
+          : loc.settingsExperimentalOffMessage,
+      confirmLabel: enable
+          ? loc.settingsDevModeUnderstandButton
+          : loc.settingsExperimentalTurnOff,
+      cancelLabel: loc.errorReportingCancelButton,
     );
+    if (!confirmed || !context.mounted) return;
+    final cubit = context.read<SettingsCubit>();
+    if (cubit.state.isSuperuser == true) {
+      await cubit.toggleDevMode(enable);
+    }
   }
 
   @override
@@ -26,68 +35,9 @@ class DevModeSwitch extends StatelessWidget {
     final isDevModeEnabled =
         context.watch<SettingsCubit>().state.isDevModeEnabled ?? false;
 
-    return Switch(
+    return BullSwitch(
       value: isDevModeEnabled,
-      onChanged: (value) async {
-        if (value) {
-          await _showWarningBottomSheet(context);
-        } else {
-          await context.read<SettingsCubit>().toggleDevMode(false);
-        }
-      },
-    );
-  }
-}
-
-class _DevModeWarningSheet extends StatelessWidget {
-  const _DevModeWarningSheet({
-    required this.title,
-    required this.message,
-    required this.confirmLabel,
-    required this.onConfirm,
-  });
-
-  final String title;
-  final String message;
-  final String confirmLabel;
-  final VoidCallback onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              header: true,
-              child: BullText(
-                title,
-                role: BullTextRole.subtitle,
-                fontWeight: FontWeight.w500,
-                color: colors.onSurface,
-              ),
-            ),
-            const Gap(BullSpacing.md),
-            BullText(
-              message,
-              role: BullTextRole.body,
-              color: colors.onSurface,
-              textAlign: TextAlign.center,
-            ),
-            const Gap(BullSpacing.md),
-            BullButton.primary(
-              label: confirmLabel,
-              onPressed: () {
-                onConfirm();
-                context.pop();
-              },
-            ),
-          ],
-        ),
-      ),
+      onChanged: (value) => _confirm(context, value),
     );
   }
 }

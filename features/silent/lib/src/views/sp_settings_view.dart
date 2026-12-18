@@ -2,14 +2,7 @@ import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullConfirmDialog,
-        BullInputText,
-        BullSettingsEntryItem,
-        BullSnackBar,
-        BullThemeX,
-        Gap;
+    show BullButton, BullConfirmDialog, BullInputText, BullSnackBar, Gap;
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -119,16 +112,12 @@ class _BackendConfigSection extends StatelessWidget {
       onTestElectrum: cubit.testElectrum,
       // Network is fixed once the wallet exists: changing it would be a
       // different wallet. Read-only in settings; only editable at creation.
-      networkField: TextFormField(
-        key: ValueKey('settings_network_${state.network.name}'),
-        initialValue: state.network.name,
-        enabled: false,
-        decoration: InputDecoration(
-          labelText: context.silentLoc.silentNetworkLabel,
-          helperText: context.silentLoc.silentSettingsNetworkHelper,
-        ),
+      networkField: SpSettingsNetwork(
+        network: state.network.name,
+        label: context.silentLoc.silentNetworkLabel,
+        helperText: context.silentLoc.silentSettingsNetworkHelper,
       ),
-      submit: BullButton.primary(
+      submit: SpBackendSubmit(
         onPressed: (!state.canSave || isWalletBusy)
             ? null
             : () async {
@@ -160,44 +149,42 @@ List<Widget> _walletEntries(BuildContext context, String exitRedirectPath) {
     ),
   );
   final disabled = isLoading || isScanning || isSaving;
+  final autoScan = context.select((SpCubit c) => c.state.isAutoScanEnabled);
 
   return [
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.account_balance_wallet,
       title: context.silentLoc.silentOpenWallet,
       onTap: () => context.pushNamed(SpRoute.spWalletDetail.name),
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.toll,
       title: context.silentLoc.coinsTitle,
       onTap: () => context.pushNamed(SpRoute.spCoins.name),
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.search,
       title: context.silentLoc.silentScan,
       onTap: () => context.pushNamed(SpRoute.spScan.name),
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.verified_outlined,
       title: context.silentLoc.silentHeaderValidationTitle,
       onTap: () => context.pushNamed(SpRoute.spHeaderValidation.name),
     ),
-    BullSettingsEntryItem(
-      icon: Icons.autorenew,
+    SpAutoScanEntry(
       title: context.silentLoc.silentAutoScanEntry,
-      subtitle: context.select((SpCubit c) => c.state.isAutoScanEnabled)
+      subtitle: autoScan
           ? context.silentLoc.silentAutoScanOnSubtitle
           : context.silentLoc.silentAutoScanOffSubtitle,
-      trailing: Switch(
-        value: context.select((SpCubit c) => c.state.isAutoScanEnabled),
-        onChanged: disabled
-            ? null
-            : (value) => unawaited(
-                context.read<SpCubit>().setAutoScanEnabled(isEnabled: value),
-              ),
-      ),
+      enabled: autoScan,
+      onChanged: disabled
+          ? null
+          : (value) => unawaited(
+              context.read<SpCubit>().setAutoScanEnabled(isEnabled: value),
+            ),
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.filter_alt_outlined,
       title: context.silentLoc.silentMinScanAmount,
       subtitle: context.silentLoc.silentMinScanAmountValue(
@@ -208,7 +195,7 @@ List<Widget> _walletEntries(BuildContext context, String exitRedirectPath) {
           ? null
           : () => _editMinScanAmount(context, minScanAmount),
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.restart_alt,
       title: context.silentLoc.silentClearScanStateEntry,
       onTap: disabled
@@ -232,11 +219,10 @@ List<Widget> _walletEntries(BuildContext context, String exitRedirectPath) {
               BullSnackBar.show(context, message: message);
             },
     ),
-    BullSettingsEntryItem(
+    SpSettingsEntry(
       icon: Icons.delete_outline,
       title: context.silentLoc.silentDeleteWalletEntry,
-      iconColor: context.bull.error,
-      textColor: context.bull.error,
+      destructive: true,
       onTap: disabled
           ? null
           : () async {

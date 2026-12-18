@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,75 +15,153 @@ import 'atlas_status.dart';
 /// [entry] is the page mounted in the phone; [shown] is the entry the phone
 /// currently displays, which differs once the reviewer navigates inside it. The
 /// caption and the badges describe [shown] so they never contradict the screen.
-class AtlasFramePane extends StatelessWidget {
-  const AtlasFramePane({required this.entry, this.shown, super.key});
+class AtlasFramePane extends StatefulWidget {
+  const AtlasFramePane({
+    required this.entry,
+    this.shown,
+    this.fitWidth = false,
+    super.key,
+  });
 
   final AtlasEntry? entry;
   final AtlasEntry? shown;
 
+  /// When true, sizes the phone frame to the available width and scrolls the
+  /// pane vertically instead of shrinking the whole frame to fit the height.
+  final bool fitWidth;
+
+  @override
+  State<AtlasFramePane> createState() => _AtlasFramePaneState();
+}
+
+class _AtlasFramePaneState extends State<AtlasFramePane> {
+  final _phoneKey = GlobalKey();
+  Map<String, String> _variants = const {};
+  Map<String, String> _fallbacks = const {};
+
+  void _select(String entryId, String value) {
+    setState(() => _variants = {..._variants, entryId: value});
+  }
+
+  void _reportFallback(String entryId, String value) {
+    if (!mounted || _fallbacks[entryId] == value) return;
+    setState(() => _fallbacks = {..._fallbacks, entryId: value});
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final entry = this.entry;
-    final shown = this.shown ?? entry;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 18, 24, 10),
-          child: Row(
+    final entry = widget.entry;
+    final shown = widget.shown ?? entry;
+    final options = AtlasFixtureVariants.labels[shown?.id];
+    final header = Padding(
+      padding: widget.fitWidth
+          ? const EdgeInsets.fromLTRB(16, 12, 16, 8)
+          : const EdgeInsets.fromLTRB(24, 18, 24, 10),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      shown?.title ?? 'No entry selected',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      shown?.pathLabel ?? 'Pick an entry in the list.',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.bullType.caption.copyWith(
-                        color: colors.textMuted,
-                      ),
-                    ),
-                  ],
+              Text(
+                shown?.title ?? 'No entry selected',
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              if (shown != null) ...[
-                if (atlasFrames.containsKey(shown.id))
-                  const _FrameBadge(label: 'real frame'),
-                const SizedBox(width: 12),
-                AtlasStatusBadge(status: shown.status, compact: false),
-              ],
+              const SizedBox(height: 2),
+              Text(
+                shown?.pathLabel ?? 'Pick an entry in the list.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.bullType.caption.copyWith(
+                  color: colors.textMuted,
+                ),
+              ),
             ],
           ),
-        ),
-        Expanded(
-          child: entry == null
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  // Keep the phone's route barriers from hiding the chrome
-                  // painted before it in the viewer's semantics container.
-                  child: Semantics(
-                    container: true,
-                    child: AtlasPhoneFrame(
-                      child: KeyedSubtree(
-                        key: ValueKey(entry.id),
-                        child: _frameOf(entry),
-                      ),
+          if (shown != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (atlasFrames.containsKey(shown.id))
+                  const _FrameBadge(label: 'real frame'),
+                AtlasStatusBadge(status: shown.status, compact: false),
+              ],
+            ),
+          if (shown != null && options != null)
+            DropdownButton<String>(
+              value:
+                  _variants[shown.id] ??
+                  _fallbacks[shown.id] ??
+                  options.keys.first,
+              itemHeight: 48,
+              items: [
+                for (final option in options.entries)
+                  DropdownMenuItem(
+                    value: option.key,
+                    child: Text(option.value),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  _select(shown.id, value);
+                }
+              },
+            ),
+        ],
+      ),
+    );
+
+    final phone = entry == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: widget.fitWidth
+                ? const EdgeInsets.fromLTRB(16, 8, 16, 24)
+                : const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            // Keep the phone's route barriers from hiding the chrome
+            // painted before it in the viewer's semantics container.
+            child: Semantics(
+              container: true,
+              child: AtlasPhoneFrame(
+                fitWidth: widget.fitWidth,
+                child: KeyedSubtree(
+                  key: _phoneKey,
+                  child: KeyedSubtree(
+                    key: ValueKey(entry.id),
+                    child: AtlasFixtureSelection(
+                      values: _variants,
+                      onSelected: _select,
+                      onFallback: _reportFallback,
+                      child: _frameOf(entry),
                     ),
                   ),
                 ),
+              ),
+            ),
+          );
+
+    if (widget.fitWidth) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [header, phone],
         ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: phone),
       ],
     );
   }

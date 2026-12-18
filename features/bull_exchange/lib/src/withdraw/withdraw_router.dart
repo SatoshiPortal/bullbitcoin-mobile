@@ -22,22 +22,18 @@ typedef ExchangeWithdrawalHost = ({
   void Function(BuildContext, Order) openOrder,
 });
 
-GoRoute withdrawRoute(ExchangeWithdrawalHost host, String brandAsset) =>
-    GoRoute(
-      path: WithdrawRoute.withdraw.path,
-      name: WithdrawRoute.withdraw.name,
-      builder: (context, state) => BlocProvider(
-        create: (_) {
-          final exchange = host.exchange();
-          return WithdrawFlowBloc(
-            calls: (session) => withdrawFlowCallsOf(exchange, session),
-            session: exchange.currentSession,
-            accessChanges: exchange.watchAccess(),
-          );
-        },
-        child: WithdrawFlowShell(
-          brandAsset: brandAsset,
-          openOrder: host.openOrder,
-        ),
-      ),
-    );
+GoRoute withdrawRoute(ExchangeWithdrawalHost host) => GoRoute(
+  path: WithdrawRoute.withdraw.path,
+  name: WithdrawRoute.withdraw.name,
+  builder: (context, state) => BlocProvider(
+    create: (_) {
+      final exchange = host.exchange();
+      return WithdrawFlowBloc(
+        calls: (session) => withdrawFlowCallsOf(exchange, session),
+        session: exchange.currentSession,
+        accessChanges: exchange.watchAccess(),
+      );
+    },
+    child: WithdrawFlowShell(openOrder: host.openOrder),
+  ),
+);

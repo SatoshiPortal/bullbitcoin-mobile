@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,8 +153,110 @@ void main() {
       await tester.pumpWidget(build('Frozen'));
       await tester.pumpAndSettle();
 
-      expect(colorOf('Frozen'), testBullTheme.primary);
-      expect(colorOf('All'), isNot(testBullTheme.primary));
+      expect(colorOf('Frozen'), testBullTheme.primaryText);
+      expect(colorOf('All'), isNot(testBullTheme.primaryText));
+    });
+
+    // Regression: the selected label used primary, whose #C50909 on the dark
+    // #000000 page reads at roughly 3.4:1. The design system reserves primary
+    // for fills that carry white text and primaryText for brand text, which in
+    // the light palette is the same colour.
+    for (final (type, colors) in [
+      (AppThemeType.light, AppColors.light),
+      (AppThemeType.dark, AppColors.dark),
+    ]) {
+      testWidgets('colours the selected label with primaryText ($type)', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.themeData(type),
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            supportedLocales: BullUiLocalizations.supportedLocales,
+            home: Scaffold(
+              body: BullSegmented(
+                items: const {'All', 'Frozen'},
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        final selected = tester.widget<Text>(find.text('All'));
+        expect(selected.style?.color, colors.primaryText, reason: '$type');
+      });
+    }
+
+    testWidgets('compact variant renders a 34 dp track inside a 48 dp target', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        String? selected;
+        for (final (type, colors) in [
+          (AppThemeType.light, AppColors.light),
+          (AppThemeType.dark, AppColors.dark),
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.themeData(type),
+              localizationsDelegates: bullUiLocalizationsDelegates,
+              supportedLocales: BullUiLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 120,
+                    child: BullSegmented(
+                      compact: true,
+                      items: const {'BTC', 'sats'},
+                      initialValue: 'sats',
+                      onSelected: (value) => selected = value,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final control = find.byType(BullSegmented);
+          expect(tester.getSize(control), const Size(120, 48), reason: '$type');
+          final satsText = tester.widget<Text>(find.text('sats'));
+          expect(satsText.style?.color, colors.primaryText, reason: '$type');
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        }
+
+        await tester.tap(find.text('BTC'));
+        await tester.pumpAndSettle();
+        expect(selected, 'BTC');
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('compact variant ignores taps on disabled segments', (
+      tester,
+    ) async {
+      String? selected;
+      await tester.pumpWidget(
+        wrapWithTheme(
+          SizedBox(
+            width: 120,
+            child: BullSegmented(
+              compact: true,
+              items: const {'BTC', 'sats'},
+              disabledItems: const {'sats'},
+              onSelected: (value) => selected = value,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('sats'));
+      await tester.pumpAndSettle();
+      expect(selected, isNull);
     });
   });
 }

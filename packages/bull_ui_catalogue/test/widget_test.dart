@@ -57,6 +57,8 @@ void main() {
     );
     final shell = flutter.Theme.of(context);
     expect(shell.brightness, flutter.Brightness.dark);
+    expect(shell.colorScheme.primary, AppColors.dark.primaryText);
+    expect(shell.tabBarTheme.indicatorColor, AppColors.dark.primaryText);
     expect(
       shell.colorScheme.secondaryContainer,
       AppColors.dark.surfaceContainerHighest,
@@ -82,6 +84,36 @@ void main() {
     expect(
       kit.Theme.of(tester.element(preview)).brightness,
       kit.Brightness.dark,
+    );
+    expect(
+      kit.Theme.of(tester.element(preview)).colorScheme.primary,
+      AppColors.dark.primary,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark shell Addons heading resolves primaryText', (tester) async {
+    tester.view.physicalSize = const kit.Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const BullUiCatalogue(
+        initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final addonsTab = find.text('Addons');
+    expect(addonsTab, findsOneWidget);
+    await tester.tap(addonsTab);
+    await tester.pumpAndSettle();
+
+    final localeHeading = find.text('Locale');
+    expect(localeHeading, findsOneWidget);
+    expect(
+      tester.widget<kit.Text>(localeHeading).style?.color,
+      AppColors.dark.primaryText,
     );
     expect(tester.takeException(), isNull);
   });

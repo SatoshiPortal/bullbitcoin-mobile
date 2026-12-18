@@ -3,7 +3,7 @@ import '../presentation/mempool_settings_cubit.dart';
 import 'set_custom_server_bottom_sheet.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddCustomServerButton extends StatelessWidget {
@@ -15,20 +15,11 @@ class AddCustomServerButton extends StatelessWidget {
       (MempoolSettingsCubit cubit) => cubit.state.isProcessing,
     );
     void add() => SetCustomServerBottomSheet.show(context);
-    // The visible label is short; the accessible name stays explicit and
-    // keeps the tap action the excluded button would otherwise carry.
-    return Semantics(
-      label: context.loc.mempoolCustomServerAdd,
-      button: true,
+    return NetworkAddServerButton(
+      label: context.loc.mempoolSettingsCustomServer,
+      semanticLabel: context.loc.mempoolCustomServerAdd,
       enabled: !processing,
-      onTap: processing ? null : add,
-      excludeSemantics: true,
-      child: BullButton.primary(
-        label: context.loc.mempoolSettingsCustomServer,
-        iconData: Icons.add,
-        iconFirst: true,
-        onPressed: (processing) ? null : add,
-      ),
+      onPressed: processing ? null : add,
     );
   }
 }

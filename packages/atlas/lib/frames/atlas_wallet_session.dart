@@ -1,0 +1,90 @@
+import 'package:atlas/frames/wallet_demo.dart';
+import 'package:atlas/frames/wallet_demo_history.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+/// Mutable demo data belongs to a phone's router, not to any individual route.
+class AtlasWalletSession extends ChangeNotifier {
+  final clock = DateTime.now();
+  late final transactions = demoTransactions(clock);
+  BitcoinUnit _unit = .sats;
+  bool _hideAmounts = false;
+  String _currency = 'USD';
+  bool _silentAutoScan = true;
+  bool _silentHasScanned = true;
+  bool _electrumFees = false;
+  final _frozen = <String, Set<String>>{
+    demoBitcoinWalletId: {'sample-reserve'},
+  };
+
+  BitcoinUnit get unit => _unit;
+  bool get hideAmounts => _hideAmounts;
+  String get currency => _currency;
+  bool get silentAutoScan => _silentAutoScan;
+  bool get silentHasScanned => _silentHasScanned;
+  bool get electrumFees => _electrumFees;
+  String get feeSourceLabel => _electrumFees ? 'Electrum' : 'Mempool';
+
+  set electrumFees(bool value) {
+    if (_electrumFees == value) return;
+    _electrumFees = value;
+    notifyListeners();
+  }
+
+  set silentAutoScan(bool value) {
+    if (_silentAutoScan == value) return;
+    _silentAutoScan = value;
+    notifyListeners();
+  }
+
+  set silentHasScanned(bool value) {
+    if (_silentHasScanned == value) return;
+    _silentHasScanned = value;
+    notifyListeners();
+  }
+
+  set unit(BitcoinUnit value) {
+    if (_unit == value) return;
+    _unit = value;
+    notifyListeners();
+  }
+
+  set hideAmounts(bool value) {
+    if (_hideAmounts == value) return;
+    _hideAmounts = value;
+    notifyListeners();
+  }
+
+  set currency(String value) {
+    if (_currency == value) return;
+    _currency = value;
+    notifyListeners();
+  }
+
+  bool isFrozen(String walletId, String coinId) =>
+      _frozen[walletId]?.contains(coinId) ?? false;
+
+  void setFrozen(String walletId, Set<String> ids, {required bool frozen}) {
+    final coins = _frozen.putIfAbsent(walletId, () => {});
+    if (frozen) {
+      coins.addAll(ids);
+    } else {
+      coins.removeAll(ids);
+    }
+    notifyListeners();
+  }
+}
+
+class AtlasWalletScope extends InheritedNotifier<AtlasWalletSession> {
+  const AtlasWalletScope({
+    super.key,
+    required AtlasWalletSession session,
+    required super.child,
+  }) : super(notifier: session);
+
+  static AtlasWalletSession of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<AtlasWalletScope>()
+          ?.notifier ??
+      (throw StateError('The atlas route has no wallet session.'));
+}

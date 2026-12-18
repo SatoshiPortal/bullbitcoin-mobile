@@ -36,8 +36,6 @@ export 'src/settings/views/exchange_settings_view.dart'
     show ExchangeSettingsView;
 export 'src/settings/views/security_navigation.dart'
     show allowsSecurityNavigation;
-export 'src/settings/widgets/not_logged_in_bottom_sheet.dart'
-    show NotLoggedInBottomSheet;
 
 export 'src/exchange_payout_wallets.dart' show ExchangePayoutWallets;
 

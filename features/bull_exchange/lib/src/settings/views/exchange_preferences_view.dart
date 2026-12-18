@@ -82,11 +82,11 @@ class _ExchangePreferencesViewState extends State<ExchangePreferencesView> {
         onSave: () => bloc.add(const PreferencesSavePressed()),
         languages: [
           for (final lang in ExchangeLanguage.values)
-            BullPickerItem(value: lang.code, label: lang.displayName),
+            (value: lang.code, label: lang.displayName),
         ],
         currencies: [
           for (final currency in FiatCurrency.values)
-            BullPickerItem(value: currency.code, label: currency.code),
+            (value: currency.code, label: currency.code),
         ],
       ),
     );

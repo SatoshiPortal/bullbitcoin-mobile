@@ -18,9 +18,108 @@ typedef SpActivityRow = ({
   BullTransactionListItemData Function(BuildContext) buildData,
 });
 
+BullTransactionListItemData spActivityItemData(
+  BuildContext context, {
+  required bool incoming,
+  required int signedSats,
+  required String networkLabel,
+  required bool isSilentPayment,
+  required Widget status,
+  required VoidCallback onTap,
+}) => BullTransactionListItemData(
+  icon: incoming ? Icons.arrow_downward : Icons.arrow_upward,
+  iconBackgroundColor: context.bull.surface,
+  iconBorderColor: context.bull.border,
+  amount: BullAmount.signedSats(
+    signedSats,
+    interactive: true,
+    style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  ),
+  labels: const [],
+  networkLabel: networkLabel,
+  networkColor: isSilentPayment ? context.bull.success : context.bull.tertiary,
+  status: status,
+  onTap: onTap,
+);
+
+class SpActivityStatus extends StatelessWidget {
+  final String label;
+  final bool failed;
+  final bool showConfirmedIcon;
+  final VoidCallback? onOpenValidation;
+
+  const SpActivityStatus({
+    super.key,
+    required this.label,
+    required this.failed,
+    required this.showConfirmedIcon,
+    required this.onOpenValidation,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final open = onOpenValidation;
+    final status = BullTransactionStatusRow(
+      label: label,
+      icon: showConfirmedIcon ? Icons.check_circle : null,
+      textColor: failed ? context.bull.error : context.bull.textMuted,
+      decoration: open == null ? null : TextDecoration.underline,
+    );
+    return open == null ? status : InkWell(onTap: open, child: status);
+  }
+}
+
+class SpScanNudgeCard extends StatelessWidget {
+  final String description;
+  final String scanLabel;
+  final VoidCallback onScan;
+
+  const SpScanNudgeCard({
+    super.key,
+    required this.description,
+    required this.scanLabel,
+    required this.onScan,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    child: Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: context.bull.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.bullShapes.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                description,
+                style: context.bullType.body.copyWith(
+                  color: context.bull.onSurface,
+                ),
+              ),
+            ),
+            const Gap(8),
+            BullButton.primary(
+              size: BullButtonSize.small,
+              compact: true,
+              label: scanLabel,
+              onPressed: onScan,
+              textStyle: context.bullType.label,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
-  final Widget settingsIcon;
   final Widget balance;
   final bool isLoading;
   final Widget? scanProgress;
@@ -40,7 +139,6 @@ class SpWalletDetailPage extends StatelessWidget {
   const SpWalletDetailPage({
     super.key,
     required this.copy,
-    required this.settingsIcon,
     required this.balance,
     required this.isLoading,
     required this.historyByDay,
@@ -68,7 +166,12 @@ class SpWalletDetailPage extends StatelessWidget {
       ),
       actions: [
         IconButton(
-          icon: settingsIcon,
+          icon: Image(
+            image: BullBrandAssets.settings,
+            width: 24,
+            height: 24,
+            color: context.bull.onSurface,
+          ),
           tooltip: copy.settings,
           onPressed: onSettings,
         ),
@@ -77,13 +180,17 @@ class SpWalletDetailPage extends StatelessWidget {
     body: SafeArea(
       child: BullPullableBody(
         onRefresh: onRefresh,
+        slowPlane: balance,
         slivers: [
-          SliverToBoxAdapter(child: balance),
           if (isLoading)
             SliverToBoxAdapter(
-              child: LinearProgressIndicator(
+              child: BullFadingLinearProgress(
+                trigger: true,
+                height:
+                    Theme.of(context).progressIndicatorTheme.linearMinHeight ??
+                    4,
                 backgroundColor: context.bull.surface,
-                color: context.bull.primary,
+                foregroundColor: context.bull.primary,
               ),
             ),
           if (scanProgress case final progress?)

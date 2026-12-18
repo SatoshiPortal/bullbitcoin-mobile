@@ -1,9 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages/ark/ark_information_page.dart'
-    show ArkInformationRowData;
 
 final class ArkClaimRecoveryData {
-  final List<ArkInformationRowData> rows;
+  final List<Widget> rows;
   final bool loading;
   final String? failure;
   final String? outcome;
@@ -20,19 +18,20 @@ final class ArkClaimRecoveryCopy {
   final String signedClaimRecovery;
   final String reannounceSignedClaim;
   final String refresh;
-  final String copied;
+  final String loadingLabel;
 
   const ArkClaimRecoveryCopy({
     required this.signedClaimRecovery,
     required this.reannounceSignedClaim,
     required this.refresh,
-    required this.copied,
+    required this.loadingLabel,
   });
 }
 
 class ArkClaimRecoveryPage extends StatelessWidget {
   final ArkClaimRecoveryData data;
   final ArkClaimRecoveryCopy copy;
+  final Widget? hero;
   final VoidCallback onBack;
   final VoidCallback onRefresh;
   final VoidCallback? onConfirm;
@@ -41,6 +40,7 @@ class ArkClaimRecoveryPage extends StatelessWidget {
     super.key,
     required this.data,
     required this.copy,
+    this.hero,
     required this.onBack,
     required this.onRefresh,
     required this.onConfirm,
@@ -48,96 +48,57 @@ class ArkClaimRecoveryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.zero,
-            BullSpacing.md,
-            BullSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: copy.signedClaimRecovery,
-                titleWidget: Semantics(
-                  header: true,
-                  child: BullText(
-                    copy.signedClaimRecovery,
-                    role: BullTextRole.title,
-                  ),
-                ),
-                onBack: onBack,
-              ),
-              const Gap(BullSpacing.md),
-              if (data.rows.isNotEmpty) ...[
-                BullDetailsTable(
-                  items: [
-                    for (final row in data.rows)
-                      BullDetailsTableItem(
-                        label: row.label,
-                        displayValue: row.displayValue,
-                        copyValue: row.copyValue,
-                        copiedMessage: copy.copied,
-                      ),
-                  ],
-                ),
-                const Gap(BullSpacing.md),
-              ],
-              if (data.loading) ...[
-                const Center(child: BullLoader.large()),
-                const Gap(BullSpacing.sm),
-              ],
-              if (onConfirm != null)
-                BullButton.big(
-                  label: copy.reannounceSignedClaim,
-                  disabled: data.loading,
-                  onPressed: onConfirm ?? () {},
-                  bgColor: context.bull.primary,
-                  textColor: context.bull.onPrimary,
-                ),
-              if (data.failure case final failure?) ...[
-                // Refused: why, in red, as the app shows it.
-                BullText(
-                  failure,
-                  role: BullTextRole.body,
-                  fontWeight: FontWeight.w500,
-                  color: context.bull.error,
-                  textAlign: TextAlign.center,
-                  maxLines: 5,
-                ),
-                const Gap(BullSpacing.sm),
-                BullButton.big(
-                  label: copy.refresh,
-                  onPressed: onRefresh,
-                  bgColor: context.bull.surface,
-                  textColor: context.bull.text,
-                  outlined: true,
-                ),
-              ],
-              if (data.outcome case final outcome?) ...[
-                BullText(
-                  outcome,
-                  role: BullTextRole.body,
-                  textAlign: TextAlign.center,
-                  maxLines: 5,
-                ),
-                const Gap(BullSpacing.sm),
-                BullButton.big(
-                  label: copy.refresh,
-                  onPressed: onRefresh,
-                  bgColor: context.bull.surface,
-                  textColor: context.bull.text,
-                  outlined: true,
-                ),
-              ],
-            ],
-          ),
-        ),
+    final showSkeleton = data.loading && data.rows.isEmpty;
+    final refresh = data.failure != null || data.outcome != null;
+    final confirm = onConfirm;
+    final refreshAction = BullStackAction(
+      label: copy.refresh,
+      onPressed: onRefresh,
+    );
+    return BullPageShell(
+      title: copy.signedClaimRecovery,
+      onBack: onBack,
+      scrollable: !showSkeleton,
+      progress: BullFadingLinearProgress(
+        height: 3,
+        trigger: data.loading && !showSkeleton,
       ),
+      body: showSkeleton
+          ? BullDetailsSkeleton(loadingLabel: copy.loadingLabel, actionCount: 1)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (hero case final amount?) ...[
+                  amount,
+                  const Gap(BullSpacing.lg),
+                ],
+                if (data.rows.isNotEmpty)
+                  BullDetailsTable(framed: false, items: data.rows),
+                if (data.failure case final failure?)
+                  BullNotice(
+                    body: failure,
+                    tone: BullNoticeTone.error,
+                    tinted: true,
+                  ),
+                if (data.outcome case final outcome?)
+                  BullText(
+                    outcome,
+                    role: BullTextRole.body,
+                    textAlign: TextAlign.center,
+                  ),
+              ],
+            ),
+      footer: confirm != null
+          ? BullActionStack(
+              primary: BullStackAction(
+                label: copy.reannounceSignedClaim,
+                onPressed: data.loading ? null : confirm,
+              ),
+              secondary: [if (refresh) refreshAction],
+            )
+          : refresh
+          ? BullActionStack(primary: refreshAction)
+          : null,
     );
   }
 }

@@ -1,4 +1,8 @@
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:primitives/primitives.dart';
+
+import 'silent_availability.dart';
+
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
@@ -36,19 +40,13 @@ String? spRedirect(
   required NetworkEnv? environment,
   required bool isSuperuser,
   required bool isDevModeEnabled,
+  bool? effectiveAvailability,
   required bool isSpWalletSetup,
   required String gateClosedRedirectPath,
 }) {
   if (!isSpPath(path)) return null;
-  if (environment == null ||
-      !NetworkCapabilities.supports(
-        BitcoinNetwork.values.firstWhere(
-          (network) => network.env == environment,
-        ),
-        NetworkCapability.silentPayments,
-      ) ||
-      !isSuperuser ||
-      !isDevModeEnabled) {
+  if (!(effectiveAvailability ??
+      SilentAvailability.visible(environment, isSuperuser, isDevModeEnabled))) {
     return gateClosedRedirectPath;
   }
   if (!isSpWalletSetup && path != SpSetupRoute.spSetup.path) {
@@ -105,7 +103,8 @@ class SpRouter {
     required void Function(BuildContext) openSend,
     required String exitRedirectPath,
     required Widget Function(BuildContext, int) balanceBuilder,
-    required Widget Function(BuildContext) settingsIconBuilder,
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
   }) => ShellRoute(
     builder: (context, state, child) {
       // The SP session lives in the SpAccountRepository (lazySingleton); the
@@ -123,7 +122,6 @@ class SpRouter {
         builder: (context, state) => SpWalletDetailView(
           exitRedirectPath: exitRedirectPath,
           balanceBuilder: balanceBuilder,
-          settingsIconBuilder: settingsIconBuilder,
           onSend: () => openSend(context),
         ),
       ),
@@ -145,7 +143,11 @@ class SpRouter {
         path: SpRoute.spTransactionDetails.path,
         redirect: (context, state) => spTransactionDetailsRedirect(state.extra),
         builder: (context, state) => switch (state.extra) {
-          final SpPayment payment => SpTransactionDetailsView(payment: payment),
+          final SpPayment payment => SpTransactionDetailsView(
+            payment: payment,
+            shareIdentifier: shareIdentifier,
+            watchFiat: watchFiat,
+          ),
           _ => const SpCoinsView(),
         },
       ),
