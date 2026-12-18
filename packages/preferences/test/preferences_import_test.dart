@@ -34,6 +34,32 @@ const _values = [
   0,
 ];
 
+Map<String, String> _childTestEnvironment(Map<String, String> extra) {
+  final hostPath = Platform.environment['UNIT_TEST_HOST_PATH'];
+  if (hostPath != null && hostPath.isNotEmpty) {
+    return {...extra, 'PATH': hostPath};
+  }
+  final currentPath = Platform.environment['PATH'];
+  if (currentPath != null && currentPath.isNotEmpty) {
+    final separator = Platform.isWindows ? ';' : ':';
+    final cacheMarker =
+        '${Platform.pathSeparator}cache${Platform.pathSeparator}';
+    final cacheIndex = Platform.resolvedExecutable.indexOf(cacheMarker);
+    if (cacheIndex > 0) {
+      final sdkBin = Platform.resolvedExecutable.substring(0, cacheIndex);
+      final segments = currentPath.split(separator);
+      var start = 0;
+      while (start < segments.length - 1 && segments[start] == sdkBin) {
+        start++;
+      }
+      if (start > 0) {
+        return {...extra, 'PATH': segments.sublist(start).join(separator)};
+      }
+    }
+  }
+  return extra;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final childDirectory = Platform.environment['S1B_PREFERENCES_DIRECTORY'];
@@ -658,10 +684,10 @@ void main() {
           '--reporter',
           'expanded',
         ],
-        environment: {
+        environment: _childTestEnvironment({
           'S1B_PREFERENCES_DIRECTORY': directory.path,
           'S1B_PREFERENCES_STEP': step,
-        },
+        }),
       );
       final output = child.stdout.transform(utf8.decoder).join();
       final errors = child.stderr.transform(utf8.decoder).join();

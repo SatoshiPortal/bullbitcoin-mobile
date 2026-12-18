@@ -5,16 +5,29 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 
-def _read_manifest(manifest_path: Path, root: Path) -> set[Path]:
+def _normalize_under_root(raw: Path, root: Path, resolved_root: Path) -> Path:
+    if not raw.is_absolute():
+        return Path(os.path.normpath(os.fspath(resolved_root / raw)))
+    raw_norm = Path(os.path.normpath(os.fspath(raw)))
+    root_norm = Path(os.path.normpath(os.fspath(root.absolute())))
+    try:
+        rel = raw_norm.relative_to(root_norm)
+    except ValueError:
+        return raw_norm
+    return Path(os.path.normpath(os.fspath(resolved_root / rel)))
+
+
+def _read_manifest(manifest_path: Path, root: Path, resolved_root: Path) -> set[Path]:
     raw = manifest_path.read_bytes()
     entries = [chunk.decode("utf-8", errors="surrogateescape") for chunk in raw.split(b"\0") if chunk]
     if not entries:
         raise ValueError(f"Pack manifest is empty: {manifest_path}")
-    return {(root / entry).resolve() for entry in entries}
+    return {_normalize_under_root(Path(entry), root, resolved_root) for entry in entries}
 
 
 def _iter_asset_files(payload: dict) -> list[str]:
@@ -83,10 +96,43 @@ def _select_latest_outputs(root: Path) -> list[Path]:
     return selected
 
 
+def _verify_asset_targets(
+    declared_path: Path, root: Path, resolved_root: Path, packed: set[Path]
+) -> None:
+    current = declared_path
+    visited: set[Path] = set()
+    while os.path.islink(current):
+        if current in visited or len(visited) >= 40:
+            raise ValueError(f"Symlink loop in declared native library: {declared_path}")
+        visited.add(current)
+        link_target = Path(os.readlink(current))
+        next_raw = link_target if link_target.is_absolute() else current.parent / link_target
+        current = _normalize_under_root(next_raw, root, resolved_root)
+        try:
+            current.relative_to(resolved_root)
+        except ValueError as exc:
+            raise ValueError(
+                f"Declared native library symlink target escapes workspace root ({resolved_root}): {current}"
+            ) from exc
+        if not os.path.lexists(current):
+            raise ValueError(f"Declared native library symlink target does not exist on disk: {current}")
+        if current not in packed:
+            raise ValueError(f"Declared native library symlink target missing from pack manifest: {current}")
+    resolved_target = current.resolve()
+    try:
+        resolved_target.relative_to(resolved_root)
+    except ValueError as exc:
+        raise ValueError(
+            f"Declared native library escapes workspace root ({resolved_root}): {resolved_target}"
+        ) from exc
+    if not resolved_target.is_file():
+        raise ValueError(f"Declared native library does not exist on disk: {current}")
+
+
 def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path]:
     """Return all verified .so libraries or raise ValueError if any hook output or .so is missing."""
     resolved_root = root.resolve()
-    packed = _read_manifest(manifest_path, resolved_root)
+    packed = _read_manifest(manifest_path, root, resolved_root)
     output_files = _select_latest_outputs(resolved_root)
     if not output_files:
         raise ValueError("No Native Assets output.json files found under .dart_tool/hooks_runner")
@@ -94,8 +140,8 @@ def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path
     verified: list[Path] = []
     seen: set[Path] = set()
     for output_file in output_files:
-        resolved_output = output_file.resolve()
-        if resolved_output not in packed:
+        normalized_output = _normalize_under_root(output_file, root, resolved_root)
+        if normalized_output not in packed:
             raise ValueError(f"Hook output not included in pack manifest: {output_file}")
         payload = json.loads(output_file.read_text(encoding="utf-8"))
         status = payload.get("status")
@@ -105,17 +151,18 @@ def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path
         for raw_file in _iter_asset_files(payload):
             if ".so" not in Path(raw_file).suffixes:
                 continue
-            asset_path = (resolved_root / raw_file).resolve()
+            asset_path = _normalize_under_root(Path(raw_file), root, resolved_root)
             try:
                 asset_path.relative_to(resolved_root)
             except ValueError as exc:
                 raise ValueError(
                     f"Declared native library escapes workspace root ({resolved_root}): {asset_path}"
                 ) from exc
-            if not asset_path.is_file():
+            if not os.path.lexists(asset_path):
                 raise ValueError(f"Declared native library does not exist on disk: {asset_path}")
             if asset_path not in packed:
                 raise ValueError(f"Declared native library missing from pack manifest: {asset_path}")
+            _verify_asset_targets(asset_path, root, resolved_root, packed)
             if asset_path not in seen:
                 seen.add(asset_path)
                 verified.append(asset_path)
