@@ -68,7 +68,7 @@ final class PaymentReviewData {
   final String? note;
   final ({int count, int spendableSat})? selection;
   final PaymentReviewConversion? conversion;
-  final ({String currency, double rate, String locale})? fiat;
+  final ({String currency, double rate})? fiat;
   final bool awaitingAmounts;
 
   const PaymentReviewData({
@@ -287,6 +287,8 @@ final class _PaymentReviewDisplay {
 
   BullUiLocalizations get copy => BullUiLocalizations.of(context);
 
+  String get _locale => bullDateLocale(context);
+
   bool get visible => switch (BullAmountScope.maybeOf(context)?.snapshot) {
     BullAmountSnapshot(isReady: true, hideAmounts: false) => true,
     _ => false,
@@ -295,7 +297,7 @@ final class _PaymentReviewDisplay {
   String magnitude(int sats, BitcoinUnit unit) => FormatAmount.reviewMagnitude(
     sats,
     unit,
-    locale: bullDateLocale(context),
+    locale: _locale,
     showAmount: visible,
     hiddenAmount: copy.amountHidden,
   );
@@ -304,12 +306,12 @@ final class _PaymentReviewDisplay {
       '${bullSignedAmount(magnitude(amount, BitcoinUnit.sats), visible && debit ? BullAmountSign.debit : BullAmountSign.none)} ${BitcoinUnit.sats.code}';
 
   String? fiat(int sats) {
-    if (data.fiat case (:final currency, :final rate, :final locale)) {
+    if (data.fiat case (:final currency, :final rate)) {
       final value = FormatAmount.reviewFiat(
         sats,
         currency,
         rate: rate,
-        locale: locale,
+        locale: _locale,
         showAmount: visible,
       );
       if (value != null) return '≈ $value';

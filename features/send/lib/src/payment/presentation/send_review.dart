@@ -1,7 +1,6 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
@@ -159,7 +158,7 @@ final class SendReview {
             ),
       conversion: _conversion(state.confirmedConversion),
       fiat: rate != null && currency.isNotEmpty
-          ? (currency: currency, rate: rate, locale: Intl.getCurrentLocale())
+          ? (currency: currency, rate: rate)
           : null,
       awaitingAmounts: state.buildingTransaction || state.signingTransaction,
     );

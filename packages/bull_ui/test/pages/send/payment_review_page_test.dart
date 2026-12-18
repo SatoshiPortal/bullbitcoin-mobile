@@ -3,9 +3,49 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 void main() {
+  testWidgets('review uses the selected app locale for both amounts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: testBullExtensions,
+          textTheme: testBullTypography.toTextTheme(),
+        ),
+        locale: const Locale('fr'),
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => false,
+          child: PaymentReviewPage(
+            unit: BitcoinUnit.btc,
+            data: const PaymentReviewData(
+              recipientSat: 50000,
+              feeSat: null,
+              debitSat: null,
+              recipients: [],
+              fiat: (currency: 'USD', rate: 2469000),
+            ),
+            onBack: () {},
+            footer: const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('−0,0005'), findsOneWidget);
+    final french = FormatAmount.fiat(1234.50, 'USD', locale: 'fr');
+    expect(find.text('≈ $french'), findsOneWidget);
+    expect(find.text('≈ 1,234.50 USD'), findsNothing);
+  });
+
   testWidgets('review keeps the facts ordered and names all actions', (
     tester,
   ) async {
