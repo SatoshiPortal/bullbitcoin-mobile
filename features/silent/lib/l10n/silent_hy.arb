@@ -24,5 +24,7 @@
   "silentIncomingPayment": "Մուտքային վճարում",
   "silentShare": "Կիսվել",
   "silentTransactionStatus": "Կարգավիճակ",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Լուռ վճարում",
+  "silentPaymentSourceTaproot": "Taproot"
 }

@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart';
 
 void main() {
   testWidgets('dates a verified payment in the app language', (tester) async {
-    final twoHoursAgo = DateTime.now().subtract(const Duration(hours: 2));
+    final paymentTime = DateTime(2026, 12, 17, 19, 8);
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('fr'),
@@ -19,21 +19,31 @@ void main() {
         ],
         supportedLocales: SilentLocalizations.supportedLocales,
         home: Scaffold(
-          body: SpPaymentStatusLabel(
-            payment: SpPayment(
-              txid: 'a' * 64,
-              direction: SpPaymentDirection.receive,
-              status: SpPaymentStatus.verified,
-              amountSat: Sats(BigInt.from(1000)),
-              timestamp: BigInt.from(
-                twoHoursAgo.millisecondsSinceEpoch ~/ 1000,
-              ),
-            ),
+          body: Builder(
+            builder: (context) {
+              final status = spPaymentRowStatus(
+                context,
+                SpPayment(
+                  txid: 'a' * 64,
+                  direction: SpPaymentDirection.receive,
+                  status: SpPaymentStatus.verified,
+                  amountSat: Sats(BigInt.from(1000)),
+                  timestamp: BigInt.from(
+                    paymentTime.millisecondsSinceEpoch ~/ 1000,
+                  ),
+                ),
+              );
+              return Semantics(
+                label: status.stateLabel,
+                child: Text(status.label),
+              );
+            },
           ),
         ),
       ),
     );
 
-    expect(find.text('il y a 2 heures'), findsOneWidget);
+    expect(find.text('19:08'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Confirm')), findsOneWidget);
   });
 }

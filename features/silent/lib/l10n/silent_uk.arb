@@ -27,5 +27,7 @@
   "silentIncomingPayment": "Вхідний платіж",
   "silentShare": "Поділитися",
   "silentTransactionStatus": "Статус на сервери",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Тихий платіж",
+  "silentPaymentSourceTaproot": "Taproot"
 }

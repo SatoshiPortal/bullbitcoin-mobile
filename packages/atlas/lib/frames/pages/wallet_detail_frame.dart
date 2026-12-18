@@ -80,11 +80,8 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   pathParameters: {'walletId': wallet.id},
                 ),
           onRefresh: (_) => _refresh(),
-          balanceCard: (_) => WalletDetailBalanceCard.fieldManual(
-            balanceText: WalletDetailBalanceAmount(
-              balanceSat: sats ?? 0,
-              fieldManual: true,
-            ),
+          balanceCard: (_) => WalletDetailBalanceCard(
+            balanceText: WalletDetailBalanceAmount(balanceSat: sats ?? 0),
             identityLabel: watchOnly ? 'Watch-Only' : null,
             fiatBalance: WalletFiatBalance(
               fieldManual: true,

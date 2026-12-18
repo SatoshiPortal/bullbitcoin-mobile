@@ -248,7 +248,6 @@ export 'pages/onboarding/onboarding_physical_recovery_page.dart'
 export 'pages/onboarding/onboarding_recover_options_page.dart'
     show OnboardingRecoverOptionsPage;
 export 'pages/onboarding/onboarding_splash_page.dart' show OnboardingSplashPage;
-export 'pages/overview/eye_toggle.dart' show EyeToggle;
 export 'pages/overview/home_warning_carousel.dart'
     show
         HomeNetworkWarning,
@@ -514,11 +513,11 @@ export 'pages/tools/silent/sp_transaction_page.dart'
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
         SpActivityRow,
-        SpActivityStatus,
         SpScanNudgeCard,
         SpWalletDetailCopy,
         SpWalletDetailPage,
-        spActivityItemData;
+        SpWalletScanProgress,
+        spActivityItem;
 export 'pages/tools/silent/sp_wallet_balance.dart' show SilentWalletBalance;
 export 'pages/transactions/transaction_details_table.dart'
     show

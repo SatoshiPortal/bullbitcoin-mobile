@@ -113,7 +113,8 @@ void main() {
     expect(find.text('0 sats'), findsOneWidget);
     expect(find.text('Balance unavailable'), findsNothing);
     expect(find.byType(HomeFiatBalance), findsOneWidget);
-    expect(find.byType(EyeToggle), findsNothing);
+    expect(find.byIcon(Icons.visibility), findsNothing);
+    expect(find.byIcon(Icons.visibility_off), findsNothing);
   });
 
   testWidgets('unknown or hidden preferences do not expose BTC or fiat', (

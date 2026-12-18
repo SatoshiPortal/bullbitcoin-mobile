@@ -29,16 +29,13 @@ WalletDetailBalanceCard buildDetailBalanceCard({
   required String watchSignerLabel,
 }) {
   final displaySat = balanceSat?.toInt() ?? 0;
-  return WalletDetailBalanceCard.fieldManual(
+  return WalletDetailBalanceCard(
     identityLabel: switch (signer) {
       WalletSigner.none => watchOnlyLabel,
       WalletSigner.remote => watchSignerLabel,
       WalletSigner.local => null,
     },
-    balanceText: WalletDetailBalanceAmount(
-      balanceSat: displaySat,
-      fieldManual: true,
-    ),
+    balanceText: WalletDetailBalanceAmount(balanceSat: displaySat),
     fiatBalance: fiatBalance(displaySat),
   );
 }

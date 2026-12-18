@@ -23,15 +23,16 @@ void main() {
         expect(card.identityLabel, identity);
         expect(
           card.balanceText,
-          isA<WalletDetailBalanceAmount>()
-              .having((amount) => amount.balanceSat, 'balanceSat', 123)
-              .having((amount) => amount.fieldManual, 'fieldManual', true),
+          isA<WalletDetailBalanceAmount>().having(
+            (amount) => amount.balanceSat,
+            'balanceSat',
+            123,
+          ),
         );
         expect(
           card.fiatBalance,
           isA<Text>().having((text) => text.data, 'data', '123 sats'),
         );
-        expect(card.eyeToggle, isNull);
       },
     );
   }

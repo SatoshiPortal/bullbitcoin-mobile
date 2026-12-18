@@ -200,7 +200,7 @@ class ArkAccountPage extends StatelessWidget {
   Widget _hero() => WalletDetailHero(
     key: const ValueKey('ark-wallet-balance'),
     tone: BullPatternTone.arkBlue,
-    child: WalletDetailBalanceCard.fieldManual(
+    child: WalletDetailBalanceCard(
       balanceText: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Align(

@@ -45,5 +45,7 @@
   "silentIncomingPayment": "অহা পৰিশোধ",
   "silentShare": "শ্বেয়াৰ কৰক",
   "silentTransactionStatus": "স্থিতি",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
+  "silentPaymentSourceTaproot": "Taproot"
 }

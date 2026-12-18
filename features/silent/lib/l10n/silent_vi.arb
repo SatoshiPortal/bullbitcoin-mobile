@@ -24,5 +24,7 @@
   "silentIncomingPayment": "Khoản thanh toán đến",
   "silentShare": "Chia sẻ",
   "silentTransactionStatus": "Trạng thái",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Thanh toán im lặng",
+  "silentPaymentSourceTaproot": "Taproot"
 }

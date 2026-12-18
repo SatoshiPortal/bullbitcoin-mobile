@@ -60,5 +60,7 @@
   "silentIncomingPayment": "دفعة واردة",
   "silentShare": "مشاركة",
   "silentTransactionStatus": "الحالة",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "دفعة صامتة",
+  "silentPaymentSourceTaproot": "Taproot"
 }

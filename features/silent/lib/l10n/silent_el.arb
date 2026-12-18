@@ -60,5 +60,7 @@
   "silentIncomingPayment": "Εισερχόμενη πληρωμή",
   "silentShare": "Κοινοποίηση",
   "silentTransactionStatus": "Κατάσταση status status",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Αθόρυβη πληρωμή",
+  "silentPaymentSourceTaproot": "Taproot"
 }

@@ -320,7 +320,8 @@ void main() {
       expect(find.text('SAVINGS'), findsOneWidget);
       expect(historyIds.toSet(), {key.id});
       expect(find.byType(WalletDetailBalanceCard), findsOneWidget);
-      expect(find.byType(EyeToggle), findsNothing);
+      expect(find.byIcon(Icons.visibility), findsNothing);
+      expect(find.byIcon(Icons.visibility_off), findsNothing);
       final card = tester.widget<WalletDetailBalanceCard>(
         find.byType(WalletDetailBalanceCard),
       );
