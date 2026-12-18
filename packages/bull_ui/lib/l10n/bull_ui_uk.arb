@@ -97,5 +97,47 @@
   "sendTo": "До",
   "sendFrom": "З",
   "swapMax": "МАКС",
-  "consolidationRequiredTitle": "Консолідувати гаманець"
+  "consolidationRequiredTitle": "Консолідувати гаманець",
+  "txDetailsLoading": "Завантаження",
+  "sendBroadcastTransaction": "Трансмісія",
+  "sendHighFeeWarning": "Попередження про збір",
+  "sendHighFeeWarningDescription": "Сумарний збір {feePercent}% від суми, яку ви відправили",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Попередження про платежі",
+  "sendSlowPaymentWarningDescription": "Біткойн-повідачі запрошують підтвердження.",
+  "sendSwapId": "Обмін ID",
+  "sendSelfTransfer": "Переказ собі",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Зареєструватися",
+  "sendCoinControl": "Монета управління",
+  "coinsSelectedCount": "{count, plural, one{Вибрано {count}} few{Вибрано {count}} many{Вибрано {count}} other{Вибрано {count}}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Орієнтовна загальна сума списання",
+  "sendReviewEstimatedFees": "Орієнтовна загальна комісія",
+  "sendReviewPayjoinEstimate": "Остаточна частка відправника відома лише після узгодження Payjoin.",
+  "sendFastFee": "Швидкий",
+  "sendEconomyFee": "Економ",
+  "sendEstimatedDelivery10to30Minutes": "10-30 хвилин",
+  "sendEstimatedDeliveryHours": "години",
+  "sendNetworkFees": "Мережеві збори",
+  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
+  "transactionLabelReceiveNetworkFee": "Отримувати Мережі",
+  "transactionLabelServerNetworkFees": "Статус на сервери",
+  "transactionDetailLabelTransferFee": "Комісія обміну",
+  "sendReviewOriginalFee": "Комісія початкової транзакції",
+  "sendReviewSenderFee": "Частка комісії відправника",
+  "sendReviewRateUnit": "сати/ВБ"
 }

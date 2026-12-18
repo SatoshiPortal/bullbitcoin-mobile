@@ -96,5 +96,47 @@
   "sendTo": "Vastaanottaja",
   "sendFrom": "Lähettäjä",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Yhdistä lompakko"
+  "consolidationRequiredTitle": "Yhdistä lompakko",
+  "txDetailsLoading": "Ladataan",
+  "sendBroadcastTransaction": "Lähetä transaktio",
+  "sendHighFeeWarning": "Varoitus - Korkeat kulut",
+  "sendHighFeeWarningDescription": "Kokonaiskulu on {feePercent}% lähettämästäsi määrästä",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Varoitus - pitkä viive",
+  "sendSlowPaymentWarningDescription": "Bitcoin-swapit kestävät hetken vahvistua.",
+  "sendSwapId": "Swap-ID",
+  "sendSelfTransfer": "Siirto itselle",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Muistiinpano",
+  "sendCoinControl": "Kolikkohallinta",
+  "coinsSelectedCount": "{count, plural, =1{1 valittu} other{{count} valittua}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Arvioitu kokonaisveloitus",
+  "sendReviewEstimatedFees": "Arvioidut kokonaiskulut",
+  "sendReviewPayjoinEstimate": "Lähettäjän lopullinen osuus selviää vasta Payjoin-neuvottelun jälkeen.",
+  "sendFastFee": "Nopea",
+  "sendEconomyFee": "Taloudinen",
+  "sendEstimatedDelivery10to30Minutes": "10-30 minuuttia",
+  "sendEstimatedDeliveryHours": "tuntia",
+  "sendNetworkFees": "Verkkokulut",
+  "txDetailsLockupNetworkFee": "Lukituksen verkkomaksu",
+  "transactionLabelReceiveNetworkFee": "Vastaanoton verkkokulu",
+  "transactionLabelServerNetworkFees": "Palvelimen verkkokulut",
+  "transactionDetailLabelTransferFee": "Swap-kulu",
+  "sendReviewOriginalFee": "Alkuperäisen tapahtuman kulu",
+  "sendReviewSenderFee": "Lähettäjän osuus kulusta",
+  "sendReviewRateUnit": "sat/vB"
 }

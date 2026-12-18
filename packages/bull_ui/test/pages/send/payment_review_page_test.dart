@@ -3,6 +3,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
   testWidgets('review keeps the facts ordered and names all actions', (
@@ -18,47 +19,51 @@ void main() {
             extensions: testBullExtensions,
             textTheme: testBullTypography.toTextTheme(),
           ),
-          home: PaymentReviewPage(
-            title: 'Send',
-            stepLabels: const ['Recipient', 'Amount', 'Confirm'],
-            stepSemanticLabel: (i, text) => text,
-            hero: const BullAmountHero(
-              amount: '50,000',
-              unit: 'SATS',
-              sign: BullAmountSign.debit,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
             ),
-            facts: [
-              const BullDetailsTableItem(
-                label: 'Recipient 1',
-                displayValue: 'External destination',
+            writeUnit: (_) async => false,
+            child: PaymentReviewPage(
+              unit: BitcoinUnit.sats,
+              data: const PaymentReviewData(
+                recipientSat: 50000,
+                feeSat: 200,
+                debitSat: 50200,
+                multipleRecipients: true,
+                recipients: [
+                  (
+                    value: 'External',
+                    amountSat: null,
+                    conversion: null,
+                    onOpen: null,
+                    onShare: null,
+                    onExplore: null,
+                  ),
+                  (
+                    value: 'My wallet',
+                    amountSat: null,
+                    conversion: null,
+                    onOpen: null,
+                    onShare: null,
+                    onExplore: null,
+                  ),
+                ],
+                note: 'Coffee',
               ),
-              const BullDetailsTableItem(
-                label: 'Recipient 2',
-                displayValue: 'My wallet',
+              warnings: const (
+                feePercent: 12.25,
+                providerFeePercent: null,
+                slow: false,
+                unconfidential: false,
               ),
-              BullDetailsTableItem(
-                label: 'Note',
-                displayWidget: BullTextLink(
-                  text: 'Coffee',
-                  semanticsLabel: 'Edit note: Coffee',
-                  onTap: () => notes++,
-                  textAlign: .end,
-                ),
-              ),
-              const BullDetailsTableItem(
-                label: 'Total debit',
-                displayValue: '−50,200 sats',
-              ),
-            ],
-            warning: const BullNotice(
-              body: 'High fee',
-              tone: BullNoticeTone.warning,
-              tinted: true,
-            ),
-            onBack: () {},
-            footer: BullActionStack(
-              primary: BullStackAction(
-                label: 'Confirm payment',
+              onBack: () {},
+              onNote: () => notes++,
+              footer: PaymentReviewAction(
+                kind: PaymentReviewActionKind.confirm,
                 onPressed: () => confirms++,
               ),
             ),
@@ -67,11 +72,11 @@ void main() {
       );
       expect(find.text('−50,000'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('External destination')).dy,
+        tester.getTopLeft(find.text('External')).dy,
         lessThan(tester.getTopLeft(find.text('My wallet')).dy),
       );
       expect(
-        tester.getTopLeft(find.text('High fee')).dy,
+        tester.getTopLeft(find.text('High fee warning')).dy,
         greaterThan(tester.getBottomLeft(find.text('−50,200 sats')).dy),
       );
       expect(
@@ -79,8 +84,8 @@ void main() {
         isSemantics(label: 'Send', isHeader: true),
       );
       expect(find.byTooltip('Back'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Edit note: Coffee'));
-      await tester.tap(find.bySemanticsLabel('Confirm payment'));
+      await tester.tap(find.bySemanticsLabel('Edit: Note, Coffee'));
+      await tester.tap(find.bySemanticsLabel('Confirm'));
       expect((notes, confirms), (1, 1));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

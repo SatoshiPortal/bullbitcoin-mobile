@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "Cüzdanı birleştir"
+  "consolidationRequiredTitle": "Cüzdanı birleştir",
+  "txDetailsLoading": "Yükleniyor",
+  "sendBroadcastTransaction": "Yayın İşlemleri",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Yüksek ücret uyarı uyarısı",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Toplam ücret {feePercent}% of the amount you are send",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Yavaş Ödeme Uyarı",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin takasları onay için zaman alacaktır.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "Swap ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Kendine transfer",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Not",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Coin Control",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{1 seçildi} other{{count} seçildi}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Tahmini toplam borç",
+  "sendReviewEstimatedFees": "Tahmini toplam ücret",
+  "sendReviewPayjoinEstimate": "Gönderenin kesin payı ancak Payjoin görüşmesinden sonra belli olur.",
+  "sendFastFee": "Hızlı",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Ekonomi ekonomisi",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 dakika",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "saatler",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Network ücretleri",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
+  "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
+  "transactionLabelServerNetworkFees": "Server Network Fees",
+  "transactionDetailLabelTransferFee": "Takas Ücreti",
+  "sendReviewOriginalFee": "İlk işlemin ücreti",
+  "sendReviewSenderFee": "Gönderenin ücret payı",
+  "sendReviewRateUnit": "satmak/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

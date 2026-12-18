@@ -99,5 +99,50 @@
   "sendTo": "A",
   "sendFrom": "Da",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Consolida il portafoglio"
+  "consolidationRequiredTitle": "Consolida il portafoglio",
+  "txDetailsLoading": "Caricamento",
+  "sendBroadcastTransaction": "Trasmetti transazione",
+  "sendHighFeeWarning": "Avviso di commissioni elevate",
+  "sendHighFeeWarningDescription": "Costo totale è {feePercent}% dell'importo che state inviando",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Avviso di pagamento lento",
+  "sendSlowPaymentWarningDescription": "Gli swap Bitcoin richiedono un po' di tempo per essere confermati.",
+  "sendUnconfidentialLiquidWarning": "Importo pubblico",
+  "sendUnconfidentialLiquidWarningDescription": "Questo indirizzo Liquid non supporta le transazioni confidenziali. L'importo che invii sarà visibile pubblicamente sulla blockchain.",
+  "sendSwapId": "ID Swap",
+  "sendSelfTransfer": "Trasferimento a sé",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Nota",
+  "sendCoinControl": "Controllo delle monete",
+  "coinsSelectedCount": "{count, plural, =1{1 selezionata} other{{count} selezionate}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Addebito totale stimato",
+  "sendReviewEstimatedFees": "Commissioni totali stimate",
+  "sendReviewPayjoinEstimate": "La quota definitiva del mittente si conosce solo dopo la negoziazione Payjoin.",
+  "sendFastFee": "Veloce",
+  "sendEconomyFee": "Economica",
+  "feePrioritySlow": "Lenta",
+  "sendEstimatedDelivery10to30Minutes": "10-30 minuti",
+  "sendEstimatedDeliveryHours": "ore",
+  "sendNetworkFees": "Commissioni di rete",
+  "txDetailsLockupNetworkFee": "Commissione di rete del blocco",
+  "transactionLabelReceiveNetworkFee": "Commissione di rete per la ricezione",
+  "transactionLabelServerNetworkFees": "Commissioni di rete del server",
+  "transactionDetailLabelTransferFee": "Commissione di swap",
+  "sendReviewOriginalFee": "Commissione della transazione originale",
+  "sendReviewSenderFee": "Quota della commissione del mittente",
+  "sendReviewRateUnit": "sat/vB"
 }

@@ -723,5 +723,179 @@
   "consolidationRequiredTitle": "Consolidate the wallet",
   "@consolidationRequiredTitle": {
     "description": "Title of the message prompting the user to consolidate their Liquid wallet"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  },
+  "sendBroadcastTransaction": "Broadcast Transaction",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "High fee warning",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Total fee is {feePercent}% of the amount you are sending",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendHighProviderFeeWarning": "Swap provider fee is high",
+  "@sendHighProviderFeeWarning": {
+    "description": "Warning title when the swap provider's own fee is above 1%"
+  },
+  "sendHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
+  "@sendHighProviderFeeWarningDescription": {
+    "description": "Warning message showing the swap provider fee as a percentage of the amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Slow Payment Warning",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swaps will take time to confirm.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendUnconfidentialLiquidWarning": "Public amount",
+  "@sendUnconfidentialLiquidWarning": {
+    "description": "Liquid send confirm: warning title when the destination address does not support Confidential Transactions"
+  },
+  "sendUnconfidentialLiquidWarningDescription": "This Liquid address does not support Confidential Transactions. The amount you send will be publicly visible on the blockchain.",
+  "@sendUnconfidentialLiquidWarningDescription": {
+    "description": "Liquid send confirm: warning body when the destination address does not support Confidential Transactions"
+  },
+  "amountEnteredAtRate": "You entered {amount} {currency} · rate of {time}",
+  "@amountEnteredAtRate": {
+    "description": "Original fiat entry and the time of its frozen conversion quote.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSwapId": "Swap ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendReviewOrderNumber": "Order number",
+  "@sendReviewOrderNumber": {
+    "description": "Exchange order reference in Send review"
+  },
+  "sendReviewTransferId": "Transfer ID",
+  "@sendReviewTransferId": {
+    "description": "Chain transfer identifier in Send review"
+  },
+  "sendSelfTransfer": "Self-transfer",
+  "@sendSelfTransfer": {
+    "description": "Label shown when the transaction is sending to the same wallet"
+  },
+  "sendPayjoinLabel": "Payjoin",
+  "@sendPayjoinLabel": {
+    "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
+  },
+  "transactionNoteHint": "Note",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Coin Control",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Estimated total debit",
+  "@sendReviewEstimatedDebit": {
+    "description": "Transaction confirmation: Estimated total debit"
+  },
+  "sendReviewEstimatedFees": "Estimated total fees",
+  "@sendReviewEstimatedFees": {
+    "description": "Transaction confirmation: Estimated total fees"
+  },
+  "sendReviewPayjoinEstimate": "The final sender share is only known after Payjoin negotiation.",
+  "@sendReviewPayjoinEstimate": {
+    "description": "Transaction confirmation: The final sender share is only known after Payjoin negotiation."
+  },
+  "sendFastFee": "Fast",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Economy",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "feePrioritySlow": "Slow",
+  "@feePrioritySlow": {
+    "description": "Name of the slow (cheapest) network fee tier"
+  },
+  "sendFeeCustom": "Custom",
+  "@sendFeeCustom": {
+    "description": "Mono Send payment interface"
+  },
+  "sendFeeTimeFast": "~10 min",
+  "@sendFeeTimeFast": {
+    "description": "Mono Send payment interface"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 minutes",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "hours",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time for the slow preset (0.1 sat/vByte)."
+  },
+  "sendNetworkFees": "Network fee",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "@txDetailsLockupNetworkFee": {
+    "description": "Transaction details: Lockup network fee"
+  },
+  "transactionLabelReceiveNetworkFee": "Receive network fee",
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "transactionLabelServerNetworkFees": "Server network fees",
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "transactionDetailLabelTransferFee": "Swap fee",
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "sendReviewOriginalFee": "Original transaction fee",
+  "@sendReviewOriginalFee": {
+    "description": "Transaction confirmation: Original transaction fee"
+  },
+  "sendReviewSenderFee": "Sender’s fee share",
+  "@sendReviewSenderFee": {
+    "description": "Transaction confirmation: Sender’s fee share"
+  },
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
   }
 }

@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,6 @@ import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/src/review_presentation.dart';
 import 'package:spend/testing.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
@@ -42,20 +42,20 @@ void main() {
     'review semantics mask amounts and signs until preferences load',
     (tester) async {
       Future<void> pumpAmounts(BullAmountSnapshot? snapshot) async {
-        final amounts = Builder(
-          builder: (context) {
-            final money = ReviewMoney(context);
-            return Column(
-              children: [
-                Text(money.sats(123456, sign: BullAmountSign.debit)),
-                Text(money.sats(123456, sign: BullAmountSign.credit)),
-                Text(money.magnitude(123456, BitcoinUnit.btc)),
-              ],
-            );
-          },
+        final amounts = PaymentReviewPage(
+          data: const PaymentReviewData(
+            recipientSat: 123456,
+            debitSat: 123456,
+            feeSat: null,
+            recipients: [],
+          ),
+          unit: BitcoinUnit.btc,
+          onBack: () {},
+          footer: const SizedBox.shrink(),
         );
         await tester.pumpWidget(
           MaterialApp(
+            theme: AppTheme.themeData(AppThemeType.light),
             localizationsDelegates: bullUiLocalizationsDelegates,
             home: Scaffold(
               body: snapshot == null
@@ -97,8 +97,7 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('−123,456 sats'), findsOneWidget);
-      expect(find.bySemanticsLabel('+123,456 sats'), findsOneWidget);
-      expect(find.bySemanticsLabel('0.00123456'), findsOneWidget);
+      expect(find.bySemanticsLabel('−0.00123456'), findsOneWidget);
     },
   );
 
@@ -122,10 +121,11 @@ void main() {
           ),
           writeUnit: (_) async => false,
           child: Builder(
-            builder: (context) => SingleChildScrollView(
-              child: BullDetailsTable(
-                items: SendReview(context, state, BitcoinUnit.sats).facts(),
-              ),
+            builder: (context) => PaymentReviewPage(
+              data: SendReview(context, state).data(),
+              unit: BitcoinUnit.sats,
+              onBack: () {},
+              footer: const SizedBox.shrink(),
             ),
           ),
         ),

@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "Konsolidovat peněženku"
+  "consolidationRequiredTitle": "Konsolidovat peněženku",
+  "txDetailsLoading": "Načítání",
+  "sendBroadcastTransaction": "Vysílání transakcí",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Upozornění na vysoké poplatky",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Celkový poplatek je {feePercent}% částky, kterou odesíláte",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Pomalá platba",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swapy budou mít čas potvrdit.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "Změna ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Vlastní převod",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Poznámka",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Kontrola mincí",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, one{1 vybraná} few{{count} vybrané} many{{count} vybrané} other{{count} vybraných}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Odhad celkové odepsané částky",
+  "sendReviewEstimatedFees": "Odhad celkových poplatků",
+  "sendReviewPayjoinEstimate": "Konečný podíl odesílatele je znám až po vyjednávání Payjoin.",
+  "sendFastFee": "Rychlý",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Úsporný",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 minut",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "hodiny",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Síťové poplatky",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
+  "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
+  "transactionLabelServerNetworkFees": "Server Síťové poplatky",
+  "transactionDetailLabelTransferFee": "Poplatek za swap",
+  "sendReviewOriginalFee": "Poplatek původní transakce",
+  "sendReviewSenderFee": "Podíl odesílatele na poplatku",
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

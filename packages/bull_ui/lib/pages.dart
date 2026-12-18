@@ -335,14 +335,16 @@ export 'pages/send/consolidation_page.dart'
 export 'pages/send/payment_review_page.dart'
     show
         PaymentReviewPage,
-        sendReviewAction,
-        sendReviewHero,
-        sendReviewRow,
-        sendReviewText,
-        sendReviewLink,
-        sendReviewFeeSheet,
-        sendReviewFeeRow,
-        showPaymentReviewIdentifier;
+        PaymentReviewAction,
+        PaymentReviewActionKind,
+        PaymentReviewConversion,
+        PaymentReviewData,
+        PaymentReviewFeeKind,
+        PaymentReviewFeePriority,
+        PaymentReviewPriority,
+        PaymentReviewRecipient,
+        PaymentReviewReferenceKind,
+        PaymentReviewWarnings;
 export 'pages/send/send_payment_page.dart'
     show
         SendPaymentPage,

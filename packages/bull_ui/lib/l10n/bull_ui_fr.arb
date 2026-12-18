@@ -175,5 +175,57 @@
   "sendBalance": "Solde",
   "sendFrom": "De",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Consolider le portefeuille"
+  "consolidationRequiredTitle": "Consolider le portefeuille",
+  "txDetailsLoading": "Chargement",
+  "sendBroadcastTransaction": "Diffuser la transaction",
+  "sendHighFeeWarning": "Avertissement de frais élevés",
+  "sendHighFeeWarningDescription": "Les frais totaux représentent {feePercent}% du montant que vous envoyez",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendHighProviderFeeWarning": "Les frais du fournisseur de swaps sont élevés",
+  "sendHighProviderFeeWarningDescription": "Le fournisseur de swaps prélève {feePercent} % du montant, plus que d’habitude.",
+  "sendSlowPaymentWarning": "Avertissement de paiement lent",
+  "sendSlowPaymentWarningDescription": "Les échanges Bitcoin prendront du temps pour être confirmés.",
+  "sendUnconfidentialLiquidWarning": "Montant public",
+  "sendUnconfidentialLiquidWarningDescription": "Cette adresse Liquid ne prend pas en charge les transactions confidentielles. Le montant envoyé sera publiquement visible sur la blockchain.",
+  "amountEnteredAtRate": "Vous avez saisi {amount} {currency} · cours de {time}",
+  "sendSwapId": "ID d'échange",
+  "sendReviewOrderNumber": "Numéro de commande",
+  "sendReviewTransferId": "Identifiant du transfert",
+  "sendSelfTransfer": "Auto-transfert",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Note",
+  "sendCoinControl": "Contrôle des pièces",
+  "coinsSelectedCount": "{count, plural, =1{1 sélectionnée} other{{count} sélectionnées}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Débit total estimé",
+  "sendReviewEstimatedFees": "Total estimé des frais",
+  "sendReviewPayjoinEstimate": "La part finale de l’expéditeur n’est connue qu’après la négociation Payjoin.",
+  "sendFastFee": "Rapide",
+  "sendEconomyFee": "Économique",
+  "feePrioritySlow": "Lente",
+  "sendFeeCustom": "Personnalisés",
+  "sendFeeTimeFast": "~10 min",
+  "sendEstimatedDelivery10to30Minutes": "10-30 minutes",
+  "sendEstimatedDeliveryHours": "heures",
+  "sendNetworkFees": "Frais de réseau",
+  "txDetailsLockupNetworkFee": "Frais réseau de verrouillage",
+  "transactionLabelReceiveNetworkFee": "Frais réseau de réception",
+  "transactionLabelServerNetworkFees": "Frais réseau serveur",
+  "transactionDetailLabelTransferFee": "Frais d'échange",
+  "sendReviewOriginalFee": "Frais de la transaction d’origine",
+  "sendReviewSenderFee": "Part des frais de l’expéditeur",
+  "sendReviewRateUnit": "sat/vB"
 }

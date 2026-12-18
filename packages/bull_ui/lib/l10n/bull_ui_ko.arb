@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "지갑 통합"
+  "consolidationRequiredTitle": "지갑 통합",
+  "txDetailsLoading": "불러오는 중",
+  "sendBroadcastTransaction": "방송 거래",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "높은 수수료 경고",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "총 수수료는 전송 금액의 {feePercent} %입니다",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "공급 업체",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swaps는 확인 시간을 취할 것입니다.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "스왑 ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "자체 전송",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "* 이름",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "동전 통제",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, other{{count}개 선택됨}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "예상 총 출금액",
+  "sendReviewEstimatedFees": "예상 총 수수료",
+  "sendReviewPayjoinEstimate": "보내는 사람의 최종 부담액은 Payjoin 협상 후에만 알 수 있습니다.",
+  "sendFastFee": "빠른 속도",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "주요사업",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 분",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "시간",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "네트워크 수수료",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "잠금 네트워크 수수료",
+  "transactionLabelReceiveNetworkFee": "네트워크 수수료",
+  "transactionLabelServerNetworkFees": "서버 네트워크 요금",
+  "transactionDetailLabelTransferFee": "스왑 수수료",
+  "sendReviewOriginalFee": "원래 거래 수수료",
+  "sendReviewSenderFee": "보내는 사람의 수수료 부담액",
+  "sendReviewRateUnit": "통계/VB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

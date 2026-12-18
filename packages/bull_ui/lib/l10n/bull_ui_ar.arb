@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "دمج المحفظة"
+  "consolidationRequiredTitle": "دمج المحفظة",
+  "txDetailsLoading": "جارٍ التحميل",
+  "sendBroadcastTransaction": "المعاملات الإذاعية",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "إنذار برسوم عالية",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "مجموع الرسوم هو {feePercent}٪ من المبلغ الذي ترسله",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "بطء الإنذار بالمدفوعات",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "المبادلات ستستغرق وقتاً للتأكيد.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "بطاقة الهوية",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "تحويل ذاتي",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "ملاحظة",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "مراقبة العملات",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, zero{لم يتم التحديد} one{تم تحديد عنصر واحد} two{تم تحديد عنصرين} few{تم تحديد {count} عناصر} many{تم تحديد {count} عنصرًا} other{تم تحديد {count} عنصر}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "إجمالي الخصم المقدّر",
+  "sendReviewEstimatedFees": "إجمالي الرسوم المقدّر",
+  "sendReviewPayjoinEstimate": "لا تُعرف حصة المرسل النهائية إلا بعد تفاوض Payjoin.",
+  "sendFastFee": "بسرعة",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "الاقتصاد",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 دقيقة",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ساعات",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "رسوم الشبكة",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
+  "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
+  "transactionLabelServerNetworkFees": "شبكة السيرفر",
+  "transactionDetailLabelTransferFee": "رسوم المبادلة",
+  "sendReviewOriginalFee": "رسوم المعاملة الأصلية",
+  "sendReviewSenderFee": "حصة المرسل من الرسوم",
+  "sendReviewRateUnit": "الجلستان/المكتب",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

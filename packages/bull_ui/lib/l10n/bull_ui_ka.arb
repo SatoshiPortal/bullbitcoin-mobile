@@ -95,5 +95,43 @@
   "sendTo": "სად",
   "sendFrom": "საიდან",
   "swapMax": "მაქს.",
-  "consolidationRequiredTitle": "საფულის კონსოლიდაცია"
+  "consolidationRequiredTitle": "საფულის კონსოლიდაცია",
+  "txDetailsLoading": "იტვირთება",
+  "sendBroadcastTransaction": "ტრანზაქციის ტრანსლაცია",
+  "sendHighFeeWarning": "მაღალი საკომისიოს გაფრთხილება",
+  "sendHighFeeWarningDescription": "ჯამური საკომისიო შეადგენს გასაგზავნი თანხის {feePercent}%-ს",
+  "sendSlowPaymentWarning": "ნელი გადახდის გაფრთხილება",
+  "sendSlowPaymentWarningDescription": "Bitcoin სვაპებს დასადასტურებლად დრო დასჭირდება.",
+  "sendSwapId": "სვაპის ID",
+  "sendSelfTransfer": "საკუთარ თავზე გადარიცხვა",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "შენიშვნა",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "მონეტების კონტროლი",
+  "coinsSelectedCount": "{count, plural, =1{1 არჩეული} other{{count} არჩეული}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "სავარაუდო ჯამური ჩამოჭრა",
+  "sendReviewEstimatedFees": "სავარაუდო ჯამური საკომისიო",
+  "sendReviewPayjoinEstimate": "გამგზავნის საბოლოო წილი მხოლოდ Payjoin-ის შეთანხმების შემდეგ გახდება ცნობილი.",
+  "sendFastFee": "სწრაფი",
+  "sendEconomyFee": "ეკონომიური",
+  "sendEstimatedDelivery10to30Minutes": "10-30 წუთი",
+  "sendEstimatedDeliveryHours": "საათი",
+  "sendNetworkFees": "ქსელის საკომისიო",
+  "txDetailsLockupNetworkFee": "დაბლოკვის ქსელის საკომისიო",
+  "transactionLabelReceiveNetworkFee": "მიღების ქსელის საკომისიო",
+  "transactionLabelServerNetworkFees": "სერვერის ქსელის საკომისიო",
+  "transactionDetailLabelTransferFee": "სვაპის საკომისიო",
+  "sendReviewOriginalFee": "საწყისი ტრანზაქციის საკომისიო",
+  "sendReviewSenderFee": "გამგზავნის საკომისიოს წილი",
+  "sendReviewRateUnit": "sat/vB"
 }

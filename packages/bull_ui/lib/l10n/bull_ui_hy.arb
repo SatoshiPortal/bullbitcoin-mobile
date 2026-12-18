@@ -90,5 +90,40 @@
   "sendTo": "Ում",
   "sendFrom": "Ումից",
   "swapMax": "ԱՌԱՎԵԼԱԳՈՒՅՆ",
-  "consolidationRequiredTitle": "Համախմբել դրամապանակը"
+  "consolidationRequiredTitle": "Համախմբել դրամապանակը",
+  "txDetailsLoading": "Բեռնվում է",
+  "sendBroadcastTransaction": "Հեռարձակել գործարքը",
+  "sendHighFeeWarning": "Բարձր վճարի նախազգուշացում",
+  "sendHighFeeWarningDescription": "Ընդհանուր վճարը կազմում է ուղարկվող գումարի {feePercent}%-ը",
+  "sendSlowPaymentWarning": "Դանդաղ վճարման նախազգուշացում",
+  "sendSlowPaymentWarningDescription": "Bitcoin փոխանակումները ժամանակ կխլեն հաստատվելու համար։",
+  "sendSwapId": "Փոխանակման ID",
+  "sendSelfTransfer": "Ինքնափոխանցում",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Նշում",
+  "sendCoinControl": "Մետաղադրամների կառավարում",
+  "coinsSelectedCount": "{count, plural, =1{1 ընտրված} other{{count} ընտրված}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Մոտավոր ընդհանուր գանձում",
+  "sendReviewEstimatedFees": "Մոտավոր ընդհանուր վճարներ",
+  "sendReviewPayjoinEstimate": "Ուղարկողի վերջնական բաժինը հայտնի է դառնում Payjoin-ի համաձայնեցումից հետո։",
+  "sendFastFee": "Արագ",
+  "sendEconomyFee": "Խնայող",
+  "sendEstimatedDelivery10to30Minutes": "10-30 րոպե",
+  "sendEstimatedDeliveryHours": "ժամեր",
+  "sendNetworkFees": "Ցանցի վճարներ",
+  "txDetailsLockupNetworkFee": "Կողպման ցանցային վճար",
+  "transactionLabelReceiveNetworkFee": "Ստացման ցանցի վճար",
+  "transactionLabelServerNetworkFees": "Սերվերի ցանցի վճարներ",
+  "transactionDetailLabelTransferFee": "Փոխանակման վճար",
+  "sendReviewOriginalFee": "Սկզբնական գործարքի վճար",
+  "sendReviewSenderFee": "Ուղարկողի վճարի բաժին",
+  "sendReviewRateUnit": "sat/vB"
 }

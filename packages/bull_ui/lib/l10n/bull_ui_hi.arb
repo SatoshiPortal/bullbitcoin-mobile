@@ -200,5 +200,90 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "वॉलेट समेकित करें"
+  "consolidationRequiredTitle": "वॉलेट समेकित करें",
+  "txDetailsLoading": "लोड हो रहा है",
+  "sendBroadcastTransaction": "लेनदेन प्रसारित करें",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "उच्च शुल्क चेतावनी",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "कुल शुल्क है {feePercent}% राशि का आप भेज रहे हैं",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "धीमा भुगतान चेतावनी",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swap की पुष्टि में समय लगेगा।",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "Swap ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "स्व-स्थानांतरण",
+  "@sendSelfTransfer": {
+    "description": "Label shown when the transaction is sending to the same wallet"
+  },
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "नोट",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "सिक्का नियंत्रण",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{1 चयनित} other{{count} चयनित}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "अनुमानित कुल डेबिट",
+  "sendReviewEstimatedFees": "अनुमानित कुल शुल्क",
+  "sendReviewPayjoinEstimate": "प्रेषक का अंतिम हिस्सा Payjoin वार्ता के बाद ही पता चलता है।",
+  "sendFastFee": "फास्ट",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "अर्थव्यवस्था",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 मिनट",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "घंटे",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "नेटवर्क शुल्क",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
+  "transactionLabelReceiveNetworkFee": "नेटवर्क प्राप्त करने का शुल्क",
+  "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
+  "transactionDetailLabelTransferFee": "स्वैप शुल्क",
+  "sendReviewOriginalFee": "मूल लेन-देन का शुल्क",
+  "sendReviewSenderFee": "प्रेषक का शुल्क हिस्सा",
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

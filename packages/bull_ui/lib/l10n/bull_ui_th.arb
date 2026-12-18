@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "รวมกระเป๋าเงิน"
+  "consolidationRequiredTitle": "รวมกระเป๋าเงิน",
+  "txDetailsLoading": "กำลังโหลด",
+  "sendBroadcastTransaction": "การทําธุรกรรม",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "ค่าแจ้งเตือนสูง",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "ค่าธรรมเนียมรวม {feePercent}",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "คําเตือน",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "รหัส",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "โอนให้ตัวเอง",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "หมายเหตุ",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "บันทึก",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{เลือกแล้ว 1} other{เลือกแล้ว {count}}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "ยอดหักรวมโดยประมาณ",
+  "sendReviewEstimatedFees": "ค่าธรรมเนียมรวมโดยประมาณ",
+  "sendReviewPayjoinEstimate": "จะทราบส่วนค่าธรรมเนียมสุดท้ายของผู้ส่งหลังจากการเจรจา Payjoin เท่านั้น",
+  "sendFastFee": "ได้อย่างรวดเร็ว",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "เศรษฐกิจ",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 นาที",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ชั่วโมง",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการล็อก",
+  "transactionLabelReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
+  "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
+  "transactionDetailLabelTransferFee": "ค่าธรรมเนียม Swap",
+  "sendReviewOriginalFee": "ค่าธรรมเนียมธุรกรรมเดิม",
+  "sendReviewSenderFee": "ส่วนค่าธรรมเนียมของผู้ส่ง",
+  "sendReviewRateUnit": "เบาะ / VB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

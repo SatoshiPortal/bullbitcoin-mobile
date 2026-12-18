@@ -97,5 +97,47 @@
   "sendTo": "Para",
   "sendFrom": "A partir de",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Consolidar a carteira"
+  "consolidationRequiredTitle": "Consolidar a carteira",
+  "txDetailsLoading": "A carregar",
+  "sendBroadcastTransaction": "Transação de transmissão",
+  "sendHighFeeWarning": "Aviso de alta taxa",
+  "sendHighFeeWarningDescription": "Taxa total é {feePercent}% do montante que você está enviando",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Aviso de pagamento lento",
+  "sendSlowPaymentWarningDescription": "Bitcoin swaps levará tempo para confirmar.",
+  "sendSwapId": "ID do balanço",
+  "sendSelfTransfer": "Autotransferência",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Nota",
+  "sendCoinControl": "Controle de moeda",
+  "coinsSelectedCount": "{count, plural, =1{1 selecionada} other{{count} selecionadas}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Débito total estimado",
+  "sendReviewEstimatedFees": "Taxas totais estimadas",
+  "sendReviewPayjoinEstimate": "A parcela final do remetente só é conhecida após a negociação Payjoin.",
+  "sendFastFee": "Rápido",
+  "sendEconomyFee": "Economia",
+  "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
+  "sendEstimatedDeliveryHours": "horas",
+  "sendNetworkFees": "Taxas de rede",
+  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
+  "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
+  "transactionDetailLabelTransferFee": "Taxa do swap",
+  "sendReviewOriginalFee": "Taxa da transação original",
+  "sendReviewSenderFee": "Parcela da taxa do remetente",
+  "sendReviewRateUnit": "sat/vB"
 }

@@ -200,5 +200,90 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "ওয়ালেট একত্রিত করুন"
+  "consolidationRequiredTitle": "ওয়ালেট একত্রিত করুন",
+  "txDetailsLoading": "লোড হচ্ছে",
+  "sendBroadcastTransaction": "লেনদেন ব্রডকাস্ট করুন",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "উচ্চ ফি সতর্কতা",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "মোট ফি হলো আপনি পাঠাচ্ছেন পরিমাণের {feePercent}%।",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "ধীর পেমেন্ট সতর্কতা",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swap নিশ্চিত হতে সময় লাগবে।",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "বদল আইডি",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "নিজের কাছে ট্রান্সফার",
+  "@sendSelfTransfer": {
+    "description": "Label shown when the transaction is sending to the same wallet"
+  },
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "নোট",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "কয়েন নিয়ন্ত্রণ",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, one{১টি নির্বাচিত} other{{count}টি নির্বাচিত}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "আনুমানিক মোট ডেবিট",
+  "sendReviewEstimatedFees": "আনুমানিক মোট ফি",
+  "sendReviewPayjoinEstimate": "Payjoin আলোচনা শেষ হলেই প্রেরকের চূড়ান্ত অংশ জানা যায়।",
+  "sendFastFee": "দ্রুত",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "ইকোনমি",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 মিনিট",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ঘণ্টা",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "নেটওয়ার্ক ফি",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
+  "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
+  "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
+  "transactionDetailLabelTransferFee": "সোয়াপ ফি",
+  "sendReviewOriginalFee": "মূল লেনদেনের ফি",
+  "sendReviewSenderFee": "প্রেরকের ফি-এর অংশ",
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

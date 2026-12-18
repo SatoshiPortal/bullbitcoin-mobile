@@ -200,5 +200,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "تجمیع کیف پول"
+  "consolidationRequiredTitle": "تجمیع کیف پول",
+  "txDetailsLoading": "در حال بارگیری",
+  "sendBroadcastTransaction": "دانلود بازی Broadcast",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "هشدار هزینه بالا",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "کل کارمزد {feePercent}% از مبلغی است که ارسال می‌کنید",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "هشدار پرداخت آهسته",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "مبادلات بیت کوین برای تایید زمان می برد.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "تغییر شناسه ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "انتقال به خود",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Note",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Coin Control",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{۱ انتخاب‌شده} other{{count} انتخاب‌شده}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "مجموع برداشت تخمینی",
+  "sendReviewEstimatedFees": "مجموع کارمزد تخمینی",
+  "sendReviewPayjoinEstimate": "سهم نهایی فرستنده فقط پس از مذاکرهٔ Payjoin مشخص می‌شود.",
+  "sendFastFee": "سریع",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "اقتصاد",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 دقیقه",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ساعت",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "هزینه های شبکه",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
+  "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
+  "transactionDetailLabelTransferFee": "هزینه مبادله",
+  "sendReviewOriginalFee": "کارمزد تراکنش اولیه",
+  "sendReviewSenderFee": "سهم فرستنده از کارمزد",
+  "sendReviewRateUnit": "نشستن/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

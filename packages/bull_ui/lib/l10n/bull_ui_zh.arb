@@ -96,5 +96,47 @@
   "sendTo": "致",
   "sendFrom": "摘自",
   "swapMax": "最大",
-  "consolidationRequiredTitle": "整合钱包"
+  "consolidationRequiredTitle": "整合钱包",
+  "txDetailsLoading": "正在加载",
+  "sendBroadcastTransaction": "广播交易",
+  "sendHighFeeWarning": "2. 高额费用警告",
+  "sendHighFeeWarningDescription": "收费总额是{feePercent}%",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "低付款警告",
+  "sendSlowPaymentWarningDescription": "交换台需要时间才能确认.",
+  "sendSwapId": "Swap ID",
+  "sendSelfTransfer": "自转账",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "说明",
+  "sendCoinControl": "平行控制",
+  "coinsSelectedCount": "{count, plural, =1{已选择 1 个} other{已选择 {count} 个}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "预计总扣款",
+  "sendReviewEstimatedFees": "预计总手续费",
+  "sendReviewPayjoinEstimate": "发送方最终承担的费用仅在 Payjoin 协商完成后才能确定。",
+  "sendFastFee": "快速",
+  "sendEconomyFee": "经济",
+  "sendEstimatedDelivery10to30Minutes": "10-30分钟",
+  "sendEstimatedDeliveryHours": "小时",
+  "sendNetworkFees": "网络费",
+  "txDetailsLockupNetworkFee": "锁定网络费",
+  "transactionLabelReceiveNetworkFee": "接待网",
+  "transactionLabelServerNetworkFees": "服务器网",
+  "transactionDetailLabelTransferFee": "Swap 费用",
+  "sendReviewOriginalFee": "原交易手续费",
+  "sendReviewSenderFee": "发送方承担的手续费",
+  "sendReviewRateUnit": "注"
 }

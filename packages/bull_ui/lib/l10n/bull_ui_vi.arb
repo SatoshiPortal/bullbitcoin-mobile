@@ -89,5 +89,40 @@
   "sendTo": "Đến",
   "sendFrom": "Từ",
   "swapMax": "TỐI ĐA",
-  "consolidationRequiredTitle": "Hợp nhất ví"
+  "consolidationRequiredTitle": "Hợp nhất ví",
+  "txDetailsLoading": "Đang tải",
+  "sendBroadcastTransaction": "Phát giao dịch",
+  "sendHighFeeWarning": "Cảnh báo phí cao",
+  "sendHighFeeWarningDescription": "Tổng phí bằng {feePercent}% số tiền bạn đang gửi",
+  "sendSlowPaymentWarning": "Cảnh báo thanh toán chậm",
+  "sendSlowPaymentWarningDescription": "Swap Bitcoin sẽ mất thời gian để xác nhận.",
+  "sendSwapId": "Mã swap",
+  "sendSelfTransfer": "Tự chuyển khoản",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Ghi chú",
+  "sendCoinControl": "Kiểm soát coin",
+  "coinsSelectedCount": "{count, plural, =1{Đã chọn 1} other{Đã chọn {count}}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Tổng ghi nợ ước tính",
+  "sendReviewEstimatedFees": "Tổng phí ước tính",
+  "sendReviewPayjoinEstimate": "Chỉ biết phần phí cuối cùng của người gửi sau khi thương lượng Payjoin.",
+  "sendFastFee": "Nhanh",
+  "sendEconomyFee": "Tiết kiệm",
+  "sendEstimatedDelivery10to30Minutes": "10-30 phút",
+  "sendEstimatedDeliveryHours": "giờ",
+  "sendNetworkFees": "Phí mạng",
+  "txDetailsLockupNetworkFee": "Phí mạng khóa tiền",
+  "transactionLabelReceiveNetworkFee": "Phí mạng nhận",
+  "transactionLabelServerNetworkFees": "Phí mạng của máy chủ",
+  "transactionDetailLabelTransferFee": "Phí swap",
+  "sendReviewOriginalFee": "Phí giao dịch ban đầu",
+  "sendReviewSenderFee": "Phần phí của người gửi",
+  "sendReviewRateUnit": "sat/vB"
 }

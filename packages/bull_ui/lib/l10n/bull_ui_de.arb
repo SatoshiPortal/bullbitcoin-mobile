@@ -98,5 +98,52 @@
   "sendTo": "An",
   "sendFrom": "Von",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Wallet konsolidieren"
+  "consolidationRequiredTitle": "Wallet konsolidieren",
+  "txDetailsLoading": "Lädt",
+  "sendBroadcastTransaction": "Transaktion senden",
+  "sendHighFeeWarning": "Warnung: hohe Gebühren.",
+  "sendHighFeeWarningDescription": "Die Gesamtgebühr beträgt {feePercent}% des Betrags, den du sendest.",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Zahlung könnte lange dauern.",
+  "sendSlowPaymentWarningDescription": "Bitcoin-Swaps benötigen einige Zeit, um bestätigt zu werden.",
+  "sendUnconfidentialLiquidWarning": "Öffentlicher Betrag",
+  "sendUnconfidentialLiquidWarningDescription": "Diese Liquid-Adresse unterstützt keine Confidential Transactions. Der von dir gesendete Betrag ist öffentlich auf der Blockchain sichtbar.",
+  "sendSwapId": "Swap-ID",
+  "sendReviewOrderNumber": "Auftragsnummer",
+  "sendReviewTransferId": "Transfer-ID",
+  "sendSelfTransfer": "Eigentransfer",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Notiz",
+  "sendCoinControl": "Coin-Auswahl",
+  "coinsSelectedCount": "{count, plural, =1{1 ausgewählt} other{{count} ausgewählt}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Voraussichtliche Gesamtbelastung",
+  "sendReviewEstimatedFees": "Voraussichtliche Gesamtgebühren",
+  "sendReviewPayjoinEstimate": "Der endgültige Gebührenanteil des Absenders steht erst nach der Payjoin-Aushandlung fest.",
+  "sendFastFee": "Schnell",
+  "sendEconomyFee": "Günstig",
+  "feePrioritySlow": "Langsam",
+  "sendEstimatedDelivery10to30Minutes": "10–30 Minuten",
+  "sendEstimatedDeliveryHours": "Stunden",
+  "sendNetworkFees": "Netzwerkgebühren",
+  "txDetailsLockupNetworkFee": "Netzwerkgebühr der Sperrtransaktion",
+  "transactionLabelReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
+  "transactionLabelServerNetworkFees": "Server-Netzwerkgebühren",
+  "transactionDetailLabelTransferFee": "Swap-Gebühr",
+  "sendReviewOriginalFee": "Gebühr der ursprünglichen Transaktion",
+  "sendReviewSenderFee": "Gebührenanteil des Absenders",
+  "sendReviewRateUnit": "sat/vB"
 }

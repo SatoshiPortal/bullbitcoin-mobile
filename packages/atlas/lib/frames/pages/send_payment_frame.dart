@@ -7,14 +7,12 @@ import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
 import 'package:atlas/frames/send_demo.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullTypographyX, bullShortIdentifier, copyWithFeedback;
+    show BullTypographyX, bullDateLocale, copyWithFeedback;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
 
-const _steps = ['Recipient', 'Amount', 'Confirm'];
-String _stepLabel(int index, String label) => '${index + 1}: $label';
 void _inert() {}
 
 class SendPaymentFrame extends StatelessWidget {
@@ -207,70 +205,43 @@ class SendPaymentFrame extends StatelessWidget {
       );
 
   PaymentReviewPage _confirm(BuildContext context) {
-    final money = DemoSendReviewMoney(context);
-    final shortened = bullShortIdentifier(sendDemoBitcoinAddress);
+    final session = AtlasWalletScope.of(context);
     return PaymentReviewPage(
-      title: 'Send',
-      stepLabels: _steps,
-      stepSemanticLabel: _stepLabel,
-      hero: sendReviewHero(
-        amount: money.hero(sendDemoAmount),
-        unit: money.unit.code.toUpperCase(),
-        hidden: money.hidden,
-        fiat: money.fiat(sendDemoAmount),
-        unitTooltip: money.unitTooltip,
-        onUnitTap: money.toggleUnit,
+      unit: session.unit,
+      onUnitTap: () => session.unit = session.unit == BitcoinUnit.btc
+          ? BitcoinUnit.sats
+          : BitcoinUnit.btc,
+      data: PaymentReviewData(
+        recipientSat: sendDemoAmount,
+        debitSat: 251240,
+        feeSat: 1240,
+        recipients: const [
+          (
+            value: sendDemoBitcoinAddress,
+            amountSat: null,
+            conversion: null,
+            onOpen: null,
+            onShare: _inert,
+            onExplore: _inert,
+          ),
+        ],
+        walletLabel: demoWallets.first.title,
+        note: 'Coffee',
+        fiat: (
+          currency: session.currency,
+          rate: demoWalletPrice(session.currency),
+          locale: bullDateLocale(context),
+        ),
+        feeComponents: const [(kind: PaymentReviewFeeKind.network, sats: 1240)],
+        feePriority: const (
+          priority: PaymentReviewPriority.fastest,
+          satPerVbyte: 8,
+        ),
       ),
-      facts: [
-        sendReviewText('From', demoWallets.first.title),
-        sendReviewRow(
-          'To',
-          sendReviewLink(
-            shortened,
-            'To: $shortened',
-            () => showPaymentReviewIdentifier(
-              context,
-              title: 'To',
-              value: sendDemoBitcoinAddress,
-              copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-              copiedMessage: 'Copied to clipboard',
-              shareLabel: 'Share',
-              onShare: _inert,
-              explorerLabel: 'View in explorer',
-              onExplorer: _inert,
-            ),
-          ),
-        ),
-        sendReviewRow(
-          'Note',
-          sendReviewLink('Coffee', 'Edit: Note, Coffee', _inert),
-        ),
-        sendReviewFeeRow(
-          context,
-          label: 'Fees',
-          detail: 'Fast · ~10 min · 8 sat/vB',
-          sheet: sendReviewFeeSheet(
-            title: 'Fee details',
-            rows: [
-              (
-                label: 'Network fee',
-                value: money.sats(sendDemoFee, debit: true),
-              ),
-            ],
-            total: (
-              label: 'Total fees',
-              value: money.sats(sendDemoFee, debit: true),
-            ),
-            explanation: 'Fee amounts shown are for this payment.',
-          ),
-        ),
-        sendReviewText(
-          'Total debit',
-          money.sats(sendDemoTotalDebit, debit: true),
-          detail: money.fiat(sendDemoTotalDebit),
-        ),
-      ],
-      footer: sendReviewAction('Confirm', _inert),
+      footer: const PaymentReviewAction(
+        kind: PaymentReviewActionKind.confirm,
+        onPressed: null,
+      ),
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
     );
   }

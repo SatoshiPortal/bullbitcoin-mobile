@@ -97,5 +97,50 @@
   "sendTo": "В",
   "sendFrom": "Из",
   "swapMax": "MAX",
-  "consolidationRequiredTitle": "Консолидировать кошелёк"
+  "consolidationRequiredTitle": "Консолидировать кошелёк",
+  "txDetailsLoading": "Загрузка",
+  "sendBroadcastTransaction": "Трансляция",
+  "sendHighFeeWarning": "Предупреждение",
+  "sendHighFeeWarningDescription": "Общая плата {feePercent}% от суммы, которую вы отправляете",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Предупреждение о медленном платеже",
+  "sendSlowPaymentWarningDescription": "Биткойн обмены потребуют времени, чтобы подтвердить.",
+  "sendSwapId": "Идентификатор швапа",
+  "sendSelfTransfer": "Перевод себе",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Заметка",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Контроль",
+  "coinsSelectedCount": "{count, plural, one{Выбрана {count}} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Оценка общей суммы списания",
+  "sendReviewEstimatedFees": "Оценка общей комиссии",
+  "sendReviewPayjoinEstimate": "Окончательная доля отправителя известна только после согласования Payjoin.",
+  "sendFastFee": "Быстро",
+  "sendEconomyFee": "Экономика",
+  "sendEstimatedDelivery10to30Minutes": "10-30 минут",
+  "sendEstimatedDeliveryHours": "часы",
+  "sendNetworkFees": "Сетевые сборы",
+  "txDetailsLockupNetworkFee": "Сетевая комиссия за блокировку",
+  "transactionLabelReceiveNetworkFee": "Получение сетевой платы",
+  "transactionLabelServerNetworkFees": "Фейсы сети сервера",
+  "transactionDetailLabelTransferFee": "Комиссия за своп",
+  "sendReviewOriginalFee": "Комиссия исходной транзакции",
+  "sendReviewSenderFee": "Доля комиссии отправителя",
+  "sendReviewRateUnit": "sat/vB"
 }

@@ -174,5 +174,57 @@
   "sendBalance": "Saldo",
   "sendFrom": "Desde",
   "swapMax": "MÁX",
-  "consolidationRequiredTitle": "Consolidar la billetera"
+  "consolidationRequiredTitle": "Consolidar la billetera",
+  "txDetailsLoading": "Cargando",
+  "sendBroadcastTransaction": "Transmitir transacción",
+  "sendHighFeeWarning": "Advertencia de comisión alta",
+  "sendHighFeeWarningDescription": "La comisión total es {feePercent}% de la cantidad que está enviando",
+  "@sendHighFeeWarningDescription": {
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendHighProviderFeeWarning": "La comisión del proveedor de intercambio es alta",
+  "sendHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
+  "sendSlowPaymentWarning": "Advertencia de pago lento",
+  "sendSlowPaymentWarningDescription": "Intercambios de Bitcoin tomarán tiempo para confirmar.",
+  "sendUnconfidentialLiquidWarning": "Monto público",
+  "sendUnconfidentialLiquidWarningDescription": "Esta dirección Liquid no admite transacciones confidenciales. El monto que envíes será visible públicamente en la blockchain.",
+  "amountEnteredAtRate": "Ingresaste {amount} {currency} · tipo de cambio de las {time}",
+  "sendSwapId": "ID de intercambio",
+  "sendReviewOrderNumber": "Número de orden",
+  "sendReviewTransferId": "ID de transferencia",
+  "sendSelfTransfer": "Autotransferencia",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Nota",
+  "sendCoinControl": "Control de Monedas",
+  "coinsSelectedCount": "{count, plural, =1{1 seleccionada} other{{count} seleccionadas}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Débito total estimado",
+  "sendReviewEstimatedFees": "Comisiones totales estimadas",
+  "sendReviewPayjoinEstimate": "La parte final del remitente solo se conoce tras la negociación de Payjoin.",
+  "sendFastFee": "Rápida",
+  "sendEconomyFee": "Económica",
+  "feePrioritySlow": "Lenta",
+  "sendFeeCustom": "Personalizada",
+  "sendFeeTimeFast": "~10 min",
+  "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
+  "sendEstimatedDeliveryHours": "horas",
+  "sendNetworkFees": "Comisiones de red",
+  "txDetailsLockupNetworkFee": "Comisión de red de bloqueo",
+  "transactionLabelReceiveNetworkFee": "Tarifa de red de recepción",
+  "transactionLabelServerNetworkFees": "Tarifas de red del servidor",
+  "transactionDetailLabelTransferFee": "Comisión de intercambio",
+  "sendReviewOriginalFee": "Comisión de la transacción original",
+  "sendReviewSenderFee": "Parte de la comisión del remitente",
+  "sendReviewRateUnit": "sat/vB"
 }

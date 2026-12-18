@@ -157,5 +157,87 @@
     "description": "Label for the sender/source in a transaction"
   },
   "swapMax": "МАКС",
-  "consolidationRequiredTitle": "Консолидиране на портфейла"
+  "consolidationRequiredTitle": "Консолидиране на портфейла",
+  "txDetailsLoading": "Зарежда се",
+  "sendBroadcastTransaction": "Изпрати транзакцията",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Предупреждение за висока такса",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Общата такса е {feePercent}% от сумата, която изпращате",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Предупреждение за бавно плащане",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Обменът на биткойни ще отнеме време за потвърждение.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "ID за размяна",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Прехвърляне към себе си",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Бележка",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Контрол на монетите",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, one{1 избрана} other{{count} избрани}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Прогнозна обща сума за дебитиране",
+  "sendReviewEstimatedFees": "Прогнозни общи такси",
+  "sendReviewPayjoinEstimate": "Окончателният дял на подателя става известен след договарянето на Payjoin.",
+  "sendFastFee": "Бързо",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Икономичен",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 минути",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "часове",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Такси за мрежата",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
+  "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
+  "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
+  "transactionDetailLabelTransferFee": "Такса за обмен",
+  "sendReviewOriginalFee": "Такса на първоначалната трансакция",
+  "sendReviewSenderFee": "Дял на подателя от таксата",
+  "sendReviewRateUnit": "сатоши/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

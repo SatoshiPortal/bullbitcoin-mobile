@@ -2369,10 +2369,8 @@ void main() {
         await tester.pumpAndSettle();
         Navigator.of(tester.element(sheet)).pop();
         await tester.pumpAndSettle();
-        final confirm = find.text('CONFIRM').last;
-        await tester.ensureVisible(confirm);
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
+        final confirm = find.byType(PaymentReviewAction);
+        expect(tester.widget<PaymentReviewAction>(confirm).onPressed, isNull);
         expect(page, findsOneWidget);
       } else {
         final page = tester.widget<SendPaymentPage>(

@@ -199,5 +199,87 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "consolidationRequiredTitle": "Ενοποίηση πορτοφολιού"
+  "consolidationRequiredTitle": "Ενοποίηση πορτοφολιού",
+  "txDetailsLoading": "Φόρτωση",
+  "sendBroadcastTransaction": "Broadcast Transaction",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Υψηλή προειδοποίηση",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Η συνολική αμοιβή είναι {feePercent}% του ποσού που στέλνετε",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Αργή προειδοποίηση πληρωμής",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swaps θα χρειαστεί χρόνος για να επιβεβαιωθεί.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "Swap ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Αυτομεταφορά",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Σημείωση",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Έλεγχος νομισμάτων",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{1 επιλεγμένο} other{{count} επιλεγμένα}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Εκτιμώμενη συνολική χρέωση",
+  "sendReviewEstimatedFees": "Εκτιμώμενες συνολικές προμήθειες",
+  "sendReviewPayjoinEstimate": "Το τελικό μερίδιο του αποστολέα γίνεται γνωστό μετά τη διαπραγμάτευση Payjoin.",
+  "sendFastFee": "Fast",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Οικονομία",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 λεπτά",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ώρες",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Network χρεώσεις",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Χρέωση δικτύου κλειδώματος",
+  "transactionLabelReceiveNetworkFee": "Λήψη δικτύου Fee",
+  "transactionLabelServerNetworkFees": "Δίκτυο server Fees",
+  "transactionDetailLabelTransferFee": "Τέλος ανταλλαγής",
+  "sendReviewOriginalFee": "Προμήθεια αρχικής συναλλαγής",
+  "sendReviewSenderFee": "Μερίδιο προμήθειας του αποστολέα",
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

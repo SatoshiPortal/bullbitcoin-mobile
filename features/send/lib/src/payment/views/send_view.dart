@@ -1961,7 +1961,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final cubit = context.watch<SendCubit>();
     final state = cubit.state;
     final unit = _unit ?? state.bitcoinUnit ?? BitcoinUnit.sats;
-    final review = SendReview(context, state, unit);
+    final review = SendReview(context, state);
     final loading = state.buildingTransaction || state.signingTransaction;
     final error = state.failure != null || state.hasUnknownPayjoinPublication;
     final awaitingSwapFallback = widget.awaitingSwapFallback;
@@ -1969,28 +1969,18 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final chain =
         state.chainSwap != null || (state.lightningOrder != null && !lightning);
     return PaymentReviewPage(
-      title: _sendFlowTitle(context),
-      stepLabels: [
-        context.loc.sendRecipient,
-        context.loc.sendAmount,
-        context.loc.sendConfirm,
-      ],
-      stepSemanticLabel: (index, label) => '${index + 1}: $label',
-      hero: review.hero(
-        onUnitTap: () => setState(() {
-          _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
-        }),
-      ),
-      enteredDetail: review.enteredDetail,
-      facts: review.facts(onPayjoin: cubit.togglePayjoin),
-      loadingLabel: loading && review.amounts.fee == null
-          ? context.loc.txDetailsLoading
-          : null,
-      workingLabel: loading ? context.loc.txDetailsLoading : null,
-      warning: _ReviewWarnings(
-        state: state,
-        showProviderFeeWarning: lightning || chain,
-        showSlowPaymentWarning: chain || (lightning && state.isSlowPayment),
+      isSweep: state.isSweep,
+      unit: unit,
+      onUnitTap: () => setState(() {
+        _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
+      }),
+      data: review.data(),
+      onPayjoin: cubit.togglePayjoin,
+      loading: loading && review.amounts.fee == null,
+      working: loading,
+      warnings: review.warnings(
+        showProviderFee: lightning || chain,
+        showSlowPayment: chain || (lightning && state.isSlowPayment),
       ),
       error: error ? const _SendError(reviewNotice: true) : null,
       onBack: () {
@@ -2070,61 +2060,6 @@ class _SendError extends StatelessWidget {
   }
 }
 
-class _ReviewWarnings extends StatelessWidget {
-  const _ReviewWarnings({
-    required this.state,
-    this.showProviderFeeWarning = true,
-    this.showSlowPaymentWarning = false,
-  });
-
-  final SendState state;
-  final bool showProviderFeeWarning;
-  final bool showSlowPaymentWarning;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = context.loc;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BullSpacing.sm,
-      children: [
-        if (state.showFeeWarning)
-          BullNotice(
-            title: loc.sendHighFeeWarning,
-            body: loc.sendHighFeeWarningDescription(
-              state.getFeeAsPercentOfAmount().toStringAsFixed(2),
-            ),
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
-        if (showProviderFeeWarning && state.showProviderFeeWarning)
-          BullNotice(
-            title: loc.sendHighProviderFeeWarning,
-            body: loc.sendHighProviderFeeWarningDescription(
-              state.providerFeePercent.toStringAsFixed(2),
-            ),
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
-        if (showSlowPaymentWarning)
-          BullNotice(
-            title: loc.sendSlowPaymentWarning,
-            body: loc.sendSlowPaymentWarningDescription,
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
-        if (state.isUnconfidentialLiquidDestination)
-          BullNotice(
-            title: loc.sendUnconfidentialLiquidWarning,
-            body: loc.sendUnconfidentialLiquidWarningDescription,
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
-      ],
-    );
-  }
-}
-
 class _BottomButtons extends StatelessWidget {
   const _BottomButtons({required this.awaitingSwapFallback});
 
@@ -2171,23 +2106,21 @@ class ConfirmSendButton extends StatelessWidget {
         context.select((SendCubit cubit) => cubit.state.isSending) ||
         awaitingSwapFallback;
     final owner = context.findAncestorStateOfType<_SendViewState>();
-    return BullActionStack(
-      primary: BullStackAction(
-        label: sending
-            ? context.loc.sendSending
-            : hasFinalizedTx
-            ? context.loc.sendBroadcastTransaction
-            : context.loc.sendConfirm,
-        onPressed: disableSendButton || sending
-            ? null
-            : () {
-                if (owner != null) {
-                  owner._confirm();
-                } else {
-                  context.read<SendCubit>().onConfirmTransactionClicked();
-                }
-              },
-      ),
+    return PaymentReviewAction(
+      kind: sending
+          ? PaymentReviewActionKind.sending
+          : hasFinalizedTx
+          ? PaymentReviewActionKind.broadcast
+          : PaymentReviewActionKind.confirm,
+      onPressed: disableSendButton || sending
+          ? null
+          : () {
+              if (owner != null) {
+                owner._confirm();
+              } else {
+                context.read<SendCubit>().onConfirmTransactionClicked();
+              }
+            },
     );
   }
 }
