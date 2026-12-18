@@ -897,5 +897,25 @@
   "sendReviewRateUnit": "sat/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
+  },
+  "addressViewerTitle": "Address",
+  "@addressViewerTitle": {
+    "description": "Title shown in the address detail dialog"
+  },
+  "viewerAddressTab": "Address",
+  "@viewerAddressTab": {
+    "description": "Segment label to show/copy the bare address in the address viewer dialog"
+  },
+  "viewerPaymentUriTab": "Payment URI",
+  "@viewerPaymentUriTab": {
+    "description": "Segment label to show/copy the BIP21 payment URI in the address viewer dialog"
+  },
+  "viewerTapToCopy": "Tap to copy",
+  "@viewerTapToCopy": {
+    "description": "Hint text in viewer detail dialogs"
+  },
+  "viewerCopyLink": "Copy link",
+  "@viewerCopyLink": {
+    "description": "Button to copy the block explorer URL to clipboard"
   }
 }

@@ -142,5 +142,10 @@
   "transactionDetailLabelTransferFee": "Комиссия за своп",
   "sendReviewOriginalFee": "Комиссия исходной транзакции",
   "sendReviewSenderFee": "Доля комиссии отправителя",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Адрес",
+  "viewerAddressTab": "Адрес",
+  "viewerPaymentUriTab": "Платёжный URI",
+  "viewerTapToCopy": "Нажмите для копирования",
+  "viewerCopyLink": "Копировать ссылку"
 }

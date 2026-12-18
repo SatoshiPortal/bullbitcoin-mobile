@@ -139,5 +139,10 @@
   "transactionDetailLabelTransferFee": "Комісія обміну",
   "sendReviewOriginalFee": "Комісія початкової транзакції",
   "sendReviewSenderFee": "Частка комісії відправника",
-  "sendReviewRateUnit": "сати/ВБ"
+  "sendReviewRateUnit": "сати/ВБ",
+  "addressViewerTitle": "Адреса",
+  "viewerAddressTab": "Адреса",
+  "viewerPaymentUriTab": "URI платежу",
+  "viewerTapToCopy": "Натисніть для копіювання",
+  "viewerCopyLink": "Копіювати посилання"
 }

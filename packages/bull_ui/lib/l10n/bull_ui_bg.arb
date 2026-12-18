@@ -239,5 +239,10 @@
   "sendReviewRateUnit": "сатоши/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "Адрес",
+  "viewerAddressTab": "Адрес",
+  "viewerPaymentUriTab": "URI за плащане",
+  "viewerTapToCopy": "Натиснете за копиране",
+  "viewerCopyLink": "Копиране на връзка"
 }

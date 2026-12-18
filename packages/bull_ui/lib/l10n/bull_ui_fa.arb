@@ -282,5 +282,10 @@
   "sendReviewRateUnit": "نشستن/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "آدرس",
+  "viewerAddressTab": "آدرس",
+  "viewerPaymentUriTab": "نشانی پرداخت",
+  "viewerTapToCopy": "برای کپی ضربه بزنید",
+  "viewerCopyLink": "لینک را کپی کنید"
 }

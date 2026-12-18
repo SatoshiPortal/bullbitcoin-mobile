@@ -1,7 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
-import 'package:atlas/frames/send_demo.dart' show demoSendOutpoint;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
@@ -133,7 +132,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
         .fold(0, (sum, coin) => sum + coin.sats);
     final selected = coins.where((coin) => _selected.contains(coin.id));
     final selectedUnfrozen = selected.where((coin) => !isFrozen(coin.id));
-    final outpoints = selected.map(demoSendOutpoint).toSet();
+    final outpoints = {for (final coin in selected) coin.outpoint};
     final wallet = demoWallet(walletId);
     final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
     final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);

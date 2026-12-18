@@ -281,5 +281,10 @@
   "sendReviewRateUnit": "sat/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "Adresa",
+  "viewerAddressTab": "Adresa",
+  "viewerPaymentUriTab": "Platební URI",
+  "viewerTapToCopy": "Klepněte pro kopírování",
+  "viewerCopyLink": "Kopírovat odkaz"
 }

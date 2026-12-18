@@ -281,5 +281,10 @@
   "sendReviewRateUnit": "satmak/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "Adres",
+  "viewerAddressTab": "Adres",
+  "viewerPaymentUriTab": "Ödeme URI'si",
+  "viewerTapToCopy": "Kopyalamak için dokunun",
+  "viewerCopyLink": "Bağlantıyı kopyala"
 }

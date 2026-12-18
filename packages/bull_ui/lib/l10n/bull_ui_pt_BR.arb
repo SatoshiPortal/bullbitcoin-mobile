@@ -282,5 +282,10 @@
   "sendReviewRateUnit": "sat/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "Endereço",
+  "viewerAddressTab": "Endereço",
+  "viewerPaymentUriTab": "URI de pagamento",
+  "viewerTapToCopy": "Toque para copiar",
+  "viewerCopyLink": "Copiar link"
 }

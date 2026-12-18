@@ -281,5 +281,10 @@
   "sendReviewRateUnit": "통계/VB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "주소",
+  "viewerAddressTab": "주소",
+  "viewerPaymentUriTab": "결제 URI",
+  "viewerTapToCopy": "복사하려면 탭하세요",
+  "viewerCopyLink": "링크 복사"
 }

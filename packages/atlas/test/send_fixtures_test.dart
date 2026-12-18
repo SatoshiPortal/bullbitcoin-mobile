@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
-import 'package:atlas/frames/send_demo.dart';
+import 'package:atlas/frames/send_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _alphabet = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';

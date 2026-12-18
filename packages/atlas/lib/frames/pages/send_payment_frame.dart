@@ -4,7 +4,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
-import 'package:atlas/frames/send_demo.dart';
+import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullTypographyX, bullDateLocale, copyWithFeedback;
@@ -48,7 +48,11 @@ class SendPaymentFrame extends StatelessWidget {
     SendRouteArgs<DemoWallet> args, {
     String variant = 'address',
   }) {
-    final classic = demoSendUsesClassicAddress(args);
+    final classic =
+        args.isSpMode ||
+        args.isSweep ||
+        args.selectedOutpoints.isNotEmpty ||
+        args.wallet?.id == demoLiquidWalletId;
     return Builder(
       builder: (context) {
         final sample = switch (variant) {
@@ -72,7 +76,13 @@ class SendPaymentFrame extends StatelessWidget {
           onPaste: _inert,
           onScan: () =>
               AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
-          validAddress: recognized ? _addressText(context, sample) : null,
+          validAddress: recognized
+              ? _addressText(
+                  context,
+                  sample,
+                  explorerUrl: args.isSpMode ? null : sendDemoExplorerUrl,
+                )
+              : null,
           error: error,
           kind: args.isSpMode
               ? SendDestinationKind.silentPayment
@@ -117,6 +127,7 @@ class SendPaymentFrame extends StatelessWidget {
     recipient: _addressText(
       context,
       invoice ? sendDemoInvoice : sendDemoBitcoinAddress,
+      explorerUrl: invoice ? null : sendDemoExplorerUrl,
     ),
     ready: true,
     invoice: invoice,
@@ -142,7 +153,6 @@ class SendPaymentFrame extends StatelessWidget {
     VoidCallback? onConsolidate,
   }) {
     final demo = AtlasWalletScope.of(context);
-    final wallets = demoSendWalletChoices(invoice: invoice);
     final wallet = demoWallet(
       liquid ? demoLiquidWalletId : demoBitcoinWalletId,
     );
@@ -167,7 +177,8 @@ class SendPaymentFrame extends StatelessWidget {
       onConsolidate: onConsolidate,
       walletId: wallet?.id,
       wallets: [
-        for (final source in wallets) (id: source.id, label: source.title),
+        for (final source in sendWalletChoices)
+          (id: source.id, label: source.title),
       ],
       onWalletChanged: null,
       unit: demo.unit,
@@ -187,39 +198,38 @@ class SendPaymentFrame extends StatelessWidget {
     );
   }
 
-  ReceiveAddressText _addressText(BuildContext context, String value) =>
-      ReceiveAddressText(
-        value,
-        style: context.bullType.body,
-        onCopy: () => copyWithFeedback(context, value, 'Copied to clipboard'),
-        onOpen: () => ReceiveAddressDetailDialog.show(
-          context,
-          builder: (dialogContext) {
-            void copyAndClose(String text) {
-              copyWithFeedback(dialogContext, text, 'Copied to clipboard');
-              Navigator.of(dialogContext).pop();
-            }
+  ReceiveAddressText _addressText(
+    BuildContext context,
+    String value, {
+    String? explorerUrl,
+  }) {
+    final copy = ReceiveAddressDetailDialog.localizedCopy(context);
+    final copiedMessage = ReceiveAddressDetailDialog.copiedMessage(context);
+    return ReceiveAddressText(
+      value,
+      style: context.bullType.body,
+      onCopy: () => copyWithFeedback(context, value, copiedMessage),
+      onOpen: () => ReceiveAddressDetailDialog.show(
+        context,
+        builder: (dialogContext) {
+          void copyAndClose(String text) {
+            copyWithFeedback(dialogContext, text, copiedMessage);
+            Navigator.of(dialogContext).pop();
+          }
 
-            return ReceiveAddressDetailDialog(
-              data: value,
-              clipboardText: value,
-              copy: const (
-                title: 'Address',
-                addressTab: 'Address',
-                paymentUriTab: 'Payment URI',
-                copy: 'Tap to copy',
-                copyLink: 'Copy link',
-                viewInExplorer: 'View in explorer',
-              ),
-              getExplorerUrl: () async =>
-                  value == sendDemoBitcoinAddress ? sendDemoExplorerUrl : null,
-              onCopy: copyAndClose,
-              onCopyLink: copyAndClose,
-              onOpenLink: (_) {},
-            );
-          },
-        ),
-      );
+          return ReceiveAddressDetailDialog(
+            data: value,
+            clipboardText: value,
+            copy: copy,
+            getExplorerUrl: () async => explorerUrl,
+            onCopy: copyAndClose,
+            onCopyLink: copyAndClose,
+            onOpenLink: (_) {},
+          );
+        },
+      ),
+    );
+  }
 
   PaymentReviewPage _confirm(BuildContext context) {
     final session = AtlasWalletScope.of(context);

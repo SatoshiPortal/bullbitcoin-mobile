@@ -227,5 +227,10 @@
   "transactionDetailLabelTransferFee": "Frais d'échange",
   "sendReviewOriginalFee": "Frais de la transaction d’origine",
   "sendReviewSenderFee": "Part des frais de l’expéditeur",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Adresse",
+  "viewerAddressTab": "Adresse",
+  "viewerPaymentUriTab": "URI de paiement",
+  "viewerTapToCopy": "Appuyez pour copier",
+  "viewerCopyLink": "Copier le lien"
 }

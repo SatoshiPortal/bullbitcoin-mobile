@@ -125,5 +125,10 @@
   "transactionDetailLabelTransferFee": "Փոխանակման վճար",
   "sendReviewOriginalFee": "Սկզբնական գործարքի վճար",
   "sendReviewSenderFee": "Ուղարկողի վճարի բաժին",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Հասցե",
+  "viewerAddressTab": "Հասցե",
+  "viewerPaymentUriTab": "Վճարման URI",
+  "viewerTapToCopy": "Հպեք պատճենելու համար",
+  "viewerCopyLink": "Պատճենել հղումը"
 }

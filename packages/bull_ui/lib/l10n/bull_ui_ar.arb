@@ -281,5 +281,10 @@
   "sendReviewRateUnit": "الجلستان/المكتب",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "العنوان",
+  "viewerAddressTab": "العنوان",
+  "viewerPaymentUriTab": "رابط الدفع (URI)",
+  "viewerTapToCopy": "انقر للنسخ",
+  "viewerCopyLink": "انسخ الرابط"
 }

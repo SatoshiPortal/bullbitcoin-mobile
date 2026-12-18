@@ -285,5 +285,10 @@
   "sendReviewRateUnit": "sat/vB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "पता",
+  "viewerAddressTab": "पता",
+  "viewerPaymentUriTab": "भुगतान URI",
+  "viewerTapToCopy": "कॉपी करने के लिए टैप करें",
+  "viewerCopyLink": "प्रतिरूप जोड़ना"
 }

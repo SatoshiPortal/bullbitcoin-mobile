@@ -138,5 +138,10 @@
   "transactionDetailLabelTransferFee": "Swap-kulu",
   "sendReviewOriginalFee": "Alkuperäisen tapahtuman kulu",
   "sendReviewSenderFee": "Lähettäjän osuus kulusta",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Osoite",
+  "viewerAddressTab": "Osoite",
+  "viewerPaymentUriTab": "Maksu-URI",
+  "viewerTapToCopy": "Kopioi napauttamalla",
+  "viewerCopyLink": "Kopioi linkki"
 }

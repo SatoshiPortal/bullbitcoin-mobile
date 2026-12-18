@@ -226,5 +226,10 @@
   "transactionDetailLabelTransferFee": "Comisión de intercambio",
   "sendReviewOriginalFee": "Comisión de la transacción original",
   "sendReviewSenderFee": "Parte de la comisión del remitente",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Dirección",
+  "viewerAddressTab": "Dirección",
+  "viewerPaymentUriTab": "URI de pago",
+  "viewerTapToCopy": "Toca para copiar",
+  "viewerCopyLink": "Copiar enlace"
 }

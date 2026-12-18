@@ -124,5 +124,10 @@
   "transactionDetailLabelTransferFee": "Phí swap",
   "sendReviewOriginalFee": "Phí giao dịch ban đầu",
   "sendReviewSenderFee": "Phần phí của người gửi",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "Địa chỉ",
+  "viewerAddressTab": "Địa chỉ",
+  "viewerPaymentUriTab": "URI thanh toán",
+  "viewerTapToCopy": "Nhấn để sao chép",
+  "viewerCopyLink": "Sao chép liên kết"
 }

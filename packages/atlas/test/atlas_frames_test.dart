@@ -10,7 +10,7 @@ import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/send_demo.dart';
+import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -2808,7 +2808,7 @@ void main() {
                 'selected coins',
                 demoCoins[demoBitcoinWalletId]
                     ?.where((coin) => coin.id != 'sample-reserve')
-                    .map(demoSendOutpoint)
+                    .map((coin) => coin.outpoint)
                     .toSet(),
               ),
         );

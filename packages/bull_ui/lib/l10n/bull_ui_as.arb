@@ -228,5 +228,10 @@
   "transactionDetailLabelTransferFee": "Swap ফী",
   "sendReviewOriginalFee": "মূল লেনদেনৰ মাচুল",
   "sendReviewSenderFee": "প্ৰেৰকৰ মাচুলৰ অংশ",
-  "sendReviewRateUnit": "sat/vB"
+  "sendReviewRateUnit": "sat/vB",
+  "addressViewerTitle": "ঠিকনা",
+  "viewerAddressTab": "ঠিকনা",
+  "viewerPaymentUriTab": "পৰিশোধ URI",
+  "viewerTapToCopy": "কপি কৰিবলৈ টিপক",
+  "viewerCopyLink": "লিংক কপি কৰক"
 }

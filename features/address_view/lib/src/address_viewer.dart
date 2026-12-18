@@ -10,8 +10,6 @@ import 'package:primitives/primitives.dart'
 import 'package:satoshifier/satoshifier.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'presentation/address_view_l10n.dart';
-
 /// Displays a blockchain address; resolves explorer and clipboard actions.
 class AddressViewer extends StatelessWidget {
   const AddressViewer(
@@ -38,7 +36,10 @@ class AddressViewer extends StatelessWidget {
     onOpen: () => showDetail(context, data: data, clipboardText: clipboardText),
     onCopy: () {
       Clipboard.setData(ClipboardData(text: clipboardText ?? data));
-      BullSnackBar.show(context, message: context.loc.copiedToClipboard);
+      BullSnackBar.show(
+        context,
+        message: ReceiveAddressDetailDialog.copiedMessage(context),
+      );
     },
   );
 
@@ -82,31 +83,22 @@ class AddressViewer extends StatelessWidget {
     String? clipboardText,
   }) {
     final links = context.read<MempoolLinks>();
+    final copy = ReceiveAddressDetailDialog.localizedCopy(context);
+    final copiedMessage = ReceiveAddressDetailDialog.copiedMessage(context);
     return ReceiveAddressDetailDialog.show(
       context,
       builder: (dialogContext) {
-        final loc = dialogContext.loc;
         void copyAndClose(String text, {bool checkMounted = false}) {
           Clipboard.setData(ClipboardData(text: text));
           if (checkMounted && !dialogContext.mounted) return;
           Navigator.of(dialogContext).pop();
-          BullSnackBar.show(
-            dialogContext,
-            message: dialogContext.loc.copiedToClipboard,
-          );
+          BullSnackBar.show(dialogContext, message: copiedMessage);
         }
 
         return ReceiveAddressDetailDialog(
           data: data,
           clipboardText: clipboardText ?? data,
-          copy: (
-            title: loc.addressViewerTitle,
-            addressTab: loc.viewerAddressTab,
-            paymentUriTab: loc.viewerPaymentUriTab,
-            copy: loc.viewerTapToCopy,
-            copyLink: loc.viewerCopyLink,
-            viewInExplorer: loc.viewerViewInExplorer,
-          ),
+          copy: copy,
           getExplorerUrl: () => _getExplorerUrlFor(data, links),
           onCopy: copyAndClose,
           onCopyLink: (url) => copyAndClose(url, checkMounted: true),

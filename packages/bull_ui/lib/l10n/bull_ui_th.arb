@@ -281,5 +281,10 @@
   "sendReviewRateUnit": "เบาะ / VB",
   "@sendReviewRateUnit": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "addressViewerTitle": "ที่อยู่",
+  "viewerAddressTab": "ที่อยู่",
+  "viewerPaymentUriTab": "Payment URI",
+  "viewerTapToCopy": "แตะเพื่อคัดลอก",
+  "viewerCopyLink": "คัดลอกลิงก์"
 }
