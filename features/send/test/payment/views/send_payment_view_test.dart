@@ -13,6 +13,7 @@ void main() {
     VoidCallback? onContinue,
     TextEditingController? controller,
     FocusNode? focusNode,
+    bool fixedByRequest = false,
     int initialSat = 1234,
     BitcoinUnit unit = BitcoinUnit.sats,
   }) => MaterialApp(
@@ -32,7 +33,7 @@ void main() {
           currencyCode: null,
           currencies: const [],
           isLiquid: false,
-          fixedByRequest: false,
+          fixedByRequest: fixedByRequest,
           error: null,
           focusNode: focusNode,
           onEntryChanged: null,
@@ -132,11 +133,18 @@ void main() {
     tester,
   ) async {
     final field = find.byType(TextField);
-    await tester.pumpWidget(page(ready: true, unit: BitcoinUnit.btc));
+    await tester.pumpWidget(
+      page(ready: true, unit: BitcoinUnit.btc, fixedByRequest: true),
+    );
     expect(tester.widget<TextField>(field).readOnly, isTrue);
     expect(tester.widget<TextField>(field).controller?.text, '0.00001234');
     await tester.pumpWidget(
-      page(ready: true, unit: BitcoinUnit.btc, initialSat: 50000),
+      page(
+        ready: true,
+        unit: BitcoinUnit.btc,
+        initialSat: 50000,
+        fixedByRequest: true,
+      ),
     );
     expect(tester.widget<TextField>(field).controller?.text, '0.0005');
   });

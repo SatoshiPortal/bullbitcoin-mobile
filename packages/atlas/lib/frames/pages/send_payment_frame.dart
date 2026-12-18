@@ -5,6 +5,7 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
+import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
 import 'package:bull_ui/pages.dart';
@@ -145,7 +146,7 @@ class SendPaymentFrame extends StatelessWidget {
   void _select(BuildContext context, String variant) =>
       AtlasFixtureVariants.select(context, entry.id, variant);
 
-  SendPaymentPage _payment(
+  Widget _payment(
     BuildContext context, {
     required SendAmountFixture fixture,
     required Widget recipient,
@@ -158,41 +159,46 @@ class SendPaymentFrame extends StatelessWidget {
   }) {
     final demo = AtlasWalletScope.of(context);
     final wallet = demoWallet(fixture.walletId);
-    return SendPaymentPage(
-      recipient: recipient,
-      amount: (
-        canonicalUnit: BitcoinUnit.sats,
-        controller: null,
-        initialSat: fixture.sats,
-        currencyCode: demo.currency,
-        currencies: sendDemoCurrencies,
-        isLiquid: fixture.liquid,
-        fixedByRequest: fixture.invoice,
-        error: null,
-        focusNode: null,
-        onEntryChanged: null,
-        isMax: false,
-        maxLoading: false,
-        maxAmountSat: null,
+    return AtlasAmountPreview(
+      key: ValueKey((fixture.amountVariant, ready)),
+      initialSat: fixture.sats,
+      editable: !fixture.invoice,
+      builder: (controller) => SendPaymentPage(
+        recipient: recipient,
+        amount: (
+          canonicalUnit: BitcoinUnit.sats,
+          controller: controller,
+          initialSat: fixture.invoice ? fixture.sats : null,
+          currencyCode: demo.currency,
+          currencies: sendDemoCurrencies,
+          isLiquid: fixture.liquid,
+          fixedByRequest: fixture.invoice,
+          error: null,
+          focusNode: null,
+          onEntryChanged: fixture.invoice ? null : (_) {},
+          isMax: false,
+          maxLoading: false,
+          maxAmountSat: null,
+        ),
+        balanceSat: wallet?.sats,
+        onConsolidate: onConsolidate,
+        walletId: wallet?.id,
+        wallets: [
+          for (final source in sendWalletChoices)
+            (id: source.id, label: source.title),
+        ],
+        onWalletChanged: null,
+        unit: demo.unit,
+        onUnitChanged: (unit) => demo.unit = unit,
+        recipientReady: ready,
+        isBusy: false,
+        showMax: showMax,
+        showSettings: showSettings,
+        onBack: onBack,
+        onSettings: _inert,
+        onMax: showMax ? _inert : null,
+        onContinue: onContinue,
       ),
-      balanceSat: wallet?.sats,
-      onConsolidate: onConsolidate,
-      walletId: wallet?.id,
-      wallets: [
-        for (final source in sendWalletChoices)
-          (id: source.id, label: source.title),
-      ],
-      onWalletChanged: null,
-      unit: demo.unit,
-      onUnitChanged: (unit) => demo.unit = unit,
-      recipientReady: ready,
-      isBusy: false,
-      showMax: showMax,
-      showSettings: showSettings,
-      onBack: onBack,
-      onSettings: _inert,
-      onMax: showMax ? _inert : null,
-      onContinue: onContinue,
     );
   }
 

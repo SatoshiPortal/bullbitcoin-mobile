@@ -2219,7 +2219,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Send Amount is read-only and Continue selects a fixture', (
+  testWidgets('Send Amount is editable and Continue selects a fixed fixture', (
     tester,
   ) async {
     final entry = entryOf('send-payment');
@@ -2232,7 +2232,12 @@ void main() {
         child: frameOf(entry.id)(entry),
       ),
     );
-    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    final field = find.byType(TextField);
+    expect(tester.widget<TextField>(field).readOnly, isFalse);
+    await tester.enterText(field, '340000');
+    await tester.pump();
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+    expect(page.amount.controller?.text, '340000');
     await tester.tap(find.widgetWithText(BullButton, 'Continue'));
     expect(selected, ('send-payment', 'confirm'));
     expect(_location(tester), entry.path);
@@ -2300,7 +2305,8 @@ void main() {
               .data,
           address,
         );
-        expect(page.amount.initialSat, sats);
+        expect(page.amount.initialSat, invoice ? sats : null);
+        expect(page.amount.controller?.text, invoice ? null : '$sats');
         expect(page.amount.fixedByRequest, invoice);
         expect(page.showSettings, variant == 'amount');
         expect(page.onMax != null, !invoice);

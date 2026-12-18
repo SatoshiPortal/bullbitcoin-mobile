@@ -190,7 +190,7 @@ class _SendAmountEditorState extends State<_SendAmountEditor> {
       currencies: data.currencies,
       isLiquid: data.isLiquid,
       error: data.error?.localized(BullUiLocalizations.of(context)),
-      readOnly: data.fixedByRequest || data.controller == null,
+      readOnly: data.fixedByRequest,
       focusNode: data.focusNode,
       onEntryChanged: data.onEntryChanged,
       isMax: data.isMax,
