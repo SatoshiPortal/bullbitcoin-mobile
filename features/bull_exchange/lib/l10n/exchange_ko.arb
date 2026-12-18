@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "사진 첨부",
   "exchangeSupportChatAttachAppLogs": "앱 로그 첨부",
   "exchangeSupportChatAttachAppLogsHint": "지원팀이 문제를 찾는 데 도움이 됩니다",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "파일 첨부",
+  "exchangeSupportChatAttachmentTooLarge": "파일이 너무 큽니다. 최대 10MB까지 첨부할 수 있습니다."
 }

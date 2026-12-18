@@ -81,7 +81,7 @@ void main() {
     expect(send().onPressed, isNotNull);
   });
 
-  testWidgets('attach opens a sheet with the photo and app log sources', (
+  testWidgets('attach opens a sheet with the photo, file and app log sources', (
     tester,
   ) async {
     await pumpChat(tester);
@@ -90,6 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Attach a photo'), findsOneWidget);
+    expect(find.text('Attach a file'), findsOneWidget);
     expect(find.text('Attach app logs'), findsOneWidget);
     expect(find.text('Helps support find the problem'), findsOneWidget);
   });

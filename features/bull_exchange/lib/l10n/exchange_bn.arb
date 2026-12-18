@@ -1306,5 +1306,7 @@
   "exchangeSupportChatAttachPhoto": "একটি ছবি সংযুক্ত করুন",
   "exchangeSupportChatAttachAppLogs": "অ্যাপের লগ সংযুক্ত করুন",
   "exchangeSupportChatAttachAppLogsHint": "সাপোর্টকে সমস্যাটি খুঁজে পেতে সাহায্য করে",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "ফাইল সংযুক্ত করুন",
+  "exchangeSupportChatAttachmentTooLarge": "ফাইলটি খুব বড়। সর্বোচ্চ 10 MB।"
 }

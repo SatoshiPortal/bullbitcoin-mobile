@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "แนบรูปภาพ",
   "exchangeSupportChatAttachAppLogs": "แนบบันทึกของแอป",
   "exchangeSupportChatAttachAppLogsHint": "ช่วยให้ฝ่ายสนับสนุนค้นหาปัญหาได้",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "แนบไฟล์",
+  "exchangeSupportChatAttachmentTooLarge": "ไฟล์นี้ใหญ่เกินไป จำกัดไม่เกิน 10 MB"
 }

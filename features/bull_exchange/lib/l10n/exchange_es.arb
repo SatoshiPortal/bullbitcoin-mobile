@@ -949,5 +949,7 @@
   "exchangeSupportChatAttachPhoto": "Adjuntar una foto",
   "exchangeSupportChatAttachAppLogs": "Adjuntar los registros de la app",
   "exchangeSupportChatAttachAppLogsHint": "Ayuda al soporte a encontrar el problema",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Adjuntar un archivo",
+  "exchangeSupportChatAttachmentTooLarge": "El archivo es demasiado grande. El límite es de 10 MB."
 }

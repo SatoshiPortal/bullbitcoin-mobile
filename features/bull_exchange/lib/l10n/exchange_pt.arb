@@ -920,5 +920,7 @@
   "exchangeSupportChatAttachPhoto": "Anexar uma foto",
   "exchangeSupportChatAttachAppLogs": "Anexar os registos da app",
   "exchangeSupportChatAttachAppLogsHint": "Ajuda o suporte a encontrar o problema",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Anexar um ficheiro",
+  "exchangeSupportChatAttachmentTooLarge": "Este ficheiro é demasiado grande. O limite é de 10 MB."
 }

@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "إرفاق صورة",
   "exchangeSupportChatAttachAppLogs": "إرفاق سجلات التطبيق",
   "exchangeSupportChatAttachAppLogsHint": "تساعد الدعم على تحديد المشكلة",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "إرفاق ملف",
+  "exchangeSupportChatAttachmentTooLarge": "هذا الملف كبير جدًا. الحد الأقصى 10 ميغابايت."
 }

@@ -903,5 +903,7 @@
   "exchangeSupportChatAttachPhoto": "Ambatisha picha",
   "exchangeSupportChatAttachAppLogs": "Ambatisha kumbukumbu za programu",
   "exchangeSupportChatAttachAppLogsHint": "Husaidia timu ya usaidizi kupata tatizo",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Ambatisha faili",
+  "exchangeSupportChatAttachmentTooLarge": "Faili hili ni kubwa mno. Kikomo ni MB 10."
 }

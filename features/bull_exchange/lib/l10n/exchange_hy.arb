@@ -903,5 +903,7 @@
   "exchangeSupportChatAttachPhoto": "Կցել լուսանկար",
   "exchangeSupportChatAttachAppLogs": "Կցել հավելվածի մատյանները",
   "exchangeSupportChatAttachAppLogsHint": "Օգնում է աջակցությանը գտնել խնդիրը",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Կցել ֆայլ",
+  "exchangeSupportChatAttachmentTooLarge": "Ֆայլը չափազանց մեծ է։ Առավելագույնը 10 ՄԲ է։"
 }

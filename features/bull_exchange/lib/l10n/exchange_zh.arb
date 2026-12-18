@@ -920,5 +920,7 @@
   "exchangeSupportChatAttachPhoto": "附加照片",
   "exchangeSupportChatAttachAppLogs": "附加应用日志",
   "exchangeSupportChatAttachAppLogsHint": "帮助客服找到问题",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "附加文件",
+  "exchangeSupportChatAttachmentTooLarge": "文件过大，上限为 10 MB。"
 }

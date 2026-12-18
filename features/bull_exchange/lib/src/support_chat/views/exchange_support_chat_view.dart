@@ -24,6 +24,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX,
         Gap,
         bullDateLocale;
+import 'package:file_system/file_system.dart';
 import 'package:intl/intl.dart';
 
 import '../../exchange_l10n.dart';
@@ -31,6 +32,7 @@ import '../data/attachment_picker_repository_impl.dart';
 import '../domain/usecases/create_log_attachment_usecase.dart';
 import '../domain/usecases/get_support_chat_message_attachment_usecase.dart';
 import '../domain/usecases/get_support_chat_messages_usecase.dart';
+import '../domain/usecases/pick_file_attachment_usecase.dart';
 import '../domain/usecases/open_support_chat_attachment_usecase.dart';
 import '../domain/usecases/pick_image_attachments_usecase.dart';
 import '../domain/usecases/send_support_chat_message_usecase.dart';
@@ -62,6 +64,9 @@ class ExchangeSupportChatView extends StatelessWidget {
       create: (context) {
         final messages = GetSupportChatMessagesUsecase(exchange: exchange);
         final send = SendSupportChatMessageUsecase(exchange: exchange);
+        final pickFile = PickFileAttachmentUsecase(
+          fileSystem: const FileSystem.open(),
+        );
         final pick = PickImageAttachmentsUsecase(
           repository: AttachmentPickerRepositoryImpl(),
         );
@@ -80,6 +85,7 @@ class ExchangeSupportChatView extends StatelessWidget {
               attachments: attachments.isEmpty ? null : attachments,
             ),
             pickImages: pick.execute,
+            pickFile: pickFile.execute,
             buildLogs: logs.execute,
             openAttachment: open.execute,
             newestShown: onMessagesRead,
@@ -359,6 +365,13 @@ class _MessageInput extends StatelessWidget {
                     density: BullListRowDensity.compact,
                     showChevron: false,
                     onTap: () => pick(const ChatAttachPressed()),
+                  ),
+                  BullListRow(
+                    title: sheetContext.loc.exchangeSupportChatAttachFile,
+                    icon: Icons.insert_drive_file_outlined,
+                    density: BullListRowDensity.compact,
+                    showChevron: false,
+                    onTap: () => pick(const ChatAttachFilePressed()),
                   ),
                   BullListRow(
                     title: sheetContext.loc.exchangeSupportChatAttachAppLogs,

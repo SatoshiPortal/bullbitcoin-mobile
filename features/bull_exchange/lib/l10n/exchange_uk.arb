@@ -920,5 +920,7 @@
   "exchangeSupportChatAttachPhoto": "Прикріпити фото",
   "exchangeSupportChatAttachAppLogs": "Прикріпити журнали застосунку",
   "exchangeSupportChatAttachAppLogsHint": "Допоможе підтримці знайти проблему",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Прикріпити файл",
+  "exchangeSupportChatAttachmentTooLarge": "Файл завеликий. Максимум 10 МБ."
 }

@@ -1201,5 +1201,7 @@
   "exchangeSupportChatAttachPhoto": "Прикачи снимка",
   "exchangeSupportChatAttachAppLogs": "Прикачи логовете на приложението",
   "exchangeSupportChatAttachAppLogsHint": "Помага на поддръжката да открие проблема",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Прикачване на файл",
+  "exchangeSupportChatAttachmentTooLarge": "Файлът е твърде голям. Максимумът е 10 MB."
 }

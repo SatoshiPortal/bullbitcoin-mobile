@@ -14,6 +14,8 @@ extension ExchangeSupportChatFailureL10n on ExchangeSupportChatFailure {
     FetchFileDataFailure() =>
       context.loc.exchangeSupportChatFetchFileDataFailed,
     PickFilesFailure() => context.loc.exchangeSupportChatPickFilesFailed,
+    AttachmentTooLargeFailure() =>
+      context.loc.exchangeSupportChatAttachmentTooLarge,
     AttachLogsFailure() => context.loc.exchangeSupportChatAttachLogsFailed,
     ExchangeSupportChatUnexpectedFailure() =>
       context.loc.oopsSomethingWentWrong,

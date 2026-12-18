@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "Připojit fotku",
   "exchangeSupportChatAttachAppLogs": "Připojit protokoly aplikace",
   "exchangeSupportChatAttachAppLogsHint": "Pomůže podpoře najít problém",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Připojit soubor",
+  "exchangeSupportChatAttachmentTooLarge": "Soubor je příliš velký. Maximum je 10 MB."
 }

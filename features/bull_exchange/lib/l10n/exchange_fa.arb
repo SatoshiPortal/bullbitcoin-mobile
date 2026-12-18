@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "پیوست عکس",
   "exchangeSupportChatAttachAppLogs": "پیوست گزارش‌های برنامه",
   "exchangeSupportChatAttachAppLogsHint": "به پشتیبانی کمک می‌کند مشکل را پیدا کند",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "پیوست فایل",
+  "exchangeSupportChatAttachmentTooLarge": "این فایل خیلی بزرگ است. حداکثر ۱۰ مگابایت."
 }

@@ -903,5 +903,7 @@
   "exchangeSupportChatAttachPhoto": "Đính kèm ảnh",
   "exchangeSupportChatAttachAppLogs": "Đính kèm nhật ký ứng dụng",
   "exchangeSupportChatAttachAppLogsHint": "Giúp bộ phận hỗ trợ tìm ra sự cố",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Đính kèm tệp",
+  "exchangeSupportChatAttachmentTooLarge": "Tệp này quá lớn. Giới hạn là 10 MB."
 }

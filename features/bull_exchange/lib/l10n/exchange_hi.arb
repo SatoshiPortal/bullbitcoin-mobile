@@ -1306,5 +1306,7 @@
   "exchangeSupportChatAttachPhoto": "फ़ोटो संलग्न करें",
   "exchangeSupportChatAttachAppLogs": "ऐप लॉग संलग्न करें",
   "exchangeSupportChatAttachAppLogsHint": "सपोर्ट को समस्या ढूँढने में मदद करता है",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "फ़ाइल संलग्न करें",
+  "exchangeSupportChatAttachmentTooLarge": "यह फ़ाइल बहुत बड़ी है। सीमा 10 MB है।"
 }

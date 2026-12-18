@@ -941,5 +941,7 @@
   "exchangeSupportChatAttachPhoto": "Foto anhängen",
   "exchangeSupportChatAttachAppLogs": "App-Protokolle anhängen",
   "exchangeSupportChatAttachAppLogsHint": "Hilft dem Support, das Problem zu finden",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Datei anhängen",
+  "exchangeSupportChatAttachmentTooLarge": "Die Datei ist zu groß. Maximal 10 MB."
 }

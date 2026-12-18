@@ -3962,5 +3962,13 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "@exchangeSupportChatSupportName": {
     "description": "Support chat: sender name shown at the top of each support reply (brand name, do not translate)"
+  },
+  "exchangeSupportChatAttachFile": "Attach a file",
+  "@exchangeSupportChatAttachFile": {
+    "description": "Support chat attach sheet: row that opens the system file picker"
+  },
+  "exchangeSupportChatAttachmentTooLarge": "This file is too large. The limit is 10 MB.",
+  "@exchangeSupportChatAttachmentTooLarge": {
+    "description": "Support chat: the picked file is over the 10 MB attachment limit"
   }
 }

@@ -903,5 +903,7 @@
   "exchangeSupportChatAttachPhoto": "ფოტოს მიმაგრება",
   "exchangeSupportChatAttachAppLogs": "აპის ჟურნალების მიმაგრება",
   "exchangeSupportChatAttachAppLogsHint": "ეხმარება მხარდაჭერას პრობლემის პოვნაში",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "ფაილის მიმაგრება",
+  "exchangeSupportChatAttachmentTooLarge": "ფაილი ძალიან დიდია. ლიმიტი 10 მბ-ია."
 }

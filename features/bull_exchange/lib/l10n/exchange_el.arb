@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "Επισύναψη φωτογραφίας",
   "exchangeSupportChatAttachAppLogs": "Επισύναψη αρχείων καταγραφής εφαρμογής",
   "exchangeSupportChatAttachAppLogsHint": "Βοηθά την υποστήριξη να βρει το πρόβλημα",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Επισύναψη αρχείου",
+  "exchangeSupportChatAttachmentTooLarge": "Το αρχείο είναι πολύ μεγάλο. Μέγιστο 10 MB."
 }

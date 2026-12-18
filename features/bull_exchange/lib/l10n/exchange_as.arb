@@ -1080,5 +1080,7 @@
   "exchangeSupportChatAttachPhoto": "এখন ফটো সংলগ্ন কৰক",
   "exchangeSupportChatAttachAppLogs": "এপৰ লগ সংলগ্ন কৰক",
   "exchangeSupportChatAttachAppLogsHint": "সমস্যাটো বিচাৰি উলিয়াবলৈ সহায়ক দলক সহায় কৰে",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "ফাইল সংলগ্ন কৰক",
+  "exchangeSupportChatAttachmentTooLarge": "এই ফাইলটো বহুত ডাঙৰ। সৰ্বাধিক 10 MB।"
 }

@@ -920,5 +920,7 @@
   "exchangeSupportChatAttachPhoto": "Liitä kuva",
   "exchangeSupportChatAttachAppLogs": "Liitä sovelluksen lokit",
   "exchangeSupportChatAttachAppLogsHint": "Auttaa tukea löytämään ongelman",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Liitä tiedosto",
+  "exchangeSupportChatAttachmentTooLarge": "Tiedosto on liian suuri. Enimmäiskoko on 10 Mt."
 }

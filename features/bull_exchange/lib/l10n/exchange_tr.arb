@@ -1303,5 +1303,7 @@
   "exchangeSupportChatAttachPhoto": "Fotoğraf ekle",
   "exchangeSupportChatAttachAppLogs": "Uygulama günlüklerini ekle",
   "exchangeSupportChatAttachAppLogsHint": "Destek ekibinin sorunu bulmasına yardımcı olur",
-  "exchangeSupportChatSupportName": "Bull Bitcoin"
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Dosya ekle",
+  "exchangeSupportChatAttachmentTooLarge": "Bu dosya çok büyük. Sınır 10 MB."
 }
