@@ -707,8 +707,6 @@
   "exchangeErrorLoadingAnnouncements": "Không thể tải thông báo.",
   "exchangeErrorRequestingAccountDeletion": "Không thể gửi yêu cầu xóa tài khoản của bạn. Vui lòng thử lại.",
   "exchangeFileUploadStatusUnknown": "Trạng thái không xác định",
-  "exchangeSupportChatAttachFileTooltip": "Đính kèm tệp",
-  "exchangeSupportChatAttachLogsTooltip": "Đính kèm nhật ký",
   "exchangeSupportChatSendTooltip": "Gửi tin nhắn",
   "exchangeSupportChatLogDraft": "Đây là nhật ký của tôi",
   "exchangeSupportChatLoadOlder": "Tải tin nhắn cũ hơn",
@@ -900,5 +898,10 @@
   "exchangeDepositTitle": "Nạp tiền",
   "exchangeDepositHow": "Bạn muốn thanh toán bằng cách nào?",
   "exchangeSupportLoginHeadline": "Trò chuyện với nhân viên",
-  "recipientsCountry": "Quốc gia"
+  "recipientsCountry": "Quốc gia",
+  "exchangeSupportChatAttachTooltip": "Đính kèm",
+  "exchangeSupportChatAttachPhoto": "Đính kèm ảnh",
+  "exchangeSupportChatAttachAppLogs": "Đính kèm nhật ký ứng dụng",
+  "exchangeSupportChatAttachAppLogsHint": "Giúp bộ phận hỗ trợ tìm ra sự cố",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

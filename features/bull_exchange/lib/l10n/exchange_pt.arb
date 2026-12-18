@@ -724,8 +724,6 @@
   "exchangeErrorLoadingAnnouncements": "Não foi possível carregar os anúncios.",
   "exchangeErrorRequestingAccountDeletion": "Não foi possível enviar o seu pedido de eliminação de conta. Por favor, tente novamente.",
   "exchangeFileUploadStatusUnknown": "Estado desconhecido",
-  "exchangeSupportChatAttachFileTooltip": "Anexar um ficheiro",
-  "exchangeSupportChatAttachLogsTooltip": "Anexar registos",
   "exchangeSupportChatSendTooltip": "Enviar mensagem",
   "exchangeSupportChatLogDraft": "Aqui estão os meus registos",
   "exchangeSupportChatLoadOlder": "Carregar mensagens anteriores",
@@ -917,5 +915,10 @@
   "exchangeDepositTitle": "Depositar",
   "exchangeDepositHow": "Como queres pagar?",
   "exchangeSupportLoginHeadline": "Fala com uma pessoa",
-  "recipientsCountry": "País"
+  "recipientsCountry": "País",
+  "exchangeSupportChatAttachTooltip": "Anexar",
+  "exchangeSupportChatAttachPhoto": "Anexar uma foto",
+  "exchangeSupportChatAttachAppLogs": "Anexar os registos da app",
+  "exchangeSupportChatAttachAppLogsHint": "Ajuda o suporte a encontrar o problema",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

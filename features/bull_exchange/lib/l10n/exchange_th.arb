@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "ไม่สามารถโหลดประกาศได้",
   "exchangeErrorRequestingAccountDeletion": "ไม่สามารถส่งคำขอลบบัญชีของคุณได้ โปรดลองอีกครั้ง",
   "exchangeFileUploadStatusUnknown": "ไม่ทราบสถานะ",
-  "exchangeSupportChatAttachFileTooltip": "แนบไฟล์",
-  "exchangeSupportChatAttachLogsTooltip": "แนบบันทึก",
   "exchangeSupportChatSendTooltip": "ส่งข้อความ",
   "exchangeSupportChatLogDraft": "นี่คือบันทึกของฉัน",
   "exchangeSupportChatLoadOlder": "โหลดข้อความก่อนหน้า",
@@ -1300,5 +1298,10 @@
   "exchangeDepositTitle": "ฝากเงิน",
   "exchangeDepositHow": "คุณต้องการชำระเงินอย่างไร?",
   "exchangeSupportLoginHeadline": "คุยกับเจ้าหน้าที่",
-  "recipientsCountry": "ประเทศ"
+  "recipientsCountry": "ประเทศ",
+  "exchangeSupportChatAttachTooltip": "แนบ",
+  "exchangeSupportChatAttachPhoto": "แนบรูปภาพ",
+  "exchangeSupportChatAttachAppLogs": "แนบบันทึกของแอป",
+  "exchangeSupportChatAttachAppLogsHint": "ช่วยให้ฝ่ายสนับสนุนค้นหาปัญหาได้",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

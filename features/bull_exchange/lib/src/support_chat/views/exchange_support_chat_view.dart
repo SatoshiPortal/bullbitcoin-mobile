@@ -3,20 +3,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullBottomSheet,
         BullButton,
         BullFadingLinearProgress,
-        BullText,
-        BullInlineIconButton,
+        BullGlyph,
+        BullGlyphShape,
+        BullListGroup,
+        BullListRow,
+        BullListRowDensity,
         BullInputText,
-        BullShapesX,
-        Gap,
-        BullSnackBar,
-        bullDateLocale,
         BullScaffold,
+        BullShapesX,
+        BullSizes,
+        BullSnackBar,
         BullSpacing,
+        BullText,
         BullTextLink,
+        BullThemeX,
         BullTopBar,
-        BullTypographyX;
+        BullTypographyX,
+        Gap,
+        bullDateLocale;
 import 'package:intl/intl.dart';
 
 import '../../exchange_l10n.dart';
@@ -30,6 +37,8 @@ import '../domain/usecases/send_support_chat_message_usecase.dart';
 import '../presentation/exchange_support_chat_failure_l10n.dart';
 import '../presentation/support_chat_bloc.dart';
 import '../presentation/support_chat_machine.dart';
+import '../widgets/support_chat_bubble.dart';
+import '../widgets/support_chat_composer.dart';
 
 class ExchangeSupportChatView extends StatelessWidget {
   const ExchangeSupportChatView({
@@ -88,7 +97,7 @@ class ExchangeSupportChatView extends StatelessWidget {
                 title: context.loc.exchangeSupportChatTitle,
                 onBack: onBack,
               ),
-              const _ChatProgress(),
+              const SizedBox(height: 3, child: _ChatProgress()),
               const Expanded(child: _ChatBody()),
             ],
           ),
@@ -167,17 +176,18 @@ class _ChatBodyState extends State<_ChatBody> {
               ChatThreadLoading() => const SizedBox.shrink(),
               ChatThreadLoadFailed(:final failure) => Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(BullSpacing.page),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       BullText(
                         failure.toTranslated(context),
+                        textAlign: TextAlign.center,
                         style: context.bullType.body.copyWith(
-                          color: context.appColors.error,
+                          color: context.bull.error,
                         ),
                       ),
-                      const Gap(16),
+                      const Gap(BullSpacing.md),
                       BullButton.secondary(
                         label: context.loc.retry,
                         onPressed: () => context.read<SupportChatBloc>().add(
@@ -205,11 +215,15 @@ class _ChatBodyState extends State<_ChatBody> {
     final outgoing = state.outgoing.reversed.toList();
     if (thread.messages.isEmpty && outgoing.isEmpty) {
       return Center(
-        child: BullText(
-          context.loc.exchangeSupportChatEmptyState,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.textMuted),
+        child: Padding(
+          padding: const EdgeInsets.all(BullSpacing.page),
+          child: BullText(
+            context.loc.exchangeSupportChatEmptyState,
+            textAlign: TextAlign.center,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
         ),
       );
     }
@@ -217,7 +231,12 @@ class _ChatBodyState extends State<_ChatBody> {
     return ListView.builder(
       controller: _scrollController,
       reverse: true,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xxs,
+        BullSpacing.page,
+        BullSpacing.md,
+      ),
       itemCount: count + (thread.startReached ? 0 : 1),
       itemBuilder: (context, index) {
         if (index < outgoing.length) {
@@ -271,77 +290,23 @@ class _MessageBubble extends StatelessWidget {
     final isUserMessage = message.isAdmin == false;
     final sending = this.sending;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        mainAxisAlignment: isUserMessage
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.75,
-            ),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isUserMessage
-                  ? context.appColors.secondary
-                  : context.appColors.surface,
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-              border: isUserMessage
-                  ? null
-                  : Border.all(color: context.appColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: isUserMessage
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [
-                if (message.text case final text? when text.isNotEmpty)
-                  BullText(
-                    text,
-                    style: context.bullType.body.copyWith(
-                      color: isUserMessage
-                          ? context.appColors.onSecondary
-                          : context.appColors.onSurface,
-                    ),
-                  ),
-                if (message.attachments case final attachments?
-                    when attachments.isNotEmpty) ...[
-                  if (message.text case final text? when text.isNotEmpty)
-                    const Gap(8),
-                  ...attachments.map(
-                    (attachment) => _AttachmentWidget(
-                      attachment: attachment,
-                      isUserMessage: isUserMessage,
-                      openable: sending == null,
-                    ),
-                  ),
-                ],
-                if (sending != null) ...[
-                  const Gap(4),
-                  Icon(
-                    sending ? Icons.schedule : Icons.done,
-                    size: 14,
-                    color: context.appColors.textMuted,
-                  ),
-                ] else if (message.createdAt case final createdAt?) ...[
-                  const Gap(4),
-                  BullText(
-                    _formatTime(createdAt, context),
-                    style: context.bullType.caption.copyWith(
-                      color: isUserMessage
-                          ? context.appColors.textMuted
-                          : context.appColors.onSurface.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+    return SupportChatBubble(
+      isUser: isUserMessage,
+      sender: isUserMessage ? null : context.loc.exchangeSupportChatSupportName,
+      text: message.text,
+      attachments: [
+        for (final attachment in message.attachments ?? const [])
+          _AttachmentWidget(
+            attachment: attachment,
+            isUserMessage: isUserMessage,
+            openable: sending == null,
           ),
-        ],
-      ),
+      ],
+      footer: switch ((sending, message.createdAt)) {
+        (final sending?, _) => Icon(sending ? Icons.schedule : Icons.done),
+        (null, final createdAt?) => Text(_formatTime(createdAt, context)),
+        (null, null) => null,
+      },
     );
   }
 
@@ -365,6 +330,54 @@ class _MessageBubble extends StatelessWidget {
 class _MessageInput extends StatelessWidget {
   const _MessageInput();
 
+  Future<void> _openAttachSheet(BuildContext context) {
+    final bloc = context.read<SupportChatBloc>();
+    final logDraft = context.loc.exchangeSupportChatLogDraft;
+    return BullBottomSheet.show<void>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) {
+          void pick(SupportChatEvent event) {
+            Navigator.of(sheetContext).pop();
+            bloc.add(event);
+          }
+
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                0,
+                BullSpacing.page,
+                BullSpacing.md,
+              ),
+              child: BullListGroup(
+                children: [
+                  BullListRow(
+                    title: sheetContext.loc.exchangeSupportChatAttachPhoto,
+                    icon: Icons.photo_outlined,
+                    density: BullListRowDensity.compact,
+                    showChevron: false,
+                    onTap: () => pick(const ChatAttachPressed()),
+                  ),
+                  BullListRow(
+                    title: sheetContext.loc.exchangeSupportChatAttachAppLogs,
+                    subtitle:
+                        sheetContext.loc.exchangeSupportChatAttachAppLogsHint,
+                    icon: Icons.format_list_bulleted,
+                    density: BullListRowDensity.compact,
+                    showChevron: false,
+                    onTap: () => pick(ChatLogsPressed(logDraft)),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final composer = context.select(
@@ -372,116 +385,74 @@ class _MessageInput extends StatelessWidget {
     );
     final bloc = context.read<SupportChatBloc>();
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 8,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        decoration: BoxDecoration(
-          color: context.appColors.background,
-          border: Border(
-            top: BorderSide(
-              color: context.appColors.outline.withValues(alpha: 0.2),
+    return SupportChatComposer(
+      attachTooltip: context.loc.exchangeSupportChatAttachTooltip,
+      sendTooltip: context.loc.exchangeSupportChatSendTooltip,
+      onAttach: composer.attaching is ChatAttachIdle
+          ? () => _openAttachSheet(context)
+          : null,
+      onSend: composer.text.trim().isEmpty
+          ? null
+          : () => bloc.add(const ChatSendPressed()),
+      above: [
+        if (composer.problem case final problem?)
+          SupportChatComposerProblem(problem.toTranslated(context)),
+        if (composer.attachments.isNotEmpty)
+          SizedBox(
+            height: 68,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
+              itemCount: composer.attachments.length,
+              separatorBuilder: (_, _) => const Gap(BullSpacing.xs),
+              itemBuilder: (context, index) {
+                final attachment = composer.attachments[index];
+                return _AttachmentPreviewWidget(
+                  attachment: attachment,
+                  onRemove: () => bloc.add(ChatAttachmentRemoved(attachment)),
+                );
+              },
             ),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (composer.problem case final problem?) ...[
-              BullText(
-                problem.toTranslated(context),
-                style: context.bullType.caption.copyWith(
-                  color: context.appColors.error,
-                ),
-              ),
-              const Gap(8),
-            ],
-            if (composer.attachments.isNotEmpty) ...[
-              SizedBox(
-                height: 60,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: composer.attachments.length,
-                  itemBuilder: (context, index) {
-                    final attachment = composer.attachments[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _AttachmentPreviewWidget(
-                        attachment: attachment,
-                        onRemove: () =>
-                            bloc.add(ChatAttachmentRemoved(attachment)),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const Gap(8),
-            ],
-            Row(
-              children: [
-                SizedBox(
-                  width: 52,
-                  height: 52,
-                  child: BullInlineIconButton(
-                    icon: Icon(Icons.attach_file),
-                    tooltip: context.loc.exchangeSupportChatAttachFileTooltip,
-                    onPressed: composer.attaching is ChatAttachIdle
-                        ? () => bloc.add(const ChatAttachPressed())
-                        : null,
-                  ),
-                ),
-                const Gap(8),
-                SizedBox(
-                  width: 52,
-                  height: 52,
-                  child: BullInlineIconButton(
-                    icon: Icon(Icons.description),
-                    tooltip: context.loc.exchangeSupportChatAttachLogsTooltip,
-                    onPressed: composer.attaching is ChatAttachIdle
-                        ? () => bloc.add(
-                            ChatLogsPressed(
-                              context.loc.exchangeSupportChatLogDraft,
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-                const Gap(8),
-                Expanded(
-                  child: BullInputText(
-                    value: composer.text,
-                    hint:
-                        composer.attachments.isNotEmpty &&
-                            composer.text.trim().isEmpty
-                        ? context.loc.exchangeSupportChatMessageRequired
-                        : context.loc.exchangeSupportChatInputHint,
-                    maxLines: 4,
-                    onChanged: (text) => bloc.add(ChatDraftChanged(text)),
-                  ),
-                ),
-                const Gap(8),
-                SizedBox(
-                  width: 52,
-                  height: 52,
-                  child: BullInlineIconButton(
-                    icon: Icon(Icons.send),
-                    tooltip: context.loc.exchangeSupportChatSendTooltip,
-                    onPressed: composer.text.trim().isEmpty
-                        ? null
-                        : () => bloc.add(const ChatSendPressed()),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+      ],
+      field: BullInputText(
+        value: composer.text,
+        hint: composer.attachments.isNotEmpty && composer.text.trim().isEmpty
+            ? context.loc.exchangeSupportChatMessageRequired
+            : context.loc.exchangeSupportChatInputHint,
+        maxLines: 4,
+        onChanged: (text) => bloc.add(ChatDraftChanged(text)),
       ),
     );
+  }
+}
+
+String _shortenFileName(String fileName) {
+  if (fileName.length <= 20) return fileName;
+  final extension = fileName.split('.').last;
+  final nameWithoutExt = fileName.substring(
+    0,
+    fileName.length - extension.length - 1,
+  );
+  if (nameWithoutExt.length <= 15) return fileName;
+  return '${nameWithoutExt.substring(0, 15)}...$extension';
+}
+
+enum _AttachmentKind {
+  image(Icons.photo_outlined),
+  pdf(Icons.picture_as_pdf_outlined),
+  log(Icons.format_list_bulleted),
+  file(Icons.insert_drive_file_outlined);
+
+  const _AttachmentKind(this.icon);
+
+  final IconData icon;
+
+  static _AttachmentKind of(SupportChatMessageAttachment attachment) {
+    if (attachment.fileType?.startsWith('image/') ?? false) return image;
+    if (attachment.fileType == 'application/pdf') return pdf;
+    if (attachment.fileName?.contains('.BullLog.') ?? false) return log;
+    return file;
   }
 }
 
@@ -496,171 +467,35 @@ class _AttachmentWidget extends StatelessWidget {
   final bool isUserMessage;
   final bool openable;
 
-  String _shortenFileName(String fileName) {
-    if (fileName.length <= 20) return fileName;
-    final extension = fileName.split('.').last;
-    final nameWithoutExt = fileName.substring(
-      0,
-      fileName.length - extension.length - 1,
-    );
-    if (nameWithoutExt.length <= 15) return fileName;
-    return '${nameWithoutExt.substring(0, 15)}...$extension';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isImage = attachment.fileType?.startsWith('image/') ?? false;
-    final isPdf = attachment.fileType == 'application/pdf';
-    final isLog = attachment.fileName?.contains('.BullLog.') ?? false;
+    final kind = _AttachmentKind.of(attachment);
     final attachmentId = openable ? attachment.attachmentId : null;
     final isLoading = context.select(
       (SupportChatBloc bloc) =>
           attachmentId != null && bloc.state.opening.contains(attachmentId),
     );
+    final label = switch (attachment.fileName) {
+      final name? => _shortenFileName(name),
+      null => switch (kind) {
+        _AttachmentKind.image => context.loc.exchangeSupportChatAttachmentImage,
+        _ => context.loc.exchangeSupportChatAttachmentUnknownFile,
+      },
+    };
 
-    if (isImage) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: InkWell(
-          onTap: attachmentId == null || isLoading
-              ? null
-              : () => context.read<SupportChatBloc>().add(
-                  ChatOpenPressed(attachmentId),
-                ),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isUserMessage
-                  ? context.appColors.secondary
-                  : context.appColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-              border: Border.all(
-                color: isUserMessage
-                    ? context.appColors.onSecondary
-                    : context.appColors.secondary,
-                width: isUserMessage ? 1 : 2,
-              ),
+    return SupportChatAttachmentChip(
+      icon: kind.icon,
+      label: label,
+      isUser: isUserMessage,
+      trailing: !isUserMessage && attachmentId != null
+          ? const Icon(Icons.download)
+          : null,
+      enabled: !isLoading,
+      onTap: attachmentId == null
+          ? null
+          : () => context.read<SupportChatBloc>().add(
+              ChatOpenPressed(attachmentId),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.image,
-                  size: 30,
-                  color: isUserMessage
-                      ? context.appColors.onSecondary
-                      : context.appColors.secondary,
-                ),
-                const Gap(8),
-                Flexible(
-                  child: BullText(
-                    attachment.fileName != null
-                        ? _shortenFileName(attachment.fileName!)
-                        : context.loc.exchangeSupportChatAttachmentImage,
-                    style: context.bullType.label
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(
-                          color: isUserMessage
-                              ? context.appColors.onSecondary
-                              : null,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (!isUserMessage && attachmentId != null) ...[
-                  const Gap(8),
-                  Icon(
-                    Icons.download,
-                    size: 20,
-                    color: context.appColors.onSurface,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: attachmentId == null || isLoading
-            ? null
-            : () => context.read<SupportChatBloc>().add(
-                ChatOpenPressed(attachmentId),
-              ),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: isUserMessage
-                ? context.appColors.secondaryFixedDim
-                : context.appColors.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-            border: Border.all(
-              color: isUserMessage
-                  ? context.appColors.outline.withValues(alpha: 0.2)
-                  : context.appColors.secondary,
-              width: isUserMessage ? 1 : 2,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isPdf)
-                Icon(
-                  Icons.picture_as_pdf,
-                  size: 30,
-                  color: isUserMessage
-                      ? context.appColors.onSecondary
-                      : context.appColors.secondary,
-                )
-              else if (isLog)
-                Icon(
-                  Icons.description,
-                  size: 30,
-                  color: isUserMessage
-                      ? context.appColors.onSecondary
-                      : context.appColors.secondary,
-                )
-              else
-                Icon(
-                  Icons.file_present,
-                  size: 30,
-                  color: isUserMessage
-                      ? context.appColors.onSecondary
-                      : context.appColors.secondary,
-                ),
-              const Gap(8),
-              Flexible(
-                child: BullText(
-                  attachment.fileName != null
-                      ? _shortenFileName(attachment.fileName!)
-                      : context.loc.exchangeSupportChatAttachmentUnknownFile,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(
-                        color: isUserMessage
-                            ? context.appColors.onSecondary
-                            : null,
-                      ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (!isUserMessage && attachmentId != null) ...[
-                const Gap(8),
-                Icon(
-                  Icons.download,
-                  size: 20,
-                  color: context.appColors.onSurface,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -676,52 +511,79 @@ class _AttachmentPreviewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isImage = attachment.fileType?.startsWith('image/') ?? false;
-    final isPdf = attachment.fileType == 'application/pdf';
-    final isLog = attachment.fileName?.contains('.BullLog.') ?? false;
+    final kind = _AttachmentKind.of(attachment);
+    final radius = BorderRadius.circular(context.bullShapes.card);
+    final fileData = attachment.fileData;
+    // Decode at thumbnail size: a full-resolution decode of a large photo
+    // costs far more memory than the 60 dp tile shows.
+    final cacheSide = (60 * MediaQuery.devicePixelRatioOf(context)).round();
 
-    return Stack(
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: context.appColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-            border: Border.all(
-              color: context.appColors.outline.withValues(alpha: 0.2),
+    return SizedBox(
+      width: 72,
+      height: 72,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            bottom: 0,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: context.bull.surfaceContainer,
+                borderRadius: radius,
+                border: Border.all(color: context.bull.outlineVariant),
+              ),
+              child: kind == _AttachmentKind.image && fileData != null
+                  ? ClipRRect(
+                      borderRadius: radius,
+                      child: Image.memory(
+                        fileData,
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.cover,
+                        cacheWidth: cacheSide,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.broken_image_outlined,
+                          color: context.bull.textMuted,
+                        ),
+                      ),
+                    )
+                  : Icon(kind.icon, color: context.bull.text),
             ),
           ),
-          child: isImage && attachment.fileData != null
-              ? ClipRRect(
-                  borderRadius: BorderRadius.circular(context.bullShapes.card),
-                  child: Image.memory(
-                    attachment.fileData!,
-                    width: 60,
-                    height: 60,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.broken_image),
-                  ),
-                )
-              : isPdf
-              ? const Icon(Icons.picture_as_pdf)
-              : isLog
-              ? const Icon(Icons.description)
-              : const Icon(Icons.file_present),
-        ),
-        Positioned(
-          top: -4,
-          right: -4,
-          child: IconButton(
-            icon: const Icon(Icons.cancel, size: 20),
-            color: context.appColors.primary,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            onPressed: onRemove,
+          // A 48 dp target whose visible badge sits on the thumbnail's
+          // corner.
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+              onPressed: onRemove,
+              alignment: AlignmentDirectional.topEnd,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(
+                width: BullSizes.touchTarget,
+                height: BullSizes.touchTarget,
+              ),
+              icon: Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: context.bull.secondary,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: BullGlyph(
+                  BullGlyphShape.close,
+                  size: 12,
+                  color: context.bull.onSecondary,
+                ),
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

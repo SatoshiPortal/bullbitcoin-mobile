@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "공지사항을 불러올 수 없습니다.",
   "exchangeErrorRequestingAccountDeletion": "계정 삭제 요청을 보낼 수 없습니다. 다시 시도해 주세요.",
   "exchangeFileUploadStatusUnknown": "상태 알 수 없음",
-  "exchangeSupportChatAttachFileTooltip": "파일 첨부",
-  "exchangeSupportChatAttachLogsTooltip": "로그 첨부",
   "exchangeSupportChatSendTooltip": "메시지 보내기",
   "exchangeSupportChatLogDraft": "제 로그를 첨부합니다",
   "exchangeSupportChatLoadOlder": "이전 메시지 불러오기",
@@ -1300,5 +1298,10 @@
   "exchangeDepositTitle": "입금",
   "exchangeDepositHow": "어떻게 결제하시겠어요?",
   "exchangeSupportLoginHeadline": "상담원과 대화하기",
-  "recipientsCountry": "국가"
+  "recipientsCountry": "국가",
+  "exchangeSupportChatAttachTooltip": "첨부",
+  "exchangeSupportChatAttachPhoto": "사진 첨부",
+  "exchangeSupportChatAttachAppLogs": "앱 로그 첨부",
+  "exchangeSupportChatAttachAppLogsHint": "지원팀이 문제를 찾는 데 도움이 됩니다",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

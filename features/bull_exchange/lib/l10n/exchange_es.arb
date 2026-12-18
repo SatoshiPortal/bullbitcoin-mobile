@@ -63,9 +63,7 @@
   "exchangeStatisticsTitle": "Estadísticas",
   "exchangeStatisticsTotalVolume": "Volumen Total de Operaciones",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 operación} other{{count} operaciones}}",
-  "exchangeSupportChatAttachFileTooltip": "Adjuntar un archivo",
   "exchangeSupportChatAttachLogsFailed": "No se pudieron adjuntar los registros. Inténtalo de nuevo.",
-  "exchangeSupportChatAttachLogsTooltip": "Adjuntar registros",
   "exchangeSupportChatAttachmentImage": "Imagen",
   "exchangeSupportChatAttachmentUnknownFile": "Archivo desconocido",
   "exchangeSupportChatEmptyState": "Aún no hay mensajes. ¡Inicia una conversación!",
@@ -946,5 +944,10 @@
   "exchangeDepositTitle": "Depositar",
   "exchangeDepositHow": "¿Cómo quieres pagar?",
   "exchangeSupportLoginHeadline": "Habla con una persona",
-  "recipientsCountry": "País"
+  "recipientsCountry": "País",
+  "exchangeSupportChatAttachTooltip": "Adjuntar",
+  "exchangeSupportChatAttachPhoto": "Adjuntar una foto",
+  "exchangeSupportChatAttachAppLogs": "Adjuntar los registros de la app",
+  "exchangeSupportChatAttachAppLogsHint": "Ayuda al soporte a encontrar el problema",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

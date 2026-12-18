@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "اطلاعیه‌ها بارگذاری نشد.",
   "exchangeErrorRequestingAccountDeletion": "درخواست حذف حساب شما ارسال نشد. لطفاً دوباره تلاش کنید.",
   "exchangeFileUploadStatusUnknown": "وضعیت نامشخص",
-  "exchangeSupportChatAttachFileTooltip": "پیوست فایل",
-  "exchangeSupportChatAttachLogsTooltip": "پیوست گزارش‌ها",
   "exchangeSupportChatSendTooltip": "ارسال پیام",
   "exchangeSupportChatLogDraft": "این هم گزارش‌های من",
   "exchangeSupportChatLoadOlder": "بارگذاری پیام‌های قبلی",
@@ -1300,5 +1298,10 @@
   "exchangeDepositTitle": "واریز",
   "exchangeDepositHow": "چگونه می‌خواهید پرداخت کنید؟",
   "exchangeSupportLoginHeadline": "با یک انسان صحبت کنید",
-  "recipientsCountry": "کشور"
+  "recipientsCountry": "کشور",
+  "exchangeSupportChatAttachTooltip": "پیوست",
+  "exchangeSupportChatAttachPhoto": "پیوست عکس",
+  "exchangeSupportChatAttachAppLogs": "پیوست گزارش‌های برنامه",
+  "exchangeSupportChatAttachAppLogsHint": "به پشتیبانی کمک می‌کند مشکل را پیدا کند",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

@@ -1110,8 +1110,6 @@
   "exchangeErrorLoadingAnnouncements": "Announcements load nahin ho sake.",
   "exchangeErrorRequestingAccountDeletion": "Aapka account delete karne ka request nahin bheja ja saka. Kripya dobara koshish karein.",
   "exchangeFileUploadStatusUnknown": "Sthiti agyaat",
-  "exchangeSupportChatAttachFileTooltip": "File attach karein",
-  "exchangeSupportChatAttachLogsTooltip": "Logs attach karein",
   "exchangeSupportChatSendTooltip": "Message bhejein",
   "exchangeSupportChatLogDraft": "Ye rahe mere logs",
   "exchangeSupportChatLoadOlder": "Pichhle messages load karein",
@@ -1303,5 +1301,10 @@
   "exchangeDepositTitle": "Jama karo",
   "exchangeDepositHow": "Aap kaise pay karna chahte ho?",
   "exchangeSupportLoginHeadline": "Kisi insaan se baat karo",
-  "recipientsCountry": "Desh"
+  "recipientsCountry": "Desh",
+  "exchangeSupportChatAttachTooltip": "Attach karein",
+  "exchangeSupportChatAttachPhoto": "Photo attach karein",
+  "exchangeSupportChatAttachAppLogs": "App logs attach karein",
+  "exchangeSupportChatAttachAppLogsHint": "Support ko problem dhoondhne mein madad karta hai",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

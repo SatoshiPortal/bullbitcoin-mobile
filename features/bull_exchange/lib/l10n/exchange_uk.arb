@@ -724,8 +724,6 @@
   "exchangeErrorLoadingAnnouncements": "Не вдалося завантажити оголошення.",
   "exchangeErrorRequestingAccountDeletion": "Не вдалося надіслати запит на видалення облікового запису. Будь ласка, спробуйте ще раз.",
   "exchangeFileUploadStatusUnknown": "Статус невідомий",
-  "exchangeSupportChatAttachFileTooltip": "Прикріпити файл",
-  "exchangeSupportChatAttachLogsTooltip": "Прикріпити журнали",
   "exchangeSupportChatSendTooltip": "Надіслати повідомлення",
   "exchangeSupportChatLogDraft": "Ось мої журнали",
   "exchangeSupportChatLoadOlder": "Завантажити попередні повідомлення",
@@ -917,5 +915,10 @@
   "exchangeDepositTitle": "Поповнити",
   "exchangeDepositHow": "Як ви хочете сплатити?",
   "exchangeSupportLoginHeadline": "Поговоріть з людиною",
-  "recipientsCountry": "Країна"
+  "recipientsCountry": "Країна",
+  "exchangeSupportChatAttachTooltip": "Прикріпити",
+  "exchangeSupportChatAttachPhoto": "Прикріпити фото",
+  "exchangeSupportChatAttachAppLogs": "Прикріпити журнали застосунку",
+  "exchangeSupportChatAttachAppLogsHint": "Допоможе підтримці знайти проблему",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }

@@ -746,8 +746,6 @@
   "exchangeErrorLoadingAnnouncements": "Ankündigungen konnten nicht geladen werden.",
   "exchangeErrorRequestingAccountDeletion": "Dein Antrag auf Kontolöschung konnte nicht gesendet werden. Bitte versuche es erneut.",
   "exchangeFileUploadStatusUnknown": "Status unbekannt",
-  "exchangeSupportChatAttachFileTooltip": "Datei anhängen",
-  "exchangeSupportChatAttachLogsTooltip": "Protokolle anhängen",
   "exchangeSupportChatSendTooltip": "Nachricht senden",
   "exchangeSupportChatLogDraft": "Hier sind meine Protokolle",
   "exchangeSupportChatLoadOlder": "Ältere Nachrichten laden",
@@ -938,5 +936,10 @@
   "exchangeDepositTitle": "Einzahlen",
   "exchangeDepositHow": "Wie möchtest du bezahlen?",
   "exchangeSupportLoginHeadline": "Sprich mit einem Menschen",
-  "recipientsCountry": "Land"
+  "recipientsCountry": "Land",
+  "exchangeSupportChatAttachTooltip": "Anhängen",
+  "exchangeSupportChatAttachPhoto": "Foto anhängen",
+  "exchangeSupportChatAttachAppLogs": "App-Protokolle anhängen",
+  "exchangeSupportChatAttachAppLogsHint": "Hilft dem Support, das Problem zu finden",
+  "exchangeSupportChatSupportName": "Bull Bitcoin"
 }
