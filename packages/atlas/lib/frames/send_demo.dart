@@ -1,15 +1,10 @@
-import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountCurrency, BullUiLocalizations;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, Outpoint, Sats, SendRouteArgs;
-
-void openDemoSend(BuildContext context, SendRouteArgs<DemoWallet> args) =>
-    context.push<void>(AtlasLink.locationOf('send-payment'), extra: args);
 
 Outpoint demoSendOutpoint(DemoCoin coin) => (
   txId: coin.id.codeUnits

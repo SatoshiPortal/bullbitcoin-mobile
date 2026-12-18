@@ -31,6 +31,12 @@ class SendPaymentFrame extends StatelessWidget {
       return switch (AtlasFixtureVariants.of(context, entry.id)) {
         'amount' => _amountPage(context, invoice: false, liquid: false),
         'amount-liquid' => _amountPage(context, invoice: false, liquid: true),
+        'amount-consolidation' => _amountPage(
+          context,
+          invoice: false,
+          liquid: true,
+          consolidation: true,
+        ),
         'invoice-amount' => _amountPage(context, invoice: true, liquid: false),
         'confirm' => _confirm(context),
         final variant => _recipient(const SendRouteArgs(), variant: variant),
@@ -64,7 +70,8 @@ class SendPaymentFrame extends StatelessWidget {
           enabled: true,
           onInput: null,
           onPaste: _inert,
-          onScan: _inert,
+          onScan: () =>
+              AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
           validAddress: recognized ? _addressText(context, sample) : null,
           error: error,
           kind: args.isSpMode
@@ -104,6 +111,7 @@ class SendPaymentFrame extends StatelessWidget {
     BuildContext context, {
     required bool invoice,
     required bool liquid,
+    bool consolidation = false,
   }) => _payment(
     context,
     recipient: _addressText(
@@ -114,6 +122,13 @@ class SendPaymentFrame extends StatelessWidget {
     invoice: invoice,
     liquid: liquid,
     showSettings: !invoice && !liquid,
+    onConsolidate: consolidation
+        ? () => AtlasLink.follow(
+            context,
+            AtlasNavigationAction.consolidate,
+            pathParameters: const {'walletId': demoLiquidWalletId},
+          )
+        : null,
   );
 
   SendPaymentPage _payment(
@@ -124,6 +139,7 @@ class SendPaymentFrame extends StatelessWidget {
     required bool showSettings,
     bool liquid = false,
     VoidCallback? onRecipientContinue,
+    VoidCallback? onConsolidate,
   }) {
     final demo = AtlasWalletScope.of(context);
     final wallets = demoSendWalletChoices(invoice: invoice);
@@ -148,6 +164,7 @@ class SendPaymentFrame extends StatelessWidget {
         maxAmountSat: null,
       ),
       balanceSat: wallet?.sats,
+      onConsolidate: onConsolidate,
       walletId: wallet?.id,
       wallets: [
         for (final source in wallets) (id: source.id, label: source.title),

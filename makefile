@@ -142,6 +142,13 @@ atlas-registry:
 	@echo "🗺️  Regenerating the atlas registry from packages/atlas/manifest.yaml"
 	@fvm dart packages/atlas/tool/generate_registry.dart
 
+# Keep the AST scanner in tooling; the web app imports only generated data.
+.PHONY: atlas-graph
+atlas-graph:
+	@$(SITE_DART) packages/atlas/tool/generate_navigation.dart
+
+analyze fix-check atlas-run atlas-web atlas-web-site atlas-test unit-test: atlas-graph
+
 # The atlas entry point to reach for: prepare what the web build reads, then
 # build it. `deps` resolves the workspace and `translations` writes the generated
 # localizations the pages import, both gitignored and therefore absent in a fresh

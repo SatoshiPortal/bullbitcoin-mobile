@@ -1,7 +1,12 @@
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/atlas_navigation.dart';
+import 'package:atlas/generated/atlas_navigation.g.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+export 'package:atlas/atlas_navigation.dart' show AtlasNavigationAction;
 
 /// The manifest entry declared with [id], or null when the manifest has none.
 AtlasEntry? atlasEntryById(String id) {
@@ -21,6 +26,51 @@ AtlasEntry? atlasEntryById(String id) {
 /// A target the atlas does not frame still reports its path, through the
 /// frame's `_UnframedLocation`, instead of leaving the tap without an effect.
 abstract final class AtlasLink {
+  /// Follows only a route or overlay verified by the build-time app scan.
+  static void follow(
+    BuildContext context,
+    AtlasNavigationAction action, {
+    Map<String, String> pathParameters = const {},
+    Object? extra,
+    VoidCallback? onOverlay,
+  }) {
+    switch (atlasNavigation[action]) {
+      case (
+            :final kind,
+            status: AtlasNavigationStatus.resolved,
+            target: final id?,
+          )
+          when kind == AtlasNavigationKind.push ||
+              kind == AtlasNavigationKind.replace:
+        final path = atlasEntryById(id)?.path;
+        if (path == null ||
+            RegExp(r':(\w+)')
+                .allMatches(path)
+                .any((match) => pathParameters[match[1]]?.isNotEmpty != true)) {
+          break;
+        }
+        final location = locationOf(id, pathParameters: pathParameters);
+        final router = GoRouter.of(context);
+        if (kind == AtlasNavigationKind.push) {
+          router.push<void>(location, extra: extra);
+        } else {
+          router.go(location, extra: extra);
+        }
+        return;
+      case (
+            kind: AtlasNavigationKind.overlay,
+            status: AtlasNavigationStatus.resolved,
+            target: 'NfcSessionSheet',
+          )
+          when onOverlay != null:
+        onOverlay();
+        return;
+      default:
+        break;
+    }
+    BullSnackBar.show(context, message: 'Not available in this preview');
+  }
+
   /// Shows the manifest entry [entryId], pushed over the current page.
   ///
   /// Throws when the id is not a manifest route with a path: a link is written

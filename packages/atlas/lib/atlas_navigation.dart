@@ -1,0 +1,25 @@
+/// App actions with a matching control in the Send pilot.
+enum AtlasNavigationAction {
+  openSend,
+  openSilentSend,
+  openSelectedSend,
+  openSweep,
+  openBroadcast,
+  scanBroadcastQr,
+  scanBroadcastNfc,
+  readColdcardNfc,
+  scanRecipientQr,
+  consolidate,
+  accelerate,
+  finishSend,
+}
+
+enum AtlasNavigationKind { push, replace, overlay, unavailable }
+
+enum AtlasNavigationStatus { resolved, unresolved, ambiguous, notFramed }
+
+typedef AtlasNavigationEdge = ({
+  AtlasNavigationKind kind,
+  AtlasNavigationStatus status,
+  String? target,
+});

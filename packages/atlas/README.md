@@ -139,9 +139,12 @@ make atlas              # deps + translations + atlas-web, from a fresh checkout
 make atlas-run          # cd packages/atlas && fvm flutter run -d linux
 make atlas-web          # cd packages/atlas && fvm flutter build web --release
 make atlas-registry     # fvm dart packages/atlas/tool/generate_registry.dart
+make atlas-graph        # resolve navigation and emit Dart data for the viewer
 ```
 
-`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace, and `translations` writes the generated localizations the `bull_ui` pages import — both gitignored, so missing in a fresh checkout.
+`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace, `translations` writes the generated localizations the `bull_ui` pages import, and the web target generates the navigation graph. The localizations and graph are gitignored.
+
+The graph pass reads the app’s routing table and static navigation calls; only its generated Dart records are imported by the viewer. The Send bindings match app call sites, not destination strings. A destination must match one covered manifest route before the viewer can follow it. The Coldcard reader is a verified overlay, not a route; the native recipient scanner and dynamic or ambiguous destinations without a verified frame are shown as unavailable. The generator prints separate counts for resolved, unresolved, ambiguous and unframed sites. Use `make atlas-test`, `make unit-test` or `make atlas-web` to generate the data before running the consumer.
 It stops at the bundle in `packages/atlas/build/web`; serving it is `python3 -m http.server` in that directory.
 `atlas-run` stays out of this path on purpose, since it needs a desktop session, and so does `atlas-registry`, which only changes after an edit to the manifest.
 

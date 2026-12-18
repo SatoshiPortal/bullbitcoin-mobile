@@ -6,7 +6,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/send_demo.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:go_router/go_router.dart';
 
 void _inert() {}
 
@@ -68,14 +67,21 @@ class SendBroadcastFrame extends StatelessWidget {
         forSend: false,
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'send-payment'),
         onPaste: null,
-        onCamera: () => AtlasLink.open(context, 'send-broadcast-scan-qr'),
-        onNfc: () => NfcSessionSheet.show(
+        onCamera: () =>
+            AtlasLink.follow(context, AtlasNavigationAction.scanBroadcastQr),
+        onNfc: () => AtlasLink.follow(
           context,
-          prompt: const NfcSessionPrompt.signedColdcardTransaction(),
-          scanner: const NfcSessionPolling(),
+          AtlasNavigationAction.readColdcardNfc,
+          onOverlay: () => NfcSessionSheet.show(
+            context,
+            prompt: const NfcSessionPrompt.signedColdcardTransaction(),
+            scanner: const NfcSessionPolling(),
+          ),
         ),
-        onScanPushTx: () => AtlasLink.open(context, 'send-broadcast-scan-nfc'),
-        onDone: () => context.go(AtlasLink.locationOf('home-wallet')),
+        onScanPushTx: () =>
+            AtlasLink.follow(context, AtlasNavigationAction.scanBroadcastNfc),
+        onDone: () =>
+            AtlasLink.follow(context, AtlasNavigationAction.finishSend),
         successImage: variant == 'success' ? BullBrandAssets.success : null,
         error: variant == 'invalid'
             ? BroadcastSignedTxIssue.invalidTransaction

@@ -351,8 +351,10 @@ class _ActivityTransactionDetailsFrameState
                 if (linkId == 'sample-pending')
                   (
                     label: 'Speed up',
-                    onPressed: () =>
-                        AtlasLink.open(context, 'send-replace-by-fee'),
+                    onPressed: () => AtlasLink.follow(
+                      context,
+                      AtlasNavigationAction.accelerate,
+                    ),
                   ),
                 if (canSwitch)
                   (

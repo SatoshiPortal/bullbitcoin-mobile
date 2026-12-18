@@ -1,7 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
-import 'package:atlas/frames/send_demo.dart' show openDemoSend;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart'
@@ -154,7 +153,11 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                 ),
           onSend: wallet == null || watchOnly
               ? null
-              : () => openDemoSend(context, SendRouteArgs(wallet: wallet)),
+              : () => AtlasLink.follow(
+                  context,
+                  AtlasNavigationAction.openSend,
+                  extra: SendRouteArgs(wallet: wallet),
+                ),
         );
       },
     ),
