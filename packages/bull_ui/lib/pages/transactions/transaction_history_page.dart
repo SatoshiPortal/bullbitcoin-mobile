@@ -71,6 +71,7 @@ class TransactionHistoryRow extends StatelessWidget {
   final String? flatSubtitle;
   final TransactionHistoryDirection? flatAmountDirection;
   final bool highlightPendingIncoming;
+  final bool showFailedAmountSign;
   final bool showDivider;
 
   const TransactionHistoryRow(
@@ -80,6 +81,7 @@ class TransactionHistoryRow extends StatelessWidget {
     this.flatSubtitle,
     this.flatAmountDirection,
     this.highlightPendingIncoming = false,
+    this.showFailedAmountSign = false,
     this.showDivider = true,
   });
 
@@ -150,10 +152,11 @@ class TransactionHistoryRow extends StatelessWidget {
         snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
     final failed = data.status.isFailed;
     final direction = flatAmountDirection ?? data.direction;
+    final showDirection = !failed || showFailedAmountSign;
     final incoming =
-        !failed && direction == TransactionHistoryDirection.incoming;
+        showDirection && direction == TransactionHistoryDirection.incoming;
     final outgoing =
-        !failed && direction == TransactionHistoryDirection.outgoing;
+        showDirection && direction == TransactionHistoryDirection.outgoing;
     final style = context.bullType.body.copyWith(fontWeight: FontWeight.w700);
     final amountColor = failed
         ? colors.textMuted
@@ -165,7 +168,11 @@ class TransactionHistoryRow extends StatelessWidget {
     final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {
       (final child?, _, _) => child,
       (_, final sats?, _) => BullAmount.signedSats(
-        outgoing ? -sats.abs() : sats.abs(),
+        outgoing
+            ? -sats.abs()
+            : direction == TransactionHistoryDirection.transfer
+            ? sats
+            : sats.abs(),
         interactive: false,
         showPositiveSign: incoming || outgoing,
         style: style,
@@ -188,6 +195,13 @@ class TransactionHistoryRow extends StatelessWidget {
       ),
       _ => const SizedBox.shrink(),
     };
+    final fittedAmount = data.amount != null
+        ? amount
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: amount,
+          );
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -224,7 +238,7 @@ class TransactionHistoryRow extends StatelessWidget {
                   builder: (context, constraints) => large
                       ? Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [details, const Gap(4), amount],
+                          children: [details, const Gap(4), fittedAmount],
                         )
                       : Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +249,7 @@ class TransactionHistoryRow extends StatelessWidget {
                               constraints: BoxConstraints(
                                 maxWidth: constraints.maxWidth * .48,
                               ),
-                              child: amount,
+                              child: fittedAmount,
                             ),
                           ],
                         ),

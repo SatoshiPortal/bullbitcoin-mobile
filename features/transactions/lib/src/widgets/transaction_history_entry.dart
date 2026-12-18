@@ -1,5 +1,5 @@
 import 'package:bull_ui/pages.dart';
-import 'package:exchange/exchange.dart' show OrderStatus, OrderType;
+import 'package:exchange/exchange.dart' show Order, OrderStatus, OrderType;
 import 'package:intl/intl.dart';
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -65,6 +65,7 @@ class TransactionHistoryEntry extends StatelessWidget {
         },
         flatSubtitle: _walletSubtitle(context, row),
         highlightPendingIncoming: true,
+        showFailedAmountSign: _tx.isSwap && _tx.walletTransaction != null,
         showDivider: showDivider,
       );
     }
@@ -77,7 +78,9 @@ class TransactionHistoryEntry extends StatelessWidget {
         : status.label.isEmpty
         ? status.stateLabel ?? loc.transactionListPending
         : status.label;
-    final title = switch (order?.orderType) {
+    final title = switch (order?.isCompleted() == true
+        ? order?.orderType
+        : null) {
       OrderType.buy => loc.txDetailsBoughtBitcoin,
       OrderType.sell => loc.txDetailsSoldBitcoin,
       _ =>
@@ -97,19 +100,31 @@ class TransactionHistoryEntry extends StatelessWidget {
       flatTitle: title,
       flatSubtitle:
           '${order == null ? row.networkLabel : loc.activityExchangeRail} · $detail',
-      flatAmountDirection: switch (order?.orderType) {
-        OrderType.buy ||
-        OrderType.funding ||
-        OrderType.reward ||
-        OrderType.refund => .incoming,
-        OrderType.sell ||
-        OrderType.sellUsdt ||
-        OrderType.withdraw ||
-        OrderType.fiatPayment => .outgoing,
-        _ => row.direction,
-      },
+      flatAmountDirection: order == null ? null : _orderAmountDirection(order),
       showDivider: showDivider,
     );
+  }
+
+  static TransactionHistoryDirection _orderAmountDirection(Order order) {
+    // Sell displays the Bitcoin pay-in; other types display their payout.
+    final displayedSideSettled = order.orderType == OrderType.sell
+        ? order.isPayinCompleted
+        : order.isPayoutCompleted;
+    if ((order.isCancelled() || order.isExpired()) && !displayedSideSettled) {
+      return .exchange;
+    }
+    return switch (order.orderType) {
+      OrderType.buy ||
+      OrderType.sellUsdt ||
+      OrderType.funding ||
+      OrderType.balanceAdjustment ||
+      OrderType.reward ||
+      OrderType.refund => .incoming,
+      OrderType.sell ||
+      OrderType.withdraw ||
+      OrderType.fiatPayment => .outgoing,
+      _ => .exchange,
+    };
   }
 
   String? _walletSubtitle(BuildContext context, TransactionHistoryRowData row) {

@@ -74,7 +74,12 @@ class _LabelsWidgetState extends State<LabelsWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final label in widget.labels.toSet())
-            Text(_displayName(context, label), style: widget.textStyle),
+            Text(
+              _displayName(context, label),
+              style: widget.textStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
         ],
       );
     }
