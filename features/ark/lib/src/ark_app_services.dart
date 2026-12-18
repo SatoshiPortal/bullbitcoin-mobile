@@ -4,9 +4,7 @@ import 'package:primitives/primitives.dart';
 import 'domain/ark_display_data_port.dart';
 import 'domain/ark_failure.dart';
 
-/// What only the app can give Ark: its wallets' operations, its artwork and
-/// its navigation. The app's composition root supplies them; every one is
-/// optional, and Ark goes without what is missing.
+/// The app's composition root supplies optional wallet operations, a confirmation icon, and navigation.
 final class ArkAppServices {
   /// A fresh unused receive address of [walletId], for an exit's funds.
   final Future<Result<String, ArkFailure>> Function(String walletId)?
