@@ -1,3 +1,8 @@
 {
-  "title": "Συντομεύσεις"
+  "title": "Συντομεύσεις",
+  "payCaption": "Λογαριασμοί, τραπεζικοί λογαριασμοί, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin για μετρητά",
+  "transferCaption": "Μεταξύ των πορτοφολιών σου",
+  "exchangeCaption": "Υπόλοιπο, εντολές, επαναλαμβανόμενη αγορά",
+  "newCount": "{count} νέα"
 }

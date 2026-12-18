@@ -14,6 +14,14 @@ final class BullTextLink extends StatelessWidget {
   final String? semanticsLabel;
   final TextAlign textAlign;
 
+  /// Draws the text bold, as the prototype's standalone `.link` actions
+  /// ("Change default wallets").
+  final bool bold;
+
+  /// Draws the text in capitals (prototype `.link`); the spoken name keeps
+  /// its case.
+  final bool uppercase;
+
   const BullTextLink({
     super.key,
     required this.text,
@@ -21,6 +29,8 @@ final class BullTextLink extends StatelessWidget {
     this.tone,
     this.semanticsLabel,
     this.textAlign = TextAlign.start,
+    this.bold = false,
+    this.uppercase = false,
   });
 
   @override
@@ -55,8 +65,17 @@ final class BullTextLink extends StatelessWidget {
               alignment: alignment,
               child: ExcludeSemantics(
                 child: OffsetUnderline(
-                  text: text,
-                  style: context.bullType.body.copyWith(color: color),
+                  text: uppercase ? text.toUpperCase() : text,
+                  // Uppercase is the prototype's `.link`: the small tracked
+                  // section label, not body text.
+                  style:
+                      (uppercase
+                              ? context.bullType.sectionLabel
+                              : context.bullType.body)
+                          .copyWith(
+                            color: color,
+                            fontWeight: bold ? FontWeight.w700 : null,
+                          ),
                   color: color,
                   textAlign: textAlign,
                 ),

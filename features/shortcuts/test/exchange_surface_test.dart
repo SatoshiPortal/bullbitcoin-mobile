@@ -151,7 +151,7 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    for (final label in ['Swap', 'Activity', 'Support', 'Price']) {
+    for (final label in ['Swap', 'Activity', 'Support', 'Price history']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     await tester.tap(find.text('Activity'));
