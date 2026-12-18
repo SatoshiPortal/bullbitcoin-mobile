@@ -42,11 +42,52 @@ def _iter_asset_files(payload: dict) -> list[str]:
     return files
 
 
+def _active_packages(root: Path) -> set[str] | None:
+    package_config = root / ".dart_tool" / "package_config.json"
+    if not package_config.is_file():
+        return None
+    payload = json.loads(package_config.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or not isinstance(payload.get("packages"), list):
+        return None
+    return {
+        pkg["name"]
+        for pkg in payload["packages"]
+        if isinstance(pkg, dict) and isinstance(pkg.get("name"), str)
+    }
+
+
+def _output_sort_key(output_file: Path) -> tuple[str, float, str]:
+    try:
+        payload = json.loads(output_file.read_text(encoding="utf-8"))
+        timestamp = payload.get("timestamp") if isinstance(payload, dict) else None
+        ts_key = timestamp if isinstance(timestamp, str) else ""
+    except (OSError, ValueError):
+        ts_key = ""
+    return (ts_key, output_file.stat().st_mtime, output_file.parent.name)
+
+
+def _select_latest_outputs(root: Path) -> list[Path]:
+    hooks_dir = root / ".dart_tool" / "hooks_runner"
+    if not hooks_dir.is_dir():
+        return []
+    active = _active_packages(root)
+    selected: list[Path] = []
+    for pkg_dir in sorted(hooks_dir.iterdir()):
+        if not pkg_dir.is_dir() or pkg_dir.name == "shared":
+            continue
+        if active is not None and pkg_dir.name not in active:
+            continue
+        candidates = sorted(pkg_dir.glob("*/output.json"))
+        if candidates:
+            selected.append(max(candidates, key=_output_sort_key))
+    return selected
+
+
 def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path]:
     """Return all verified .so libraries or raise ValueError if any hook output or .so is missing."""
     resolved_root = root.resolve()
     packed = _read_manifest(manifest_path, resolved_root)
-    output_files = sorted((resolved_root / ".dart_tool" / "hooks_runner").glob("*/*/output.json"))
+    output_files = _select_latest_outputs(resolved_root)
     if not output_files:
         raise ValueError("No Native Assets output.json files found under .dart_tool/hooks_runner")
 
@@ -62,7 +103,7 @@ def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path
             raise ValueError(f"Hook output did not succeed ({status}): {output_file}")
 
         for raw_file in _iter_asset_files(payload):
-            if Path(raw_file).suffix != ".so":
+            if ".so" not in Path(raw_file).suffixes:
                 continue
             asset_path = (resolved_root / raw_file).resolve()
             try:

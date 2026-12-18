@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import importlib.util
 import re
 import unittest
@@ -148,6 +150,26 @@ class CiCacheKeysTest(unittest.TestCase):
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
+
+    def test_native_assets_hook_globs_match_across_workflows(self):
+        expected = [
+            ".dart_tool/hooks_runner/*/*/*.json",
+            ".dart_tool/hooks_runner/*/*/hook.dill",
+            ".dart_tool/hooks_runner/*/*/hook.dill.d",
+            ".dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so",
+            ".dart_tool/hooks_runner/shared/*/build/download-*/*.so",
+        ]
+        blocks = [
+            _extract_block(ACTION_YML.read_text(encoding="utf-8"), "- name: Restore Native Assets hook outputs"),
+            _extract_block(WARMER_YML.read_text(encoding="utf-8"), "- name: Save Native Assets hook outputs"),
+            _extract_block(
+                _extract_top_job(ANALYZE_YML.read_text(encoding="utf-8"), "prepare-x64"),
+                "- name: Pack generated code and Native Assets",
+            ),
+        ]
+        for block in blocks:
+            globs = [line.strip() for line in block.splitlines() if line.strip().startswith(".dart_tool/hooks_runner/")]
+            self.assertEqual(globs, expected)
 
     def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
