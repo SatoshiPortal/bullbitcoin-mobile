@@ -461,7 +461,9 @@ void main() {
       final body = tester.widget<BullPullableBody>(
         find.byType(BullPullableBody),
       );
-      expect(body.showProgress, isTrue);
+      // Wallet homes keep the transparent top bar free of a refresh line.
+      expect(body.showProgress, isFalse);
+      expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
       final balance = find.byType(WalletDetailBalanceAmount);
       final coins = find.byKey(const ValueKey('coins entry'));
       final balanceAtRest = tester.getRect(balance);

@@ -44,7 +44,11 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('ark-wallet-balance')), findsNothing);
-    await expectFrameRefresh(tester, first: find.text('Balance unavailable'));
+    await expectFrameRefresh(
+      tester,
+      first: find.text('Balance unavailable'),
+      refreshLine: false,
+    );
   });
 
   testWidgets('Ark account holds the pattern still during refresh', (
@@ -59,6 +63,7 @@ void main() {
       stationary: find
           .descendant(of: hero, matching: find.byType(DecoratedBox))
           .first,
+      refreshLine: false,
     );
   });
 

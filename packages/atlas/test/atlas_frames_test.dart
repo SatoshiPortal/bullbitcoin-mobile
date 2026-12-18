@@ -327,7 +327,6 @@ void main() {
     ) async {
       tester.view.padding = const FakeViewPadding(top: 24);
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
-      if (id == 'accounts-wallet') await tester.pumpAndSettle();
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
       );
@@ -376,6 +375,50 @@ void main() {
         tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
         isTrue,
       );
+
+      await tester.pumpAndSettle();
+      await shown;
+    });
+  }
+
+  for (final id in [
+    'accounts-wallet',
+    'tools-sp-wallet-detail',
+    'ark-account',
+  ]) {
+    testWidgets('$id refreshes with the mark but no top bar line', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      if (id == 'accounts-wallet') await tester.pumpAndSettle();
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final shown = indicator.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final lines = find.byType(LinearProgressIndicator).evaluate().where((
+        element,
+      ) {
+        // A page's own progress (header validation, history sync) stays.
+        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
+                null ||
+            element
+                    .findAncestorWidgetOfExactType<
+                      WalletHistorySyncIndicator
+                    >() !=
+                null) {
+          return false;
+        }
+        final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+        return fade == null || fade.opacity.value > 0;
+      });
+      expect(lines, isEmpty);
+      expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+      expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
 
       await tester.pumpAndSettle();
       await shown;

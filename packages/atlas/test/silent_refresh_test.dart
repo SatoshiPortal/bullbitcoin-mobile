@@ -16,10 +16,11 @@ void main() {
         of: find.byType(SpHeaderValidationCard),
         matching: find.byType(LinearProgressIndicator),
       ),
+      refreshLine: false,
     );
   });
 
-  testWidgets('Silent loading yields its line to pull feedback', (
+  testWidgets('Silent loading keeps its own line through a pull', (
     tester,
   ) async {
     const balance = ValueKey('balance');
@@ -51,7 +52,8 @@ void main() {
         ),
       ),
     );
-    // The overlay also installs a hidden line; only the loading bar is visible.
+    // The loading bar is the only visible line; the wallet home adds no
+    // refresh line of its own, so a pull leaves it in place.
     Iterable<Element> visibleLines() =>
         find.byType(LinearProgressIndicator).evaluate().where((element) {
           final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
@@ -62,6 +64,8 @@ void main() {
       tester,
       first: find.text('Scan behind'),
       slow: find.byKey(balance),
+      pageProgress: find.byType(LinearProgressIndicator),
+      refreshLine: false,
       settle: false,
     );
     expect(visibleLines(), hasLength(1));

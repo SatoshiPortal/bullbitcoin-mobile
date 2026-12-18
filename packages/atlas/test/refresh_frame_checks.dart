@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -48,6 +50,7 @@ Future<void> expectFrameRefresh(
   Finder? stationary,
   Finder? start,
   Finder? pageProgress,
+  bool refreshLine = true,
   bool settle = true,
 }) async {
   final indicator = find.byType(BullRefreshIndicator);
@@ -62,9 +65,14 @@ Future<void> expectFrameRefresh(
   expect(mark, findsNothing);
 
   // Start within the scrollable, but high enough to avoid leaving the phone
-  // viewport before reaching the 80 dp rubber-band arming threshold.
+  // viewport before reaching the 80 dp rubber-band arming threshold. A top bar
+  // floating over the scrollable takes the touch, so start below it.
+  final indicatorTop = tester.getTopLeft(indicator);
   final point = start == null
-      ? tester.getTopLeft(indicator) + const Offset(190, 22)
+      ? Offset(
+          indicatorTop.dx + 190,
+          math.max(indicatorTop.dy, refreshChromeBottom(tester)) + 22,
+        )
       : tester.getCenter(start);
   final drag = await tester.startGesture(point);
   for (var i = 1; i <= 7; i++) {
@@ -104,12 +112,24 @@ Future<void> expectFrameRefresh(
     final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
     return fade == null || fade.opacity.value > 0;
   });
-  expect(lines, hasLength(1));
-  final line = find.byElementPredicate((element) => element == lines.single);
-  final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  expect(tester.getSize(line), Size(width, 1.5));
-  expect(tester.getTopLeft(line).dy, closeTo(refreshChromeBottom(tester), .1));
-  expect(tester.getBottomLeft(line).dy, lessThan(tester.getTopLeft(first).dy));
+  if (refreshLine) {
+    expect(lines, hasLength(1));
+    final line = find.byElementPredicate((element) => element == lines.single);
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(tester.getSize(line), Size(width, 1.5));
+    expect(
+      tester.getTopLeft(line).dy,
+      closeTo(refreshChromeBottom(tester), .1),
+    );
+    expect(
+      tester.getBottomLeft(line).dy,
+      lessThan(tester.getTopLeft(first).dy),
+    );
+  } else {
+    // Wallet homes keep their transparent top bar free of a refresh line.
+    expect(lines, isEmpty);
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+  }
 
   if (settle) {
     await tester.pumpAndSettle();

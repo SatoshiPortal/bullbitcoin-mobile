@@ -368,7 +368,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('1,665,000 sats'), findsOneWidget);
+    expect(find.text('1,665,000'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
     expect(find.text('Secure Bitcoin'), findsOneWidget);
     expect(find.text('Instant payments'), findsOneWidget);
     expect(
@@ -698,7 +699,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ReceiveQrPage), findsNothing);
-    expect(find.text('1,665,000 sats'), findsOneWidget);
+    expect(find.text('1,665,000'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
     expect(find.byTooltip('Back to Home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

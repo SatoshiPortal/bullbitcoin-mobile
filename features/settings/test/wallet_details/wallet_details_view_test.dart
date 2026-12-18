@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullDetailsSkeleton,
         BullFadingLinearProgress,
-        BullFieldAction,
         BullIcon,
+        BullIdentifierSheet,
+        BullTextLink,
+        bullShortIdentifier,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/pages.dart';
@@ -62,14 +65,18 @@ void main() {
     await _pump(tester);
 
     expect(find.byType(WalletDetailsPage), findsOneWidget);
-    expect(find.text('Savings'), findsOneWidget);
-    expect(find.text('0a1b2c3d'), findsOneWidget);
-    expect(find.text('xpub-marker'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text(loc.addressViewAddressesTitle),
-      100,
+    expect(_title('Savings'), findsOneWidget);
+    expect(
+      _linkText(tester, loc.walletDetailsWalletFingerprintLabel),
+      '0a1b2c3d',
     );
-    expect(find.text(loc.walletDiscoveryButton), findsOneWidget);
+    expect(_linkText(tester, loc.walletDetailsPubkeyLabel), 'xpub-marker');
+    expect(
+      _linkText(tester, loc.walletDetailsDescriptorLabel),
+      bullShortIdentifier('wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)'),
+    );
+    await tester.scrollUntilVisible(_discoveryButton(loc), 100);
+    expect(_discoveryButton(loc), findsOneWidget);
     expect(find.byType(WalletDiscoveryControl), findsOneWidget);
     expect(find.text(loc.addressViewAddressesTitle), findsOneWidget);
   });
@@ -77,7 +84,7 @@ void main() {
   testWidgets('names a default wallet by its network', (tester) async {
     await _pump(tester, details: _details(isDefault: true, label: null));
 
-    expect(find.text(loc.globalDefaultBitcoinWalletLabel), findsOneWidget);
+    expect(_title(loc.globalDefaultBitcoinWalletLabel), findsOneWidget);
   });
 
   testWidgets('falls back to the wallet id when it has no label', (
@@ -85,7 +92,7 @@ void main() {
   ) async {
     await _pump(tester, details: _details(label: null));
 
-    expect(find.text(_walletId), findsOneWidget);
+    expect(_title(_walletId), findsOneWidget);
   });
 
   testWidgets('only offers wallet deletion for a non-default wallet', (
@@ -124,29 +131,38 @@ void main() {
     }
   });
 
-  testWidgets('names each copy button with the translated Copy label', (
+  testWidgets('names each copyable value as a button with its full value', (
     tester,
   ) async {
     await _pump(tester);
     final semantics = tester.ensureSemantics();
     try {
-      final buttons = find.ancestor(
-        of: find.byIcon(Icons.copy_sharp),
-        matching: find.byType(BullFieldAction),
-      );
-      expect(buttons, findsNWidgets(2));
-      expect(find.byTooltip(loc.copyDialogButton), findsNWidgets(2));
-      for (var index = 0; index < 2; index++) {
-        final node = tester.getSemantics(buttons.at(index));
-        expect(node.label.split('\n').last, loc.copyDialogButton);
-        expect(node, isSemantics(isButton: true, hasTapAction: true));
+      final values = {
+        loc.walletDetailsWalletFingerprintLabel: '0a1b2c3d',
+        loc.walletDetailsPubkeyLabel: 'xpub-marker',
+        loc.walletDetailsDescriptorLabel:
+            'wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)',
+      };
+      expect(find.byType(BullTextLink), findsNWidgets(values.length));
+      for (final MapEntry(key: label, :value) in values.entries) {
+        expect(
+          tester.getSemantics(_link(label)),
+          isSemantics(
+            label: '$label: $value',
+            isButton: true,
+            isEnabled: true,
+            hasTapAction: true,
+          ),
+        );
       }
     } finally {
       semantics.dispose();
     }
   });
 
-  testWidgets('confirms a copied public key with a toast', (tester) async {
+  testWidgets('copies a public key from its sheet and confirms with a toast', (
+    tester,
+  ) async {
     final copied = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -163,7 +179,17 @@ void main() {
     );
     await _pump(tester);
 
-    await tester.tap(find.byIcon(Icons.copy_sharp).first);
+    await tester.tap(_link(loc.walletDetailsPubkeyLabel));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    expect(copied, isEmpty, reason: 'opening the sheet does not copy');
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is BullButton && widget.label == loc.copyDialogButton,
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -197,13 +223,13 @@ void main() {
       settle: false,
     );
 
-    expect(_topBarProgress(tester).trigger, isTrue);
-    expect(find.text(loc.walletDetailsUnnamedWalletFallback), findsOneWidget);
+    expect(find.byType(BullDetailsSkeleton), findsOneWidget);
+    expect(_title(loc.walletDetailsUnnamedWalletFallback), findsOneWidget);
 
     gate.complete(Ok(_details()));
     await tester.pumpAndSettle();
-    expect(find.text('Savings'), findsOneWidget);
-    expect(_topBarProgress(tester).trigger, isFalse);
+    expect(_title('Savings'), findsOneWidget);
+    expect(find.byType(BullDetailsSkeleton), findsNothing);
   });
 
   testWidgets('reports a wallet that cannot be read', (tester) async {
@@ -230,17 +256,10 @@ void main() {
     await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
     await tester.pump();
     expect(find.text(loc.walletDetailsDeletingMessage), findsOneWidget);
-    expect(_topBarProgress(tester).trigger, isTrue);
+    expect(_deletionProgress(tester).trigger, isTrue);
     expect(
-      tester
-          .widget<IconButton>(
-            find.ancestor(
-              of: find.byTooltip(loc.walletDeletionConfirmationTitle),
-              matching: find.byType(IconButton),
-            ),
-          )
-          .onPressed,
-      isNull,
+      find.byTooltip(loc.walletDeletionConfirmationTitle),
+      findsNothing,
       reason: 'a running deletion cannot be started twice',
     );
 
@@ -259,7 +278,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDeletionConfirmationMessage), findsNothing);
-    expect(find.text('Savings'), findsOneWidget);
+    expect(_title('Savings'), findsOneWidget);
     verifyNever(() => screen.delete.execute(any()));
   });
 
@@ -280,7 +299,7 @@ void main() {
     await tester.tap(find.text(loc.walletDeletionFailedOkButton));
     await tester.pumpAndSettle();
     expect(find.text(loc.walletDeletionFailedTitle), findsNothing);
-    expect(find.text('Savings'), findsOneWidget);
+    expect(_title('Savings'), findsOneWidget);
     expect(deleted, isEmpty);
   });
 
@@ -291,9 +310,9 @@ void main() {
     await _pump(tester, onDiscover: (_) => gate.future);
     await _revealBottom(tester);
 
-    await tester.tap(find.text(loc.walletDiscoveryButton));
+    await tester.tap(_discoveryButton(loc));
     await tester.pump();
-    final button = find.widgetWithText(BullButton, loc.walletDiscoveryButton);
+    final button = _discoveryButton(loc);
     expect(tester.widget<BullButton>(button).disabled, isTrue);
     expect(
       tester
@@ -320,7 +339,7 @@ void main() {
     );
     await _revealBottom(tester);
 
-    await tester.tap(find.text(loc.walletDiscoveryButton));
+    await tester.tap(_discoveryButton(loc));
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDiscoveryFailed), findsOneWidget);
@@ -334,17 +353,30 @@ WalletDiscoveryCubit _discovery([
   DiscoverWalletUsecase(discover ?? (_) async => const Ok(null)),
 );
 
+/// The top bar shows its title in tracked uppercase.
+Finder _title(String title) => find.text(title.toUpperCase());
+
+/// The tappable value of a copyable row, named by its row label.
+Finder _link(String label) => find.byWidgetPredicate(
+  (widget) =>
+      widget is BullTextLink &&
+      (widget.semanticsLabel?.startsWith('$label: ') ?? false),
+);
+
+String _linkText(WidgetTester tester, String label) =>
+    tester.widget<BullTextLink>(_link(label)).text;
+
+Finder _discoveryButton(SettingsLocalizations loc) => find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == loc.walletDiscoveryButton,
+);
+
+/// A running deletion replaces the details with a progress line and message.
+BullFadingLinearProgress _deletionProgress(WidgetTester tester) => tester
+    .widget<BullFadingLinearProgress>(find.byType(BullFadingLinearProgress));
+
 /// Scrolls the details list to its last rows. The list is taller than the
 /// phone-sized viewport the tests use, so the scan button is only reachable
 /// once scrolled to.
-BullFadingLinearProgress _topBarProgress(WidgetTester tester) =>
-    tester.widget<BullFadingLinearProgress>(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.byType(BullFadingLinearProgress),
-      ),
-    );
-
 Future<void> _revealBottom(WidgetTester tester) async {
   await tester.drag(find.byType(ListView), const Offset(0, -400));
   await tester.pumpAndSettle();
