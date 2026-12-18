@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:backup_metadata/backup_metadata.dart'
     show BackupMetadata, BackupMetadataScopeChangedFailure;
 import 'package:bull_logger/bull_logger.dart';
@@ -304,8 +306,8 @@ final class RecoverBullRuntime {
     RecoverBullFlow kind, {
     EncryptedVault? vault,
   }) async {
-    // Wait for the first loaded value so a flow never opens on an unread flag.
-    await _dataBackupReady();
+    // Kick off availability resolution without blocking flow entry.
+    unawaited(_dataBackupReady());
     final captured = await _startFlow.execute(kind);
     final operations = _operations(captured);
     final metadata = _metadata;
