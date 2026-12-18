@@ -169,7 +169,7 @@ class _WalletDetailPattern extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.bull.onSurfaceFixed;
     final (top, middle, bottom) = switch (tone) {
-      BullPatternTone.ark => (.85, .45, .10),
+      BullPatternTone.ark || BullPatternTone.arkBlue => (.85, .45, .10),
       BullPatternTone.instant => (.92, .55, .12),
       _ => (.92, .55, .15),
     };

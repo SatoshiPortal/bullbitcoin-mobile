@@ -448,7 +448,6 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
           null => null,
         },
         scanner: scanner,
-        walletBackground: services.walletBackground,
         confirmIcon: services.confirmIcon,
         onHome: services.onHome,
       );

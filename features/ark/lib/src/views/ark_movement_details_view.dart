@@ -9,6 +9,7 @@ import '../presentation/ark_l10n.dart';
 import '../presentation/ark_movement_l10n.dart';
 import '../ark_amount.dart';
 import '../domain/ark_fee_breakdown.dart';
+import '../domain/ark_movement_direction.dart';
 import '../domain/resolve_ark_movement_address_usecase.dart';
 
 /// One observed Ark movement, without inventing a settlement or a date.
@@ -28,19 +29,6 @@ class ArkMovementDetailsView extends StatelessWidget {
     this.resolveAddress = const ResolveArkMovementAddressUsecase(),
     this.shareIdentifier = BullIdentifierShare.share,
   });
-
-  /// Boards and Lightning receipts add to Ark, exits leave it; a payment can
-  /// be either, and a renewal moves funds within Ark.
-  bool? get _incoming => switch (movement.direction) {
-    ArkMovementDirection.incoming => true,
-    ArkMovementDirection.outgoing => false,
-    ArkMovementDirection.unknown => switch (movement.kind) {
-      ArkMovementKind.board || ArkMovementKind.lightningReceive => true,
-      ArkMovementKind.exit => false,
-      ArkMovementKind.payment when movement.sentTo.isNotEmpty => false,
-      _ => null,
-    },
-  };
 
   Future<void> _openDestination(BuildContext context, String address) async {
     final destination = await resolveAddress.execute(address);
@@ -66,7 +54,11 @@ class ArkMovementDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.loc;
-    final incoming = _incoming;
+    final incoming = switch (movement.displayDirection) {
+      ArkMovementDirection.incoming => true,
+      ArkMovementDirection.outgoing => false,
+      ArkMovementDirection.unknown => null,
+    };
     final txid = movement.transactionId;
     final fees = ArkFeeBreakdown.forMovement(
       movement,

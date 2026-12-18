@@ -27,6 +27,7 @@ class AppColors {
   final Color liquidTeal;
   final Color torPurple;
   final Color arkSlate;
+  final Color arkBlue;
 
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
@@ -115,6 +116,7 @@ class AppColors {
     required this.liquidTeal,
     required this.torPurple,
     required this.arkSlate,
+    required this.arkBlue,
     required this.actionButton,
     required this.onActionButton,
     required this.banner,
@@ -180,6 +182,7 @@ class AppColors {
     liquidTeal: Color(0xFF2FA7A0),
     torPurple: Color(0xFF7D4698),
     arkSlate: Color(0xFF34363E),
+    arkBlue: Color(0xFF174A9B),
     actionButton: Color(0xFF15171C),
     onActionButton: Color(0xFFF5F4F0),
     banner: Color(0xFF15171C),
@@ -245,6 +248,7 @@ class AppColors {
     liquidTeal: Color(0xFF2FA7A0),
     torPurple: Color(0xFFC79BFF),
     arkSlate: Color(0xFF34363E),
+    arkBlue: Color(0xFF123773),
     actionButton: Color(0xFFF5F4F0),
     onActionButton: Color(0xFF15171C),
     banner: Color(0xFF1E2026),

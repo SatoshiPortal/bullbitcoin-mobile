@@ -22,6 +22,7 @@ const testBullTheme = BullTheme(
   liquidTeal: Color(0xFF2FA7A0),
   torPurple: Color(0xFF7D4698),
   arkSlate: Color(0xFF34363E),
+  arkBlue: Color(0xFF174A9B),
   actionButton: Color(0xFF15171C),
   onActionButton: Color(0xFFF5F4F0),
   cardBorder: Color(0xFFD8D5CC),

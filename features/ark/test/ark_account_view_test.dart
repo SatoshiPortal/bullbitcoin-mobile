@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:bull_pricer/bull_pricer.dart'
+    show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
+import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
@@ -9,7 +12,7 @@ import 'package:bull_ark/src/views/ark_account_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullInfoCard,
+        BullNotice,
         BullRefreshIndicator,
         CustomSemanticsAction,
         BullTopBar,
@@ -88,9 +91,11 @@ ArkAccountView screen(
   ArkCubit cubit,
   List<String> calls, {
   bool enabled = true,
+  ArkDisplayData? displayData,
 }) => ArkAccountView(
   cubit: cubit,
   enabled: enabled,
+  displayData: displayData,
   onSend: () => calls.add('send'),
   onReceive: () => calls.add('receive'),
   onVtxos: () => calls.add('vtxos'),
@@ -121,6 +126,38 @@ Map<String, String?> amounts(WidgetTester tester) => {
 const historical = 'Last observed data. Refresh before reviewing a payment.';
 
 void main() {
+  for (final (locale, currency, label) in [
+    ('en', SupportedCurrency.usd, '1.23 USD'),
+    ('fr', SupportedCurrency.eur, '1,23 EUR'),
+  ]) {
+    testWidgets('account shows one $locale fiat currency label', (
+      tester,
+    ) async {
+      final cubit = controller(Client()..snapshot = Ok(observation()));
+      await tester.pumpWidget(
+        app(
+          screen(
+            cubit,
+            [],
+            displayData: ArkDisplayData(
+              account: cubit.account,
+              walletId: 'source',
+              available: null,
+              price: BitcoinPrice(
+                currency: currency,
+                fiatAmount: 100000,
+                fetchedAt: DateTime.utc(2026),
+              ),
+            ),
+          ),
+          language: locale,
+        ),
+      );
+      await tester.pump();
+      expect(find.text(label, findRichText: true), findsOneWidget);
+    });
+  }
+
   testWidgets(
     'mount reads only and shows the balance without a pending frame',
     (tester) async {
@@ -131,7 +168,8 @@ void main() {
       await tester.pump();
       expect(client.calls, ['read']);
       expect(calls, isEmpty);
-      expect(find.text('1,234 sats'), findsOneWidget);
+      expect(find.text('1,234'), findsOneWidget);
+      expect(find.text('SATS'), findsOneWidget);
       // Like the app's wallets: pending funds are listed, not framed.
       expect(amounts(tester), isEmpty);
       expect(find.textContaining('Pending (sats)'), findsNothing);
@@ -155,7 +193,7 @@ void main() {
     );
     await tester.pumpWidget(app(screen(cubit, [])));
     await tester.pump();
-    expect(find.text('1,234 sats'), findsOneWidget);
+    expect(find.text('1,234'), findsOneWidget);
     expect(amounts(tester), isEmpty);
   });
   testWidgets('settings action opens Ark settings even while funded-off', (
@@ -244,7 +282,7 @@ void main() {
     await tester.pump();
     expect((cubit.state as ArkViewFailed).lastObserved?.stale, false);
     expect(find.text(historical), findsOneWidget);
-    expect(find.text('1,234 sats'), findsOneWidget);
+    expect(find.text('1,234'), findsOneWidget);
   });
   testWidgets('stale observed data is qualified separately from failure', (
     tester,
@@ -284,8 +322,8 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pump();
       expect(amounts(tester), isEmpty);
-      expect(find.text('1,234 sats'), findsNothing);
-      expect(find.byType(BullInfoCard), findsNothing);
+      expect(find.text('1,234'), findsNothing);
+      expect(find.byType(BullNotice), findsNothing);
       // No snapshot of its own: the app's error state, with a retry.
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
       expect(find.widgetWithText(BullButton, 'Try again'), findsOneWidget);
@@ -308,7 +346,7 @@ void main() {
           refresh(tester),
         ];
         final attention = tester
-            .widget<BullInfoCard>(find.byType(BullInfoCard))
+            .widget<BullNotice>(find.byType(BullNotice))
             .onTap;
         final original = account();
         final owner = sameAccount
@@ -393,7 +431,7 @@ void main() {
       await tester.pump();
       reply.complete(Ok(observation()));
       await tester.pump();
-      expect(find.text('1,234 sats'), findsNothing);
+      expect(find.text('1,234'), findsNothing);
       final callbacks = [
         ...buttons(tester).map((b) => b.onPressed),
         settings(tester),
@@ -418,7 +456,7 @@ void main() {
       final calls = <String>[];
       await tester.pumpWidget(app(screen(cubit, calls)));
       await tester.pump();
-      final card = find.byType(BullInfoCard);
+      final card = find.byType(BullNotice);
       expect(card, findsOneWidget);
       expect(
         find.descendant(
@@ -438,7 +476,7 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(app(screen(cubit, calls, enabled: false)));
     await tester.pump();
-    final card = find.byType(BullInfoCard);
+    final card = find.byType(BullNotice);
     expect(card, findsOneWidget);
     expect(
       find.descendant(

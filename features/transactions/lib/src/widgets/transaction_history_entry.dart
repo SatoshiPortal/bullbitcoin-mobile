@@ -1,14 +1,13 @@
 import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart' show Order, OrderStatus, OrderType;
-import 'package:intl/intl.dart';
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullThemeX,
         BullTypographyX,
         bullDateAndTime,
-        bullDateLocale,
-        bullTimeAgo;
+        bullTimeAgo,
+        bullTimeOfDay;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:label_editor/label_editor.dart';
 import 'package:swaps/order_swaps.dart';
@@ -70,7 +69,7 @@ class TransactionHistoryEntry extends StatelessWidget {
     final status = row.status;
     final detail =
         timestamp != null && status.stateLabel != null && !status.isFailed
-        ? DateFormat.jm(bullDateLocale(context)).format(timestamp)
+        ? bullTimeOfDay(context, timestamp)
         : status.label.isEmpty
         ? status.stateLabel ?? loc.transactionListPending
         : status.label;
@@ -136,7 +135,7 @@ class TransactionHistoryEntry extends StatelessWidget {
         date == DateTime(now.year, now.month, now.day) ||
         date == DateTime(now.year, now.month, now.day - 1);
     return recent
-        ? DateFormat.jm(bullDateLocale(context)).format(timestamp)
+        ? bullTimeOfDay(context, timestamp)
         : bullDateAndTime(context, timestamp);
   }
 

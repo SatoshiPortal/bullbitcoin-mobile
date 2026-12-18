@@ -122,6 +122,7 @@ class WalletPaymentActions extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.receiveEnabled = true,
     this.sendIcon = BullIcons.cropFree,
   });
 
@@ -129,6 +130,7 @@ class WalletPaymentActions extends StatelessWidget {
   final String sendLabel;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
+  final bool receiveEnabled;
   final IconData sendIcon;
 
   @override
@@ -137,6 +139,7 @@ class WalletPaymentActions extends StatelessWidget {
     sendLabel: sendLabel,
     onReceive: onReceive,
     onSend: onSend,
+    receiveEnabled: receiveEnabled,
     sendIcon: sendIcon,
   );
 }

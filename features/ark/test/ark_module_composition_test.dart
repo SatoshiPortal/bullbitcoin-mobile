@@ -926,7 +926,8 @@ void main() {
       openAccount(tester);
       await frame(tester);
       expect(find.byType(ArkAccountView), findsOneWidget);
-      expect(find.text('1,234 sats'), findsOneWidget);
+      expect(find.text('1,234'), findsOneWidget);
+      expect(find.text('SATS'), findsOneWidget);
       expect(r.client.calls, ['create', 'read']);
       expect(r.client.rounds, [account()]);
     },
