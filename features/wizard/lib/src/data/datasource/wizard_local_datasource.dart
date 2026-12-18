@@ -25,9 +25,16 @@ final class WizardLocalDatasourceImpl {
     'mempoolSsl': 'mempool_ssl',
   };
 
+  /// Keys written during fresh-install bootstrap before the wizard runs (for
+  /// example the Android `legacy_rescue` store claim). Their presence alone is
+  /// not evidence of a previous installation.
+  static const _bootstrapKeys = {'seed_store_type'};
+
   /// Restored preferences are prior-install evidence even without a database.
   Future<bool> hasStoredPreferences() async =>
-      (await SharedPreferences.getInstance()).getKeys().isNotEmpty;
+      (await SharedPreferences.getInstance()).getKeys().any(
+        (key) => !_bootstrapKeys.contains(key),
+      );
 
   Future<int?> readCompletedVersion() async =>
       (await SharedPreferences.getInstance()).getInt(_versionKey);

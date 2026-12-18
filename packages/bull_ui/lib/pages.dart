@@ -8,6 +8,7 @@
 /// web-compilability constraint the guard test enforces.
 library;
 
+export 'pages/access/pin_entry_loading_page.dart' show PinEntryLoadingPage;
 export 'pages/access/pin_entry_page.dart' show PinEntryStep, PinEntryPage;
 export 'pages/access/pin_setting_progress_page.dart'
     show PinSettingProgressPage;
@@ -23,7 +24,7 @@ export 'pages/accounts/wallet_details_page.dart'
 export 'pages/accounts/wallet_discovery_control.dart'
     show WalletDiscoveryControl;
 export 'pages/activity/export_transactions_page.dart'
-    show ExportDateFieldData, ExportTransactionsPage;
+    show ExportDateFieldData, ExportTransactionsPage, ExportTransactionsSheet;
 export 'pages/activity/pending_transaction_page.dart'
     show
         TransactionPaymentStatusData,
@@ -121,6 +122,7 @@ export 'pages/ark/ark_vtxos_page.dart'
         ArkVtxosData,
         ArkVtxosPage;
 export 'pages/backup/backup_settings_page.dart' show BackupSettingsPage;
+export 'pages/backup/encrypted_vault_page.dart' show EncryptedVaultPage;
 export 'pages/backup/physical_backup_page.dart' show PhysicalBackupPage;
 export 'pages/backup/seed_viewer_page.dart' show SeedViewerPage;
 export 'pages/backups/backup_help_sheet.dart'

@@ -555,6 +555,7 @@ void main() {
     'exchange-settings': ExchangeSettingsPage,
     'exchange-statistics': ExchangeStatisticsPage,
     'backup-settings': BackupSettingsPage,
+    'backup-encrypted-vault': EncryptedVaultPage,
     'backup-seed-viewer': SeedViewerPage,
     'backup-physical-test': PhysicalBackupPage,
     'tools-bip85': Bip85Page,
@@ -569,7 +570,7 @@ void main() {
     'accounts-settings-wallet': WalletDetailsPage,
     'accounts-addresses': AddressesPage,
     'activity-exchange': TransactionHistoryPage,
-    'activity-export': ExportTransactionsPage,
+    'activity-export': TransactionHistoryPage,
   };
 
   const accessPaths = {
@@ -587,6 +588,7 @@ void main() {
     'activity-payjoin': '/transaction/payjoin/atlas-payjoin',
     'activity-payjoin-tx': '/transaction/payjoin/tx/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     'backup-data-backup': '/settings/backup-settings/data-backup',
+    'backup-encrypted-vault': '/settings/backup-settings/encrypted-vault',
     'backup-recoverbull': '/recoverbull-flows',
     'signers-bitbox-import': '/bitbox-import',
     'signers-bitbox-sign': '/bitbox-sign-transaction',
@@ -704,11 +706,12 @@ void main() {
 
   const backupToolFixtures = {
     'backup-settings': 'MONEY BACKUP',
+    'backup-encrypted-vault': 'Create Vault',
     'backup-seed-viewer': 'Show Seeds',
     'backup-physical-test': 'Store it somewhere safe.',
     'tools-bip85': 'Next HEX',
     'tools-fee-source': 'Mempool',
-    'tools-labels': 'Import Labels',
+    'tools-labels': 'Import labels',
     'tools-map': 'Search places',
     'tools-price-history': '130,500.00',
   };
@@ -746,8 +749,7 @@ void main() {
 
   const backupSettingsLinks = {
     'Recovery phrase': 'backup-options',
-    'Test backup': 'backup-options',
-    'Encrypted vault': 'backup-recoverbull',
+    'Encrypted vault': 'backup-encrypted-vault',
     'Metadata': 'backup-data-backup',
     'Labels': 'tools-labels',
     'Transactions': 'activity-export',
@@ -3120,12 +3122,16 @@ void main() {
     await tester.tap(find.byTooltip('Export CSV'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transactions/export');
+    await tester.tap(find.byTooltip('Export CSV'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start date'));
     await tester.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Any'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -3199,7 +3205,7 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.tap(find.text('App version: 27.01.0'));
+    await tester.longPress(find.text('27.01.0'));
     expect(clipboard.single.arguments, {'text': '27.01.0'});
 
     await tester.tap(find.text('Status'));
@@ -3871,7 +3877,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(row).dy,
-        lessThan(
+        greaterThan(
           tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy,
         ),
       );
@@ -3989,7 +3995,7 @@ void main() {
     (
       'settings-permissions',
       [
-        'Permissions',
+        'PERMISSIONS',
         'Share usage statistics',
         'Send error reports',
         'Background Tasks',

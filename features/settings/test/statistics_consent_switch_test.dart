@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:bull_reporting/statistics.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullSettingsEntryItem, BullSnackBar, BullSwitch;
+    show BullListRow, BullSnackBar, BullSwitch;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +44,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(SwitchListTile), findsNothing);
-    expect(find.byType(BullSettingsEntryItem), findsOneWidget);
+    expect(find.byType(BullListRow), findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, true);
 
     await tester.runAsync(() async {

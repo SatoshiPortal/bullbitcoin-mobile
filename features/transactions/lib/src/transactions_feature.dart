@@ -80,7 +80,7 @@ final class TransactionsFeature {
     return TransactionsFeature._(services, [
       router.transactionsRoute(scope: scope),
       router.exchangeTransactionsRoute,
-      router.exportTransactionsRoute,
+      router.exportTransactionsRoute(scope: scope),
       ...router.transactionDetailsRoutes,
     ]);
   }

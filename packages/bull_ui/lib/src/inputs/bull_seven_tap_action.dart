@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 class BullSevenTapAction extends StatefulWidget {
   final String label;
   final VoidCallback onActivated;
+  final ValueChanged<int>? onRemainingTaps;
   final String? semanticsIdentifier;
   final Widget child;
 
@@ -15,6 +16,7 @@ class BullSevenTapAction extends StatefulWidget {
     required this.label,
     required this.onActivated,
     required this.child,
+    this.onRemainingTaps,
     this.semanticsIdentifier,
   });
 
@@ -28,10 +30,14 @@ class _BullSevenTapActionState extends State<BullSevenTapAction> {
 
   void _onTap() {
     _resetTimer?.cancel();
-    if (++_tapCount == 7) {
+    final count = ++_tapCount;
+    if (count == 7) {
       _tapCount = 0;
       widget.onActivated();
     } else {
+      if (count >= 4) {
+        widget.onRemainingTaps?.call(7 - count);
+      }
       _resetTimer = Timer(const Duration(seconds: 2), () => _tapCount = 0);
     }
   }

@@ -6,7 +6,7 @@
   "pinCodeCreateDescription": "আপোনাৰ PIN আপোনাৰ wallet আৰু ছেটিংছলৈ প্ৰৱেশ সুৰক্ষিত কৰে। ইয়াক মনত ৰখাব পৰাকৈ ছেট কৰক।",
   "pinCodeConfirmTitle": "নতুন PIN নিশ্চিত কৰক",
   "pinCodeMismatchError": "PIN মিলা নাই",
-  "pinCodeSecurityPinTitle": "নিৰাপত্তা PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "আপোনাৰ নিৰাপত্তা PIN পৰিচালনা কৰক",
   "pinCodeChangeButton": "PIN সলনি কৰক",
   "pinCodeCreateButton": "PIN তৈয়াৰ কৰক",

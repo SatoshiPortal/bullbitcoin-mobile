@@ -107,5 +107,9 @@
   "backupWarningNoRecovery": "Il n'existe aucun moyen de récupérer votre portefeuille sans sauvegarde.",
   "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT",
   "backupSettingsMetadataTitle": "Métadonnées",
-  "backupSettingsTransactionsTitle": "Transactions"
+  "backupSettingsTransactionsTitle": "Transactions",
+  "encryptedVaultCreateButton": "Créer un coffre",
+  "encryptedVaultTestButton": "Tester le coffre",
+  "encryptedVaultShowKeyButton": "Afficher la clé du coffre",
+  "encryptedVaultKeyServerButton": "Serveur de clés"
 }

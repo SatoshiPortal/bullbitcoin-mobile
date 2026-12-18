@@ -7,7 +7,7 @@
   "@appUnlockButton": {
     "description": "Button label to unlock the app"
   },
-  "pinCodeSecurityPinTitle": "PIN за сигурност",
+  "pinCodeSecurityPinTitle": "PIN",
   "@pinCodeSecurityPinTitle": {
     "description": "AppBar title for PIN settings screen"
   },

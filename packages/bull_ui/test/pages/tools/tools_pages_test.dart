@@ -129,11 +129,10 @@ void main() {
       expect(actions, ['import', 'export']);
       await checkTargets(tester);
       await pump(tester, page(loading: true));
-      for (final button in tester.widgetList<BullButton>(
-        find.byType(BullButton),
-      )) {
-        expect(button.disabled, isTrue);
-      }
+      actions.clear();
+      await tester.tap(find.text('Import Labels'));
+      await tester.tap(find.text('Export Labels'));
+      expect(actions, isEmpty);
     },
   );
 

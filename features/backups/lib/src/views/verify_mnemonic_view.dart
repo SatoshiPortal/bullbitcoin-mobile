@@ -7,11 +7,12 @@ import 'package:backups/src/views/backup_test_success.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullFadingLinearProgress,
+        BullMnemonicWordsShimmer,
         BullThemeX,
         BullSnackBar,
         BullText,
-        BullTypographyX;
+        BullTypographyX,
+        Gap;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:physical_backup_verification/physical_backup_verification.dart';
@@ -73,7 +74,10 @@ class VerifyMnemonicView extends StatelessWidget {
               final failure? => Center(
                 child: BullText(failure.toTranslated(context)),
               ),
-              null => _loadingLine(context),
+              null => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _loadingWords(context),
+              ),
             },
             _ => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -157,17 +161,37 @@ class _SelectedChallengeState extends State<_SelectedChallenge> {
             ),
           );
         }
-        return _loadingLine(context);
+        return _loadingWords(context);
       },
     );
   }
 }
 
-Widget _loadingLine(BuildContext context) => Align(
-  alignment: Alignment.topCenter,
-  child: BullFadingLinearProgress(
-    trigger: true,
-    backgroundColor: context.bull.onSecondary,
-    foregroundColor: context.bull.primary,
+Widget _loadingWords(BuildContext context) => SingleChildScrollView(
+  child: Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      BullText(
+        context.loc.testBackupTapWordsInOrder,
+        textAlign: .center,
+        maxLines: 2,
+        style: context.bullType.body.copyWith(
+          fontWeight: .w700,
+          letterSpacing: 0,
+        ),
+      ),
+      const Gap(20),
+      BullText(
+        context.loc.testBackupWhatIsWordNumber(1),
+        textAlign: .center,
+        style: context.bullType.caption.copyWith(
+          fontWeight: .w700,
+          color: context.bull.outline,
+          letterSpacing: 0,
+        ),
+      ),
+      const Gap(20),
+      const BullMnemonicWordsShimmer(itemHeight: 48, bottomSpacing: 13),
+    ],
   ),
 );

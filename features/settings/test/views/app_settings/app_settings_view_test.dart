@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bitcoin_price/testing.dart';
@@ -240,7 +241,7 @@ void main() {
         'Bitcoin unit',
         'Amount input',
         'Shortcuts',
-        'Security PIN',
+        'PIN',
         'Screen Privacy',
         'Tor',
         'Permissions',
@@ -333,6 +334,108 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+  });
+
+  testWidgets(
+    'Bitcoin unit rolls back on failed write and ignores in-flight taps',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        final pendingWrite = Completer<void>();
+        when(() => settingsCubit.stream)
+            .thenAnswer((_) => const Stream.empty());
+        when(() => settingsCubit.toggleSatsUnit(false))
+            .thenAnswer((_) => pendingWrite.future);
+        when(() => settingsCubit.toggleSatsUnit(true)).thenAnswer((_) async {});
+        await pumpScreen(tester);
+        await tester.pump();
+
+        final unitRow = find.ancestor(
+          of: find.text('Bitcoin unit'),
+          matching: find.byType(SettingsSegmentedRow<BitcoinUnit>),
+        );
+        final unitSegmented = find.descendant(
+          of: unitRow,
+          matching: find.byType(BullSegmented),
+        );
+        final btcLabel = find.descendant(
+          of: unitSegmented,
+          matching: find.text('BTC'),
+        );
+        final satsLabel = find.descendant(
+          of: unitSegmented,
+          matching: find.text('sats'),
+        );
+
+        await tester.tap(btcLabel);
+        await tester.pump();
+
+        verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+        expect(
+          tester.getSemantics(btcLabel),
+          isSemantics(hasEnabledState: true, isEnabled: false),
+        );
+        expect(
+          tester.getSemantics(satsLabel),
+          isSemantics(hasEnabledState: true, isEnabled: false),
+        );
+
+        await tester.tap(btcLabel);
+        await tester.tap(satsLabel);
+        await tester.pump();
+        verifyNever(() => settingsCubit.toggleSatsUnit(any()));
+
+        pendingWrite.complete();
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<Text>(satsLabel).style?.color,
+          AppColors.light.primaryText,
+        );
+        expect(
+          tester.getSemantics(satsLabel),
+          isSemantics(
+            hasSelectedState: true,
+            isSelected: true,
+            hasEnabledState: true,
+            isEnabled: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(btcLabel),
+          isSemantics(
+            hasSelectedState: true,
+            isSelected: false,
+            hasEnabledState: true,
+            isEnabled: true,
+          ),
+        );
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets('segmented controls expose unique translated setting semantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      await pumpScreen(tester);
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('Amount input, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Amount input, USD'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
+
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    } finally {
+      semantics.dispose();
+    }
   });
 
   for (final environment in [Environment.testnet, Environment.regtest]) {

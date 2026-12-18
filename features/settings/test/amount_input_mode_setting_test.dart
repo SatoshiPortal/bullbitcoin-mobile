@@ -80,11 +80,26 @@ void main() {
         AppColors.light.primaryText,
       );
       expect(
-        tester.getSemantics(find.text('BTC')),
+        tester.getSemantics(find.bySemanticsLabel('Amount input, BTC')),
         matchesSemantics(
-          label: 'BTC',
+          label: 'Amount input, BTC',
           isButton: true,
           isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasFocusAction: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Amount input, CAD')),
+        matchesSemantics(
+          label: 'Amount input, CAD',
+          isButton: true,
+          isSelected: false,
           isInMutuallyExclusiveGroup: true,
           hasSelectedState: true,
           hasEnabledState: true,
@@ -170,6 +185,11 @@ void main() {
           );
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+          expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+          expect(find.bySemanticsLabel('Amount input, BTC'), findsOneWidget);
+          expect(find.bySemanticsLabel('Amount input, CAD'), findsOneWidget);
+          expect(find.bySemanticsLabel('BTC'), findsNothing);
           // A picker row reads its title once, followed by its value.
           expect(
             find.bySemanticsLabel(RegExp('Currency\nCurrency')),
@@ -239,6 +259,9 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Saisie montant'), findsOneWidget);
+      expect(find.bySemanticsLabel('Unité Bitcoin, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Saisie montant, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
       final controls = find.byType(BullSegmented);
       expect(controls, findsNWidgets(2));
       for (var i = 0; i < 2; i++) {

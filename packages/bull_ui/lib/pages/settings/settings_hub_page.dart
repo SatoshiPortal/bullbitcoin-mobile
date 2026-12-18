@@ -41,10 +41,9 @@ class SettingsHubPage extends StatelessWidget {
     this.appVersionLabel,
     this.onCopyVersion,
     this.copyVersionLabel,
-  }) : assert(
-         appVersion == null || appVersionLabel != null,
-         'The version line needs its label',
-       );
+    this.onSevenTapVersion,
+    this.onRemainingTapsVersion,
+  });
 
   /// Screen title.
   final String title;
@@ -70,11 +69,18 @@ class SettingsHubPage extends StatelessWidget {
   final VoidCallback? onCopyVersion;
   final String? copyVersionLabel;
 
+  /// Activated after seven rapid taps on the version footer (e.g. superuser).
+  final VoidCallback? onSevenTapVersion;
+
+  /// Called with remaining taps (3, 2, 1) starting from the 4th rapid tap.
+  final ValueChanged<int>? onRemainingTapsVersion;
+
   @override
   Widget build(BuildContext context) {
     final version = appVersion;
-    final label = appVersionLabel;
     final onCopy = onCopyVersion;
+    final onSevenTap = onSevenTapVersion;
+    final onRemainingTaps = onRemainingTapsVersion;
     final rows = <Widget>[];
     for (final entry in entries) {
       final warningColor = entry.isSuperuser ? context.bull.error : null;
@@ -114,7 +120,7 @@ class SettingsHubPage extends StatelessWidget {
       onSearch: onSearch,
       searchLabel: searchHint,
       rows: [if (rows.isNotEmpty) BullListGroup(children: rows)],
-      footer: version == null || label == null
+      footer: version == null
           ? null
           : BottomAppBar(
               height: 72,
@@ -123,31 +129,85 @@ class SettingsHubPage extends StatelessWidget {
               child: SafeArea(
                 child: Align(
                   alignment: Alignment.topCenter,
-                  child: onCopy == null
+                  child: onCopy == null && onSevenTap == null
                       ? Text(
-                          '$label$version',
+                          version,
                           style: context.bullType.caption.copyWith(
                             color: context.bull.textMuted,
                           ),
                         )
-                      : TextButton.icon(
-                          onPressed: onCopy,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, BullSizes.touchTarget),
-                            foregroundColor: context.bull.textMuted,
-                            textStyle: context.bullType.caption,
-                          ),
-                          icon: const Icon(Icons.copy_outlined, size: 16),
-                          label: Text(
-                            '$label$version',
-                            semanticsLabel: copyVersionLabel == null
-                                ? null
-                                : '$copyVersionLabel, $version',
-                          ),
+                      : _VersionFooterButton(
+                          version: version,
+                          copyVersionLabel: copyVersionLabel,
+                          onCopy: onCopy,
+                          onSevenTap: onSevenTap,
+                          onRemainingTaps: onRemainingTaps,
                         ),
                 ),
               ),
             ),
     );
+  }
+}
+
+class _VersionFooterButton extends StatelessWidget {
+  const _VersionFooterButton({
+    required this.version,
+    this.copyVersionLabel,
+    this.onCopy,
+    this.onSevenTap,
+    this.onRemainingTaps,
+  });
+
+  final String version;
+  final String? copyVersionLabel;
+  final VoidCallback? onCopy;
+  final VoidCallback? onSevenTap;
+  final ValueChanged<int>? onRemainingTaps;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget content = ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: BullSizes.touchTarget,
+        minHeight: BullSizes.touchTarget,
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+          child: Text(
+            version,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+    if (onSevenTap case final activate?) {
+      content = BullSevenTapAction(
+        label: version,
+        onActivated: activate,
+        onRemainingTaps: onRemainingTaps,
+        child: ExcludeSemantics(child: content),
+      );
+    }
+    if (onCopy case final copy?) {
+      content = MergeSemantics(
+        child: Semantics(
+          label: onSevenTap == null ? version : null,
+          onLongPress: copy,
+          onLongPressHint: copyVersionLabel,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: copy,
+            child: content,
+          ),
+        ),
+      );
+    }
+    return content;
   }
 }

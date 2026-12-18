@@ -28,11 +28,13 @@ class OnboardingSplash extends StatelessWidget {
     super.key,
     required this.loading,
     this.logoActivation,
+    this.onLogoRemainingTaps,
     this.connectivity,
   });
 
   final bool loading;
   final OnboardingLogoActivation? logoActivation;
+  final void Function(BuildContext, int remaining)? onLogoRemainingTaps;
   final OnboardingConnectivity? connectivity;
 
   @override
@@ -63,6 +65,9 @@ class OnboardingSplash extends StatelessWidget {
           setupScene: const OnboardingSetupScene(),
           headline: context.loc.onboardingOwnYourMoney,
           logoActivation: logoActivation?.call(context),
+          onLogoRemainingTaps: onLogoRemainingTaps == null
+              ? null
+              : (remaining) => onLogoRemainingTaps?.call(context, remaining),
           createLabel: context.loc.onboardingStartCreateWallet,
           recoverLabel: footer == null
               ? context.loc.onboardingStartImportWallet

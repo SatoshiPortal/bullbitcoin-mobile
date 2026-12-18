@@ -161,7 +161,7 @@ void main() {
     await tester.tap(switches.first);
     await tester.tap(switches.last);
     await tester.tap(find.bySemanticsLabel('Open system settings'));
-    expect((background, notification, opened), (false, true, true));
+    expect((notification, background, opened), (true, false, true));
     await _checkTargets(tester);
   });
 
@@ -659,11 +659,34 @@ void main() {
       await tester.pumpWidget(buildRow(textScale: 1.0));
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byType(BullSegmented)), const Size(120, 48));
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
       await _checkTargets(tester);
 
       await tester.tap(find.text('BTC'));
       await tester.pumpAndSettle();
       expect(selected, 'BTC');
+      // Controlled selection remains on the bound value until the parent rebuilds.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, sats')),
+        isSemantics(hasSelectedState: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, BTC')),
+        isSemantics(hasSelectedState: true, isSelected: false),
+      );
+
+      await tester.pumpWidget(buildRow(textScale: 1.0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, BTC')),
+        isSemantics(hasSelectedState: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, sats')),
+        isSemantics(hasSelectedState: true, isSelected: false),
+      );
 
       await tester.pumpWidget(buildRow(textScale: 2.0));
       await tester.pumpAndSettle();
@@ -671,6 +694,9 @@ void main() {
         tester.getSize(find.byType(BullSegmented)).width,
         greaterThan(300),
       );
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
       await _checkTargets(tester);
     },
   );

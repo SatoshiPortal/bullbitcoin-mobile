@@ -2,12 +2,20 @@
   "settingsOpenExperimentalFeature": "Open {feature}",
   "@settingsOpenExperimentalFeature": {
     "description": "Accessibility label for opening an experimental feature, distinct from its on/off switch.",
-    "placeholders": {"feature": {"type": "String"}}
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
   },
   "settingsSilentExperimentalOffTitle": "Turn off Silent Payments?",
-  "@settingsSilentExperimentalOffTitle": {"description": "Confirmation title when turning off just Silent Payments."},
+  "@settingsSilentExperimentalOffTitle": {
+    "description": "Confirmation title when turning off just Silent Payments."
+  },
   "settingsSilentExperimentalOffMessage": "Your Silent Payments wallet will be revoked and scanning will stop.",
-  "@settingsSilentExperimentalOffMessage": {"description": "Explanation when turning off just Silent Payments."},
+  "@settingsSilentExperimentalOffMessage": {
+    "description": "Explanation when turning off just Silent Payments."
+  },
   "@@locale": "en",
   "translationWarningTitle": "AI-Generated Translations",
   "@translationWarningTitle": {
@@ -149,7 +157,7 @@
   "@settingsExchangeSettingsTitle": {
     "description": "Title for the exchange settings section in the settings menu"
   },
-  "settingsSecurityPinTitle": "Security PIN",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
@@ -200,6 +208,24 @@
   "settingsSuperuserModeUnlockedMessage": "Superuser mode unlocked!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
+  },
+  "settingsSuperuserUnlockCountdown": "{count, plural, =1{1 more tap to unlock superuser mode} other{{count} more taps to unlock superuser mode}}",
+  "@settingsSuperuserUnlockCountdown": {
+    "description": "Toast countdown shown from the 4th tap toward enabling superuser mode",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSuperuserDisableCountdown": "{count, plural, =1{1 more tap to disable superuser mode} other{{count} more taps to disable superuser mode}}",
+  "@settingsSuperuserDisableCountdown": {
+    "description": "Toast countdown shown from the 4th tap toward disabling superuser mode",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "walletSettingsImportWalletTitle": "Add a wallet",
   "@walletSettingsImportWalletTitle": {

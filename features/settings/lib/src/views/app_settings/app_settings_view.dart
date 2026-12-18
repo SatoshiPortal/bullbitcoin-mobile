@@ -162,21 +162,10 @@ class AppSettingsView extends StatelessWidget {
                         : null,
                   ),
                   SettingsItemId.bitcoinUnit when bitcoinUnit != null =>
-                    SettingsSegmentedRow<BitcoinUnit>(
+                    _BitcoinUnitSetting(
                       icon: item.icon,
                       title: item.title,
-                      value: bitcoinUnit,
-                      options: [
-                        for (final unit in BitcoinUnit.values)
-                          (value: unit, label: unit.code),
-                      ],
-                      onChanged: (unit) {
-                        if (unit != bitcoinUnit) {
-                          context.read<SettingsCubit>().toggleSatsUnit(
-                            unit == BitcoinUnit.sats,
-                          );
-                        }
-                      },
+                      bitcoinUnit: bitcoinUnit,
                     ),
                   SettingsItemId.amountInput => const AmountInputModeSetting(),
                   _ => item.buildTile(
@@ -192,4 +181,47 @@ class AppSettingsView extends StatelessWidget {
       ],
     );
   }
+}
+
+class _BitcoinUnitSetting extends StatefulWidget {
+  final IconData icon;
+  final String title;
+  final BitcoinUnit bitcoinUnit;
+
+  const _BitcoinUnitSetting({
+    required this.icon,
+    required this.title,
+    required this.bitcoinUnit,
+  });
+
+  @override
+  State<_BitcoinUnitSetting> createState() => _BitcoinUnitSettingState();
+}
+
+class _BitcoinUnitSettingState extends State<_BitcoinUnitSetting> {
+  bool _writing = false;
+
+  Future<void> _select(BitcoinUnit unit) async {
+    if (_writing || unit == widget.bitcoinUnit) return;
+    setState(() => _writing = true);
+    try {
+      await context.read<SettingsCubit>().toggleSatsUnit(
+        unit == BitcoinUnit.sats,
+      );
+    } finally {
+      if (mounted) setState(() => _writing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SettingsSegmentedRow<BitcoinUnit>(
+    icon: widget.icon,
+    title: widget.title,
+    value: widget.bitcoinUnit,
+    enabled: !_writing,
+    options: [
+      for (final unit in BitcoinUnit.values) (value: unit, label: unit.code),
+    ],
+    onChanged: _select,
+  );
 }
