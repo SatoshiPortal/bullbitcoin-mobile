@@ -87,6 +87,7 @@ class Settings {
       message: isSuperuser
           ? context.loc.settingsSuperuserDisableCountdown(remaining)
           : context.loc.settingsSuperuserUnlockCountdown(remaining),
+      ignorePointer: true,
     );
   }
 
