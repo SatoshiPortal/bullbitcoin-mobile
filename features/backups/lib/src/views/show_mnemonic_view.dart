@@ -18,7 +18,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullThemeX,
         BullButtonSize,
         BullButton,
-        BullFadingLinearProgress,
+        BullMnemonicWordsShimmer,
         BullScreenPrivacyGate,
         BullShapesX,
         BullText,
@@ -88,12 +88,11 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
                       child: _DisplayError(failure: failure),
                     ),
                   ),
-                  null => Align(
-                    alignment: Alignment.topCenter,
-                    child: BullFadingLinearProgress(
-                      trigger: true,
-                      foregroundColor: context.bull.primary,
-                    ),
+                  null => PhysicalBackupPage.instructions(
+                    heading: context.loc.testBackupWriteDownPhrase,
+                    warning: context.loc.testBackupStoreItSafe,
+                    sealedContent: const BullMnemonicWordsShimmer(),
+                    safetyNotice: const _SafetyNotice(),
                   ),
                 },
                 _ => _MnemonicDisplay(
@@ -101,17 +100,21 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
                   access: widget.access,
                 ),
               },
-              nextLabel: wallet == null ? null : context.loc.testBackupNext,
-              onNext: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => VerifyMnemonicView(
-                      onTestSucceeded: widget.onTestSucceeded,
-                      successImage: widget.successImage,
-                    ),
-                  ),
-                );
-              },
+              nextLabel: state.failure != null && wallet == null
+                  ? null
+                  : context.loc.testBackupNext,
+              onNext: wallet == null
+                  ? null
+                  : () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => VerifyMnemonicView(
+                            onTestSucceeded: widget.onTestSucceeded,
+                            successImage: widget.successImage,
+                          ),
+                        ),
+                      );
+                    },
             );
           },
         );
@@ -247,19 +250,13 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
             _ => null,
           };
           if (secret == null) {
-            return BullFadingLinearProgress(
-              trigger: true,
-              foregroundColor: context.bull.primary,
-            );
+            return const BullMnemonicWordsShimmer();
           }
           return Column(
             children: [
               secret.widgets.mnemonicView(
                 showPassphrase: _showPassphrase,
-                placeholder: BullFadingLinearProgress(
-                  trigger: true,
-                  foregroundColor: context.bull.primary,
-                ),
+                placeholder: const BullMnemonicWordsShimmer(),
                 failureBuilder: (context, failure, retry) =>
                     _DisplayError(onRetry: retry),
                 passphraseLabel: context.loc.testBackupPassphrase,
@@ -306,67 +303,74 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
           );
         },
       ),
-      safetyNotice: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: context.bull.border),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(context.bullShapes.card),
-            topRight: Radius.circular(context.bullShapes.card),
-            bottomLeft: Radius.circular(context.bullShapes.card),
-            bottomRight: Radius.circular(context.bullShapes.card),
-          ),
-        ),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: context.bull.secondaryFixedDim,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(context.bullShapes.card),
-                  topRight: Radius.circular(context.bullShapes.card),
-                  bottomLeft: Radius.circular(context.bullShapes.card),
-                  bottomRight: Radius.circular(context.bullShapes.card),
-                ),
-              ),
-              child: BullText(
-                context.loc.testBackupDoNotShare,
-                textAlign: .center,
-                style: context.bullType.body.copyWith(
-                  fontWeight: .w500,
-                  color: context.bull.secondary,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-              child: Row(
-                mainAxisAlignment: .spaceEvenly,
-                children: [
-                  _WarningItem(
-                    icon: CupertinoIcons.check_mark,
-                    text: context.loc.testBackupTranscribe,
-                    iconColor: context.bull.success,
-                  ),
-                  _WarningItem(
-                    icon: CupertinoIcons.xmark,
-                    text: context.loc.testBackupDigitalCopy,
-                    iconColor: context.bull.error,
-                  ),
-                  _WarningItem(
-                    icon: CupertinoIcons.xmark,
-                    text: context.loc.testBackupScreenshot,
-                    iconColor: context.bull.error,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      safetyNotice: const _SafetyNotice(),
     );
   }
+}
+
+class _SafetyNotice extends StatelessWidget {
+  const _SafetyNotice();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      border: Border.all(color: context.bull.border),
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(context.bullShapes.card),
+        topRight: Radius.circular(context.bullShapes.card),
+        bottomLeft: Radius.circular(context.bullShapes.card),
+        bottomRight: Radius.circular(context.bullShapes.card),
+      ),
+    ),
+    child: Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: context.bull.secondaryFixedDim,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(context.bullShapes.card),
+              topRight: Radius.circular(context.bullShapes.card),
+              bottomLeft: Radius.circular(context.bullShapes.card),
+              bottomRight: Radius.circular(context.bullShapes.card),
+            ),
+          ),
+          child: BullText(
+            context.loc.testBackupDoNotShare,
+            textAlign: .center,
+            style: context.bullType.body.copyWith(
+              fontWeight: .w500,
+              color: context.bull.secondary,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          child: Row(
+            mainAxisAlignment: .spaceEvenly,
+            children: [
+              _WarningItem(
+                icon: CupertinoIcons.check_mark,
+                text: context.loc.testBackupTranscribe,
+                iconColor: context.bull.success,
+              ),
+              _WarningItem(
+                icon: CupertinoIcons.xmark,
+                text: context.loc.testBackupDigitalCopy,
+                iconColor: context.bull.error,
+              ),
+              _WarningItem(
+                icon: CupertinoIcons.xmark,
+                text: context.loc.testBackupScreenshot,
+                iconColor: context.bull.error,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _DisplayError extends StatelessWidget {

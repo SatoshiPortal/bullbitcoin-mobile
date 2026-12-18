@@ -121,6 +121,7 @@ export 'pages/ark/ark_vtxos_page.dart'
         ArkVtxosData,
         ArkVtxosPage;
 export 'pages/backup/backup_settings_page.dart' show BackupSettingsPage;
+export 'pages/backup/encrypted_vault_page.dart' show EncryptedVaultPage;
 export 'pages/backup/physical_backup_page.dart' show PhysicalBackupPage;
 export 'pages/backup/seed_viewer_page.dart' show SeedViewerPage;
 export 'pages/backups/backup_help_sheet.dart'
