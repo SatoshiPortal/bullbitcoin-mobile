@@ -34,11 +34,12 @@ class FormatAmount {
   /// A review's fiat equivalent, rounded to cents before currency formatting.
   ///
   /// No price or unavailable/hidden preferences means no equivalent is shown.
+  /// An omitted locale uses Intl's current locale.
   static String? reviewFiat(
     int sats,
     String currencyCode, {
     required double? rate,
-    required String locale,
+    String? locale,
     required bool? showAmount,
   }) {
     if (rate == null || showAmount != true) return null;

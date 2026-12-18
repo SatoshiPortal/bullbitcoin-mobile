@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show Intl;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
 import 'package:test/test.dart';
@@ -120,6 +121,20 @@ void main() {
         ),
         '13 JPY',
       );
+    });
+
+    test('review fiat uses the current Intl locale when omitted', () {
+      Intl.withLocale('fr', () {
+        expect(
+          FormatAmount.reviewFiat(
+            100000000,
+            'EUR',
+            rate: 12.345,
+            showAmount: true,
+          ),
+          '12,35 EUR',
+        );
+      });
     });
 
     test('review does not expose unavailable or hidden amounts', () {
