@@ -181,5 +181,10 @@
   "sendPayjoinSpendPaused": "Цей платіж Payjoin призупинено, бо гаманець не може безпечно продовжити. Його входи залишаються зарезервованими. Оновіть гаманець або скористайтеся «Пошуком пропущених транзакцій», потім повторіть цю пропозицію, поки вона ще дійсна. Якщо термін її дії минув, перевірте платіж у розділі «Транзакції», перш ніж щось робити далі.",
   "transactionNetworkBitcoin": "Bitcoin у USD",
   "transactionNetworkLightning": "Освітлення",
-  "transactionNetworkLiquid": "Рідина"
+  "transactionNetworkLiquid": "Рідина",
+  "sendAdvancedSettingsSummary": "Комісія мережі, Replace-by-fee, кілька отримувачів, монети",
+  "sendAvailableAmount": "{amount} доступно",
+  "sendNext": "Далі",
+  "sendToOneOfMyWallets": "Надіслати на один з моїх гаманців",
+  "sendToRecipient": "Кому: {recipient}"
 }

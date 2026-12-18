@@ -181,5 +181,10 @@
   "sendPayjoinSpendPaused": "Este pagamento Payjoin está em pausa porque a carteira não pode continuar em segurança. As suas entradas continuam reservadas. Atualize a carteira ou use \"Procurar transações em falta\" e volte a tentar esta proposta enquanto ainda for válida. Se tiver expirado, verifique o pagamento em Transações antes de fazer mais alguma coisa.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Luz",
-  "transactionNetworkLiquid": "Líquido"
+  "transactionNetworkLiquid": "Líquido",
+  "sendAdvancedSettingsSummary": "Taxa de rede, Replace-by-fee, vários destinatários, moedas",
+  "sendAvailableAmount": "{amount} disponíveis",
+  "sendNext": "Seguinte",
+  "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
+  "sendToRecipient": "Para {recipient}"
 }

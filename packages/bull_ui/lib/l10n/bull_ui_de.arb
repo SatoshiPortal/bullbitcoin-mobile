@@ -193,5 +193,10 @@
   "swapErrorRouteUnavailableGeneric": "Dieser Swap ist nicht verfügbar.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "Netzwerkgebühr, Replace-by-fee, mehrere Empfänger, Coins",
+  "sendAvailableAmount": "{amount} verfügbar",
+  "sendNext": "Weiter",
+  "sendToOneOfMyWallets": "An eine meiner Wallets senden",
+  "sendToRecipient": "An {recipient}"
 }

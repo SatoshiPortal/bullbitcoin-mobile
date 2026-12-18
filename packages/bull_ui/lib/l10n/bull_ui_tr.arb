@@ -361,5 +361,10 @@
   "transactionNetworkLiquid": "Sıvı",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "Ağ ücreti, Replace-by-fee, birden fazla alıcı, coinler",
+  "sendAvailableAmount": "{amount} kullanılabilir",
+  "sendNext": "İleri",
+  "sendToOneOfMyWallets": "Cüzdanlarımdan birine gönder",
+  "sendToRecipient": "Alıcı: {recipient}"
 }

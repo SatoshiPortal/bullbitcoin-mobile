@@ -365,5 +365,10 @@
   "transactionNetworkLiquid": "লিকুইড নেটওয়ার্ক",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "নেটওয়ার্ক ফি, Replace-by-fee, একাধিক প্রাপক, কয়েন",
+  "sendAvailableAmount": "{amount} উপলব্ধ",
+  "sendNext": "পরবর্তী",
+  "sendToOneOfMyWallets": "আমার একটি ওয়ালেটে পাঠান",
+  "sendToRecipient": "{recipient}-কে"
 }

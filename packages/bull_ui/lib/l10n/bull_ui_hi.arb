@@ -365,5 +365,10 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "नेटवर्क शुल्क, Replace-by-fee, कई प्राप्तकर्ता, कॉइन",
+  "sendAvailableAmount": "{amount} उपलब्ध",
+  "sendNext": "आगे",
+  "sendToOneOfMyWallets": "मेरे किसी वॉलेट में भेजें",
+  "sendToRecipient": "{recipient} को"
 }

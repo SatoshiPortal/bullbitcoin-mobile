@@ -184,5 +184,10 @@
   "sendPayjoinSpendPaused": "Этот платёж Payjoin приостановлен, так как кошелёк не может безопасно продолжить. Его входы остаются зарезервированными. Обновите кошелёк или используйте «Поиск пропущенных транзакций», затем повторите это предложение, пока оно действительно. Если срок его действия истёк, проверьте платёж в разделе «Транзакции», прежде чем что-либо предпринимать.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Освещение",
-  "transactionNetworkLiquid": "Жидкость"
+  "transactionNetworkLiquid": "Жидкость",
+  "sendAdvancedSettingsSummary": "Комиссия сети, Replace-by-fee, несколько получателей, монеты",
+  "sendAvailableAmount": "{amount} доступно",
+  "sendNext": "Далее",
+  "sendToOneOfMyWallets": "Отправить на один из моих кошельков",
+  "sendToRecipient": "Кому: {recipient}"
 }

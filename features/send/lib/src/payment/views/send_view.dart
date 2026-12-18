@@ -145,46 +145,6 @@ bool _isPlainLiquidPayment(SendState state, {required bool spMode}) =>
 /// for its parent.
 typedef SendAdvancedSettings = VoidCallback;
 
-/// "To bcrt1qaq…ccyl" at the top of an amount step (prototype `s-amount`):
-/// the recipient shortened, in ink on a muted line; [suffix] names the kind,
-/// such as a Lightning invoice. Screen readers hear the whole recipient.
-Widget _sendRecipientSummary(
-  BuildContext context,
-  String address, {
-  String? suffix,
-}) {
-  final short = address.length > 16
-      ? '${address.substring(0, 8)}…${address.substring(address.length - 4)}'
-      : address;
-  const marker = '\u0000';
-  final parts = context.loc.sendToRecipient(marker).split(marker);
-  final muted = context.bullType.caption.copyWith(
-    color: context.bull.textMuted,
-  );
-  return Semantics(
-    label: [context.loc.sendToRecipient(address), ?suffix].join(' · '),
-    excludeSemantics: true,
-    child: Text.rich(
-      TextSpan(
-        style: muted,
-        children: [
-          TextSpan(text: parts.first),
-          TextSpan(
-            text: short,
-            style: context.bullType.mono.copyWith(
-              fontSize: muted.fontSize,
-              color: context.bull.text,
-            ),
-          ),
-          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
-          if (suffix != null) TextSpan(text: ' · $suffix'),
-        ],
-      ),
-      textAlign: TextAlign.center,
-    ),
-  );
-}
-
 class SendView extends StatefulWidget {
   const SendView({super.key});
 
@@ -1317,12 +1277,10 @@ class _SendAmountViewState extends State<SendAmountView> {
                       minHeight: BullSpacing.xxl,
                     ),
                     child: Center(
-                      child: _sendRecipientSummary(
+                      child: sendRecipientCaption(
                         context,
                         state.paymentRequestAddress,
-                        suffix: state.paymentRequest?.isBolt11 == true
-                            ? context.loc.sendLightningInvoice
-                            : null,
+                        invoice: state.paymentRequest?.isBolt11 == true,
                       ),
                     ),
                   ),

@@ -155,5 +155,10 @@
   "sendPayjoinSpendPaused": "Khoản thanh toán Payjoin này đang tạm dừng vì ví không thể tiếp tục an toàn. Các đầu vào của nó vẫn được giữ lại. Hãy làm mới ví hoặc dùng Quét giao dịch bị thiếu, rồi thử lại đề xuất này khi nó vẫn còn hiệu lực. Nếu đã hết hạn, hãy kiểm tra khoản thanh toán trong Giao dịch trước khi thực hiện thêm.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "Phí mạng, Replace-by-fee, nhiều người nhận, coin",
+  "sendAvailableAmount": "{amount} khả dụng",
+  "sendNext": "Tiếp",
+  "sendToOneOfMyWallets": "Gửi đến một ví của tôi",
+  "sendToRecipient": "Đến {recipient}"
 }

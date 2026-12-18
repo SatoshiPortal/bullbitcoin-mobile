@@ -245,67 +245,42 @@ final class _SendPaymentSession {
             .where((v) => v.code == state.inputAmountCurrencyCode)
             .firstOrNull ??
         BitcoinUnit.btc;
-    return SendPaymentPage(
-      title: context.loc.sendTitle,
-      recipientLabel: context.loc.sendTo,
-      recipient: ready
-          ? sendRecipientSummary(
-              address: AddressViewer(
-                state.paymentRequestAddress,
-                clipboardText: state.copiedRawPaymentRequest,
-                style: context.bullType.body,
-              ),
-              editLabel: context.loc.sendEdit,
-              onEdit: busy ? null : edit,
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AddressField(onInput: input, onScanned: scan, showLabel: false),
-                if (fixedInvoice &&
-                    state.failure != null &&
-                    state.failure is! SendInvalidPaymentRequestFailure)
-                  Semantics(
-                    liveRegion: true,
-                    child: const AddressErrorSection(),
+    final failure = state.failure?.issue(
+      frozenBalance: state.frozenBalanceHint == null
+          ? null
+          : (sats: state.frozenBalanceSat, unit: state.bitcoinUnit),
+    );
+    return ValueListenableBuilder<BitcoinUnit>(
+      valueListenable: unit,
+      builder: (_, displayUnit, _) => SendPaymentPage(
+        recipient: ready
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AddressField(
+                    onInput: input,
+                    onScanned: scan,
+                    showLabel: false,
                   ),
-              ],
-            ),
-      amountLabel: context.loc.sendAmount,
-      // The invoice sets the amount: the same field as a typed one, locked.
-      amount: fixedInvoice
-          ? sendFixedAmountField(
-              context,
-              ValueListenableBuilder<BitcoinUnit>(
-                valueListenable: unit,
-                builder: (_, displayUnit, _) => sendAmountField(
-                  readOnly: true,
-                  canonicalUnit: BitcoinUnit.sats,
-                  bitcoinDisplayUnit: displayUnit,
-                  onBitcoinUnitChanged: (value) => unit.value = value,
-                  amountController: fixedAmountController,
-                  defaultCurrencyCode: state.fiatCurrencyCode,
-                  currencies: amountCurrencies(state),
-                  isLiquid: wallet?.isLiquid == true,
-                  error: state.failure?.toTranslated(
-                    context,
-                    formattedFrozenBalance: state.frozenBalanceHint,
-                  ),
-                ),
+                  if (fixedInvoice &&
+                      state.failure != null &&
+                      state.failure is! SendInvalidPaymentRequestFailure)
+                    Semantics(
+                      liveRegion: true,
+                      child: const AddressErrorSection(),
+                    ),
+                ],
               ),
-              context.loc.sendAmountSetByRequest,
-            )
-          : ValueListenableBuilder<BitcoinUnit>(
-              valueListenable: unit,
-              builder: (_, displayUnit, _) => sendAmountField(
-                canonicalUnit: canonical,
-                bitcoinDisplayUnit: displayUnit,
-                onBitcoinUnitChanged: (value) => unit.value = value,
-                amountController: amountController,
-                focusNode: amountFocus,
-                defaultCurrencyCode: state.fiatCurrencyCode,
-                currencies: amountCurrencies(state),
-                onEntryChanged: (entry) => cubit.amountEntryChanged(
+        amount: (
+          canonicalUnit: fixedInvoice ? BitcoinUnit.sats : canonical,
+          controller: fixedInvoice ? fixedAmountController : amountController,
+          focusNode: fixedInvoice ? null : amountFocus,
+          currencyCode: state.fiatCurrencyCode,
+          currencies: amountCurrencies(state),
+          onEntryChanged: fixedInvoice
+              ? null
+              : (entry) => cubit.amountEntryChanged(
                   sats: entry.sats,
                   currencyCode: entry.currencyCode,
                   text: entry.text,
@@ -314,40 +289,24 @@ final class _SendPaymentSession {
                   isValid: entry.isValid,
                   isEdit: entry.isEdit,
                 ),
-                isLiquid: wallet?.isLiquid == true,
-                isMax: state.isMaxSend,
-                maxLoading:
-                    state.isMaxSend && cubit.preparedMaxAmountSat == null,
-                maxAmountSat: switch (cubit.preparedMaxAmountSat) {
-                  final n? => BigInt.from(n),
-                  null => null,
-                },
-                error: state.failure?.toTranslated(
-                  context,
-                  formattedFrozenBalance: state.frozenBalanceHint,
-                ),
-              ),
-            ),
-      // "49,999,984 available" (prototype `s-amount`), in the shown unit.
-      balance: ValueListenableBuilder<BitcoinUnit>(
-        valueListenable: unit,
-        builder: (_, value, _) {
-          final sats = state.maxAvailableBalanceSat;
-          return Text(
-            context.loc.sendAvailableAmount(
-              value == BitcoinUnit.sats
-                  ? FormatAmount.sats(sats)
-                  : '${Sats.fromInt(sats).toBitcoinText(value)} ${value.code}',
-            ),
-          );
-        },
-      ),
-      recipientSummary: ready ? recipientSummary(context, state) : null,
-      fromLabel: context.loc.sendFrom,
-      wallet: sendWalletPicker(
-        context,
-        caption: context.loc.sendFrom,
-        value: wallet?.id,
+          isLiquid: wallet?.isLiquid == true,
+          fixedByRequest: fixedInvoice,
+          isMax: !fixedInvoice && state.isMaxSend,
+          maxLoading:
+              !fixedInvoice &&
+              state.isMaxSend &&
+              cubit.preparedMaxAmountSat == null,
+          maxAmountSat: switch (cubit.preparedMaxAmountSat) {
+            final n? when !fixedInvoice => BigInt.from(n),
+            _ => null,
+          },
+          issue: failure,
+        ),
+        unit: displayUnit,
+        onUnitChanged: (value) => unit.value = value,
+        balanceSat: state.maxAvailableBalanceSat,
+        recipientAddress: ready ? state.paymentRequestAddress : null,
+        walletId: wallet?.id,
         wallets: [
           for (final source in walletChoices(state))
             (
@@ -356,7 +315,7 @@ final class _SendPaymentSession {
               liquid: source.isLiquid,
             ),
         ],
-        onChanged:
+        onWalletChanged:
             ready &&
                 !busy &&
                 (!fixedInvoice ||
@@ -364,73 +323,60 @@ final class _SendPaymentSession {
                     (eligible.length == 1 && eligible.single.id != wallet?.id))
             ? selectWallet
             : null,
-      ),
-      maxLabel: context.loc.swapMax,
-      settingsLabel: context.loc.sendAdvancedSettings,
-      settingsSummary: context.loc.sendAdvancedSettingsSummary,
-      myWalletLabel: context.loc.sendToOneOfMyWallets,
-      onMyWallet: cubit.isSpMode || state.wallets.isEmpty
-          ? null
-          : () => ownWallet(context),
-      extra: state.consolidationRequired && wallet != null
-          ? BullNotice(
-              body: context.loc.consolidationRequiredTitle,
-              tone: BullNoticeTone.warning,
-              onTap: () => context.pushNamed(
+        onMyWallet: cubit.isSpMode || state.wallets.isEmpty
+            ? null
+            : () => ownWallet(context),
+        onConsolidate: state.consolidationRequired && wallet != null
+            ? () => context.pushNamed(
                 ConsolidationRoute.consolidation.name,
                 pathParameters: {'walletId': wallet.id},
-              ),
-            )
-          : null,
-      continueLabel: ready ? context.loc.sendNext : context.loc.sendContinue,
-      recipientReady: ready,
-      isBusy: busy,
-      showMax: !fixedInvoice,
-      // Settings follow the recipient: none until a Bitcoin one is entered.
-      showSettings:
-          state.paymentRequest != null &&
-          !fixedInvoice &&
-          !isLiquidPayment(state),
-      onBack: () {
-        if (busy) return;
-        if (ready) {
-          edit();
-        } else {
-          context.pop();
-        }
-      },
-      onSettings: () => settings(context),
-      onMax: ready
-          ? wallet?.isLiquid == true
-                ? () => cubit.amountChanged(
-                    amount: state.isMaxSend ? amountController.text : null,
-                    isMax: !state.isMaxSend,
-                  )
-                : () => max(context)
-          : null,
-      onContinue: !ready
-          ? (state.hasValidPaymentRequest && state.failure == null && !busy
-                ? confirmRecipient
-                : null)
-          : state.effectiveAmountSat > 0 &&
-                state.hasValidAmountEntry &&
-                (fixedInvoice || state.failure == null) &&
-                (!fixedInvoice ||
-                    eligible.any((source) => source.id == wallet?.id)) &&
-                !state.amountConfirmedClicked &&
-                !state.creatingSwap &&
-                !state.buildingTransaction
-          ? () {
-              amountFocus.unfocus();
-              cubit.onAmountConfirmed();
-            }
-          : null,
+              )
+            : null,
+        recipientReady: ready,
+        isBusy: busy,
+        showMax: !fixedInvoice,
+        // Settings follow the recipient: none until a Bitcoin one is entered.
+        showSettings:
+            state.paymentRequest != null &&
+            !fixedInvoice &&
+            !isLiquidPayment(state),
+        onBack: () {
+          if (busy) return;
+          if (ready) {
+            edit();
+          } else {
+            context.pop();
+          }
+        },
+        onSettings: () => settings(context),
+        onMax: ready
+            ? wallet?.isLiquid == true
+                  ? () => cubit.amountChanged(
+                      amount: state.isMaxSend ? amountController.text : null,
+                      isMax: !state.isMaxSend,
+                    )
+                  : () => max(context)
+            : null,
+        onContinue: !ready
+            ? (state.hasValidPaymentRequest && state.failure == null && !busy
+                  ? confirmRecipient
+                  : null)
+            : state.effectiveAmountSat > 0 &&
+                  state.hasValidAmountEntry &&
+                  (fixedInvoice || state.failure == null) &&
+                  (!fixedInvoice ||
+                      eligible.any((source) => source.id == wallet?.id)) &&
+                  !state.amountConfirmedClicked &&
+                  !state.creatingSwap &&
+                  !state.buildingTransaction
+            ? () {
+                amountFocus.unfocus();
+                cubit.onAmountConfirmed();
+              }
+            : null,
+      ),
     );
   }
-
-  /// "To bcrt1qaq…ccyl": the recipient, shortened, in ink on a muted line.
-  Widget recipientSummary(BuildContext context, SendState state) =>
-      _sendRecipientSummary(context, state.paymentRequestAddress);
 
   /// The wallets the From dropdown offers: for a fixed-amount invoice, those
   /// that can pay it; otherwise every wallet the classic screen offers.

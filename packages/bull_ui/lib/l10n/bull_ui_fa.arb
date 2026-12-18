@@ -362,5 +362,10 @@
   "transactionNetworkLiquid": "مایع",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "کارمزد شبکه، Replace-by-fee، چند گیرنده، کوین‌ها",
+  "sendAvailableAmount": "{amount} موجود",
+  "sendNext": "بعدی",
+  "sendToOneOfMyWallets": "ارسال به یکی از کیف‌پول‌های من",
+  "sendToRecipient": "به {recipient}"
 }

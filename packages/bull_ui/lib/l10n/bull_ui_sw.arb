@@ -155,5 +155,10 @@
   "sendPayjoinSpendPaused": "Malipo haya ya Payjoin yamesitishwa kwa sababu pochi haiwezi kuendelea kwa usalama. Ingizo zake zinabaki zimehifadhiwa. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu pendekezo hili tena likiwa bado halali. Ikiwa limeisha muda, angalia malipo kwenye Miamala kabla ya kuchukua hatua zaidi.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "Ada ya mtandao, Replace-by-fee, wapokeaji wengi, sarafu",
+  "sendAvailableAmount": "{amount} zinapatikana",
+  "sendNext": "Endelea",
+  "sendToOneOfMyWallets": "Tuma kwenye moja ya pochi zangu",
+  "sendToRecipient": "Kwa {recipient}"
 }

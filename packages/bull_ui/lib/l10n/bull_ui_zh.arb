@@ -180,5 +180,10 @@
   "sendPayjoinSpendPaused": "此 Payjoin 付款已暂停，因为钱包无法安全地继续。其输入仍处于保留状态。请刷新钱包或使用“扫描缺失的交易”，然后在此提案仍有效时重试。如果已过期，请先在“交易”中检查该付款，再采取进一步操作。",
   "transactionNetworkBitcoin": "页: 1",
   "transactionNetworkLightning": "照明",
-  "transactionNetworkLiquid": "流动资金"
+  "transactionNetworkLiquid": "流动资金",
+  "sendAdvancedSettingsSummary": "网络费用、Replace-by-fee、多个收款人、币",
+  "sendAvailableAmount": "可用 {amount}",
+  "sendNext": "下一步",
+  "sendToOneOfMyWallets": "发送到我的某个钱包",
+  "sendToRecipient": "发送至 {recipient}"
 }

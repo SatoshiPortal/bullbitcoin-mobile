@@ -361,5 +361,10 @@
   "transactionNetworkLiquid": "제품정보",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "네트워크 수수료, Replace-by-fee, 여러 수신자, 코인",
+  "sendAvailableAmount": "{amount} 사용 가능",
+  "sendNext": "다음",
+  "sendToOneOfMyWallets": "내 지갑 중 하나로 보내기",
+  "sendToRecipient": "받는 사람 {recipient}"
 }

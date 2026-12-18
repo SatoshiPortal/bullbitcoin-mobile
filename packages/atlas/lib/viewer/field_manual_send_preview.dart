@@ -5,8 +5,7 @@ import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinUnit, FormatAmount, Sats;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 void _inert() {}
 
@@ -78,56 +77,36 @@ SendPaymentPage previewSendPaymentPage(
   required VoidCallback onBack,
   required VoidCallback? onConsolidate,
 }) {
-  final copy = BullUiLocalizations.of(context);
   final demo = AtlasWalletScope.of(context);
   final wallet = demoWallet(fixture.walletId);
-  final field = sendAmountField(
-    canonicalUnit: BitcoinUnit.sats,
-    amountController: controller,
-    bitcoinDisplayUnit: demo.unit,
-    onBitcoinUnitChanged: (unit) => demo.unit = unit,
-    defaultCurrencyCode: demo.currency,
-    currencies: sendDemoCurrencies,
-    isLiquid: fixture.liquid,
-    error: null,
-    readOnly: fixture.invoice,
-  );
   return SendPaymentPage(
-    title: copy.sendTitle,
-    recipientLabel: copy.sendTo,
     recipient: recipient,
-    amountLabel: copy.sendAmount,
-    amount: fixture.invoice
-        ? sendFixedAmountField(context, field, copy.sendAmountSetByRequest)
-        : field,
-    balance: Text(switch (wallet?.sats) {
-      final sats? when demo.unit == BitcoinUnit.sats => FormatAmount.sats(sats),
-      final sats? =>
-        '${Sats.fromInt(sats).toBitcoinText(demo.unit)} ${demo.unit.code}',
-      null => '',
-    }),
-    recipientSummary: ready ? recipient : null,
-    fromLabel: copy.sendFrom,
-    wallet: sendWalletPicker(
-      context,
-      caption: copy.sendFrom,
-      value: wallet?.id,
-      wallets: [
-        for (final source in sendWalletChoices)
-          (id: source.id, label: source.title, liquid: source.liquid),
-      ],
-      onChanged: null,
+    amount: (
+      canonicalUnit: BitcoinUnit.sats,
+      controller: controller,
+      currencyCode: demo.currency,
+      currencies: sendDemoCurrencies,
+      isLiquid: fixture.liquid,
+      fixedByRequest: fixture.invoice,
+      issue: null,
+      focusNode: null,
+      onEntryChanged: null,
+      isMax: false,
+      maxLoading: false,
+      maxAmountSat: null,
     ),
-    maxLabel: copy.swapMax,
-    settingsLabel: copy.sendAdvancedSettings,
-    continueLabel: copy.sendContinue,
-    extra: onConsolidate == null
-        ? null
-        : BullNotice(
-            body: copy.consolidationRequiredTitle,
-            tone: BullNoticeTone.warning,
-            onTap: onConsolidate,
-          ),
+    balanceSat: wallet?.sats,
+    unit: demo.unit,
+    onUnitChanged: (unit) => demo.unit = unit,
+    recipientAddress: ready ? fixture.address : null,
+    walletId: wallet?.id,
+    wallets: [
+      for (final source in sendWalletChoices)
+        (id: source.id, label: source.title, liquid: source.liquid),
+    ],
+    onWalletChanged: null,
+    onConsolidate: onConsolidate,
+    isBusy: false,
     recipientReady: ready,
     showMax: showMax,
     showSettings: showSettings,

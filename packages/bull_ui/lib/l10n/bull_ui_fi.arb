@@ -180,5 +180,10 @@
   "sendPayjoinSpendPaused": "Tämä Payjoin-maksu on keskeytetty, koska lompakko ei voi jatkaa turvallisesti. Sen syötteet pysyvät varattuina. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä tätä ehdotusta uudelleen, kun se on vielä voimassa. Jos se on vanhentunut, tarkista maksu Tapahtumat-näkymästä ennen muita toimia.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "Verkkomaksu, Replace-by-fee, useita vastaanottajia, kolikot",
+  "sendAvailableAmount": "{amount} käytettävissä",
+  "sendNext": "Seuraava",
+  "sendToOneOfMyWallets": "Lähetä johonkin lompakkooni",
+  "sendToRecipient": "Vastaanottaja {recipient}"
 }

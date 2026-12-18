@@ -1989,10 +1989,7 @@ void main() {
         child: frameOf(entry.id)(entry),
       ),
     );
-    expect(
-      tester.widget<ReceiveAddressText>(find.byType(ReceiveAddressText)).data,
-      sendDemoLiquidAddress,
-    );
+    expect(find.bySemanticsLabel('To $sendDemoLiquidAddress'), findsOneWidget);
     final consolidate = find.text('Consolidate the wallet');
     await tester.ensureVisible(consolidate);
     await tester.tap(consolidate);
@@ -2237,7 +2234,7 @@ void main() {
     expect(amount.amountController.text, '340000');
     await tester.tap(
       find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == 'Continue',
+        (widget) => widget is BullButton && widget.label == 'Next',
       ),
     );
     expect(selected, ('send-payment', 'confirm'));
@@ -2300,12 +2297,7 @@ void main() {
         final page = tester.widget<SendPaymentPage>(
           find.byType(SendPaymentPage),
         );
-        expect(
-          tester
-              .widget<ReceiveAddressText>(find.byType(ReceiveAddressText))
-              .data,
-          address,
-        );
+        expect(find.bySemanticsLabel('To $address'), findsOneWidget);
         final amount = tester.widget<BullAmountInput>(
           find.byType(BullAmountInput),
         );
@@ -2320,7 +2312,7 @@ void main() {
 
         await tester.tap(
           find.byWidgetPredicate(
-            (widget) => widget is BullButton && widget.label == 'Continue',
+            (widget) => widget is BullButton && widget.label == 'Next',
           ),
         );
         await tester.pumpAndSettle();
@@ -2456,7 +2448,7 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      await pumpVariant(tester, 'send-payment', 'amount');
+      await pumpVariant(tester, 'send-payment', 'address-recognized');
       await tester.tap(find.byType(ReceiveAddressText));
       await tester.pumpAndSettle();
       final dialog = find.byType(ReceiveAddressDetailDialog);

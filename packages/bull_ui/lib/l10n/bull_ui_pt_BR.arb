@@ -362,5 +362,10 @@
   "transactionNetworkLiquid": "Líquido",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "Taxa de rede, Replace-by-fee, vários destinatários, moedas",
+  "sendAvailableAmount": "{amount} disponíveis",
+  "sendNext": "Próximo",
+  "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
+  "sendToRecipient": "Para {recipient}"
 }

@@ -361,5 +361,10 @@
   "transactionNetworkLiquid": "Υγρό",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "Τέλος δικτύου, Replace-by-fee, πολλοί παραλήπτες, νομίσματα",
+  "sendAvailableAmount": "{amount} διαθέσιμα",
+  "sendNext": "Επόμενο",
+  "sendToOneOfMyWallets": "Αποστολή σε ένα από τα πορτοφόλια μου",
+  "sendToRecipient": "Προς {recipient}"
 }

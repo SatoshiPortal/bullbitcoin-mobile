@@ -1092,5 +1092,35 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "@sendAdvancedSettingsSummary": {
+    "description": "What the Advanced settings of Send hold, under its row"
+  },
+  "@sendAvailableAmount": {
+    "description": "Spendable balance under the amount on the send amount step, before the Max link",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@sendNext": {
+    "description": "Button that leaves the send amount step for the review"
+  },
+  "@sendToOneOfMyWallets": {
+    "description": "Row on the recipient step that pays a new address of one of the user's own wallets"
+  },
+  "@sendToRecipient": {
+    "description": "Line at the top of the send amount step naming the shortened recipient",
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAdvancedSettingsSummary": "Network fee, Replace-by-fee, Multiple recipients, coins",
+  "sendAvailableAmount": "{amount} available",
+  "sendNext": "Next",
+  "sendToOneOfMyWallets": "Send to one of my wallets",
+  "sendToRecipient": "To {recipient}"
 }

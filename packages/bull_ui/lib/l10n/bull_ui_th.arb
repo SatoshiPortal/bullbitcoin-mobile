@@ -361,5 +361,10 @@
   "transactionNetworkLiquid": "ของเหลว",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "ค่าธรรมเนียมเครือข่าย, Replace-by-fee, ผู้รับหลายคน, เหรียญ",
+  "sendAvailableAmount": "{amount} ที่ใช้ได้",
+  "sendNext": "ถัดไป",
+  "sendToOneOfMyWallets": "ส่งไปยังกระเป๋าเงินของฉัน",
+  "sendToRecipient": "ถึง {recipient}"
 }

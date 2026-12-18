@@ -316,5 +316,10 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "Мрежова такса, Replace-by-fee, няколко получатели, монети",
+  "sendAvailableAmount": "{amount} налични",
+  "sendNext": "Напред",
+  "sendToOneOfMyWallets": "Изпрати към един от моите портфейли",
+  "sendToRecipient": "До {recipient}"
 }

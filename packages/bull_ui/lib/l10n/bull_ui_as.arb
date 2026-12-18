@@ -299,5 +299,10 @@
   "sendPayjoinSpendPaused": "ৱালেটে সুৰক্ষিতভাৱে আগবাঢ়িব নোৱাৰাৰ বাবে এই Payjoin পৰিশোধটো ৰখোৱা হৈছে। ইয়াৰ ইনপুটসমূহ সংৰক্ষিত হৈ থাকিব। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত প্ৰস্তাৱটো বৈধ হৈ থাকোঁতেই পুনৰ চেষ্টা কৰক। যদি ইয়াৰ ম্যাদ উকলিছে, তেন্তে আন একো কৰাৰ আগতে লেনদেনসমূহত পৰিশোধটো পৰীক্ষা কৰক।",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "নেটৱৰ্ক মাচুল, Replace-by-fee, একাধিক প্ৰাপক, কইন",
+  "sendAvailableAmount": "{amount} উপলব্ধ",
+  "sendNext": "পৰৱৰ্তী",
+  "sendToOneOfMyWallets": "মোৰ এটা ৱালেটলৈ পঠিয়াওক",
+  "sendToRecipient": "{recipient} লৈ"
 }

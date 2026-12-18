@@ -351,7 +351,9 @@ export 'pages/send/payment_review_page.dart'
 export 'pages/send/send_payment_page.dart'
     show
         SendPaymentPage,
-        sendRecipientSummary,
+        SendPaymentAmountData,
+        SendPaymentWalletChoice,
+        sendRecipientCaption,
         sendAmountField,
         sendFixedAmountField,
         sendBalanceLine,

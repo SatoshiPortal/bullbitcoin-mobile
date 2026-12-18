@@ -71,7 +71,7 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
   ),
   AtlasNavigationAction.consolidate: (
     file: '$_sendRoot/src/payment/views/send_payment_binding.dart',
-    owner: 'extra',
+    owner: 'onConsolidate',
     call: 'pushNamed',
   ),
   AtlasNavigationAction.accelerate: (

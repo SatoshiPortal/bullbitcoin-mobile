@@ -156,5 +156,10 @@
   "sendPayjoinSpendPaused": "Այս Payjoin վճարումը դադարեցված է, քանի որ դրամապանակը չի կարող անվտանգ շարունակել։ Դրա մուտքերը մնում են ամրագրված։ Թարմացրեք դրամապանակը կամ օգտագործեք «Սկանավորել բացակայող գործարքները», ապա կրկին փորձեք այս առաջարկը, քանի դեռ այն վավեր է։ Եթե այն ժամկետանց է, ստուգեք վճարումը Գործարքներում՝ նախքան հետագա քայլեր ձեռնարկելը։",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "Ցանցի վճար, Replace-by-fee, մի քանի ստացող, մետաղադրամներ",
+  "sendAvailableAmount": "{amount} հասանելի",
+  "sendNext": "Հաջորդը",
+  "sendToOneOfMyWallets": "Ուղարկել իմ դրամապանակներից մեկին",
+  "sendToRecipient": "{recipient}-ին"
 }

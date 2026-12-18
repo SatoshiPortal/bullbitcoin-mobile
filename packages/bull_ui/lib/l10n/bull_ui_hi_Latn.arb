@@ -368,5 +368,10 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "Network fee, Replace-by-fee, kai recipients, coins",
+  "sendAvailableAmount": "{amount} available",
+  "sendNext": "Aage",
+  "sendToOneOfMyWallets": "Mere kisi wallet mein bhejein",
+  "sendToRecipient": "{recipient} ko"
 }

@@ -364,5 +364,10 @@
   "transactionNetworkLiquid": "سائل",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  }
+  },
+  "sendAdvancedSettingsSummary": "رسوم الشبكة، الاستبدال بالرسوم، عدة مستلمين، العملات",
+  "sendAvailableAmount": "{amount} متاح",
+  "sendNext": "التالي",
+  "sendToOneOfMyWallets": "أرسل إلى إحدى محافظي",
+  "sendToRecipient": "إلى {recipient}"
 }

@@ -164,5 +164,10 @@
   "sendPayjoinSpendPaused": "ეს Payjoin გადახდა შეჩერებულია, რადგან საფულე უსაფრთხოდ ვერ გააგრძელებს. მისი შენატანები კვლავ დაჯავშნილია. განაახლეთ საფულე ან გამოიყენეთ „გამოტოვებული ტრანზაქციების სკანირება“, შემდეგ ხელახლა სცადეთ ეს შეთავაზება, სანამ ის ძალაშია. თუ ვადა ამოიწურა, შემდგომ მოქმედებამდე შეამოწმეთ გადახდა ტრანზაქციებში.",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
-  "transactionNetworkLiquid": "Liquid"
+  "transactionNetworkLiquid": "Liquid",
+  "sendAdvancedSettingsSummary": "ქსელის საკომისიო, Replace-by-fee, რამდენიმე მიმღები, მონეტები",
+  "sendAvailableAmount": "{amount} ხელმისაწვდომია",
+  "sendNext": "შემდეგი",
+  "sendToOneOfMyWallets": "გაგზავნა ჩემს ერთ-ერთ საფულეში",
+  "sendToRecipient": "ადრესატი: {recipient}"
 }
