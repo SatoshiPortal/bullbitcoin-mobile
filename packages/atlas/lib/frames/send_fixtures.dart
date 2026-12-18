@@ -2,8 +2,10 @@ import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullAmountCurrency;
 import 'package:bull_ui/pages.dart'
     show
+        PaymentReviewFeeKind,
         PaymentReviewFeePriority,
         PaymentReviewPriority,
+        PaymentReviewReferenceKind,
         SendDestinationError,
         SendDestinationKind;
 
@@ -25,8 +27,25 @@ enum SendRecipientFixture {
   empty(),
   recognized(
     value: sendDemoBitcoinAddress,
+    explorerUrl: sendDemoExplorerUrl,
     showSettings: true,
     nextVariant: 'amount',
+  ),
+  recognizedLiquid(
+    value: sendDemoLiquidAddress,
+    kind: SendDestinationKind.liquid,
+    nextVariant: 'amount-liquid',
+  ),
+  recognizedConsolidation(
+    value: sendDemoLiquidAddress,
+    kind: SendDestinationKind.liquid,
+    nextVariant: 'amount-consolidation',
+  ),
+  recognizedInvoice(
+    value: sendDemoInvoice,
+    kind: SendDestinationKind.lightningInvoice,
+    amountSat: sendDemoInvoiceSats,
+    nextVariant: 'invoice-amount',
   ),
   invalid(value: 'invalid-address', error: SendDestinationError.invalid),
   sweep(standalone: true, isSweep: true),
@@ -35,6 +54,8 @@ enum SendRecipientFixture {
   liquid(standalone: true, kind: SendDestinationKind.liquid);
 
   final String value;
+  final String? explorerUrl;
+  final int? amountSat;
   final SendDestinationKind kind;
   final SendDestinationError? error;
   final bool standalone;
@@ -44,6 +65,8 @@ enum SendRecipientFixture {
 
   const SendRecipientFixture({
     this.value = '',
+    this.explorerUrl,
+    this.amountSat,
     this.kind = SendDestinationKind.bitcoin,
     this.error,
     this.standalone = false,
@@ -56,6 +79,7 @@ enum SendRecipientFixture {
 enum SendAmountFixture {
   bitcoin(
     amountVariant: 'amount',
+    recipientVariant: 'address-recognized',
     confirmVariant: 'confirm',
     walletId: demoBitcoinWalletId,
     address: sendDemoBitcoinAddress,
@@ -63,6 +87,7 @@ enum SendAmountFixture {
     sats: sendDemoAmount,
     debitSat: 251240,
     feeSat: 1240,
+    feeComponents: [(kind: PaymentReviewFeeKind.network, sats: 1240)],
     feePriority: (priority: PaymentReviewPriority.fastest, satPerVbyte: 8),
     liquid: false,
     invoice: false,
@@ -71,12 +96,14 @@ enum SendAmountFixture {
   ),
   liquidPayment(
     amountVariant: 'amount-liquid',
+    recipientVariant: 'address-recognized-liquid',
     confirmVariant: 'confirm-liquid',
     walletId: demoLiquidWalletId,
     address: sendDemoLiquidAddress,
     sats: sendDemoAmount,
     debitSat: 250250,
     feeSat: 250,
+    feeComponents: [(kind: PaymentReviewFeeKind.network, sats: 250)],
     liquid: true,
     invoice: false,
     showSettings: false,
@@ -84,6 +111,7 @@ enum SendAmountFixture {
   ),
   consolidation(
     amountVariant: 'amount-consolidation',
+    recipientVariant: 'address-recognized-consolidation',
     walletId: demoLiquidWalletId,
     address: sendDemoLiquidAddress,
     sats: sendDemoAmount,
@@ -95,13 +123,23 @@ enum SendAmountFixture {
   ),
   invoicePayment(
     amountVariant: 'invoice-amount',
+    recipientVariant: 'address-recognized-invoice',
     confirmVariant: 'confirm-invoice',
     walletId: demoBitcoinWalletId,
     address: sendDemoInvoice,
     sats: sendDemoInvoiceSats,
     debitSat: 1240,
     feeSat: 240,
-    feePriority: (priority: PaymentReviewPriority.fastest, satPerVbyte: 8),
+    reference: (
+      kind: PaymentReviewReferenceKind.swap,
+      value: 'atlas-invoice-swap',
+    ),
+    feeComponents: [
+      (kind: PaymentReviewFeeKind.lockup, sats: 100),
+      (kind: PaymentReviewFeeKind.claim, sats: 50),
+      (kind: PaymentReviewFeeKind.server, sats: 60),
+      (kind: PaymentReviewFeeKind.service, sats: 30),
+    ],
     liquid: false,
     invoice: true,
     showSettings: false,
@@ -109,6 +147,7 @@ enum SendAmountFixture {
   );
 
   final String amountVariant;
+  final String recipientVariant;
   final String? confirmVariant;
   final String walletId;
   final String address;
@@ -116,6 +155,8 @@ enum SendAmountFixture {
   final int sats;
   final int? debitSat;
   final int? feeSat;
+  final List<({PaymentReviewFeeKind kind, int sats})> feeComponents;
+  final ({PaymentReviewReferenceKind kind, String value})? reference;
   final PaymentReviewFeePriority? feePriority;
   final bool liquid;
   final bool invoice;
@@ -125,6 +166,7 @@ enum SendAmountFixture {
 
   const SendAmountFixture({
     required this.amountVariant,
+    required this.recipientVariant,
     required this.walletId,
     required this.address,
     required this.sats,
@@ -136,6 +178,8 @@ enum SendAmountFixture {
     this.explorerUrl,
     this.debitSat,
     this.feeSat,
+    this.feeComponents = const [],
+    this.reference,
     this.feePriority,
     this.consolidationWalletId,
   });

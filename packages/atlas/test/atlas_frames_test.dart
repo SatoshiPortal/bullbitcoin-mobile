@@ -2333,12 +2333,56 @@ void main() {
         expect(find.byType(SendPaymentPage), findsOneWidget);
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
-        expect(selection, 'address');
-        expect(find.byType(SendAddressInput), findsOneWidget);
+        expect(selection, switch (variant) {
+          'amount-liquid' => 'address-recognized-liquid',
+          'invoice-amount' => 'address-recognized-invoice',
+          _ => 'address-recognized',
+        });
+        final recipient = tester.widget<SendAddressInput>(
+          find.byType(SendAddressInput),
+        );
+        expect(recipient.value, address);
+        expect(recipient.validAddress, isNotNull);
+        expect(recipient.amountSat, invoice ? sats : null);
+        await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+        await tester.pumpAndSettle();
+        expect(selection, variant);
         expect(_location(tester), entry.path);
       },
     );
   }
+
+  testWidgets('Send invoice confirmation shows its Bitcoin swap fees', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'send-payment', 'confirm-invoice');
+    final page = tester.widget<PaymentReviewPage>(
+      find.byType(PaymentReviewPage),
+    );
+    expect(page.data.feePriority, isNull);
+    expect(page.data.reference, (
+      kind: PaymentReviewReferenceKind.swap,
+      value: 'atlas-invoice-swap',
+    ));
+    expect(find.text('Swap ID'), findsOneWidget);
+    expect(
+      find.text(bullShortIdentifier('atlas-invoice-swap')),
+      findsOneWidget,
+    );
+    final fee = find.text('−240 sats');
+    await tester.ensureVisible(fee);
+    await tester.tap(fee);
+    await tester.pumpAndSettle();
+    for (final (label, value) in [
+      ('Lockup network fee', '−100 sats'),
+      ('Receive network fee', '−50 sats'),
+      ('Server network fees', '−60 sats'),
+      ('Swap fee', '−30 sats'),
+    ]) {
+      expect(find.text(label), findsOneWidget);
+      expect(find.text(value), findsOneWidget);
+    }
+  });
 
   testWidgets('Send Liquid Recipient does not show Advanced settings', (
     tester,

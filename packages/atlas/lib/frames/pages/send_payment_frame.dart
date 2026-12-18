@@ -45,6 +45,18 @@ class SendPaymentFrame extends StatelessWidget {
           context,
           SendRecipientFixture.recognized,
         ),
+        'address-recognized-liquid' => _recipient(
+          context,
+          SendRecipientFixture.recognizedLiquid,
+        ),
+        'address-recognized-consolidation' => _recipient(
+          context,
+          SendRecipientFixture.recognizedConsolidation,
+        ),
+        'address-recognized-invoice' => _recipient(
+          context,
+          SendRecipientFixture.recognizedInvoice,
+        ),
         'address-invalid' => _recipient(context, SendRecipientFixture.invalid),
         'amount' => _amountPage(context, SendAmountFixture.bitcoin),
         'amount-liquid' => _amountPage(
@@ -86,11 +98,11 @@ class SendPaymentFrame extends StatelessWidget {
           : _addressText(
               context,
               fixture.value,
-              explorerUrl: sendDemoExplorerUrl,
+              explorerUrl: fixture.explorerUrl,
             ),
       error: fixture.error,
       kind: fixture.kind,
-      amountSat: null,
+      amountSat: fixture.amountSat,
     );
     void back() => AtlasLink.back(context, fallbackEntryId: 'home-wallet');
     if (fixture.standalone) {
@@ -131,7 +143,7 @@ class SendPaymentFrame extends StatelessWidget {
       showSettings: fixture.showSettings,
       showMax: fixture.showMax,
       onContinue: next == null ? null : () => _select(context, next),
-      onBack: () => _select(context, 'address'),
+      onBack: () => _select(context, fixture.recipientVariant),
       onConsolidate: switch (fixture.consolidationWalletId) {
         final walletId? => () => AtlasLink.follow(
           context,
@@ -279,10 +291,8 @@ class SendPaymentFrame extends StatelessWidget {
           currency: session.currency,
           rate: demoWalletPrice(session.currency),
         ),
-        feeComponents: [
-          if (fixture.feeSat case final fee?)
-            (kind: PaymentReviewFeeKind.network, sats: fee),
-        ],
+        reference: fixture.reference,
+        feeComponents: fixture.feeComponents,
         feePriority: fixture.feePriority,
       ),
       footer: const PaymentReviewAction(
