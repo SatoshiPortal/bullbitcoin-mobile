@@ -19,6 +19,7 @@ class UnitTestMakefileTest(unittest.TestCase):
                 fvm.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
             fvm.chmod(0o755)
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}")
+            self._last_path = env["PATH"]
             env.pop("TEST_PACKAGES", None)
             env.pop("UNIT_TEST_HOST_PATH", None)
             env["TEST_RUN_MULTIVIEW"] = multi_view
@@ -76,20 +77,21 @@ class UnitTestMakefileTest(unittest.TestCase):
     def test_host_path_is_propagated_to_both_melos_runners(self):
         lines = self.run_make(packages="onion", multi_view="0", capture_host_path=True)
         host_paths = [line for line in lines if line.startswith("UNIT_TEST_HOST_PATH=")]
-        self.assertEqual(len(host_paths), 2)
-        self.assertEqual(host_paths[0], host_paths[1])
-        self.assertNotEqual(host_paths[0], "UNIT_TEST_HOST_PATH=")
+        self.assertEqual(
+            host_paths,
+            [f"UNIT_TEST_HOST_PATH={self._last_path}", f"UNIT_TEST_HOST_PATH={self._last_path}"],
+        )
 
-    def test_preset_host_path_is_preserved_for_both_melos_runners(self):
+    def test_inherited_host_path_is_overwritten_with_make_path(self):
         lines = self.run_make(
             packages="onion",
             multi_view="0",
-            host_path="/custom/host/bin",
+            host_path="/stale/host/bin",
             capture_host_path=True,
         )
         self.assertEqual(
             [line for line in lines if line.startswith("UNIT_TEST_HOST_PATH=")],
-            ["UNIT_TEST_HOST_PATH=/custom/host/bin", "UNIT_TEST_HOST_PATH=/custom/host/bin"],
+            [f"UNIT_TEST_HOST_PATH={self._last_path}", f"UNIT_TEST_HOST_PATH={self._last_path}"],
         )
 
 
