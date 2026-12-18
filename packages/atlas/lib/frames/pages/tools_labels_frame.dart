@@ -13,12 +13,13 @@ class ToolsLabelsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => LabelsPage(
-      title: 'BIP329 Labels',
-      heading: 'BIP329 Labels Import/Export',
+      title: 'Labels',
       description:
           'Import or export wallet labels using the BIP329 standard format.',
-      importLabel: 'Import Labels',
-      exportLabel: 'Export Labels',
+      importLabel: 'Import labels',
+      importSubtitle: 'From a .jsonl file',
+      exportLabel: 'Export labels',
+      exportSubtitle: 'Save or share a .jsonl file',
       onBack: () => AtlasLink.back(context),
     ),
   );
