@@ -670,7 +670,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Default Bitcoin'), findsOneWidget);
+      expect(find.bySemanticsLabel('Default Bitcoin'), findsOneWidget);
       final buttons = tester.widget<BullReceiveSendButtons>(
         find.byType(BullReceiveSendButtons),
       );
@@ -849,7 +849,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('imported([01234567/84h/1h/0h])'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('imported([01234567/84h/1h/0h])'),
+        findsOneWidget,
+      );
       final buttons = tester.widget<BullReceiveSendButtons>(
         find.byType(BullReceiveSendButtons),
       );

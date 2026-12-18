@@ -29,23 +29,25 @@ class Harness {
       ...bullUiLocalizationsDelegates,
     ],
     supportedLocales: CoinsLocalizations.supportedLocales,
-    home: BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: BitcoinUnit.sats,
-        hideAmounts: false,
-        isReady: true,
-      ),
-      writeUnit: (_) async => true,
-      child: CoinsEntry(
-        walletId: id,
-        label: 'Manage coins',
-        loadCoinSummary: load,
-        syncCompletions: events.stream,
-        onOpen: (_, id) {
-          final completer = Completer<void>();
-          opens.add((id, completer));
-          return completer.future;
-        },
+    home: Scaffold(
+      body: BullAmountScope(
+        snapshot: const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+        writeUnit: (_) async => true,
+        child: CoinsEntry(
+          walletId: id,
+          label: 'Manage coins',
+          loadCoinSummary: load,
+          syncCompletions: events.stream,
+          onOpen: (_, id) {
+            final completer = Completer<void>();
+            opens.add((id, completer));
+            return completer.future;
+          },
+        ),
       ),
     ),
   );

@@ -172,7 +172,7 @@ class _BullAmountState extends State<BullAmount> {
     final sign = hidden || widget.magnitude.value == BigInt.zero
         ? ''
         : widget.isNegative
-        ? (widget.showPositiveSign ? '−' : format.symbols.MINUS_SIGN)
+        ? format.symbols.MINUS_SIGN
         : widget.showPositiveSign
         ? format.symbols.PLUS_SIGN
         : '';

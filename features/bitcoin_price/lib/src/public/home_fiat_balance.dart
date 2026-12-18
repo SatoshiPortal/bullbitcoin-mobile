@@ -48,13 +48,11 @@ class HomeFiatBalance extends StatelessWidget {
         ? null
         : priceState.calculateFiatPrice(
             balanceSat,
-            currencySymbolLocale: fieldManual ? bullDateLocale(context) : null,
+            amountOnlyLocale: fieldManual ? bullDateLocale(context) : null,
           );
 
     return WalletFiatBalance(
-      formattedAmount: fieldManual && formatted != null
-          ? '$formatted ${priceState.currency ?? currentCurrency}'
-          : formatted,
+      formattedAmount: formatted,
       hideAmounts:
           forceHideAmounts || (priceState.amountDisplay?.hideAmounts ?? true),
       tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
@@ -70,6 +68,7 @@ class HomeFiatBalance extends StatelessWidget {
       loading: showSkeleton ? const _HomeFiatBalanceSkeleton() : null,
       frameBuilder: frameBuilder,
       fieldManual: fieldManual,
+      quoteCurrency: fieldManual ? priceState.currency : null,
     );
   }
 }

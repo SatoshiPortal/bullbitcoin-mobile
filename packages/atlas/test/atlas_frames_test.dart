@@ -338,11 +338,10 @@ void main() {
       );
       final mark = find.byKey(const ValueKey('bull-refresh-mark'));
       expect(mark, findsOneWidget);
-      double refreshTop() => id == 'accounts-wallet'
-          ? MediaQuery.paddingOf(tester.element(find.byType(WalletDetailPage)))
-                .top
-          : refreshChromeBottom(tester);
-      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
       expect(tester.getSize(line), const Size(390, 1.5));
       final bar = tester.widget<LinearProgressIndicator>(line);
       expect(bar.value, isNull);
@@ -355,7 +354,10 @@ void main() {
       final first = tester.widget<CustomPaint>(paint).painter;
       if (first == null) fail('Expected the SDK progress painter');
       await tester.pump(const Duration(milliseconds: 150));
-      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
       expect(
         tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
         isTrue,

@@ -128,7 +128,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text(label), findsOneWidget);
+      expect(find.text(label.toUpperCase()), findsOneWidget);
       final page = tester.widget<WalletDetailPage>(
         find.byType(WalletDetailPage),
       );

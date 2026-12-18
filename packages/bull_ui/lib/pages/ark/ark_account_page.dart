@@ -136,70 +136,62 @@ class ArkAccountPage extends StatelessWidget {
           ),
         ),
       ),
-      body: SafeArea(
-        top: !data.hasSnapshot,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!data.hasSnapshot)
-              BullTopBar(
-                title: copy.title,
-                onBack: onBack,
-                actionIcon: Icons.settings_outlined,
-                actionTooltip: copy.walletArkSettings,
-                onAction: onSettings,
-              ),
-            Expanded(
-              child: BullPullableBody(
-                onRefresh: onRefresh,
-                slowPlane: data.hasSnapshot ? _hero() : null,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        walletDetailInset,
-                        12,
-                        walletDetailInset,
-                        12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (data.qualifier case final qualifier?)
-                            BullText(
-                              qualifier,
-                              role: BullTextRole.caption,
-                              color: context.bull.textMuted,
-                            ),
-                          if (!data.hasSnapshot && !data.loading)
-                            BullErrorState(
-                              message: copy.unavailable,
-                              retryLabel: copy.tryAgain,
-                              onRetry: onRetry,
-                            ),
-                          if (data.hasSnapshot) ...[
-                            if (data.attention case final attention?) ...[
-                              if (data.qualifier != null) const Gap(12),
-                              BullNotice(
-                                body: attention,
-                                tone: BullNoticeTone.warning,
-                                tinted: true,
-                                icon: Icons.info_outline,
-                                actionHint: copy.vtxos,
-                                onTap: onVtxos,
-                              ),
-                            ],
-                            const Gap(16),
-                            ?activity,
-                          ],
-                        ],
-                      ),
-                    ),
+      body: WalletDetailChrome(
+        tone: BullPatternTone.arkBlue,
+        title: copy.title,
+        onBack: onBack,
+        onSettings: onSettings,
+        settingsTooltip: copy.walletArkSettings,
+        child: SafeArea(
+          top: false,
+          child: BullPullableBody(
+            onRefresh: onRefresh,
+            slowPlane: data.hasSnapshot ? _hero() : null,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    walletDetailInset,
+                    12,
+                    walletDetailInset,
+                    12,
                   ),
-                ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (data.qualifier case final qualifier?)
+                        BullText(
+                          qualifier,
+                          role: BullTextRole.caption,
+                          color: context.bull.textMuted,
+                        ),
+                      if (!data.hasSnapshot && !data.loading)
+                        BullErrorState(
+                          message: copy.unavailable,
+                          retryLabel: copy.tryAgain,
+                          onRetry: onRetry,
+                        ),
+                      if (data.hasSnapshot) ...[
+                        if (data.attention case final attention?) ...[
+                          if (data.qualifier != null) const Gap(12),
+                          BullNotice(
+                            body: attention,
+                            tone: BullNoticeTone.warning,
+                            tinted: true,
+                            icon: Icons.info_outline,
+                            actionHint: copy.vtxos,
+                            onTap: onVtxos,
+                          ),
+                        ],
+                        const Gap(16),
+                        ?activity,
+                      ],
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -208,10 +200,6 @@ class ArkAccountPage extends StatelessWidget {
   Widget _hero() => WalletDetailHero(
     key: const ValueKey('ark-wallet-balance'),
     tone: BullPatternTone.arkBlue,
-    title: copy.title,
-    onBack: onBack,
-    onSettings: onSettings,
-    settingsTooltip: copy.walletArkSettings,
     child: WalletDetailBalanceCard.fieldManual(
       balanceText: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
@@ -235,11 +223,7 @@ class ArkAccountPage extends StatelessWidget {
               formattedAmount: fiat,
               hideAmounts: false,
               style: context.bullType.body,
-              color: Color.lerp(
-                context.bull.onSurfaceInkMuted,
-                context.bull.onPrimary,
-                .58,
-              ),
+              color: context.bull.walletHeroMuted,
             ),
           ),
         ),

@@ -5,9 +5,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 
 class TxsSyncingIndicator extends StatelessWidget {
-  const TxsSyncingIndicator({super.key, this.fieldManual = false});
-
-  final bool fieldManual;
+  const TxsSyncingIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,10 +15,7 @@ class TxsSyncingIndicator extends StatelessWidget {
 
     return WalletHistorySyncIndicator(
       isSyncing: isSyncing,
-      fieldManual: fieldManual,
-      label: fieldManual
-          ? context.loc.transactionListLoadingTransactions
-          : null,
+      label: context.loc.transactionListLoadingTransactions,
     );
   }
 }
