@@ -15,6 +15,8 @@ void main() {
     bool unavailable = false,
     bool hidden = false,
     bool longHistory = false,
+    String walletName = 'Savings',
+    double textScale = 1,
     double topInset = 0,
     AppThemeType theme = AppThemeType.light,
     VoidCallback? onSettings,
@@ -31,6 +33,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigator,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
         theme: AppTheme.themeData(theme),
         localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: BullUiLocalizations.supportedLocales,
@@ -48,7 +55,7 @@ void main() {
           writeUnit: (_) async => true,
           child: WalletDetailPage(
             wallet: (
-              name: 'Savings',
+              name: walletName,
               balanceSat: loading || unavailable ? null : 21000,
               isLoading: loading,
               isLiquid: false,
@@ -248,6 +255,32 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Confirmed')), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('a long wallet name is ellipsized at 200% text', (tester) async {
+    const name = 'My long-term savings wallet for several financial goals';
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, walletName: name, textScale: 2);
+      final title = tester.widget<Text>(find.text(name.toUpperCase()));
+      expect(title.maxLines, 1);
+      expect(title.overflow, TextOverflow.ellipsis);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('a masked balance has a readable semantic value', (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, hidden: true);
+      final balance = find.bySemanticsLabel('Show this amount in BTC');
+      expect(tester.getSemantics(balance).value, 'Amount hidden');
     } finally {
       semantics.dispose();
     }

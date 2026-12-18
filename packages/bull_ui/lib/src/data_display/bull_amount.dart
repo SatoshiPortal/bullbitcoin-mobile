@@ -190,6 +190,7 @@ class _BullAmountState extends State<BullAmount> {
     }
     return BullAmountUnitToggle(
       text: text,
+      semanticValue: hidden ? l10n.amountHiddenSemantics : null,
       unit: unit,
       style: widget.style,
       color: widget.color,

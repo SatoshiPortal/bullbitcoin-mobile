@@ -62,5 +62,6 @@
   "setupHeader": "Configurer",
   "setupStorageChip": "STOCKAGE",
   "setupWalletChip": "PORTEFEUILLE",
-  "amountFlipTo": "Saisir le montant en {currency}"
+  "amountFlipTo": "Saisir le montant en {currency}",
+  "amountHiddenSemantics": "Montant masqué"
 }
