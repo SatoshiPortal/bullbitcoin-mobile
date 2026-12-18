@@ -85,4 +85,38 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
     verify(() => cubit.exportCsv(start: null, end: null)).called(1);
   });
+
+  testWidgets('history View top-bar export opens ExportTransactionsSheet', (
+    tester,
+  ) async {
+    final historyCubit = _HistoryCubit();
+    final exportCubit = _ExportCubit();
+    when(() => historyCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => historyCubit.state)
+        .thenReturn(const TransactionsState(transactions: []));
+    when(() => exportCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => exportCubit.state)
+        .thenReturn(const ExportTransactionsState.initial());
+    when(() => exportCubit.close()).thenAnswer((_) async {});
+    when(() => exportCubit.exportCsv(start: null, end: null))
+        .thenAnswer((_) async {});
+    await tester.pumpWidget(
+      app(
+        BlocProvider<TransactionsCubit>.value(
+          value: historyCubit,
+          child: TransactionsView(
+            refreshWallets: (_) async {},
+            createExportCubit: () => exportCubit,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Export CSV'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExportTransactionsSheet), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+    verify(() => exportCubit.exportCsv(start: null, end: null)).called(1);
+  });
 }

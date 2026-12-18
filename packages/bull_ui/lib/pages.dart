@@ -23,7 +23,7 @@ export 'pages/accounts/wallet_details_page.dart'
 export 'pages/accounts/wallet_discovery_control.dart'
     show WalletDiscoveryControl;
 export 'pages/activity/export_transactions_page.dart'
-    show ExportDateFieldData, ExportTransactionsPage;
+    show ExportDateFieldData, ExportTransactionsPage, ExportTransactionsSheet;
 export 'pages/activity/pending_transaction_page.dart'
     show
         TransactionPaymentStatusData,
