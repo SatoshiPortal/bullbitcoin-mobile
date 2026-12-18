@@ -54,16 +54,19 @@ jobs:
           df -h /
 
       - name: Flutter setup
+        id: setup
         uses: ./.github/actions/flutter-setup
         with:
           cargo-cache: 'true'
 
-      # The composite only restores pub and Cargo; this workflow is their single writer, on develop where every PR can read them. Keep paths and keys in sync with the restore steps in .github/actions/flutter-setup/action.yml. An existing key only logs a warning.
+      # The composite only restores caches and computes their canonical keys;
+      # this workflow is the single writer on develop, skipping saves when exact hits exist.
       - name: Save pub cache
+        if: ${{ steps.setup.outputs.pub-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          key: ${{ steps.setup.outputs.pub-cache-key }}
 
       # Cargo fetches sources only when a Native Assets hook compiles Rust; a warm hook cache can skip that, leaving nothing to save.
       - name: Check Cargo sources
@@ -74,18 +77,17 @@ jobs:
           fi
 
       - name: Save Cargo cache
-        if: ${{ steps.cargo.outputs.present == 'true' }}
+        if: ${{ steps.cargo.outputs.present == 'true' && steps.setup.outputs.cargo-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: cargo-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/rust/Cargo.lock', 'packages/onion/rust/Cargo.lock') }}
+          key: ${{ steps.setup.outputs.cargo-cache-key }}
 
-      # The composite only RESTORES the build_runner cache (PR jobs must never
-      # save — quota); this workflow is the single writer. Keep path + key in
-      # sync with the restore step in .github/actions/flutter-setup/action.yml.
+      # Reuse the daily key computed in the composite action.
       - name: Save build_runner cache
+        if: ${{ steps.setup.outputs.buildrunner-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -98,10 +100,11 @@ jobs:
             **/*.gr.dart
             **/*.config.dart
             !packages/bull_ui_catalogue/lib/main.directories.g.dart
-          key: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}-${{ github.sha }}
+          key: ${{ steps.setup.outputs.buildrunner-cache-key }}
 
-      # Same paths and key as the restore step in the flutter-setup action.
+      # Reuse the content-addressed key computed in the composite action so warm hook hits are not re-uploaded.
       - name: Save Native Assets hook outputs
+        if: ${{ steps.setup.outputs.hooks-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -110,4 +113,4 @@ jobs:
             .dart_tool/hooks_runner/*/*/hook.dill.d
             .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
             .dart_tool/hooks_runner/shared/*/build/download-*/*.so
-          key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/rust/Cargo.lock', 'packages/onion/rust/Cargo.lock') }}-${{ github.sha }}
+          key: ${{ steps.setup.outputs.hooks-cache-key }}
