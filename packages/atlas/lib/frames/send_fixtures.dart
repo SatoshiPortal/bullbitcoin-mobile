@@ -21,6 +21,7 @@ const sendDemoInvoice =
 const sendDemoInvoiceSats = 1000;
 
 const sendDemoAmount = 250000;
+const sendDemoNote = 'Coffee';
 const sendDemoExplorerUrl =
     'https://explorer.invalid/address/$sendDemoBitcoinAddress';
 
@@ -84,7 +85,6 @@ enum SendAmountFixture {
     confirmVariant: 'confirm',
     walletId: demoBitcoinWalletId,
     address: sendDemoBitcoinAddress,
-    explorerUrl: sendDemoExplorerUrl,
     sats: sendDemoAmount,
     debitSat: 251240,
     feeSat: 1240,
@@ -156,7 +156,6 @@ enum SendAmountFixture {
   final String? confirmVariant;
   final String walletId;
   final String address;
-  final String? explorerUrl;
   final int sats;
   final int? debitSat;
   final int? feeSat;
@@ -181,7 +180,6 @@ enum SendAmountFixture {
     required this.showSettings,
     required this.showMax,
     this.confirmVariant,
-    this.explorerUrl,
     this.debitSat,
     this.feeSat,
     this.feeComponents = const [],

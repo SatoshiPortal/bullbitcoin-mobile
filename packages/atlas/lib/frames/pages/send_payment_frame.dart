@@ -1,16 +1,19 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
-import 'package:atlas/viewer/field_manual_send_preview.dart';
+import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show SendRouteArgs;
+import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
+
+void _inert() {}
 
 class SendPaymentFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -131,11 +134,7 @@ class SendPaymentFrame extends StatelessWidget {
     return _payment(
       context,
       fixture: fixture,
-      recipient: _addressText(
-        context,
-        fixture.address,
-        explorerUrl: fixture.explorerUrl,
-      ),
+      recipient: const WalletEmptySlot(),
       ready: true,
       showSettings: fixture.showSettings,
       showMax: fixture.showMax,
@@ -166,21 +165,47 @@ class SendPaymentFrame extends StatelessWidget {
     required VoidCallback onBack,
     VoidCallback? onConsolidate,
   }) {
+    final demo = AtlasWalletScope.of(context);
+    final wallet = demoWallet(fixture.walletId);
     return AtlasAmountPreview(
       key: ValueKey((fixture.amountVariant, ready)),
       initialSat: fixture.sats,
       editable: true,
-      builder: (controller) => previewSendPaymentPage(
-        context,
-        fixture: fixture,
+      builder: (controller) => SendPaymentPage(
         recipient: recipient,
-        controller:
-            controller ?? (throw StateError('Missing preview controller')),
+        amount: (
+          canonicalUnit: BitcoinUnit.sats,
+          controller:
+              controller ?? (throw StateError('Missing preview controller')),
+          currencyCode: demo.currency,
+          currencies: sendDemoCurrencies,
+          isLiquid: fixture.liquid,
+          fixedByRequest: fixture.invoice,
+          issue: null,
+          focusNode: null,
+          onEntryChanged: null,
+          isMax: false,
+          maxLoading: false,
+          maxAmountSat: null,
+        ),
+        balanceSat: wallet?.sats,
+        unit: demo.unit,
+        onUnitChanged: (unit) => demo.unit = unit,
+        recipientAddress: ready ? fixture.address : null,
+        walletId: wallet?.id,
+        wallets: [
+          for (final source in sendWalletChoices)
+            (id: source.id, label: source.title, liquid: source.liquid),
+        ],
+        onWalletChanged: null,
         onConsolidate: onConsolidate,
-        ready: ready,
+        isBusy: false,
+        recipientReady: ready,
         showMax: showMax,
         showSettings: showSettings,
         onBack: onBack,
+        onSettings: _inert,
+        onMax: showMax ? _inert : null,
         onContinue: onContinue,
       ),
     );
@@ -219,10 +244,51 @@ class SendPaymentFrame extends StatelessWidget {
     );
   }
 
-  PaymentReviewPage _confirm(BuildContext context, SendAmountFixture fixture) =>
-      previewPaymentReview(
-        context,
-        fixture,
-        onBack: () => _select(context, fixture.amountVariant),
-      );
+  PaymentReviewPage _confirm(BuildContext context, SendAmountFixture fixture) {
+    final demo = AtlasWalletScope.of(context);
+    return PaymentReviewPage(
+      unit: demo.unit,
+      loading: false,
+      working: false,
+      warnings: fixture.warnings,
+      onUnitTap: () => demo.unit = demo.unit == BitcoinUnit.btc
+          ? BitcoinUnit.sats
+          : BitcoinUnit.btc,
+      data: PaymentReviewData(
+        recipientSat: fixture.sats,
+        debitSat: fixture.debitSat,
+        feeSat: fixture.feeSat,
+        estimated: false,
+        awaitingAmounts: false,
+        lightning: fixture.invoice,
+        multipleRecipients: false,
+        isSelfTransfer: false,
+        recipients: [
+          (
+            value: fixture.address,
+            amountSat: null,
+            conversion: null,
+            onOpen: fixture.invoice
+                ? null
+                : (title) => showAtlasIdentifier(
+                    context,
+                    title: title,
+                    value: fixture.address,
+                  ),
+          ),
+        ],
+        walletLabel: demoWallet(fixture.walletId)?.title,
+        note: sendDemoNote,
+        fiat: (currency: demo.currency, rate: demoWalletPrice(demo.currency)),
+        reference: fixture.reference,
+        feeComponents: fixture.feeComponents,
+        feePriority: fixture.feePriority,
+        swapFeeSheet: fixture.invoice,
+        lightningSwapExplanation: fixture.invoice,
+      ),
+      onNote: _inert,
+      onBack: () => _select(context, fixture.amountVariant),
+      footer: const PaymentReviewAction(kind: .confirm, onPressed: null),
+    );
+  }
 }

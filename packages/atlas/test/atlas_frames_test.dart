@@ -2341,7 +2341,11 @@ void main() {
         );
         expect(recipient.value, address);
         expect(recipient.validAddress, isNotNull);
-        if (invoice) expect(recipient.kind, contains('1,000'));
+        if (invoice) {
+          expect(recipient.kind, SendDestinationKind.lightningInvoice);
+          expect(recipient.amountSat, sendDemoInvoiceSats);
+          expect(find.text('Lightning invoice · 1,000 sats'), findsOneWidget);
+        }
         await tester.tap(
           find.byWidgetPredicate(
             (widget) => widget is BullButton && widget.label == 'Continue',
