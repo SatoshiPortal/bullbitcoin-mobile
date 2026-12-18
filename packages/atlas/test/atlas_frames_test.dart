@@ -310,12 +310,9 @@ void main() {
   });
 
   for (final id in [
-    'accounts-wallet',
     'activity-list',
     'activity-exchange',
     'accounts-coins',
-    'tools-sp-wallet-detail',
-    'ark-account',
     'ark-exits',
     'exchange-dashboard',
     'activity-pending',
@@ -330,7 +327,6 @@ void main() {
     ) async {
       tester.view.padding = const FakeViewPadding(top: 24);
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
-      if (id == 'accounts-wallet') await tester.pumpAndSettle();
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
       );
@@ -379,6 +375,50 @@ void main() {
         tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
         isTrue,
       );
+
+      await tester.pumpAndSettle();
+      await shown;
+    });
+  }
+
+  for (final id in [
+    'accounts-wallet',
+    'tools-sp-wallet-detail',
+    'ark-account',
+  ]) {
+    testWidgets('$id refreshes with the mark but no top bar line', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      if (id == 'accounts-wallet') await tester.pumpAndSettle();
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      final shown = indicator.show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final lines = find.byType(LinearProgressIndicator).evaluate().where((
+        element,
+      ) {
+        // A page's own progress (header validation, history sync) stays.
+        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
+                null ||
+            element
+                    .findAncestorWidgetOfExactType<
+                      WalletHistorySyncIndicator
+                    >() !=
+                null) {
+          return false;
+        }
+        final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
+        return fade == null || fade.opacity.value > 0;
+      });
+      expect(lines, isEmpty);
+      expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+      expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
 
       await tester.pumpAndSettle();
       await shown;
@@ -1530,7 +1570,7 @@ void main() {
       tester
           .widgetList<BullShortcut>(find.byType(BullShortcut))
           .map((action) => action.label),
-      ['History', 'Swap', 'Support', 'More'],
+      ['Activity', 'Swap', 'Support', 'More'],
     );
     final bar = find.byType(BullShortcutBar);
     final rect = tester.getRect(bar);
@@ -1541,16 +1581,17 @@ void main() {
         .map((action) => tester.getSize(find.byWidget(action)).width);
     expect(widths.toSet(), hasLength(1));
 
-    expect(find.text('1,665,000 sats'), findsOneWidget);
-    expect(find.text('1,531.80 USD'), findsOneWidget);
+    expect(find.text('1,665,000'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
+    expect(find.text('1,531.80 USD', findRichText: true), findsOneWidget);
     final rows = find.byType(WalletCard);
     expect(
       tester
           .widgetList<WalletCard>(rows)
           .map((card) => (card.title, card.description, card.balanceSat)),
       [
-        ('Secure Bitcoin', 'Bitcoin network', 1248000),
-        ('Instant payments', 'Liquid and Lightning', 375000),
+        ('Secure Bitcoin', null, 1248000),
+        ('Instant payments', null, 375000),
         ('Cold storage', 'Watch-Only', 42000),
       ],
     );
@@ -1575,8 +1616,9 @@ void main() {
     await tester.tap(find.text('Hide'));
     await tester.pumpAndSettle();
     expect(more, findsNothing);
-    expect(find.text('1,665,000 sats'), findsNothing);
-    expect(find.text('** USD'), findsNWidgets(4));
+    expect(find.text('1,665,000'), findsNothing);
+    expect(find.text('**'), findsNWidgets(4));
+    expect(find.text('** USD', findRichText: true), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1850,7 +1892,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     final byDay = tester
         .widget<TransactionHistoryPage>(find.byType(TransactionHistoryPage))

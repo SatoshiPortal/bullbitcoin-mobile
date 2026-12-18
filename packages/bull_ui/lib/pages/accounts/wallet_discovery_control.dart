@@ -17,11 +17,29 @@ class WalletDiscoveryControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BullButton.primary(label: label, onPressed: running ? null : onScan),
-      BullFadingLinearProgress(trigger: running),
-      if (message case final status?)
-        BullText(status, style: context.bullType.body),
+      BullButton.secondary(
+        label: label,
+        uppercase: true,
+        onPressed: running ? null : onScan,
+      ),
+      const Gap(BullSpacing.xs),
+      BullFadingLinearProgress(
+        trigger: running,
+        backgroundColor: context.bull.surface,
+        foregroundColor: context.bull.primary,
+      ),
+      if (message case final status?) ...[
+        const Gap(BullSpacing.xs),
+        BullText(
+          status,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     ],
   );
 }

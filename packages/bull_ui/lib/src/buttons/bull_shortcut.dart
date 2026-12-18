@@ -233,7 +233,7 @@ class BullShortcutBar extends StatelessWidget {
           ],
         ),
         child: Material(
-          color: dark ? colors.background : colors.surface,
+          color: dark ? colors.background : colors.cardBackground,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: radius,

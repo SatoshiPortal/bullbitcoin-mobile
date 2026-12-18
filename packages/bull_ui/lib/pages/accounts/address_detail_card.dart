@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmount, BullThemeX, BullTypographyX, Gap;
+    show BullAmount, BullSpacing, BullThemeX, BullTypographyX, Gap;
 import 'package:material_ui/material_ui.dart';
 
 class AddressDetailCard extends StatelessWidget {
@@ -21,45 +21,59 @@ class AddressDetailCard extends StatelessWidget {
   final Widget? labels;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16.0),
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final metaStyle = context.bullType.caption.copyWith(
+      color: colors.textMuted,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.md),
       child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            usageLabel,
-            style: context.bullType.body.copyWith(
-              color: context.bull.onSurface,
-            ),
-          ),
-          const Gap(8),
-          address,
-          const Gap(8),
-          Text(
-            indexLabel,
-            style: context.bullType.body.copyWith(
-              color: context.bull.textMuted,
-            ),
-          ),
-          const Gap(8),
           Row(
             children: [
-              Text(
-                balanceLabel,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.textMuted,
+              Expanded(
+                child: Wrap(
+                  spacing: BullSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      indexLabel,
+                      style: metaStyle.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.text,
+                      ),
+                    ),
+                    ExcludeSemantics(child: Text('·', style: metaStyle)),
+                    Text(usageLabel, style: metaStyle),
+                  ],
                 ),
               ),
-              balance,
+              const Gap(BullSpacing.sm),
+              Flexible(
+                flex: 0,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Semantics(label: balanceLabel, child: balance),
+                  ),
+                ),
+              ),
             ],
           ),
-          if (labels case final tags?) ...[const Gap(8), tags],
+          const Gap(BullSpacing.xs),
+          address,
+          if (labels case final tags?) ...[const Gap(BullSpacing.xs), tags],
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AddressDetailBalance extends StatelessWidget {
@@ -70,7 +84,11 @@ class AddressDetailBalance extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BullAmount.signedSats(
     balanceSat,
-    style: context.bullType.body.copyWith(color: context.bull.textMuted),
+    style: context.bullType.body.copyWith(
+      color: context.bull.text,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
     interactive: false,
   );
 }

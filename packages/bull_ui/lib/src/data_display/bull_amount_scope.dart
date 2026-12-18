@@ -297,3 +297,60 @@ class _AmountScopeData extends InheritedWidget {
       data.snapshot != oldWidget.data.snapshot ||
       data.generation != oldWidget.data.generation;
 }
+
+/// Shares a temporary local unit toggle (BTC ↔ sats) across every [BullAmount]
+/// inside a screen (e.g. Home total balance + wallet rows) without writing
+/// user preferences. Clears automatically whenever the global default unit
+/// changes.
+class BullAmountLocalUnitScope extends StatefulWidget {
+  const BullAmountLocalUnitScope({super.key, required this.child});
+
+  final Widget child;
+
+  static ({BitcoinUnit? unit, ValueChanged<BitcoinUnit> setUnit})? maybeOf(
+    BuildContext context,
+  ) => context
+      .dependOnInheritedWidgetOfExactType<_LocalAmountUnitData>()
+      ?.binding;
+
+  @override
+  State<BullAmountLocalUnitScope> createState() =>
+      _BullAmountLocalUnitScopeState();
+}
+
+class _BullAmountLocalUnitScopeState extends State<BullAmountLocalUnitScope> {
+  BitcoinUnit? _override;
+  BitcoinUnit? _defaultUnit;
+  int? _generation;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = BullAmountScope.maybeOf(context);
+    final unit = scope?.snapshot.unit;
+    final generation = scope?.generation;
+    if (unit != _defaultUnit || generation != _generation) {
+      _override = null;
+    }
+    _defaultUnit = unit;
+    _generation = generation;
+  }
+
+  void _setUnit(BitcoinUnit unit) => setState(() => _override = unit);
+
+  @override
+  Widget build(BuildContext context) => _LocalAmountUnitData(
+    binding: (unit: _override, setUnit: _setUnit),
+    child: widget.child,
+  );
+}
+
+class _LocalAmountUnitData extends InheritedWidget {
+  const _LocalAmountUnitData({required this.binding, required super.child});
+
+  final ({BitcoinUnit? unit, ValueChanged<BitcoinUnit> setUnit}) binding;
+
+  @override
+  bool updateShouldNotify(_LocalAmountUnitData oldWidget) =>
+      oldWidget.binding.unit != binding.unit;
+}

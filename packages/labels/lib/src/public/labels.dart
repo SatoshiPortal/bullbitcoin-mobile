@@ -189,18 +189,26 @@ class Labels {
     return result.map((labels) => labels.map(_toLabel).toList());
   }
 
-  /// Distinct label strings. Receive callers must pass [LabelType.address]
-  /// because BIP-21 messages are visible to the payer.
+  /// Distinct label strings ranked by descending usage frequency. Receive
+  /// callers must pass [LabelType.address] because BIP-21 messages are visible
+  /// to the payer.
   Future<Result<Set<String>, LabelFailure>> suggestions({
     LabelType? type,
   }) async {
     final result = await fetch();
-    return result.map(
-      (labels) => labels
-          .where((label) => type == null || label.type == type)
-          .map((label) => label.label)
-          .toSet(),
-    );
+    return result.map((labels) {
+      final counts = <String, int>{};
+      for (final label in labels) {
+        if (type != null && label.type != type) continue;
+        counts.update(label.label, (count) => count + 1, ifAbsent: () => 1);
+      }
+      final ranked = counts.entries.toList()
+        ..sort((a, b) {
+          final byCount = b.value.compareTo(a.value);
+          return byCount != 0 ? byCount : a.key.compareTo(b.key);
+        });
+      return {for (final entry in ranked) entry.key};
+    });
   }
 
   Future<Result<Label, LabelFailure>> store(NewLabel label) async {

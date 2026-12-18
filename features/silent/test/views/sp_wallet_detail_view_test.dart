@@ -443,7 +443,7 @@ void main() {
     expect(find.textContaining('null'), findsNothing);
   });
 
-  testWidgets('a pull shows just one line during scan and header validation', (
+  testWidgets('a pull keeps the scan and header lines without adding one', (
     tester,
   ) async {
     final notifications = StreamController<SpNotification>.broadcast();
@@ -480,16 +480,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(progress, findsOneWidget);
-    expect(visible, findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('bull-refresh-progress')),
-        matching: progress,
-      ),
-      findsOneWidget,
-    );
-    expect(tester.widget<LinearProgressIndicator>(progress).value, isNull);
+    // The Silent wallet home has no refresh line of its own, so its scan and
+    // header validation lines stay the only progress shown during a pull.
+    expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
+    expect(progress, findsNWidgets(2));
+    expect(visible, findsNWidgets(2));
     await tester.pumpAndSettle();
     await shown;
   });

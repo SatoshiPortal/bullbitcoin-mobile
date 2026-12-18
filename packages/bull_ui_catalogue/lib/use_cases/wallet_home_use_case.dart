@@ -1,5 +1,4 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -44,12 +43,11 @@ Widget walletHomeUseCase(BuildContext context) {
           unavailableLabel: 'Balance unavailable',
           rows: [
             (
+              kind: WalletCardKind.bitcoin,
               title: 'Bitcoin wallet',
-              description: 'Bitcoin network',
-              tagColor: context.appColors.onTertiary,
+              description: null,
               balanceSat: loading ? null : 2950000,
               isSyncing: loading,
-              fiat: null,
             ),
           ],
           onSelectWallet: (_) {},

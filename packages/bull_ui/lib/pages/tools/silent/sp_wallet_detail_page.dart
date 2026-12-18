@@ -140,6 +140,7 @@ class SpWalletDetailPage extends StatelessWidget {
         top: false,
         child: BullPullableBody(
           onRefresh: onRefresh,
+          showProgress: false,
           slowPlane: WalletDetailHero(
             tone: BullPatternTone.bitcoin,
             child: balance,

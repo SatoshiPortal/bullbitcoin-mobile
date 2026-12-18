@@ -1,115 +1,164 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullFadingLinearProgress,
-        BullShapesX,
+        BullShimmerLine,
         BullSizes,
+        BullSpacing,
+        BullThemeX,
+        BullTypographyX,
+        BullUiLocalizations,
+        BullWalletBadge,
+        BullWalletBadgeKind,
         Gap,
-        BullTypographyX;
+        bullDateLocale,
+        bullSatsMagnitude;
+import 'package:material_ui/material_ui.dart';
 
-/// The host can provide a quote styled to match the second line of a card.
-typedef WalletCardFiatBuilder = Widget Function(
-  BuildContext context,
-  TextStyle? style,
-  Color color,
-);
+/// Backward-compatible alias for [BullWalletBadgeKind].
+typedef WalletCardKind = BullWalletBadgeKind;
 
+/// Flat Field Manual wallet row used on Home and wallet pickers.
+///
+/// Renders loaded, syncing (`balanceSat == null && isSyncing`), and unavailable
+/// (`balanceSat == null && !isSyncing`) states with the exact same badge and
+/// hairline row geometry.
 class WalletCard extends StatelessWidget {
   const WalletCard({
     super.key,
-    required this.tagColor,
+    required this.kind,
     required this.title,
-    required this.description,
+    this.description,
     required this.balanceSat,
+    this.unavailableLabel,
     this.onTap,
     this.isSyncing = false,
-    this.fiat,
   });
 
-  final Color tagColor;
+  final BullWalletBadgeKind kind;
   final String title;
-  final String description;
-  final int balanceSat;
+  final String? description;
+  final int? balanceSat;
+  final String? unavailableLabel;
   final bool isSyncing;
-  final WalletCardFiatBuilder? fiat;
   final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bodyStyle = context.bullType.body.copyWith(
-      fontWeight: FontWeight.w500,
+    final colors = context.bull;
+    final titleStyle = context.bullType.body.copyWith(
+      fontWeight: FontWeight.w600,
+      color: colors.text,
     );
-    final label = context.bullType.caption;
-    final accent = context.appColors.secondary;
-    final muted = context.appColors.onSurfaceVariant;
-    final card = InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(context.bullShapes.card),
-      child: Material(
-        elevation: 2,
-        shadowColor: context.appColors.onSurface.withValues(alpha: 0.5),
-        color: context.appColors.walletCardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          side: BorderSide(color: context.appColors.cardBorder),
-        ),
-        child: Container(
+    final amountStyle = context.bullType.body.copyWith(
+      fontWeight: FontWeight.w700,
+      color: colors.text,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final subtitleStyle = context.bullType.caption.copyWith(
+      color: colors.textMuted,
+    );
+    final subtitle = description;
+    final balance = balanceSat;
+    final row = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
-          decoration: BoxDecoration(
-            color: context.appColors.walletCardBackground,
-            border: Border(left: BorderSide(color: tagColor, width: 4)),
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-          ),
           child: Stack(
-            // Centres the content once the minimum height exceeds it.
             alignment: AlignmentDirectional.centerStart,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                  horizontal: BullSpacing.page,
+                  vertical: 14,
                 ),
                 child: Row(
-                  mainAxisAlignment: .spaceBetween,
                   children: [
+                    BullWalletBadge(kind: kind),
+                    const Gap(14),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: .start,
-                        mainAxisAlignment: .center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          _line(
-                            context,
+                          Text(
                             title,
-                            bodyStyle,
-                            accent,
-                            BullAmount.signedSats(
-                              balanceSat,
-                              interactive: false,
-                              style: bodyStyle,
-                              color: accent,
+                            style: titleStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (balance == null && isSyncing) ...[
+                            const Gap(4),
+                            const Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: BullShimmerLine(width: 120),
                             ),
-                          ),
-                          const Gap(4),
-                          _line(
-                            context,
-                            description,
-                            label,
-                            muted,
-                            fiat?.call(context, label, muted),
-                          ),
+                          ] else if (balance == null &&
+                              unavailableLabel != null) ...[
+                            const Gap(2),
+                            Text(
+                              unavailableLabel!,
+                              style: subtitleStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ] else if (subtitle != null &&
+                              subtitle.isNotEmpty) ...[
+                            const Gap(2),
+                            Text(
+                              subtitle,
+                              style: subtitleStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                    const Gap(8),
-                    Icon(
-                      Icons.chevron_right,
-                      color: context.appColors.onSurfaceVariant,
-                      size: 24,
-                    ),
+                    if (balance != null) ...[
+                      const Gap(12),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: BullAmount.signedSats(
+                            balance,
+                            interactive: false,
+                            contentBuilder: (context, unit, hidden) {
+                              final magnitude = bullSatsMagnitude(
+                                balance,
+                                unit,
+                                bullDateLocale(context),
+                              );
+                              return Text(
+                                hidden ? '**' : magnitude,
+                                semanticsLabel: hidden
+                                    ? BullUiLocalizations.of(context)
+                                          .amountHiddenSemantics
+                                    : '$magnitude ${unit.code}',
+                                style: amountStyle,
+                                maxLines: 1,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: BullSpacing.page,
+                right: BullSpacing.page,
+                child: Divider(height: 1, thickness: 1, color: colors.border),
               ),
               Positioned(
                 bottom: 0,
@@ -118,8 +167,8 @@ class WalletCard extends StatelessWidget {
                 child: BullFadingLinearProgress(
                   trigger: isSyncing,
                   backgroundColor: context.appColors.transparent,
-                  foregroundColor: context.appColors.secondary,
-                  height: 3.0,
+                  foregroundColor: colors.primary,
+                  height: 2.5,
                 ),
               ),
             ],
@@ -128,45 +177,9 @@ class WalletCard extends StatelessWidget {
       ),
     );
     return onTap == null
-        ? card
+        ? row
         : MergeSemantics(
-            child: Semantics(button: true, enabled: true, child: card),
+            child: Semantics(button: true, enabled: true, child: row),
           );
   }
-
-  // A long label gives way to the balance, and a balance too wide for the
-  // card scales down rather than overflowing it. The cap follows the screen,
-  // not a LayoutBuilder: cards sit in intrinsic-height columns, which cannot
-  // measure a LayoutBuilder.
-  Widget _line(
-    BuildContext context,
-    String text,
-    TextStyle? style,
-    Color color,
-    Widget? trailing,
-  ) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          text,
-          style: style?.copyWith(color: color),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      if (trailing != null) ...[
-        const Gap(4),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.5,
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: trailing,
-          ),
-        ),
-      ],
-    ],
-  );
 }

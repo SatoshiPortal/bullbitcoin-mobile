@@ -74,6 +74,7 @@ class WalletDetailPage extends StatelessWidget {
             Builder(
               builder: (context) => WalletRefreshBody.pullOnly(
                 onRefresh: () => onRefresh(context),
+                showProgress: false,
                 slowPlane: WalletDetailHero(
                   tone: _tone,
                   child: balanceCard(context),

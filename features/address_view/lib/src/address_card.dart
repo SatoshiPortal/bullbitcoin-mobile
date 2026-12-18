@@ -32,8 +32,13 @@ class AddressCard extends StatelessWidget {
     balanceLabel: context.loc.addressCardBalanceLabel,
     address: AddressViewer(
       address,
-      style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
-      color: context.bull.primary,
+      style: context.bullType.body.copyWith(
+        fontWeight: FontWeight.w500,
+        decoration: TextDecoration.underline,
+        decorationStyle: TextDecorationStyle.dotted,
+        decorationColor: context.bull.primaryText,
+      ),
+      color: context.bull.primaryText,
     ),
     balance: AddressDetailBalance(balanceSat: balanceSat),
     labels: labels.isEmpty ? null : LabelsWidget(labels: labels),

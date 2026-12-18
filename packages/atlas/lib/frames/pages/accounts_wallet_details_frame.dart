@@ -48,7 +48,7 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
         copyLabel: 'Copy',
         copiedMessage: 'Copied to clipboard',
         fields: [
-          (label: 'Wallet fingerprint', value: 'b011b011', copyable: false),
+          (label: 'Wallet fingerprint', value: 'b011b011', copyable: true),
           (label: 'Pubkey', value: xpub, copyable: true),
           (
             label: 'Descriptor',

@@ -31,10 +31,10 @@ class WalletRefreshBody extends StatefulWidget {
     required this.onRefresh,
     required this.slivers,
     this.slowPlane,
+    this.showProgress = true,
   }) : isRefreshing = false,
        waitForRefresh = onRefresh,
        pinSlowPlane = false,
-       showProgress = true,
        bottomInset = 0;
 
   @override

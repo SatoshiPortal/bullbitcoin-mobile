@@ -1,20 +1,22 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullAmount,
-        BullHeaderBackground,
+        BullPatternBackground,
+        BullPatternScrim,
+        BullPatternTone,
         BullShortcutBar,
         BullShimmerBox,
-        BullTypographyX,
+        BullSpacing,
+        BullThemeX,
         Gap;
+import 'package:material_ui/material_ui.dart';
+
+import 'wallet_detail_balance_amount.dart';
 
 class WalletHomeTopSection extends StatelessWidget {
   const WalletHomeTopSection({
     super.key,
     required this.actions,
-    this.background,
-    this.darkBackground,
     required this.totalSat,
     required this.isLoading,
     required this.hideAmounts,
@@ -26,11 +28,6 @@ class WalletHomeTopSection extends StatelessWidget {
   });
 
   final Widget actions;
-  final ImageProvider? background;
-
-  /// Shown instead of [background] in a dark theme, when given.
-  final ImageProvider? darkBackground;
-
   final int? totalSat;
   final bool isLoading;
   final bool? hideAmounts;
@@ -64,16 +61,34 @@ class WalletHomeTopSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.bull.onSurfaceFixed;
     return Stack(
       children: [
-        if (background case final image?)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: _actionsOverhang(context),
-            child: BullHeaderBackground(image, darkImage: darkBackground),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: _actionsOverhang(context),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, .6, 1],
+                colors: [
+                  ink.withValues(alpha: .92),
+                  ink.withValues(alpha: .55),
+                  ink.withValues(alpha: .15),
+                ],
+              ),
+            ),
+            child: const BullPatternBackground(
+              tone: BullPatternTone.bitcoin,
+              scrim: BullPatternScrim.none,
+            ),
           ),
+        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -136,36 +151,34 @@ class WalletHomeTopSection extends StatelessWidget {
 
   Widget _amounts(BuildContext context) {
     final total = totalSat;
-    return Column(
+    return SizedBox(
       key: const ValueKey('amounts'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Gap(_balanceTopSpacing),
-        if (isLoading || hideAmounts == null)
-          const BullShimmerBox(
-            width: 200,
-            height: 40,
-            padding: EdgeInsets.zero,
-            margin: EdgeInsets.zero,
-          )
-        else if (total == null)
-          // A balance still being produced is loading, never a failure: the
-          // header does not report errors, the home warnings do.
-          const BullShimmerBox(
-            width: 200,
-            height: 40,
-            padding: EdgeInsets.zero,
-            margin: EdgeInsets.zero,
-          )
-        else
-          BullAmount.signedSats(
-            total,
-            forceHideAmounts: hideAmounts == true,
-            style: context.bullType.headline,
-            color: context.appColors.onPrimary,
-          ),
-        if (fiat case final quote?) ...[const Gap(6), quote],
-      ],
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Gap(_balanceTopSpacing),
+            if (isLoading || hideAmounts == null || total == null)
+              // A balance still being produced is loading, never a failure: the
+              // header does not report errors, the home warnings do.
+              const BullShimmerBox(
+                width: 200,
+                height: 40,
+                padding: EdgeInsets.zero,
+                margin: EdgeInsets.zero,
+              )
+            else
+              WalletDetailBalanceAmount(
+                balanceSat: total,
+                forceHideAmounts: hideAmounts == true,
+              ),
+            if (fiat case final quote?) ...[const Gap(4), quote],
+          ],
+        ),
+      ),
     );
   }
 }

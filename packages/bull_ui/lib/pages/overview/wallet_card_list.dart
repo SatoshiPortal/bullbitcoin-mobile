@@ -1,15 +1,15 @@
-import 'package:bull_ui/bull_ui.dart' show BullShimmerLine, BullSizes, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show BullSpacing, BullThemeX, BullWalletBadgeKind;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_card.dart';
 
 typedef WalletCardData = ({
-  Color tagColor,
+  BullWalletBadgeKind kind,
   String title,
-  String description,
+  String? description,
   int? balanceSat,
   bool isSyncing,
-  WalletCardFiatBuilder? fiat,
 });
 
 class WalletCardList extends StatelessWidget {
@@ -33,22 +33,29 @@ class WalletCardList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = [...rows, ?silent];
+    if (cards.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding:
-          padding ??
-          const EdgeInsets.fromLTRB(
-            13,
-            BullSizes.homeCardGap,
-            13,
-            BullSizes.homeCardGap,
-          ),
+      padding: padding ?? const EdgeInsets.only(top: BullSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, row) in cards.indexed) ...[
-            if (index > 0) const Gap(BullSizes.homeCardGap),
-            _card(row, _onTap(index)),
-          ],
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: BullSpacing.page,
+            endIndent: BullSpacing.page,
+            color: context.bull.border,
+          ),
+          for (final (index, row) in cards.indexed)
+            WalletCard(
+              kind: row.kind,
+              title: row.title,
+              description: row.description,
+              balanceSat: row.balanceSat,
+              unavailableLabel: unavailableLabel,
+              isSyncing: row.isSyncing,
+              onTap: _onTap(index),
+            ),
         ],
       ),
     );
@@ -59,28 +66,4 @@ class WalletCardList extends StatelessWidget {
     final select = onSelectWallet;
     return select == null ? null : () => select(index);
   }
-
-  Widget _card(WalletCardData row, VoidCallback? onTap) =>
-      switch (row.balanceSat) {
-        final balance? => WalletCard(
-          tagColor: row.tagColor,
-          title: row.title,
-          description: row.description,
-          balanceSat: balance,
-          isSyncing: row.isSyncing,
-          fiat: row.fiat,
-          onTap: onTap,
-        ),
-        null => ListTile(
-          title: Text(row.title),
-          // A wallet being synced has no readable balance yet; that is not a failure.
-          subtitle: row.isSyncing
-              ? const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: BullShimmerLine(width: 120),
-                )
-              : Text(unavailableLabel),
-          onTap: onTap,
-        ),
-      };
 }

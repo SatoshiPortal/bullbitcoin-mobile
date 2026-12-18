@@ -2,7 +2,6 @@ import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/testing.dart' show PayinSourceView;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullShimmerLine, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
@@ -240,20 +239,20 @@ void main() {
       'another-import',
     ]);
     expect(cards.map((row) => row.description), [
-      l10n.walletTypeBitcoinNetwork,
-      l10n.walletTypeLiquidAndLightning,
+      null,
+      null,
       l10n.walletTypeWatchSigner,
       l10n.walletTypeBitcoinNetwork,
       l10n.walletTypeWatchOnly,
       l10n.walletTypeLiquidAndLightning,
     ]);
-    expect(cards.map((row) => row.tagColor), [
-      AppColors.light.onTertiary,
-      AppColors.light.tertiary,
-      AppColors.light.secondary,
-      AppColors.light.onTertiary,
-      AppColors.light.secondary,
-      AppColors.light.tertiary,
+    expect(cards.map((row) => row.kind), [
+      WalletCardKind.bitcoin,
+      WalletCardKind.liquid,
+      WalletCardKind.device,
+      WalletCardKind.bitcoin,
+      WalletCardKind.device,
+      WalletCardKind.liquid,
     ]);
     expect(cards.first.balanceSat, 0);
     expect(cards.first.isSyncing, isTrue);
@@ -297,7 +296,7 @@ void main() {
     expect(find.text('watch'), findsNothing);
     expect(find.text('Stored default label'), findsNothing);
     expect(
-      find.widgetWithText(ListTile, l10n.walletLoadFailed),
+      find.widgetWithText(WalletCard, l10n.walletLoadFailed),
       findsOneWidget,
     );
     await tester.tap(find.text(l10n.globalDefaultBitcoinWalletLabel));
@@ -397,20 +396,11 @@ void main() {
       ),
     );
     final card = tester.widget<WalletCard>(find.byType(WalletCard));
-    expect(card.tagColor, AppColors.light.tertiary);
+    expect(card.kind, WalletCardKind.silent);
     expect(card.balanceSat, 45000);
     expect(card.isSyncing, isTrue);
-    expect(find.text('** sats'), findsOneWidget);
-    expect(find.text('45,000 sats'), findsNothing);
-    final material = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(WalletCard),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    expect(material.color, AppColors.light.walletCardBackground);
+    expect(find.text('**'), findsOneWidget);
+    expect(find.text('45,000'), findsNothing);
     await tester.tap(find.text(card.title));
     expect(opens, 1);
 

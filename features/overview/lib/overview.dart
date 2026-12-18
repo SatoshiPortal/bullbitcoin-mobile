@@ -4,7 +4,6 @@ export 'src/domain/overview_amount_display.dart' show OverviewAmountDisplay;
 export 'src/domain/home_network_warnings.dart';
 export 'src/domain/wallet_card_subtitle.dart' show WalletCardSubtitle;
 
-export 'src/widgets/wallet_card_fiat.dart' show walletCardFiat;
 export 'src/widgets/overview_home_slots.dart'
     show overviewArkCard, overviewConsolidationWallets, overviewHomeHeader;
 export 'src/widgets/overview_wallet_buttons.dart'

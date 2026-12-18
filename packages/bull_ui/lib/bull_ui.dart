@@ -227,6 +227,7 @@ export 'src/feedback/bull_transaction_skeleton.dart';
 // Layout.
 export 'src/layout/bull_carousel.dart';
 export 'src/layout/bull_onchain_send_info_section.dart';
+export 'src/layout/bull_after_route_transition.dart';
 export 'src/layout/bull_stream_value_builder.dart';
 export 'src/layout/bull_header_background.dart';
 export 'src/layout/bull_pattern_background.dart';
@@ -245,6 +246,8 @@ export 'src/data_display/bull_summary_row.dart';
 export 'src/data_display/bull_backup_option_card.dart';
 export 'src/data_display/bull_brand_assets.dart';
 export 'src/data_display/bull_badge.dart';
+export 'src/data_display/bull_network_badge.dart';
+export 'src/data_display/bull_wallet_badge.dart';
 export 'src/data_display/bull_bordered_tile.dart';
 export 'src/data_display/bull_date_locale.dart';
 export 'src/data_display/bull_details_table.dart';

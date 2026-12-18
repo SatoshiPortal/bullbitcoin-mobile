@@ -123,14 +123,16 @@ class _HexLatticePainter extends CustomPainter {
   final double tileHeight;
   final BullPatternScrim scrim;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = base);
-    if (size.isEmpty || tileHeight <= 0) return;
+  static final Map<(double, double, double), Path> _pathCache = {};
 
-    canvas.save();
-    canvas.clipRect(rect);
+  static Path _latticePath(Size size, double tileHeight) {
+    final key = (
+      (size.width * 2).roundToDouble() / 2,
+      (size.height * 2).roundToDouble() / 2,
+      tileHeight,
+    );
+    final cached = _pathCache[key];
+    if (cached != null) return cached;
 
     // Matches the hexagonal Y-lattice proportions of bull-pattern-tile.svg:
     // tileWidth = tileHeight * sqrt(3), armLength = tileHeight * 0.6324.
@@ -162,6 +164,23 @@ class _HexLatticePainter extends CustomPainter {
         addVertex(x + w / 2, y + h / 2);
       }
     }
+
+    if (_pathCache.length >= 8) _pathCache.clear();
+    _pathCache[key] = path;
+    return path;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = base);
+    if (size.isEmpty || tileHeight <= 0) return;
+
+    canvas.save();
+    canvas.clipRect(rect);
+
+    final h = tileHeight;
+    final path = _latticePath(size, h);
 
     final outerPaint = Paint()
       ..color = darkStroke
