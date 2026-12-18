@@ -1,5 +1,5 @@
 import 'package:bull_ui/pages.dart'
-    show EyeToggle, SilentWalletBalance, WalletDetailBalanceCard;
+    show SilentWalletBalance, WalletDetailBalanceCard;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +22,8 @@ void main() {
       final card = tester.widget<WalletDetailBalanceCard>(
         find.byType(WalletDetailBalanceCard),
       );
-      expect(find.byType(EyeToggle), findsNothing);
+      expect(find.byIcon(Icons.visibility), findsNothing);
+      expect(find.byIcon(Icons.visibility_off), findsNothing);
       expect(find.byType(Image), findsNothing);
       expect(card.fiatBalance, same(fiat));
       final amount = tester.widget<BullAmount>(find.byType(BullAmount));

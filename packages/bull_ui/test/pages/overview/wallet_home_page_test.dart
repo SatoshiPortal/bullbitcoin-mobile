@@ -220,11 +220,16 @@ void main() {
                 headerBackgroundHeight: (_) => 80,
                 header: Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: EyeToggle(
-                    hideAmounts: hidden,
-                    showLabel: 'Show amounts',
-                    hideLabel: 'Hide amounts',
-                    onChanged: (hide) => setState(() => hidden = hide),
+                  child: Semantics(
+                    key: const ValueKey('test-privacy-toggle'),
+                    toggled: !hidden,
+                    child: IconButton(
+                      tooltip: hidden ? 'Show amounts' : 'Hide amounts',
+                      onPressed: () => setState(() => hidden = !hidden),
+                      icon: Icon(
+                        hidden ? Icons.visibility_off : Icons.visibility,
+                      ),
+                    ),
                   ),
                 ),
                 warnings: HomeWarningCarousel(
@@ -310,7 +315,7 @@ void main() {
     );
     expect(find.byTooltip('Hide amounts'), findsOneWidget);
     SemanticsFlags eyeFlags() => tester
-        .getSemantics(find.byType(EyeToggle))
+        .getSemantics(find.byKey(const ValueKey('test-privacy-toggle')))
         .getSemanticsData()
         .flagsCollection;
     expect(eyeFlags().isToggled, Tristate.isTrue);
