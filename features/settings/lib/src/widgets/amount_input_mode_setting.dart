@@ -16,25 +16,20 @@ class AmountInputModeSetting extends StatefulWidget {
 
 class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   bool _writing = false;
-  int _resetEpoch = 0;
 
   Future<void> _select(bool fiat) async {
     if (_writing) return;
     setState(() => _writing = true);
-    final result = await context.read<SettingsCubit>().setStartAmountsInFiat(
-      fiat,
-    );
-    if (!mounted) return;
-    final failed = switch (result) {
-      Ok() => false,
-      Err() => true,
-    };
-    setState(() {
-      _writing = false;
-      if (failed) _resetEpoch++;
-    });
-    if (result case Err(:final failure)) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
+    try {
+      final result = await context.read<SettingsCubit>().setStartAmountsInFiat(
+        fiat,
+      );
+      if (!mounted) return;
+      if (result case Err(:final failure)) {
+        BullSnackBar.show(context, message: failure.toTranslated(context));
+      }
+    } finally {
+      if (mounted) setState(() => _writing = false);
     }
   }
 
@@ -43,7 +38,6 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
     if (settings == null) return const SizedBox.shrink();
     return SettingsSegmentedRow<bool>(
-      key: ValueKey<int>(_resetEpoch),
       icon: Icons.calculate_outlined,
       title: context.loc.amountInputTitle,
       value: settings.startAmountsInFiat,

@@ -10,7 +10,7 @@ FILES = [f"test/{name}_test.dart" for name in "abcdefg"] + ["test/nested/h_test.
 
 
 class UnitTestShardTest(unittest.TestCase):
-    def test_access_restores_original_path_without_affecting_other_members(self):
+    def test_host_path_restores_original_path_for_all_members_and_runners(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             original = root / "original"
@@ -22,21 +22,45 @@ class UnitTestShardTest(unittest.TestCase):
                 fvm.write_text(f'#!/bin/sh\nprintf "{marker}\\n"\n')
                 fvm.chmod(0o755)
             (root / "test").mkdir()
-            (root / "test" / "sample_test.dart").write_text("")
+            (root / "test" / "a_test.dart").write_text("")
+            (root / "test" / "b_test.dart").write_text("")
             env = dict(
                 os.environ,
                 PATH=f"{nested}:{original}:{os.environ['PATH']}",
-                ACCESS_UNIT_TEST_PATH=f"{original}:{os.environ['PATH']}",
+                UNIT_TEST_HOST_PATH=f"{original}:{os.environ['PATH']}",
                 TEST_TOTAL_SHARDS="1",
                 TEST_SHARD_INDEX="0",
             )
-            command = ["bash", str(SCRIPT), "flutter"]
-            access = subprocess.run(command, cwd=root, env=dict(env, MELOS_PACKAGE_NAME="access"), text=True, capture_output=True, check=False)
-            other = subprocess.run(command, cwd=root, env=dict(env, MELOS_PACKAGE_NAME="other"), text=True, capture_output=True, check=False)
-            ordinary = subprocess.run(command, cwd=root, env={k: v for k, v in dict(env, MELOS_PACKAGE_NAME="access").items() if k != "ACCESS_UNIT_TEST_PATH"}, text=True, capture_output=True, check=False)
-        self.assertEqual(access.returncode, 0)
+            flutter_cmd = ["bash", str(SCRIPT), "flutter"]
+            dart_cmd = ["bash", str(SCRIPT), "dart"]
+            access = subprocess.run(flutter_cmd, cwd=root, env=dict(env, MELOS_PACKAGE_NAME="access"), text=True, capture_output=True, check=False)
+            other_flutter = subprocess.run(flutter_cmd, cwd=root, env=dict(env, MELOS_PACKAGE_NAME="onion"), text=True, capture_output=True, check=False)
+            pure_dart = subprocess.run(dart_cmd, cwd=root, env=dict(env, MELOS_PACKAGE_NAME="ark"), text=True, capture_output=True, check=False)
+            sharded = subprocess.run(
+                flutter_cmd,
+                cwd=root,
+                env=dict(env, MELOS_PACKAGE_NAME="ark", TEST_TOTAL_SHARDS="2", TEST_SHARD_INDEX="1"),
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            ordinary = subprocess.run(
+                flutter_cmd,
+                cwd=root,
+                env={k: v for k, v in dict(env, MELOS_PACKAGE_NAME="access").items() if k != "UNIT_TEST_HOST_PATH"},
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertEqual(access.returncode, 0, access.stderr)
+        self.assertEqual(other_flutter.returncode, 0, other_flutter.stderr)
+        self.assertEqual(pure_dart.returncode, 0, pure_dart.stderr)
+        self.assertEqual(sharded.returncode, 0, sharded.stderr)
+        self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
         self.assertEqual(access.stdout.strip(), "original")
-        self.assertEqual(other.stdout.strip(), "nested")
+        self.assertEqual(other_flutter.stdout.strip(), "original")
+        self.assertEqual(pure_dart.stdout.strip(), "original")
+        self.assertIn("original", sharded.stdout.splitlines())
         self.assertEqual(ordinary.stdout.strip(), "nested")
 
     def run_shard(self, total, index, files=FILES):

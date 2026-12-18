@@ -17,14 +17,14 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-readiness-feedback-${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  group: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && format('pr-readiness-feedback-{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) || format('pr-readiness-feedback-skip-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
   feedback:
     # Only pull-request runs of the upstream workflow may post PR comments; a
-    # develop push run has no pull request to update.
-    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    # develop push or cancelled run has nothing to report.
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       # The workflow_run token is privileged. Checkout is pinned to the trusted
