@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 ACTION_YML = ROOT / ".github" / "actions" / "flutter-setup" / "action.yml"
 WARMER_YML = ROOT / ".github" / "workflows" / "cache-warmer.yml"
 ANALYZE_YML = ROOT / ".github" / "workflows" / "analyze_and_test.yml"
+READINESS_YML = ROOT / ".github" / "workflows" / "pr-readiness.yml"
+READINESS_FEEDBACK_YML = ROOT / ".github" / "workflows" / "pr-readiness-feedback.yml"
+CUSTODY_REVIEW_YML = ROOT / ".github" / "workflows" / "pr-custody-review.yml"
+ISSUE_LABEL_YML = ROOT / ".github" / "workflows" / "pr-readiness-issue-label.yml"
+DOCS_SITE_YML = ROOT / ".github" / "workflows" / "docs-site.yml"
+BUILD_ANDROID_YML = ROOT / ".github" / "workflows" / "build-android.yml"
 
 
 def _extract_block(text: str, header: str) -> str:
@@ -45,7 +51,17 @@ class CiCacheKeysTest(unittest.TestCase):
             self.skipTest("PyYAML is not installed")
         import yaml
 
-        for path in (ACTION_YML, WARMER_YML, ANALYZE_YML):
+        for path in (
+            ACTION_YML,
+            WARMER_YML,
+            ANALYZE_YML,
+            READINESS_YML,
+            READINESS_FEEDBACK_YML,
+            CUSTODY_REVIEW_YML,
+            ISSUE_LABEL_YML,
+            DOCS_SITE_YML,
+            BUILD_ANDROID_YML,
+        ):
             parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
             self.assertIsInstance(parsed, dict)
 
@@ -182,6 +198,44 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/develop'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-hit != 'true'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-primary-key", save)
+
+    def test_governance_docs_and_android_workflow_invariants(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        concurrency = _extract_block(analyze_text, "concurrency:")
+        self.assertIn("github.event.pull_request.number", concurrency)
+        self.assertIn("github.event_name == 'workflow_dispatch'", concurrency)
+        self.assertIn("github.run_id", concurrency)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", concurrency)
+
+        readiness_text = READINESS_YML.read_text(encoding="utf-8")
+        self.assertIn("name: PR readiness check", readiness_text)
+        self.assertIn("group: pr-readiness-${{ github.event.pull_request.number }}", readiness_text)
+        self.assertIn("if (!pr) {", readiness_text)
+        self.assertIn("return;", readiness_text)
+        self.assertIn("require('./tools/pr_governance/policy')", readiness_text)
+        self.assertIn("github.event.repository.default_branch", readiness_text)
+        self.assertIn("github.event.pull_request.draft == false", readiness_text)
+
+        feedback_text = READINESS_FEEDBACK_YML.read_text(encoding="utf-8")
+        custody_text = CUSTODY_REVIEW_YML.read_text(encoding="utf-8")
+        self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", feedback_text)
+        self.assertIn("pr-readiness-feedback-skip-{0}", _extract_block(feedback_text, "concurrency:"))
+        self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", custody_text)
+        self.assertIn("pr-custody-review-skip-{0}", _extract_block(custody_text, "concurrency:"))
+
+        issue_label_text = ISSUE_LABEL_YML.read_text(encoding="utf-8")
+        self.assertIn("workflowId: 'pr-readiness.yml'", issue_label_text)
+        self.assertIn("workflowId: 'analyze_and_test.yml'", issue_label_text)
+
+        docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
+        flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")
+        self.assertNotIn("docs-flutter-pub", flutter_surfaces)
+        self.assertIn("key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}", flutter_surfaces)
+        self.assertIn("tools/docs_site/flutter_sdk.sha256", flutter_surfaces)
+
+        android_text = BUILD_ANDROID_YML.read_text(encoding="utf-8")
+        self.assertNotIn("jlumbroso/free-disk-space", android_text)
+        self.assertIn("/usr/local/lib/android", android_text)
 
 
 if __name__ == "__main__":

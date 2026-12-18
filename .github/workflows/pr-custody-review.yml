@@ -15,14 +15,13 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-custody-review-${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  group: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && format('pr-custody-review-{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) || format('pr-custody-review-skip-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
   review:
-    # Only pull-request runs of the upstream workflow may post PR comments; a
-    # develop push run has no pull request to review.
-    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    # Only completed pull-request runs of the upstream workflow may post PR comments.
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       # The workflow_run token is privileged. Checkout is pinned to the trusted
