@@ -154,5 +154,19 @@
   "receiveErrorNoteNotSaved": "আপনার নোট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
   "receiveErrorAddressUnavailable": "গ্রহণের ঠিকানা প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।",
   "receiveErrorBroadcastOriginal": "আমরা লেনদেনটি সম্প্রচার করতে পারিনি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
-  "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে"
+  "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
+  "receiveMoreOptions": "আরও বিকল্প",
+  "detailsShare": "শেয়ার করুন",
+  "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন",
+  "receiveCopyAddress": "ঠিকানা কপি করুন",
+  "receiveCopyInvoice": "ইনভয়েস কপি করুন",
+  "receiveAmountPrompt": "আপনি কত গ্রহণ করতে চান?",
+  "receiveAddressNumber": "ঠিকানা #{index}",
+  "receiveFewerOptions": "কম বিকল্প",
+  "receiveEdit": "সম্পাদনা",
+  "receiveSwapId": "সোয়াপ আইডি",
+  "receiveAddAmount": "একটি পরিমাণ যোগ করুন",
+  "receiveRequestAmount": "একটি পরিমাণ অনুরোধ করুন",
+  "receiveDone": "সম্পন্ন",
+  "receiveQrCode": "QR কোড"
 }

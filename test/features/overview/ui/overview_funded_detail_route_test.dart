@@ -371,7 +371,13 @@ void main() {
         );
       } else {
         expect(summaryIds, isEmpty);
-        expect(find.byType(BullDisclosureLink), findsOneWidget);
+        expect(
+          find.textContaining(
+            context.loc.walletDetailLiquidWhy,
+            findRichText: true,
+          ),
+          findsOneWidget,
+        );
       }
       fixture.home.sync.autoComplete = false;
       final refresh = body.onRefresh();

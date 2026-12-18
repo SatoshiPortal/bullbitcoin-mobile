@@ -1,7 +1,6 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,13 +17,6 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/transactions.dart';
 
 import 'testing/send_source_fixture.dart';
-
-const _noWarnings = (
-  feePercent: null,
-  providerFeePercent: null,
-  slow: false,
-  unconfidential: false,
-);
 
 SendState _payment() => SendState(
   selectedWallet: SendWalletBitcoin(sendSourceFixture(id: 'source')),
@@ -45,77 +37,6 @@ PayjoinSenderSession _sender() => PayjoinSenderSession(
 );
 
 void main() {
-  testWidgets(
-    'review semantics mask amounts and signs until preferences load',
-    (tester) async {
-      Future<void> pumpAmounts(BullAmountSnapshot? snapshot) async {
-        final amounts = PaymentReviewPage(
-          data: const PaymentReviewData(
-            recipientSat: 123456,
-            debitSat: 123456,
-            feeSat: null,
-            recipients: [],
-            estimated: false,
-            awaitingAmounts: false,
-            lightning: false,
-            multipleRecipients: false,
-            isSelfTransfer: false,
-          ),
-          loading: false,
-          working: false,
-          warnings: _noWarnings,
-          unit: BitcoinUnit.btc,
-          onBack: () {},
-          footer: const SizedBox.shrink(),
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.themeData(AppThemeType.light),
-            localizationsDelegates: bullUiLocalizationsDelegates,
-            home: Scaffold(
-              body: snapshot == null
-                  ? amounts
-                  : BullAmountScope(
-                      snapshot: snapshot,
-                      writeUnit: (_) async => true,
-                      child: amounts,
-                    ),
-            ),
-          ),
-        );
-      }
-
-      for (final snapshot in [
-        null,
-        const BullAmountSnapshot(
-          unit: BitcoinUnit.sats,
-          hideAmounts: false,
-          isReady: false,
-        ),
-        const BullAmountSnapshot(
-          unit: BitcoinUnit.sats,
-          hideAmounts: true,
-          isReady: true,
-        ),
-      ]) {
-        await pumpAmounts(snapshot);
-        expect(
-          find.bySemanticsLabel(RegExp(r'[+−]|123,456|0\.00123456')),
-          findsNothing,
-        );
-      }
-      await pumpAmounts(
-        const BullAmountSnapshot(
-          unit: BitcoinUnit.sats,
-          hideAmounts: false,
-          isReady: true,
-        ),
-      );
-      expect(find.bySemanticsLabel('−123,456 sats'), findsOneWidget);
-      expect(find.bySemanticsLabel('−0.00123456'), findsOneWidget);
-    },
-  );
-
   Future<void> pumpFacts(
     WidgetTester tester,
     SendState state, {
@@ -136,14 +57,10 @@ void main() {
           ),
           writeUnit: (_) async => false,
           child: Builder(
-            builder: (context) => PaymentReviewPage(
-              data: SendReview(context, state).data(),
-              unit: BitcoinUnit.sats,
-              loading: false,
-              working: false,
-              warnings: _noWarnings,
-              onBack: () {},
-              footer: const SizedBox.shrink(),
+            builder: (context) => SingleChildScrollView(
+              child: BullDetailsTable(
+                items: SendReview(context, state, BitcoinUnit.sats).facts(),
+              ),
             ),
           ),
         ),

@@ -272,6 +272,7 @@ export 'pages/overview/wallet_detail_history.dart'
 export 'pages/overview/wallet_detail_page.dart'
     show
         WalletDetailData,
+        WalletDetailConsolidationNotice,
         WalletDetailPage,
         WalletEmptySlot,
         WalletLiquidDisclosure,
@@ -296,16 +297,20 @@ export 'pages/receive/receive_advanced_settings_sheet.dart'
         ReceiveAdvancedSettingsSheet,
         ReceiveWalletChoice,
         ReceiveNewAddressTile,
-        ReceivePayjoinTile;
+        ReceivePayjoinTile,
+        ReceiveWalletField,
+        ReceiveAddressNumberRow;
+export 'pages/receive/receive_address_sheet.dart' show ReceiveAddressSheet;
 export 'pages/receive/receive_amount_page.dart' show ReceiveAmountPage;
 export 'pages/receive/receive_controls.dart'
     show
         ReceiveAmountField,
         ReceiveAmountQuote,
+        ReceiveAmountRequestRow,
+        ReceiveAmountRequestSheet,
         ReceiveInvoicePreview,
         ReceiveLiquidDisclosure,
         showReceiveCopiedMessage;
-export 'pages/receive/receive_enlarged_qr_page.dart' show ReceiveEnlargedQrPage;
 export 'pages/receive/receive_qr_page.dart'
     show
         ReceiveAmountData,
@@ -335,32 +340,27 @@ export 'pages/send/consolidation_page.dart'
 export 'pages/send/payment_review_page.dart'
     show
         PaymentReviewPage,
-        PaymentReviewAction,
-        PaymentReviewActionKind,
-        PaymentReviewConversion,
-        PaymentReviewData,
-        PaymentReviewError,
-        PaymentReviewFeeKind,
-        PaymentReviewFeePriority,
-        PaymentReviewPriority,
-        PaymentReviewRecipient,
-        PaymentReviewReferenceKind,
-        PaymentReviewWarnings;
+        sendReviewAction,
+        sendReviewHero,
+        sendReviewRow,
+        sendReviewText,
+        sendReviewLink,
+        sendReviewFeeSheet,
+        sendReviewFeeRow,
+        showPaymentReviewIdentifier;
 export 'pages/send/send_payment_page.dart'
     show
         SendPaymentPage,
-        SendPaymentAmountData,
-        SendPaymentWalletChoice,
-        sendBalanceValue;
+        sendRecipientSummary,
+        sendAmountField,
+        sendFixedAmountField,
+        sendBalanceLine,
+        sendBalanceValue,
+        sendWalletPicker;
 export 'pages/send/send_payment_issue.dart'
     show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'pages/send/send_address_page.dart'
-    show
-        SendAddressPage,
-        SendAddressInput,
-        SendAddressContinue,
-        SendDestinationKind,
-        SendDestinationError;
+    show SendAddressPage, SendAddressInput, SendAddressContinue;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;

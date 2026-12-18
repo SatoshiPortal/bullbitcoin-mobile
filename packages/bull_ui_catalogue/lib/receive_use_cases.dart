@@ -37,7 +37,7 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
         child: ReceiveQrPage(
           isLightning: false,
           qrPayload: _address,
-          enlargeLabel: 'Enlarge the QR code',
+          qrLabel: 'QR code',
           addressLabel: 'Address',
           addressText: _address,
           copyAddressLabel: 'Copy',
@@ -59,18 +59,6 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
             Clipboard.setData(const ClipboardData(text: _address));
             BullSnackBar.show(context, message: 'Copied to clipboard');
           },
-          onEnlarge: () => BullDialog.show<void>(
-            context: context,
-            fullscreen: true,
-            padding: EdgeInsets.zero,
-            barrierColor: context.bull.scrim.withValues(alpha: 0.88),
-            builder: (context) => ReceiveEnlargedQrPage(
-              data: _address,
-              caption: 'Bitcoin wallet · bc1qar0s…mdq',
-              closeLabel: 'Close',
-              onClose: () => Navigator.of(context).pop(),
-            ),
-          ),
           amountLabel: 'Amount',
           amountInput: BullAmountInput(
             canonicalUnit: .sats,

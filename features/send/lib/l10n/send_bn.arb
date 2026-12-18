@@ -1,16 +1,68 @@
 {
   "@@locale": "bn",
+  "replaceByFeeErrorNoFeeRateSelected": "অনুগ্রহ করে একটি ফি রেট নির্বাচন করুন",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "broadcastSignedTxNfcTitle": "এনএফসি",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  },
+  "broadcastSignedTxCameraButton": "ক্যামেরা",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxDoneButton": "সম্পন্ন",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxPasteHint": "একটি PSBT বা ট্রান্স্যাকশন HEX পেস্ট করুন",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxBroadcast": "ব্রডকাস্ট",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxPageTitle": "স্বাক্ষরিত ট্রান্স্যাকশন ব্রডকাস্ট করুন",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
   "coreScreensAmountLabel": "পরিমাণ",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
+  },
+  "broadcastSignedTxPushTxButton": "ট্রান্স্যাকশন প্রেরণ",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "replaceByFeeScreenTitle": "ফি দ্বারা প্রতিস্থাপন করুন",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "replaceByFeeBroadcastButton": "ব্রডকাস্ট",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "নেটওয়ার্ক ফি",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
+  "replaceByFeeFastestTitle": "সবচেয়ে দ্রুত",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeOriginalTransactionTitle": "মূল ট্রান্স্যাকশন",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
   "coreScreensFromLabel": "থেকে",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
+  },
+  "replaceByFeeFastestDescription": "আনুমানিক পৌঁছানোর সময় ~ ১০ মিনিট",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
   },
   "oopsSomethingWentWrong": "ওহ! কিছু ভুল হয়েছে",
   "@oopsSomethingWentWrong": {
@@ -19,6 +71,10 @@
   "doneButton": "সম্পন্ন",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "মূল ট্রান্স্যাকশনটির তুলনায় ফি রেট অন্তত 1 sat/vbyte বেশি করতে হবে",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "চালিয়ে যান",
   "@continueButton": {
@@ -30,18 +86,42 @@
   },
   "broadcastSignedTxBroadcastError": "আমরা আপনার লেনদেন ব্রডকাস্ট করতে পারিনি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "broadcastSignedTxErrorInvalidTransaction": "এটি একটি বৈধ স্বাক্ষরিত লেনদেন বলে মনে হচ্ছে না। নিশ্চিত করুন যে আপনি সম্পূর্ণ PSBT বা লেনদেন পেস্ট করেছেন।",
+  "broadcastSignedTxErrorInvalidPushTx": "আমরা এই ট্যাগ থেকে কোনো লেনদেন পড়তে পারিনি। অনুগ্রহ করে আবার স্ক্যান করুন।",
+  "replaceByFeeFeeRateDisplay": "ফি হার: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "mempoolServerStatusUnknown": "অজানা",
+  "coreScreensResolvingInputs": "লেনদেনের ইনপুট সমাধান করা হচ্ছে...",
+  "coreScreensFeeRateLabel": "ফি রেট",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "পরিবর্তন আউটপুট অজানা — সমস্ত আউটপুট সমানভাবে দেখানো হচ্ছে",
+  "coreScreensUnknown": "অজানা",
+  "coreScreensFetchFailed": "Electrum থেকে লেনদেন {txid} আনা যায়নি।",
+  "coreScreensInputResolutionFailed": "ইনপুট পাওয়া যায়নি: {parentTxId}-এর আউটপুট {vout} বিদ্যমান নেই।",
+  "coreScreensNoServersAvailable": "কোনো Electrum সার্ভার উপলব্ধ নেই।",
+  "broadcastSignedTxNfcButton": "এনএফসি",
+  "broadcastSignedTxColdcardNfcSheetTitle": "NFC-এর মাধ্যমে স্বাক্ষরিত লেনদেন গ্রহণ করতে আপনার Coldcard-এ ট্যাপ করুন",
   "consolidationDone": "সম্পন্ন",
   "consolidationFailedBody": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার তহবিল নিরাপদ: কোনো লেনদেন সম্প্রচার করা হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "consolidationFailedTitle": "একত্রীকরণ ব্যর্থ",
   "consolidationInProgress": "একত্রিত করা হচ্ছে…",
   "consolidationRequiredTitle": "ওয়ালেট একত্রিত করুন",
   "consolidationRequiredTitleNamed": "{walletName} ওয়ালেট একত্রিত করুন",
+  "consolidationRowAmount": "পরিমাণ",
   "consolidationRowNetworkFees": "নেটওয়ার্ক ফি",
+  "consolidationRowOutputs": "আউটপুট",
+  "consolidationRowTransactions": "লেনদেন",
   "consolidationScreenDescription": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থির করে তুলতে পারে। একত্রীকরণ সেগুলিকে কম সংখ্যায় একত্র করে যাতে আপনার ওয়ালেট সঠিকভাবে কাজ করে।",
   "consolidationScreenTitle": "একত্রিত করুন",
   "consolidationSuccessBody": "আপনার কয়েনগুলি একত্রিত করা হচ্ছে। নেটওয়ার্ক নিশ্চিত করলে এটি সম্পন্ন হবে।",
   "consolidationSuccessTitle": "একত্রীকরণ শুরু হয়েছে",
+  "walletLoadFailed": "আপনার ওয়ালেটগুলি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "broadcastSignedTxErrorPsbtFinalization": "স্বাক্ষরিত লেনদেনটি চূড়ান্ত করা যায়নি। এতে প্রয়োজনীয় সব স্বাক্ষর আছে কি না নিশ্চিত করে আবার চেষ্টা করুন।",
   "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটের চেয়ে বেশি: এই লেনদেনটি অবৈধ এবং নেটওয়ার্ক এটি প্রত্যাখ্যান করবে।",
   "broadcastSignedTxErrorAlreadyInChain": "এই লেনদেনটি ইতিমধ্যেই ব্লকচেইনে আছে। সম্প্রচার করার মতো আর কিছু নেই।",
@@ -55,6 +135,10 @@
   "sendSendNetworkFee": "পাঠানোর নেটওয়ার্ক ফি",
   "@sendSendNetworkFee": {
     "description": "Label for network fee on send side of swap"
+  },
+  "transactionNetworkLightning": "লাইটনিং নেটওয়ার্ক",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "লেনদেনটি প্রচার করা হচ্ছে।",
   "@sendBroadcastingTransaction": {
@@ -80,6 +164,10 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
+  "sendErrorInsufficientFundsForFees": "পরিমাণ ও ফি মেটাতে পর্যাপ্ত তহবিল নেই",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
   "sendSwapWillTakeTime": "নিশ্চিত করতে কিছুটা সময় লাগবে।",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -87,6 +175,10 @@
   "sendOpenTheCamera": "ক্যামেরা খুলুন",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
+  },
+  "sendSwapId": "বদল আইডি",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "নোট",
   "@receiveNote": {
@@ -105,6 +197,10 @@
       }
     }
   },
+  "sendRecipientAddress": "প্রাপকের ঠিকানা",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
   "sendServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -113,6 +209,7 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
+  "sendErrorUnsupportedQrCodeFormat": "অসমর্থিত QR কোড ফরম্যাট",
   "appStartupErrorMessage": "অ্যাপটি শুরু করতে ব্যর্থ হয়েছে। অ্যাপটিকে সম্পূর্ণভাবে বন্ধ করে পুনরায় শুরু করার চেষ্টা করুন। যদি ত্রুটি থেকে যায়, সমর্থনকে সমস্যা জানান এবং আপনার লগ শেয়ার করুন।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -141,6 +238,10 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
+  "sendHighFeeWarning": "উচ্চ ফি সতর্কতা",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
   "receiveEnterHere": "এখানে লিখুন...",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
@@ -148,6 +249,19 @@
   "sendDone": "সম্পন্ন",
   "@sendDone": {
     "description": "Button label for completing the send flow"
+  },
+  "exchangeDcaAddressLabelLiquid": "লিকুইড ঠিকানা",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorAmountAboveMaximum": "সর্বোচ্চ স্যুইপ সীমারের ওপর পরিমাণ: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
   },
   "sendRefundProcessed": "আপনার রিফান্ড প্রক্রিয়াকৃত হয়েছে।",
   "@sendRefundProcessed": {
@@ -160,6 +274,15 @@
   "sendContinue": "চালিয়ে যান",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
+  },
+  "sendErrorSwapCreationFailed": "বদল তৈরি করতে ব্যর্থ হয়েছে।",
+  "sendErrorInvoiceMustContainAmount": "চালানে একটি পরিমাণ থাকতে হবে",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendErrorHardwareWalletCannotSwap": "হার্ডওয়্যার ওয়ালেট সোয়াপের জন্য ব্যবহার করা যাবে না।",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "addressViewBalance": "ব্যালান্স",
   "@addressViewBalance": {
@@ -189,6 +312,15 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
+  "sendHighFeeWarningDescription": "মোট ফি হলো আপনি পাঠাচ্ছেন পরিমাণের {feePercent}%।",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
   "sendTo": "প্রাপক",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -200,6 +332,14 @@
   "retry": "পুনরায় চেষ্টা করুন",
   "@retry": {
     "description": "Generic retry button label"
+  },
+  "transactionNetworkBitcoin": "বিটকয়েন",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "sendBroadcastTransaction": "লেনদেন ব্রডকাস্ট করুন",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "Ledger-এর সাথে লেনদেন সফলভাবে সাইন করা হয়েছে",
   "@sendTransactionSignedLedger": {
@@ -220,6 +360,10 @@
   "sendTitle": "পাঠান",
   "@sendTitle": {
     "description": "Title for the send screen"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swap নিশ্চিত হতে সময় লাগবে।",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "তাত্ক্ষণিক লেনদেন",
   "@globalDefaultLiquidWalletLabel": {
@@ -281,6 +425,22 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
+  "sendSlowPaymentWarning": "ধীর পেমেন্ট সতর্কতা",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendErrorAmountBelowSwapLimits": "পরিমাণ স্যুইপ সীমার নিচে",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendCoinControl": "কয়েন নিয়ন্ত্রণ",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "transactionNetworkLiquid": "লিকুইড নেটওয়ার্ক",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -305,6 +465,10 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
+  "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
   "sendErrorInsufficientBalanceForPayment": "এই পেমেন্ট কভার করতে যথেষ্ট ব্যালেন্স নেই",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -325,6 +489,7 @@
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
     "description": "Suggestion to fund Instant Payment wallet for smaller Lightning payments"
   },
+  "bitcoinPriceExchangeRateUnavailable": "বিনিময় হার অনুপলব্ধ। পরে আবার চেষ্টা করুন।",
   "sendEstimatedDeliveryHours": "ঘণ্টা",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -343,15 +508,49 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "অর্ডারের সময়সীমা শেষ",
   "sendSwapExpiredMessage": "কোনো তহবিল পাঠানোর আগেই এই অর্ডারের সময়সীমা শেষ হয়ে গেছে। আপনার ওয়ালেট থেকে কিছুই পাঠানো হয়নি।",
+  "sendErrorFeeBelowRelayFloor": "নেটওয়ার্ক ফি খুব কম। উচ্চতর ফি বেছে নিন।",
+  "sendErrorFeesUnavailable": "নেটওয়ার্ক ফি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "sendErrorExchangeOrderMismatch": "এই পেমেন্ট আর অর্ডারের সাথে মিলছে না। অনুগ্রহ করে পেমেন্ট আবার শুরু করুন।",
+  "sendErrorInvoiceExpiryTooShort": "এই চালানের মেয়াদ খুব শিগগিরই শেষ হবে। প্রাপকের কাছে নতুন একটি চালান চান।",
   "closeDialogButton": "বন্ধ",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
+  "sendPayjoinSpendPaused": "এই Payjoin পেমেন্টটি বিরতিতে আছে, কারণ ওয়ালেট নিরাপদে এগোতে পারছে না। এর ইনপুটগুলো সংরক্ষিত থাকবে। ওয়ালেট রিফ্রেশ করুন বা \"হারানো লেনদেন স্ক্যান করুন\" ব্যবহার করুন, তারপর প্রস্তাবটি বৈধ থাকা অবস্থায় আবার চেষ্টা করুন। মেয়াদ শেষ হয়ে গেলে, আর কিছু করার আগে লেনদেন-এ পেমেন্টটি যাচাই করুন।",
+  "walletSpendAwaitingObservation": "এই ওয়ালেটটি সিঙ্ক হয়ে নেটওয়ার্কে এর আগের পেমেন্টগুলো না দেখা পর্যন্ত খরচ করা যাবে না। ওয়ালেট রিফ্রেশ করুন বা \"হারানো লেনদেন স্ক্যান করুন\" ব্যবহার করুন, তারপর আবার চেষ্টা করুন।",
+  "walletSpendBusy": "ওয়ালেট ব্যস্ত। একটু পরে আবার চেষ্টা করুন।",
   "walletTypeBitcoinNetwork": "বিটকয়েন নেটওয়ার্ক",
   "walletTypeWatchOnly": "শুধু পর্যবেক্ষণ",
   "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
   "txDetailsShare": "শেয়ার করুন",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
-  "sendReviewTotalOutputs": "মোট আউটপুট"
+  "txDetailsFeeDetails": "ফির বিবরণ",
+  "txDetailsTotalFees": "মোট ফি",
+  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
+  "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
+  "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
+  "transactionDetailLabelTransferFee": "সোয়াপ ফি",
+  "txDetailsLoading": "লোড হচ্ছে",
+  "transactionDetailLabelTransactionId": "লেনদেনের আইডি",
+  "sendReviewFees": "ফি",
+  "sendTotalDebited": "মোট ডেবিট",
+  "sendReviewEstimatedDebit": "আনুমানিক মোট ডেবিট",
+  "sendReviewEstimatedFees": "আনুমানিক মোট ফি",
+  "sendReviewOriginalFee": "মূল লেনদেনের ফি",
+  "sendReviewSenderFee": "প্রেরকের ফি-এর অংশ",
+  "sendReviewPayjoinEstimate": "Payjoin আলোচনা শেষ হলেই প্রেরকের চূড়ান্ত অংশ জানা যায়।",
+  "sendReviewTotalOutputs": "মোট আউটপুট",
+  "sendReviewInput": "ইনপুট {number}",
+  "sendReviewOutput": "আউটপুট {number}",
+  "sendReviewChange": "ফেরত অর্থ",
+  "sendToOneOfMyWallets": "আমার একটি ওয়ালেটে পাঠান",
+  "sendAdvancedSettingsSummary": "নেটওয়ার্ক ফি, Replace-by-fee, একাধিক প্রাপক, কয়েন",
+  "sendAdvancedSettingsSummaryAmount": "নেটওয়ার্ক ফি, Replace-by-fee, কয়েন",
+  "sendMultipleRecipientsCaption": "একটি লেনদেনে একাধিক ঠিকানায় পেমেন্ট করুন",
+  "sendCoinsInsteadCaption": "খরচ করার কয়েন বেছে নিন",
+  "sendUseThisFee": "এই ফি ব্যবহার করুন",
+  "sendAvailableAmount": "{amount} উপলব্ধ",
+  "sendToRecipient": "{recipient}-কে",
+  "sendNext": "পরবর্তী"
 }

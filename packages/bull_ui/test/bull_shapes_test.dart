@@ -15,7 +15,7 @@ void main() {
       expect(s.checkbox, 4);
       expect(s.badge, 4);
       expect(s.chip, 4);
-      expect(s.sheet, 8);
+      expect(s.sheet, 4);
       expect(s.dot, 999);
     });
   });
@@ -37,7 +37,7 @@ void main() {
     test('interpolates every role', () {
       final mid = a.lerp(b, 0.5);
       expect(mid.button, 8);
-      expect(mid.sheet, 16);
+      expect(mid.sheet, 14);
       expect(mid.card, a.card);
     });
 

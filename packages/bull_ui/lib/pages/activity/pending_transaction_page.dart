@@ -74,8 +74,11 @@ class TransactionPaymentStatus extends StatelessWidget {
     direction: data.direction,
     title: data.title,
     headerBuilder: (context, title) => PreferredSize(
+      // The toolbar band alone: below the safe inset, with no progress strip to
+      // reserve (the details chrome adds its own AppBar bottom instead), so the
+      // Status and Details titles centre on the same line.
       preferredSize: Size.fromHeight(
-        (AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight) + 3,
+        AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight,
       ),
       child: BullTopBar(title: title, onAction: onClose),
     ),

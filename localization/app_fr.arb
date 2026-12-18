@@ -1800,5 +1800,8 @@
   "sendRemainingBalance": "Envoyer le solde restant",
   "sendAddRecipient": "Ajouter un destinataire",
   "walletWarningSwapServerUnreachable": "Impossible de se connecter à Boltz",
-  "walletWarningSwapServerAction": "Touchez pour configurer"
+  "walletWarningSwapServerAction": "Touchez pour configurer",
+  "walletDetailLiquidNote": "Pour les dépenses. Garde ton épargne en bitcoin.",
+  "walletDetailLiquidWhy": "Pourquoi ?",
+  "walletDetailConsolidationHint": "Trop de sorties peuvent rendre le portefeuille instable."
 }

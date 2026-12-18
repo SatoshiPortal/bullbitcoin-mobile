@@ -62,6 +62,7 @@
   "setupHeader": "Configurer",
   "setupStorageChip": "STOCKAGE",
   "setupWalletChip": "PORTEFEUILLE",
+  "amountFlipTo": "Saisir le montant en {currency}",
   "consolidationScreenTitle": "Consolider",
   "consolidationScreenDescription": "Trop de sorties peuvent rendre le portefeuille instable. Les consolider les regroupe en moins pour que votre portefeuille fonctionne correctement.",
   "walletLoadFailed": "Vos portefeuilles n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",

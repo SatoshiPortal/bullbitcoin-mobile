@@ -112,15 +112,13 @@ jobs:
           git config --global --add safe.directory "$sdk/flutter"
           "$sdk/flutter/bin/flutter" --version --machine | jq -e --arg version "$version" '.frameworkVersion == $version'
           echo "$sdk/flutter/bin" >> "$GITHUB_PATH"
-          echo "PUB_CACHE=$RUNNER_TEMP/docs-flutter-pub" >> "$GITHUB_ENV"
           echo "FLUTTER_SUPPRESS_ANALYTICS=true" >> "$GITHUB_ENV"
 
       - name: Restore Flutter pub cache
-        id: flutter-pub
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ env.PUB_CACHE }}
-          key: docs-flutter-pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc', 'pubspec.lock') }}
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
 
       - name: Compile the pinned surfaces without code generation
         shell: bash
@@ -144,13 +142,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/docs-flutter-sdk
           key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
-
-      - name: Save Flutter pub cache on develop
-        if: ${{ github.event_name != 'pull_request' && steps.flutter-pub.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.PUB_CACHE }}
-          key: ${{ steps.flutter-pub.outputs.cache-primary-key }}
 
       - name: Upload the paired bundles
         id: upload

@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BullAlertCard, BullSizes;
+import 'package:bull_ui/pages.dart' show WalletDetailConsolidationNotice;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,12 +15,14 @@ class ConsolidationBanner extends StatelessWidget {
     required this.walletId,
     required this.isRefreshing,
     this.walletName,
+    this.detailSubtitle,
   });
 
   final Consolidation consolidation;
   final String walletId;
   final bool isRefreshing;
   final String? walletName;
+  final String? detailSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +36,7 @@ class ConsolidationBanner extends StatelessWidget {
         walletId: walletId,
         walletName: walletName,
         isRefreshing: isRefreshing,
+        detailSubtitle: detailSubtitle,
       ),
     );
   }
@@ -43,11 +47,13 @@ class _ConsolidationBannerView extends StatefulWidget {
     required this.walletId,
     required this.walletName,
     required this.isRefreshing,
+    required this.detailSubtitle,
   });
 
   final String walletId;
   final String? walletName;
   final bool isRefreshing;
+  final String? detailSubtitle;
 
   @override
   State<_ConsolidationBannerView> createState() =>
@@ -68,22 +74,26 @@ class _ConsolidationBannerViewState extends State<_ConsolidationBannerView> {
     return BlocBuilder<ConsolidationBannerCubit, bool>(
       builder: (context, required) {
         if (!required) return const SizedBox.shrink();
+        final title = switch (widget.walletName) {
+          final name? => context.loc.consolidationRequiredTitleNamed(name),
+          null => context.loc.consolidationRequiredTitle,
+        };
+        void open() => context.pushNamed(
+          ConsolidationRoute.consolidation.name,
+          pathParameters: {'walletId': widget.walletId},
+        );
+        if (widget.detailSubtitle case final subtitle?) {
+          return WalletDetailConsolidationNotice(
+            title: title,
+            subtitle: subtitle,
+            onTap: open,
+          );
+        }
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, BullSizes.homeCardGap, 16, 0),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
-            child: BullAlertCard(
-              title: switch (widget.walletName) {
-                final name? => context.loc.consolidationRequiredTitleNamed(
-                  name,
-                ),
-                null => context.loc.consolidationRequiredTitle,
-              },
-              onTap: () => context.pushNamed(
-                ConsolidationRoute.consolidation.name,
-                pathParameters: {'walletId': widget.walletId},
-              ),
-            ),
+            child: BullAlertCard(title: title, onTap: open),
           ),
         );
       },

@@ -8,6 +8,7 @@ import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart'
 import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
+import 'package:bull_ui/bull_ui.dart' show bullDateAndTime;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,11 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               : sum,
         );
         return WalletDetailPage(
+          fieldManual: true,
+          syncingIndicator: WalletHistorySyncIndicator(
+            isSyncing: refreshing,
+            fieldManual: true,
+          ),
           wallet: (
             name: wallet?.title ?? '',
             balanceSat: sats,
@@ -74,23 +80,14 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   pathParameters: {'walletId': wallet.id},
                 ),
           onRefresh: (_) => _refresh(),
-          balanceCard: (_) => WalletDetailBalanceCard(
-            background: AssetImage(
-              liquid
-                  ? 'assets/backgrounds/bg_instant_wallet.png'
-                  : 'assets/backgrounds/bg_secure_wallet.png',
+          balanceCard: (_) => WalletDetailBalanceCard.fieldManual(
+            balanceText: WalletDetailBalanceAmount(
+              balanceSat: sats ?? 0,
+              fieldManual: true,
             ),
-            isLiquid: liquid,
-            signsLocally: !watchOnly,
-            watchOnly: watchOnly,
-            balanceText: WalletDetailBalanceAmount(balanceSat: sats ?? 0),
-            eyeToggle: EyeToggle(
-              hideAmounts: display.hideAmounts,
-              showLabel: 'Show amounts',
-              hideLabel: 'Hide amounts',
-              onChanged: (hide) => display.hideAmounts = hide,
-            ),
+            identityLabel: watchOnly ? 'Watch-Only' : null,
             fiatBalance: WalletFiatBalance(
+              fieldManual: true,
               formattedAmount: sats == null
                   ? null
                   : demoWalletQuote(sats, display.currency),
@@ -100,17 +97,17 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               currencies: demoWalletCurrencies,
               onCurrencyChanged: (currency) => display.currency = currency,
             ),
-            syncingIndicator: WalletHistorySyncIndicator(isSyncing: refreshing),
           ),
           consolidation: (_) => const WalletEmptySlot(),
           coinsEntry: (_) => liquid || wallet == null
               ? const WalletEmptySlot()
               : CoinsEntryCard(
-                  label: 'Coins',
+                  label: 'Manage coins',
+                  fieldManual: true,
                   subtitle: CoinsEntrySubtitleText(
                     count: coins.length == 1
-                        ? '1 UTXO'
-                        : '${coins.length} UTXOs',
+                        ? '1 coin'
+                        : '${coins.length} coins',
                     frozenSat: BigInt.from(frozen),
                     frozenPrefix: '',
                     frozenSuffix: ' frozen',
@@ -121,20 +118,30 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   ),
                 ),
           liquidDisclosure: (_) => const WalletLiquidDisclosure(
-            label: 'These funds are Liquid L-BTC (not BTC). Learn more.',
+            label: 'For spending. Keep savings in Bitcoin.',
+            whyLabel: 'Why?',
             semanticLabel: 'Open Liquid Bitcoin risk disclosure',
             title: 'Instant Payments Wallet Liquid Bitcoin Risk Disclosure',
             body: atlasLiquidRiskDisclosureBody,
             closeLabel: 'Close',
           ),
           history: (_) => WalletDetailHistory<DemoTransaction>(
+            flat: true,
             itemsByDay: groupDemoTransactions(
               display.transactions.where((tx) => tx.walletId == id),
               display.clock,
             ),
-            itemBuilder: (context, tx) => TransactionHistoryRow(
-              demoTransactionRow(context, tx, display.clock),
-            ),
+            itemBuilder: (context, tx) {
+              final data = demoTransactionRow(context, tx, display.clock);
+              return TransactionHistoryRow(
+                data,
+                flatTitle: tx.sats < 0 ? 'Sent' : 'Received',
+                flatSubtitle: switch (tx.confirmedAt) {
+                  final date? => bullDateAndTime(context, date),
+                  null => null,
+                },
+              );
+            },
             loadingMessage: 'Loading transactions…',
             pendingLabel: 'Pending',
             todayLabel: 'Today',

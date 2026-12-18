@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "পরিমাণ: বেশি থেকে কম",
+  "coinsSort": "সাজান",
+  "coinsSortAmountDesc": "বৃহত্তম",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "পরিমাণ: কম থেকে বেশি",
+  "coinsSortAmountAsc": "ক্ষুদ্রতম",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "তারিখ: নতুন",
+  "coinsSortDateNew": "নতুনতম",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "তারিখ: পুরোনো",
+  "coinsSortDateOld": "পুরনোতম",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "ফ্রোজেন স্ট্যাটাস",
+  "coinsFrozenStatus": "অবস্থা",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "ফ্রোজেন কয়েনগুলো আপনার ওয়ালেটে থাকে কিন্তু আপনি আনফ্রিজ না করা পর্যন্ত ব্যয় থেকে বাদ থাকে।",
+  "coinsFreezeConfirmBody": "পাঠানোর সময় ফ্রিজ করা কয়েন ব্যবহার হয় না। যেকোনো সময় আনফ্রিজ করুন।",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "ফ্রিজ করতে কয়েন সোয়াইপ করুন · নির্বাচন করতে দীর্ঘক্ষণ চাপুন",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "নির্বাচন করতে কয়েনে ট্যাপ করুন, তারপর একটি কাজ বেছে নিন",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "আপনার কয়েন লোড করা যায়নি। আবার চেষ্টা করতে টেনে রিফ্রেশ করুন।",
   "@coinsErrorLoadFailed": {

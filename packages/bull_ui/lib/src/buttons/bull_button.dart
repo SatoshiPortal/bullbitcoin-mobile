@@ -15,7 +15,7 @@ enum BullButtonSize {
   large,
 }
 
-enum _BullButtonRole { primary, secondary, ghost, onDark }
+enum _BullButtonRole { primary, secondary, ghost, onDark, ink }
 
 /// Themed action button. Prefer [BullButton.primary], [BullButton.secondary],
 /// [BullButton.ghost] and [BullButton.onDark].
@@ -65,6 +65,30 @@ class BullButton extends StatelessWidget {
        bgColor = null,
        textColor = null,
        outlined = true,
+       borderColor = null;
+
+  /// Filled ink action button (prototype `.btn.ink`): the main action of a
+  /// screen that already shows the payment, such as Copy invoice or Done.
+  const BullButton.ink({
+    super.key,
+    required this.label,
+    required VoidCallback? onPressed,
+    this.size = BullButtonSize.large,
+    this.iconData,
+    this.iconFirst = false,
+    this.compact = false,
+    this.width,
+    this.height,
+    this.textStyle,
+    this.loading = false,
+    this.wrapLabel = false,
+    this.uppercase = false,
+  }) : _role = _BullButtonRole.ink,
+       onPressed = onPressed ?? _ignorePress,
+       disabled = onPressed == null || loading,
+       bgColor = null,
+       textColor = null,
+       outlined = false,
        borderColor = null;
 
   /// Borderless, transparent tertiary action button with ink foreground.
@@ -219,12 +243,15 @@ class BullButton extends StatelessWidget {
     final colors = context.bull;
     // A disabled primary reads as unavailable (prototype `.btn.off`): paper-2
     // fill and a muted label instead of a faded red.
-    final off = disabled && _role == _BullButtonRole.primary;
+    final off =
+        disabled &&
+        (_role == _BullButtonRole.primary || _role == _BullButtonRole.ink);
     final fill = switch (_role) {
       _BullButtonRole.primary => off ? colors.surface : colors.primary,
       _BullButtonRole.secondary => colors.transparent,
       _BullButtonRole.ghost => colors.transparent,
       _BullButtonRole.onDark => colors.transparent,
+      _BullButtonRole.ink => off ? colors.surface : colors.actionButton,
       null => bgColor,
     };
     final foreground = switch (_role) {
@@ -232,6 +259,7 @@ class BullButton extends StatelessWidget {
       _BullButtonRole.secondary => colors.text,
       _BullButtonRole.ghost => colors.text,
       _BullButtonRole.onDark => colors.onPrimaryFixed,
+      _BullButtonRole.ink => off ? colors.textMuted : colors.onActionButton,
       null => textColor,
     };
     // Field Manual line buttons (prototype `.btn.line`): a 1.5 px ink ring.

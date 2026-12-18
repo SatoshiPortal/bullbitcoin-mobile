@@ -1,8 +1,7 @@
 /// Receive internals for app integration tests.
 library;
 
-export 'package:bull_ui/pages.dart'
-    show ReceiveEnlargedQrPage, ReceiveFeesSection;
+export 'package:bull_ui/pages.dart' show ReceiveFeesSection;
 
 export 'src/domain/extensions/wallet_receive_extensions.dart';
 export 'src/domain/usecases/broadcast_original_transaction_usecase.dart';

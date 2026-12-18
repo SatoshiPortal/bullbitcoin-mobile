@@ -1,14 +1,27 @@
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullAmountCurrency;
-import 'package:bull_ui/pages.dart'
-    show
-        PaymentReviewFeeKind,
-        PaymentReviewFeePriority,
-        PaymentReviewPriority,
-        PaymentReviewReferenceKind,
-        PaymentReviewWarnings,
-        SendDestinationError,
-        SendDestinationKind;
+
+enum SendDestinationKind { bitcoin, liquid, lightningInvoice, silentPayment }
+
+enum SendDestinationError { invalid }
+
+enum PaymentReviewFeeKind { network, lockup, service }
+
+enum PaymentReviewPriority { fastest }
+
+enum PaymentReviewReferenceKind { swap }
+
+typedef PaymentReviewFeePriority = ({
+  PaymentReviewPriority priority,
+  double? satPerVbyte,
+});
+
+typedef PaymentReviewWarnings = ({
+  double? feePercent,
+  double? providerFeePercent,
+  bool slow,
+  bool unconfidential,
+});
 
 // Intentionally invalid checksums. These values are display fixtures only.
 const sendDemoBitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tq';

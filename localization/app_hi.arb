@@ -4477,5 +4477,8 @@
   "torSettingsPortHelper": "Orbot का डिफ़ॉल्ट पोर्ट: 9050",
   "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
   "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
-  "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क"
+  "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क",
+  "walletDetailLiquidNote": "खर्च के लिए। अपनी बचत बिटकॉइन में रखें।",
+  "walletDetailLiquidWhy": "क्यों?",
+  "walletDetailConsolidationHint": "बहुत ज़्यादा आउटपुट वॉलेट को अस्थिर कर सकते हैं।"
 }

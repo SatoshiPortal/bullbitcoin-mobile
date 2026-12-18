@@ -68,7 +68,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Paste'));
+    await tester.tap(find.bySemanticsLabel('Paste'));
     await tester.pumpAndSettle();
     expect(changed, 'bitcoin:');
     expect(find.text('Enter or scan a valid Bitcoin address.'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Scan'));
+    await tester.tap(find.bySemanticsLabel('Scan'));
     final route = observer.pushed as MaterialPageRoute<void>;
     final scanner = route.builder(
       tester.element(find.byType(PaymentDestinationField)),
@@ -122,7 +122,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Scan'));
+    await tester.tap(find.bySemanticsLabel('Scan'));
     final route = observer.pushed as MaterialPageRoute<void>;
     final scanner = route.builder(
       tester.element(find.byType(PaymentDestinationField)),

@@ -32,6 +32,7 @@ class CoinsSortFilterSheet extends StatelessWidget {
     return CoinsSortFilterPanel(
       copy: (
         title: loc.coinsSortFilter,
+        sort: loc.coinsSort,
         sorts: [
           loc.coinsSortAmountDesc,
           loc.coinsSortAmountAsc,

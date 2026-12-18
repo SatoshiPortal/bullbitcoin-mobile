@@ -1,15 +1,67 @@
 {
+  "replaceByFeeErrorNoFeeRateSelected": "يرجى اختيار معدل الرسوم",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  },
+  "broadcastSignedTxCameraButton": "آلة تصوير",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxDoneButton": "تم",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxPasteHint": "PSBT or transaction HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxBroadcast": "بث",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxPageTitle": "صفقة موقعة بإذاعة",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
   "coreScreensAmountLabel": "المبلغ",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
+  },
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "replaceByFeeScreenTitle": "يستعاض عنه بالرسوم",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "replaceByFeeBroadcastButton": "بث",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "رسوم الشبكة",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
+  "replaceByFeeFastestTitle": "أسرع",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeOriginalTransactionTitle": "المعاملة الأصلية",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
   "coreScreensFromLabel": "من",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
+  },
+  "replaceByFeeFastestDescription": "الإنجاز المقدر: 10 دقائق",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
   },
   "oopsSomethingWentWrong": "! شيء ما حدث",
   "@oopsSomethingWentWrong": {
@@ -18,6 +70,10 @@
   "doneButton": "تم",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "تحتاج إلى زيادة معدل الرسوم على الأقل 1 سات/فبيت بالمقارنة مع الصفقة الأصلية",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "استمر",
   "@continueButton": {
@@ -29,18 +85,42 @@
   },
   "broadcastSignedTxBroadcastError": "تعذّر علينا بث معاملتك. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "broadcastSignedTxErrorInvalidTransaction": "لا تبدو هذه معاملة موقّعة صالحة. تأكد من أنك لصقت PSBT أو المعاملة كاملةً.",
+  "broadcastSignedTxErrorInvalidPushTx": "تعذّر علينا قراءة معاملة من هذا الوسم. يُرجى المحاولة بالمسح مرة أخرى.",
+  "replaceByFeeFeeRateDisplay": "المعدل: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "coreScreensResolvingInputs": "جارٍ تحليل مدخلات المعاملة...",
+  "coreScreensFeeRateLabel": "معدل الرسوم",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "مخرج الباقي غير معروف — يتم عرض جميع المخرجات بالتساوي",
+  "coreScreensUnknown": "غير معروف",
+  "coreScreensFetchFailed": "تعذر جلب المعاملة {txid} من Electrum.",
+  "coreScreensInputResolutionFailed": "المدخل غير موجود: المخرج {vout} من {parentTxId} غير موجود.",
+  "coreScreensNoServersAvailable": "لا توجد خوادم Electrum متاحة.",
+  "mempoolServerStatusUnknown": "غير معروف",
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxColdcardNfcSheetTitle": "قرّب جهاز Coldcard لاستلام المعاملة الموقّعة عبر NFC",
   "consolidationDone": "تم",
   "consolidationFailedBody": "حدث خطأ غير متوقع. أموالك آمنة: لم يتم بث أي معاملة. يرجى المحاولة مرة أخرى.",
   "consolidationFailedTitle": "فشل الدمج",
   "consolidationInProgress": "جارٍ الدمج…",
   "consolidationRequiredTitle": "دمج المحفظة",
   "consolidationRequiredTitleNamed": "دمج محفظة {walletName}",
+  "consolidationRowAmount": "المبلغ",
   "consolidationRowNetworkFees": "رسوم الشبكة",
+  "consolidationRowOutputs": "المخرجات",
+  "consolidationRowTransactions": "المعاملات",
   "consolidationScreenDescription": "قد يؤدي وجود عدد كبير من المخرجات إلى عدم استقرار المحفظة. يؤدي الدمج إلى جمعها في عدد أقل للحفاظ على عمل محفظتك بشكل صحيح.",
   "consolidationScreenTitle": "دمج",
   "consolidationSuccessBody": "يتم دمج عملاتك. سيكتمل بمجرد تأكيد الشبكة.",
   "consolidationSuccessTitle": "بدأ الدمج",
+  "walletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
   "broadcastSignedTxErrorPsbtFinalization": "تعذّر إنهاء المعاملة الموقّعة. تأكد من أنها تحتوي على جميع التوقيعات المطلوبة، ثم حاول مرة أخرى.",
   "coreScreensOutputsExceedInputs": "المخرجات تتجاوز المدخلات: هذه المعاملة غير صالحة وسترفضها الشبكة.",
   "broadcastSignedTxErrorAlreadyInChain": "هذه المعاملة موجودة بالفعل في سلسلة الكتل. لم يتبقَّ شيء لبثه.",
@@ -58,6 +138,10 @@
   "transactionNoteHint": "ملاحظة",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
+  },
+  "transactionNetworkLightning": "البرق",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "بث الصفقة.",
   "@sendBroadcastingTransaction": {
@@ -83,6 +167,10 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
+  "sendErrorInsufficientFundsForFees": "أموال غير كافية لتغطية المبلغ والرسوم",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
   "sendSwapWillTakeTime": "سيستغرق الأمر بعض الوقت لتأكيد",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -90,6 +178,10 @@
   "sendOpenTheCamera": "افتح الكاميرا",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
+  },
+  "sendSwapId": "بطاقة الهوية",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "ملاحظة",
   "@receiveNote": {
@@ -108,6 +200,10 @@
       }
     }
   },
+  "sendRecipientAddress": "عنوان المتلقي",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
   "sendServerNetworkFees": "شبكة السيرفر",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -116,6 +212,7 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
+  "sendErrorUnsupportedQrCodeFormat": "تنسيق رمز QR غير مدعوم",
   "appStartupErrorMessage": "فشل تشغيل التطبيق. حاول إيقاف التطبيق بالكامل وإعادة تشغيله. إذا استمر الخطأ، تواصل مع الدعم وشارك السجلات.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -144,6 +241,10 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
+  "sendHighFeeWarning": "إنذار برسوم عالية",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
   "receiveEnterHere": "ادخل هنا.",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
@@ -151,6 +252,19 @@
   "sendDone": "تم",
   "@sendDone": {
     "description": "Button label for completing the send flow"
+  },
+  "exchangeDcaAddressLabelLiquid": "العنوان السائل",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorAmountAboveMaximum": "المبلغ فوق الحد الأقصى للمبادلات: {maxLimit}",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
   },
   "sendRefundProcessed": "ردك تم تجهيزه.",
   "@sendRefundProcessed": {
@@ -163,6 +277,18 @@
   "sendContinue": "استمر",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
+  },
+  "sendErrorSwapCreationFailed": "فشل في إحداث تبادل.",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendErrorHardwareWalletCannotSwap": "لا يمكن استخدام المحافظ الأجهزة للمبادلات.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInvoiceMustContainAmount": "يجب أن تحتوي الفاتورة على مبلغ",
+  "@sendErrorInvoiceMustContainAmount": {
+    "description": "Error when a Lightning invoice without an amount is used"
   },
   "addressViewBalance": "الرصيد",
   "@addressViewBalance": {
@@ -192,6 +318,15 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
+  "sendHighFeeWarningDescription": "مجموع الرسوم هو {feePercent}٪ من المبلغ الذي ترسله",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
   "sendTo": "إلى",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -203,6 +338,14 @@
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
+  },
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "sendBroadcastTransaction": "المعاملات الإذاعية",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "المعاملات الموقعة بنجاح مع ليدجر",
   "@sendTransactionSignedLedger": {
@@ -223,6 +366,10 @@
   "sendTitle": "إرسال",
   "@sendTitle": {
     "description": "Title for the send screen"
+  },
+  "sendSlowPaymentWarningDescription": "المبادلات ستستغرق وقتاً للتأكيد.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "المدفوعات الثابتة",
   "@globalDefaultLiquidWalletLabel": {
@@ -284,6 +431,22 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
+  "sendSlowPaymentWarning": "بطء الإنذار بالمدفوعات",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendErrorAmountBelowSwapLimits": "المبلغ أقل من حدود التبديل",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendCoinControl": "مراقبة العملات",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "transactionNetworkLiquid": "سائل",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
   "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -308,6 +471,10 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
+  "exchangeDcaAddressLabelLightning": "عنوان البرق",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
   "sendErrorInsufficientBalanceForPayment": "رصيد غير كاف لتغطية هذا المبلغ",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -316,6 +483,7 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
+  "bitcoinPriceExchangeRateUnavailable": "سعر الصرف غير متاح. يرجى المحاولة مرة أخرى لاحقاً.",
   "sendEstimatedDeliveryHours": "ساعات",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -336,12 +504,46 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "انتهت صلاحية الطلب",
   "sendSwapExpiredMessage": "انتهت صلاحية هذا الطلب قبل إرسال أي أموال. لم يتم إرسال أي شيء من محفظتك.",
+  "sendErrorFeeBelowRelayFloor": "رسوم الشبكة منخفضة جدًا. اختر رسومًا أعلى.",
+  "sendErrorFeesUnavailable": "لم يتم تحميل رسوم الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
+  "sendErrorExchangeOrderMismatch": "لم يعد هذا الدفع مطابقًا للطلب. يرجى بدء الدفع من جديد.",
+  "sendErrorInvoiceExpiryTooShort": "تنتهي صلاحية هذه الفاتورة مبكرًا جدًا. اطلب من المستلم فاتورة جديدة.",
   "closeDialogButton": "إغلاق",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
+  "sendPayjoinSpendPaused": "دفعة Payjoin هذه متوقفة مؤقتًا لأن المحفظة لا تستطيع المتابعة بأمان. تظل مدخلاتها محجوزة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم أعد محاولة هذا العرض ما دام صالحًا. إذا انتهت صلاحيته، فتحقّق من الدفعة في المعاملات قبل اتخاذ أي إجراء آخر.",
+  "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
+  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل.",
   "txDetailsShare": "مشاركة",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "viewerViewInExplorer": "عرض في المستكشف",
-  "sendReviewTotalOutputs": "إجمالي المخرجات"
+  "txDetailsFeeDetails": "تفاصيل الرسوم",
+  "txDetailsTotalFees": "مجموع الرسوم",
+  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
+  "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
+  "transactionLabelServerNetworkFees": "شبكة السيرفر",
+  "transactionDetailLabelTransferFee": "رسوم المبادلة",
+  "txDetailsLoading": "جارٍ التحميل",
+  "transactionDetailLabelTransactionId": "هوية المعاملات",
+  "sendReviewFees": "الرسوم",
+  "sendTotalDebited": "إجمالي الخصم",
+  "sendReviewEstimatedDebit": "إجمالي الخصم المقدّر",
+  "sendReviewEstimatedFees": "إجمالي الرسوم المقدّر",
+  "sendReviewOriginalFee": "رسوم المعاملة الأصلية",
+  "sendReviewSenderFee": "حصة المرسل من الرسوم",
+  "sendReviewPayjoinEstimate": "لا تُعرف حصة المرسل النهائية إلا بعد تفاوض Payjoin.",
+  "sendReviewTotalOutputs": "إجمالي المخرجات",
+  "sendReviewInput": "المدخل {number}",
+  "sendReviewOutput": "المخرج {number}",
+  "sendReviewChange": "الباقي",
+  "sendToOneOfMyWallets": "أرسل إلى إحدى محافظي",
+  "sendAdvancedSettingsSummary": "رسوم الشبكة، الاستبدال بالرسوم، عدة مستلمين، العملات",
+  "sendAdvancedSettingsSummaryAmount": "رسوم الشبكة، الاستبدال بالرسوم، العملات",
+  "sendMultipleRecipientsCaption": "ادفع لعدة عناوين في معاملة واحدة",
+  "sendCoinsInsteadCaption": "اختر العملات التي ستُنفق",
+  "sendUseThisFee": "استخدم هذه الرسوم",
+  "sendAvailableAmount": "{amount} متاح",
+  "sendToRecipient": "إلى {recipient}",
+  "sendNext": "التالي"
 }

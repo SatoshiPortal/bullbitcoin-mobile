@@ -39,6 +39,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.fieldManual = false,
+    this.syncingIndicator,
   });
 
   final OverviewDetailController controller;
@@ -62,6 +64,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
   final String sendLabel;
   final void Function(OverviewReceiveTarget target) onReceive;
   final void Function(WalletKey key) onSend;
+  final bool fieldManual;
+  final Widget? syncingIndicator;
 
   @override
   Widget build(
@@ -78,6 +82,8 @@ class OverviewSelectedWalletDetail extends StatelessWidget {
             ? (liquid ? defaultLiquidLabel : defaultBitcoinLabel)
             : wallet.label ?? wallet.origin;
         return WalletDetailPage(
+          fieldManual: fieldManual,
+          syncingIndicator: syncingIndicator,
           wallet: (
             name: name,
             balanceSat: wallet?.balanceSat?.toInt(),

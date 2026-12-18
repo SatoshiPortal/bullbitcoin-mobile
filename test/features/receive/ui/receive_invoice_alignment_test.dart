@@ -131,58 +131,40 @@ void main() {
     });
   }
 
-  testWidgets('an invoice value ends at its action, or at the row edge', (
-    tester,
-  ) async {
+  testWidgets('invoice values end at the page gutter', (tester) async {
     await _mount(tester);
+    // The requested amount, the fees and what arrives.
     final values = find.byType(BullAmount);
     expect(values, findsNWidgets(3));
-    final actionRight = tester
-        .getTopRight(find.byType(BullFieldAction).first)
-        .dx;
-    expect(actionRight, 366);
-    expect(tester.getTopRight(values.first).dx, actionRight - 56);
-    expect(tester.getTopRight(values.at(1)).dx, actionRight - 56);
-    expect(tester.getTopRight(values.at(2)).dx, actionRight);
-    expect(tester.getTopRight(find.text('Coffee')).dx, actionRight);
+    const edge = 390.0 - 20;
+    expect(tester.getTopRight(values.at(2)).dx, edge);
+    expect(tester.getTopRight(find.text('Coffee')).dx, edge);
+    // The fees value stops before the row's chevron.
+    expect(tester.getTopRight(values.at(1)).dx, lessThan(edge));
   });
 
-  testWidgets('fee details uses the filled field action and opens the sheet', (
+  testWidgets('fee details is a named row that opens the sheet', (
     tester,
   ) async {
     await _mount(tester);
-    final action = find.byWidgetPredicate(
-      (widget) => widget is BullFieldAction && widget.label == 'Fee details',
-    );
+    final action = find.bySemanticsLabel('Fee details');
     expect(action, findsOneWidget);
-    expect(tester.getSize(action), const Size(48, 48));
-    expect(
-      tester.getTopRight(action).dx,
-      tester.getTopRight(find.byType(BullFieldAction).first).dx,
-    );
+    expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.byType(ReceiveFeesSection), findsOneWidget);
-    final copy = find.byWidgetPredicate(
-      (widget) => widget is BullFieldAction && widget.label == 'Copy',
-    );
-    expect(copy, findsOneWidget);
-    expect(tester.getTopRight(copy).dx, 366);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
+    expect(find.byType(ReceiveFeesSection), findsNothing);
   });
 
-  testWidgets('fees sheet has a close action and single-line muted labels', (
+  testWidgets('fees sheet ends its values at the gutter and closes', (
     tester,
   ) async {
     await _mount(tester);
     await tester.tap(find.text('Fees'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsOneWidget);
-    final label = tester.widget<Text>(find.text('Server network fees'));
-    expect(label.maxLines, 1);
-    expect(label.overflow, TextOverflow.ellipsis);
-    expect(label.style?.fontSize, 14);
+    expect(find.text('Server network fees'), findsOneWidget);
     final identifier = tester.widget<Text>(find.text('public-swap-1234'));
     expect(identifier.maxLines, 1);
     expect(identifier.overflow, TextOverflow.ellipsis);
@@ -190,12 +172,12 @@ void main() {
       of: find.byType(ReceiveFeesSection),
       matching: find.byType(BullAmount),
     );
+    expect(sheetValues, findsWidgets);
     for (final element in sheetValues.evaluate()) {
-      expect(tester.getTopRight(find.byWidget(element.widget)).dx, 366);
+      expect(tester.getTopRight(find.byWidget(element.widget)).dx, 370);
     }
-    expect(tester.getTopRight(find.byTooltip('Copy')).dx, 366);
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(ReceiveFeesSection), findsNothing);
   });

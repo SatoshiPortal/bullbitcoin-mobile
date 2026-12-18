@@ -256,6 +256,15 @@
   "setupHeader": "Set up",
   "setupStorageChip": "STORAGE",
   "setupWalletChip": "WALLET",
+  "amountFlipTo": "Enter amount in {currency}",
+  "@amountFlipTo": {
+    "description": "Flip button of the large amount: switches the amount being typed to the other denomination",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "consolidationScreenTitle": "Consolidate",
   "@consolidationScreenTitle": {
     "description": "Title of the consolidation confirmation screen and its primary button"

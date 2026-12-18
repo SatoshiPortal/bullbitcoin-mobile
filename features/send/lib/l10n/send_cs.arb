@@ -1,15 +1,67 @@
 {
+  "replaceByFeeErrorNoFeeRateSelected": "Prosím vyberte poplatek",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "broadcastSignedTxNfcTitle": "ČEŠTINA",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  },
+  "broadcastSignedTxCameraButton": "Čeština",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxDoneButton": "Čeština",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxPasteHint": "Vložte PSBT nebo transakci HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxBroadcast": "Čeština",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxPageTitle": "Vysílání podepsané transakce",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
   "coreScreensAmountLabel": "Množství",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
+  },
+  "broadcastSignedTxPushTxButton": "Čeština",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "replaceByFeeScreenTitle": "Nahradit poplatek",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "replaceByFeeBroadcastButton": "Čeština",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "Síťové poplatky",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
+  "replaceByFeeFastestTitle": "Čeština",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeOriginalTransactionTitle": "Původní transakce",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
   "coreScreensFromLabel": "Odhlásit se",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
+  },
+  "replaceByFeeFastestDescription": "Odhadováno doručení ~ 10 minut",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
   },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
@@ -19,28 +71,56 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
+  "replaceByFeeErrorFeeRateTooLow": "Musíte zvýšit poplatek minimálně 1 sat/vbyte ve srovnání s původní transakcí",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
   "coreScreensToLabel": "V",
   "@coreScreensToLabel": {
     "description": "Label for destination/receiver field"
   },
   "broadcastSignedTxBroadcastError": "Vaši transakci se nepodařilo odeslat. Zkontrolujte připojení k internetu a zkuste to znovu.",
   "broadcastSignedTxErrorInvalidTransaction": "Tohle nevypadá jako platná podepsaná transakce. Ujistěte se, že jste vložili celý PSBT nebo celou transakci.",
+  "broadcastSignedTxErrorInvalidPushTx": "Z tohoto štítku se nepodařilo načíst transakci. Zkuste skenování znovu.",
+  "replaceByFeeFeeRateDisplay": "Cena: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
   "continueButton": "Pokračovat",
   "@continueButton": {
     "description": "Default button text for success state"
   },
+  "coreScreensResolvingInputs": "Načítání vstupů transakce...",
+  "coreScreensFeeRateLabel": "Sazba poplatku",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "Výstup drobných neznámý — všechny výstupy zobrazeny stejně",
+  "coreScreensUnknown": "Neznámé",
+  "coreScreensFetchFailed": "Nepodařilo se načíst transakci {txid} z Electrum.",
+  "coreScreensInputResolutionFailed": "Vstup nenalezen: výstup {vout} z {parentTxId} neexistuje.",
+  "coreScreensNoServersAvailable": "Žádné Electrum servery nejsou dostupné.",
+  "mempoolServerStatusUnknown": "Neznámý",
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxColdcardNfcSheetTitle": "Přiložte Coldcard, abyste přijali podepsanou transakci přes NFC",
   "consolidationDone": "Hotovo",
   "consolidationFailedBody": "Došlo k neočekávané chybě. Vaše prostředky jsou v bezpečí: žádná transakce nebyla odeslána. Zkuste to prosím znovu.",
   "consolidationFailedTitle": "Konsolidace selhala",
   "consolidationInProgress": "Konsolidace…",
   "consolidationRequiredTitle": "Konsolidovat peněženku",
   "consolidationRequiredTitleNamed": "Konsolidovat peněženku {walletName}",
+  "consolidationRowAmount": "Částka",
   "consolidationRowNetworkFees": "Síťové poplatky",
+  "consolidationRowOutputs": "Výstupy",
+  "consolidationRowTransactions": "Transakce",
   "consolidationScreenDescription": "Příliš mnoho výstupů může způsobit nestabilitu peněženky. Konsolidace je sloučí do menšího počtu, aby peněženka správně fungovala.",
   "consolidationScreenTitle": "Konsolidovat",
   "consolidationSuccessBody": "Vaše mince se slučují. Dokončí se, jakmile to síť potvrdí.",
   "consolidationSuccessTitle": "Konsolidace zahájena",
+  "walletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
   "broadcastSignedTxErrorPsbtFinalization": "Podepsanou transakci se nepodařilo dokončit. Zkontrolujte, zda obsahuje všechny požadované podpisy, a zkuste to znovu.",
   "coreScreensOutputsExceedInputs": "Výstupy převyšují vstupy: tato transakce je neplatná a síť ji odmítne.",
   "broadcastSignedTxErrorAlreadyInChain": "Tato transakce už je v blockchainu. Není co dalšího vysílat.",
@@ -67,6 +147,10 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
+  "transactionNetworkLightning": "Blesk",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
   "sendBroadcastingTransaction": "Vysílání transakce.",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
@@ -91,6 +175,10 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
+  "sendErrorInsufficientFundsForFees": "Není dostatek prostředků na pokrytí částky a poplatků",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
   "sendSwapWillTakeTime": "Při potvrzení",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -98,6 +186,10 @@
   "sendOpenTheCamera": "Otevřete kameru",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
+  },
+  "sendSwapId": "Změna ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "Poznámka",
   "@receiveNote": {
@@ -116,6 +208,10 @@
       }
     }
   },
+  "sendRecipientAddress": "Adresa příjemce",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
   "sendServerNetworkFees": "Server Síťové poplatky",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -124,6 +220,7 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
+  "sendErrorUnsupportedQrCodeFormat": "Nepodporovaný formát QR kódu",
   "appStartupErrorMessage": "Aplikaci se nepodařilo spustit. Zkuste ji úplně zavřít a znovu spustit. Pokud problém přetrvává, kontaktujte podporu a sdílejte své logy.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -152,6 +249,10 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
+  "sendHighFeeWarning": "Upozornění na vysoké poplatky",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
   "receiveEnterHere": "Zadejte zde...",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
@@ -159,6 +260,19 @@
   "sendDone": "Čeština",
   "@sendDone": {
     "description": "Button label for completing the send flow"
+  },
+  "exchangeDcaAddressLabelLiquid": "Liquid adresa",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorAmountAboveMaximum": "Výše nad maximálním limitem výměny: {maxLimit} seděly",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
   },
   "sendRefundProcessed": "Vaše náhrada byla zpracována.",
   "@sendRefundProcessed": {
@@ -171,6 +285,15 @@
   "sendContinue": "Pokračovat",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
+  },
+  "sendErrorSwapCreationFailed": "Neúspěšné vytvořit swap.",
+  "sendErrorInvoiceMustContainAmount": "Faktura musí obsahovat částku",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendErrorHardwareWalletCannotSwap": "Hardwarové peněženky nelze použít pro swapy.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "addressViewBalance": "Čeština",
   "@addressViewBalance": {
@@ -196,6 +319,15 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
+  "sendHighFeeWarningDescription": "Celkový poplatek je {feePercent}% částky, kterou odesíláte",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -207,6 +339,14 @@
   "retry": "Hledat",
   "@retry": {
     "description": "Generic retry button label"
+  },
+  "transactionNetworkBitcoin": "Čeština",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "sendBroadcastTransaction": "Vysílání transakcí",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "Transakce úspěšně podepsala s Ledgerem",
   "@sendTransactionSignedLedger": {
@@ -227,6 +367,10 @@
   "sendTitle": "Odeslat",
   "@sendTitle": {
     "description": "Title for the send screen"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swapy budou mít čas potvrdit.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "Okamžité platby",
   "@globalDefaultLiquidWalletLabel": {
@@ -288,6 +432,22 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
+  "sendSlowPaymentWarning": "Pomalá platba",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendErrorAmountBelowSwapLimits": "Výše uvedené limity pro výměnu",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendCoinControl": "Kontrola mincí",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "transactionNetworkLiquid": "Čeština",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
   "sendErrorBuildFailed": "Tuto platbu nebylo možné připravit. Zkuste to prosím znovu.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
@@ -308,6 +468,10 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
+  "exchangeDcaAddressLabelLightning": "Blesková adresa",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
   "sendErrorInsufficientBalanceForPayment": "Není dostatek zůstatku na pokrytí této platby",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -316,6 +480,7 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
+  "bitcoinPriceExchangeRateUnavailable": "Směnný kurz není dostupný. Zkuste to prosím později.",
   "sendEstimatedDeliveryHours": "hodiny",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -336,12 +501,46 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Objednávka vypršela",
   "sendSwapExpiredMessage": "Tato objednávka vypršela před odesláním jakýchkoli prostředků. Z vaší peněženky nebylo nic odesláno.",
+  "sendErrorFeeBelowRelayFloor": "Síťový poplatek je příliš nízký. Zvolte vyšší poplatek.",
+  "sendErrorFeesUnavailable": "Síťové poplatky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+  "sendErrorExchangeOrderMismatch": "Tato platba již neodpovídá objednávce. Začněte platbu prosím znovu.",
+  "sendErrorInvoiceExpiryTooShort": "Platnost této faktury vyprší příliš brzy. Požádejte příjemce o novou fakturu.",
   "closeDialogButton": "Zavřít",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
+  "sendPayjoinSpendPaused": "Tato platba Payjoin je pozastavena, protože peněženka nemůže bezpečně pokračovat. Její vstupy zůstávají rezervované. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a poté tento návrh zopakujte, dokud je platný. Pokud vypršel, zkontrolujte platbu v Transakcích, než uděláte cokoli dalšího.",
+  "walletSpendAwaitingObservation": "Utrácení není dostupné, dokud tato peněženka není synchronizovaná a nevidí v síti své předchozí platby. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a zkuste to znovu.",
+  "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
   "txDetailsShare": "Sdílet",
   "copiedToClipboard": "Zkopírováno do schránky",
   "viewerViewInExplorer": "Zobrazit v prohlížeči",
-  "sendReviewTotalOutputs": "Celková hodnota výstupů"
+  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
+  "txDetailsTotalFees": "Celkové poplatky",
+  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
+  "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
+  "transactionLabelServerNetworkFees": "Server Síťové poplatky",
+  "transactionDetailLabelTransferFee": "Poplatek za swap",
+  "txDetailsLoading": "Načítání",
+  "transactionDetailLabelTransactionId": "ID transakce",
+  "sendReviewFees": "Poplatky",
+  "sendTotalDebited": "Celková odepsaná částka",
+  "sendReviewEstimatedDebit": "Odhad celkové odepsané částky",
+  "sendReviewEstimatedFees": "Odhad celkových poplatků",
+  "sendReviewOriginalFee": "Poplatek původní transakce",
+  "sendReviewSenderFee": "Podíl odesílatele na poplatku",
+  "sendReviewPayjoinEstimate": "Konečný podíl odesílatele je znám až po vyjednávání Payjoin.",
+  "sendReviewTotalOutputs": "Celková hodnota výstupů",
+  "sendReviewInput": "Vstup {number}",
+  "sendReviewOutput": "Výstup {number}",
+  "sendReviewChange": "Vrácená částka",
+  "sendToOneOfMyWallets": "Poslat do jedné z mých peněženek",
+  "sendAdvancedSettingsSummary": "Síťový poplatek, Replace-by-fee, více příjemců, mince",
+  "sendAdvancedSettingsSummaryAmount": "Síťový poplatek, Replace-by-fee, mince",
+  "sendMultipleRecipientsCaption": "Zaplať na více adres v jedné transakci",
+  "sendCoinsInsteadCaption": "Vyber mince k utracení",
+  "sendUseThisFee": "Použít tento poplatek",
+  "sendAvailableAmount": "{amount} k dispozici",
+  "sendToRecipient": "Komu: {recipient}",
+  "sendNext": "Další"
 }

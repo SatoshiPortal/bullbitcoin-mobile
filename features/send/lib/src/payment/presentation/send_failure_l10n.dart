@@ -1,108 +1,81 @@
-import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
-import 'package:bull_ui/pages.dart' show SendFrozenBalance, SendPaymentIssue;
+import 'package:send/src/send_localizations.dart';
+import 'package:send/src/payment/presentation/payment_network_l10n.dart';
 import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:flutter/widgets.dart';
 
 extension SendFailureL10n on SendFailure {
   String toTranslated(
     BuildContext context, {
-    SendFrozenBalance? frozenBalance,
-  }) =>
-      issue(frozenBalance: frozenBalance)
-          .localized(BullUiLocalizations.of(context));
-
-  SendPaymentIssue issue({SendFrozenBalance? frozenBalance}) => switch (this) {
-    SendPayjoinUnavailableFailure() => const SendPaymentIssue.message(
-      .unavailable,
-    ),
-    SendPayjoinPausedFailure() => const SendPaymentIssue.message(
-      .payjoinPaused,
-    ),
-    SendSpendBlockedFailure(:final busy) => SendPaymentIssue.message(
-      busy ? .busy : .awaitingObservation,
-    ),
+    String? formattedFrozenBalance,
+  }) => switch (this) {
+    SendPayjoinUnavailableFailure() => context.loc.appStartupErrorMessage,
+    SendPayjoinPausedFailure() => context.loc.sendPayjoinSpendPaused,
+    SendSpendBlockedFailure(:final busy) =>
+      busy
+          ? context.loc.walletSpendBusy
+          : context.loc.walletSpendAwaitingObservation,
     SendInvalidPaymentRequestFailure(:final isUnsupportedQr) =>
-      SendPaymentIssue.message(
-        isUnsupportedQr ? .unsupportedQr : .invalidDestination,
-      ),
-    SendInvoiceExpiredFailure() => const SendPaymentIssue.message(
-      .invoiceExpired,
-    ),
-    SendInvoiceExpiryTooShortFailure() => const SendPaymentIssue.message(
-      .invoiceExpiryTooShort,
-    ),
-    SendInvoiceAmountRequiredFailure() => const SendPaymentIssue.message(
-      .invoiceRequiresAmount,
-    ),
-    SendLnurlLimitsUnavailableFailure() => const SendPaymentIssue.message(
-      .lnurlLimitsUnavailable,
-    ),
-    SendLnurlNoPayableAmountFailure() => const SendPaymentIssue.message(
-      .lnurlNoPayableAmount,
-    ),
+      isUnsupportedQr
+          ? context.loc.sendErrorUnsupportedQrCodeFormat
+          : context.loc.sendErrorInvalidAddressOrInvoice,
+    SendInvoiceExpiredFailure() => context.loc.sendErrorInvoiceExpired,
+    SendInvoiceExpiryTooShortFailure() =>
+      context.loc.sendErrorInvoiceExpiryTooShort,
+    SendInvoiceAmountRequiredFailure() =>
+      context.loc.sendErrorInvoiceMustContainAmount,
+    SendLnurlLimitsUnavailableFailure() =>
+      context.loc.sendLnurlLimitsUnavailable,
+    SendLnurlNoPayableAmountFailure() => context.loc.sendLnurlNoPayableAmount,
     SendLnurlAmountOutOfBoundsFailure(:final minimumSat, :final maximumSat) =>
-      SendPaymentIssue.lnurlRange(minimumSat, maximumSat),
-    SendHardwareWalletFailure() => const SendPaymentIssue.message(
-      .hardwareCannotSwap,
-    ),
+      context.loc.sendLnurlAmountRange(minimumSat, maximumSat),
+    SendHardwareWalletFailure() =>
+      context.loc.sendErrorHardwareWalletCannotSwap,
     SendInsufficientBalanceFailure() =>
-      frozenBalance == null
-          ? const SendPaymentIssue.message(.insufficientBalance)
-          : SendPaymentIssue.frozenBalance(frozenBalance),
-    SendAddressNetworkMismatchFailure() => const SendPaymentIssue.message(
-      .networkMismatch,
-    ),
-    SendInsufficientFundsForFeesFailure() => const SendPaymentIssue.message(
-      .insufficientFees,
-    ),
-    SendRelaunchRequiredFailure() => const SendPaymentIssue.message(
-      .relaunchRequired,
-    ),
-    SendSelectedCoinsUnavailableFailure() => const SendPaymentIssue.message(
-      .selectedCoinsUnavailable,
-    ),
-    SendSelectedCoinsInsufficientFailure() => const SendPaymentIssue.message(
-      .selectedCoinsInsufficient,
-    ),
+      formattedFrozenBalance == null
+          ? context.loc.sendErrorInsufficientBalanceForPayment
+          : context.loc.sendErrorInsufficientBalanceFrozenHint(
+              formattedFrozenBalance,
+            ),
+    SendAddressNetworkMismatchFailure() =>
+      context.loc.sendErrorAddressNetworkMismatch,
+    SendInsufficientFundsForFeesFailure() =>
+      context.loc.sendErrorInsufficientFundsForFees,
+    SendRelaunchRequiredFailure() => context.loc.networkRelaunchRequiredError,
+    SendSelectedCoinsUnavailableFailure() =>
+      context.loc.sendErrorSelectedCoinsUnavailable,
+    SendSelectedCoinsInsufficientFailure() =>
+      context.loc.sendErrorSelectedCoinsInsufficient,
     SendAmountOutOfBoundsFailure(:final minimumSat?) =>
-      SendPaymentIssue.minimum(minimumSat),
+      context.loc.sendErrorAmountBelowMinimum(minimumSat.toString()),
     SendAmountOutOfBoundsFailure(:final maximumSat?) =>
-      SendPaymentIssue.maximum(maximumSat),
-    SendAmountOutOfBoundsFailure() => const SendPaymentIssue.message(
-      .amountOutsideSwapLimits,
-    ),
-    SendSwapCreationFailure() => const SendPaymentIssue.message(
-      .swapCreationFailed,
-    ),
+      context.loc.sendErrorAmountAboveMaximum(maximumSat.toString()),
+    SendAmountOutOfBoundsFailure() =>
+      context.loc.sendErrorAmountBelowSwapLimits,
+    SendSwapCreationFailure() => context.loc.sendErrorSwapCreationFailed,
     SendSwapRouteUnavailableFailure(:final inNetwork?, :final outNetwork?) =>
-      SendPaymentIssue.swapRoute(inNetwork, outNetwork),
-    SendSwapRouteUnavailableFailure() => const SendPaymentIssue.message(
-      .swapRouteUnavailable,
-    ),
-    SendRateLimitedFailure(:final retryAfter) => SendPaymentIssue.retryIn(
-      retryAfter?.inSeconds ?? 30,
-    ),
-    SendConsolidationRequiredFailure() || SendTransactionBuildFailure() =>
-      const SendPaymentIssue.message(.buildFailed),
-    SendFeeBelowRelayFloorFailure() => const SendPaymentIssue.message(
-      .feeBelowRelayFloor,
-    ),
-    SendFeesUnavailableFailure() => const SendPaymentIssue.message(
-      .feesUnavailable,
-    ),
-    SendExchangeOrderMismatchFailure() => const SendPaymentIssue.message(
-      .exchangeOrderMismatch,
-    ),
-    SendTransactionConfirmationFailure(payjoinPublicationUnknown: true) =>
-      const SendPaymentIssue.message(.payjoinPublicationUnknown),
-    SendTransactionConfirmationFailure(:final isBroadcastFailure) =>
-      SendPaymentIssue.message(
-        isBroadcastFailure ? .broadcastFailed : .confirmationFailed,
+      context.loc.swapErrorRouteUnavailable(
+        inNetwork.toTranslated(context),
+        outNetwork.toTranslated(context),
       ),
-    SendPriceUnavailableFailure() => const SendPaymentIssue.message(
-      .priceUnavailable,
-    ),
+    SendSwapRouteUnavailableFailure() =>
+      context.loc.swapErrorRouteUnavailableGeneric,
+    SendRateLimitedFailure(:final retryAfter) =>
+      context.loc.swapErrorRateLimited(retryAfter?.inSeconds ?? 30),
+    SendConsolidationRequiredFailure() ||
+    SendTransactionBuildFailure() => context.loc.sendErrorBuildFailed,
+    SendFeeBelowRelayFloorFailure() => context.loc.sendErrorFeeBelowRelayFloor,
+    SendFeesUnavailableFailure() => context.loc.sendErrorFeesUnavailable,
+    SendExchangeOrderMismatchFailure() =>
+      context.loc.sendErrorExchangeOrderMismatch,
+    SendTransactionConfirmationFailure(payjoinPublicationUnknown: true) =>
+      context.loc.sendPayjoinPublicationUnknown,
+    SendTransactionConfirmationFailure(:final isBroadcastFailure) =>
+      isBroadcastFailure
+          ? context.loc.sendErrorBroadcastFailed
+          : context.loc.sendErrorConfirmationFailed,
+    SendPriceUnavailableFailure() =>
+      context.loc.bitcoinPriceExchangeRateUnavailable,
     SendArkRouteUnavailableFailure() ||
-    SendUnexpectedFailure() => const SendPaymentIssue.message(.unexpected),
+    SendUnexpectedFailure() => context.loc.oopsSomethingWentWrong,
   };
 }

@@ -4,6 +4,9 @@ part of 'send_view.dart';
 final class _SendPaymentSession {
   _SendPaymentSession(this.cubit, this.confirm, this.recipientList)
     : amountController = TextEditingController(text: cubit.state.amount),
+      fixedAmountController = TextEditingController(
+        text: '${cubit.state.effectiveAmountSat}',
+      ),
       unit = ValueNotifier(cubit.state.bitcoinUnit ?? BitcoinUnit.btc);
   final SendCubit cubit;
   final Future<void> Function() confirm;
@@ -15,6 +18,9 @@ final class _SendPaymentSession {
   recipientList;
   final TextEditingController amountController;
 
+  /// Holds, in sats, the amount an invoice sets: shown in the same field as a
+  /// typed amount, read-only.
+  final TextEditingController fixedAmountController;
   final FocusNode amountFocus = FocusNode();
   final ValueNotifier<BitcoinUnit> unit;
   int _inputRevision = 0;
@@ -27,6 +33,7 @@ final class _SendPaymentSession {
     _disposed = true;
     _inputRevision++;
     amountController.dispose();
+    fixedAmountController.dispose();
     amountFocus.dispose();
     unit.dispose();
   }
@@ -93,6 +100,10 @@ final class _SendPaymentSession {
       !state.isSweep;
 
   void update(SendState state) {
+    final fixed = '${state.effectiveAmountSat}';
+    if (state.hasFixedRequestAmount && fixedAmountController.text != fixed) {
+      fixedAmountController.text = fixed;
+    }
     if (_canonicalText == state.amount) return;
     _canonicalText = state.amount;
     amountController.value = TextEditingValue(
@@ -234,46 +245,67 @@ final class _SendPaymentSession {
             .where((v) => v.code == state.inputAmountCurrencyCode)
             .firstOrNull ??
         BitcoinUnit.btc;
-    return ValueListenableBuilder<BitcoinUnit>(
-      valueListenable: unit,
-      builder: (_, displayUnit, _) => SendPaymentPage(
-        unit: displayUnit,
-        onUnitChanged: (value) => unit.value = value,
-        recipient: ready
-            ? AddressViewer(
+    return SendPaymentPage(
+      title: context.loc.sendTitle,
+      recipientLabel: context.loc.sendTo,
+      recipient: ready
+          ? sendRecipientSummary(
+              address: AddressViewer(
                 state.paymentRequestAddress,
                 clipboardText: state.copiedRawPaymentRequest,
                 style: context.bullType.body,
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AddressField(
-                    onInput: input,
-                    onScanned: scan,
-                    showLabel: false,
-                  ),
-                  if (fixedInvoice &&
-                      state.failure != null &&
-                      state.failure is! SendInvalidPaymentRequestFailure)
-                    Semantics(
-                      liveRegion: true,
-                      child: const AddressErrorSection(),
-                    ),
-                ],
               ),
-        onEditRecipient: busy ? null : edit,
-        // The invoice sets the amount: the same field as a typed one, locked.
-        amount: (
-          canonicalUnit: fixedInvoice ? BitcoinUnit.sats : canonical,
-          controller: fixedInvoice ? null : amountController,
-          initialSat: fixedInvoice ? state.effectiveAmountSat : null,
-          focusNode: fixedInvoice ? null : amountFocus,
-          currencyCode: state.fiatCurrencyCode,
-          currencies: amountCurrencies(state),
-          onEntryChanged: fixedInvoice
-              ? null
-              : (entry) => cubit.amountEntryChanged(
+              editLabel: context.loc.sendEdit,
+              onEdit: busy ? null : edit,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AddressField(onInput: input, onScanned: scan, showLabel: false),
+                if (fixedInvoice &&
+                    state.failure != null &&
+                    state.failure is! SendInvalidPaymentRequestFailure)
+                  Semantics(
+                    liveRegion: true,
+                    child: const AddressErrorSection(),
+                  ),
+              ],
+            ),
+      amountLabel: context.loc.sendAmount,
+      // The invoice sets the amount: the same field as a typed one, locked.
+      amount: fixedInvoice
+          ? sendFixedAmountField(
+              context,
+              ValueListenableBuilder<BitcoinUnit>(
+                valueListenable: unit,
+                builder: (_, displayUnit, _) => sendAmountField(
+                  readOnly: true,
+                  canonicalUnit: BitcoinUnit.sats,
+                  bitcoinDisplayUnit: displayUnit,
+                  onBitcoinUnitChanged: (value) => unit.value = value,
+                  amountController: fixedAmountController,
+                  defaultCurrencyCode: state.fiatCurrencyCode,
+                  currencies: amountCurrencies(state),
+                  isLiquid: wallet?.isLiquid == true,
+                  error: state.failure?.toTranslated(
+                    context,
+                    formattedFrozenBalance: state.frozenBalanceHint,
+                  ),
+                ),
+              ),
+              context.loc.sendAmountSetByRequest,
+            )
+          : ValueListenableBuilder<BitcoinUnit>(
+              valueListenable: unit,
+              builder: (_, displayUnit, _) => sendAmountField(
+                canonicalUnit: canonical,
+                bitcoinDisplayUnit: displayUnit,
+                onBitcoinUnitChanged: (value) => unit.value = value,
+                amountController: amountController,
+                focusNode: amountFocus,
+                defaultCurrencyCode: state.fiatCurrencyCode,
+                currencies: amountCurrencies(state),
+                onEntryChanged: (entry) => cubit.amountEntryChanged(
                   sats: entry.sats,
                   currencyCode: entry.currencyCode,
                   text: entry.text,
@@ -282,26 +314,49 @@ final class _SendPaymentSession {
                   isValid: entry.isValid,
                   isEdit: entry.isEdit,
                 ),
-          isLiquid: wallet?.isLiquid == true,
-          fixedByRequest: fixedInvoice,
-          isMax: !fixedInvoice && state.isMaxSend,
-          maxLoading:
-              !fixedInvoice &&
-              state.isMaxSend &&
-              cubit.preparedMaxAmountSat == null,
-          maxAmountSat: switch (cubit.preparedMaxAmountSat) {
-            final n? when !fixedInvoice => BigInt.from(n),
-            _ => null,
-          },
-          error: state.failure?.issue(frozenBalance: state.frozenBalanceHint),
-        ),
-        balanceSat: state.maxAvailableBalanceSat,
-        walletId: wallet?.id,
+                isLiquid: wallet?.isLiquid == true,
+                isMax: state.isMaxSend,
+                maxLoading:
+                    state.isMaxSend && cubit.preparedMaxAmountSat == null,
+                maxAmountSat: switch (cubit.preparedMaxAmountSat) {
+                  final n? => BigInt.from(n),
+                  null => null,
+                },
+                error: state.failure?.toTranslated(
+                  context,
+                  formattedFrozenBalance: state.frozenBalanceHint,
+                ),
+              ),
+            ),
+      // "49,999,984 available" (prototype `s-amount`), in the shown unit.
+      balance: ValueListenableBuilder<BitcoinUnit>(
+        valueListenable: unit,
+        builder: (_, value, _) {
+          final sats = state.maxAvailableBalanceSat;
+          return Text(
+            context.loc.sendAvailableAmount(
+              value == BitcoinUnit.sats
+                  ? FormatAmount.sats(sats)
+                  : '${Sats.fromInt(sats).toBitcoinText(value)} ${value.code}',
+            ),
+          );
+        },
+      ),
+      recipientSummary: ready ? recipientSummary(context, state) : null,
+      fromLabel: context.loc.sendFrom,
+      wallet: sendWalletPicker(
+        context,
+        caption: context.loc.sendFrom,
+        value: wallet?.id,
         wallets: [
           for (final source in walletChoices(state))
-            (id: source.id, label: source.displayLabel(context)),
+            (
+              id: source.id,
+              label: source.displayLabel(context),
+              liquid: source.isLiquid,
+            ),
         ],
-        onWalletChanged:
+        onChanged:
             ready &&
                 !busy &&
                 (!fixedInvoice ||
@@ -309,57 +364,73 @@ final class _SendPaymentSession {
                     (eligible.length == 1 && eligible.single.id != wallet?.id))
             ? selectWallet
             : null,
-        onConsolidate: state.consolidationRequired && wallet != null
-            ? () => context.pushNamed(
+      ),
+      maxLabel: context.loc.swapMax,
+      settingsLabel: context.loc.sendAdvancedSettings,
+      settingsSummary: context.loc.sendAdvancedSettingsSummary,
+      myWalletLabel: context.loc.sendToOneOfMyWallets,
+      onMyWallet: cubit.isSpMode || state.wallets.isEmpty
+          ? null
+          : () => ownWallet(context),
+      extra: state.consolidationRequired && wallet != null
+          ? BullNotice(
+              body: context.loc.consolidationRequiredTitle,
+              tone: BullNoticeTone.warning,
+              onTap: () => context.pushNamed(
                 ConsolidationRoute.consolidation.name,
                 pathParameters: {'walletId': wallet.id},
-              )
-            : null,
-        recipientReady: ready,
-        isBusy: busy,
-        showMax: !fixedInvoice,
-        // Settings follow the recipient: none until a Bitcoin one is entered.
-        showSettings:
-            state.paymentRequest != null &&
-            !fixedInvoice &&
-            !isLiquidPayment(state),
-        onBack: () {
-          if (busy) return;
-          if (ready) {
-            edit();
-          } else {
-            context.pop();
-          }
-        },
-        onSettings: () => settings(context),
-        onMax: ready
-            ? wallet?.isLiquid == true
-                  ? () => cubit.amountChanged(
-                      amount: state.isMaxSend ? amountController.text : null,
-                      isMax: !state.isMaxSend,
-                    )
-                  : () => max(context)
-            : null,
-        onContinue: !ready
-            ? (state.hasValidPaymentRequest && state.failure == null && !busy
-                  ? confirmRecipient
-                  : null)
-            : state.effectiveAmountSat > 0 &&
-                  state.hasValidAmountEntry &&
-                  (fixedInvoice || state.failure == null) &&
-                  (!fixedInvoice ||
-                      eligible.any((source) => source.id == wallet?.id)) &&
-                  !state.amountConfirmedClicked &&
-                  !state.creatingSwap &&
-                  !state.buildingTransaction
-            ? () {
-                amountFocus.unfocus();
-                cubit.onAmountConfirmed();
-              }
-            : null,
-      ),
+              ),
+            )
+          : null,
+      continueLabel: ready ? context.loc.sendNext : context.loc.sendContinue,
+      recipientReady: ready,
+      isBusy: busy,
+      showMax: !fixedInvoice,
+      // Settings follow the recipient: none until a Bitcoin one is entered.
+      showSettings:
+          state.paymentRequest != null &&
+          !fixedInvoice &&
+          !isLiquidPayment(state),
+      onBack: () {
+        if (busy) return;
+        if (ready) {
+          edit();
+        } else {
+          context.pop();
+        }
+      },
+      onSettings: () => settings(context),
+      onMax: ready
+          ? wallet?.isLiquid == true
+                ? () => cubit.amountChanged(
+                    amount: state.isMaxSend ? amountController.text : null,
+                    isMax: !state.isMaxSend,
+                  )
+                : () => max(context)
+          : null,
+      onContinue: !ready
+          ? (state.hasValidPaymentRequest && state.failure == null && !busy
+                ? confirmRecipient
+                : null)
+          : state.effectiveAmountSat > 0 &&
+                state.hasValidAmountEntry &&
+                (fixedInvoice || state.failure == null) &&
+                (!fixedInvoice ||
+                    eligible.any((source) => source.id == wallet?.id)) &&
+                !state.amountConfirmedClicked &&
+                !state.creatingSwap &&
+                !state.buildingTransaction
+          ? () {
+              amountFocus.unfocus();
+              cubit.onAmountConfirmed();
+            }
+          : null,
     );
   }
+
+  /// "To bcrt1qaq…ccyl": the recipient, shortened, in ink on a muted line.
+  Widget recipientSummary(BuildContext context, SendState state) =>
+      _sendRecipientSummary(context, state.paymentRequestAddress);
 
   /// The wallets the From dropdown offers: for a fixed-amount invoice, those
   /// that can pay it; otherwise every wallet the classic screen offers.
@@ -480,6 +551,130 @@ final class _SendPaymentSession {
       armed = false;
     }
 
+    // Prototype `s-custom`: a page above the settings sheet. Back drops the
+    // draft; "Use this fee" applies it and returns to the sheet.
+    Widget customPage(
+      BuildContext pageContext,
+      StateSetter setPage,
+      SendState state,
+    ) {
+      previewSize =
+          (armed ? state.feePreviewCache.custom.txSize : null) ??
+          state.feePreviewCache.slotFor(previewSelection).txSize ??
+          previewSize;
+      SendFeeEvaluation evaluate(String text) =>
+          const SendCustomFeePolicy().evaluate(
+            text: text,
+            mode: mode,
+            minRelaySatPerKwu: state.bitcoinFeesList?.minRelay.satPerKwu ?? 25,
+            vsize: previewSize,
+          );
+      NetworkFee? native(SendFeeEvaluation result) =>
+          switch ((result.relativeSatPerKwu, result.absoluteSats)) {
+            (final rate?, _) => NetworkFee.relativeSatPerKwu(rate),
+            (_, final total?) => NetworkFee.absolute(total),
+            _ => null,
+          };
+      final evaluation = evaluate(raw);
+      final error = switch (evaluation.error) {
+        null || SendFeeInputError.incomplete => null,
+        SendFeeInputError.belowMinimum =>
+          mode == SendFeeInputMode.rate
+              ? context.loc.sendCustomMinimumRate(evaluation.minimumRate)
+              : context.loc.sendCustomMinimumTotal(
+                  '${evaluation.minimumTotalSats}',
+                  evaluation.minimumRate,
+                ),
+        SendFeeInputError.sizeUnavailable =>
+          context.loc.sendCustomSizeUnavailable,
+        _ => context.loc.sendCustomInvalid,
+      };
+      // ≈ fiat · the other unit · how long it takes, like the presets.
+      final rateMode = mode == SendFeeInputMode.rate;
+      final feeSats = rateMode
+          ? evaluation.estimatedSats?.toInt()
+          : evaluation.absoluteSats;
+      final effectiveSatPerKwu = rateMode
+          ? evaluation.relativeSatPerKwu
+          : switch ((evaluation.absoluteSats, previewSize)) {
+              (final sats?, final size?) when size > 0 =>
+                (sats * 250 / size).round(),
+              _ => null,
+            };
+      final help = [
+        if (feeSats case final sats?) fiat(state, sats),
+        if (rateMode && feeSats != null)
+          '≈ $feeSats ${context.loc.sendSats}'
+        else if (!rateMode && evaluation.effectiveRate != null)
+          '${evaluation.effectiveRateIsApproximate ? '≈ ' : ''}${evaluation.effectiveRate} ${context.loc.sendSatsPerVB}',
+        customFeeTime(context, state, effectiveSatPerKwu),
+      ].where((s) => s.isNotEmpty).join(' · ');
+      return SendCustomFeeEditor(
+        title: context.loc.sendCustomFee,
+        switchLabel: mode == SendFeeInputMode.rate
+            ? context.loc.sendCustomTotalMode
+            : context.loc.sendCustomRateMode,
+        value: raw,
+        unit: mode == SendFeeInputMode.rate
+            ? context.loc.sendSatsPerVB
+            : context.loc.sendSats,
+        help: help,
+        doneLabel: context.loc.sendDone,
+        useLabel: context.loc.sendUseThisFee,
+        error: error,
+        warning: evaluation.warnSubOne ? context.loc.sendCustomSubOne : null,
+        onSwitchMode: () {
+          cancelDraft();
+          setPage(() {
+            mode = mode == SendFeeInputMode.rate
+                ? SendFeeInputMode.total
+                : SendFeeInputMode.rate;
+            raw = '';
+          });
+        },
+        onChanged: (value) {
+          timer?.cancel();
+          setPage(() => raw = value);
+          final result = evaluate(value);
+          final fee = native(result);
+          if (result.isValid && fee != null) {
+            cubit.armCustomFee(fee);
+            armed = true;
+            timer = Timer(
+              const Duration(milliseconds: 250),
+              () => cubit.requestCustomFeePreview(fee),
+            );
+          } else {
+            cancelDraft();
+          }
+        },
+        onBack: () {
+          cancelDraft();
+          Navigator.pop(pageContext);
+        },
+        onSubmit: evaluation.isValid
+            ? (submitted) {
+                final current = const SendCustomFeePolicy().evaluate(
+                  text: submitted,
+                  mode: mode,
+                  minRelaySatPerKwu:
+                      cubit.state.bitcoinFeesList?.minRelay.satPerKwu ?? 25,
+                  vsize:
+                      cubit.state.feePreviewCache.custom.txSize ?? previewSize,
+                );
+                final fee = native(current);
+                if (!current.isValid || fee == null) return;
+                timer?.cancel();
+                // An unchanged editor can still have an older Custom PSBT.
+                cubit.armCustomFee(fee);
+                armed = false;
+                cubit.customFeesChanged(fee);
+                Navigator.pop(pageContext);
+              }
+            : null,
+      );
+    }
+
     final openCoins = await BullBottomSheet.show<bool>(
       context: context,
       avoidKeyboard: true,
@@ -503,17 +698,39 @@ final class _SendPaymentSession {
               mode = fee is AbsoluteFee
                   ? SendFeeInputMode.total
                   : SendFeeInputMode.rate;
-              setLocal(() => custom = true);
+              custom = true;
+              Navigator.of(sheetContext)
+                  .push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => StatefulBuilder(
+                        builder: (pageContext, setPage) =>
+                            BlocBuilder<SendCubit, SendState>(
+                              bloc: cubit,
+                              builder: (_, state) =>
+                                  customPage(pageContext, setPage, state),
+                            ),
+                      ),
+                    ),
+                  )
+                  .then((_) {
+                    cancelDraft();
+                    custom = false;
+                  });
             }
 
-            if (!custom) {
+            {
               final real =
                   state.feePreviewCache
                       .slotFor(state.selectedFeeOption)
                       .feeSat ??
                   state.absoluteFees;
               final detail = feeDescription(context, state);
+              final caption = context.bullType.caption.copyWith(
+                color: context.bull.textMuted,
+              );
               return SendPaymentSettings(
+                multipleCaption: context.loc.sendMultipleRecipientsCaption,
+                coinsCaption: context.loc.sendCoinsInsteadCaption,
                 title: context.loc.sendAdvancedSettings,
                 closeLabel: context.loc.sendClose,
                 feeLabel: context.loc.sendNetworkFees,
@@ -522,14 +739,13 @@ final class _SendPaymentSession {
                     fee: feeName(context, fee),
                 },
                 selectedFee: state.selectedFeeOption,
+                // "~10 min · 48 sats" as a muted caption (prototype `s-adv`).
                 feeDetail: Wrap(
                   children: [
-                    if (detail.isNotEmpty)
-                      Text(detail, style: context.bullType.label),
+                    if (detail.isNotEmpty) Text(detail, style: caption),
                     if (real != null && detail.isNotEmpty)
-                      Text(' · ', style: context.bullType.label),
-                    if (real != null)
-                      money(context, real, style: context.bullType.label),
+                      Text(' · ', style: caption),
+                    if (real != null) money(context, real, style: caption),
                   ],
                 ),
                 editLabel: context.loc.sendEdit,
@@ -580,135 +796,6 @@ final class _SendPaymentSession {
                     : null,
               );
             }
-            previewSize =
-                (armed ? state.feePreviewCache.custom.txSize : null) ??
-                state.feePreviewCache.slotFor(previewSelection).txSize ??
-                previewSize;
-            SendFeeEvaluation evaluate(String text) =>
-                const SendCustomFeePolicy().evaluate(
-                  text: text,
-                  mode: mode,
-                  minRelaySatPerKwu:
-                      state.bitcoinFeesList?.minRelay.satPerKwu ?? 25,
-                  vsize: previewSize,
-                );
-            NetworkFee? native(SendFeeEvaluation result) =>
-                switch ((result.relativeSatPerKwu, result.absoluteSats)) {
-                  (final rate?, _) => NetworkFee.relativeSatPerKwu(rate),
-                  (_, final total?) => NetworkFee.absolute(total),
-                  _ => null,
-                };
-            final evaluation = evaluate(raw);
-            final error = switch (evaluation.error) {
-              null || SendFeeInputError.incomplete => null,
-              SendFeeInputError.belowMinimum =>
-                mode == SendFeeInputMode.rate
-                    ? context.loc.sendCustomMinimumRate(evaluation.minimumRate)
-                    : context.loc.sendCustomMinimumTotal(
-                        '${evaluation.minimumTotalSats}',
-                        evaluation.minimumRate,
-                      ),
-              SendFeeInputError.sizeUnavailable =>
-                context.loc.sendCustomSizeUnavailable,
-              _ => context.loc.sendCustomInvalid,
-            };
-            // ≈ fiat · the other unit · how long it takes, like the presets.
-            final rateMode = mode == SendFeeInputMode.rate;
-            final feeSats = rateMode
-                ? evaluation.estimatedSats?.toInt()
-                : evaluation.absoluteSats;
-            final effectiveSatPerKwu = rateMode
-                ? evaluation.relativeSatPerKwu
-                : switch ((evaluation.absoluteSats, previewSize)) {
-                    (final sats?, final size?) when size > 0 =>
-                      (sats * 250 / size).round(),
-                    _ => null,
-                  };
-            final help = [
-              if (feeSats case final sats?) fiat(state, sats),
-              if (rateMode && feeSats != null)
-                '≈ $feeSats ${context.loc.sendSats}'
-              else if (!rateMode && evaluation.effectiveRate != null)
-                '${evaluation.effectiveRateIsApproximate ? '≈ ' : ''}${evaluation.effectiveRate} ${context.loc.sendSatsPerVB}',
-              customFeeTime(context, state, effectiveSatPerKwu),
-            ].where((s) => s.isNotEmpty).join(' · ');
-            return SendCustomFeeEditor(
-              title: context.loc.sendCustomFee,
-              backLabel: context.loc.sendBack,
-              closeLabel: context.loc.sendClose,
-              modes: {
-                context.loc.sendCustomRateMode,
-                context.loc.sendCustomTotalMode,
-              },
-              selectedMode: mode == SendFeeInputMode.rate
-                  ? context.loc.sendCustomRateMode
-                  : context.loc.sendCustomTotalMode,
-              value: raw,
-              unit: mode == SendFeeInputMode.rate
-                  ? context.loc.sendSatsPerVB
-                  : context.loc.sendSats,
-              help: help,
-              doneLabel: context.loc.sendDone,
-              error: error,
-              warning: evaluation.warnSubOne
-                  ? context.loc.sendCustomSubOne
-                  : null,
-              onMode: (value) {
-                cancelDraft();
-                setLocal(() {
-                  mode = value == context.loc.sendCustomRateMode
-                      ? SendFeeInputMode.rate
-                      : SendFeeInputMode.total;
-                  raw = '';
-                });
-              },
-              onChanged: (value) {
-                timer?.cancel();
-                setLocal(() => raw = value);
-                final result = evaluate(value);
-                final fee = native(result);
-                if (result.isValid && fee != null) {
-                  cubit.armCustomFee(fee);
-                  armed = true;
-                  timer = Timer(
-                    const Duration(milliseconds: 250),
-                    () => cubit.requestCustomFeePreview(fee),
-                  );
-                } else {
-                  cancelDraft();
-                }
-              },
-              onBack: () {
-                cancelDraft();
-                setLocal(() => custom = false);
-              },
-              onClose: () {
-                cancelDraft();
-                Navigator.pop(sheetContext);
-              },
-              onSubmit: evaluation.isValid
-                  ? (submitted) {
-                      final current = const SendCustomFeePolicy().evaluate(
-                        text: submitted,
-                        mode: mode,
-                        minRelaySatPerKwu:
-                            cubit.state.bitcoinFeesList?.minRelay.satPerKwu ??
-                            25,
-                        vsize:
-                            cubit.state.feePreviewCache.custom.txSize ??
-                            previewSize,
-                      );
-                      final fee = native(current);
-                      if (!current.isValid || fee == null) return;
-                      timer?.cancel();
-                      // An unchanged editor can still have an older Custom PSBT.
-                      cubit.armCustomFee(fee);
-                      armed = false;
-                      cubit.customFeesChanged(fee);
-                      setLocal(() => custom = false);
-                    }
-                  : null,
-            );
           },
         ),
       ),
@@ -738,6 +825,15 @@ final class _SendPaymentSession {
             (network == null || wallet.network.env == network.env))
           wallet,
     ];
+  }
+
+  /// "Send to one of my wallets" (prototype `s-mywallet`): the chosen
+  /// wallet's next address becomes the recipient. The user continues
+  /// themselves, so Advanced settings stay reachable first.
+  Future<void> ownWallet(BuildContext context) async {
+    final selected = await _pickOwnWallet(context, cubit.state.wallets);
+    if (selected == null || _disposed) return;
+    await cubit.sendToOwnWallet(selected.id);
   }
 
   /// Returns the only Bitcoin wallet, or the one the user picks.
@@ -793,28 +889,28 @@ final class _SendPaymentSession {
     );
   }
 
-  Future<bool> confirmLeave(BuildContext context) async {
-    final state = cubit.state;
-    if (state.copiedRawPaymentRequest.trim().isEmpty &&
-        amountController.text.trim().isEmpty) {
-      return true;
-    }
-    return BullConfirmDialog.show(
-      context,
-      title: context.loc.sendLeavePaymentTitle,
-      message: context.loc.sendLeavePaymentDescription,
-      confirmLabel: context.loc.sendOpenCoins,
-      cancelLabel: context.loc.cancel,
-    );
-  }
+  /// Asked every time Send hands over to Coins (prototype `s-leave`).
+  Future<bool> confirmLeave(BuildContext context) => BullConfirmDialog.show(
+    context,
+    title: context.loc.sendLeavePaymentTitle,
+    message: context.loc.sendLeavePaymentDescription,
+    confirmLabel: context.loc.sendOpenCoins,
+    cancelLabel: context.loc.cancel,
+  );
 
-  String feeDescription(BuildContext context, SendState state) {
+  String feeDescription(
+    BuildContext context,
+    SendState state, {
+    bool confirmed = false,
+  }) {
     final slot = state.feePreviewCache.slotFor(state.selectedFeeOption);
     final fee = state.selectedFee;
-    final (feeSat, size) = slot.feeSat != null && slot.txSize != null
+    final (feeSat, size) = confirmed
+        ? (state.absoluteFees, state.bitcoinTxSize)
+        : slot.feeSat != null && slot.txSize != null
         ? (slot.feeSat, slot.txSize)
         : (state.absoluteFees, state.bitcoinTxSize);
-    final rate = fee is RelativeFee
+    final rate = !confirmed && fee is RelativeFee
         ? fee.satPerVbyte
         : feeSat != null && size != null && size > 0
         ? feeSat / size
@@ -835,66 +931,131 @@ final class _SendPaymentSession {
   }) {
     final sending = state.isSending || awaitingSwapFallback;
     final fee = state.absoluteFees;
-    final size = state.bitcoinTxSize;
-    final priority = state.selectedWallet?.isLiquid == true
-        ? null
-        : (
-            priority: switch (state.selectedFeeOption) {
-              FeeSelection.fastest => PaymentReviewPriority.fastest,
-              FeeSelection.economic => PaymentReviewPriority.economic,
-              FeeSelection.slow => PaymentReviewPriority.slow,
-              FeeSelection.custom => PaymentReviewPriority.custom,
-            },
-            satPerVbyte: fee != null && size != null && size > 0
-                ? fee / size
-                : null,
-          );
+    final feeDetail = state.selectedWallet?.isLiquid == true
+        ? ''
+        : [
+            feeName(context, state.selectedFeeOption),
+            feeDescription(context, state, confirmed: true),
+          ].where((part) => part.isNotEmpty).join(' · ');
     return ValueListenableBuilder<BitcoinUnit>(
       valueListenable: unit,
       builder: (context, selectedUnit, _) {
-        final review = SendReview(context, state);
+        final review = SendReview(context, state, selectedUnit);
         return PaymentReviewPage(
-          unit: selectedUnit,
-          onUnitTap: () {
-            unit.value = selectedUnit == BitcoinUnit.btc
-                ? BitcoinUnit.sats
-                : BitcoinUnit.btc;
-          },
-          data: review.data(feePriority: priority, showNote: true),
-          onNote: state.step == SendStep.sending || awaitingSwapFallback
-              ? null
-              : () async {
-                  // The note belongs to the payment this send is broadcasting.
-                  if (cubit.state.step == SendStep.sending) return;
-                  final note = await LabelEditor.label(
-                    context,
-                    title: context.loc.transactionNoteAddTitle,
-                    initialValue: state.label.isEmpty ? null : state.label,
-                    hint: context.loc.transactionNoteHint,
-                    suggestionsFuture: cubit.fetchDistinctLabels(),
-                    allowEmpty: true,
-                  );
-                  if (!_disposed && note != null) cubit.noteChanged(note);
-                },
-          error: _paymentReviewError(state),
-          warnings: review.warnings(),
-          loading:
+          title: context.loc.sendTitle,
+          hero: review.hero(
+            onUnitTap: () {
+              unit.value = selectedUnit == BitcoinUnit.btc
+                  ? BitcoinUnit.sats
+                  : BitcoinUnit.btc;
+            },
+          ),
+          enteredDetail: review.enteredDetail,
+          facts: review.facts(
+            feeDetail: feeDetail.isEmpty ? null : feeDetail,
+            showNote: true,
+            onNote: state.step == SendStep.sending || awaitingSwapFallback
+                ? null
+                : () async {
+                    // The note belongs to the payment this send is broadcasting.
+                    if (cubit.state.step == SendStep.sending) return;
+                    final note = await LabelEditor.label(
+                      context,
+                      title: context.loc.transactionNoteAddTitle,
+                      initialValue: state.label.isEmpty ? null : state.label,
+                      hint: context.loc.transactionNoteHint,
+                      suggestionsFuture: cubit.fetchDistinctLabels(),
+                      allowEmpty: true,
+                    );
+                    if (!_disposed && note != null) cubit.noteChanged(note);
+                  },
+          ),
+          error: state.failure != null || state.hasUnknownPayjoinPublication
+              ? const _SendError(reviewNotice: true)
+              : null,
+          warning: _ReviewWarnings(state: state),
+          loadingLabel:
               (state.buildingTransaction || state.signingTransaction) &&
-              fee == null,
-          working: state.buildingTransaction || state.signingTransaction,
+                  fee == null
+              ? context.loc.txDetailsLoading
+              : null,
+          workingLabel: state.buildingTransaction || state.signingTransaction
+              ? context.loc.txDetailsLoading
+              : null,
           onBack: () {
             if (!awaitingSwapFallback) _backWithinSend(context);
           },
-          footer: PaymentReviewAction(
-            kind: sending
-                ? PaymentReviewActionKind.sending
-                : PaymentReviewActionKind.confirm,
-            onPressed: fee == null || sending || state.disableConfirmSend
-                ? null
-                : confirm,
+          footer: sendReviewAction(
+            sending ? context.loc.sendSending : context.loc.sendConfirm,
+            fee == null || sending || state.disableConfirmSend ? null : confirm,
           ),
         );
       },
     );
   }
+}
+
+/// The prototype's `s-mywallet` picker, shared by Send, Sweep and Multiple
+/// recipients. A wallet with an [unavailable] reason is listed, greyed out,
+/// with that reason as its subtitle.
+Future<SendSource?> _pickOwnWallet(
+  BuildContext context,
+  List<SendSource> wallets, {
+  String? Function(SendSource wallet)? unavailable,
+}) {
+  return BullBottomSheet.show<SendSource>(
+    context: context,
+    child: Builder(
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            BullSpacing.page,
+            BullSpacing.xs,
+            BullSpacing.page,
+            BullSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  context.loc.sendToMyWallet,
+                  style: context.bullType.sheetTitle,
+                ),
+              ),
+              const Gap(BullSpacing.sm),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: BullListGroup(
+                    children: [
+                      for (final wallet in wallets)
+                        BullListRow(
+                          title: wallet.displayLabel(context),
+                          subtitle:
+                              unavailable?.call(wallet) ??
+                              wallet.typeLabel(context),
+                          enabled: unavailable?.call(wallet) == null,
+                          icon: BullIcons.accountBalanceWallet,
+                          density: BullListRowDensity.tall,
+                          value: switch (wallet.balanceSat) {
+                            final balance? => FormatAmount.sats(
+                              balance.toInt(),
+                            ),
+                            null => null,
+                          },
+                          showChevron: false,
+                          onTap: () => Navigator.of(sheetContext).pop(wallet),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

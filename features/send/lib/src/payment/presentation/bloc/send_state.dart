@@ -570,6 +570,16 @@ abstract class SendState with _$SendState {
     }
   }
 
+  /// [sats] in the display currency, or null without a price.
+  String? formattedFiatOf(int sats) {
+    final rate = exchangeRate;
+    if (rate == null || fiatCurrencyCode.isEmpty) return null;
+    return FormatAmount.fiat(
+      ConvertAmount.satsToFiat(sats, rate),
+      fiatCurrencyCode,
+    );
+  }
+
   String get formattedConfirmedAmountFiat {
     // No price: no fiat equivalent rather than a misleading zero.
     final fiat = confirmedAmountFiat;
@@ -721,10 +731,8 @@ abstract class SendState with _$SendState {
 
   /// The shortfall is explained by frozen coins, so the message can point at
   /// Manage coins.
-  ({int sats, BitcoinUnit? unit})? get frozenBalanceHint =>
-      hasBalanceFailure && frozenBalanceSat > 0
-      ? (sats: frozenBalanceSat, unit: bitcoinUnit)
-      : null;
+  String? get frozenBalanceHint =>
+      hasBalanceFailure && frozenBalanceSat > 0 ? formattedFrozenBalance : null;
 
   /// The amount is below the swap minimum and an on-chain send would work
   /// instead, so the UI offers that alternative.

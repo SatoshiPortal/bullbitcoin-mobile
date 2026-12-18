@@ -1,14 +1,14 @@
-import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
+import 'package:material_ui/material_ui.dart'
+    show Icon, MaterialLocalizations, TimeOfDay;
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 
+import '../../review_presentation.dart';
 import '../../send_localizations.dart';
-import '../domain/send_amount_conversion.dart';
 import '../domain/send_review_amounts.dart';
 import 'bloc/send_state.dart';
 import 'send_wallet_view.dart';
@@ -69,154 +69,57 @@ bool isLightningSwapReview(SendState state) =>
 final class SendReview {
   final BuildContext context;
   final SendState state;
+  final BitcoinUnit unit;
+  final ReviewMoney money;
   final SendReviewAmounts amounts;
 
-  SendReview(this.context, this.state) : amounts = state.reviewAmounts;
+  SendReview(this.context, this.state, this.unit)
+    : money = ReviewMoney(context),
+      amounts = state.reviewAmounts;
 
-  PaymentReviewData data({
-    PaymentReviewFeePriority? feePriority,
-    bool showNote = false,
-  }) {
-    final wallet = state.selectedWallet;
-    final lightning =
-        isLightningSwapReview(state) ||
-        state.lightningInvoice != null ||
-        state.paymentRequest is Bolt11PaymentRequest;
-    final rate = state.exchangeRate;
-    final currency = state.fiatCurrencyCode;
-    return PaymentReviewData(
-      recipientSat: amounts.recipient,
-      debitSat: amounts.debit,
-      feeSat: amounts.fee,
-      preparedOutputSat: amounts.preparedOutputTotal,
-      estimated: amounts.estimated,
-      feeComponents: [
-        for (final (:kind, :sats) in amounts.components)
-          (
-            kind: switch (kind) {
-              ReviewFeeKind.network => PaymentReviewFeeKind.network,
-              ReviewFeeKind.lockup => PaymentReviewFeeKind.lockup,
-              ReviewFeeKind.claim => PaymentReviewFeeKind.claim,
-              ReviewFeeKind.server => PaymentReviewFeeKind.server,
-              ReviewFeeKind.service => PaymentReviewFeeKind.service,
-              ReviewFeeKind.original => PaymentReviewFeeKind.original,
-              ReviewFeeKind.sender => PaymentReviewFeeKind.sender,
-            },
-            sats: sats,
-          ),
-      ],
-      feePriority: feePriority,
-      walletLabel: wallet?.displayLabel(context),
-      recipients: [
-        if (state.hasMultipleRecipients)
-          for (final (i, recipient) in state.recipientDrafts.indexed)
-            _recipient(
-              recipient.address,
-              address: true,
-              network: _recipientNetwork,
-              amountSat: i < state.recipientAmountsSat.length
-                  ? state.recipientAmountsSat[i]
-                  : null,
-              conversion: state.confirmedRecipientConversions[recipient.id],
-            )
-        else
-          _recipient(
-            lightning
-                ? state.lightningInvoice?.invoice ??
-                      state.lightningSwap?.invoice ??
-                      state.paymentRequestAddress
-                : state.reviewedRecipient ?? state.paymentRequestAddress,
-            address: !lightning,
-            network: wallet is SendWalletSp ? null : _recipientNetwork,
-          ),
-      ],
-      lightning: lightning,
-      multipleRecipients: state.hasMultipleRecipients,
-      reference: switch (state) {
-        SendState(lightningSwap: final swap?) => (
-          kind: PaymentReviewReferenceKind.swap,
-          value: swap.id,
-        ),
-        SendState(lightningOrder: OrderSwapRecord(order: final order?)) => (
-          kind: PaymentReviewReferenceKind.order,
-          value: order.orderNumber.toString(),
-        ),
-        SendState(chainSwap: final swap?) => (
-          kind: PaymentReviewReferenceKind.transfer,
-          value: swap.id,
-        ),
-        _ => null,
-      },
-      isSelfTransfer: state.isToSelf == true,
-      payjoin: state.isPayjoinAvailable ? state.willAttemptPayjoin : null,
-      note: state.label.isNotEmpty || showNote ? state.label : null,
-      selection: state.selectedUtxos.isEmpty
+  BullAmountHero? hero({VoidCallback? onUnitTap}) {
+    final recipient = amounts.recipient;
+    if (recipient == null) return null;
+    return sendReviewHero(
+      amount: money.magnitude(recipient, unit),
+      unit: unit.code.toUpperCase(),
+      hidden: money.hidden,
+      fiat: _fiat(recipient),
+      unitTooltip: onUnitTap == null
           ? null
-          : (
-              count: state.selectedUtxos.length,
-              spendableSat: state.selectedSpendableBalanceSat,
-            ),
-      conversion: _conversion(state.confirmedConversion),
-      fiat: rate != null && currency.isNotEmpty
-          ? (currency: currency, rate: rate)
-          : null,
-      awaitingAmounts: state.buildingTransaction || state.signingTransaction,
+          : (unit == BitcoinUnit.sats
+                ? BullUiLocalizations.of(context).amountSwitchToBtc
+                : BullUiLocalizations.of(context).amountSwitchToSats),
+      onUnitTap: onUnitTap,
     );
   }
 
-  PaymentReviewWarnings warnings({
-    bool showProviderFee = true,
-    bool showSlowPayment = false,
-  }) => (
-    feePercent: state.showFeeWarning ? state.getFeeAsPercentOfAmount() : null,
-    providerFeePercent: showProviderFee && state.showProviderFeeWarning
-        ? state.providerFeePercent
-        : null,
-    slow: showSlowPayment,
-    unconfidential: state.isUnconfidentialLiquidDestination,
-  );
-
-  PaymentReviewRecipient _recipient(
-    String value, {
-    required bool address,
-    required Network? network,
-    int? amountSat,
-    SendAmountConversion? conversion,
-  }) => (
-    value: value,
-    amountSat: amountSat,
-    conversion: _conversion(conversion),
-    onOpen: address ? (title) => _openAddress(title, value, network) : null,
-  );
-
-  PaymentReviewConversion? _conversion(SendAmountConversion? value) =>
-      switch (value) {
-        SendAmountConversion(
-          :final enteredText,
-          :final currencyCode,
-          :final quotedAt,
-        ) =>
-          (
-            enteredText: enteredText,
-            currencyCode: currencyCode,
-            quotedAt: quotedAt,
-          ),
-        null => null,
-      };
-
-  void _openAddress(String title, String address, Network? network) {
-    final copy = context.loc;
-    AddressIdentifierSheet.show(
-      context,
-      title: title,
-      address: address,
-      network: network,
-      copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-      copiedMessage: copy.copiedToClipboard,
-      shareLabel: copy.txDetailsShare,
-      explorerLabel: copy.viewerViewInExplorer,
-      failureMessage: copy.oopsSomethingWentWrong,
+  String? get enteredDetail {
+    final conversion = state.confirmedConversion;
+    if (money.hidden || conversion == null) return null;
+    return _entered(
+      conversion.enteredText,
+      conversion.currencyCode,
+      conversion.quotedAt,
     );
+  }
+
+  String _entered(String text, String currency, DateTime quotedAt) =>
+      context.loc.amountEnteredAtRate(
+        text,
+        currency,
+        MaterialLocalizations.of(context).formatTimeOfDay(
+          TimeOfDay.fromDateTime(quotedAt.toLocal()),
+          alwaysUse24HourFormat: true,
+        ),
+      );
+
+  String? _fiat(int sats) {
+    if (money.hidden) return null;
+    return switch (state.formattedFiatOf(sats)) {
+      final value? => '≈ $value',
+      null => null,
+    };
   }
 
   Network? get _recipientNetwork {
@@ -236,5 +139,204 @@ final class SendReview {
       return BitcoinNetwork.tryFromName(env.name);
     }
     return wallet?.network;
+  }
+
+  List<Widget> facts({
+    String? feeDetail,
+    VoidCallback? onNote,
+    ValueChanged<bool>? onPayjoin,
+    bool showNote = false,
+  }) {
+    final loc = context.loc;
+    final wallet = state.selectedWallet;
+    final lightning =
+        isLightningSwapReview(state) ||
+        state.lightningInvoice != null ||
+        state.paymentRequest is Bolt11PaymentRequest;
+    final reference = switch (state) {
+      SendState(lightningSwap: final swap?) => (loc.sendSwapId, swap.id),
+      SendState(lightningOrder: OrderSwapRecord(order: final order?)) => (
+        loc.sendReviewOrderNumber,
+        order.orderNumber.toString(),
+      ),
+      SendState(chainSwap: final swap?) => (loc.sendReviewTransferId, swap.id),
+      _ => null,
+    };
+    final fee = amounts.fee;
+    final debit = amounts.debit;
+    // A swap's fee sheet (prototype `s-review-busy-fees`).
+    final swapFees =
+        fee != null && (state.lightningSwap != null || state.chainSwap != null);
+    final recipient = amounts.recipient;
+    final swapExplanation =
+        state.lightningSwap == null ||
+            debit == null ||
+            recipient == null ||
+            wallet == null
+        ? null
+        : loc.sendReviewSwapFeeExplanation(
+            money.sats(debit),
+            wallet.displayLabel(context),
+            money.sats(recipient),
+          );
+    final note = state.label;
+    final unavailable = state.buildingTransaction || state.signingTransaction
+        ? null
+        : loc.coreScreensUnknown;
+    return [
+      if (wallet != null)
+        sendReviewText(loc.sendFrom, wallet.displayLabel(context)),
+      if (state.hasMultipleRecipients)
+        for (final (i, recipient) in state.recipientDrafts.indexed)
+          reviewIdentifier(
+            context,
+            label: loc.sendToRecipientNumber(i + 1),
+            value: recipient.address,
+            kind: ReviewIdentifierKind.address,
+            network: _recipientNetwork,
+            amount: i >= state.recipientAmountsSat.length
+                ? null
+                : BullAmount.signedSats(
+                    state.recipientAmountsSat[i],
+                    textAlign: TextAlign.end,
+                  ),
+            detail: _recipientConversion(recipient.id),
+          )
+      else
+        reviewIdentifier(
+          context,
+          label: lightning ? loc.sendLightningInvoice : loc.sendTo,
+          value: lightning
+              ? state.lightningInvoice?.invoice ??
+                    state.lightningSwap?.invoice ??
+                    state.paymentRequestAddress
+              : state.reviewedRecipient ?? state.paymentRequestAddress,
+          kind: lightning
+              ? ReviewIdentifierKind.copyOnly
+              : ReviewIdentifierKind.address,
+          network: wallet is SendWalletSp ? null : _recipientNetwork,
+        ),
+      if (reference case (final label, final value))
+        reviewIdentifier(
+          context,
+          label: label,
+          value: value,
+          kind: ReviewIdentifierKind.copyOnly,
+        ),
+      if (state.isToSelf == true)
+        BullDetailsTableItem(
+          label: loc.sendSelfTransfer,
+          mutedLabel: true,
+          displayWidget: const Icon(BullIcons.check),
+        ),
+      if (state.isPayjoinAvailable)
+        BullDetailsTableItem(
+          label: loc.sendPayjoinLabel,
+          mutedLabel: true,
+          displayWidget: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: BullSizes.touchTarget,
+              minHeight: BullSizes.touchTarget,
+            ),
+            child: BullSwitch(
+              semanticLabel: loc.sendPayjoinLabel,
+              value: state.willAttemptPayjoin,
+              onChanged: onPayjoin,
+            ),
+          ),
+        ),
+      if (onNote != null)
+        sendReviewRow(
+          loc.transactionNoteHint,
+          sendReviewLink(
+            note.isEmpty ? loc.sendEdit : note,
+            note.isEmpty
+                ? '${loc.sendEdit}: ${loc.transactionNoteHint}'
+                : '${loc.sendEdit}: ${loc.transactionNoteHint}, $note',
+            onNote,
+          ),
+        )
+      else if (note.isNotEmpty || showNote)
+        sendReviewText(loc.transactionNoteHint, note),
+      if (state.selectedUtxos.isNotEmpty)
+        sendReviewText(
+          loc.sendCoinControl,
+          loc.coinsSelectedCount(state.selectedUtxos.length),
+          detail: money.sats(state.selectedSpendableBalanceSat),
+        ),
+      reviewFees(
+        context,
+        fee == null
+            ? null
+            : sendReviewFeeSheet(
+                title: loc.txDetailsFeeDetails,
+                rows: [
+                  for (final component in amounts.components)
+                    (
+                      label: _feeLabel(component.kind),
+                      value: money.sats(
+                        component.sats,
+                        sign: BullAmountSign.debit,
+                      ),
+                    ),
+                ],
+                total: (
+                  label: amounts.estimated
+                      ? loc.sendReviewEstimatedFees
+                      : swapFees
+                      ? loc.sendReviewTotalFee
+                      : loc.txDetailsTotalFees,
+                  value: money.sats(fee, sign: BullAmountSign.debit),
+                ),
+                explanation: amounts.estimated
+                    ? loc.sendReviewPayjoinEstimate
+                    : swapExplanation ?? loc.txDetailsFeeExplanation,
+                closeLabel: swapFees ? loc.sendClose : null,
+              ),
+        approximate: amounts.estimated && !money.hidden,
+        detail: feeDetail,
+        unavailable: unavailable,
+      ),
+      if (amounts.estimated)
+        sendReviewText(
+          loc.sendReviewTotalOutputs,
+          switch (amounts.preparedOutputTotal) {
+            final total? => money.sats(total),
+            null => unavailable,
+          },
+        ),
+      sendReviewText(
+        amounts.estimated ? loc.sendReviewEstimatedDebit : loc.sendTotalDebited,
+        debit == null
+            ? unavailable
+            : '${amounts.estimated && !money.hidden ? '≈ ' : ''}${money.sats(debit, sign: BullAmountSign.debit)}',
+        detail: debit == null ? null : _fiat(debit),
+        emphasized: true,
+      ),
+    ];
+  }
+
+  String? _recipientConversion(int id) {
+    final conversion = state.confirmedRecipientConversions[id];
+    return conversion == null || money.hidden
+        ? null
+        : _entered(
+            conversion.enteredText,
+            conversion.currencyCode,
+            conversion.quotedAt,
+          );
+  }
+
+  String _feeLabel(ReviewFeeKind kind) {
+    final loc = context.loc;
+    return switch (kind) {
+      ReviewFeeKind.network => loc.sendNetworkFees,
+      ReviewFeeKind.lockup => loc.sendReviewSendNetworkFee,
+      ReviewFeeKind.claim => loc.transactionLabelReceiveNetworkFee,
+      ReviewFeeKind.server => loc.transactionLabelServerNetworkFees,
+      ReviewFeeKind.service => loc.transactionDetailLabelTransferFee,
+      ReviewFeeKind.original => loc.sendReviewOriginalFee,
+      ReviewFeeKind.sender => loc.sendReviewSenderFee,
+    };
   }
 }

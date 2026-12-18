@@ -3,7 +3,7 @@ import 'dart:ui' show ImageByteFormat;
 
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTopBar;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullTopBar;
 import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
@@ -175,7 +175,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.text(action));
+      await tester.tap(find.text(action.toUpperCase()));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
@@ -187,7 +187,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text('1 selected'), findsOneWidget);
+      expect(find.text('1 SELECTED'), findsOneWidget);
       expect(find.text('$action flow'), findsNothing);
       verify(() => coinsCubit.load()).called(1);
     });
@@ -219,7 +219,7 @@ void main() {
   }
 
   testWidgets(
-    'mixed frozen and unfrozen selection hides Send and Sweep and shows Freeze and Unfreeze',
+    'mixed frozen and unfrozen selection disables Send and Sweep and keeps Freeze',
     (tester) async {
       final frozen = walletUtxoFixture(
         walletId: 'wallet',
@@ -249,15 +249,15 @@ void main() {
 
       await pumpSelectionScreen(tester, coinsState);
 
-      expect(find.text('Send'), findsNothing);
-      expect(find.text('Sweep'), findsNothing);
-      expect(find.text('Freeze'), findsOneWidget);
-      expect(find.text('Unfreeze'), findsOneWidget);
+      expect(button(tester, 'SEND').disabled, isTrue);
+      expect(button(tester, 'SWEEP').disabled, isTrue);
+      expect(button(tester, 'FREEZE').disabled, isFalse);
+      expect(find.text('UNFREEZE'), findsNothing);
     },
   );
 
   testWidgets(
-    'all-frozen selection hides Send, Sweep, and Freeze and shows Unfreeze',
+    'all-frozen selection disables Send and Sweep and turns Freeze into Unfreeze',
     (tester) async {
       final frozen = walletUtxoFixture(
         walletId: 'wallet',
@@ -279,10 +279,13 @@ void main() {
 
       await pumpSelectionScreen(tester, coinsState);
 
-      expect(find.text('Send'), findsNothing);
-      expect(find.text('Sweep'), findsNothing);
-      expect(find.text('Freeze'), findsNothing);
-      expect(find.text('Unfreeze'), findsOneWidget);
+      expect(button(tester, 'SEND').disabled, isTrue);
+      expect(button(tester, 'SWEEP').disabled, isTrue);
+      expect(find.text('FREEZE'), findsNothing);
+      expect(button(tester, 'UNFREEZE').disabled, isFalse);
     },
   );
 }
+
+BullButton button(WidgetTester tester, String label) =>
+    tester.widget<BullButton>(find.widgetWithText(BullButton, label));

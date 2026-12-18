@@ -23,24 +23,31 @@ void main() {
             supportedLocales: BullUiLocalizations.supportedLocales,
             localizationsDelegates: bullUiLocalizationsDelegates,
             home: SendAddressPage(
-              isSweep: true,
+              title: copy.coinsSweepTitle,
               loading: false,
               recipient: SendAddressInput(
-                showLabel: true,
+                label: copy.sendRecipientAddress,
                 value: address,
                 enabled: true,
+                hint: copy.sendPasteAddressOrInvoice,
+                pasteLabel: 'Paste',
+                scanLabel: copy.silentScan,
+                clearLabel: copy.silentClearButton,
                 onInput: (_) {},
                 onPaste: () {},
                 onScan: () {},
                 validAddress: const Text(address),
                 error: null,
-                kind: SendDestinationKind.lightningInvoice,
-                amountSat: amount,
+                kind: copy.sendLightningInvoiceAmount(amount),
               ),
               additionalRecipients: const SizedBox.shrink(),
               errors: const SizedBox.shrink(),
               onSettings: () {},
-              footer: const SendAddressContinue(onContinue: null),
+              settingsLabel: copy.sendAdvancedSettings,
+              footer: SendAddressContinue(
+                label: copy.sendContinue,
+                onContinue: null,
+              ),
               onBack: () {},
             ),
           ),
@@ -48,10 +55,6 @@ void main() {
         expect(find.text(copy.coinsSweepTitle.toUpperCase()), findsOneWidget);
         expect(
           find.text(copy.sendLightningInvoiceAmount(amount)),
-          findsOneWidget,
-        );
-        expect(
-          find.bySemanticsLabel('1: ${copy.sendRecipient}'),
           findsOneWidget,
         );
         final rtl = {'ar', 'fa'}.contains(locale.languageCode);
@@ -82,16 +85,19 @@ void main() {
         localizationsDelegates: bullUiLocalizationsDelegates,
         home: Scaffold(
           body: SendAddressInput(
-            showLabel: true,
+            label: 'Recipient',
             value: '',
             enabled: true,
+            hint: 'Paste a payment address or invoice',
+            pasteLabel: 'Paste',
+            scanLabel: 'Scan',
+            clearLabel: 'Clear',
             onInput: values.add,
             onPaste: _noop,
             onScan: _noop,
             validAddress: null,
-            error: SendDestinationError.invalid,
-            kind: SendDestinationKind.bitcoin,
-            amountSat: null,
+            error: 'Invalid Bitcoin Payment Address or Invoice',
+            kind: 'Bitcoin address',
           ),
         ),
       ),

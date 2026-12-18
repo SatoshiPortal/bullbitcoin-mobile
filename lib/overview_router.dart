@@ -202,6 +202,8 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
 
   @override
   Widget build(BuildContext context) => OverviewSelectedWalletDetail(
+    fieldManual: true,
+    syncingIndicator: const TxsSyncingIndicator(fieldManual: true),
     controller: _controller,
     defaultBitcoinLabel: context.loc.globalDefaultBitcoinWalletLabel,
     defaultLiquidLabel: context.loc.globalDefaultLiquidWalletLabel,
@@ -220,22 +222,13 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     ),
     balanceCard: (context, wallet) => overviewDetailBalanceCard(
       wallet: wallet,
-      bitcoinBackground: AssetImage(Assets.backgrounds.bgSecureWallet.path),
-      liquidBackground: AssetImage(Assets.backgrounds.bgInstantWallet.path),
-      eyeToggle: ValueListenableBuilder<OverviewHomeState>(
-        valueListenable: locator<OverviewHomeController>(),
-        builder: (context, state, _) => EyeToggle(
-          hideAmounts: state.hideAmounts,
-          showLabel: context.loc.walletShowAmountsTooltip,
-          hideLabel: context.loc.walletHideAmountsTooltip,
-          onChanged: (hide) => Settings.setAmountsHidden(context, hide),
-        ),
-      ),
+      watchOnlyLabel: context.loc.walletTypeWatchOnly,
+      watchSignerLabel: context.loc.walletTypeWatchSigner,
       fiatBalance: (balanceSat) => HomeFiatBalance(
         onCurrencyChanged: Settings.changeDisplayCurrency,
         balanceSat: balanceSat,
+        fieldManual: true,
       ),
-      syncingIndicator: const TxsSyncingIndicator(),
     ),
     consolidation: (context, wallet) =>
         ValueListenableBuilder<OverviewHomeState>(
@@ -244,9 +237,12 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
             consolidation: context.read<Consolidation>(),
             walletId: wallet.key.id,
             isRefreshing: state.isRefreshing,
+            walletName: context.loc.globalDefaultLiquidWalletLabel,
+            detailSubtitle: context.loc.walletDetailConsolidationHint,
           ),
         ),
     coinsEntry: (context, wallet) => CoinsEntry(
+      fieldManual: true,
       walletId: wallet.key.id,
       label: context.loc.walletButtonCoins,
       loadCoinSummary: widget.loadCoinSummary,
@@ -254,13 +250,14 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       onOpen: (context, id) => widget.onOpenCoins(context, wallet.key),
     ),
     liquidDisclosure: (context, wallet) => WalletLiquidDisclosure(
-      label: context.loc.walletLiquidRiskDisclosureLabel,
+      label: context.loc.walletDetailLiquidNote,
+      whyLabel: context.loc.walletDetailLiquidWhy,
       semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
       title: context.loc.liquidRiskDisclosureTitle,
       body: context.loc.liquidRiskDisclosureBody,
       closeLabel: context.loc.closeDialogButton,
     ),
-    history: (context, wallet) => const WalletDetailTxsList(),
+    history: (context, wallet) => const WalletDetailTxsList(flat: true),
     receiveLabel: context.loc.walletButtonReceive,
     sendLabel: context.loc.walletButtonSend,
     onReceive: (target) => _openReceive(context, target),

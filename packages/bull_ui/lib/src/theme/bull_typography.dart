@@ -110,6 +110,26 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// [display] at 30 on a single-line height.
   TextStyle get sheetTitle => display.copyWith(fontSize: 30, height: 1);
 
+  /// Field Manual amount being entered or reviewed (prototype `.amt .big`):
+  /// [display] at 72 on a tight 0.95 line height.
+  TextStyle get heroAmount => display.copyWith(fontSize: 72, height: 0.95);
+
+  /// The unit beside a hero amount (prototype `.amt .unit`): 42 % of the
+  /// number's own size, so it shrinks with a long amount.
+  TextStyle heroUnit(TextStyle amount) {
+    final size = amount.fontSize ?? heroAmount.fontSize;
+    return amount.copyWith(fontSize: size == null ? null : size * 0.42);
+  }
+
+  /// Field Manual amount summary at the top of a review or result screen
+  /// (prototype `.big`): [display] at 60.
+  TextStyle get bigAmount => display.copyWith(fontSize: 60, height: 0.95);
+
+  /// Field Manual uppercase section label (prototype `.sec`): bold tracked
+  /// caption.
+  TextStyle get sectionLabel =>
+      caption.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2);
+
   /// Compact Field Manual heading (prototype `.h2` at 20): [display] on a
   /// single-line height, for a screen title that carries no bar.
   TextStyle get compactHeading => display.copyWith(fontSize: 20, height: 1);
@@ -128,6 +148,16 @@ class BullTypography extends ThemeExtension<BullTypography> {
   TextStyle get transactionAmount =>
       display.copyWith(fontSize: 60, height: .95);
   TextStyle get transactionUnit => display.copyWith(fontSize: 30);
+
+  /// Wallet detail's monetary block, distinct from transaction details.
+  TextStyle get walletDetailAmount =>
+      display.copyWith(fontSize: 64, height: .95, letterSpacing: .5);
+  TextStyle get walletDetailUnit => display.copyWith(fontSize: 32);
+
+  /// Compact notice typography on the wallet detail.
+  TextStyle get walletDetailNote => body.copyWith(fontSize: 13.5, height: 1.45);
+  TextStyle get walletDetailNoticeTitle => body.copyWith(fontSize: 14);
+  TextStyle get walletDetailNoticeCaption => caption.copyWith(fontSize: 12.5);
 
   /// Compact magnitude and unit for a caption below the Status scene.
   TextStyle get transactionStatusAmount =>

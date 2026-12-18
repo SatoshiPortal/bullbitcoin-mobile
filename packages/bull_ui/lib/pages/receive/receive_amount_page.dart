@@ -1,7 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 
-/// The receive amount step, shared by the Lightning entry and amount routes.
+/// The receive amount step, shared by the Lightning entry and amount routes
+/// (prototype `r-ln-amount`): a prompt, the amount as the screen's hero, the
+/// limits under it, the less used options, and the action at the foot.
 class ReceiveAmountPage extends StatelessWidget {
   const ReceiveAmountPage({
     super.key,
@@ -16,6 +18,7 @@ class ReceiveAmountPage extends StatelessWidget {
     this.failure,
   });
 
+  /// The prompt above the amount, shown as a section label.
   final String amountLabel;
   final Widget amountInput;
   final Widget advancedSettings;
@@ -27,72 +30,119 @@ class ReceiveAmountPage extends StatelessWidget {
   final String? failure;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(amountLabel, style: context.bullType.body),
-              const Gap(6),
-              amountInput,
-              const Gap(12),
-              if (limits case final label?)
-                Text(
-                  label,
-                  style: context.bullType.label.copyWith(
-                    color: context.appColors.textMuted,
-                  ),
-                ),
-              if (limitWarning case final label?)
-                Text(
-                  label,
-                  style: context.bullType.label.copyWith(
-                    color: context.appColors.error,
-                  ),
-                ),
-              if (settlement case final label?) ...[
-                const Gap(12),
-                Text(
-                  label,
-                  style: context.bullType.label.copyWith(
-                    color: context.appColors.textMuted,
-                  ),
-                ),
-              ],
-              if (failure case final label?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(
-                    label,
-                    style: context.bullType.body.copyWith(
-                      color: context.appColors.error,
+  Widget build(BuildContext context) {
+    final muted = context.bullType.caption.copyWith(
+      color: context.appColors.textMuted,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                // At least the viewport tall, the free space split between the
+                // prompt, the amount and the options. The amount editor
+                // measures itself with a LayoutBuilder, so no intrinsic sizing.
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: BullSpacing.page),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          amountLabel.toUpperCase(),
+                          style: context.bullType.sectionLabel.copyWith(
+                            color: context.appColors.textMuted,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: BullSpacing.md,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          amountInput,
+                          const Gap(BullSpacing.xs),
+                          if (limitWarning case final label?)
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: muted.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: context.appColors.primaryText,
+                                ),
+                              ),
+                            ),
+                          if (limits case final label?)
+                            Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: muted,
+                            ),
+                          if (settlement case final label?) ...[
+                            const Gap(BullSpacing.xxs),
+                            Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: muted,
+                            ),
+                          ],
+                          if (failure case final label?)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: BullSpacing.sm,
+                              ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  label,
+                                  textAlign: TextAlign.center,
+                                  style: context.bullType.body.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: context.appColors.error,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    advancedSettings,
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: advancedSettings,
-      ),
-      SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              BullButton.primary(label: continueLabel, onPressed: onContinue),
-            ],
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.xs,
+              BullSpacing.page,
+              BullSpacing.md,
+            ),
+            child: BullButton.primary(
+              label: continueLabel,
+              onPressed: onContinue,
+              uppercase: true,
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

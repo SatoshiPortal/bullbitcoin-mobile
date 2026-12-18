@@ -5390,5 +5390,17 @@
   "walletWarningSwapServerAction": "Tap to configure",
   "@walletWarningSwapServerAction": {
     "description": "Second line of the home warning about the swap server; tapping opens the swap settings"
+  },
+  "walletDetailLiquidNote": "For spending. Keep savings in Bitcoin.",
+  "@walletDetailLiquidNote": {
+    "description": "Short spending and savings advice on the Liquid wallet detail"
+  },
+  "walletDetailLiquidWhy": "Why?",
+  "@walletDetailLiquidWhy": {
+    "description": "Link opening the Liquid Bitcoin risk disclosure on the wallet detail"
+  },
+  "walletDetailConsolidationHint": "Too many outputs can make it unstable.",
+  "@walletDetailConsolidationHint": {
+    "description": "Short reason to consolidate the wallet’s unspent outputs"
   }
 }

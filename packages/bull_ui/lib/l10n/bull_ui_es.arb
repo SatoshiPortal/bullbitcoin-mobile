@@ -62,6 +62,7 @@
   "setupHeader": "Configurar",
   "setupStorageChip": "ALMACENAMIENTO",
   "setupWalletChip": "CARTERA",
+  "amountFlipTo": "Introducir el importe en {currency}",
   "consolidationScreenTitle": "Consolidar",
   "consolidationScreenDescription": "Demasiadas salidas pueden desestabilizar la billetera. Consolidarlas las combina en menos para que tu billetera funcione correctamente.",
   "walletLoadFailed": "No se pudieron cargar sus billeteras. Compruebe su conexión e inténtelo de nuevo.",
