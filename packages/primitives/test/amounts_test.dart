@@ -80,9 +80,9 @@ void main() {
       ('USD', '1,234.57 USD'),
       ('EUR', '1,234.57 EUR'),
       ('JPY', '1,235 JPY'),
-      ('KWD', '1,234.568 KWD'),
+      ('KWD', '1,234.570 KWD'),
     ]) {
-      test('review fiat rounds directly to $currency precision', () {
+      test('review fiat formats the two-decimal conversion in $currency', () {
         expect(
           FormatAmount.reviewFiat(
             100000000,
@@ -109,7 +109,7 @@ void main() {
       );
     });
 
-    test('review fiat does not double-round before currency formatting', () {
+    test('review fiat rounds to cents before JPY formatting', () {
       expect(
         FormatAmount.reviewFiat(
           100000000,
@@ -118,7 +118,7 @@ void main() {
           locale: 'en',
           showAmount: true,
         ),
-        '12 JPY',
+        '13 JPY',
       );
     });
 

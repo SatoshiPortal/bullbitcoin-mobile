@@ -31,7 +31,7 @@ class FormatAmount {
     return formatter.format(ConvertAmount.satsToBtc(sats.abs()));
   }
 
-  /// A review's fiat equivalent, rounded once at the currency's precision.
+  /// A review's fiat equivalent, rounded to cents before currency formatting.
   ///
   /// No price or unavailable/hidden preferences means no equivalent is shown.
   static String? reviewFiat(
@@ -43,7 +43,7 @@ class FormatAmount {
   }) {
     if (rate == null || showAmount != true) return null;
     return fiat(
-      ConvertAmount.satsToBtc(sats) * rate,
+      ConvertAmount.satsToFiat(sats, rate),
       currencyCode,
       locale: locale,
     );
