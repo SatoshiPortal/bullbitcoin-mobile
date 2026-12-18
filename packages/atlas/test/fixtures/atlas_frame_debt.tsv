@@ -58,10 +58,12 @@ pages/activity_exchange_frame.dart	yesterdayLabel	fixture-logic
 pages/activity_export_frame.dart	StatefulBuilder	fixture-logic
 pages/activity_export_frame.dart	StatefulWidget	fixture-logic
 pages/activity_export_frame.dart	anyDateLabel	fixture-logic
-pages/activity_export_frame.dart	description	fixture-logic
 pages/activity_export_frame.dart	exportLabel	fixture-logic
 pages/activity_export_frame.dart	label	fixture-logic
+pages/activity_export_frame.dart	pendingLabel	fixture-logic
 pages/activity_export_frame.dart	title	fixture-logic
+pages/activity_export_frame.dart	todayLabel	fixture-logic
+pages/activity_export_frame.dart	yesterdayLabel	fixture-logic
 pages/activity_pending_frame.dart	StatefulBuilder	fixture-logic
 pages/activity_pending_frame.dart	StatefulWidget	fixture-logic
 pages/activity_pending_frame.dart	label	fixture-logic
@@ -132,6 +134,12 @@ pages/backup_data_frame.dart	createLabel	fixture-logic
 pages/backup_data_frame.dart	offTitle	fixture-logic
 pages/backup_data_frame.dart	restoreLabel	fixture-logic
 pages/backup_data_frame.dart	title	fixture-logic
+pages/backup_encrypted_vault_frame.dart	description	fixture-logic
+pages/backup_encrypted_vault_frame.dart	settingsLabel	fixture-logic
+pages/backup_encrypted_vault_frame.dart	startBackupLabel	fixture-logic
+pages/backup_encrypted_vault_frame.dart	testLabel	fixture-logic
+pages/backup_encrypted_vault_frame.dart	title	fixture-logic
+pages/backup_encrypted_vault_frame.dart	vaultKeyLabel	fixture-logic
 pages/backup_options_frame.dart	closeLabel	fixture-logic
 pages/backup_options_frame.dart	description	fixture-logic
 pages/backup_options_frame.dart	helpLabel	fixture-logic
