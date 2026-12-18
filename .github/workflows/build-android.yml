@@ -31,18 +31,10 @@ jobs:
         id: meta
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Free disk space
-        # Pinned to a commit SHA (not the mutable v1.3.1 tag): this third-party
-        # action runs on a runner that holds the beta signing secrets, so a
-        # retagged/compromised release must not be able to execute here.
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
-        with:
-          tool-cache: true
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          swap-storage: false
+      - name: Free disk space (inline)
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet /opt/ghc || true
+          df -h /
 
       # Dedicated beta signing key, written before the build so the container
       # image (Containerfile.app copies the repo) picks it up. A beta that ships
