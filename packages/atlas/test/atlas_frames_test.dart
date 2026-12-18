@@ -2068,6 +2068,50 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
+  testWidgets('generated scanner links return through the original stack', (
+    tester,
+  ) async {
+    final settings = entryOf('settings-wallet');
+    await pumpFrame(tester, frameOf(settings.id)(settings));
+    await tester.tap(find.text('Broadcast a transaction'));
+    await tester.pumpAndSettle();
+    final broadcast = entryOf('send-broadcast');
+    expect(_location(tester), broadcast.path);
+
+    await tester.tap(find.text('Camera'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
+    await tester.tap(find.byTooltip('Close'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), broadcast.path);
+
+    await tester.tap(find.text('PushTx'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
+    await tester.tap(find.byTooltip('Back'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), broadcast.path);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), settings.path);
+  });
+
+  testWidgets('unframed recipient scanner reports an unavailable action', (
+    tester,
+  ) async {
+    final entry = entryOf('send-payment');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.bySemanticsLabel('Scan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Not available in this preview'), findsOneWidget);
+    expect(_location(tester), entry.path);
+    expect(find.byType(BroadcastScanQrPage), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('consolidation uses a wallet path without submitting', (
     tester,
   ) async {
