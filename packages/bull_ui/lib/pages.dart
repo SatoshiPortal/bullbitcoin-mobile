@@ -7,6 +7,7 @@
 /// web-compilability constraint the guard test enforces.
 library;
 
+export 'pages/access/pin_entry_loading_page.dart' show PinEntryLoadingPage;
 export 'pages/access/pin_entry_page.dart' show PinEntryStep, PinEntryPage;
 export 'pages/access/pin_setting_progress_page.dart'
     show PinSettingProgressPage;

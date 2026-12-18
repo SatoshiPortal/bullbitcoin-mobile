@@ -13,7 +13,6 @@ class PinSettingProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BullScaffold(
-      backgroundColor: context.bull.surface,
       body: BullStackedPage(
         bottomChild: const SizedBox.shrink(),
         child: SafeArea(

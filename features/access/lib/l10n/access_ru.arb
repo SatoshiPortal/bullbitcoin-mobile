@@ -3,7 +3,7 @@
   "appUnlockButton": "Разблокировка",
   "appUnlockPinCheckError": "Не удалось загрузить настройки безопасности. Пожалуйста, перезапустите приложение.",
   "appUnlockPinVerifyError": "Не удалось проверить ваш PIN. Пожалуйста, попробуйте снова.",
-  "pinCodeSecurityPinTitle": "Безопасность PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeCreateButton": "Создать PIN",
   "pinCodeManageTitle": "Управляйте своей безопасностью PIN",
   "pinCodeProcessing": "Обработка",

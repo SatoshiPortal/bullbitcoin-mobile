@@ -3,7 +3,7 @@
   "appUnlockButton": "Entsperren",
   "appUnlockPinCheckError": "Sicherheitseinstellungen konnten nicht geladen werden. Bitte starte die App neu.",
   "appUnlockPinVerifyError": "Deine PIN konnte nicht verifiziert werden. Bitte versuch es erneut.",
-  "pinCodeSecurityPinTitle": "Sicherheits-PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeCreateButton": "PIN erstellen",
   "pinCodeManageTitle": "Sicherheits-PIN verwalten",
   "pinCodeProcessing": "Wird verarbeitet",

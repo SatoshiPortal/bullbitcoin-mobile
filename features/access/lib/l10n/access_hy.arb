@@ -12,7 +12,7 @@
   "pinCodeCreateDescription": "Ձեր PIN-ը պաշտպանում է ձեր դրամապանակի և կարգավորումների հասանելիությունը։ Պահեք այն հիշվող։",
   "pinCodeConfirmTitle": "Հաստատեք նոր PIN-ը",
   "pinCodeMismatchError": "PIN-երը չեն համընկնում",
-  "pinCodeSecurityPinTitle": "Անվտանգության PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "Կառավարեք ձեր անվտանգության PIN-ը",
   "pinCodeChangeButton": "Փոխել PIN-ը",
   "pinCodeCreateButton": "Ստեղծել PIN",

@@ -12,7 +12,7 @@
   "pinCodeCreateDescription": "თქვენი PIN იცავს წვდომას თქვენს საფულესა და პარამეტრებზე. აირჩიეთ ისეთი, რომლის დამახსოვრებაც ადვილია.",
   "pinCodeConfirmTitle": "დაადასტურეთ ახალი PIN",
   "pinCodeMismatchError": "PIN კოდები არ ემთხვევა",
-  "pinCodeSecurityPinTitle": "უსაფრთხოების PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "მართეთ თქვენი უსაფრთხოების PIN",
   "pinCodeChangeButton": "PIN-ის შეცვლა",
   "pinCodeCreateButton": "PIN-ის შექმნა",
