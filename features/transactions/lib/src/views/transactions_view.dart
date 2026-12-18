@@ -42,11 +42,26 @@ class _TransactionsViewState extends State<TransactionsView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_readyDispatched ||
+    _attachRouteReady();
+  }
+
+  void _attachRouteReady() {
+    if (!mounted ||
+        _readyDispatched ||
         (!widget.loadOnReady && !widget.openExportOnMount)) {
       return;
     }
-    final animation = ModalRoute.of(context)?.animation;
+    final route = ModalRoute.of(context);
+    // HeroController builds a newly pushed route offstage for its first frame
+    // with kAlwaysCompleteAnimation; recheck after that frame once the real
+    // transition animation is active.
+    if (route?.offstage == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _attachRouteReady();
+      });
+      return;
+    }
+    final animation = route?.animation;
     if (animation == null || animation.isCompleted) {
       _readyDispatched = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -1,8 +1,14 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, BullSnackBar, BullSpacing, BullText, BullTypographyX;
+    show
+        BullBottomSheet,
+        BullButton,
+        BullSnackBar,
+        BullSpacing,
+        BullText,
+        BullTypographyX,
+        Gap;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_state.dart';
@@ -31,32 +37,40 @@ Future<DateTime?> _pickExportDate(
   final title = isStart
       ? loc.exportTransactionsStartDate
       : loc.exportTransactionsEndDate;
+  var selected = initial;
   return BullBottomSheet.show<DateTime>(
     context: context,
     child: SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          BullSpacing.page,
-          BullSpacing.sm,
-          BullSpacing.page,
-          BullSpacing.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: BullText(title, style: context.bullType.title),
-            ),
-            CalendarDatePicker(
-              initialDate: initial,
-              firstDate: DateTime(2009),
-              lastDate: now,
-              onDateChanged: (date) => Navigator.pop(context, date),
-            ),
-          ],
+      child: StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(
+            BullSpacing.page,
+            BullSpacing.sm,
+            BullSpacing.page,
+            BullSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: BullText(title, style: sheetContext.bullType.title),
+              ),
+              CalendarDatePicker(
+                initialDate: selected,
+                firstDate: DateTime(2009),
+                lastDate: now,
+                onDateChanged: (date) => setSheetState(() => selected = date),
+              ),
+              const Gap(BullSpacing.sm),
+              BullButton.primary(
+                label: MaterialLocalizations.of(sheetContext).okButtonLabel,
+                onPressed: () => Navigator.of(sheetContext).pop(selected),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -135,86 +149,6 @@ class _ExportTransactionsSheetViewState
           onTap: () => _pickDate(isStart: false),
           onClear: end == null ? null : () => setState(() => _endDate = null),
         ),
-        onExport: () async {
-          if (loading) return;
-          await cubit.exportCsv(start: _startDate, end: _endDate);
-        },
-      );
-    },
-  );
-}
-
-class ExportTransactionsView extends StatefulWidget {
-  const ExportTransactionsView({super.key});
-
-  @override
-  State<ExportTransactionsView> createState() => _ExportTransactionsViewState();
-}
-
-class _ExportTransactionsViewState extends State<ExportTransactionsView> {
-  DateTime? _startDate;
-  DateTime? _endDate;
-
-  Future<void> _pickDate({required bool isStart}) async {
-    final picked = await _pickExportDate(
-      context,
-      isStart: isStart,
-      current: isStart ? _startDate : _endDate,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      if (isStart) {
-        _startDate = picked;
-      } else {
-        _endDate = picked;
-      }
-    });
-  }
-
-  @override
-  Widget build(
-    BuildContext context,
-  ) => BlocConsumer<ExportTransactionsCubit, ExportTransactionsState>(
-    listener: (context, state) {
-      state.mapOrNull(
-        success: (_) => BullSnackBar.show(
-          context,
-          message: context.loc.exportTransactionsSuccess,
-        ),
-        failure: (state) => BullSnackBar.show(
-          context,
-          message: state.failure.toTranslated(context),
-        ),
-      );
-    },
-    builder: (context, state) {
-      final cubit = context.read<ExportTransactionsCubit>();
-      final loc = context.loc;
-      final start = _startDate;
-      final end = _endDate;
-      final format = MaterialLocalizations.of(context).formatShortDate;
-      final loading = state.maybeMap(loading: (_) => true, orElse: () => false);
-      return ExportTransactionsPage(
-        title: loc.transactionHistoryTitle,
-        description: loc.exportTransactionsDescription,
-        anyDateLabel: loc.exportTransactionsAnyDate,
-        exportLabel: loc.exportTransactionsButton,
-        loading: loading,
-        start: (
-          label: loc.exportTransactionsStartDate,
-          value: start == null ? null : format(start),
-          onTap: () => _pickDate(isStart: true),
-          onClear: start == null
-              ? null
-              : () => setState(() => _startDate = null),
-        ),
-        end: (
-          label: loc.exportTransactionsEndDate,
-          value: end == null ? null : format(end),
-          onTap: () => _pickDate(isStart: false),
-          onClear: end == null ? null : () => setState(() => _endDate = null),
-        ),
-        onBack: () => context.pop(),
         onExport: () async {
           if (loading) return;
           await cubit.exportCsv(start: _startDate, end: _endDate);
