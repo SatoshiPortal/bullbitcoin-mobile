@@ -134,9 +134,6 @@ final class ArkFeature {
   _savedExitDestination;
   final ArkScanner? _scanner;
 
-  /// The host's wallet-card artwork, so the Ark wallet matches the app's
-  /// other wallet cards; without it the card is a plain dark surface.
-
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
 

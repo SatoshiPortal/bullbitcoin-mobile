@@ -56,30 +56,24 @@ void main() {
         final pull = tester.widget<BullPullableBody>(
           find.byType(BullPullableBody),
         );
-        final slivers = pull.slivers;
-        expect(slivers.length, liquid ? 6 : 4);
+        expect(pull.slowPlane, isNotNull);
         expect(
-          pull.slowPlane,
-          isA<Text>().having((w) => w.data, 'balance', 'balance'),
+          tester.getTopLeft(find.text('balance')).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byType(BullTopBar)).dy,
+          ),
         );
         expect(pull.pinSlowPlane, isFalse);
+        final slots = pull.slivers
+            .whereType<SliverToBoxAdapter>()
+            .map((sliver) => sliver.child)
+            .whereType<Text>()
+            .map((text) => text.data);
         expect(
-          (slivers[liquid ? 2 : 1] as SliverToBoxAdapter).child,
-          isA<Text>().having((w) => w.data, 'coins', 'coins'),
-        );
-        if (liquid) {
-          expect(
-            (slivers[0] as SliverToBoxAdapter).child,
-            isA<Text>().having((w) => w.data, 'consolidation', 'consolidation'),
-          );
-          expect(
-            (slivers[3] as SliverToBoxAdapter).child,
-            isA<Text>().having((w) => w.data, 'disclosure', 'disclosure'),
-          );
-        }
-        expect(
-          (slivers.last as SliverToBoxAdapter).child,
-          isA<Text>().having((w) => w.data, 'history', 'history'),
+          slots,
+          liquid
+              ? ['disclosure', 'consolidation', 'history']
+              : ['coins', 'history'],
         );
         await pull.onRefresh();
         expect(refreshes, 1);

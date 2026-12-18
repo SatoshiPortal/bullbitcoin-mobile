@@ -59,10 +59,9 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               : sum,
         );
         return WalletDetailPage(
-          fieldManual: true,
           syncingIndicator: WalletHistorySyncIndicator(
             isSyncing: refreshing,
-            fieldManual: true,
+            label: 'Loading transactions…',
           ),
           wallet: (
             name: wallet?.title ?? '',
@@ -91,7 +90,7 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               fieldManual: true,
               formattedAmount: sats == null
                   ? null
-                  : demoWalletQuote(sats, display.currency),
+                  : demoWalletQuoteAmount(sats, display.currency),
               hideAmounts: display.hideAmounts,
               tooltip: 'Default fiat currency',
               currency: display.currency,
@@ -104,7 +103,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               ? const WalletEmptySlot()
               : CoinsEntryCard(
                   label: 'Manage coins',
-                  fieldManual: true,
                   subtitle: CoinsEntrySubtitleText(
                     count: coins.length == 1
                         ? '1 coin'
@@ -127,7 +125,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
             closeLabel: 'Close',
           ),
           history: (_) => WalletDetailHistory<DemoTransaction>(
-            flat: true,
             itemsByDay: groupDemoTransactions(
               display.transactions.where((tx) => tx.walletId == id),
               display.clock,

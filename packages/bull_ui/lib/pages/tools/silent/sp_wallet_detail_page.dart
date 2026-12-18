@@ -134,79 +134,84 @@ class SpWalletDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      top: false,
-      child: BullPullableBody(
-        onRefresh: onRefresh,
-        slowPlane: WalletDetailHero(
-          title: copy.title,
-          tone: BullPatternTone.bitcoin,
-          onBack: onBack,
-          onSettings: onSettings,
-          settingsTooltip: copy.settings,
-          child: balance,
-        ),
-        slivers: [
-          if (isLoading)
-            SliverToBoxAdapter(
-              child: BullFadingLinearProgress(
-                trigger: true,
-                height:
-                    Theme.of(context).progressIndicatorTheme.linearMinHeight ??
-                    4,
-                backgroundColor: context.bull.surface,
-                foregroundColor: context.bull.primary,
-              ),
-            ),
-          if (scanStatus case final status?)
-            _inset(
-              _scanStatus(context, status, actionable: scanProgress == null),
-            ),
-          if (scanProgress case final progress?)
-            _inset(_scanProgress(context, progress)),
-          if (scanNudge case final nudge?) _inset(nudge),
-          if (scanWarning case final warning?) _inset(warning),
-          if (validation case final card?) _inset(card),
-          const SliverToBoxAdapter(child: Gap(16)),
-          if (historyByDay.isEmpty && !isLoading)
-            SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.search_off,
-                        size: 48,
-                        color: context.bull.textMuted,
-                      ),
-                      const Gap(8),
-                      Text(
-                        copy.empty,
-                        style: context.bullType.body.copyWith(
-                          color: context.bull.textMuted,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
+    body: WalletDetailChrome(
+      title: copy.title,
+      tone: BullPatternTone.bitcoin,
+      onBack: onBack,
+      onSettings: onSettings,
+      settingsTooltip: copy.settings,
+      child: SafeArea(
+        top: false,
+        child: BullPullableBody(
+          onRefresh: onRefresh,
+          slowPlane: WalletDetailHero(
+            tone: BullPatternTone.bitcoin,
+            child: balance,
+          ),
+          slivers: [
+            if (isLoading)
+              SliverToBoxAdapter(
+                child: BullFadingLinearProgress(
+                  trigger: true,
+                  height:
+                      Theme.of(context)
+                          .progressIndicatorTheme
+                          .linearMinHeight ??
+                      4,
+                  backgroundColor: context.bull.surface,
+                  foregroundColor: context.bull.primary,
                 ),
               ),
-            )
-          else
-            BullTransactionsByDayList<SpActivityRow>(
-              sliver: true,
-              flat: true,
-              itemsByDay: historyByDay.isEmpty ? null : historyByDay,
-              dayLabel: (_, key) => dayLabel?.call(key),
-              itemBuilder: (context, row) => row.build(context),
-              loadingMessage: copy.loading,
-              pendingLabel: copy.pending,
-              todayLabel: copy.today,
-              yesterdayLabel: copy.yesterday,
-              emptyMessage: copy.empty,
-            ),
-        ],
+            if (scanStatus case final status?)
+              _inset(
+                _scanStatus(context, status, actionable: scanProgress == null),
+              ),
+            if (scanProgress case final progress?)
+              _inset(_scanProgress(context, progress)),
+            if (scanNudge case final nudge?) _inset(nudge),
+            if (scanWarning case final warning?) _inset(warning),
+            if (validation case final card?) _inset(card),
+            const SliverToBoxAdapter(child: Gap(16)),
+            if (historyByDay.isEmpty && !isLoading)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.search_off,
+                          size: 48,
+                          color: context.bull.textMuted,
+                        ),
+                        const Gap(8),
+                        Text(
+                          copy.empty,
+                          style: context.bullType.body.copyWith(
+                            color: context.bull.textMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else
+              BullTransactionsByDayList<SpActivityRow>(
+                sliver: true,
+                flat: true,
+                itemsByDay: historyByDay.isEmpty ? null : historyByDay,
+                dayLabel: (_, key) => dayLabel?.call(key),
+                itemBuilder: (context, row) => row.build(context),
+                loadingMessage: copy.loading,
+                pendingLabel: copy.pending,
+                todayLabel: copy.today,
+                yesterdayLabel: copy.yesterday,
+                emptyMessage: copy.empty,
+              ),
+          ],
+        ),
       ),
     ),
     bottomNavigationBar: SafeArea(

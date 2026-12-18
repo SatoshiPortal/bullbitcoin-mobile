@@ -19,6 +19,7 @@ class BullPickerMenu<T> extends StatelessWidget {
     required this.onChanged,
     required this.child,
     this.tooltip,
+    this.alignment = Alignment.center,
   });
 
   /// The choices, in menu order.
@@ -35,6 +36,7 @@ class BullPickerMenu<T> extends StatelessWidget {
 
   /// Accessible name of the picker.
   final String? tooltip;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +51,12 @@ class BullPickerMenu<T> extends StatelessWidget {
               minWidth: BullSizes.touchTarget,
               minHeight: BullSizes.touchTarget,
             ),
-            child: Align(widthFactor: 1, heightFactor: 1, child: child),
+            child: Align(
+              alignment: alignment,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: child,
+            ),
           ),
         ),
       ),

@@ -72,7 +72,7 @@ Widget _wallet(BuildContext context) {
     balance: SilentWalletBalance(
       balanceSat: balance,
       fiatBalance: WalletFiatBalance(
-        formattedAmount: demoWalletQuote(balance, display.currency),
+        formattedAmount: demoWalletQuoteAmount(balance, display.currency),
         hideAmounts: display.hideAmounts,
         tooltip: 'Default fiat currency',
         currency: display.currency,
