@@ -917,5 +917,171 @@
   "viewerCopyLink": "Copy link",
   "@viewerCopyLink": {
     "description": "Button to copy the block explorer URL to clipboard"
+  },
+  "appStartupErrorMessage": "App failed to start up. Try completely stopping the app and restarting it. If the error persists, contact support and share your logs.",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "Exchange rate unavailable. Please try again later.",
+  "@bitcoinPriceExchangeRateUnavailable": {
+    "description": "Error shown when exchange rate cannot be fetched"
+  },
+  "networkRelaunchRequiredError": "The network changed since the app started. Close and reopen the app, then try again.",
+  "@networkRelaunchRequiredError": {
+    "description": "Error shown when a payment cannot start because the app is still running on the network it was launched with"
+  },
+  "sendErrorAddressNetworkMismatch": "This address is for a different network than your wallet.",
+  "@sendErrorAddressNetworkMismatch": {
+    "description": "Send failure: the recipient address belongs to another network"
+  },
+  "sendErrorAmountAboveMaximum": "Amount above maximum swap limit: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Amount below minimum swap limit: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Amount is below swap limits",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "Failed to broadcast transaction. Check your network connection and try again.",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "This payment could not be prepared. Please try again.",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "Confirmation Failed",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "This payment no longer matches the order. Please start the payment again.",
+  "@sendErrorExchangeOrderMismatch": {
+    "description": "Shown when the built transaction does not pay exactly the pinned Exchange order (amount or payin address). Fail-closed: the transaction is refused before signing."
+  },
+  "sendErrorFeeBelowRelayFloor": "Network fee too low. Choose a higher fee.",
+  "@sendErrorFeeBelowRelayFloor": {
+    "description": "Shown when the built transaction fee falls under the network relay floor, so no node would accept it. Actionable: the user must raise the fee."
+  },
+  "sendErrorFeesUnavailable": "Network fees could not be loaded. Check your connection and try again.",
+  "@sendErrorFeesUnavailable": {
+    "description": "Shown when the network fee rates cannot be fetched. Blocking: the send cannot be built without them, so the message tells the user what to do rather than showing a generic error."
+  },
+  "sendErrorHardwareWalletCannotSwap": "Hardware wallets cannot be used for swaps.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "Not enough balance to cover this payment",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "Not enough spendable balance — {amount} is frozen. Unfreeze coins in Manage coins to use it.",
+  "@sendErrorInsufficientBalanceFrozenHint": {
+    "description": "Shown instead of the plain insufficient-balance error when the wallet has frozen coins that could cover the payment, pointing the user to unfreeze them (#2337)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorInsufficientFundsForFees": "Not enough funds to cover amount and fees",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "This invoice is expired. Ask the recipient for a new invoice.",
+  "@sendErrorInvoiceExpired": {
+    "description": "Error when an expired Lightning invoice is used"
+  },
+  "sendErrorInvoiceExpiryTooShort": "This invoice expires too soon. Ask the recipient for a new invoice.",
+  "@sendErrorInvoiceExpiryTooShort": {
+    "description": "Error shown when Boltz rejects a Lightning invoice with too little time before expiry"
+  },
+  "sendErrorInvoiceMustContainAmount": "Invoice must contain an amount",
+  "@sendErrorInvoiceMustContainAmount": {
+    "description": "Error when a Lightning invoice without an amount is used"
+  },
+  "sendErrorSelectedCoinsInsufficient": "The selected coins do not cover the amount and fees. Select more coins or reduce the amount.",
+  "sendErrorSelectedCoinsUnavailable": "One or more selected coins are no longer available. Review your coin selection and try again.",
+  "sendErrorSwapCreationFailed": "Failed to create swap.",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendLnurlAmountRange": "This recipient accepts {minimumSat}–{maximumSat} sats.",
+  "@sendLnurlAmountRange": {
+    "description": "Inclusive range allowed by a Lightning recipient",
+    "placeholders": {
+      "minimumSat": {
+        "type": "int"
+      },
+      "maximumSat": {
+        "type": "int"
+      }
+    }
+  },
+  "sendLnurlLimitsUnavailable": "Could not read the Lightning recipient’s payment limits. Try again.",
+  "@sendLnurlLimitsUnavailable": {
+    "description": "Shown on the recipient step when LNURL-pay limits cannot be fetched"
+  },
+  "sendLnurlNoPayableAmount": "This Lightning request doesn’t allow a whole-satoshi amount.",
+  "@sendLnurlNoPayableAmount": {
+    "description": "Shown when no whole-satoshi amount fits the LNURL-pay limits"
+  },
+  "sendPayjoinPublicationUnknown": "Payment may still complete. Check Transactions before paying again.",
+  "@sendPayjoinPublicationUnknown": {
+    "description": "Shown on the confirm step when a Payjoin original was persisted but the directory answer is unknown, so the original may still settle."
+  },
+  "sendPayjoinSpendPaused": "This Payjoin payment is paused because the wallet cannot safely continue. Its inputs remain reserved. Refresh the wallet or use Scan for missing transactions, then retry this proposal while it is still valid. If it has expired, check the payment in Transactions before taking further action.",
+  "@sendPayjoinSpendPaused": {
+    "description": "A retained Payjoin proposal cannot proceed; keep reservations and retry the same proposal only."
+  },
+  "swapErrorRateLimited": "Too many requests. Please wait {seconds} seconds and try again.",
+  "@swapErrorRateLimited": {
+    "description": "Error shown when the swap provider rate limits a request",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "swapErrorRouteUnavailable": "{fromNetwork} to {toNetwork} is not available.",
+  "@swapErrorRouteUnavailable": {
+    "description": "Shown when the exchange rejects a swap because no payment option/route exists for it (API ERR_ORD_PO404), naming the source and destination networks.",
+    "placeholders": {
+      "fromNetwork": {
+        "type": "String"
+      },
+      "toNetwork": {
+        "type": "String"
+      }
+    }
+  },
+  "swapErrorRouteUnavailableGeneric": "This swap is not available.",
+  "@swapErrorRouteUnavailableGeneric": {
+    "description": "Fallback for ERR_ORD_PO404 when the source or destination network is unknown."
+  },
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "Lightning",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "Liquid",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
   }
 }

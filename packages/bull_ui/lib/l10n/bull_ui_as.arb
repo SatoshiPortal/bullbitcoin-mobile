@@ -233,5 +233,71 @@
   "viewerAddressTab": "ঠিকনা",
   "viewerPaymentUriTab": "পৰিশোধ URI",
   "viewerTapToCopy": "কপি কৰিবলৈ টিপক",
-  "viewerCopyLink": "লিংক কপি কৰক"
+  "viewerCopyLink": "লিংক কপি কৰক",
+  "appStartupErrorMessage": "এপটো আৰম্ভ হ'বলৈ বিফল হৈছে। এপটো সম্পূৰ্ণৰূপে বন্ধ কৰি পুনৰ আৰম্ভ কৰক। সমস্যাটো অব্যাহত থাকিলে, সহায়লৈ প্ৰতিবেদন দিয়ক আৰু আপোনাৰ লগ শ্বেয়াৰ কৰক।",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "বিনিময় হাৰ উপলব্ধ নহয়। অনুগ্ৰহ কৰি পাছত পুনৰাই চেষ্টা কৰক।",
+  "sendErrorAmountAboveMaximum": "পৰিমাণ সৰ্বোচ্চ Swap সীমাতকৈ বেছি: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "পৰিমাণ সৰ্বনিম্ন Swap সীমাতকৈ কম: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "পৰিমাণ Swap সীমাতকৈ কম",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "লেনদেন broadcast কৰিবলৈ বিফল হৈছে। আপোনাৰ নেটৱৰ্ক সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "এই পৰিশোধ প্ৰস্তুত কৰিব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "নিশ্চিতকৰণ বিফল হৈছে",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "এই পৰিশোধ আৰু অৰ্ডাৰৰ সৈতে মিলা নাই। অনুগ্ৰহ কৰি পৰিশোধ পুনৰ আৰম্ভ কৰক।",
+  "sendErrorFeeBelowRelayFloor": "নেটৱৰ্ক মাচুল বহুত কম। অধিক মাচুল বাছনি কৰক।",
+  "sendErrorFeesUnavailable": "নেটৱৰ্ক মাচুল ল'ড কৰিব পৰা নগ'ল। আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
+  "sendErrorHardwareWalletCannotSwap": "Hardware wallet swap ৰ বাবে ব্যৱহাৰ কৰিব নোৱাৰি।",
+  "sendErrorInsufficientBalanceForPayment": "এই পেমেণ্ট কৰিবলৈ পৰ্যাপ্ত বেলেন্স নাই",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "পৰ্যাপ্ত খৰচযোগ্য বেলেঞ্চ নাই — {amount} ফ্ৰীজ কৰা আছে। ইয়াক ব্যৱহাৰ কৰিবলৈ 'কইন পৰিচালনা কৰক' ত কইনবোৰ মুকলি কৰক।",
+  "sendErrorInsufficientFundsForFees": "পৰিমাণ আৰু ফি কভাৰ কৰিবলৈ পৰ্যাপ্ত ধন নাই",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "এই invoice ৰ মেয়াদ উত্তীৰ্ণ হৈছে। প্ৰাপকৰ পৰা এটা নতুন invoice বিচাৰক।",
+  "sendErrorInvoiceExpiryTooShort": "এই invoice ৰ মেয়াদ অতি সোনকালে উকলিব। প্ৰাপকৰ পৰা এটা নতুন invoice বিচাৰক।",
+  "sendErrorInvoiceMustContainAmount": "Invoice-ত এটা পৰিমাণ থাকিব লাগিব",
+  "@sendErrorInvoiceMustContainAmount": {
+    "description": "Error when a Lightning invoice without an amount is used"
+  },
+  "sendErrorSwapCreationFailed": "Swap তৈয়াৰ কৰিবলৈ বিফল হৈছে।",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "ৱালেটে সুৰক্ষিতভাৱে আগবাঢ়িব নোৱাৰাৰ বাবে এই Payjoin পৰিশোধটো ৰখোৱা হৈছে। ইয়াৰ ইনপুটসমূহ সংৰক্ষিত হৈ থাকিব। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত প্ৰস্তাৱটো বৈধ হৈ থাকোঁতেই পুনৰ চেষ্টা কৰক। যদি ইয়াৰ ম্যাদ উকলিছে, তেন্তে আন একো কৰাৰ আগতে লেনদেনসমূহত পৰিশোধটো পৰীক্ষা কৰক।",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

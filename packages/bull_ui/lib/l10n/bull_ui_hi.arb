@@ -290,5 +290,80 @@
   "viewerAddressTab": "पता",
   "viewerPaymentUriTab": "भुगतान URI",
   "viewerTapToCopy": "कॉपी करने के लिए टैप करें",
-  "viewerCopyLink": "प्रतिरूप जोड़ना"
+  "viewerCopyLink": "प्रतिरूप जोड़ना",
+  "appStartupErrorMessage": "ऐप स्टार्टअप में विफल रहा। पूरी तरह से एप्लिकेशन को रोकने और पुनः आरंभ करने की कोशिश करें। यदि त्रुटि बनी रहती है, तो अपने लॉग को समर्थन देने और साझा करने के लिए मुद्दे को रिपोर्ट करें।।",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "विनिमय दर अनुपलब्ध है। कृपया बाद में पुनः प्रयास करें।",
+  "sendErrorAmountAboveMaximum": "अधिकतम स्वैप सीमा से ऊपर की राशि: {maxLimit}",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "न्यूनतम स्वैप सीमा से नीचे की राशि: {minLimit}",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "राशि स्वैप सीमा से नीचे है",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "प्रसारण लेनदेन में विफल रहा। अपने नेटवर्क कनेक्शन की जाँच करें और फिर से प्रयास करें।।",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "यह भुगतान तैयार नहीं किया जा सका। कृपया फिर कोशिश करें।",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "पुष्टि विफल",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "यह भुगतान अब ऑर्डर से मेल नहीं खाता। कृपया भुगतान फिर से शुरू करें।",
+  "sendErrorFeeBelowRelayFloor": "नेटवर्क शुल्क बहुत कम है। अधिक शुल्क चुनें।",
+  "sendErrorFeesUnavailable": "नेटवर्क शुल्क लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "sendErrorHardwareWalletCannotSwap": "हार्डवेयर वॉलेट का उपयोग स्वैप के लिए नहीं किया जा सकता।",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "इस भुगतान को कवर करने के लिए पर्याप्त शेष राशि नहीं",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "पर्याप्त खर्च योग्य शेष नहीं है — {amount} फ्रोज़न है। इसका उपयोग करने के लिए \"कॉइन प्रबंधित करें\" में कॉइन अनफ्रीज़ करें।",
+  "sendErrorInsufficientFundsForFees": "राशि और शुल्क को कवर करने के लिए पर्याप्त धन नहीं",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "यह चालान समाप्त हो चुका है। प्राप्तकर्ता से नया चालान मांगें।",
+  "sendErrorInvoiceExpiryTooShort": "इस चालान की वैधता बहुत जल्द समाप्त हो जाएगी। प्राप्तकर्ता से नया चालान मांगें।",
+  "sendErrorInvoiceMustContainAmount": "इनवॉइस में एक राशि होनी चाहिए",
+  "sendErrorSwapCreationFailed": "स्वैप बनाने में विफल रहा।।",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "यह Payjoin भुगतान रोका गया है क्योंकि वॉलेट सुरक्षित रूप से आगे नहीं बढ़ सकता। इसके इनपुट आरक्षित रहेंगे। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर जब तक यह प्रस्ताव मान्य है, इसे दोबारा आज़माएँ। अगर इसकी समय-सीमा निकल गई है, तो आगे कुछ भी करने से पहले लेनदेन में भुगतान जाँचें।",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "Lightning",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "Liquid",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  }
 }

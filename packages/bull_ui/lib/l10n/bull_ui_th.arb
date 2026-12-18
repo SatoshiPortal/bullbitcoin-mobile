@@ -286,5 +286,80 @@
   "viewerAddressTab": "ที่อยู่",
   "viewerPaymentUriTab": "Payment URI",
   "viewerTapToCopy": "แตะเพื่อคัดลอก",
-  "viewerCopyLink": "คัดลอกลิงก์"
+  "viewerCopyLink": "คัดลอกลิงก์",
+  "appStartupErrorMessage": "แอปไม่สามารถเริ่มต้นได้ ลองปิดแอปทั้งหมดแล้วเปิดใหม่อีกครั้ง หากยังมีปัญหา กรุณาติดต่อฝ่ายสนับสนุนและส่งบันทึกของคุณ",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "ไม่สามารถดึงข้อมูลอัตราแลกเปลี่ยนได้ โปรดลองอีกครั้งในภายหลัง",
+  "sendErrorAmountAboveMaximum": "จำนวนเงินสูงกว่าขีดจำกัดสูงสุดของ Swap: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "จำนวนเงินต่ำกว่าขีดจำกัดขั้นต่ำของ Swap: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "ปริมาณด้านล่าง",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "ค้นหาการทําธุรกรรม ตรวจสอบเครือข่ายของคุณและลองอีกครั้ง.",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "ไม่สามารถเตรียมการชำระเงินนี้ได้ โปรดลองอีกครั้ง",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "การยืนยัน",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "การชำระเงินนี้ไม่ตรงกับคำสั่งซื้ออีกต่อไป โปรดเริ่มการชำระเงินใหม่",
+  "sendErrorFeeBelowRelayFloor": "ค่าธรรมเนียมเครือข่ายต่ำเกินไป เลือกค่าธรรมเนียมที่สูงขึ้น",
+  "sendErrorFeesUnavailable": "ไม่สามารถโหลดค่าธรรมเนียมเครือข่ายได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "sendErrorHardwareWalletCannotSwap": "ไม่สามารถใช้กระเป๋าเงินฮาร์ดแวร์สำหรับการแลกเปลี่ยนได้",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "ไม่สูญเสียค่าการชําระเงินนี้",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "ยอดคงเหลือที่ใช้ได้ไม่เพียงพอ — {amount} ถูกแช่แข็งไว้ ปลดการแช่แข็งเหรียญใน \"จัดการเหรียญ\" เพื่อใช้งาน",
+  "sendErrorInsufficientFundsForFees": "จํานวนเงินเพียงพอต่อค่าธรรมเนียมและค่าธรรมเนียม",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "ใบแจ้งหนี้นี้หมดอายุแล้ว กรุณาขอใบแจ้งหนี้ใหม่จากผู้รับ",
+  "sendErrorInvoiceExpiryTooShort": "ใบแจ้งหนี้นี้จะหมดอายุเร็วเกินไป โปรดขอใบแจ้งหนี้ใหม่จากผู้รับ",
+  "sendErrorInvoiceMustContainAmount": "ใบแจ้งหนี้ต้องมีจำนวนเงิน",
+  "sendErrorSwapCreationFailed": "จัดเรียงเพื่อสร้างการเชื่อมต่อ.",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "การชำระเงิน Payjoin นี้ถูกหยุดชั่วคราวเนื่องจากกระเป๋าเงินไม่สามารถดำเนินการต่อได้อย่างปลอดภัย อินพุตยังคงถูกจองไว้ โปรดรีเฟรชกระเป๋าเงินหรือใช้ สแกนหาธุรกรรมที่หายไป แล้วลองข้อเสนอนี้อีกครั้งขณะที่ยังใช้ได้ หากหมดอายุแล้ว โปรดตรวจสอบการชำระเงินในธุรกรรมก่อนดำเนินการใด ๆ เพิ่มเติม",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "ฟ้าผ่า",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "ของเหลว",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  }
 }

@@ -143,5 +143,42 @@
   "viewerAddressTab": "Osoite",
   "viewerPaymentUriTab": "Maksu-URI",
   "viewerTapToCopy": "Kopioi napauttamalla",
-  "viewerCopyLink": "Kopioi linkki"
+  "viewerCopyLink": "Kopioi linkki",
+  "appStartupErrorMessage": "Sovelluksen käynnistys epäonnistui. Yritä sulkea sovellus kokonaan ja käynnistää se uudelleen. Jos ongelma jatkuu, ota yhteyttä tukeen ja jaa lokisi.",
+  "bitcoinPriceExchangeRateUnavailable": "Valuuttakurssi ei ole saatavilla. Yritä uudelleen myöhemmin.",
+  "sendErrorAmountAboveMaximum": "Määrä ylittää suurimman swap-rajan: {maxLimit} sat",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Määrä alle minimirajan: {minLimit} sat",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Määrä on swap-rajojen alapuolella",
+  "sendErrorBroadcastFailed": "Transaktion lähetys epäonnistui. Tarkista verkkoyhteytesi ja yritä uudelleen.",
+  "sendErrorBuildFailed": "Tätä maksua ei voitu valmistella. Yritä uudelleen.",
+  "sendErrorConfirmationFailed": "Vahvistus epäonnistui",
+  "sendErrorExchangeOrderMismatch": "Tämä maksu ei enää vastaa tilausta. Aloita maksu uudelleen.",
+  "sendErrorFeeBelowRelayFloor": "Verkkomaksu on liian pieni. Valitse suurempi maksu.",
+  "sendErrorFeesUnavailable": "Verkkomaksuja ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+  "sendErrorHardwareWalletCannotSwap": "Laitelompakoita ei voi käyttää vaihtoihin.",
+  "sendErrorInsufficientBalanceForPayment": "Saldo ei riitä tämän maksun kattamiseen",
+  "sendErrorInsufficientBalanceFrozenHint": "Käytettävissä oleva saldo ei riitä — {amount} on jäädytetty. Vapauta kolikot kohdassa Hallinnoi kolikoita käyttääksesi niitä.",
+  "sendErrorInsufficientFundsForFees": "Ei riittävästi varoja summan ja kulujen kattamiseen",
+  "sendErrorInvoiceExpired": "Tämä lasku on vanhentunut. Pyydä vastaanottajalta uusi lasku.",
+  "sendErrorInvoiceExpiryTooShort": "Tämä lasku vanhenee liian pian. Pyydä vastaanottajalta uusi lasku.",
+  "sendErrorInvoiceMustContainAmount": "Lasku täytyy sisältää summan",
+  "sendErrorSwapCreationFailed": "Vaihdon luominen epäonnistui.",
+  "sendPayjoinSpendPaused": "Tämä Payjoin-maksu on keskeytetty, koska lompakko ei voi jatkaa turvallisesti. Sen syötteet pysyvät varattuina. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä tätä ehdotusta uudelleen, kun se on vielä voimassa. Jos se on vanhentunut, tarkista maksu Tapahtumat-näkymästä ennen muita toimia.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

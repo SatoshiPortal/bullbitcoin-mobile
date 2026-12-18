@@ -231,5 +231,53 @@
   "viewerAddressTab": "Dirección",
   "viewerPaymentUriTab": "URI de pago",
   "viewerTapToCopy": "Toca para copiar",
-  "viewerCopyLink": "Copiar enlace"
+  "viewerCopyLink": "Copiar enlace",
+  "appStartupErrorMessage": "La aplicación no pudo iniciarse. Intenta cerrarla completamente y reiniciarla. Si el error persiste, contacta con soporte y comparte tus registros.",
+  "bitcoinPriceExchangeRateUnavailable": "Tipo de cambio no disponible. Por favor, inténtelo de nuevo más tarde.",
+  "networkRelaunchRequiredError": "La red cambió desde que abriste la app. Ciérrala, vuelve a abrirla e inténtalo de nuevo.",
+  "sendErrorAddressNetworkMismatch": "Esta dirección es de una red distinta a la de tu billetera.",
+  "sendErrorAmountAboveMaximum": "Cantidad por encima del límite de intercambio máximo: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Cantidad por debajo del límite de intercambio mínimo: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "La cantidad está por debajo de los límites de intercambio",
+  "sendErrorBroadcastFailed": "Error al transmitir la transacción. Verifique su conexión de red e intente nuevamente.",
+  "sendErrorBuildFailed": "No se pudo preparar este pago. Inténtelo de nuevo.",
+  "sendErrorConfirmationFailed": "Error de confirmación",
+  "sendErrorExchangeOrderMismatch": "Este pago ya no coincide con la orden. Vuelva a iniciar el pago.",
+  "sendErrorFeeBelowRelayFloor": "Tarifa de red demasiado baja. Elija una tarifa más alta.",
+  "sendErrorFeesUnavailable": "No se pudieron cargar las tarifas de red. Compruebe su conexión e inténtelo de nuevo.",
+  "sendErrorHardwareWalletCannotSwap": "Las billeteras hardware no pueden usarse para intercambios.",
+  "sendErrorInsufficientBalanceForPayment": "Saldo insuficiente para cubrir este pago",
+  "sendErrorInsufficientBalanceFrozenHint": "Saldo disponible insuficiente — {amount} está congelado. Descongele monedas en Gestionar monedas para usarlo.",
+  "sendErrorInsufficientFundsForFees": "Fondos insuficientes para cubrir la cantidad y las comisiones",
+  "sendErrorInvoiceExpired": "Esta factura ha expirado. Solicite una nueva factura al destinatario.",
+  "sendErrorInvoiceExpiryTooShort": "Esta factura caduca demasiado pronto. Solicite una nueva factura al destinatario.",
+  "sendErrorInvoiceMustContainAmount": "La factura debe contener un monto",
+  "sendErrorSelectedCoinsInsufficient": "Las monedas seleccionadas no cubren el monto y las comisiones. Selecciona más monedas o reduce el monto.",
+  "sendErrorSelectedCoinsUnavailable": "Una o varias de las monedas seleccionadas ya no están disponibles. Revisa tu selección de monedas e inténtalo de nuevo.",
+  "sendErrorSwapCreationFailed": "Error al crear el intercambio.",
+  "sendLnurlAmountRange": "Este destinatario acepta entre {minimumSat} y {maximumSat} sats.",
+  "sendLnurlLimitsUnavailable": "No se pudieron consultar los límites de pago del destinatario de Lightning. Inténtalo de nuevo.",
+  "sendLnurlNoPayableAmount": "Esta solicitud de Lightning no admite un monto en satoshis enteros.",
+  "sendPayjoinPublicationUnknown": "El pago aún puede completarse. Revisa Transacciones antes de volver a pagar.",
+  "sendPayjoinSpendPaused": "Este pago Payjoin está en pausa porque la cartera no puede continuar de forma segura. Sus entradas siguen reservadas. Actualiza la cartera o busca las transacciones faltantes y vuelve a intentar esta propuesta mientras siga siendo válida. Si ha caducado, revisa el pago en Transacciones antes de hacer nada más.",
+  "swapErrorRateLimited": "Demasiadas solicitudes. Espera {seconds} segundos e inténtalo de nuevo.",
+  "swapErrorRouteUnavailable": "{fromNetwork} a {toNetwork} no está disponible.",
+  "swapErrorRouteUnavailableGeneric": "Este intercambio no está disponible.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

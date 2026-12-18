@@ -130,5 +130,31 @@
   "viewerAddressTab": "Հասցե",
   "viewerPaymentUriTab": "Վճարման URI",
   "viewerTapToCopy": "Հպեք պատճենելու համար",
-  "viewerCopyLink": "Պատճենել հղումը"
+  "viewerCopyLink": "Պատճենել հղումը",
+  "appStartupErrorMessage": "Հավելվածը չհաջողվեց գործարկել։ Փորձեք ամբողջությամբ փակել և նորից բացել այն։ Եթե սխալը շարունակվում է, կապվեք աջակցության հետ և կիսվեք ձեր լոգերով։",
+  "bitcoinPriceExchangeRateUnavailable": "Փոխարժեքն անհասանելի է: Խնդրում ենք կրկին փորձել ավելի ուշ:",
+  "sendErrorAmountAboveMaximum": "Գումարը փոխանակման առավելագույն սահմանից բարձր է․ {maxLimit} sats",
+  "sendErrorAmountBelowMinimum": "Գումարը փոխանակման նվազագույն սահմանից ցածր է․ {minLimit} sats",
+  "sendErrorAmountBelowSwapLimits": "Գումարը փոխանակման սահմաններից ցածր է",
+  "sendErrorBroadcastFailed": "Չհաջողվեց հեռարձակել գործարքը։ Ստուգեք ձեր ինտերնետ կապը և կրկին փորձեք։",
+  "sendErrorBuildFailed": "Այս վճարումը չհաջողվեց նախապատրաստել։ Խնդրում ենք կրկին փորձել։",
+  "sendErrorConfirmationFailed": "Հաստատումը ձախողվեց",
+  "sendErrorExchangeOrderMismatch": "Այս վճարումն այլևս չի համապատասխանում պատվերին։ Խնդրում ենք վճարումը սկսել նորից։",
+  "sendErrorFeeBelowRelayFloor": "Ցանցի վճարը շատ ցածր է։ Ընտրեք ավելի բարձր վճար։",
+  "sendErrorFeesUnavailable": "Ցանցի վճարները չհաջողվեց բեռնել։ Ստուգեք կապը և կրկին փորձեք։",
+  "sendErrorHardwareWalletCannotSwap": "Apparatային դրամապանակները չեն կարող օգտագործվել փոխանակումների համար։",
+  "sendErrorInsufficientBalanceForPayment": "Այս վճարումը ծածկելու համար բավարար մնացորդ չկա",
+  "sendErrorInsufficientBalanceFrozenHint": "Բավարար ծախսելի մնացորդ չկա — {amount} սառեցված է։ Ապասառեցրեք մետաղադրամները Կառավարել մետաղադրամները բաժնում՝ այն օգտագործելու համար։",
+  "sendErrorInsufficientFundsForFees": "Գումարն ու վճարները ծածկելու համար բավարար միջոցներ չկան",
+  "sendErrorInvoiceExpired": "Այս ապրանքագրի ժամկետը լրացել է։ Խնդրեք ստացողից նոր ապրանքագիր։",
+  "sendErrorInvoiceExpiryTooShort": "Այս ապրանքագրի ժամկետը շատ շուտ է լրանում։ Խնդրեք ստացողից նոր ապրանքագիր։",
+  "sendErrorInvoiceMustContainAmount": "Հաշիվ-ապրանքագիրը պետք է պարունակի գումար",
+  "@sendErrorInvoiceMustContainAmount": {
+    "description": "Error when a Lightning invoice without an amount is used"
+  },
+  "sendErrorSwapCreationFailed": "Չհաջողվեց ստեղծել փոխանակումը։",
+  "sendPayjoinSpendPaused": "Այս Payjoin վճարումը դադարեցված է, քանի որ դրամապանակը չի կարող անվտանգ շարունակել։ Դրա մուտքերը մնում են ամրագրված։ Թարմացրեք դրամապանակը կամ օգտագործեք «Սկանավորել բացակայող գործարքները», ապա կրկին փորձեք այս առաջարկը, քանի դեռ այն վավեր է։ Եթե այն ժամկետանց է, ստուգեք վճարումը Գործարքներում՝ նախքան հետագա քայլեր ձեռնարկելը։",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

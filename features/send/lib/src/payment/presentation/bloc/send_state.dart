@@ -731,8 +731,10 @@ abstract class SendState with _$SendState {
 
   /// The shortfall is explained by frozen coins, so the message can point at
   /// Manage coins.
-  String? get frozenBalanceHint =>
-      hasBalanceFailure && frozenBalanceSat > 0 ? formattedFrozenBalance : null;
+  ({int sats, BitcoinUnit? unit})? get frozenBalanceHint =>
+      hasBalanceFailure && frozenBalanceSat > 0
+      ? (sats: frozenBalanceSat, unit: bitcoinUnit)
+      : null;
 
   /// The amount is below the swap minimum and an on-chain send would work
   /// instead, so the UI offers that alternative.

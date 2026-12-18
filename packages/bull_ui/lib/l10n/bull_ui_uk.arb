@@ -144,5 +144,42 @@
   "viewerAddressTab": "Адреса",
   "viewerPaymentUriTab": "URI платежу",
   "viewerTapToCopy": "Натисніть для копіювання",
-  "viewerCopyLink": "Копіювати посилання"
+  "viewerCopyLink": "Копіювати посилання",
+  "appStartupErrorMessage": "Не вдалося запустити застосунок. Спробуйте повністю його закрити та перезапустити. Якщо помилка повторюється, зверніться до підтримки та поділіться логами.",
+  "bitcoinPriceExchangeRateUnavailable": "Обмінний курс недоступний. Будь ласка, спробуйте пізніше.",
+  "sendErrorAmountAboveMaximum": "Кількість вище максимальна кількість ковпачок: {maxLimit} сати",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Розмір нижче мінімального ліміту застібки: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Сума нижче лімітів закрутки",
+  "sendErrorBroadcastFailed": "Ввімкнути трансляцію. Перевірити підключення мережі і спробувати знову.",
+  "sendErrorBuildFailed": "Не вдалося підготувати цей платіж. Будь ласка, спробуйте ще раз.",
+  "sendErrorConfirmationFailed": "Підтвердження",
+  "sendErrorExchangeOrderMismatch": "Цей платіж більше не відповідає замовленню. Будь ласка, розпочніть платіж заново.",
+  "sendErrorFeeBelowRelayFloor": "Мережева комісія занадто низька. Виберіть вищу комісію.",
+  "sendErrorFeesUnavailable": "Не вдалося завантажити мережеві комісії. Перевірте з'єднання та спробуйте ще раз.",
+  "sendErrorHardwareWalletCannotSwap": "Апаратні гаманці не можна використовувати для обмінів.",
+  "sendErrorInsufficientBalanceForPayment": "Не достатній баланс для покриття платежу",
+  "sendErrorInsufficientBalanceFrozenHint": "Недостатньо доступного для витрат балансу — {amount} заморожено. Розморозьте монети в розділі «Керувати монетами», щоб використати їх.",
+  "sendErrorInsufficientFundsForFees": "Не достатньо коштів для покриття суми та комісій",
+  "sendErrorInvoiceExpired": "Термін дії цього рахунку минув. Попросіть отримувача створити новий рахунок.",
+  "sendErrorInvoiceExpiryTooShort": "Термін дії цього рахунка спливає надто скоро. Попросіть отримувача надати новий рахунок.",
+  "sendErrorInvoiceMustContainAmount": "Рахунок повинен містити суму",
+  "sendErrorSwapCreationFailed": "В'язаний для створення застібки.",
+  "sendPayjoinSpendPaused": "Цей платіж Payjoin призупинено, бо гаманець не може безпечно продовжити. Його входи залишаються зарезервованими. Оновіть гаманець або скористайтеся «Пошуком пропущених транзакцій», потім повторіть цю пропозицію, поки вона ще дійсна. Якщо термін її дії минув, перевірте платіж у розділі «Транзакції», перш ніж щось робити далі.",
+  "transactionNetworkBitcoin": "Bitcoin у USD",
+  "transactionNetworkLightning": "Освітлення",
+  "transactionNetworkLiquid": "Рідина"
 }

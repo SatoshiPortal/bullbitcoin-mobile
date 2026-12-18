@@ -143,5 +143,42 @@
   "viewerAddressTab": "地址",
   "viewerPaymentUriTab": "付款 URI",
   "viewerTapToCopy": "点击复制",
-  "viewerCopyLink": "复制链接"
+  "viewerCopyLink": "复制链接",
+  "appStartupErrorMessage": "应用启动失败。请尝试完全关闭应用并重新启动。如果错误仍然存在，请联系支持并提供日志。",
+  "bitcoinPriceExchangeRateUnavailable": "汇率不可用。请稍后重试。",
+  "sendErrorAmountAboveMaximum": "高于最高互换限额的数额: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "低于最低互换限额的数额: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "数额低于互换限额",
+  "sendErrorBroadcastFailed": "未能播放交易。 检查你的网络联系并再次尝试.",
+  "sendErrorBuildFailed": "无法准备此支付。请重试。",
+  "sendErrorConfirmationFailed": "证明",
+  "sendErrorExchangeOrderMismatch": "此支付已与订单不匹配。请重新开始支付。",
+  "sendErrorFeeBelowRelayFloor": "网络手续费过低。请选择更高的手续费。",
+  "sendErrorFeesUnavailable": "无法加载网络手续费。请检查网络连接后重试。",
+  "sendErrorHardwareWalletCannotSwap": "硬件钱包不能用于兑换。",
+  "sendErrorInsufficientBalanceForPayment": "支付这一款项的结余不够",
+  "sendErrorInsufficientBalanceFrozenHint": "可用余额不足 — {amount} 已被冻结。请在“管理币”中解冻后使用。",
+  "sendErrorInsufficientFundsForFees": "资金不足以支付数额和费用",
+  "sendErrorInvoiceExpired": "该发票已过期，请向收款人索取新的发票。",
+  "sendErrorInvoiceExpiryTooShort": "该发票即将过期，剩余时间不足。请向收款人索取新的发票。",
+  "sendErrorInvoiceMustContainAmount": "发票必须包含金额",
+  "sendErrorSwapCreationFailed": "未能制造 s.",
+  "sendPayjoinSpendPaused": "此 Payjoin 付款已暂停，因为钱包无法安全地继续。其输入仍处于保留状态。请刷新钱包或使用“扫描缺失的交易”，然后在此提案仍有效时重试。如果已过期，请先在“交易”中检查该付款，再采取进一步操作。",
+  "transactionNetworkBitcoin": "页: 1",
+  "transactionNetworkLightning": "照明",
+  "transactionNetworkLiquid": "流动资金"
 }

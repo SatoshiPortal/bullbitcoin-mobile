@@ -339,6 +339,7 @@ export 'pages/send/payment_review_page.dart'
         PaymentReviewActionKind,
         PaymentReviewConversion,
         PaymentReviewData,
+        PaymentReviewError,
         PaymentReviewFeeKind,
         PaymentReviewFeePriority,
         PaymentReviewPriority,
@@ -351,6 +352,8 @@ export 'pages/send/send_payment_page.dart'
         SendPaymentAmountData,
         SendPaymentWalletChoice,
         sendBalanceValue;
+export 'pages/send/send_payment_issue.dart'
+    show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'pages/send/send_address_page.dart'
     show
         SendAddressPage,

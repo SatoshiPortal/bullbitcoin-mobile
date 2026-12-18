@@ -304,10 +304,7 @@ final class _SendPaymentSession {
             final n? when !fixedInvoice => BigInt.from(n),
             _ => null,
           },
-          error: state.failure?.toTranslated(
-            context,
-            formattedFrozenBalance: state.frozenBalanceHint,
-          ),
+          error: state.failure?.issue(frozenBalance: state.frozenBalanceHint),
         ),
         balanceSat: state.maxAvailableBalanceSat,
         walletId: wallet?.id,
@@ -890,9 +887,7 @@ final class _SendPaymentSession {
                   );
                   if (!_disposed && note != null) cubit.noteChanged(note);
                 },
-          error: state.failure != null || state.hasUnknownPayjoinPublication
-              ? const _SendError(reviewNotice: true)
-              : null,
+          error: _paymentReviewError(state),
           warnings: review.warnings(),
           loading:
               (state.buildingTransaction || state.signingTransaction) &&

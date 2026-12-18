@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart'
     show Icon, MaterialLocalizations, TimeOfDay;
 import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
+import 'send_payment_issue.dart';
+
 typedef PaymentReviewConversion = ({
   String enteredText,
   String currencyCode,
@@ -45,6 +47,8 @@ typedef PaymentReviewWarnings = ({
   bool slow,
   bool unconfidential,
 });
+
+typedef PaymentReviewError = ({SendPaymentIssue body, SendPaymentIssue? title});
 
 final class PaymentReviewData {
   final int? recipientSat;
@@ -125,7 +129,7 @@ class PaymentReviewPage extends StatelessWidget {
   final VoidCallback? onUnitTap;
   final VoidCallback? onNote;
   final ValueChanged<bool>? onPayjoin;
-  final Widget? error;
+  final PaymentReviewError? error;
   final PaymentReviewWarnings warnings;
   final bool loading;
   final bool working;
@@ -234,9 +238,17 @@ class PaymentReviewPage extends StatelessWidget {
               ),
           ],
         ),
-        if (error case final message?) ...[
+        if (error case (:final body, :final title)) ...[
           const Gap(BullSpacing.md),
-          Semantics(liveRegion: true, child: message),
+          Semantics(
+            liveRegion: true,
+            child: BullNotice(
+              title: title?.localized(copy),
+              body: body.localized(copy),
+              tone: BullNoticeTone.error,
+              tinted: true,
+            ),
+          ),
         ],
         const Gap(BullSpacing.lg),
       ],

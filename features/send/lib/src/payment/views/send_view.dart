@@ -85,8 +85,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullDropdown,
         BullFadingLinearProgress,
         BullLoader,
-        BullNotice,
-        BullNoticeTone,
         BullStackAction,
         BullPaymentPhase,
         BullPickerItem,
@@ -959,10 +957,7 @@ class AddressErrorSection extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(8.0),
         child: BullText(
-          failure.toTranslated(
-            context,
-            formattedFrozenBalance: frozenBalanceHint,
-          ),
+          failure.toTranslated(context, frozenBalance: frozenBalanceHint),
           style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
           color: context.appColors.error,
           textAlign: .center,
@@ -1634,8 +1629,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                                           Text(
                                             failure.toTranslated(
                                               context,
-                                              formattedFrozenBalance:
-                                                  frozenBalanceHint,
+                                              frozenBalance: frozenBalanceHint,
                                             ),
                                             style: context.bullType.label
                                                 .copyWith(
@@ -1696,8 +1690,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                                               ),
                                           error: failure?.toTranslated(
                                             context,
-                                            formattedFrozenBalance:
-                                                frozenBalanceHint,
+                                            frozenBalance: frozenBalanceHint,
                                           ),
                                           focusNode: _amountFocusNode,
                                           isMax: state.isMaxSend,
@@ -1963,7 +1956,6 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final unit = _unit ?? state.bitcoinUnit ?? BitcoinUnit.sats;
     final review = SendReview(context, state);
     final loading = state.buildingTransaction || state.signingTransaction;
-    final error = state.failure != null || state.hasUnknownPayjoinPublication;
     final awaitingSwapFallback = widget.awaitingSwapFallback;
     final lightning = isLightningSwapReview(state);
     final chain =
@@ -1982,7 +1974,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
         showProviderFee: lightning || chain,
         showSlowPayment: chain || (lightning && state.isSlowPayment),
       ),
-      error: error ? const _SendError(reviewNotice: true) : null,
+      error: _paymentReviewError(state),
       onBack: () {
         if (!awaitingSwapFallback) _backWithinSend(context);
       },
@@ -1991,51 +1983,41 @@ class _SendConfirmViewState extends State<SendConfirmView> {
   }
 }
 
-class _SendError extends StatelessWidget {
-  const _SendError({this.reviewNotice = false});
+PaymentReviewError? _paymentReviewError(SendState state) => switch (state) {
+  _ when state.hasUnknownPayjoinPublication => (
+    title: null,
+    body: const SendPaymentIssue.message(.payjoinPublicationUnknown),
+  ),
+  SendState(failure: final failure?) when state.hasBuildFailure => (
+    title: null,
+    body: failure.issue(frozenBalance: state.frozenBalanceHint),
+  ),
+  _ when state.hasConfirmFailure && state.hasBroadcastFailure => (
+    title: const SendPaymentIssue.message(.confirmationFailed),
+    body: const SendPaymentIssue.message(.broadcastFailed),
+  ),
+  _ when state.hasConfirmFailure => (
+    title: null,
+    body: const SendPaymentIssue.message(.confirmationFailed),
+  ),
+  SendState(failure: final failure?) => (
+    title: null,
+    body: failure.issue(frozenBalance: state.frozenBalanceHint),
+  ),
+  _ => null,
+};
 
-  final bool reviewNotice;
+class _SendError extends StatelessWidget {
+  const _SendError();
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
-    final failure = state.failure;
-    final loc = context.loc;
-    final (String? title, String? body) = switch (state) {
-      _ when state.hasUnknownPayjoinPublication => (
-        null,
-        loc.sendPayjoinPublicationUnknown,
-      ),
-      _ when state.hasBuildFailure && failure != null => (
-        null,
-        failure.toTranslated(
-          context,
-          formattedFrozenBalance: state.frozenBalanceHint,
-        ),
-      ),
-      _ when state.hasConfirmFailure && state.hasBroadcastFailure => (
-        loc.sendErrorConfirmationFailed,
-        loc.sendErrorBroadcastFailed,
-      ),
-      _ when state.hasConfirmFailure => (null, loc.sendErrorConfirmationFailed),
-      _ when failure != null => (
-        null,
-        failure.toTranslated(
-          context,
-          formattedFrozenBalance: state.frozenBalanceHint,
-        ),
-      ),
-      _ => (null, null),
-    };
-    if (body == null) return const SizedBox.shrink();
-    if (reviewNotice) {
-      return BullNotice(
-        title: title,
-        body: body,
-        tone: BullNoticeTone.error,
-        tinted: true,
-      );
-    }
+    final issue = _paymentReviewError(state);
+    if (issue == null) return const SizedBox.shrink();
+    final copy = BullUiLocalizations.of(context);
+    final title = issue.title?.localized(copy);
+    final body = issue.body.localized(copy);
     Widget line(String value, {required bool bold}) => BullText(
       value,
       style: context.bullType.body.copyWith(

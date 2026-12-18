@@ -150,5 +150,48 @@
   "viewerAddressTab": "Adresse",
   "viewerPaymentUriTab": "Zahlungs-URI",
   "viewerTapToCopy": "Zum Kopieren tippen",
-  "viewerCopyLink": "Link kopieren"
+  "viewerCopyLink": "Link kopieren",
+  "appStartupErrorMessage": "Die App konnte nicht gestartet werden. Versuche, sie vollständig zu schließen und neu zu starten. Wenn der Fehler weiterhin besteht, kontaktiere den Support und übermittle deine Protokolle.",
+  "bitcoinPriceExchangeRateUnavailable": "Wechselkurs nicht verfügbar. Bitte später erneut versuchen.",
+  "sendErrorAddressNetworkMismatch": "Diese Adresse gehört zu einem anderen Netzwerk als deine Wallet.",
+  "sendErrorAmountAboveMaximum": "Betrag über Höchstbetrag: {maxLimit} sats.",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Betrag unterhalb der Mindest-Swap-Grenze: {minLimit} Sats.",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Betrag unterhalb der Swap-Grenze.",
+  "sendErrorBroadcastFailed": "Fehler beim Übertragen der Transaktion. Überprüfe deine Netzwerkverbindung und versuche es erneut.",
+  "sendErrorBuildFailed": "Transaktion konnte nicht erstellt werden.",
+  "sendErrorConfirmationFailed": "Bestätigung fehlgeschlagen",
+  "sendErrorExchangeOrderMismatch": "Diese Zahlung stimmt nicht mehr mit dem Auftrag überein. Bitte starte die Zahlung erneut.",
+  "sendErrorFeeBelowRelayFloor": "Netzwerkgebühr zu niedrig. Wähle eine höhere Gebühr.",
+  "sendErrorFeesUnavailable": "Die Netzwerkgebühren konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "sendErrorHardwareWalletCannotSwap": "Hardware-Wallets können nicht für Swaps verwendet werden.",
+  "sendErrorInsufficientBalanceForPayment": "Unzureichendes Guthaben, um diese Zahlung zu decken.",
+  "sendErrorInsufficientBalanceFrozenHint": "Nicht genügend verfügbares Guthaben — {amount} ist eingefroren. Entfriere Coins unter „Coins verwalten“, um sie zu verwenden.",
+  "sendErrorInsufficientFundsForFees": "Nicht genügend Guthaben, um Betrag und Gebühren zu decken.",
+  "sendErrorInvoiceExpired": "Diese Invoice ist abgelaufen. Bitte den Empfänger um eine neue Invoice.",
+  "sendErrorInvoiceExpiryTooShort": "Diese Invoice läuft zu früh ab. Bitte den Empfänger um eine neue Invoice.",
+  "sendErrorInvoiceMustContainAmount": "Die Invoice muss einen Betrag enthalten.",
+  "sendErrorSelectedCoinsInsufficient": "Die ausgewählten Coins reichen nicht aus, um den Betrag und die Gebühren zu decken. Wähle weitere Coins aus oder verringere den Betrag.",
+  "sendErrorSelectedCoinsUnavailable": "Ein oder mehrere ausgewählte Coins sind nicht mehr verfügbar. Überprüfe deine Coin-Auswahl und versuche es erneut.",
+  "sendErrorSwapCreationFailed": "Swap konnte nicht erstellt werden.",
+  "sendPayjoinSpendPaused": "Diese Payjoin-Zahlung ist pausiert, weil die Wallet nicht sicher fortfahren kann. Deine Inputs bleiben reserviert. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und wiederhole diesen Vorschlag, solange er noch gültig ist. Falls er abgelaufen ist, prüfe die Zahlung unter Transaktionen, bevor du weitere Schritte unternimmst.",
+  "swapErrorRateLimited": "Zu viele Anfragen. Warte {seconds} Sekunden und versuche es erneut.",
+  "swapErrorRouteUnavailable": "{fromNetwork} → {toNetwork} ist nicht verfügbar.",
+  "swapErrorRouteUnavailableGeneric": "Dieser Swap ist nicht verfügbar.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

@@ -129,5 +129,31 @@
   "viewerAddressTab": "Địa chỉ",
   "viewerPaymentUriTab": "URI thanh toán",
   "viewerTapToCopy": "Nhấn để sao chép",
-  "viewerCopyLink": "Sao chép liên kết"
+  "viewerCopyLink": "Sao chép liên kết",
+  "appStartupErrorMessage": "Không thể khởi động ứng dụng. Hãy thử đóng hoàn toàn ứng dụng và khởi động lại. Nếu lỗi vẫn tiếp diễn, hãy liên hệ hỗ trợ và gửi nhật ký của bạn.",
+  "bitcoinPriceExchangeRateUnavailable": "Tỷ giá hối đoái không khả dụng. Vui lòng thử lại sau.",
+  "sendErrorAmountAboveMaximum": "Số tiền vượt quá giới hạn swap tối đa: {maxLimit} sats",
+  "sendErrorAmountBelowMinimum": "Số tiền dưới giới hạn swap tối thiểu: {minLimit} sats",
+  "sendErrorAmountBelowSwapLimits": "Số tiền dưới giới hạn swap",
+  "sendErrorBroadcastFailed": "Không thể phát giao dịch. Kiểm tra kết nối mạng của bạn và thử lại.",
+  "sendErrorBuildFailed": "Không thể chuẩn bị khoản thanh toán này. Vui lòng thử lại.",
+  "sendErrorConfirmationFailed": "Xác nhận thất bại",
+  "sendErrorExchangeOrderMismatch": "Khoản thanh toán này không còn khớp với đơn hàng. Vui lòng bắt đầu lại thanh toán.",
+  "sendErrorFeeBelowRelayFloor": "Phí mạng quá thấp. Hãy chọn mức phí cao hơn.",
+  "sendErrorFeesUnavailable": "Không thể tải phí mạng. Hãy kiểm tra kết nối và thử lại.",
+  "sendErrorHardwareWalletCannotSwap": "Không thể dùng ví phần cứng cho các giao dịch swap.",
+  "sendErrorInsufficientBalanceForPayment": "Không đủ số dư để chi trả khoản thanh toán này",
+  "sendErrorInsufficientBalanceFrozenHint": "Không đủ số dư khả dụng — {amount} đang bị đóng băng. Hãy gỡ đóng băng coin trong mục Quản lý coin để sử dụng.",
+  "sendErrorInsufficientFundsForFees": "Không đủ tiền để chi trả số tiền và phí",
+  "sendErrorInvoiceExpired": "Hóa đơn này đã hết hạn. Hãy yêu cầu người nhận cung cấp hóa đơn mới.",
+  "sendErrorInvoiceExpiryTooShort": "Hóa đơn này hết hạn quá sớm. Hãy yêu cầu người nhận gửi hóa đơn mới.",
+  "sendErrorInvoiceMustContainAmount": "Hóa đơn phải chứa số tiền",
+  "@sendErrorInvoiceMustContainAmount": {
+    "description": "Error when a Lightning invoice without an amount is used"
+  },
+  "sendErrorSwapCreationFailed": "Không thể tạo swap.",
+  "sendPayjoinSpendPaused": "Khoản thanh toán Payjoin này đang tạm dừng vì ví không thể tiếp tục an toàn. Các đầu vào của nó vẫn được giữ lại. Hãy làm mới ví hoặc dùng Quét giao dịch bị thiếu, rồi thử lại đề xuất này khi nó vẫn còn hiệu lực. Nếu đã hết hạn, hãy kiểm tra khoản thanh toán trong Giao dịch trước khi thực hiện thêm.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

@@ -147,5 +147,42 @@
   "viewerAddressTab": "Адрес",
   "viewerPaymentUriTab": "Платёжный URI",
   "viewerTapToCopy": "Нажмите для копирования",
-  "viewerCopyLink": "Копировать ссылку"
+  "viewerCopyLink": "Копировать ссылку",
+  "appStartupErrorMessage": "Не удалось запустить приложение. Попробуйте полностью закрыть его и перезапустить. Если ошибка сохраняется, обратитесь в поддержку и отправьте логи.",
+  "bitcoinPriceExchangeRateUnavailable": "Обменный курс недоступен. Пожалуйста, попробуйте позже.",
+  "sendErrorAmountAboveMaximum": "Сумма выше максимального предела свопа: {maxLimit}",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Сумма ниже минимального предела свопа: {minLimit}",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Сумма ниже лимитов на свопы",
+  "sendErrorBroadcastFailed": "Не удалось транслировать сделку. Проверьте подключение к сети и попробуйте еще раз.",
+  "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",
+  "sendErrorConfirmationFailed": "Подтверждение не удалось",
+  "sendErrorExchangeOrderMismatch": "Этот платёж больше не соответствует заказу. Пожалуйста, начните платёж заново.",
+  "sendErrorFeeBelowRelayFloor": "Сетевая комиссия слишком низкая. Выберите более высокую комиссию.",
+  "sendErrorFeesUnavailable": "Не удалось загрузить сетевые комиссии. Проверьте подключение и попробуйте снова.",
+  "sendErrorHardwareWalletCannotSwap": "Аппаратные кошельки нельзя использовать для свапов.",
+  "sendErrorInsufficientBalanceForPayment": "Недостаточный баланс для покрытия этой выплаты",
+  "sendErrorInsufficientBalanceFrozenHint": "Недостаточно доступного баланса — {amount} заморожено. Разморозьте монеты в разделе «Управление монетами», чтобы использовать их.",
+  "sendErrorInsufficientFundsForFees": "Недостаточно средств для покрытия суммы и сборов",
+  "sendErrorInvoiceExpired": "Срок действия этого счета-фактуры истек. Попросите получателя выставить новый.",
+  "sendErrorInvoiceExpiryTooShort": "Срок действия этого счета-фактуры истекает слишком скоро. Попросите получателя выставить новый.",
+  "sendErrorInvoiceMustContainAmount": "Счёт должен содержать сумму",
+  "sendErrorSwapCreationFailed": "Не удалось создать свопы.",
+  "sendPayjoinSpendPaused": "Этот платёж Payjoin приостановлен, так как кошелёк не может безопасно продолжить. Его входы остаются зарезервированными. Обновите кошелёк или используйте «Поиск пропущенных транзакций», затем повторите это предложение, пока оно действительно. Если срок его действия истёк, проверьте платёж в разделе «Транзакции», прежде чем что-либо предпринимать.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Освещение",
+  "transactionNetworkLiquid": "Жидкость"
 }

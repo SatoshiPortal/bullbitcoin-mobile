@@ -232,5 +232,53 @@
   "viewerAddressTab": "Adresse",
   "viewerPaymentUriTab": "URI de paiement",
   "viewerTapToCopy": "Appuyez pour copier",
-  "viewerCopyLink": "Copier le lien"
+  "viewerCopyLink": "Copier le lien",
+  "appStartupErrorMessage": "L'application n'a pas pu démarrer. Essayez de la fermer complètement puis de la relancer. Si l'erreur persiste, contactez le support et partagez vos journaux.",
+  "bitcoinPriceExchangeRateUnavailable": "Taux de change indisponible. Veuillez réessayer plus tard.",
+  "networkRelaunchRequiredError": "Le réseau a changé depuis l’ouverture de l’application. Fermez-la, rouvrez-la, puis réessayez.",
+  "sendErrorAddressNetworkMismatch": "Cette adresse appartient à un autre réseau que celui de votre portefeuille.",
+  "sendErrorAmountAboveMaximum": "Montant supérieur à la limite d'échange maximale : {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Montant inférieur à la limite d'échange minimale : {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Le montant est inférieur aux limites d'échange",
+  "sendErrorBroadcastFailed": "Échec de la diffusion de la transaction. Vérifiez votre connexion réseau et réessayez.",
+  "sendErrorBuildFailed": "Ce paiement n'a pas pu être préparé. Veuillez réessayer.",
+  "sendErrorConfirmationFailed": "Échec de la confirmation",
+  "sendErrorExchangeOrderMismatch": "Ce paiement ne correspond plus à la commande. Veuillez recommencer le paiement.",
+  "sendErrorFeeBelowRelayFloor": "Frais de réseau trop bas. Choisissez des frais plus élevés.",
+  "sendErrorFeesUnavailable": "Les frais de réseau n'ont pas pu être chargés. Vérifiez votre connexion et réessayez.",
+  "sendErrorHardwareWalletCannotSwap": "Les portefeuilles matériels ne peuvent pas être utilisés pour les échanges.",
+  "sendErrorInsufficientBalanceForPayment": "Solde insuffisant pour couvrir ce paiement",
+  "sendErrorInsufficientBalanceFrozenHint": "Solde disponible insuffisant — {amount} est gelé. Dégelez des pièces dans Gérer les pièces pour l'utiliser.",
+  "sendErrorInsufficientFundsForFees": "Fonds insuffisants pour couvrir le montant et les frais",
+  "sendErrorInvoiceExpired": "Cette facture a expiré. Demandez une nouvelle facture au destinataire.",
+  "sendErrorInvoiceExpiryTooShort": "Cette facture expire trop tôt. Demandez une nouvelle facture au destinataire.",
+  "sendErrorInvoiceMustContainAmount": "La facture doit contenir un montant",
+  "sendErrorSelectedCoinsInsufficient": "Les coins sélectionnés ne couvrent pas le montant et les frais. Sélectionnez plus de coins ou réduisez le montant.",
+  "sendErrorSelectedCoinsUnavailable": "Un ou plusieurs coins sélectionnés ne sont plus disponibles. Vérifiez votre sélection et réessayez.",
+  "sendErrorSwapCreationFailed": "Échec de la création de l'échange.",
+  "sendLnurlAmountRange": "Ce destinataire accepte de {minimumSat} à {maximumSat} sats.",
+  "sendLnurlLimitsUnavailable": "Impossible de lire les limites de paiement du destinataire Lightning. Réessayez.",
+  "sendLnurlNoPayableAmount": "Cette demande Lightning n’accepte aucun montant en satoshis entiers.",
+  "sendPayjoinPublicationUnknown": "Le paiement peut encore aboutir. Vérifiez Transactions avant de repayer.",
+  "sendPayjoinSpendPaused": "Ce paiement Payjoin est en pause car le portefeuille ne peut pas continuer en toute sécurité. Ses entrées restent réservées. Actualisez le portefeuille ou utilisez Rechercher les transactions manquantes, puis réessayez cette proposition tant qu’elle est valide. Si elle a expiré, vérifiez le paiement dans Transactions avant toute autre action.",
+  "swapErrorRateLimited": "Trop de requêtes. Veuillez patienter {seconds} secondes avant de réessayer.",
+  "swapErrorRouteUnavailable": "{fromNetwork} vers {toNetwork} n'est pas disponible.",
+  "swapErrorRouteUnavailableGeneric": "Ce swap n'est pas disponible.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid"
 }

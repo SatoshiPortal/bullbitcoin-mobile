@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart'
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, FormatAmount, Sats;
 
+import 'send_payment_issue.dart';
+
 typedef SendPaymentWalletChoice = ({String id, String label});
 
 typedef SendPaymentAmountData = ({
@@ -14,7 +16,7 @@ typedef SendPaymentAmountData = ({
   List<BullAmountCurrency> currencies,
   bool isLiquid,
   bool fixedByRequest,
-  String? error,
+  SendPaymentIssue? error,
   FocusNode? focusNode,
   ValueChanged<BullAmountInputValue>? onEntryChanged,
   bool isMax,
@@ -181,7 +183,7 @@ class _SendAmountEditorState extends State<_SendAmountEditor> {
       defaultCurrencyCode: data.currencyCode,
       currencies: data.currencies,
       isLiquid: data.isLiquid,
-      error: data.error,
+      error: data.error?.localized(BullUiLocalizations.of(context)),
       readOnly: data.fixedByRequest || data.controller == null,
       focusNode: data.focusNode,
       onEntryChanged: data.onEntryChanged,

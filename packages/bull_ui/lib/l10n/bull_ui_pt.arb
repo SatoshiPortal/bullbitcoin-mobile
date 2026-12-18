@@ -144,5 +144,42 @@
   "viewerAddressTab": "Endereço",
   "viewerPaymentUriTab": "URI de pagamento",
   "viewerTapToCopy": "Toque para copiar",
-  "viewerCopyLink": "Copiar link"
+  "viewerCopyLink": "Copiar link",
+  "appStartupErrorMessage": "Falha ao iniciar a aplicação. Tente fechá-la completamente e reiniciá-la. Se o erro persistir, contacte o suporte e partilhe os seus registos.",
+  "bitcoinPriceExchangeRateUnavailable": "Taxa de câmbio indisponível. Por favor, tente novamente mais tarde.",
+  "sendErrorAmountAboveMaximum": "Montante acima do limite máximo de swap: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Montante abaixo do limite mínimo de swap: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "O valor está abaixo dos limites de swap",
+  "sendErrorBroadcastFailed": "Falhado em transmitir transação. Verifique sua conexão de rede e tente novamente.",
+  "sendErrorBuildFailed": "Não foi possível preparar este pagamento. Tente novamente.",
+  "sendErrorConfirmationFailed": "Confirmação Falhada",
+  "sendErrorExchangeOrderMismatch": "Este pagamento já não corresponde à ordem. Inicie o pagamento novamente.",
+  "sendErrorFeeBelowRelayFloor": "Taxa de rede demasiado baixa. Escolha uma taxa mais alta.",
+  "sendErrorFeesUnavailable": "Não foi possível carregar as taxas de rede. Verifique a sua ligação e tente novamente.",
+  "sendErrorHardwareWalletCannotSwap": "As carteiras hardware não podem ser utilizadas para trocas.",
+  "sendErrorInsufficientBalanceForPayment": "Não saldo suficiente para cobrir este pagamento",
+  "sendErrorInsufficientBalanceFrozenHint": "Saldo insuficiente para gastar — {amount} está congelado. Descongele moedas em Gerir moedas para o usar.",
+  "sendErrorInsufficientFundsForFees": "Não há fundos suficientes para cobrir o montante e as taxas",
+  "sendErrorInvoiceExpired": "Esta fatura expirou. Peça ao destinatário uma nova fatura.",
+  "sendErrorInvoiceExpiryTooShort": "Esta fatura expira demasiado cedo. Peça ao destinatário uma nova fatura.",
+  "sendErrorInvoiceMustContainAmount": "A fatura deve conter um valor",
+  "sendErrorSwapCreationFailed": "Falhado para criar swap.",
+  "sendPayjoinSpendPaused": "Este pagamento Payjoin está em pausa porque a carteira não pode continuar em segurança. As suas entradas continuam reservadas. Atualize a carteira ou use \"Procurar transações em falta\" e volte a tentar esta proposta enquanto ainda for válida. Se tiver expirado, verifique o pagamento em Transações antes de fazer mais alguma coisa.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Luz",
+  "transactionNetworkLiquid": "Líquido"
 }
