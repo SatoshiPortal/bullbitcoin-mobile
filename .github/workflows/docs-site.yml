@@ -130,7 +130,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SITE_REVISION"
           flutter pub get --enforce-lockfile
           make translations SITE_FLUTTER=flutter SITE_DART=dart
-          make atlas-web-site catalogue-web SITE_FLUTTER=flutter
+          make atlas-web-site catalogue-web SITE_FLUTTER=flutter SITE_DART=dart
           make catalogue-registry-check
           bundle="$RUNNER_TEMP/docs-flutter-bundles"
           mkdir "$bundle"
