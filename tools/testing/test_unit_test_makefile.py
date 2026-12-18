@@ -9,17 +9,24 @@ REPOSITORY = Path(__file__).resolve().parents[2]
 
 
 class UnitTestMakefileTest(unittest.TestCase):
-    def run_make(self, *, packages=None, total=3, index=0, multi_view="1"):
+    def run_make(self, *, packages=None, total=3, index=0, multi_view="1", host_path=None, capture_host_path=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fvm = root / "fvm"
-            fvm.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            if capture_host_path:
+                fvm.write_text('#!/bin/sh\nprintf "UNIT_TEST_HOST_PATH=%s\\n" "${UNIT_TEST_HOST_PATH:-}"\n')
+            else:
+                fvm.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
             fvm.chmod(0o755)
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}")
+            self._last_path = env["PATH"]
             env.pop("TEST_PACKAGES", None)
+            env.pop("UNIT_TEST_HOST_PATH", None)
             env["TEST_RUN_MULTIVIEW"] = multi_view
             if packages is not None:
                 env["TEST_PACKAGES"] = packages
+            if host_path is not None:
+                env["UNIT_TEST_HOST_PATH"] = host_path
             result = subprocess.run(
                 [
                     "make",
@@ -65,6 +72,26 @@ class UnitTestMakefileTest(unittest.TestCase):
         self.assertEqual(lines.count("--dart-define=BULL_MULTI_VIEW=true"), 0)
         self.assertIn(
             "Skipping multiple-view tests: disabled for this per-member job.", lines
+        )
+
+    def test_host_path_is_propagated_to_both_melos_runners(self):
+        lines = self.run_make(packages="onion", multi_view="0", capture_host_path=True)
+        host_paths = [line for line in lines if line.startswith("UNIT_TEST_HOST_PATH=")]
+        self.assertEqual(
+            host_paths,
+            [f"UNIT_TEST_HOST_PATH={self._last_path}", f"UNIT_TEST_HOST_PATH={self._last_path}"],
+        )
+
+    def test_inherited_host_path_is_overwritten_with_make_path(self):
+        lines = self.run_make(
+            packages="onion",
+            multi_view="0",
+            host_path="/stale/host/bin",
+            capture_host_path=True,
+        )
+        self.assertEqual(
+            [line for line in lines if line.startswith("UNIT_TEST_HOST_PATH=")],
+            [f"UNIT_TEST_HOST_PATH={self._last_path}", f"UNIT_TEST_HOST_PATH={self._last_path}"],
         )
 
 
