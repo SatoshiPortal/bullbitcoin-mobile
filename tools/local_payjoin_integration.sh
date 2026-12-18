@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "$script_dir/isolated_integration_env.sh"
+
 engine=${CONTAINER_ENGINE:-docker}
 case "$engine" in docker|podman) ;; *) echo "Unsupported container engine" >&2; exit 2 ;; esac
 
@@ -24,16 +27,28 @@ fi
 state=$(mktemp -d "${TMPDIR:-/tmp}/bull-payjoin-regtest.XXXXXXXX")
 name="bull-payjoin-${state##*.}"
 cleanup() {
+  local code=$? unmount_status=0 use_sudo=0
+  trap - EXIT
   for container in "$name-mailrooms" "$name-electrs" "$name-bitcoin"; do
     if "$engine" inspect "$container" >/dev/null 2>&1; then
       "$engine" rm -f "$container" >/dev/null || echo "Could not remove $container" >&2
     fi
   done
-  if [[ "$engine" == docker ]]; then
-    sudo rm -rf -- "$state"
-  else
-    rm -rf -- "$state"
+  unmount_state_documents "$state" || unmount_status=$?
+  if ((unmount_status != 0)); then
+    echo "local payjoin integration: keeping $state because a document portal mount remained active." >&2
+    if ((code != 0)); then exit "$code"; fi
+    exit 1
   fi
+  if [[ "$engine" == docker ]]; then
+    use_sudo=1
+  fi
+  if ! remove_isolated_state "$state" "$use_sudo"; then
+    echo "local payjoin integration: could not remove $state." >&2
+    if ((code != 0)); then exit "$code"; fi
+    exit 1
+  fi
+  exit "$code"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -114,24 +129,10 @@ else:
     raise SystemExit("Electrum did not index the expected regtest block")
 PY
 
-export FVM_CACHE_PATH="${FVM_CACHE_PATH:-$HOME/fvm}"
-export PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
-export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
-export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-export PATH="$CARGO_HOME/bin:$PATH"
 test_home="$state/app"
-mkdir -p "$test_home"/{home/Documents,data,config,cache,tmp,runtime}
-chmod 700 "$test_home/runtime"
-printf 'XDG_DOCUMENTS_DIR="%s/home/Documents"\n' "$test_home" > "$test_home/config/user-dirs.dirs"
-# sudo drops the CI environment; do not let rustup fetch unrelated targets offline.
-net_exec env BULL_PAYJOIN_TEST_PEER="$BULL_PAYJOIN_TEST_PEER" BULL_PAYJOIN_TEST_CERT="$state/mailrooms/cert.der" \
-  HOME="$test_home/home" XDG_DOCUMENTS_DIR="$test_home/home/Documents" \
-  XDG_DATA_HOME="$test_home/data" XDG_CONFIG_HOME="$test_home/config" \
-  XDG_CACHE_HOME="$test_home/cache" XDG_RUNTIME_DIR="$test_home/runtime" TMPDIR="$test_home/tmp" \
-  FVM_CACHE_PATH="$FVM_CACHE_PATH" PUB_CACHE="$PUB_CACHE" RUSTUP_HOME="$RUSTUP_HOME" CARGO_HOME="$CARGO_HOME" \
-  RUSTUP_AUTO_INSTALL=0 PATH="$PATH" \
-  xvfb-run -a dbus-run-session -- bash -c \
-  'echo -n ci | gnome-keyring-daemon --unlock --daemonize --components=secrets >/dev/null; exec "$@"' _ \
+run_isolated_flutter_test "$test_home" \
+  "BULL_PAYJOIN_TEST_PEER=$BULL_PAYJOIN_TEST_PEER" \
+  "BULL_PAYJOIN_TEST_CERT=$state/mailrooms/cert.der" -- \
   fvm flutter test integration_test/payjoin_test.dart -d linux --no-pub --reporter expanded \
   --dart-define=BULL_REGTEST_HOST=127.0.0.1 --dart-define=BULL_REGTEST_VALIDATION=true \
   --dart-define=BULL_PAYJOIN_CERT_DER_BASE64="$cert" --dart-define=BULL_PAYJOIN_CERT_SHA256="$pin"
