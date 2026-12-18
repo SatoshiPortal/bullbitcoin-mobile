@@ -28,6 +28,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        BullAmountInput,
         BullAmountScope,
         BullButton,
         BullConfirmDialog,
