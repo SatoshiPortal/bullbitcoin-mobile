@@ -153,7 +153,16 @@ class CiCacheKeysTest(unittest.TestCase):
             self.assertIn(pattern, pack_step)
         self.assertIn("compgen -G 'lib/generated/novlang/*.dart' >/dev/null", pack_step)
 
-        for job_id in ("checks", "unit-tests", "unit-multiview"):
+        upload_step = _extract_block(prepare_job, "- name: Upload generated code and Native Assets")
+        self.assertIn("retention-days: 3", upload_step)
+
+        host_checks = _extract_top_job(text, "host-checks")
+        self.assertIn("needs: [classification, action-pins, readiness]", host_checks)
+        self.assertNotIn("flutter-setup", host_checks)
+        self.assertIn("run: make pr-governance-ci-test", host_checks)
+        self.assertIn("run: make custody-ci-check", host_checks)
+
+        for job_id in ("checks-quality", "checks-architecture", "checks-compile", "unit-tests", "unit-multiview"):
             job = _extract_top_job(text, job_id)
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)

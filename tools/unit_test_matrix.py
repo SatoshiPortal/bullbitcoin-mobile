@@ -38,6 +38,9 @@ except ModuleNotFoundError:  # Direct execution: python3 tools/unit_test_matrix.
 ROOT_PACKAGE = "bb_mobile"
 ROOT_SHARDS = 3
 MULTI_VIEW_PACKAGES = frozenset({"secrets", "sync"})
+# `packages/atlas` runs unconditionally via `make atlas-test` in `checks-compile`,
+# which is required by `CI`; skip duplicating its test suite in `unit-tests`.
+STATIC_CHECK_TEST_PACKAGES = frozenset({"atlas"})
 
 
 def selected_packages(
@@ -74,6 +77,8 @@ def build_jobs(
     selected = selected_packages(mode=mode, packages=packages, members=members)
     jobs = []
     for package in selected:
+        if package in STATIC_CHECK_TEST_PACKAGES:
+            continue
         location = members[package]
         if not (workspace / location / "test").is_dir():
             continue
