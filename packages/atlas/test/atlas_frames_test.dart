@@ -3750,6 +3750,22 @@ void main() {
     expect(find.text('Logs'), findsOneWidget);
   });
 
+  testWidgets('Settings search opens the generated Broadcast destination', (
+    tester,
+  ) async {
+    final search = entryOf('settings-search');
+    await pumpFrame(tester, frameOf(search.id)(search));
+    await tester.enterText(
+      find.byKey(const Key('settings-search-field')),
+      'PSBT',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Broadcast a transaction'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('send-broadcast').path);
+    expect(find.byType(BroadcastSignedTxPage), findsOneWidget);
+  });
+
   testWidgets('Settings search folds accents and ranks titles above keywords', (
     tester,
   ) async {

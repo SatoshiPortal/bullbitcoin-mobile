@@ -13,6 +13,7 @@ final class SettingsCatalogueEntry {
   final String keywords;
   final List<String> sections;
   final bool home;
+  final AtlasNavigationAction? navigation;
 
   const SettingsCatalogueEntry(
     this.id,
@@ -21,12 +22,17 @@ final class SettingsCatalogueEntry {
     this.keywords, {
     this.sections = const [],
     this.home = false,
+    this.navigation,
   });
 
   List<String> get path => ['Settings', ...sections, title];
   Iterable<String> get terms => [...path, ...keywords.split('|')];
 
   void open(BuildContext context, {bool accountReady = false}) {
+    if (navigation case final action?) {
+      AtlasLink.follow(context, action);
+      return;
+    }
     if (atlasEntryById(id)?.path != null) {
       AtlasLink.open(
         context,
@@ -202,6 +208,7 @@ const settingsCatalogue = [
     Icons.satellite_alt,
     'broadcast signed transaction|push transaction|raw transaction|transaction hex|PSBT',
     sections: _wallet,
+    navigation: AtlasNavigationAction.openBroadcast,
   ),
   SettingsCatalogueEntry(
     'settings-payjoin',
