@@ -15,7 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # The checkout is only the trusted workflow revision; no pull request
-      # content is used. This job reruns the complete Analyze and Test workflow.
+      # content is used. This job reruns failed readiness checks (or downgrades
+      # green readiness on unready issues) without restarting already-green runs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -23,47 +24,102 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const { selectReadinessRun } = require('./tools/pr_governance/policy');
+            const { readiness, selectMatchingWorkflowRun, readinessRerunAction } = require('./tools/pr_governance/policy');
+            const { owner, repo } = context.repo;
             const issue = context.payload.issue;
-            const timeline = await github.paginate(github.rest.issues.listEventsForTimeline, { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number, per_page: 100 });
+            const timeline = await github.paginate(github.rest.issues.listEventsForTimeline, { owner, repo, issue_number: issue.number, per_page: 100 });
             const numbers = [...new Set(timeline.filter((e) => e.event === 'cross-referenced' && e.source?.issue?.pull_request && e.source.issue.state === 'open').map((e) => e.source.issue.number))];
             const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-            const rerunLatest = async ({ workflowId, number, headSha, delays, allowNotFound = false, missingLevel = 'warning' }) => {
-              let matches = [];
+            const findRun = async ({ workflowId, number, headSha, headRepo, headBranch, delays, allowNotFound = false }) => {
               try {
                 for (const delay of delays) {
                   if (delay) await sleep(delay);
                   const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
+                    owner,
+                    repo,
                     workflow_id: workflowId,
                     event: 'pull_request',
                     head_sha: headSha,
                     per_page: 100,
                   });
-                  const found = selectReadinessRun(runs, number, headSha);
-                  if (found) { matches = [found]; break; }
+                  const found = selectMatchingWorkflowRun(runs, {
+                    pullRequestNumber: number,
+                    headSha,
+                    headRepo,
+                    headBranch,
+                  });
+                  if (found) return found;
                 }
               } catch (error) {
-                if (allowNotFound && error.status === 404) {
-                  core.info(`Workflow ${workflowId} not registered yet; skipping rerun for PR #${number}.`);
-                  return;
-                }
+                if (allowNotFound && error.status === 404) return null;
                 throw error;
               }
-              const run = matches.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-              if (run) {
-                await github.rest.actions.reRunWorkflow({ owner: context.repo.owner, repo: context.repo.repo, run_id: run.id });
-              } else {
-                const msg = `No completed ${workflowId} run found for PR #${number} at ${headSha}; no workflow rerun was requested.`;
-                if (missingLevel === 'info') core.info(msg);
-                else core.warning(msg);
-              }
+              return null;
+            };
+            const prReadinessState = async (number) => {
+              let cursor = null, pr = null, refs = [];
+              do {
+                const data = await github.graphql(`query($owner:String!,$name:String!,$number:Int!,$cursor:String){ repository(owner:$owner,name:$name){ pullRequest(number:$number){ author{login} labels(first:100){nodes{name}} closingIssuesReferences(first:100,after:$cursor){nodes{state repository{nameWithOwner} labels(first:100){nodes{name}}} pageInfo{hasNextPage endCursor}}}}}`, { owner, name: repo, number, cursor });
+                pr = data.repository.pullRequest;
+                refs = refs.concat(pr.closingIssuesReferences.nodes);
+                cursor = pr.closingIssuesReferences.pageInfo.hasNextPage ? pr.closingIssuesReferences.pageInfo.endCursor : null;
+              } while (cursor);
+              return readiness({ repository: { nameWithOwner: `${owner}/${repo}` }, author: pr.author, labels: pr.labels.nodes, closingIssuesReferences: refs });
             };
             for (const number of numbers) {
-              const pr = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
-              if (pr.data.state !== 'open') continue;
+              const pr = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              if (pr.data.state !== 'open' || pr.data.draft) continue;
               const headSha = pr.data.head.sha;
-              await rerunLatest({ workflowId: 'pr-readiness.yml', number, headSha, delays: [0, 5000, 10000], allowNotFound: true, missingLevel: 'info' });
-              await rerunLatest({ workflowId: 'analyze_and_test.yml', number, headSha, delays: [0, 5000, 10000, 20000, 30000] });
+              const headRepo = pr.data.head.repo?.full_name;
+              const headBranch = pr.data.head.ref;
+              const result = await prReadinessState(number);
+
+              const standaloneRun = await findRun({
+                workflowId: 'pr-readiness.yml',
+                number,
+                headSha,
+                headRepo,
+                headBranch,
+                delays: [0, 5000, 10000],
+                allowNotFound: true,
+              });
+              if (standaloneRun) {
+                await github.rest.actions.reRunWorkflow({ owner, repo, run_id: standaloneRun.id });
+              } else {
+                core.info(`No completed pr-readiness.yml run found for PR #${number} at ${headSha}; skipping standalone rerun.`);
+              }
+
+              const atRun = await findRun({
+                workflowId: 'analyze_and_test.yml',
+                number,
+                headSha,
+                headRepo,
+                headBranch,
+                delays: [0, 5000, 10000, 20000, 30000],
+              });
+              if (!atRun) {
+                core.warning(`No completed analyze_and_test.yml run found for PR #${number} at ${headSha}; no workflow rerun was requested.`);
+                continue;
+              }
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                owner,
+                repo,
+                run_id: atRun.id,
+                per_page: 100,
+              });
+              const action = readinessRerunAction({
+                ready: result.ready,
+                run: atRun,
+                jobs,
+                allowDowngradeRerun: true,
+              });
+              if (action === 'rerun-failed-jobs') {
+                await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: atRun.id });
+                core.info(`Requested reRunWorkflowFailedJobs for Analyze and Test run ${atRun.id} on PR #${number}.`);
+              } else if (action === 'rerun-workflow') {
+                await github.rest.actions.reRunWorkflow({ owner, repo, run_id: atRun.id });
+                core.info(`Requested reRunWorkflow for Analyze and Test run ${atRun.id} on PR #${number} after issue became unready.`);
+              } else {
+                core.info(`Analyze and Test run ${atRun.id} on PR #${number} requires no readiness rerun (ready=${result.ready}).`);
+              }
             }

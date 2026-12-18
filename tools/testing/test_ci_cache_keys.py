@@ -210,6 +210,10 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_governance_docs_and_android_workflow_invariants(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        pr_block = _extract_block(analyze_text, "pull_request:")
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", pr_block)
+        self.assertNotIn("labeled", pr_block)
+
         concurrency = _extract_block(analyze_text, "concurrency:")
         self.assertIn("github.event.pull_request.number", concurrency)
         self.assertIn("github.event_name == 'workflow_dispatch'", concurrency)
@@ -218,6 +222,7 @@ class CiCacheKeysTest(unittest.TestCase):
 
         readiness_text = READINESS_YML.read_text(encoding="utf-8")
         self.assertIn("name: PR readiness check", readiness_text)
+        self.assertIn("types: [edited, labeled, unlabeled]", readiness_text)
         self.assertIn("group: pr-readiness-${{ github.event.pull_request.number }}", readiness_text)
         self.assertIn("if (!pr) {", readiness_text)
         self.assertIn("return;", readiness_text)
@@ -227,6 +232,9 @@ class CiCacheKeysTest(unittest.TestCase):
 
         feedback_text = READINESS_FEEDBACK_YML.read_text(encoding="utf-8")
         custody_text = CUSTODY_REVIEW_YML.read_text(encoding="utf-8")
+        self.assertIn('workflows: ["Analyze and Test", "PR readiness check"]', feedback_text)
+        self.assertIn("actions: write", feedback_text)
+        self.assertIn("reRunWorkflowFailedJobs", feedback_text)
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", feedback_text)
         self.assertIn("pr-readiness-feedback-skip-{0}", _extract_block(feedback_text, "concurrency:"))
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", custody_text)
@@ -235,6 +243,8 @@ class CiCacheKeysTest(unittest.TestCase):
         issue_label_text = ISSUE_LABEL_YML.read_text(encoding="utf-8")
         self.assertIn("workflowId: 'pr-readiness.yml'", issue_label_text)
         self.assertIn("workflowId: 'analyze_and_test.yml'", issue_label_text)
+        self.assertIn("readinessRerunAction", issue_label_text)
+        self.assertIn("reRunWorkflowFailedJobs", issue_label_text)
 
         docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
         flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")

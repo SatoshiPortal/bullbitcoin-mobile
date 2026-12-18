@@ -26,6 +26,34 @@ function selectReadinessRun(runs, pullRequestNumber, headSha) {
   return (runs || []).filter((run) => run.status === 'completed' && run.head_sha === headSha && run.pull_requests?.some((pr) => pr.number === pullRequestNumber)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] || null;
 }
 
+function selectMatchingWorkflowRun(runs, { pullRequestNumber, headSha, headRepo, headBranch }) {
+  return (runs || []).filter((run) => {
+    if (run.status !== 'completed' || run.head_sha !== headSha) return false;
+    if (Array.isArray(run.pull_requests) && run.pull_requests.length > 0) {
+      return run.pull_requests.some((pr) => pr.number === pullRequestNumber);
+    }
+    return Boolean(
+      headRepo &&
+      headBranch &&
+      run.head_repository?.full_name === headRepo &&
+      run.head_branch === headBranch
+    );
+  }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] || null;
+}
+
+function readinessRerunAction({ ready, run, jobs, allowDowngradeRerun = false }) {
+  const readinessJob = (jobs || []).find((job) => job.name === 'PR readiness');
+  if (!run || !readinessJob) return 'none';
+  if (ready) {
+    return readinessJob.conclusion === 'failure' && (run.run_attempt || 1) < 3
+      ? 'rerun-failed-jobs'
+      : 'none';
+  }
+  return allowDowngradeRerun && readinessJob.conclusion === 'success'
+    ? 'rerun-workflow'
+    : 'none';
+}
+
 const INITIAL_REMINDER_MARKER = '<!-- bull-stale-initial-reminder:v1 -->';
 const FINAL_REMINDER_MARKER = '<!-- bull-stale-final-reminder:v1 -->';
 
@@ -93,4 +121,4 @@ const messages = {
   closure: (url) => `Thank you for the contribution. We are closing this PR after 90 days without qualifying human activity to keep the queue maintainable. This is queue maintenance, not a rejection: anyone can comment, and you can always reopen the PR when you are ready. Please mention the project maintainers on the linked issue if you would like help with triage or prioritization.\n\n${url}`,
 };
 
-module.exports = { READY, INITIAL_REMINDER_MARKER, FINAL_REMINDER_MARKER, readiness, lifecycle, qualifyingActivity, reminderTimestamp, selectReadinessRun, messages };
+module.exports = { READY, INITIAL_REMINDER_MARKER, FINAL_REMINDER_MARKER, readiness, lifecycle, qualifyingActivity, reminderTimestamp, selectReadinessRun, selectMatchingWorkflowRun, readinessRerunAction, messages };

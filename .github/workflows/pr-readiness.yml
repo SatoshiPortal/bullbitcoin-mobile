@@ -6,7 +6,9 @@ on:
       - main
       - develop
       - feat/sp-9-26
-    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
+    # Metadata edits and PR label changes trigger only this lightweight check so
+    # triage or description updates never cancel active Analyze and Test runs.
+    types: [edited, labeled, unlabeled]
 
 permissions:
   contents: read
