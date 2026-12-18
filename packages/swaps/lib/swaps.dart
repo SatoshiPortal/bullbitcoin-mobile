@@ -5,6 +5,7 @@ library;
 
 export 'src/swaps.dart';
 export 'src/domain/autoswap.dart' show Autoswap;
+export 'src/domain/boltz_lockup_estimate_address.dart';
 export 'src/domain/entities/swap_route.dart';
 export 'src/domain/swap_routing.dart' show SwapRouting;
 export 'src/domain/swap_server_control.dart' show SwapServerSettings;

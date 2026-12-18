@@ -73,6 +73,7 @@ import 'package:send/src/payment/domain/usecases/watch_send_swap_usecase.dart';
 import 'package:send/src/payment/domain/bitcoin_recipient_list_policy.dart';
 import 'package:send/src/payment/domain/boltz_swap_failure_to_send_failure.dart';
 import 'package:send/src/payment/domain/usecases/create_boltz_send_swap_usecase.dart';
+import 'package:send/src/payment/domain/usecases/get_lightning_max_amount_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dart';
 import 'package:swaps/swaps.dart'
     show
@@ -140,6 +141,7 @@ class SendCubit extends Cubit<SendState>
     required this._updateSendSwapPayinUsecase,
     required this._watchSendSwapUsecase,
     required this._getSwapLimitsAndFeesUsecase,
+    required this._getLightningMaxAmountUsecase,
     required this._createBitcoinToLiquidSwapUsecase,
     required this._createLiquidToBitcoinSwapUsecase,
     required this._watchSettlement,
@@ -286,6 +288,7 @@ class SendCubit extends Cubit<SendState>
   _getVisiblePayjoinTransactionUsecase;
   final RetryPayjoinProposalUsecase _retryPayjoinProposalUsecase;
   final GetSwapLimitsAndFeesUsecase _getSwapLimitsAndFeesUsecase;
+  final GetLightningMaxAmountUsecase _getLightningMaxAmountUsecase;
   final CreateBitcoinToLiquidSwapUsecase _createBitcoinToLiquidSwapUsecase;
   final CreateLiquidToBitcoinSwapUsecase _createLiquidToBitcoinSwapUsecase;
 
@@ -2226,6 +2229,14 @@ class SendCubit extends Cubit<SendState>
 
   Future<void> amountChanged({String? amount, bool isMax = false}) async {
     if (state.hasFixedRequestAmount) return;
+    // Checked before any await: other Max paths rely on this method emitting
+    // their amount synchronously.
+    if (isMax &&
+        amount == null &&
+        state.paymentRequest is LnAddressPaymentRequest &&
+        await _fillLightningMax()) {
+      return;
+    }
     try {
       clearFailure();
       String validatedAmount;
@@ -2319,6 +2330,99 @@ class SendCubit extends Cubit<SendState>
       );
       emit(state.copyWith(failure: SendUnexpectedFailure(e.toString())));
     }
+  }
+
+  /// Max on a Lightning address. Its swap locks the invoice plus the swap
+  /// fees and the lockup pays a network fee on top, so the balance is never
+  /// the amount to ask an invoice for: this fills in the largest amount the
+  /// wallet can pay instead, as if it had been typed. Returns false when the
+  /// payment is not one Boltz would create, leaving Max as it was.
+  Future<bool> _fillLightningMax() async {
+    final paymentRequest = state.paymentRequest;
+    final wallet = state.selectedBitcoinWallet;
+    if (paymentRequest is! LnAddressPaymentRequest || wallet == null) {
+      return false;
+    }
+    final inputGeneration = _paymentRequestInputGeneration;
+    bool isStale() =>
+        isClosed ||
+        inputGeneration != _paymentRequestInputGeneration ||
+        state.paymentRequest != paymentRequest ||
+        state.selectedBitcoinWallet?.id != wallet.id;
+    final route = await _getSendSwapRouteUsecase.execute();
+    if (isStale()) return true;
+    if (!route.startsWithBoltz) return false;
+
+    clearFailure();
+    emit(state.copyWith(buildingTransaction: true));
+    // The payment this was computing for is gone: only stop the spinner.
+    bool abandoned() {
+      if (!isStale()) return false;
+      if (!isClosed) emit(state.copyWith(buildingTransaction: false));
+      return true;
+    }
+
+    if (state.selectedFee == null) await loadFees();
+    if (abandoned()) return true;
+    final networkFee = state.selectedFee;
+    if (networkFee == null) {
+      emit(
+        state.copyWith(
+          failure: state.failure ?? const SendFeesUnavailableFailure(),
+          buildingTransaction: false,
+        ),
+      );
+      return true;
+    }
+    final limits = state.lnurlPayLimits;
+    final result = await _getLightningMaxAmountUsecase.execute(
+      wallet: wallet,
+      networkFee: networkFee,
+      recipientMinimumSat: limits?.minimumSat ?? 1,
+      recipientMaximumSat: limits?.maximumSat,
+      selectedInputs: wallet.isLiquid
+          ? state.requiredInputOutpoints
+          : state.selectedUtxos.map((coin) => coin.outpoint).toSet(),
+      selectedOnly: state.usesSelectedInputsOnly,
+      replaceByFee: state.replaceByFee,
+    );
+    if (abandoned()) return true;
+    switch (result) {
+      case Err(:final failure):
+        emit(state.copyWith(failure: failure, buildingTransaction: false));
+      case Ok(value: final maxAmountSat):
+        // As for any Max: a fiat input would round the amount it is given.
+        if (state.isInputAmountFiat) {
+          final bitcoinUnit = state.bitcoinUnit ?? BitcoinUnit.btc;
+          emit(state.copyWith(inputAmountCurrencyCode: bitcoinUnit.code));
+        }
+        final amount = _maxAmountText(maxAmountSat);
+        final amountChanged = state.amount != amount || state.isMaxSend;
+        emit(
+          state.copyWith(
+            amount: amount,
+            amountConversion: null,
+            amountEntryValid: true,
+            recipientDrafts: [
+              for (final (index, recipient) in state.recipientDrafts.indexed)
+                (
+                  id: recipient.id,
+                  address: recipient.address,
+                  amount: index == 0 ? amount : recipient.amount,
+                  receivesRemainder: false,
+                  isValid: recipient.isValid,
+                ),
+            ],
+            sendMax: false,
+            buildingTransaction: false,
+          ),
+        );
+        if (amountChanged) {
+          _invalidateSignedTransaction();
+          clearBitcoinFeePreviews();
+        }
+    }
+    return true;
   }
 
   String _validateAmount(String amount, String currentAmount) {

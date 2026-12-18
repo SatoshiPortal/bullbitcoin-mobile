@@ -43,6 +43,7 @@ import 'package:satoshifier/payment_request.dart'
         Bip21PaymentRequest,
         Bolt11PaymentRequest,
         LiquidPaymentRequest,
+        LnAddressPaymentRequest,
         PaymentRequest;
 import 'package:bull_logger/bull_logger.dart';
 
@@ -1136,7 +1137,10 @@ class _SendAmountViewState extends State<SendAmountView> {
     final failure = state.failure;
     final fixedAmount = state.hasFixedRequestAmount;
     final showMax =
-        !fixedAmount && !state.isLightning && state.chainSwap == null;
+        !fixedAmount &&
+        (!state.isLightning ||
+            state.paymentRequest is LnAddressPaymentRequest) &&
+        state.chainSwap == null;
     final muted = context.bullType.caption.copyWith(
       color: context.appColors.textMuted,
     );
