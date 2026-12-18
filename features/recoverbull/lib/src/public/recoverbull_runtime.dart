@@ -306,9 +306,12 @@ final class RecoverBullRuntime {
     RecoverBullFlow kind, {
     EncryptedVault? vault,
   }) async {
-    // Kick off availability resolution without blocking flow entry.
-    unawaited(_dataBackupReady());
-    final captured = await _startFlow.execute(kind);
+    // Resolve data-backup availability concurrently behind the entry shimmer so
+    // the flow never reads an unloaded default without delaying route push.
+    final (_, captured) = await (
+      _dataBackupReady(),
+      _startFlow.execute(kind),
+    ).wait;
     final operations = _operations(captured);
     final metadata = _metadata;
     final monitoring = _monitoring;
