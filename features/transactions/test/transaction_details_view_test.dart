@@ -150,6 +150,8 @@ class _MockActions {
           homes++;
           context.go('/home');
         },
+        openReceive: (_) {},
+        openBuy: (_) {},
         refreshWallets: (_) async {},
         accelerateOrder: (_, _) => const SizedBox.shrink(),
         showReceipt: (_, _) {},

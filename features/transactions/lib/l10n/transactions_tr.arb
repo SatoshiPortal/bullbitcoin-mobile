@@ -294,10 +294,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "İşlemler",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "Değişiminiz başlatılmıştır. Lightning Network'te alınacak bir ödeme bekliyoruz.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -792,5 +788,16 @@
   "txDetailsNetworkFee": "Network ücretleri",
   "txDetailsLockupAmount": "Kilitlenen tutar",
   "txDetailsUnconfidentialAddress": "Gizli olmayan adres",
-  "txDetailsFeeAdjustment": "Ücret düzeltmesi"
+  "txDetailsFeeAdjustment": "Ücret düzeltmesi",
+  "activityTitle": "Etkinlik",
+  "activityFilters": "Filtreler",
+  "activityWallet": "Cüzdan etkinliği",
+  "activityOrders": "Borsa emirleri",
+  "activityEmptyTitle": "Henüz etkinlik yok",
+  "activityEmptyBody": "Gönderdiğin ve aldığın ödemeler ile borsa emirlerin burada görünür.",
+  "activityNoMatches": "Bu filtreye uyan işlem yok.",
+  "activityReset": "Sıfırla",
+  "activityApply": "Uygula",
+  "activityReceive": "Al",
+  "activityExchangeRail": "Borsa"
 }

@@ -75,7 +75,6 @@
   "receivePaymentNormally": "1. 收到的款项",
   "coreSwapsStatusInProgress": "A. 进展",
   "transactionSwapProgressConfirmed": "1. 确认",
-  "transactionTitle": "交易",
   "transactionSwapDescLnReceivePending": "您的宣誓就职。 我们正在等待电灯网付款.",
   "transactionDetailLabelFromWallet": "来源钱包",
   "transactionSwapDescChainCompleted": "您的 Swap 已成功完成！资金现已存入您的钱包。",
@@ -288,5 +287,16 @@
   "txDetailsNetworkFee": "网络费",
   "txDetailsLockupAmount": "锁定金额",
   "txDetailsUnconfidentialAddress": "非保密地址",
-  "txDetailsFeeAdjustment": "手续费调整"
+  "txDetailsFeeAdjustment": "手续费调整",
+  "activityTitle": "活动",
+  "activityFilters": "筛选条件",
+  "activityWallet": "钱包活动",
+  "activityOrders": "交易所订单",
+  "activityEmptyTitle": "暂无活动",
+  "activityEmptyBody": "你发送和接收的付款以及交易所订单会显示在这里。",
+  "activityNoMatches": "没有交易符合此筛选条件。",
+  "activityReset": "重置",
+  "activityApply": "应用",
+  "activityReceive": "收款",
+  "activityExchangeRail": "交换"
 }

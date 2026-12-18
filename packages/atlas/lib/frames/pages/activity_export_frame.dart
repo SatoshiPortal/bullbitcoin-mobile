@@ -1,9 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/atlas_wallet_session.dart';
-import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:atlas/frames/wallet_demo_history.dart';
+import 'package:atlas/frames/pages/transaction_history_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,37 +78,8 @@ class _ActivityExportFrameState extends State<ActivityExportFrame> {
       );
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
+  Widget build(BuildContext context) => TransactionHistoryFrame(
     entry: widget.entry,
-    builder: (context) {
-      final session = AtlasWalletScope.of(context);
-      final byDay = groupDemoTransactions(session.transactions, session.clock);
-      return TransactionHistoryPage(
-        title: 'Transactions',
-        exportLabel: 'Export CSV',
-        loadingMessage: 'Loading transactions…',
-        pendingLabel: 'Pending',
-        todayLabel: 'Today',
-        yesterdayLabel: 'Yesterday',
-        emptyMessage: 'No transactions yet.',
-        filters: [
-          TransactionHistoryFilterData(
-            title: 'All',
-            isSelected: true,
-            onTap: () {},
-          ),
-        ],
-        itemsByDay: {
-          for (final entry in byDay.entries)
-            entry.key: [
-              for (final tx in entry.value)
-                (context) => demoTransactionRow(context, tx, session.clock),
-            ],
-        },
-        onBack: () => AtlasLink.back(context, fallbackEntryId: 'activity-list'),
-        onExport: () => _openExportSheet(context),
-        onRefresh: simulateAtlasRefresh,
-      );
-    },
+    openExportOnMount: _openExportSheet,
   );
 }

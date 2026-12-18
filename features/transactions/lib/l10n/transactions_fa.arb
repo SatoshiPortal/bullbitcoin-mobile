@@ -214,10 +214,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "معاملات",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "مبادله شما آغاز شده است. ما منتظر پرداخت در شبکه لایتنینگ هستیم.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -794,5 +790,16 @@
   "txDetailsNetworkFee": "هزینه های شبکه",
   "txDetailsLockupAmount": "مبلغ قفل‌شده",
   "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
-  "txDetailsFeeAdjustment": "تعدیل کارمزد"
+  "txDetailsFeeAdjustment": "تعدیل کارمزد",
+  "activityTitle": "فعالیت",
+  "activityFilters": "فیلترها",
+  "activityWallet": "فعالیت کیف پول",
+  "activityOrders": "سفارش‌های صرافی",
+  "activityEmptyTitle": "هنوز فعالیتی وجود ندارد",
+  "activityEmptyBody": "پرداخت‌هایی که ارسال و دریافت می‌کنید و سفارش‌های صرافی شما اینجا نمایش داده می‌شوند.",
+  "activityNoMatches": "هیچ تراکنشی با این فیلتر مطابقت ندارد.",
+  "activityReset": "بازنشانی",
+  "activityApply": "اعمال",
+  "activityReceive": "دریافت",
+  "activityExchangeRail": "صرافی"
 }

@@ -186,10 +186,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "Συναλλαγές",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "Η ανταλλαγή σας έχει ξεκινήσει. Αναμένουμε μια πληρωμή που πρέπει να ληφθεί στο Lightning Network.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -793,5 +789,16 @@
   "txDetailsNetworkFee": "Network χρεώσεις",
   "txDetailsLockupAmount": "Δεσμευμένο ποσό",
   "txDetailsUnconfidentialAddress": "Μη εμπιστευτική διεύθυνση",
-  "txDetailsFeeAdjustment": "Προσαρμογή χρεώσεων"
+  "txDetailsFeeAdjustment": "Προσαρμογή χρεώσεων",
+  "activityTitle": "Δραστηριότητα",
+  "activityFilters": "Φίλτρα",
+  "activityWallet": "Δραστηριότητα πορτοφολιού",
+  "activityOrders": "Εντολές ανταλλακτηρίου",
+  "activityEmptyTitle": "Δεν υπάρχει ακόμη δραστηριότητα",
+  "activityEmptyBody": "Εδώ εμφανίζονται οι πληρωμές που στέλνεις και λαμβάνεις, καθώς και οι εντολές σου στο ανταλλακτήριο.",
+  "activityNoMatches": "Καμία συναλλαγή δεν ταιριάζει με αυτό το φίλτρο.",
+  "activityReset": "Επαναφορά",
+  "activityApply": "Εφαρμογή",
+  "activityReceive": "Παραλαβή",
+  "activityExchangeRail": "Ανταλλαγή συναλλάγματος"
 }

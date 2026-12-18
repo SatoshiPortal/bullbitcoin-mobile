@@ -75,7 +75,6 @@
   "receivePaymentNormally": "Ricevi il pagamento normalmente",
   "coreSwapsStatusInProgress": "In corso",
   "transactionSwapProgressConfirmed": "Confermato",
-  "transactionTitle": "Transazioni",
   "transactionSwapDescLnReceivePending": "Il tuo swap è stato avviato. Stiamo aspettando di ricevere un pagamento sulla rete Lightning.",
   "transactionDetailLabelFromWallet": "Dal portafoglio",
   "transactionSwapDescChainCompleted": "Il tuo swap è stato completato con successo! I fondi dovrebbero ora essere disponibili nel portafoglio.",
@@ -302,5 +301,16 @@
   "txDetailsNetworkFee": "Commissioni di rete",
   "txDetailsLockupAmount": "Importo bloccato",
   "txDetailsUnconfidentialAddress": "Indirizzo non riservato",
-  "txDetailsFeeAdjustment": "Rettifica delle commissioni"
+  "txDetailsFeeAdjustment": "Rettifica delle commissioni",
+  "activityTitle": "Attività",
+  "activityFilters": "Filtri",
+  "activityWallet": "Attività del portafoglio",
+  "activityOrders": "Ordini di scambio",
+  "activityEmptyTitle": "Nessuna attività per ora",
+  "activityEmptyBody": "Qui vengono mostrati i pagamenti che invii e ricevi e i tuoi ordini di scambio.",
+  "activityNoMatches": "Nessuna transazione corrisponde a questo filtro.",
+  "activityReset": "Reimposta",
+  "activityApply": "Applica",
+  "activityReceive": "Ricevi",
+  "activityExchangeRail": "Exchange"
 }
