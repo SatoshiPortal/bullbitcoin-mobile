@@ -166,6 +166,8 @@ void main() {
     await tester.pumpWidget(
       app(
         hub(
+          onCopyVersion: _noop,
+          onSevenTapVersion: _noop,
           entries: [
             SettingsHubEntry(
               title: 'PIN settings',
@@ -200,6 +202,16 @@ void main() {
     expect(
       row,
       isSemantics(label: 'PIN settings', isButton: true, hasTapAction: true),
+    );
+    final version = tester.getSemantics(find.bySemanticsLabel('1.2.3'));
+    expect(
+      version,
+      isSemantics(
+        label: '1.2.3',
+        isButton: true,
+        hasTapAction: true,
+        hasLongPressAction: true,
+      ),
     );
 
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

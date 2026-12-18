@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,7 +150,7 @@ class SettingsHubPage extends StatelessWidget {
   }
 }
 
-class _VersionFooterButton extends StatefulWidget {
+class _VersionFooterButton extends StatelessWidget {
   const _VersionFooterButton({
     required this.version,
     this.copyVersionLabel,
@@ -168,49 +166,48 @@ class _VersionFooterButton extends StatefulWidget {
   final ValueChanged<int>? onRemainingTaps;
 
   @override
-  State<_VersionFooterButton> createState() => _VersionFooterButtonState();
-}
-
-class _VersionFooterButtonState extends State<_VersionFooterButton> {
-  int _tapCount = 0;
-  Timer? _resetTimer;
-
-  void _handleTap() {
-    final onSevenTap = widget.onSevenTap;
-    if (onSevenTap == null) return;
-    _resetTimer?.cancel();
-    final count = ++_tapCount;
-    if (count == 7) {
-      _tapCount = 0;
-      onSevenTap();
-    } else {
-      if (count >= 4) {
-        widget.onRemainingTaps?.call(7 - count);
-      }
-      _resetTimer = Timer(const Duration(seconds: 2), () => _tapCount = 0);
+  Widget build(BuildContext context) {
+    Widget content = ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: BullSizes.touchTarget,
+        minHeight: BullSizes.touchTarget,
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+          child: Text(
+            version,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+    if (onSevenTap case final activate?) {
+      content = BullSevenTapAction(
+        label: version,
+        onActivated: activate,
+        onRemainingTaps: onRemainingTaps,
+        child: ExcludeSemantics(child: content),
+      );
     }
+    if (onCopy case final copy?) {
+      content = MergeSemantics(
+        child: Semantics(
+          label: onSevenTap == null ? version : null,
+          onLongPress: copy,
+          onLongPressHint: copyVersionLabel,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: copy,
+            child: content,
+          ),
+        ),
+      );
+    }
+    return content;
   }
-
-  @override
-  void dispose() {
-    _resetTimer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: widget.onSevenTap == null ? null : _handleTap,
-    onLongPress: widget.onCopy,
-    style: TextButton.styleFrom(
-      minimumSize: const Size(BullSizes.touchTarget, BullSizes.touchTarget),
-      foregroundColor: context.bull.textMuted,
-      textStyle: context.bullType.caption,
-    ),
-    child: Text(
-      widget.version,
-      semanticsLabel: widget.copyVersionLabel == null
-          ? null
-          : '${widget.copyVersionLabel}, ${widget.version}',
-    ),
-  );
 }
