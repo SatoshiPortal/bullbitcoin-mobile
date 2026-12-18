@@ -6,6 +6,8 @@ import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bull_bottom_sheet.dart' show BullRouteConsumedKeyboardInset;
+
 /// Overrides the default close action of a [BullSheetContent].
 final class BullSheetCloseAction {
   final String tooltip;
@@ -109,9 +111,18 @@ final class _SheetInsets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Re-publish the other media data unchanged. The inset is already
-    // accounted for by the outer layout, so descendants need not rebuild
-    // for each intermediate keyboard height.
+    // When the enclosing BullBottomSheet route already absorbs keyboard insets
+    // (`avoidKeyboard: true`), avoid subscribing to MediaQuery.viewInsetsOf so
+    // the sheet content never rebuilds during IME open/close frames.
+    if (BullRouteConsumedKeyboardInset.of(context)) {
+      final safeArea = respectBottomSafeArea
+          ? MediaQuery.paddingOf(context).bottom
+          : 0.0;
+      return Padding(
+        padding: EdgeInsets.only(bottom: math.max(BullSpacing.lg, safeArea)),
+        child: child,
+      );
+    }
     final media = MediaQuery.of(context);
     final safeArea = respectBottomSafeArea ? media.padding.bottom : 0.0;
     return Padding(

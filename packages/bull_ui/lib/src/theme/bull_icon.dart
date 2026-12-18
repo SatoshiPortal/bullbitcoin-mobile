@@ -70,6 +70,7 @@ abstract final class BullIcons {
   static const IconData verifiedOutlined = Icons.verified_outlined;
   static const IconData searchOff = Icons.search_off;
   static const IconData circle = Icons.circle;
+  static const IconData device = Icons.smartphone_outlined;
 }
 
 /// A thin wrapper over the Flutter [Icon] so feature code never touches

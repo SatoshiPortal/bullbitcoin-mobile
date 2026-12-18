@@ -126,8 +126,10 @@ class _BullAmountState extends State<BullAmount> {
   @override
   Widget build(BuildContext context) {
     final scope = BullAmountScope.maybeOf(context);
+    final localUnit = BullAmountLocalUnitScope.maybeOf(context);
     final snapshot = scope?.snapshot;
-    final unit = _override ?? snapshot?.unit ?? BitcoinUnit.btc;
+    final unit =
+        localUnit?.unit ?? _override ?? snapshot?.unit ?? BitcoinUnit.btc;
     final l10n = BullUiLocalizations.of(context);
     final hidden =
         widget.forceHideAmounts ||
@@ -139,9 +141,17 @@ class _BullAmountState extends State<BullAmount> {
     final magnitude = hidden
         ? l10n.amountHidden
         : _formatMagnitude(unit, format);
-    void changeUnit() => setState(() {
-      _override = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
-    });
+    void changeUnit() {
+      final next = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
+      if (localUnit != null) {
+        localUnit.setUnit(next);
+      } else {
+        setState(() {
+          _override = next;
+        });
+      }
+    }
+
     final onUnitTap = snapshot?.isReady == true ? changeUnit : null;
     if (widget._heroSign case final sign?) {
       return Column(
@@ -182,11 +192,12 @@ class _BullAmountState extends State<BullAmount> {
       locale: locale,
     );
     if (!widget.interactive) {
-      return Text(
-        text,
-        style: widget.style?.copyWith(color: widget.color),
-        textAlign: widget.textAlign,
-      );
+      return widget.contentBuilder?.call(context, unit, hidden) ??
+          Text(
+            text,
+            style: widget.style?.copyWith(color: widget.color),
+            textAlign: widget.textAlign,
+          );
     }
     return BullAmountUnitToggle(
       text: text,

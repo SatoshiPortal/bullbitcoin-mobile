@@ -94,23 +94,99 @@ class BullBottomSheet extends StatelessWidget {
   }
 }
 
-/// Keep the IME padding at the route boundary without republishing the
-/// consumed inset to sheet content on each keyboard animation tick.
-final class _KeyboardInsetPadding extends StatelessWidget {
+/// Marker signaling descendants (such as `BullSheetContent`) that the enclosing
+/// `BullBottomSheet` route already absorbs bottom IME insets, so sheet content
+/// does not need to subscribe to `MediaQuery.viewInsetsOf` or rebuild per IME
+/// animation frame.
+class BullRouteConsumedKeyboardInset extends InheritedWidget {
+  const BullRouteConsumedKeyboardInset({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<BullRouteConsumedKeyboardInset>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(BullRouteConsumedKeyboardInset oldWidget) => false;
+}
+
+/// Keep the IME padding at the route boundary without rebuilding or repainting
+/// sheet content on each keyboard animation tick.
+///
+/// Once the sheet route starts dismissing, the last observed keyboard inset is
+/// frozen so the slide-down transition never fights Android's simultaneous IME
+/// retraction frame by frame.
+final class _KeyboardInsetPadding extends StatefulWidget {
   final EdgeInsets topPadding;
   final Widget child;
 
   const _KeyboardInsetPadding({required this.topPadding, required this.child});
 
   @override
+  State<_KeyboardInsetPadding> createState() => _KeyboardInsetPaddingState();
+}
+
+final class _KeyboardInsetPaddingState extends State<_KeyboardInsetPadding> {
+  Animation<double>? _routeAnimation;
+  late Widget _sheetLayer = _wrapChild(widget.child);
+  double _lastInset = 0;
+  bool _frozen = false;
+
+  static Widget _wrapChild(Widget child) =>
+      RepaintBoundary(child: BullRouteConsumedKeyboardInset(child: child));
+
+  @override
+  void didUpdateWidget(_KeyboardInsetPadding oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.child, widget.child)) {
+      _sheetLayer = _wrapChild(widget.child);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextAnimation = ModalRoute.of(context)?.animation;
+    if (nextAnimation != _routeAnimation) {
+      _routeAnimation?.removeStatusListener(_onRouteStatus);
+      _routeAnimation = nextAnimation;
+      _routeAnimation?.addStatusListener(_onRouteStatus);
+      final status = _routeAnimation?.status;
+      if (status == AnimationStatus.reverse ||
+          status == AnimationStatus.dismissed) {
+        _frozen = true;
+      }
+    }
+  }
+
+  void _onRouteStatus(AnimationStatus status) {
+    if (status == AnimationStatus.reverse ||
+        status == AnimationStatus.dismissed) {
+      _frozen = true;
+    } else if (_frozen &&
+        (status == AnimationStatus.forward ||
+            status == AnimationStatus.completed)) {
+      if (mounted) {
+        setState(() => _frozen = false);
+      } else {
+        _frozen = false;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
+    if (!_frozen) {
+      _lastInset = MediaQuery.viewInsetsOf(context).bottom;
+    }
     return Padding(
-      padding: topPadding.copyWith(bottom: media.viewInsets.bottom),
-      child: MediaQuery(
-        data: media.copyWith(viewInsets: media.viewInsets.copyWith(bottom: 0)),
-        child: child,
-      ),
+      padding: widget.topPadding.copyWith(bottom: _lastInset),
+      child: _sheetLayer,
     );
   }
 }
