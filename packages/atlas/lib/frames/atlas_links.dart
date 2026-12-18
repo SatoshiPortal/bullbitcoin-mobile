@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/atlas_navigation.dart';
 import 'package:atlas/generated/atlas_navigation.g.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:atlas/viewer/atlas_navigation_feedback.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +68,7 @@ abstract final class AtlasLink {
       default:
         break;
     }
-    BullSnackBar.show(context, message: 'Not available in this preview');
+    showAtlasNavigationUnavailable(context);
   }
 
   /// Shows the manifest entry [entryId], pushed over the current page.

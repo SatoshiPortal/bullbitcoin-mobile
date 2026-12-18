@@ -16,8 +16,6 @@ atlas_exchange_account_overlays.dart	title	fixture-logic
 atlas_identifier_actions.dart	BullIdentifierShare	bull-composition
 atlas_identifier_actions.dart	BullSnackBar	bull-composition
 atlas_identifier_actions.dart	message	fixture-logic
-atlas_links.dart	BullSnackBar	bull-composition
-atlas_links.dart	message	fixture-logic
 atlas_links.dart	parse	fixture-logic
 atlas_notice.dart	Text	direct-layout-widget
 atlas_payjoin_demo.dart	okLabel	fixture-logic
