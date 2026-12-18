@@ -244,3 +244,73 @@ class VerifyPackedNativeAssetsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("missing from pack manifest", result.stderr)
         self.assertIn("libfoo.so.1", result.stderr)
+
+    def test_succeeds_for_symlinked_so_when_link_and_target_are_packed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest"
+            ark_out, target_so = self._create_hook(
+                root,
+                "ark",
+                "6b4ebf10e7",
+                rel_so=".dart_tool/hooks_runner/shared/ark/build/6b4ebf10e7/target/x86_64-unknown-linux-gnu/release/libfoo.so.1",
+            )
+            link_so = target_so.parent / "libfoo.so"
+            link_so.symlink_to("libfoo.so.1")
+            ark_out.write_text(
+                json.dumps({"assets": [{"encoding": {"file": str(link_so)}}], "assets_for_linking": {}, "status": "success"}),
+                encoding="utf-8",
+            )
+            self._write_manifest(manifest, root, [ark_out, link_so, target_so])
+
+            result = self._run_cli(root, manifest)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verified 1 packed Native Assets shared libraries.", result.stdout)
+
+    def test_fails_when_symlinked_so_target_is_omitted_from_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest"
+            ark_out, target_so = self._create_hook(
+                root,
+                "ark",
+                "6b4ebf10e7",
+                rel_so=".dart_tool/hooks_runner/shared/ark/build/6b4ebf10e7/target/x86_64-unknown-linux-gnu/release/libfoo.so.1",
+            )
+            link_so = target_so.parent / "libfoo.so"
+            link_so.symlink_to("libfoo.so.1")
+            ark_out.write_text(
+                json.dumps({"assets": [{"encoding": {"file": str(link_so)}}], "assets_for_linking": {}, "status": "success"}),
+                encoding="utf-8",
+            )
+            self._write_manifest(manifest, root, [ark_out, link_so])
+
+            result = self._run_cli(root, manifest)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("symlink target missing from pack manifest", result.stderr)
+        self.assertIn("libfoo.so.1", result.stderr)
+
+    def test_fails_when_symlinked_so_target_escapes_workspace_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "ws"
+            root.mkdir()
+            outside = Path(directory) / "outside.so"
+            outside.write_bytes(b"ELF")
+            manifest = root / "manifest"
+            ark_out, _ = self._create_hook(root, "ark", "6b4ebf10e7")
+            link_dir = root / ".dart_tool" / "hooks_runner" / "shared" / "ark" / "build" / "6b4ebf10e7"
+            link_dir.mkdir(parents=True, exist_ok=True)
+            link_so = link_dir / "libescape.so"
+            link_so.symlink_to(outside)
+            ark_out.write_text(
+                json.dumps({"assets": [{"encoding": {"file": str(link_so)}}], "assets_for_linking": {}, "status": "success"}),
+                encoding="utf-8",
+            )
+            self._write_manifest(manifest, root, [ark_out, link_so])
+
+            result = self._run_cli(root, manifest)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("symlink target escapes workspace root", result.stderr)

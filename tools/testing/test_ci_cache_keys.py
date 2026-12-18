@@ -42,7 +42,7 @@ def _extract_top_job(text: str, job_id: str) -> str:
 class CiCacheKeysTest(unittest.TestCase):
     def test_all_modified_yaml_files_parse_when_pyyaml_present(self):
         if not importlib.util.find_spec("yaml"):
-            return
+            self.skipTest("PyYAML is not installed")
         import yaml
 
         for path in (ACTION_YML, WARMER_YML, ANALYZE_YML):
@@ -87,6 +87,10 @@ class CiCacheKeysTest(unittest.TestCase):
             ".fvmrc",
             "runner.os",
             "runner.arch",
+            "env.RUST_VERSION",
+            "env.BDK_RUST_VERSION",
+            "env.PAYJOIN_RUST_VERSION",
+            "steps.cache-date.outputs.week",
             "pubspec.lock",
             "packages/rust_bindings/rust/Cargo.lock",
             "packages/onion/rust/Cargo.lock",
@@ -94,6 +98,7 @@ class CiCacheKeysTest(unittest.TestCase):
         ):
             self.assertIn(token, hooks_key)
         self.assertNotIn("github.sha", hooks_key)
+        self.assertIn("date -u +%G-%V", text)
 
         translations_step = _extract_block(text, "- name: Generate translations")
         self.assertIn("inputs.codegen-artifact == ''", translations_step)
@@ -130,6 +135,7 @@ class CiCacheKeysTest(unittest.TestCase):
             "'packages/*/lib/generated/novlang/**'",
         ):
             self.assertIn(pattern, pack_step)
+        self.assertIn("compgen -G 'lib/generated/novlang/*.dart' >/dev/null", pack_step)
 
         for job_id in ("checks", "unit-tests", "unit-multiview"):
             job = _extract_top_job(text, job_id)

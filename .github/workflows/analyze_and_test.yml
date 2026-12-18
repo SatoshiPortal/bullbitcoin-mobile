@@ -235,7 +235,7 @@ jobs:
             > "$RUNNER_TEMP/flutter-codegen-files"
           test -s "$RUNNER_TEMP/flutter-codegen-files"
           test -f lib/generated/l10n/localization.dart
-          find lib/generated/novlang -maxdepth 1 -name '*.dart' | grep -q .
+          compgen -G 'lib/generated/novlang/*.dart' >/dev/null
           # Preserve the hook records and libraries at their original paths.
           native_files=(
             .dart_tool/hooks_runner/*/*/*.json
