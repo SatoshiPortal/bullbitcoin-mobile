@@ -34,6 +34,9 @@ final class BullTextLink extends StatelessWidget {
       _ => AlignmentDirectional.centerStart,
     };
     return Semantics(
+      // Its own node: without a boundary the link merges into a surrounding
+      // row or table, which then announces as a single button.
+      container: true,
       label: semanticsLabel ?? text,
       button: true,
       enabled: true,
