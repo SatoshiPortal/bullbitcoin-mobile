@@ -22,13 +22,16 @@ class BullSegmented extends StatefulWidget {
     this.outlined = false,
     this.compact = false,
     this.controlled = false,
+    this.allowEmptySelection = false,
+    this.labelStyle,
     this.height = BullSpacing.xl + BullSpacing.xs,
   }) : assert(items.length > 0, 'BullSegmented requires at least one item');
 
   /// The ordered set of segment values, displayed as labels by default.
   final Set<String> items;
 
-  /// The initially selected value (defaults to the first item).
+  /// The initially selected value (defaults to the first item unless
+  /// [allowEmptySelection] is set).
   final String? initialValue;
 
   /// Fired with the selected value.
@@ -57,6 +60,12 @@ class BullSegmented extends StatefulWidget {
   /// Leaves selection driven solely by [initialValue] until the parent updates.
   final bool controlled;
 
+  /// Leaves the track unselected when no initial value is supplied.
+  final bool allowEmptySelection;
+
+  /// Optional typography for the standard and compact styles.
+  final TextStyle? labelStyle;
+
   @override
   State<BullSegmented> createState() => _BullSegmentedState();
 }
@@ -72,16 +81,19 @@ class _BullSegmentedState extends State<BullSegmented> {
   static const _compactSegmentPadding = 8.0;
   static const _compactMinThumbHeight = 28.0;
 
-  late String selectedSegment;
+  late String? selectedSegment;
 
-  String get _selectedSegment => widget.controlled
-      ? (widget.initialValue ?? widget.items.first)
-      : selectedSegment;
+  String? get _initialSegment =>
+      widget.initialValue ??
+      (widget.allowEmptySelection ? null : widget.items.first);
+
+  String? get _selectedSegment =>
+      widget.controlled ? _initialSegment : selectedSegment;
 
   @override
   void initState() {
     super.initState();
-    selectedSegment = widget.initialValue ?? widget.items.first;
+    selectedSegment = _initialSegment;
   }
 
   // The sliding control moves its thumb when initialValue changes, so the
@@ -90,9 +102,10 @@ class _BullSegmentedState extends State<BullSegmented> {
   void didUpdateWidget(covariant BullSegmented oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialValue != oldWidget.initialValue ||
+        widget.allowEmptySelection != oldWidget.allowEmptySelection ||
         widget.controlled ||
-        !widget.items.contains(selectedSegment)) {
-      selectedSegment = widget.initialValue ?? widget.items.first;
+        (selectedSegment != null && !widget.items.contains(selectedSegment))) {
+      selectedSegment = _initialSegment;
     }
   }
 
@@ -101,24 +114,25 @@ class _BullSegmentedState extends State<BullSegmented> {
   String? _semanticLabelFor(String item) =>
       widget.semanticLabelBuilder?.call(item);
 
+  TextStyle _labelStyle(BuildContext context) =>
+      widget.labelStyle ?? context.bullType.label;
+
   TextStyle _segmentTextStyle(
     BuildContext context,
     BullTheme colors,
     String item,
   ) {
+    final style = _labelStyle(context);
     if (item == _selectedSegment) {
-      return context.bullType.label.copyWith(color: colors.primaryText);
+      return style.copyWith(color: colors.primaryText);
     }
     if (widget.disabledItems.contains(item)) {
-      return context.bullType.label.copyWith(
+      return style.copyWith(
         fontWeight: FontWeight.w400,
         color: colors.outline.withValues(alpha: 0.5),
       );
     }
-    return context.bullType.label.copyWith(
-      fontWeight: FontWeight.w400,
-      color: colors.secondary,
-    );
+    return style.copyWith(fontWeight: FontWeight.w400, color: colors.secondary);
   }
 
   Color _trackColor(BullTheme colors, bool dark) =>
@@ -133,7 +147,7 @@ class _BullSegmentedState extends State<BullSegmented> {
   }
 
   double _measureMaxLabelHeight(BuildContext context) {
-    final baseStyle = context.bullType.label;
+    final baseStyle = _labelStyle(context);
     final textDirection = Directionality.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
     var maxHeight = 0.0;
@@ -160,7 +174,10 @@ class _BullSegmentedState extends State<BullSegmented> {
     final radius = BorderRadius.circular(context.bullShapes.button);
     final itemsList = widget.items.toList(growable: false);
     final count = itemsList.length;
-    final selectedIndex = math.max(0, itemsList.indexOf(_selectedSegment));
+    final selected = _selectedSegment;
+    final selectedIndex = selected == null
+        ? 0
+        : math.max(0, itemsList.indexOf(selected));
     final alignX = count <= 1 ? 0.0 : -1.0 + 2.0 * selectedIndex / (count - 1);
 
     final thumbHeight = math.max(
@@ -177,21 +194,23 @@ class _BullSegmentedState extends State<BullSegmented> {
         color: _trackColor(colors, dark),
         borderRadius: radius,
       ),
-      child: AnimatedAlign(
-        alignment: AlignmentDirectional(alignX, 0),
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInToLinear,
-        child: FractionallySizedBox(
-          widthFactor: 1 / count,
-          heightFactor: 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: radius,
+      child: selected == null
+          ? null
+          : AnimatedAlign(
+              alignment: AlignmentDirectional(alignX, 0),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInToLinear,
+              child: FractionallySizedBox(
+                widthFactor: 1 / count,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.background,
+                    borderRadius: radius,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     );
 
     return SizedBox(
@@ -311,7 +330,12 @@ class _BullSegmentedState extends State<BullSegmented> {
                   borderRadius: radius,
                 ),
           thumbDecoration: BoxDecoration(
-            color: outlined ? colors.actionButton : colors.background,
+            // The slider needs an anchor even while the track is unselected.
+            color: _selectedSegment == null
+                ? colors.transparent
+                : outlined
+                ? colors.actionButton
+                : colors.background,
             borderRadius: outlined
                 ? BorderRadius.circular(_outlinedThumbRadius)
                 : radius,
@@ -356,8 +380,8 @@ class _BullSegmentedState extends State<BullSegmented> {
             if (outlined)
               styleFor(item)
             else ...[
-              context.bullType.label,
-              context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+              _labelStyle(context),
+              _labelStyle(context).copyWith(fontWeight: FontWeight.w400),
             ],
           ]) {
             final painter = TextPainter(
