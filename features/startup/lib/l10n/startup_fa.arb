@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "گزارش‌ها",
   "appInitErrorExportLogsButton": "خروجی گرفتن از گزارش‌ها",
   "inventoryUnreadableExplanation": "فضای ذخیره‌سازی حاوی کیف پول‌های شما روی این دستگاه خوانده نمی‌شود. هیچ چیز حذف یا جایگزین نشده است.",
-  "inventoryUnreadableNextSteps": "پیش از حذف نصب برنامه یا تغییر هر چیزی در این گوشی، دوباره تلاش کنید یا با پشتیبانی تماس بگیرید."
+  "inventoryUnreadableNextSteps": "پیش از حذف نصب برنامه یا تغییر هر چیزی در این گوشی، دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.",
+  "startupLanguageTitle": "زبان"
 }

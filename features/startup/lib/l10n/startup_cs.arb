@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "Protokoly",
   "appInitErrorExportLogsButton": "Exportovat protokoly",
   "inventoryUnreadableExplanation": "Úložiště s vašimi peněženkami na tomto zařízení nelze přečíst. Nic nebylo odstraněno ani nahrazeno.",
-  "inventoryUnreadableNextSteps": "Než aplikaci odinstalujete nebo na tomto telefonu něco změníte, zkuste to znovu nebo kontaktujte podporu."
+  "inventoryUnreadableNextSteps": "Než aplikaci odinstalujete nebo na tomto telefonu něco změníte, zkuste to znovu nebo kontaktujte podporu.",
+  "startupLanguageTitle": "Čeština"
 }

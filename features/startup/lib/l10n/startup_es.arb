@@ -87,5 +87,6 @@
   "appInitErrorLogsSheetTitle": "Registros",
   "appInitErrorExportLogsButton": "Exportar registros",
   "inventoryUnreadableExplanation": "No se puede leer el almacenamiento de tus billeteras en este dispositivo. No se borró ni se sustituyó nada.",
-  "inventoryUnreadableNextSteps": "Inténtalo de nuevo o contacta con el soporte antes de desinstalar la app o cambiar algo en este teléfono."
+  "inventoryUnreadableNextSteps": "Inténtalo de nuevo o contacta con el soporte antes de desinstalar la app o cambiar algo en este teléfono.",
+  "startupLanguageTitle": "Idioma"
 }

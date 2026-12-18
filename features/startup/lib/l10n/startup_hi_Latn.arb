@@ -81,5 +81,6 @@
   "appInitErrorLogsSheetTitle": "App ke logs",
   "appInitErrorExportLogsButton": "Logs export karein",
   "inventoryUnreadableExplanation": "Is device par aapke wallets wala storage padha nahi ja sakta. Kuch bhi hataya ya replace nahi kiya gaya hai.",
-  "inventoryUnreadableNextSteps": "App uninstall karne ya is phone par kuch bhi badalne se pehle dobara koshish karein ya support se sampark karein."
+  "inventoryUnreadableNextSteps": "App uninstall karne ya is phone par kuch bhi badalne se pehle dobara koshish karein ya support se sampark karein.",
+  "startupLanguageTitle": "Bhaasha"
 }

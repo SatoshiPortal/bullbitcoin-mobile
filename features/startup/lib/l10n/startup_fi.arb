@@ -59,5 +59,6 @@
   "appInitErrorLogsSheetTitle": "Lokit",
   "appInitErrorExportLogsButton": "Vie lokit",
   "inventoryUnreadableExplanation": "Lompakkosi sisältävää tallennustilaa ei voi lukea tällä laitteella. Mitään ei ole poistettu tai korvattu.",
-  "inventoryUnreadableNextSteps": "Yritä uudelleen tai ota yhteyttä tukeen ennen kuin poistat sovelluksen tai muutat mitään tässä puhelimessa."
+  "inventoryUnreadableNextSteps": "Yritä uudelleen tai ota yhteyttä tukeen ennen kuin poistat sovelluksen tai muutat mitään tässä puhelimessa.",
+  "startupLanguageTitle": "Kieli"
 }
