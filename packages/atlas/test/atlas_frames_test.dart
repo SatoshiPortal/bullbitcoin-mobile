@@ -1960,31 +1960,53 @@ void main() {
     },
   );
 
-  for (final (id, successText) in [
-    ('send-broadcast', 'Transaction broadcasted'),
-    ('send-consolidation', 'Consolidation started'),
-  ]) {
-    testWidgets('$id success goes Home via Done', (tester) async {
-      await pumpVariant(tester, id, 'success');
-      if (id == 'send-broadcast') {
-        expect(
-          tester
-              .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
-              .successImage,
-          isNotNull,
-        );
-        expect(find.byType(BroadcastTransactionReview), findsNothing);
-      } else {
-        expect(find.text(successText), findsOneWidget);
-      }
-      final done = find.widgetWithText(BullButton, 'Done');
-      await tester.ensureVisible(done);
-      await tester.tap(done);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entryOf('home-wallet').path);
-      expect(find.byType(WalletHomePage), findsOneWidget);
-    });
-  }
+  testWidgets('Broadcast success goes Home via Done', (tester) async {
+    await pumpVariant(tester, 'send-broadcast', 'success');
+    expect(
+      tester
+          .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
+          .successImage,
+      isNotNull,
+    );
+    expect(find.byType(BroadcastTransactionReview), findsNothing);
+    final done = find.widgetWithText(BullButton, 'Done');
+    await tester.ensureVisible(done);
+    await tester.tap(done);
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('home-wallet').path);
+    expect(find.byType(WalletHomePage), findsOneWidget);
+  });
+
+  testWidgets('Consolidation success returns to the originating Send amount', (
+    tester,
+  ) async {
+    final entry = entryOf('send-payment');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {
+          'send-payment': 'amount-consolidation',
+          'send-consolidation': 'success',
+        },
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(
+      tester.widget<ReceiveAddressText>(find.byType(ReceiveAddressText)).data,
+      sendDemoLiquidAddress,
+    );
+    final consolidate = find.text('Consolidate the wallet');
+    await tester.ensureVisible(consolidate);
+    await tester.tap(consolidate);
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/consolidate/$demoLiquidWalletId');
+    expect(find.text('Consolidation started'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'Done'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(consolidate, findsOneWidget);
+  });
 
   testWidgets('broadcast variants change without leaving the route', (
     tester,
@@ -2215,27 +2237,100 @@ void main() {
     expect(_location(tester), entry.path);
   });
 
-  for (final variant in ['amount', 'amount-liquid', 'invoice-amount']) {
-    testWidgets('Send $variant presents a fixed wallet and amount', (
-      tester,
-    ) async {
-      await pumpVariant(tester, 'send-payment', variant);
-      final dropdown = find.byType(BullDropdown<String>);
-      BullDropdown<String> picker() =>
-          tester.widget<BullDropdown<String>>(dropdown);
-      expect(picker().items.map((item) => item.value), [
-        demoBitcoinWalletId,
-        demoLiquidWalletId,
-      ]);
-      expect(
-        picker().value,
-        variant == 'amount-liquid' ? demoLiquidWalletId : demoBitcoinWalletId,
-      );
-      expect(picker().onChanged, isNull);
-      final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
-      expect(page.showSettings, variant == 'amount');
-      expect(page.onContinue != null, variant == 'amount');
-    });
+  for (final (variant, reviewVariant, wallet, address, sats, fee, invoice) in [
+    (
+      'amount',
+      'confirm',
+      demoBitcoinWalletId,
+      sendDemoBitcoinAddress,
+      250000,
+      1240,
+      false,
+    ),
+    (
+      'amount-liquid',
+      'confirm-liquid',
+      demoLiquidWalletId,
+      sendDemoLiquidAddress,
+      250000,
+      250,
+      false,
+    ),
+    (
+      'invoice-amount',
+      'confirm-invoice',
+      demoBitcoinWalletId,
+      sendDemoInvoice,
+      1000,
+      240,
+      true,
+    ),
+  ]) {
+    testWidgets(
+      'Send $variant continues to its review and returns step by step',
+      (tester) async {
+        final entry = entryOf('send-payment');
+        var selection = variant;
+        await pumpFrame(
+          tester,
+          StatefulBuilder(
+            builder: (_, setState) => AtlasFixtureSelection(
+              values: {entry.id: selection},
+              onSelected: (_, value) => setState(() => selection = value),
+              child: frameOf(entry.id)(entry),
+            ),
+          ),
+        );
+        final dropdown = find.byType(BullDropdown<String>);
+        BullDropdown<String> picker() =>
+            tester.widget<BullDropdown<String>>(dropdown);
+        expect(picker().items.map((item) => item.value), [
+          demoBitcoinWalletId,
+          demoLiquidWalletId,
+        ]);
+        expect(picker().value, wallet);
+        expect(picker().onChanged, isNull);
+        final page = tester.widget<SendPaymentPage>(
+          find.byType(SendPaymentPage),
+        );
+        expect(
+          tester
+              .widget<ReceiveAddressText>(find.byType(ReceiveAddressText))
+              .data,
+          address,
+        );
+        expect(page.amount.initialSat, sats);
+        expect(page.amount.fixedByRequest, invoice);
+        expect(page.showSettings, variant == 'amount');
+        expect(page.onMax != null, !invoice);
+        page.onSettings();
+        page.onMax?.call();
+        await tester.pumpAndSettle();
+        expect(selection, variant);
+
+        await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+        await tester.pumpAndSettle();
+        expect(selection, reviewVariant);
+        final review = tester.widget<PaymentReviewPage>(
+          find.byType(PaymentReviewPage),
+        );
+        expect(review.data.recipients.single.value, address);
+        expect(review.data.recipientSat, sats);
+        expect(review.data.feeSat, fee);
+        expect(review.data.lightning, invoice);
+        expect(_location(tester), entry.path);
+
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(selection, variant);
+        expect(find.byType(SendPaymentPage), findsOneWidget);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(selection, 'address');
+        expect(find.byType(SendAddressInput), findsOneWidget);
+        expect(_location(tester), entry.path);
+      },
+    );
   }
 
   testWidgets('Send Liquid Recipient does not show Advanced settings', (
@@ -2429,7 +2524,7 @@ void main() {
         );
         expect(page.recipientReady, isTrue);
         expect(page.showMax, variant == 'amount');
-        expect(page.onContinue != null, variant == 'amount');
+        expect(page.onContinue, isNotNull);
       }
       expect(_location(tester), '/send');
       expect(tester.takeException(), isNull);

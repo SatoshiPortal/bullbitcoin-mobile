@@ -1,6 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
-import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -25,13 +24,7 @@ class SendConsolidationFrame extends StatelessWidget {
         outputs: 300,
         transactions: 2,
       ),
-      onBack: () {
-        if (AtlasFixtureVariants.of(context, entry.id) == 'success') {
-          AtlasLink.follow(context, AtlasNavigationAction.finishSend);
-        } else {
-          AtlasLink.back(context, fallbackEntryId: 'home-wallet');
-        }
-      },
+      onBack: () => Navigator.of(context).maybePop(),
       onSubmit: () {},
     ),
   );

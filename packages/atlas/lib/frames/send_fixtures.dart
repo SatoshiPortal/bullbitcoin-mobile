@@ -1,8 +1,16 @@
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullAmountCurrency;
+import 'package:bull_ui/pages.dart'
+    show
+        PaymentReviewFeePriority,
+        PaymentReviewPriority,
+        SendDestinationError,
+        SendDestinationKind;
 
 // Intentionally invalid checksums. These values are display fixtures only.
 const sendDemoBitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tq';
+const sendDemoLiquidAddress =
+    'lq1qqf8er278e6nyvuwtgf39e6ewvdcnjupn9a86rzpx655y5lhkt0walu3djf9cklkxd3ryld97hu8h3xepw7sh2rlu7q45dcewp';
 const sendDemoInputAddress = 'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4fq';
 const sendDemoChangeAddress = 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswq';
 const sendDemoInvoice =
@@ -12,6 +20,126 @@ const sendDemoInvoiceSats = 1000;
 const sendDemoAmount = 250000;
 const sendDemoExplorerUrl =
     'https://explorer.invalid/address/$sendDemoBitcoinAddress';
+
+enum SendRecipientFixture {
+  empty(),
+  recognized(
+    value: sendDemoBitcoinAddress,
+    showSettings: true,
+    nextVariant: 'amount',
+  ),
+  invalid(value: 'invalid-address', error: SendDestinationError.invalid),
+  sweep(standalone: true, isSweep: true),
+  silent(standalone: true, kind: SendDestinationKind.silentPayment),
+  selected(standalone: true),
+  liquid(standalone: true, kind: SendDestinationKind.liquid);
+
+  final String value;
+  final SendDestinationKind kind;
+  final SendDestinationError? error;
+  final bool standalone;
+  final bool isSweep;
+  final bool showSettings;
+  final String? nextVariant;
+
+  const SendRecipientFixture({
+    this.value = '',
+    this.kind = SendDestinationKind.bitcoin,
+    this.error,
+    this.standalone = false,
+    this.isSweep = false,
+    this.showSettings = false,
+    this.nextVariant,
+  });
+}
+
+enum SendAmountFixture {
+  bitcoin(
+    amountVariant: 'amount',
+    confirmVariant: 'confirm',
+    walletId: demoBitcoinWalletId,
+    address: sendDemoBitcoinAddress,
+    explorerUrl: sendDemoExplorerUrl,
+    sats: sendDemoAmount,
+    debitSat: 251240,
+    feeSat: 1240,
+    feePriority: (priority: PaymentReviewPriority.fastest, satPerVbyte: 8),
+    liquid: false,
+    invoice: false,
+    showSettings: true,
+    showMax: true,
+  ),
+  liquidPayment(
+    amountVariant: 'amount-liquid',
+    confirmVariant: 'confirm-liquid',
+    walletId: demoLiquidWalletId,
+    address: sendDemoLiquidAddress,
+    sats: sendDemoAmount,
+    debitSat: 250250,
+    feeSat: 250,
+    liquid: true,
+    invoice: false,
+    showSettings: false,
+    showMax: true,
+  ),
+  consolidation(
+    amountVariant: 'amount-consolidation',
+    walletId: demoLiquidWalletId,
+    address: sendDemoLiquidAddress,
+    sats: sendDemoAmount,
+    liquid: true,
+    invoice: false,
+    showSettings: false,
+    showMax: true,
+    consolidationWalletId: demoLiquidWalletId,
+  ),
+  invoicePayment(
+    amountVariant: 'invoice-amount',
+    confirmVariant: 'confirm-invoice',
+    walletId: demoBitcoinWalletId,
+    address: sendDemoInvoice,
+    sats: sendDemoInvoiceSats,
+    debitSat: 1240,
+    feeSat: 240,
+    feePriority: (priority: PaymentReviewPriority.fastest, satPerVbyte: 8),
+    liquid: false,
+    invoice: true,
+    showSettings: false,
+    showMax: false,
+  );
+
+  final String amountVariant;
+  final String? confirmVariant;
+  final String walletId;
+  final String address;
+  final String? explorerUrl;
+  final int sats;
+  final int? debitSat;
+  final int? feeSat;
+  final PaymentReviewFeePriority? feePriority;
+  final bool liquid;
+  final bool invoice;
+  final bool showSettings;
+  final bool showMax;
+  final String? consolidationWalletId;
+
+  const SendAmountFixture({
+    required this.amountVariant,
+    required this.walletId,
+    required this.address,
+    required this.sats,
+    required this.liquid,
+    required this.invoice,
+    required this.showSettings,
+    required this.showMax,
+    this.confirmVariant,
+    this.explorerUrl,
+    this.debitSat,
+    this.feeSat,
+    this.feePriority,
+    this.consolidationWalletId,
+  });
+}
 
 final sendWalletChoices = List<DemoWallet>.unmodifiable([
   ?demoWallet(demoBitcoinWalletId),

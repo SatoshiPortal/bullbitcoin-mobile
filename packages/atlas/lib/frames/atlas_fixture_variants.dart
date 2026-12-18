@@ -12,6 +12,8 @@ abstract final class AtlasFixtureVariants {
       'amount-consolidation': 'Consolidation required',
       'invoice-amount': 'Invoice amount',
       'confirm': 'Confirm',
+      'confirm-liquid': 'Confirm Liquid payment',
+      'confirm-invoice': 'Confirm invoice payment',
     },
     'send-broadcast': {
       'input': 'Transaction input',
