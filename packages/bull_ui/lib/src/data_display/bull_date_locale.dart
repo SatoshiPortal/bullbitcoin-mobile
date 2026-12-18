@@ -11,3 +11,6 @@ String bullDateLocale(BuildContext context) {
   if (locale.scriptCode != null) return 'en';
   return Intl.canonicalizedLocale(locale.toString());
 }
+
+String bullDateAndTime(BuildContext context, DateTime date) =>
+    DateFormat.yMMMd(bullDateLocale(context)).add_jm().format(date);

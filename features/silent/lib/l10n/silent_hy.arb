@@ -20,5 +20,9 @@
   "cancel": "Չեղարկել",
   "delete": "Ջնջել",
   "save": "Պահպանել",
-  "copiedToClipboard": "Պատճենվեց սեղմատախտակին"
+  "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
+  "silentIncomingPayment": "Մուտքային վճարում",
+  "silentShare": "Կիսվել",
+  "silentTransactionStatus": "Կարգավիճակ",
+  "silentNetworkName": "Silent Payments"
 }

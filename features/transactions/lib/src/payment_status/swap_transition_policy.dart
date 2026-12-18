@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show transactionSwapProgress;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 
@@ -85,12 +86,12 @@ BullPaymentProgress swapTransitionProgress({
       swap != null &&
       swap.id == swapId &&
       (orderId == null ? order == null : order?.localId == orderId);
-  if (!matches) return BullPaymentProgress(steps: steps, completed: 0);
+  if (!matches) return transactionSwapProgress(steps: steps, completed: 0);
   final observable = swapReceiveObservable(swap);
   assert(steps.length == (observable ? 5 : 4));
   final last = steps.length - 1;
   if (phase == BullPaymentPhase.success) {
-    return BullPaymentProgress(steps: steps, completed: last);
+    return transactionSwapProgress(steps: steps, completed: last);
   }
   final reached = order == null
       ? _boltzStatusIndex(swap)
@@ -103,7 +104,7 @@ BullPaymentProgress swapTransitionProgress({
       !refundDone && order == null && swap.status == SwapStatus.refundable;
   if (phase == BullPaymentPhase.failed || refundAvailable) {
     final failedAt = (reached + 1).clamp(0, last);
-    return BullPaymentProgress(
+    return transactionSwapProgress(
       steps: steps,
       completed: failedAt,
       failedAt: failedAt,
@@ -123,7 +124,7 @@ BullPaymentProgress swapTransitionProgress({
   // A Boltz lockup that is `paid` may be in the mempool or already confirmed:
   // only an order's payin and the final claim or payout are known broadcasts.
   final broadcast = reached == 3 || (reached == 1 && orderId != null);
-  return BullPaymentProgress(
+  return transactionSwapProgress(
     steps: steps,
     completed: reached,
     currentState: held

@@ -531,6 +531,7 @@ class _ArkViewState extends State<_ArkView> {
           _Kind.payment,
           _Kind.receive,
           _Kind.review,
+          _Kind.exits,
         }.contains(widget.kind)) {
       final display = ArkDisplayDataCubit(
         ReadArkDisplayDataUsecase(displayPort),
@@ -674,6 +675,12 @@ class _ArkViewState extends State<_ArkView> {
   Widget _exits(ArkCubit owner, ArkSnapshot snapshot, Sats? waitingForFunds) =>
       ArkExitsView(
         snapshot: snapshot,
+        displayData: switch (_displayOwner?.state) {
+          ArkDisplayDataReady(:final source)
+              when source.account == snapshot.account =>
+            source,
+          _ => null,
+        },
         waitingForFunds: waitingForFunds,
         readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
         onRefresh: () {

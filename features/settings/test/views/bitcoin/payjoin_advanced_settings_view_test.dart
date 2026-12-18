@@ -85,6 +85,20 @@ void main() {
     expect(find.text('sats'), findsOneWidget);
   });
 
+  testWidgets('rejects the same minimum above the ceiling as the atlas', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildPage(settingsCubit));
+    final error = find.text('Must be between 1000 and 21000000 sats');
+    await tester.enterText(minAmountField(), '21000001');
+    await tester.pump();
+    expect(error, findsOneWidget);
+    await tester.enterText(minAmountField(), '21000000');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(error, findsNothing);
+    verify(() => settingsCubit.setPayjoinMinAmount(21000000)).called(1);
+  });
+
   testWidgets('rounds a stored expiry that is not whole minutes', (
     tester,
   ) async {

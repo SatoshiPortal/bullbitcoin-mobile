@@ -1,10 +1,22 @@
+import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/buy_flow_shell.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullActionStack, BullAmountHero, BullAmountSign, BullCopyValue;
+import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart'
-    show MaterialPage, SizedBox, ValueChanged, ValueKey, Widget;
+    show
+        MaterialApp,
+        MaterialPage,
+        Navigator,
+        SizedBox,
+        ThemeData,
+        ValueChanged,
+        ValueKey,
+        Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
@@ -38,6 +50,47 @@ List<String> _keys(BuyFlowState state) => [
 ];
 
 void main() {
+  testWidgets('buy review credits the payout and confirms the live quote', (
+    tester,
+  ) async {
+    final events = <BuyFlowEvent>[];
+    final pages = buyPagesFor(
+      buyReviewState,
+      ui: _ui,
+      unit: BitcoinUnit.sats,
+      onEvent: events.add,
+      now: () => buyBeforeDeadline,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: Navigator(pages: [pages.last], onDidRemovePage: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(
+      (hero.amount, hero.unit, hero.sign),
+      ('20,000', 'SATS', BullAmountSign.credit),
+    );
+    expect(tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value, '1');
+    final actions = tester.widget<BullActionStack>(
+      find.byType(BullActionStack),
+    );
+    expect(actions.secondary, isEmpty);
+    await tester.tap(find.bySemanticsLabel(actions.primary.label));
+    expect(
+      events.single,
+      isA<BuyConfirmPressed>().having(
+        (event) => event.at,
+        'time',
+        buyBeforeDeadline,
+      ),
+    );
+  });
+
   test('each state is its own page stack, with the entry under an order', () {
     expect(_keys(buyLoadingState), ['buy-entry']);
     expect(_keys(buyEntryState), ['buy-entry']);

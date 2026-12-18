@@ -4,28 +4,24 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ActivityExportFrame extends StatelessWidget {
+class ActivityExportFrame extends StatefulWidget {
   const ActivityExportFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
   @override
-  Widget build(BuildContext context) =>
-      AtlasNavigableFrame(entry: entry, builder: (_) => const _ExportFixture());
+  State<ActivityExportFrame> createState() => _ActivityExportFrameState();
 }
 
-class _ExportFixture extends StatefulWidget {
-  const _ExportFixture();
-
-  @override
-  State<_ExportFixture> createState() => _ExportFixtureState();
-}
-
-class _ExportFixtureState extends State<_ExportFixture> {
+class _ActivityExportFrameState extends State<ActivityExportFrame> {
   DateTime? _start;
   DateTime? _end;
 
-  Future<void> _pickDate({required bool start}) async {
+  Future<void> _pickDate(
+    BuildContext context,
+    StateSetter setFixtureState, {
+    required bool start,
+  }) async {
     final today = DateTime.now();
     final date = await showDatePicker(
       context: context,
@@ -33,8 +29,8 @@ class _ExportFixtureState extends State<_ExportFixture> {
       firstDate: DateTime(2009),
       lastDate: today,
     );
-    if (!mounted || date == null) return;
-    setState(() {
+    if (!context.mounted || date == null) return;
+    setFixtureState(() {
       if (start) {
         _start = date;
       } else {
@@ -44,7 +40,12 @@ class _ExportFixtureState extends State<_ExportFixture> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: widget.entry,
+    builder: (_) => StatefulBuilder(builder: _buildFixture),
+  );
+
+  Widget _buildFixture(BuildContext context, StateSetter setFixtureState) {
     final format = MaterialLocalizations.of(context).formatShortDate;
     final start = _start;
     final end = _end;
@@ -57,14 +58,16 @@ class _ExportFixtureState extends State<_ExportFixture> {
       start: (
         label: 'Start date',
         value: start == null ? null : format(start),
-        onTap: () => _pickDate(start: true),
-        onClear: start == null ? null : () => setState(() => _start = null),
+        onTap: () => _pickDate(context, setFixtureState, start: true),
+        onClear: start == null
+            ? null
+            : () => setFixtureState(() => _start = null),
       ),
       end: (
         label: 'End date',
         value: end == null ? null : format(end),
-        onTap: () => _pickDate(start: false),
-        onClear: end == null ? null : () => setState(() => _end = null),
+        onTap: () => _pickDate(context, setFixtureState, start: false),
+        onClear: end == null ? null : () => setFixtureState(() => _end = null),
       ),
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'activity-list'),
       onExport: () {},

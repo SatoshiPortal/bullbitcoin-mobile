@@ -2,7 +2,9 @@ import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_ark/ark_ui.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:settings/src/l10n.dart';
+import 'package:settings/src/developer_switches.dart';
 import 'package:settings/src/settings_links.dart';
 import 'package:backups/backups.dart';
 import 'package:bip85/bip85.dart';
@@ -12,7 +14,6 @@ import 'package:fees_feature/fees_feature.dart' show FeesNavigation;
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:wallet_import/wallet_import.dart' show ImportNavigation;
 import 'package:label_editor/label_editor.dart';
-import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/settings_route.dart';
 import 'package:settings/src/widgets/exchange_testnet_basic_auth_dialog.dart';
@@ -23,35 +24,34 @@ import 'package:transactions/routes.dart';
 import 'package:settings/generated/l10n/settings_localizations.dart';
 import 'package:settings/generated/l10n/settings_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSettingsEntryItem;
+import 'package:bull_ui/pages.dart' show SettingsListRow;
+import 'package:bull_ui/bull_ui.dart' show BullListRowDensity;
 
 import 'settings_menu.dart';
 
 enum SettingsItemId {
   exchange,
-  exchangeAccountSettings,
-  quickActions,
+  shortcuts,
   backup,
-  startBackup,
-  recoverbull,
+  recoveryPhrase,
+  encryptedVault,
+  dataBackup,
   labels,
   transactionHistory,
   walletSettings,
   appSettings,
+  about,
+  dangerZone,
   termsOfService,
   servicesStatus,
   importWallet,
   broadcastTransaction,
   payjoin,
   ark,
-  autoswap,
   swaps,
-  swapRestore,
   electrum,
   mempool,
   feeSource,
@@ -62,6 +62,8 @@ enum SettingsItemId {
   language,
   theme,
   currency,
+  bitcoinUnit,
+  amountInput,
   securityPin,
   logs,
   sourceCode,
@@ -69,25 +71,29 @@ enum SettingsItemId {
   screenPrivacy,
   paymentAnimations,
   devMode,
+  dataBackupFlag,
   testnetCredentials,
   errorReporting,
   permissions,
 }
 
-enum SettingsItemSection { root, backup, wallet, exchange, app, permissions }
-
-const walletSettingsItemOrder = [
-  SettingsItemId.payjoin,
-  SettingsItemId.ark,
-  SettingsItemId.autoswap,
-  SettingsItemId.swaps,
-  SettingsItemId.swapRestore,
-  SettingsItemId.importWallet,
-  SettingsItemId.electrum,
-  SettingsItemId.mempool,
-  SettingsItemId.feeSource,
-  SettingsItemId.broadcastTransaction,
-];
+enum SettingsItemSection {
+  root,
+  moneyBackup,
+  dataBackup,
+  wallet,
+  payments,
+  servers,
+  general,
+  security,
+  appearance,
+  permissions,
+  status,
+  about,
+  experimental,
+  developerNetwork,
+  secretTools,
+}
 
 typedef OpenSettingsItem = void Function(BuildContext context);
 
@@ -104,8 +110,6 @@ class SettingsItem {
   /// Optional secondary line under [title].
   final String? subtitle;
 
-  /// SVG asset drawn instead of [icon], for a glyph no icon font has.
-  final String? iconAsset;
   final OpenSettingsItem _open;
 
   const SettingsItem({
@@ -119,53 +123,41 @@ class SettingsItem {
     this.isSuperuser = false,
     this.isInlineControl = false,
     this.subtitle,
-    this.iconAsset,
   }) : _open = open; // ignore: prefer_initializing_formals
 
   void open(BuildContext context) => _open(context);
 
-  SettingsEntry hubEntry({Widget? homeIcon}) => SettingsEntry(
+  SettingsEntry hubEntry({String? homeStatus}) => SettingsEntry(
     id: id.name,
     title: title,
     breadcrumbs: path,
-    icon: icon,
+    homeStatus: homeStatus,
+    icon: switch (id) {
+      SettingsItemId.backup => Icons.shield_outlined,
+      SettingsItemId.walletSettings => Icons.account_balance_wallet_outlined,
+      SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
+      _ => icon,
+    },
     open: open,
     keywords: keywords,
     showOnHome: section == SettingsItemSection.root,
     isSuperuser: isSuperuser,
     indicatesServiceHealth: id == SettingsItemId.servicesStatus,
-    homeIcon: homeIcon,
   );
-
-  Widget? assetIcon(BuildContext context, {Color? iconColor}) {
-    final asset = iconAsset;
-    if (asset == null) return null;
-    return SvgPicture.asset(
-      asset,
-      package: 'settings',
-      width: 24,
-      height: 24,
-      colorFilter: ColorFilter.mode(
-        iconColor ?? context.appColors.onSurface,
-        BlendMode.srcIn,
-      ),
-    );
-  }
 
   Widget buildTile(
     BuildContext context, {
     Widget? trailing,
-    Color? iconColor,
-    Color? textColor,
+    BullListRowDensity? density,
+    bool enabled = true,
   }) {
-    return BullSettingsEntryItem(
+    return SettingsListRow(
       icon: icon,
-      leading: assetIcon(context, iconColor: iconColor),
-      iconColor: iconColor,
-      textColor: textColor,
       title: title,
       subtitle: subtitle,
-      isSuperUser: isSuperuser,
+      density: density,
+      enabled: enabled,
+      external: section == SettingsItemSection.about,
       trailing: trailing,
       onTap: isInlineControl ? null : () => open(context),
     );
@@ -177,6 +169,16 @@ extension SettingsItemsX on Iterable<SettingsItem> {
 
   Iterable<SettingsItem> inSection(SettingsItemSection section) =>
       where((item) => item.section == section);
+
+  Iterable<SettingsItem> inOrder(
+    SettingsItemSection section,
+    List<SettingsItemId> order,
+  ) sync* {
+    final items = {for (final item in inSection(section)) item.id: item};
+    for (final id in order) {
+      if (items[id] case final item?) yield item;
+    }
+  }
 }
 
 /// The settings registry for the current context.
@@ -186,10 +188,9 @@ extension SettingsItemsX on Iterable<SettingsItem> {
 /// gating and the platform-dependent exchange title are decided in exactly one
 /// place. Search depends on that: it surfaces items from every section at once,
 /// so a screen-local approximation of these flags would show the wrong rows.
-List<SettingsItem> settingsItemsOf(
-  BuildContext context, {
-  bool accountReady = false,
-}) {
+List<SettingsItem> settingsItemsOf(BuildContext context) {
+  final visibility = SettingsAvailabilityScope.of(context);
+  final experimental = DeveloperSwitchesScope.of(context);
   final isSuperuser = context.select(
     (SettingsCubit cubit) => cubit.state.isSuperuser ?? false,
   );
@@ -206,7 +207,10 @@ List<SettingsItem> settingsItemsOf(
     isSuperuser: isSuperuser,
     isDevModeEnabled: isDevModeEnabled,
     isSpWalletSetup: isSpWalletSetup,
-    accountReady: accountReady,
+    hasDataBackupFlag: visibility?.dataBackup != null,
+    dataBackupAvailable: visibility?.dataBackup?.value ?? false,
+    arkEnabled: experimental?.ark?.effective.value ?? true,
+    silentEnabled: experimental?.silent?.effective.value ?? true,
     environment: context.select(
       (SettingsCubit cubit) => cubit.state.storedSettings?.activeNetwork,
     ),
@@ -218,31 +222,120 @@ List<SettingsItem> buildSettingsItems({
   bool isSuperuser = false,
   bool isDevModeEnabled = false,
   bool isSpWalletSetup = false,
-  bool accountReady = false,
+  bool hasDataBackupFlag = false,
+  bool dataBackupAvailable = false,
+  bool arkEnabled = true,
+  bool silentEnabled = true,
   required NetworkEnv? environment,
 }) {
   final english = SettingsLocalizationsEn();
   final silent = silentCopy(localization.localeName);
-  final feeSourceTitle = FeesNavigation.settingsTitle(localization.localeName);
+  final feeSourceTitle = localization.settingsWalletFeeEstimatesTitle;
   final arkTitle = arkLocalizationsForLanguage(localization.localeName).title;
   final rootSection = localization.settingsScreenTitle;
   final backupSection = localization.settingsBackupTitle;
+  final dataBackupLabels = BackupsNavigation.dataSectionLabels(
+    localization.localeName,
+  );
+  final formerDataSection = [
+    localization.settingsNotesHistorySection,
+    english.settingsNotesHistorySection,
+    'notes',
+    'history',
+  ];
   final walletSection = localization.settingsWalletTitle;
-  final exchangeSection = localization.settingsExchangeTitle;
   final appSection = localization.settingsAppTitle;
   final permissionsSection = localization.permissionsTitle;
+  final network = switch (environment) {
+    NetworkEnv.mainnet => BitcoinNetwork.mainnet,
+    NetworkEnv.testnet => BitcoinNetwork.testnet,
+    NetworkEnv.regtest => BitcoinNetwork.regtest,
+    NetworkEnv.signet => BitcoinNetwork.signet,
+    null => null,
+  };
+  final includeAutoSwap =
+      network != null &&
+      NetworkCapabilities.supports(network, NetworkCapability.automaticSwaps);
 
   List<String> path(SettingsItemSection section, String title) =>
       switch (section) {
         SettingsItemSection.root => [rootSection, title],
-        SettingsItemSection.backup => [rootSection, backupSection, title],
+        SettingsItemSection.moneyBackup => [
+          rootSection,
+          backupSection,
+          localization.settingsMoneyBackupSection,
+          title,
+        ],
+        SettingsItemSection.dataBackup => [
+          rootSection,
+          backupSection,
+          dataBackupLabels.section,
+          title,
+        ],
         SettingsItemSection.wallet => [rootSection, walletSection, title],
-        SettingsItemSection.exchange => [rootSection, exchangeSection, title],
-        SettingsItemSection.app => [rootSection, appSection, title],
+        SettingsItemSection.payments => [
+          rootSection,
+          walletSection,
+          localization.settingsPaymentsSection,
+          title,
+        ],
+        SettingsItemSection.servers => [
+          rootSection,
+          walletSection,
+          localization.settingsServersSection,
+          title,
+        ],
+        SettingsItemSection.general => [
+          rootSection,
+          appSection,
+          localization.settingsGeneralSection,
+          title,
+        ],
+        SettingsItemSection.security => [
+          rootSection,
+          appSection,
+          localization.settingsSecuritySection,
+          title,
+        ],
+        SettingsItemSection.appearance => [
+          rootSection,
+          appSection,
+          localization.settingsAppearanceSection,
+          title,
+        ],
         SettingsItemSection.permissions => [
           rootSection,
           appSection,
+          localization.settingsSecuritySection,
           permissionsSection,
+          title,
+        ],
+        SettingsItemSection.status => [
+          rootSection,
+          localization.settingsServiceStatusTitle,
+          title,
+        ],
+        SettingsItemSection.about => [
+          rootSection,
+          localization.settingsAboutTitle,
+          title,
+        ],
+        SettingsItemSection.experimental => [
+          rootSection,
+          localization.settingsDangerZoneTitle,
+          localization.settingsExperimentalSection,
+          title,
+        ],
+        SettingsItemSection.developerNetwork => [
+          rootSection,
+          localization.settingsDangerZoneTitle,
+          localization.settingsDeveloperNetworkSection,
+          title,
+        ],
+        SettingsItemSection.secretTools => [
+          rootSection,
+          localization.settingsDangerZoneTitle,
+          localization.settingsSecretToolsSection,
           title,
         ],
       };
@@ -254,7 +347,7 @@ List<SettingsItem> buildSettingsItems({
       title: appSection,
       path: path(SettingsItemSection.root, appSection),
       icon: Icons.app_settings_alt,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchAppSettingsKeywords,
         english.settingsSearchAppSettingsKeywords,
@@ -275,44 +368,57 @@ List<SettingsItem> buildSettingsItems({
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.startBackup,
-      section: SettingsItemSection.backup,
-      title: localization.backupSettingsStartBackup,
+      id: SettingsItemId.recoveryPhrase,
+      section: SettingsItemSection.moneyBackup,
+      title: localization.settingsRecoveryPhraseTitle,
       path: path(
-        SettingsItemSection.backup,
-        localization.backupSettingsStartBackup,
+        SettingsItemSection.moneyBackup,
+        localization.settingsRecoveryPhraseTitle,
       ),
       icon: Icons.save_as,
-      open: (context) => BackupsNavigation.start(context),
+      open: BackupsNavigation.openPhysical,
       keywords: _keywords(
         localization.settingsSearchStartBackupKeywords,
         english.settingsSearchStartBackupKeywords,
-        [english.backupSettingsStartBackup],
+        [english.settingsRecoveryPhraseTitle],
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.recoverbull,
-      section: SettingsItemSection.backup,
-      title: localization.backupSettingsRecoverBullSettings,
+      id: SettingsItemId.encryptedVault,
+      section: SettingsItemSection.moneyBackup,
+      title: localization.settingsEncryptedVaultTitle,
       path: path(
-        SettingsItemSection.backup,
-        localization.backupSettingsRecoverBullSettings,
+        SettingsItemSection.moneyBackup,
+        localization.settingsEncryptedVaultTitle,
       ),
       icon: Icons.cloud_circle,
-      open: (context) =>
-          RecoverBullFeature.open(context, RecoverBullFlow.settings),
+      open: BackupsNavigation.open,
       keywords: _keywords(
         localization.settingsSearchRecoverbullKeywords,
         english.settingsSearchRecoverbullKeywords,
-        [english.backupSettingsRecoverBullSettings],
+        [english.settingsEncryptedVaultTitle],
       ),
     ),
+    if (dataBackupAvailable && isSuperuser && isDevModeEnabled)
+      SettingsItem(
+        id: SettingsItemId.dataBackup,
+        section: SettingsItemSection.dataBackup,
+        title: dataBackupLabels.metadata,
+        path: path(SettingsItemSection.dataBackup, dataBackupLabels.metadata),
+        icon: Icons.cloud_sync_outlined,
+        open: BackupsNavigation.openDataBackup,
+        keywords: [
+          'metadata',
+          english.settingsDataBackupTitle,
+          ...formerDataSection,
+        ],
+      ),
     SettingsItem(
       id: SettingsItemId.labels,
-      section: SettingsItemSection.backup,
+      section: SettingsItemSection.dataBackup,
       title: localization.backupSettingsLabelsButton,
       path: path(
-        SettingsItemSection.backup,
+        SettingsItemSection.dataBackup,
         localization.backupSettingsLabelsButton,
       ),
       icon: Icons.sell,
@@ -320,23 +426,24 @@ List<SettingsItem> buildSettingsItems({
       keywords: _keywords(
         localization.settingsSearchLabelsKeywords,
         english.settingsSearchLabelsKeywords,
-        [english.backupSettingsLabelsButton],
+        [english.backupSettingsLabelsButton, ...formerDataSection],
       ),
     ),
     SettingsItem(
       id: SettingsItemId.transactionHistory,
-      section: SettingsItemSection.backup,
-      title: localization.transactionHistoryTitle,
-      path: path(
-        SettingsItemSection.backup,
-        localization.transactionHistoryTitle,
-      ),
+      section: SettingsItemSection.dataBackup,
+      title: dataBackupLabels.transactions,
+      path: path(SettingsItemSection.dataBackup, dataBackupLabels.transactions),
       icon: Icons.file_download,
       open: (context) => TransactionsNavigation.openExport(context),
       keywords: _keywords(
         localization.settingsSearchTransactionHistoryKeywords,
         english.settingsSearchTransactionHistoryKeywords,
-        [english.transactionHistoryTitle],
+        [
+          localization.transactionHistoryTitle,
+          english.transactionHistoryTitle,
+          ...formerDataSection,
+        ],
       ),
     ),
     SettingsItem(
@@ -345,7 +452,8 @@ List<SettingsItem> buildSettingsItems({
       title: walletSection,
       path: path(SettingsItemSection.root, walletSection),
       icon: Icons.currency_bitcoin,
-      open: (context) => context.pushNamed(SettingsRoute.walletSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.walletSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchWalletSettingsKeywords,
         english.settingsSearchWalletSettingsKeywords,
@@ -369,31 +477,15 @@ List<SettingsItem> buildSettingsItems({
         ],
       ),
     ),
-    if (accountReady)
-      SettingsItem(
-        id: SettingsItemId.exchangeAccountSettings,
-        section: SettingsItemSection.root,
-        title: localization.settingsAccountSettingsTitle,
-        path: path(
-          SettingsItemSection.root,
-          localization.settingsAccountSettingsTitle,
-        ),
-        icon: Icons.account_circle_outlined,
-        open: ExchangeSettingsRoute.home.open,
-        keywords: [
-          localization.settingsAccountSettingsTitle,
-          english.settingsAccountSettingsTitle,
-        ],
-      ),
     SettingsItem(
       id: SettingsItemId.termsOfService,
-      section: SettingsItemSection.root,
+      section: SettingsItemSection.about,
       title: localization.settingsTermsOfServiceTitle,
       path: path(
-        SettingsItemSection.root,
+        SettingsItemSection.about,
         localization.settingsTermsOfServiceTitle,
       ),
-      icon: Icons.description,
+      icon: Icons.description_outlined,
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.termsAndConditionsLink),
         mode: LaunchMode.inAppBrowserView,
@@ -423,9 +515,9 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.logs,
-      section: SettingsItemSection.root,
+      section: SettingsItemSection.status,
       title: localization.logSettingsLogsTitle,
-      path: path(SettingsItemSection.root, localization.logSettingsLogsTitle),
+      path: path(SettingsItemSection.status, localization.logSettingsLogsTitle),
       icon: Icons.article,
       open: (context) => context.pushNamed('logs'),
       keywords: _keywords(
@@ -436,14 +528,13 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.sourceCode,
-      section: SettingsItemSection.root,
+      section: SettingsItemSection.about,
       title: localization.settingsSourceCodeTitle,
       path: path(
-        SettingsItemSection.root,
+        SettingsItemSection.about,
         localization.settingsSourceCodeTitle,
       ),
       icon: Icons.code,
-      iconAsset: 'assets/icons/github.svg',
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.githubSupportLink),
         mode: LaunchMode.externalApplication,
@@ -455,6 +546,28 @@ List<SettingsItem> buildSettingsItems({
       ],
     ),
     SettingsItem(
+      id: SettingsItemId.about,
+      section: SettingsItemSection.root,
+      title: localization.settingsAboutTitle,
+      path: path(SettingsItemSection.root, localization.settingsAboutTitle),
+      icon: Icons.info_outline,
+      open: (context) => context.pushNamed(SettingsRoute.about.routeName),
+    ),
+    if (isSuperuser)
+      SettingsItem(
+        id: SettingsItemId.dangerZone,
+        section: SettingsItemSection.root,
+        title: localization.settingsDangerZoneTitle,
+        path: path(
+          SettingsItemSection.root,
+          localization.settingsDangerZoneTitle,
+        ),
+        icon: Icons.warning_amber_rounded,
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
+        isSuperuser: true,
+      ),
+    SettingsItem(
       id: SettingsItemId.importWallet,
       section: SettingsItemSection.wallet,
       title: localization.walletSettingsImportWalletTitle,
@@ -462,7 +575,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.wallet,
         localization.walletSettingsImportWalletTitle,
       ),
-      icon: Icons.sim_card_download,
+      icon: Icons.add_card,
       open: (context) => ImportNavigation.open(context),
       keywords: _keywords(
         localization.settingsSearchImportWalletKeywords,
@@ -488,23 +601,16 @@ List<SettingsItem> buildSettingsItems({
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.ark,
-      section: SettingsItemSection.wallet,
-      title: arkTitle,
-      path: path(SettingsItemSection.wallet, arkTitle),
-      icon: Icons.account_balance_wallet_outlined,
-      open: ArkNavigation.open,
-    ),
-    SettingsItem(
       id: SettingsItemId.payjoin,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.payments,
       title: localization.bitcoinSettingsPayjoinTitle,
       path: path(
-        SettingsItemSection.wallet,
+        SettingsItemSection.payments,
         localization.bitcoinSettingsPayjoinTitle,
       ),
       icon: Icons.compare_arrows,
-      open: (context) => context.pushNamed(SettingsRoute.payjoinSettings.name),
+      open: (context) =>
+          context.pushNamed(SettingsRoute.payjoinSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPayjoinKeywords,
         english.settingsSearchPayjoinKeywords,
@@ -512,30 +618,11 @@ List<SettingsItem> buildSettingsItems({
       ),
     ),
     SettingsItem(
-      id: SettingsItemId.autoswap,
-      section: SettingsItemSection.wallet,
-      title: localization.bitcoinSettingsAutoTransferTitle,
-      path: path(
-        SettingsItemSection.wallet,
-        localization.bitcoinSettingsAutoTransferTitle,
-      ),
-      icon: Icons.swap_vertical_circle,
-      open: SwapNavigation.openAutoswapSettings,
-      keywords: _keywords(
-        localization.settingsSearchAutoswapKeywords,
-        english.settingsSearchAutoswapKeywords,
-        [
-          english.bitcoinSettingsAutoTransferTitle,
-          english.autoswapSettingsTitle,
-        ],
-      ),
-    ),
-    SettingsItem(
       id: SettingsItemId.swaps,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.payments,
       title: SwapNavigation.settingsTitle(localization.localeName),
       path: path(
-        SettingsItemSection.wallet,
+        SettingsItemSection.payments,
         SwapNavigation.settingsTitle(localization.localeName),
       ),
       icon: Icons.swap_horiz,
@@ -543,31 +630,39 @@ List<SettingsItem> buildSettingsItems({
       keywords: _keywords(
         localization.settingsSearchSwapsKeywords,
         english.settingsSearchSwapsKeywords,
-        [SwapNavigation.settingsTitle(english.localeName)],
-      ),
-    ),
-    SettingsItem(
-      id: SettingsItemId.swapRestore,
-      section: SettingsItemSection.wallet,
-      title: localization.swapRestoreTitle,
-      path: path(SettingsItemSection.wallet, localization.swapRestoreTitle),
-      icon: Icons.restore,
-      open: SwapNavigation.openRestore,
-      keywords: _keywords(
-        localization.settingsSearchSwapRestoreKeywords,
-        english.settingsSearchSwapRestoreKeywords,
-        [english.swapRestoreTitle],
+        [
+          ...SwapNavigation.settingsSearchTerms(
+            localization.localeName,
+            includeAutoSwap: includeAutoSwap,
+            includeProviderOverride: isDevModeEnabled,
+          ),
+          ...SwapNavigation.settingsSearchTerms(
+            english.localeName,
+            includeAutoSwap: includeAutoSwap,
+            includeProviderOverride: isDevModeEnabled,
+          ),
+          ...localization.settingsSearchSwapRestoreKeywords.split('|'),
+          ...english.settingsSearchSwapRestoreKeywords.split('|'),
+          localization.swapRestoreTitle,
+          english.swapRestoreTitle,
+          if (includeAutoSwap) ...[
+            ...localization.settingsSearchAutoswapKeywords.split('|'),
+            ...english.settingsSearchAutoswapKeywords.split('|'),
+            localization.bitcoinSettingsAutoTransferTitle,
+            english.bitcoinSettingsAutoTransferTitle,
+          ],
+        ],
       ),
     ),
     SettingsItem(
       id: SettingsItemId.electrum,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.servers,
       title: localization.bitcoinSettingsElectrumServerTitle,
       path: path(
-        SettingsItemSection.wallet,
+        SettingsItemSection.servers,
         localization.bitcoinSettingsElectrumServerTitle,
       ),
-      icon: Icons.hub,
+      icon: Icons.hub_outlined,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.electrum),
       keywords: _keywords(
@@ -578,10 +673,10 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.mempool,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.servers,
       title: localization.bitcoinSettingsMempoolServerTitle,
       path: path(
-        SettingsItemSection.wallet,
+        SettingsItemSection.servers,
         localization.bitcoinSettingsMempoolServerTitle,
       ),
       icon: Icons.memory,
@@ -595,20 +690,32 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.feeSource,
-      section: SettingsItemSection.wallet,
+      section: SettingsItemSection.payments,
       title: feeSourceTitle,
-      path: path(SettingsItemSection.wallet, feeSourceTitle),
+      path: path(SettingsItemSection.payments, feeSourceTitle),
       icon: Icons.tune,
       open: FeesNavigation.openSettings,
-      keywords: [FeesNavigation.settingsTitle('en'), 'Electrum', 'Mempool'],
+      keywords: _keywords(
+        localization.settingsSearchFeeSourceKeywords,
+        english.settingsSearchFeeSourceKeywords,
+        [
+          FeesNavigation.settingsTitle(localization.localeName),
+          FeesNavigation.settingsTitle('en'),
+          'Electrum',
+          'Mempool',
+        ],
+      ),
     ),
     if (isSuperuser)
       SettingsItem(
         id: SettingsItemId.seedViewer,
-        section: SettingsItemSection.wallet,
+        section: SettingsItemSection.secretTools,
         title: localization.allSeedViewTitle,
-        path: path(SettingsItemSection.wallet, localization.allSeedViewTitle),
-        icon: Icons.vpn_key,
+        path: path(
+          SettingsItemSection.secretTools,
+          localization.allSeedViewTitle,
+        ),
+        icon: Icons.vpn_key_outlined,
         open: (context) =>
             context.pushNamed<void>(AllSeedViewRoute.allSeedView.name),
         keywords: _keywords(
@@ -621,10 +728,10 @@ List<SettingsItem> buildSettingsItems({
     if (isSuperuser && isDevModeEnabled)
       SettingsItem(
         id: SettingsItemId.bip85,
-        section: SettingsItemSection.wallet,
+        section: SettingsItemSection.secretTools,
         title: localization.bitcoinSettingsBip85EntropiesTitle,
         path: path(
-          SettingsItemSection.wallet,
+          SettingsItemSection.secretTools,
           localization.bitcoinSettingsBip85EntropiesTitle,
         ),
         icon: Icons.science,
@@ -636,33 +743,52 @@ List<SettingsItem> buildSettingsItems({
         ),
         isSuperuser: true,
       ),
+    if (arkEnabled &&
+        ArkAvailability.visible(environment, isSuperuser, isDevModeEnabled))
+      SettingsItem(
+        id: SettingsItemId.ark,
+        section: SettingsItemSection.experimental,
+        title: arkTitle,
+        path: path(SettingsItemSection.experimental, arkTitle),
+        icon: Icons.account_balance_wallet_outlined,
+        open: ArkNavigation.open,
+        isSuperuser: true,
+      ),
     // One row either way: it offers to create the SP wallet until there is one,
     // then opens its settings.
-    if (isSuperuser && isDevModeEnabled)
+    if (silentEnabled &&
+        SilentAvailability.visible(environment, isSuperuser, isDevModeEnabled))
       SettingsItem(
         id: SettingsItemId.sp,
-        section: SettingsItemSection.wallet,
-        title: isSpWalletSetup
-            ? silent.silentSettingsTitle
-            : silent.silentSetupTitle,
+        section: SettingsItemSection.experimental,
+        title: localization.settingsSilentPaymentsTitle,
         path: path(
-          SettingsItemSection.wallet,
-          isSpWalletSetup
-              ? silent.silentSettingsTitle
-              : silent.silentSetupTitle,
+          SettingsItemSection.experimental,
+          localization.settingsSilentPaymentsTitle,
         ),
-        icon: isSpWalletSetup ? Icons.currency_bitcoin : Icons.science,
-        open: (context) =>
-            SilentNavigation.openSettings(context, isSetUp: isSpWalletSetup),
+        keywords: [silent.silentSettingsTitle, silent.silentSetupTitle],
+        icon: Icons.visibility_off_outlined,
+        open: (context) async {
+          await SilentNavigation.openSettings(
+            context,
+            isSetUp: isSpWalletSetup,
+          );
+          if (context.mounted) {
+            await context.read<SettingsCubit>().checkSpWalletSetup();
+          }
+        },
         isSuperuser: true,
       ),
     SettingsItem(
       id: SettingsItemId.language,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.general,
       title: localization.settingsLanguageTitle,
-      path: path(SettingsItemSection.app, localization.settingsLanguageTitle),
+      path: path(
+        SettingsItemSection.general,
+        localization.settingsLanguageTitle,
+      ),
       icon: Icons.language,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchLanguageKeywords,
         english.settingsSearchLanguageKeywords,
@@ -672,11 +798,14 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.currency,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.general,
       title: localization.settingsCurrencyTitle,
-      path: path(SettingsItemSection.app, localization.settingsCurrencyTitle),
+      path: path(
+        SettingsItemSection.general,
+        localization.settingsCurrencyTitle,
+      ),
       icon: Icons.attach_money,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchCurrencyKeywords,
         english.settingsSearchCurrencyKeywords,
@@ -685,29 +814,53 @@ List<SettingsItem> buildSettingsItems({
       isInlineControl: true,
     ),
     SettingsItem(
-      id: SettingsItemId.quickActions,
-      section: SettingsItemSection.app,
+      id: SettingsItemId.bitcoinUnit,
+      section: SettingsItemSection.general,
+      title: localization.settingsBitcoinUnitTitle,
+      path: path(
+        SettingsItemSection.general,
+        localization.settingsBitcoinUnitTitle,
+      ),
+      icon: Icons.currency_bitcoin,
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
+      keywords: ['BTC', 'sats', english.settingsBitcoinUnitTitle],
+      isInlineControl: true,
+    ),
+    SettingsItem(
+      id: SettingsItemId.amountInput,
+      section: SettingsItemSection.general,
+      title: localization.amountInputTitle,
+      path: path(SettingsItemSection.general, localization.amountInputTitle),
+      icon: Icons.calculate_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
+      keywords: [english.amountInputTitle, 'Default amount input'],
+      isInlineControl: true,
+    ),
+    SettingsItem(
+      id: SettingsItemId.shortcuts,
+      section: SettingsItemSection.general,
       title: localization.quickActionsSettingsTitle,
       path: path(
-        SettingsItemSection.app,
+        SettingsItemSection.general,
         localization.quickActionsSettingsTitle,
       ),
       icon: Icons.tune,
-      open: (context) => context.pushNamed(SettingsRoute.quickActions.name),
-      keywords: [
-        localization.quickActionsSettingsTitle,
-        english.quickActionsSettingsTitle,
-      ],
+      open: (context) => context.pushNamed(SettingsRoute.shortcuts.routeName),
+      keywords: _keywords(
+        localization.settingsSearchShortcutsKeywords,
+        english.settingsSearchShortcutsKeywords,
+        [english.quickActionsSettingsTitle],
+      ),
     ),
     SettingsItem(
       id: SettingsItemId.securityPin,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.security,
       title: localization.settingsSecurityPinTitle,
       path: path(
-        SettingsItemSection.app,
+        SettingsItemSection.security,
         localization.settingsSecurityPinTitle,
       ),
-      icon: Icons.fiber_pin,
+      icon: Icons.pin_outlined,
       open: (context) => const PinSettingsRouteData().push(context),
       keywords: _keywords(
         localization.settingsSearchSecurityPinKeywords,
@@ -717,9 +870,9 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.tor,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.security,
       title: localization.torSettingsTitle,
-      path: path(SettingsItemSection.app, localization.torSettingsTitle),
+      path: path(SettingsItemSection.security, localization.torSettingsTitle),
       icon: Icons.vpn_lock,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.tor),
@@ -731,11 +884,14 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.theme,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.appearance,
       title: localization.settingsDarkModeTitle,
-      path: path(SettingsItemSection.app, localization.settingsDarkModeTitle),
-      icon: Icons.palette,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      path: path(
+        SettingsItemSection.appearance,
+        localization.settingsDarkModeTitle,
+      ),
+      icon: Icons.palette_outlined,
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchThemeKeywords,
         english.settingsSearchThemeKeywords,
@@ -749,14 +905,14 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.screenPrivacy,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.security,
       title: localization.settingsScreenPrivacyTitle,
       path: path(
-        SettingsItemSection.app,
+        SettingsItemSection.security,
         localization.settingsScreenPrivacyTitle,
       ),
       icon: Icons.screenshot_monitor,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchScreenPrivacyKeywords,
         english.settingsSearchScreenPrivacyKeywords,
@@ -766,15 +922,14 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.paymentAnimations,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.appearance,
       title: localization.settingsPaymentAnimationsTitle,
-      subtitle: localization.settingsPaymentAnimationsSubtitle,
       path: path(
-        SettingsItemSection.app,
+        SettingsItemSection.appearance,
         localization.settingsPaymentAnimationsTitle,
       ),
       icon: Icons.animation,
-      open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+      open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPaymentAnimationsKeywords,
         english.settingsSearchPaymentAnimationsKeywords,
@@ -791,7 +946,7 @@ List<SettingsItem> buildSettingsItems({
         localization.errorReportingConsentTitle,
       ),
       icon: Icons.bug_report_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
         english.settingsSearchErrorReportingKeywords,
@@ -803,11 +958,11 @@ List<SettingsItem> buildSettingsItems({
     ),
     SettingsItem(
       id: SettingsItemId.permissions,
-      section: SettingsItemSection.app,
+      section: SettingsItemSection.security,
       title: localization.permissionsTitle,
-      path: path(SettingsItemSection.app, localization.permissionsTitle),
+      path: path(SettingsItemSection.security, localization.permissionsTitle),
       icon: Icons.verified_user_outlined,
-      open: (context) => context.pushNamed(SettingsRoute.permissions.name),
+      open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchPermissionsKeywords,
         english.settingsSearchPermissionsKeywords,
@@ -817,14 +972,15 @@ List<SettingsItem> buildSettingsItems({
     if (isSuperuser)
       SettingsItem(
         id: SettingsItemId.devMode,
-        section: SettingsItemSection.app,
+        section: SettingsItemSection.experimental,
         title: localization.appSettingsDevModeTitle,
         path: path(
-          SettingsItemSection.app,
+          SettingsItemSection.experimental,
           localization.appSettingsDevModeTitle,
         ),
-        icon: Icons.logo_dev,
-        open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+        icon: Icons.science_outlined,
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
           localization.settingsSearchDevModeKeywords,
           english.settingsSearchDevModeKeywords,
@@ -833,14 +989,34 @@ List<SettingsItem> buildSettingsItems({
         isSuperuser: true,
         isInlineControl: true,
       ),
-    if (isSuperuser && isDevModeEnabled)
+    if (isSuperuser && isDevModeEnabled && hasDataBackupFlag)
+      SettingsItem(
+        id: SettingsItemId.dataBackupFlag,
+        section: SettingsItemSection.experimental,
+        title: localization.settingsDataBackupTitle,
+        path: path(
+          SettingsItemSection.experimental,
+          localization.settingsDataBackupTitle,
+        ),
+        icon: Icons.cloud_sync_outlined,
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
+        keywords: ['metadata', english.settingsDataBackupTitle],
+        isSuperuser: true,
+        isInlineControl: true,
+      ),
+    if (isSuperuser)
       SettingsItem(
         id: SettingsItemId.testnetMode,
-        section: SettingsItemSection.app,
+        section: SettingsItemSection.developerNetwork,
         title: localization.networkSelectorTitle,
-        path: path(SettingsItemSection.app, localization.networkSelectorTitle),
-        icon: Icons.science,
-        open: (context) => context.pushNamed(SettingsRoute.appSettings.name),
+        path: path(
+          SettingsItemSection.developerNetwork,
+          localization.networkSelectorTitle,
+        ),
+        icon: Icons.hub_outlined,
+        open: (context) =>
+            context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
           localization.settingsSearchTestnetModeKeywords,
           english.settingsSearchTestnetModeKeywords,
@@ -849,17 +1025,18 @@ List<SettingsItem> buildSettingsItems({
         isSuperuser: true,
         isInlineControl: true,
       ),
-    if (isDevModeEnabled)
+    if (isSuperuser && environment == NetworkEnv.testnet)
       SettingsItem(
         id: SettingsItemId.testnetCredentials,
-        section: SettingsItemSection.exchange,
+        section: SettingsItemSection.experimental,
         title: localization.exchangeTestnetBasicAuthTitle,
         path: path(
-          SettingsItemSection.exchange,
+          SettingsItemSection.experimental,
           localization.exchangeTestnetBasicAuthTitle,
         ),
         icon: Icons.lock_outline,
         open: showExchangeTestnetBasicAuthDialog,
+        isSuperuser: true,
         keywords: _keywords(
           localization.settingsSearchTestnetCredentialsKeywords,
           english.settingsSearchTestnetCredentialsKeywords,
@@ -868,26 +1045,14 @@ List<SettingsItem> buildSettingsItems({
       ),
   ].where((item) {
     final capability = switch (item.id) {
-      SettingsItemId.exchange ||
-      SettingsItemId.exchangeAccountSettings ||
-      SettingsItemId.testnetCredentials => NetworkCapability.exchange,
-      SettingsItemId.autoswap => NetworkCapability.automaticSwaps,
+      SettingsItemId.exchange => NetworkCapability.exchange,
       SettingsItemId.payjoin => NetworkCapability.payjoin,
-      SettingsItemId.ark => NetworkCapability.ark,
-      SettingsItemId.sp => NetworkCapability.silentPayments,
       SettingsItemId.mempool ||
-      SettingsItemId.feeSource ||
-      SettingsItemId.servicesStatus => NetworkCapability.publicFeeEstimates,
+      SettingsItemId.feeSource => NetworkCapability.publicFeeEstimates,
       _ => null,
     };
     if (capability == null) return true;
-    if (environment == null) return false;
-    final network = switch (environment) {
-      NetworkEnv.mainnet => BitcoinNetwork.mainnet,
-      NetworkEnv.testnet => BitcoinNetwork.testnet,
-      NetworkEnv.regtest => BitcoinNetwork.regtest,
-      NetworkEnv.signet => BitcoinNetwork.signet,
-    };
+    if (network == null) return false;
     return NetworkCapabilities.supports(network, capability);
   }).toList();
 }

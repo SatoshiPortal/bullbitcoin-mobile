@@ -1,99 +1,124 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/activity_details_fixture.dart';
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show StatefulBuilder;
+import 'package:primitives/primitives.dart';
 
-class ActivityPendingFrame extends StatelessWidget {
+class ActivityPendingFrame extends StatefulWidget {
   const ActivityPendingFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
   @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: entry,
-    builder: (_) => const _PendingFixture(),
-  );
+  State<ActivityPendingFrame> createState() => _ActivityPendingFrameState();
 }
 
-class _PendingFixture extends StatefulWidget {
-  const _PendingFixture();
-
-  @override
-  State<_PendingFixture> createState() => _PendingFixtureState();
-}
-
-class _PendingFixtureState extends State<_PendingFixture> {
+class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
   static const _status = 'Pending in the mempool';
   bool _showingStatus = false;
+  BitcoinUnit _unit = BitcoinUnit.sats;
 
   @override
-  Widget build(BuildContext context) {
-    void close() => AtlasLink.back(context, fallbackEntryId: 'activity-list');
-    return BullPaymentViews(
-      showingStatus: _showingStatus,
-      switcher: BullPaymentViewSwitch(
-        showingStatus: _showingStatus,
-        statusLabel: 'Status',
-        detailsLabel: 'Details',
-        semanticsLabel: 'Transaction view',
-        onStatus: () => setState(() => _showingStatus = true),
-        onDetails: () => setState(() => _showingStatus = false),
-      ),
-      views: _showingStatus
-          ? TransactionPaymentStatus(
-              data: TransactionPaymentStatusData(
-                network: .bitcoin,
-                direction: .outgoing,
-                phase: .sending,
-                progress: BullPaymentProgress(
-                  steps: ['Signing', 'Broadcasted', 'Confirmed'],
-                  completed: 1,
-                  sentStep: 1,
-                  currentState: .broadcast,
-                ),
-                status: _status,
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: widget.entry,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setPageState) {
+        void close() =>
+            AtlasLink.back(context, fallbackEntryId: 'activity-list');
+        final motion =
+            !MediaQuery.disableAnimationsOf(context) &&
+            !MediaQuery.reduceMotionOf(context);
+        final showingStatus = motion && _showingStatus;
+        return TransactionDetailsStatusSwitcher(
+          showingStatus: showingStatus,
+          statusTitle: 'Payment status',
+          loadingLabel: 'Loading details',
+          onClose: close,
+          statusData: motion
+              ? TransactionPaymentStatusData(
+                  network: .bitcoin,
+                  direction: .outgoing,
+                  phase: .sending,
+                  progress: BullPaymentProgress(
+                    steps: ['Signing', 'Broadcasted', 'Confirmed'],
+                    completed: 1,
+                    sentStep: 1,
+                    currentState: .broadcast,
+                  ),
+                  status: _status,
+                  amountSat: 125000,
+                )
+              : null,
+          detailsAction: (
+            label: 'View details',
+            onPressed: () => setPageState(() => _showingStatus = false),
+          ),
+          details: TransactionDetailsViewPage(
+            title: 'Bitcoin payment',
+            onClose: close,
+            fromHistory: false,
+            onRefresh: simulateAtlasRefresh,
+            hero: transactionDetailsBitcoinHero(
+              context,
+              sats: 125000,
+              unit: _unit,
+              sign: BullAmountSign.debit,
+              muted: false,
+              fiat: null,
+              status: null,
+              statusTone: BullStatusTone.neutral,
+              onToggleUnit: () => setPageState(
+                () => _unit = _unit == BitcoinUnit.sats
+                    ? BitcoinUnit.btc
+                    : BitcoinUnit.sats,
               ),
-              onClose: close,
-            )
-          : _details(context, close),
-    );
-  }
-
-  Widget _details(BuildContext context, VoidCallback close) =>
-      PendingTransactionPage(
-        data: const PendingTransactionData(title: 'Transaction details'),
-        onClose: close,
-        status: BullText(
-          'Send',
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w700,
+            ),
+            rows: [
+              activityIdentifier(
+                context,
+                'Transaction ID',
+                activitySampleTxId,
+                transactionId: true,
+                hasExplorer: false,
+              ),
+              const TransactionDetailsTextRow(
+                label: 'From wallet',
+                value: 'Secure Bitcoin',
+              ),
+              activityIdentifier(
+                context,
+                'Address',
+                activitySampleAddress,
+                transactionId: false,
+                hasExplorer: false,
+              ),
+              const TransactionDetailsTextRow(
+                label: 'Status',
+                value: _status,
+                tone: BullStatusTone.warning,
+              ),
+              activityNetworkFee(estimate: false),
+            ],
+            extras: const [
+              TransactionDetailsNotice(
+                message: 'Waiting for the transaction',
+                tone: BullNoticeTone.warning,
+              ),
+            ],
+            actions: [
+              if (motion)
+                (
+                  label: 'View status',
+                  onPressed: () => setPageState(() => _showingStatus = true),
+                ),
+            ],
           ),
-        ),
-        amount: BullAmount.signedSats(
-          125000,
-          interactive: false,
-          style: context.bullType.headline.copyWith(
-            color: context.bull.secondary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        details: const BullDetailsTable(
-          items: [
-            BullDetailsTableItem(
-              label: 'From wallet',
-              displayValue: 'Secure Bitcoin',
-            ),
-            BullDetailsTableItem(
-              label: 'Amount sent',
-              displayValue: '125 000 sats',
-            ),
-            BullDetailsTableItem(
-              label: 'Transaction fee',
-              displayValue: '482 sats',
-            ),
-            BullDetailsTableItem(label: 'Status', displayValue: _status),
-          ],
-        ),
-      );
+        );
+      },
+    ),
+  );
 }

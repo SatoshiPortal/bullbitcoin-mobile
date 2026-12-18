@@ -3,6 +3,7 @@ import 'dart:io' show File;
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
+import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
     show
         ElectrumSync,
@@ -19,6 +20,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         AccelerateTransactionListTile,
         BullExchangeNavigation,
         BuyRoute,
+        ExchangeSupportChatNavigation,
         showSinpeReceiptBottomSheet;
 
 import 'package:backups/backups.dart';
@@ -35,7 +37,8 @@ import 'package:provisioning/provisioning.dart';
 import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
-import 'package:material_ui/material_ui.dart' show AssetImage, Image;
+import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
+import 'package:material_ui/material_ui.dart' show AssetImage;
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
@@ -72,6 +75,7 @@ import 'package:electrum/setup.dart'
     show
         ElectrumDefaultsProvisioner,
         ElectrumServersPort,
+        ElectrumSetup,
         ReadElectrumPreferences,
         RegtestElectrumProfile;
 import 'package:bb_mobile/background_entrypoint.dart';
@@ -107,7 +111,7 @@ import 'package:onboarding/setup.dart';
 import 'package:receive/receive.dart' show Receive;
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:send/send.dart' show ReplaceByFee, SendNavigation;
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:silent/silent.dart';
 import 'package:silent/setup.dart';
 import 'package:bb_mobile/router.dart';
@@ -118,6 +122,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
 import 'package:spend/spend.dart' show Spend;
@@ -187,13 +192,22 @@ class AppLocator {
             Ok(:final value) => value?.locale,
             Err() => null,
           },
+      // Settings owns the flags; Data backup combines them with its own switch.
+      developerOptions: () => locator<Settings>().developerOptionsEnabled,
+      developerOptionsChanges: locator<Settings>().watchDeveloperOptions(),
     );
     feature.trigger.start();
     locator.registerSingleton<BackupMetadataFeature>(
       feature,
-      dispose: (value) => value.trigger.dispose(),
+      dispose: (value) => value.dispose(),
     );
   }
+
+  /// Stores the Data backup switch chosen in the wizard, which ran before this
+  /// module existed. Settings and Backups read the very same value.
+  static Future<bool> storeDataBackup(GetIt locator, bool enabled) async =>
+      locator.isRegistered<BackupMetadataFeature>() &&
+      await locator<BackupMetadataFeature>().setDataBackupEnabled(enabled);
 
   /// Foreground-only composition. Headless setup never opens this database.
   static Future<void> setupRecoverBull(GetIt locator) async {
@@ -203,6 +217,7 @@ class AppLocator {
       locator<DeveloperEnvironmentReader>(),
       locator<Secrets>(),
       locator<DefaultWalletProvisioning>(),
+      captureBackupSession: locator<SecretsInventory>().backupSession,
     );
     locator.registerSingleton<RecoverBullWalletPort>(wallets);
     final feature = await RecoverBullFeature.mount(
@@ -215,6 +230,20 @@ class AppLocator {
       inventory: locator<SecretsInventory>(),
       activeEnvironment: locator<ActiveEnvironmentReader>(),
       backups: locator<RecoverBullWalletBackups>(),
+      // Production startup in init.dart registers Data backup first.
+      dataBackup: locator.isRegistered<BackupMetadataFeature>()
+          ? locator<BackupMetadataFeature>().capability
+          : null,
+      // Checked before every data operation: the switch is live, never cached.
+      dataBackupAvailable: () =>
+          locator.isRegistered<BackupMetadataFeature>() &&
+          locator<BackupMetadataFeature>().availability.value,
+      // A flow opens on a loaded value; a slow read falls back to off.
+      dataBackupReady: () async {
+        if (locator.isRegistered<BackupMetadataFeature>()) {
+          await locator<BackupMetadataFeature>().resolveAvailability();
+        }
+      },
     );
     locator.registerSingleton<RecoverBullFeature>(
       feature,
@@ -250,6 +279,7 @@ class AppLocator {
     bool startAutoswapWatcher = true,
     String? arkFundingDatabasePath,
     bool initializeArkFunding = false,
+    bool arkProfileAdmitted = false,
     RegtestElectrumProfile? regtestProfile,
     Future<Result<void, Failure>> Function(
       Preferences,
@@ -384,9 +414,17 @@ class AppLocator {
         mempool: locator<Mempool>(),
         readPreference: preferences.getString,
         writePreference: preferences.setString,
+        allowsDirectFees: locator<Electrum>().allowsDirectFees,
       );
     });
-    locator.registerSingleton(FeesFeature.mount(fees: () => locator<Fees>()));
+    locator.registerSingleton(
+      FeesFeature.mount(
+        fees: () => locator<Fees>(),
+        readBitcoinNetwork: () async =>
+            (await locator<ActiveEnvironmentReader>().readActiveEnvironment())
+                .map((environment) => environment.bitcoinNetwork),
+      ),
+    );
     final swaps = await SwapEngineSetup.open(
       locator,
       inventory: locator<SecretsInventory>(),
@@ -461,8 +499,9 @@ class AppLocator {
           unawaited(refreshMountedWallets());
           context.goNamed(WalletRoute.walletHome.name);
         },
-        logo: SuperuserTapUnlocker(
-          child: Image.asset(Assets.logos.bbLogoWhite.path, width: 48),
+        logoActivation: (context) => (
+          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+          onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
         connectivity: locator.isRegistered<OnionSetup>()
             ? _onboardingConnectivity(
@@ -500,9 +539,17 @@ class AppLocator {
       locator,
       initializeNew: initializeArkFunding && installation.wasNeverProvisioned,
     );
-    final silent = AppRouter.mountSilent(
+    locator.registerSingleton(
+      await ArkExperimental.open(
+        locator<Preferences>(),
+        profileAdmitted: arkProfileAdmitted,
+      ),
+      dispose: (availability) => availability.close(),
+    );
+    final silent = await AppRouter.mountSilent(
       locator: locator,
       readDefaultFingerprint: readSilentDefaultFromInventory(inventory),
+      shareIdentifier: BullIdentifierShare.share,
     );
     locator.registerSingleton<SilentFeature>(
       silent,
@@ -520,8 +567,8 @@ class AppLocator {
           superuserChanges: locator<Settings>().watchSuperuser(),
           onlyWhileOff: onlyWhileOff,
         );
-    locator.registerLazySingleton<QuickActionsFeature>(
-      () => QuickActionsFeature.mount(
+    locator.registerLazySingleton<ShortcutsFeature>(
+      () => ShortcutsFeature.mount(
         isIOS: ExchangePlatform.current == ExchangePlatform.ios,
         warning: log.warning,
         exchangeVisible: () => locator<Exchange>().watchTradingVisibility(
@@ -545,6 +592,13 @@ class AppLocator {
         payjoin: locator<PayjoinPolicyAccess>(),
         backgroundSchedule: locator<BackgroundSchedule>(),
         notificationChannelId: PaymentNotifications.channelId,
+        arkExperimental: locator<ArkExperimental>(),
+        silentExperimental: silent.experimental,
+        developerSwitches: [
+          (context) => locator.isRegistered<BackupMetadataFeature>()
+              ? locator<BackupMetadataFeature>().developerSwitch(context)
+              : const SizedBox.shrink(),
+        ],
       ),
       dispose: (settings) => settings.close(),
     );
@@ -596,6 +650,12 @@ class AppLocator {
             ),
           ),
           showReceipt: showSinpeReceiptBottomSheet,
+          askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
+            context,
+            initialMessage: draft,
+          ),
+          shareIdentifier: BullIdentifierShare.share,
+          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,
@@ -639,7 +699,7 @@ class AppLocator {
             ),
         openHome: (context) => context.goNamed(WalletRoute.walletHome.name),
         openPayjoinSettings: (context) =>
-            context.pushNamed(SettingsRoute.payjoinSettings.name),
+            context.pushNamed(SettingsRoute.payjoinSettings.routeName),
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
       ),
@@ -710,6 +770,7 @@ class AppLocator {
     locator.registerSingleton(
       NetworkFeature.mount(
         services: locator,
+        logs: LogsFeature.settingsEntry,
         silent: locator<Silent>(),
         preferences: locator<Preferences>(),
         inventory: inventory,

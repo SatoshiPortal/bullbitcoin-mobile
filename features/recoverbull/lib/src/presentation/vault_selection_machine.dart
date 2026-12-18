@@ -1,3 +1,5 @@
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+
 import '../domain/entities/drive_file_metadata.dart';
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/entities/vault_provider.dart';
@@ -26,7 +28,8 @@ final class VaultSelectionReading extends VaultSelectionState {
 final class VaultSelectionSelected extends VaultSelectionState {
   final VaultProvider provider;
   final EncryptedVault vault;
-  const VaultSelectionSelected(this.provider, this.vault);
+  final StorageAccount? driveAccount;
+  const VaultSelectionSelected(this.provider, this.vault, {this.driveAccount});
 }
 
 final class VaultSelectionCancelled extends VaultSelectionState {
@@ -61,7 +64,8 @@ final class VaultSelectionListed extends VaultSelectionEvent {
 final class VaultSelectionOpened extends VaultSelectionEvent {
   final int attempt;
   final EncryptedVault vault;
-  const VaultSelectionOpened(this.attempt, this.vault);
+  final StorageAccount? driveAccount;
+  const VaultSelectionOpened(this.attempt, this.vault, {this.driveAccount});
 }
 
 final class VaultSelectionError extends VaultSelectionEvent {
@@ -99,7 +103,11 @@ VaultSelectionState transitionVaultSelection(
       return VaultSelectionSelected(state.provider, event.vault);
     }
     if (state is VaultSelectionReading && state.attempt == event.attempt) {
-      return VaultSelectionSelected(VaultProvider.googleDrive, event.vault);
+      return VaultSelectionSelected(
+        VaultProvider.googleDrive,
+        event.vault,
+        driveAccount: event.driveAccount,
+      );
     }
   }
   if (event is VaultSelectionError &&

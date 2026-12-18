@@ -24,13 +24,11 @@ void main() {
       title: 'Encrypted vault',
       description: 'Stored off the device, for when this phone is gone.',
       tag: 'Recommended',
-      icon: const Icon(Icons.lock_outline),
       onTap: onEncrypted ?? () {},
     ),
     physical: BackupOptionData(
       title: 'Physical backup',
       description: 'Words on paper, for when the vault is unreachable.',
-      icon: const Icon(Icons.description_outlined),
       onTap: onPhysical ?? () {},
     ),
     helpLabel: 'How to decide',

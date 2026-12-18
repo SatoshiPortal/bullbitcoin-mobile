@@ -4,6 +4,7 @@ import 'package:transactions/src/presentation/blocs/export/export_transactions_c
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transaction_status/transaction_status_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
+import 'package:transactions/src/presentation/transaction_payment_status_data.dart';
 import 'package:transactions/src/widgets/settlement_sync_poller.dart';
 import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/views/transaction_details_view.dart';
@@ -40,6 +41,7 @@ class TransactionsRouter {
         child: TransactionDetailsView(
           actions: actions,
           pollSettlement: pollSettlement,
+          projectStatus: transactionPaymentStatusData,
         ),
       );
 

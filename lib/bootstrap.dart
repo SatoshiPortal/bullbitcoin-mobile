@@ -14,9 +14,8 @@ import 'package:startup/startup.dart'
 import 'package:settings/settings.dart';
 import 'package:bb_mobile/init.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSupportScope;
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullSupportScope;
 import 'package:exchange/exchange.dart'
     show ExchangeAvailability, ExchangePlatform;
 import 'package:flutter/foundation.dart'
@@ -174,7 +173,7 @@ Future<bool> _prepareStartup() async {
     allowDeveloperNetwork: firstInstallCandidate,
     mayDefaultConsent: firstInstallCandidate,
     notificationChannelId: PaymentNotifications.channelId,
-    branding: WizardBranding(logo: AssetImage(Assets.logos.bbLogoWhite.path)),
+    branding: const WizardBranding(logo: BullBrandAssets.lightLogo),
     exchangeAllowed: ExchangeAvailability.platformAllowed(
       defaultTargetPlatform == TargetPlatform.iOS
           ? ExchangePlatform.ios

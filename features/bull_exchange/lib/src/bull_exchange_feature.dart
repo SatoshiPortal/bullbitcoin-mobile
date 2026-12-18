@@ -118,9 +118,7 @@ final class BullExchangeFeature {
     required String homePath,
     required void Function(BuildContext) onExit,
     required void Function(BuildContext) onOpenSettings,
-    required Widget Function(BuildContext) quickActions,
-    required String brandAssetPath,
-    required String settingsAssetPath,
+    required Widget Function(BuildContext) shortcuts,
     ExchangeSettingsHost? settings,
     ExchangePurchaseServices? purchases,
     ExchangePayinHost? payins,
@@ -135,7 +133,6 @@ final class BullExchangeFeature {
         isSuperuser: isSuperuser(context),
       ),
       unavailableRedirectPath: homePath,
-      brandAssetPath: brandAssetPath,
       onExit: onExit,
       settingsRoutes: settings == null
           ? const []
@@ -144,7 +141,6 @@ final class BullExchangeFeature {
               exchange: exchange,
               preferences: preferences,
               homePath: homePath,
-              onExit: onExit,
               payoutFields: exchangePayoutFields,
             ),
       purchases: purchases == null
@@ -195,9 +191,8 @@ final class BullExchangeFeature {
         onOpenSettings: onOpenSettings,
         onOpenDca: (context) => context.pushNamed(DcaRoute.dca.name),
         onWithdraw: (context) => context.pushNamed(WithdrawRoute.withdraw.name),
-        quickActions: quickActions,
+        shortcuts: shortcuts,
         failureMessage: failureMessage,
-        settingsAsset: settingsAssetPath,
       ),
       autoBuy: (
         exchange: exchange,
@@ -250,7 +245,6 @@ BullExchangeFeature mountBullExchange({
   required Future<bool> Function() networkUnavailable,
   required bool Function(BuildContext) showWebsiteOnly,
   required String unavailableRedirectPath,
-  required String brandAssetPath,
   required void Function(BuildContext) onExit,
   ExchangeSupportChatHost? supportChat,
   ExchangeKycHost? kyc,
@@ -284,14 +278,9 @@ BullExchangeFeature mountBullExchange({
           return NoTransitionPage(
             key: state.pageKey,
             child: showWebsiteOnly(context)
-                ? ExchangeLandingViewV2(
-                    copy: labels,
-                    brandAssetPath: brandAssetPath,
-                    onExit: exit,
-                  )
+                ? ExchangeLandingViewV2(copy: labels, onExit: exit)
                 : ExchangeLandingView(
                     copy: labels,
-                    brandAssetPath: brandAssetPath,
                     onSignIn: () =>
                         context.goNamed(BullExchangeNavigation.authName),
                     onExit: exit,
@@ -335,11 +324,10 @@ BullExchangeFeature mountBullExchange({
             networkUnavailable: networkUnavailable,
             showWebsiteOnly: showWebsiteOnly,
             homePath: unavailableRedirectPath,
-            brandAsset: brandAssetPath,
             onExit: onExit,
             limitOrders: limitOrders,
           ),
-    withdrawal == null ? null : withdrawRoute(withdrawal, brandAssetPath),
+    withdrawal == null ? null : withdrawRoute(withdrawal),
     limitOrders == null ? null : limitOrderDetailsRoute(limitOrders),
     purchases == null ? null : limitOrderCreationRoute(purchases),
     purchases == null ? const [] : List.unmodifiable(mountBuy(purchases)),

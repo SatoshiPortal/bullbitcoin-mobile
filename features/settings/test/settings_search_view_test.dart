@@ -10,6 +10,10 @@ const _labels = (
   searchStartTyping: 'Start typing to see results.',
   searchNoResults: 'No settings found.',
   appVersionLabel: 'App version ',
+  copyVersionLabel: 'Copy app version',
+  healthChecking: 'Checking',
+  healthOperational: 'Operational',
+  healthDegraded: 'Degraded',
 );
 
 void main() {

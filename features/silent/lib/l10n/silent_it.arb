@@ -25,5 +25,9 @@
   },
   "copiedToClipboard": "Copiato negli appunti",
   "receiveViewAddress": "Vedi dettagli",
-  "transactionListPending": "In attesa"
+  "transactionListPending": "In attesa",
+  "silentIncomingPayment": "Pagamento in entrata",
+  "silentShare": "Condividi",
+  "silentTransactionStatus": "Stato",
+  "silentNetworkName": "Silent Payments"
 }

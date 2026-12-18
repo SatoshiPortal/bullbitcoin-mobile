@@ -539,10 +539,6 @@
   "@app__confirmLogoutMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key confirmLogoutMessage."
   },
-  "app__notLoggedInMessage_apple": "Please log in to your Bull Bitcoin account to access account settings.",
-  "@app__notLoggedInMessage_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key notLoggedInMessage."
-  },
   "app__sendSubmarineSwap_apple": "Submarine Transfer",
   "@app__sendSubmarineSwap_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sendSubmarineSwap."
@@ -865,10 +861,6 @@
   "@app__allSeedViewDeleteSwapMnemonicMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key allSeedViewDeleteSwapMnemonicMessage."
   },
-  "app__exchangeAccessSettingsDescription_apple": "Show Buy, Sell and Pay on the home screen. Transfer remains available.",
-  "@app__exchangeAccessSettingsDescription_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key exchangeAccessSettingsDescription."
-  },
   "quick_actions__transfer_apple": "Transfer",
   "@quick_actions__transfer_apple": {
     "description": "Apple (App Store) wording for the quick_actions catalogue key transfer."
@@ -941,5 +933,33 @@
   "settings__settingsPayjoinExchangeSection_apple": "With the Bull Bitcoin account",
   "@settings__settingsPayjoinExchangeSection_apple": {
     "description": "Apple (App Store) wording for the root catalogue key settingsPayjoinExchangeSection."
+  },
+  "bull_exchange__exchangeSettingsTitle_apple": "Account",
+  "@bull_exchange__exchangeSettingsTitle_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeSettingsTitle."
+  },
+  "bull_exchange__exchangeAccessSettingsLabel_apple": "Account features",
+  "@bull_exchange__exchangeAccessSettingsLabel_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessSettingsLabel."
+  },
+  "bull_exchange__exchangeAccessDisableTitle_apple": "Turn off account features?",
+  "@bull_exchange__exchangeAccessDisableTitle_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessDisableTitle."
+  },
+  "bull_exchange__exchangeAccessCredentialUnreadable_apple": "Your account credentials could not be read. Retry or reset account access.",
+  "@bull_exchange__exchangeAccessCredentialUnreadable_apple": {
+    "description": "Apple (App Store) wording for Exchange settings key exchangeAccessCredentialUnreadable."
+  },
+  "bull_exchange__exchangeAccessUnreadable_apple": "Account access could not be read. Retry or reset it.",
+  "@bull_exchange__exchangeAccessUnreadable_apple": {
+    "description": "Exchange access recovery and navigation"
+  },
+  "bull_exchange__exchangeAccessReset_apple": "Reset account access",
+  "@bull_exchange__exchangeAccessReset_apple": {
+    "description": "Exchange access recovery and navigation"
+  },
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Sign-out is incomplete. Finish signing out before enabling account features.",
+  "@bull_exchange__exchangeAccessLogoutIncomplete_apple": {
+    "description": "Exchange access recovery and navigation"
   }
 }

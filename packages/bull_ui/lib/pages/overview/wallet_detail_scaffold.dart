@@ -5,28 +5,27 @@ import 'package:material_ui/material_ui.dart';
 
 class WalletDetailScaffold extends StatelessWidget {
   final String walletName;
-  final Widget settings;
+  final String settingsTooltip;
+  final VoidCallback? onSettings;
   final bool isLoading;
   final String unavailableMessage;
   final Widget? body;
   final Widget bottomActions;
-  final VoidCallback? onBack;
 
   const WalletDetailScaffold({
     super.key,
     required this.walletName,
-    required this.settings,
+    required this.settingsTooltip,
+    required this.onSettings,
     required this.isLoading,
     required this.unavailableMessage,
     required this.body,
     required this.bottomActions,
-    this.onBack,
   });
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
       title: walletName.isEmpty
           ? const BullShimmerLine(width: 150)
           : BullText(
@@ -35,7 +34,18 @@ class WalletDetailScaffold extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-      actions: [settings],
+      actions: [
+        IconButton(
+          tooltip: settingsTooltip,
+          onPressed: onSettings,
+          icon: Image(
+            image: BullBrandAssets.settings,
+            width: 24,
+            height: 24,
+            color: context.bull.onSurface,
+          ),
+        ),
+      ],
     ),
     body: isLoading
         ? Semantics(

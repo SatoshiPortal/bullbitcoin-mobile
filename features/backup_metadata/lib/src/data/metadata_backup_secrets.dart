@@ -11,6 +11,7 @@ import 'package:secrets/storage.dart' show SecretsInventory;
 import '../domain/backup_metadata_failure.dart';
 import '../domain/entities/backup_content.dart';
 import '../domain/entities/backup_inventory.dart';
+import '../domain/entities/drive_restore_scope.dart';
 import '../domain/ports/backup_secrets_port.dart';
 
 /// The Secrets side of a metadata backup, over the foreground inventory.
@@ -51,11 +52,19 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
   }
 
   @override
-  Future<Result<BackupSessionRef, BackupMetadataFailure>> session() async =>
-      switch (await _inventory.backupSession()) {
-        Ok(:final value) => Ok(_SecretsSession(value)),
-        Err() => const Err(BackupMetadataNotReadyFailure()),
-      };
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session({
+    BackupSession? expected,
+  }) async {
+    if (expected != null) {
+      return expected.isCurrentFor(_inventory)
+          ? Ok(_SecretsSession(expected))
+          : const Err(BackupMetadataScopeChangedFailure());
+    }
+    return switch (await _inventory.backupSession()) {
+      Ok(:final value) => Ok(_SecretsSession(value)),
+      Err() => const Err(BackupMetadataNotReadyFailure()),
+    };
+  }
 
   @override
   Future<Result<BackupDerivation, BackupMetadataFailure>> reserveMetadataPath(
@@ -205,6 +214,9 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
         return const Err(BackupMetadataIncompatibleFailure());
       }
     }
+    BackupMetadataFailure? interrupted() =>
+        session is DriveRestoreScope ? session.failure : null;
+    var completed = false;
     if (content.silentAccount case final account?) {
       final parent = Fingerprint.tryParse(group.secretReference ?? '');
       final silent = _silent;
@@ -223,11 +235,15 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       if (recovered case Err()) {
         return const Err(BackupMetadataIncompatibleFailure());
       }
+      completed = true;
     }
     var matched = 0;
     var labels = 0;
     var birthdays = 0;
+    var unmatched = 0;
+    BackupMetadataFailure? writeFailure;
     for (final wallet in candidates) {
+      if (interrupted() != null) break;
       final applied = await _inventory.restorePublicWalletProperties(
         session: handle,
         network: wallet.network,
@@ -235,68 +251,90 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
         internal: wallet.internalDescriptor,
         label: wallet.label,
         birthday: wallet.birthday,
+        admission: session is DriveRestoreScope
+            ? () => session.isCurrent
+            : null,
       );
       switch (applied) {
         case Ok(:final value):
           matched++;
+          completed = true;
           if (value.label) labels++;
           if (value.birthday) birthdays++;
         case Err(failure: WalletRegistrationNotFoundFailure()):
+          unmatched++;
+        case Err() when interrupted() != null:
           break;
         case Err():
-          return const Err(BackupMetadataUnexpectedFailure());
+          writeFailure = const BackupMetadataUnexpectedFailure();
       }
+      if (writeFailure != null) break;
     }
 
     var added = 0;
     var updated = 0;
     var refused = false;
     final parent = group.secretReference;
-    if (parent != null && content.derivations.isNotEmpty) {
+    if (writeFailure == null &&
+        interrupted() == null &&
+        parent != null &&
+        content.derivations.isNotEmpty) {
       final fingerprint = Fingerprint.tryParse(parent);
       if (fingerprint == null) {
-        return const Err(BackupMetadataUnexpectedFailure());
-      }
-      final merged = await _inventory.mergeDerivationArchive(
-        session: handle,
-        parent: fingerprint,
-        records: [
-          for (final record in content.derivations)
-            RecordedDerivation(
-              path: record.path,
-              parentFingerprint: fingerprint.hex,
-              application: record.application,
-              status: record.status,
-              alias: record.alias,
-            ),
-        ],
-      );
-      switch (merged) {
-        case Ok(:final value):
-          added = value.added;
-          updated = value.updated;
-        case Err(failure: UseSecretFailure()):
-          refused = true;
-        case Err():
-          return const Err(BackupMetadataUnexpectedFailure());
+        writeFailure = const BackupMetadataUnexpectedFailure();
+      } else {
+        final merged = await _inventory.mergeDerivationArchive(
+          session: handle,
+          parent: fingerprint,
+          admission: session is DriveRestoreScope
+              ? () => session.isCurrent
+              : null,
+          records: [
+            for (final record in content.derivations)
+              RecordedDerivation(
+                path: record.path,
+                parentFingerprint: fingerprint.hex,
+                application: record.application,
+                status: record.status,
+                alias: record.alias,
+              ),
+          ],
+        );
+        switch (merged) {
+          case Ok(:final value):
+            added = value.added;
+            updated = value.updated;
+            completed = true;
+          case Err(failure: UseSecretFailure()):
+            refused = true;
+          case Err() when interrupted() != null:
+            break;
+          case Err():
+            writeFailure = const BackupMetadataUnexpectedFailure();
+        }
       }
     }
+    final interruption = interrupted() ?? writeFailure;
+    if (interruption != null && !completed) return Err(interruption);
     return Ok(
       SecretsRestoreReport(
         walletsMatched: matched,
-        walletsUnmatched: candidates.length - matched,
+        walletsUnmatched: unmatched,
         walletLabelsApplied: labels,
         walletBirthdaysApplied: birthdays,
         derivationsAdded: added,
         derivationsUpdated: updated,
         derivationsRefused: refused,
+        interruption: interruption,
       ),
     );
   }
 }
 
-BackupSession? _handle(BackupSessionRef session) =>
-    session is _SecretsSession ? session._session : null;
+BackupSession? _handle(BackupSessionRef session) {
+  final secrets = session is DriveRestoreScope ? session.secrets : session;
+  return secrets is _SecretsSession ? secrets._session : null;
+}
 
 final class _SecretsSession implements BackupSessionRef {
   final BackupSession _session;

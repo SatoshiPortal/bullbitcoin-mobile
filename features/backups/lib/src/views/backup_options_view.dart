@@ -13,16 +13,12 @@ import '../backups_copy.dart';
 class BackupOptionsView extends StatelessWidget {
   final BackupsCopy copy;
   final bool verify;
-  final Widget encryptedIcon;
-  final Widget physicalIcon;
   final void Function(BuildContext) onOpenPhysical;
 
   const BackupOptionsView({
     super.key,
     required this.copy,
     required this.verify,
-    required this.encryptedIcon,
-    required this.physicalIcon,
     required this.onOpenPhysical,
   });
 
@@ -35,7 +31,6 @@ class BackupOptionsView extends StatelessWidget {
         title: copy.encrypted.title,
         description: copy.encrypted.description,
         tag: copy.encrypted.tag,
-        icon: encryptedIcon,
         onTap: () => RecoverBullFeature.open(
           context,
           verify ? RecoverBullFlow.testVault : RecoverBullFlow.secureVault,
@@ -45,7 +40,6 @@ class BackupOptionsView extends StatelessWidget {
         title: copy.physical.title,
         description: copy.physical.description,
         tag: copy.physical.tag,
-        icon: physicalIcon,
         onTap: () => onOpenPhysical(context),
       ),
       helpLabel: copy.helpLabel,

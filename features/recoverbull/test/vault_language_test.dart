@@ -1,12 +1,21 @@
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:secrets/secrets.dart' as custody;
 import 'package:secrets/testing.dart';
 
 import 'support/inventory.dart';
 
 void main() {
+  test('French data restore counts do not present zero as one', () {
+    final strings = lookupRecoverBullLocalizations(const Locale('fr'));
+    final notice = strings.recoverbullRestoreCounts(0, 0, 'Bull Backup');
+    expect(RegExp(r'\b0\b').allMatches(notice), hasLength(2));
+    expect(notice, contains('dans Bull Backup'));
+  });
+
   test('a French mnemonic is sealed and restores to the same seed', () async {
     FakeSecureStoragePlatform().install();
     final fixture = await VaultInventoryFixture.open();

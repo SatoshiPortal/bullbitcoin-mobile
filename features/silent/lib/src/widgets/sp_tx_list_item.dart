@@ -1,11 +1,6 @@
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAmount,
-        BullThemeX,
-        BullTransactionListItemData,
-        BullTransactionStatusRow,
-        BullTypographyX,
-        bullTimeAgo;
+    show BullTransactionListItemData, bullTimeAgo;
+import 'package:bull_ui/pages.dart';
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/sp_router.dart';
@@ -20,20 +15,14 @@ BullTransactionListItemData spPaymentListItemData(
   final isIncoming = payment.direction == SpPaymentDirection.receive;
   final isSp = payment.hasSpOutput;
 
-  return BullTransactionListItemData(
-    icon: isIncoming ? Icons.arrow_downward : Icons.arrow_upward,
-    iconBackgroundColor: context.bull.surface,
-    iconBorderColor: context.bull.border,
-    amount: BullAmount.signedSats(
-      payment.amountSat.value.toInt(),
-      interactive: true,
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-    ),
-    labels: const [],
+  return spActivityItemData(
+    context,
+    incoming: isIncoming,
+    signedSats: payment.amountSat.value.toInt(),
+    isSilentPayment: isSp,
     networkLabel: isSp
         ? context.silentLoc.silentCoinSourceSp
         : context.silentLoc.silentReceiveTabTaproot.toUpperCase(),
-    networkColor: isSp ? context.bull.success : context.bull.tertiary,
     status: SpPaymentStatusLabel(payment: payment),
     onTap: () =>
         context.pushNamed(SpRoute.spTransactionDetails.name, extra: payment),
@@ -52,12 +41,11 @@ class SpPaymentStatusLabel extends StatelessWidget {
     final clickable =
         payment.status == SpPaymentStatus.confirmedUnverified ||
         payment.status == SpPaymentStatus.verifyFailed;
-    final date = payment.timestamp != null
+    final timestamp = payment.timestamp;
+    final date = timestamp != null
         ? bullTimeAgo(
             context,
-            DateTime.fromMillisecondsSinceEpoch(
-              payment.timestamp!.toInt() * 1000,
-            ),
+            DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
           )
         : null;
     final label = switch (payment.status) {
@@ -70,21 +58,14 @@ class SpPaymentStatusLabel extends StatelessWidget {
       SpPaymentStatus.verifyFailed =>
         context.silentLoc.silentVerificationFailed,
     };
-    final status = BullTransactionStatusRow(
+    return SpActivityStatus(
       label: label,
-      icon: payment.status == SpPaymentStatus.verified && date != null
-          ? Icons.check_circle
+      failed: payment.status == SpPaymentStatus.verifyFailed,
+      showConfirmedIcon:
+          payment.status == SpPaymentStatus.verified && date != null,
+      onOpenValidation: clickable
+          ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
           : null,
-      textColor: payment.status == SpPaymentStatus.verifyFailed
-          ? context.bull.error
-          : context.bull.textMuted,
-      decoration: clickable ? TextDecoration.underline : null,
-    );
-    if (!clickable) return status;
-
-    return InkWell(
-      onTap: () => context.pushNamed(SpRoute.spHeaderValidation.name),
-      child: status,
     );
   }
 }

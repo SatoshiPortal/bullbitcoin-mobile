@@ -44,6 +44,9 @@ class _PermissionsViewState extends State<PermissionsView> {
   @override
   Widget build(BuildContext context) {
     return PermissionsPage(
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       title: context.loc.permissionsTitle,
       consents: widget.consents,
       backgroundTasks: widget.backgroundTasksAvailable

@@ -6,9 +6,10 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/domain/usecases/get_wallet_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/resolve_swap_settlement_usecase.dart';
 import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_wallet_transaction_by_tx_id_usecase.dart';
-import 'package:labels/labels.dart' show Label;
+import 'package:labels/labels.dart' show Label, LabelSystem;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/usecases/broadcast_original_transaction_usecase.dart';
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
@@ -59,6 +60,9 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   final GetTransactionWalletUsecase _getTransactionWalletUsecase;
   final GetTransactionsByTxIdUsecase _getTransactionsByTxIdUsecase;
   final GetWalletTransactionUsecase _getWalletTransactionUsecase;
+  late final _resolveSwapSettlement = ResolveSwapSettlementUsecase(
+    _getWalletTransactionUsecase,
+  );
   final GetTransactionOrderSwapUsecase _getTransactionOrderSwapUsecase;
   final WatchWalletTransactionByTxIdUsecase
   _watchWalletTransactionByTxIdUsecase;
@@ -442,7 +446,13 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
       }
     }
 
-    final swapClaimedAmountSat = await _counterpartAmountForSwap(swap);
+    final (
+      claimSat: swapClaimedAmountSat,
+      refund: swapRefundTransaction,
+    ) = await _resolveSwapSettlement.execute(
+      swap,
+      linked: transaction.walletTransaction,
+    );
     if (stale()) return;
     emit(
       state.copyWith(
@@ -450,7 +460,9 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         wallet: wallet,
         counterpartWallet: counterpartWallet,
         swapCounterpartTxId: swapCounterpartTxId,
-        swapClaimedAmountSat: swapClaimedAmountSat,
+        swapClaimedAmountSat:
+            swapClaimedAmountSat ?? swapRefundTransaction?.amountSat,
+        swapRefundTransaction: swapRefundTransaction,
         // A load that succeeded clears whatever failed before it, so a stale
         // failure cannot linger under an inline renderer after a
         // watcher-driven reload has moved the session forward.
@@ -538,52 +550,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
             unawaited(_syncWallet(walletId));
           }
         });
-  }
-
-  /// The exact amount returned on the recovered chain swap's *counterpart* leg —
-  /// what the user actually received. The canonical tx shown from the send
-  /// wallet is the lockup leg (its amount is what was SENT), so the received
-  /// figure comes from the other leg: the claim tx on a forward swap, or the
-  /// refund tx on a refunded swap. Returns null when not a recovered chain swap
-  /// or that leg isn't available yet.
-  Future<int?> _counterpartAmountForSwap(Swap? swap) async {
-    return await _claimedAmountForSwap(swap) ??
-        await _refundedAmountForSwap(swap);
-  }
-
-  /// Forward (claim) leg: `receiveTxId` in the receive wallet.
-  Future<int?> _claimedAmountForSwap(Swap? swap) async {
-    if (swap is! ChainSwap || !swap.recovered) return null;
-    final receiveTxId = swap.receiveTxId;
-    final receiveWalletId = swap.receiveWalletId;
-    if (receiveTxId == null || receiveWalletId == null) return null;
-    return _amountForTxInWallet(receiveTxId, receiveWalletId);
-  }
-
-  /// Refund leg: the refund spends the lockup back to the SOURCE (send) chain,
-  /// so the returned amount is the refund tx's incoming amount in the send
-  /// wallet (lockup minus the refund tx fee).
-  Future<int?> _refundedAmountForSwap(Swap? swap) async {
-    if (swap is! ChainSwap || !swap.recovered) return null;
-    final refundTxId = swap.refundTxId;
-    if (refundTxId == null) return null;
-    return _amountForTxInWallet(refundTxId, swap.sendWalletId);
-  }
-
-  /// Best-effort lookup: a missing amount is rendered as unknown rather than
-  /// failing the screen, so the failure is discarded deliberately here.
-  Future<int?> _amountForTxInWallet(String txId, String walletId) async {
-    final txs = switch (await _getTransactionsByTxIdUsecase.execute(txId)) {
-      Ok(:final value) => value,
-      Err() => const <Transaction>[],
-    };
-
-    for (final t in txs) {
-      if (t.walletId == walletId) {
-        return t.walletTransaction?.amountSat;
-      }
-    }
-    return txs.isEmpty ? null : txs.first.walletTransaction?.amountSat;
   }
 
   Future<void> initBySwapId(String swapId, {required String walletId}) async {
@@ -691,13 +657,18 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
       }
     }
 
-    if (isClosed) return;
+    final (claimSat: swapClaimedAmountSat, refund: swapRefundTransaction) =
+        await _resolveSwapSettlement.execute(swap);
+    if (_superseded(generation)) return;
     emit(
       state.copyWith(
         transaction: Transaction(swap: swap),
         wallet: wallet,
         counterpartWallet: counterpartWallet,
         swapCounterpartTxId: swapCounterpartTxId,
+        swapRefundTransaction: swapRefundTransaction,
+        swapClaimedAmountSat:
+            swapClaimedAmountSat ?? swapRefundTransaction?.amountSat,
         // See _loadDetailsByWalletTxId: a successful load clears the failure.
         failure: null,
       ),
@@ -1094,16 +1065,15 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   Future<Result<Null, TransactionFailure>> saveTransactionLabel(
     String note,
   ) async {
-    // TODO: Permit multiple labels && labels for payjoin txs, so not only wallet txs (for example set on the original tx)
-    //  I think the entity should be changed to Transaction instead of WalletTransaction for that
-    if (state.walletTransaction == null) return const Ok(null);
+    final walletTransaction = state.walletTransaction;
+    if (walletTransaction == null) return const Ok(null);
 
     final Label storedLabel;
     switch (await _saveTransactionNoteUsecase.execute(
-      transactionId: state.walletTransaction!.txId,
+      transactionId: walletTransaction.txId,
       label: note,
-      origin: state.walletTransaction!.walletId,
-      existingLabels: state.walletTransaction!.labels.length,
+      origin: walletTransaction.walletId,
+      existingLabels: walletTransaction.labels.length,
     )) {
       case Ok(:final value):
         storedLabel = value;
@@ -1111,7 +1081,11 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         // Never render an unsaved note as saved.
         return Err(failure);
     }
-    if (isClosed) return const Ok(null);
+    if (isClosed ||
+        state.walletTransaction?.txId != walletTransaction.txId ||
+        state.walletTransaction?.walletId != walletTransaction.walletId) {
+      return const Ok(null);
+    }
 
     final updatedWalletransaction = state.transaction?.walletTransaction
         ?.copyWith(
@@ -1243,12 +1217,22 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     Label note,
   ) async {
     final walletTransaction = state.walletTransaction;
-    if (walletTransaction == null) return const Ok(null);
+    final stored = walletTransaction?.labels
+        .where((label) => label.id == note.id)
+        .firstOrNull;
+    if (walletTransaction == null ||
+        stored == null ||
+        LabelSystem.isSystemLabel(stored.label)) {
+      return const Ok(null);
+    }
 
     final result = await _deleteTransactionNoteUsecase.execute(note.id);
-    if (result case Ok()) {
+    if (result case Ok()
+        when !isClosed &&
+            state.walletTransaction?.txId == walletTransaction.txId &&
+            state.walletTransaction?.walletId == walletTransaction.walletId) {
       final updatedLabels = [...?state.transaction?.walletTransaction?.labels];
-      updatedLabels.remove(note);
+      updatedLabels.removeWhere((label) => label.id == note.id);
 
       final updatedWalletTransaction = state.transaction?.walletTransaction
           ?.copyWith(labels: updatedLabels);

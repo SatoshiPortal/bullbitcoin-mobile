@@ -62,5 +62,19 @@
   "receiveErrorNoteNotSaved": "Muistiinpanoasi ei voitu tallentaa. Yritä uudelleen.",
   "receiveErrorAddressUnavailable": "Vastaanotto-osoitetta ei voitu valmistella. Yritä uudelleen.",
   "receiveErrorBroadcastOriginal": "Tapahtumaa ei voitu lähettää. Tarkista internet-yhteytesi ja yritä uudelleen.",
-  "copiedToClipboard": "Kopioitu leikepöydälle"
+  "copiedToClipboard": "Kopioitu leikepöydälle",
+  "receiveMoreOptions": "Lisää vaihtoehtoja",
+  "detailsShare": "Jaa",
+  "detailsViewInExplorer": "Näytä selaimessa",
+  "receiveCopyAddress": "Kopioi osoite",
+  "receiveCopyInvoice": "Kopioi lasku",
+  "receiveAmountPrompt": "Kuinka paljon haluat vastaanottaa?",
+  "receiveAddressNumber": "Osoite #{index}",
+  "receiveFewerOptions": "Vähemmän vaihtoehtoja",
+  "receiveEdit": "Muokkaa",
+  "receiveSwapId": "Swapin tunnus",
+  "receiveAddAmount": "Lisää summa",
+  "receiveRequestAmount": "Pyydä summaa",
+  "receiveDone": "Valmis",
+  "receiveQrCode": "QR-koodi"
 }

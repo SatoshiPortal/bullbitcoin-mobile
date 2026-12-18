@@ -1,3 +1,4 @@
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -7,12 +8,14 @@ import 'package:primitives/primitives.dart';
 import '../presentation/ark_l10n.dart';
 import '../presentation/ark_movement_l10n.dart';
 import '../ark_amount.dart';
-import '../ark_short_id.dart';
+import '../domain/ark_fee_breakdown.dart';
+import '../domain/resolve_ark_movement_address_usecase.dart';
 
-/// One observed Ark movement, laid out like the app's transaction details:
-/// direction badge, what happened, the amount, then the details table.
+/// One observed Ark movement, without inventing a settlement or a date.
 class ArkMovementDetailsView extends StatelessWidget {
   final ArkMovement movement;
+  final ResolveArkMovementAddressUsecase resolveAddress;
+  final BullShareIdentifier shareIdentifier;
 
   /// Leaves straight for the app's home, as after a finished flow; without
   /// it, closing returns to the previous page.
@@ -22,51 +25,68 @@ class ArkMovementDetailsView extends StatelessWidget {
     super.key,
     required this.movement,
     this.onClose,
+    this.resolveAddress = const ResolveArkMovementAddressUsecase(),
+    this.shareIdentifier = BullIdentifierShare.share,
   });
 
   /// Boards and Lightning receipts add to Ark, exits leave it; a payment can
   /// be either, and a renewal moves funds within Ark.
-  bool? get _incoming => switch (movement.kind) {
-    ArkMovementKind.board || ArkMovementKind.lightningReceive => true,
-    ArkMovementKind.exit => false,
-    ArkMovementKind.payment ||
-    ArkMovementKind.renewal ||
-    ArkMovementKind.unknown => null,
+  bool? get _incoming => switch (movement.direction) {
+    ArkMovementDirection.incoming => true,
+    ArkMovementDirection.outgoing => false,
+    ArkMovementDirection.unknown => switch (movement.kind) {
+      ArkMovementKind.board || ArkMovementKind.lightningReceive => true,
+      ArkMovementKind.exit => false,
+      ArkMovementKind.payment when movement.sentTo.isNotEmpty => false,
+      _ => null,
+    },
   };
 
-  ArkMovementDetailRowData _copyable(String label, String value) =>
-      ArkMovementDetailRowData(
-        label: label,
-        displayValue: arkShortId(value),
-        copyValue: value,
-      );
+  Future<void> _openDestination(BuildContext context, String address) async {
+    final destination = await resolveAddress.execute(address);
+    if (!context.mounted) return;
+    final loc = context.loc;
+    if (destination == null) {
+      await copyWithFeedback(context, address, loc.copied);
+      return;
+    }
+    await AddressIdentifierSheet.show(
+      context,
+      title: loc.movementAddress,
+      address: address,
+      network: destination.explorer,
+      copyLabel: loc.copy,
+      copiedMessage: loc.copied,
+      shareLabel: loc.detailsShare,
+      explorerLabel: loc.detailsViewInExplorer,
+      failureMessage: loc.operationFailed,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.loc;
     final incoming = _incoming;
     final txid = movement.transactionId;
-    final fee = movement.fee;
+    final fees = ArkFeeBreakdown.forMovement(
+      movement,
+      incoming: incoming == true,
+    );
     final amount = movement.amount;
     // Where the funds arrived for money coming in, where they went otherwise.
     final address = switch (incoming) {
       true => movement.receivedOn.firstOrNull,
       _ => movement.sentTo.firstOrNull,
     };
-    // Coming in, the amount is what arrived. Within Ark (a renewal) or out
-    // while pending, what arrives is the amount less its fee.
-    final received = switch ((incoming, amount, fee)) {
-      (true, _, _) => amount,
-      (false, _, _) when movement.status != ArkMovementStatus.pending => null,
-      (_, final amount?, final fee?) when fee.value <= amount.value => Sats(
-        amount.value - fee.value,
-      ),
-      _ => null,
-    };
     final confirmed = movement.status == ArkMovementStatus.successful
         ? movement.completedAt
         : null;
-    final locale = Localizations.localeOf(context).toString();
+    final locale = bullDateLocale(context);
+    final amountsVisible = arkAmountsVisible(context);
+    final quotedRecipient = movement.pendingRecipientAmount;
+    String formatFee(Sats fee) => incoming == false
+        ? arkDetailsDebit(context, fee)
+        : formatArkObservedSats(context, fee);
     final close = onClose;
     return PopScope<Object?>(
       // Opened from a finished flow: back goes home directly, never through
@@ -80,10 +100,49 @@ class ArkMovementDetailsView extends StatelessWidget {
           incoming: incoming,
           failed: movement.status == ArkMovementStatus.failed,
           kind: movement.kind.toTranslated(context),
-          amount: formatArkObservedSats(context, movement.amount),
+          amount: amount == null
+              ? null
+              : amountsVisible
+              ? NumberFormat.decimalPattern(locale).format(amount.value.toInt())
+              : l10n.hiddenAmount,
+          unit: BitcoinUnit.sats.code.toUpperCase(),
+          hideSign: !amountsVisible || movement.isUnfundedBoard,
+          notice: movement.status == ArkMovementStatus.unknown
+              ? BullNotice(body: l10n.operationUnknown, tinted: true)
+              : null,
           rows: [
+            if (confirmed != null)
+              ArkMovementDetailRowData(
+                label: l10n.detailsDate,
+                displayValue: DateFormat.yMMMd(locale)
+                    .add_jm()
+                    .format(confirmed.toLocal()),
+              ),
             if (txid != null && txid.trim().isNotEmpty)
-              _copyable(l10n.transactionId, txid),
+              ArkMovementDetailRowData(
+                label: l10n.transactionId,
+                displayValue: bullShortIdentifier(txid),
+                onTap: () => BullBottomSheet.show<void>(
+                  context: context,
+                  child: BullIdentifierSheet(
+                    title: l10n.transactionId,
+                    value: txid,
+                    copyLabel: l10n.copy,
+                    copiedMessage: l10n.copied,
+                    splitTransactionId: true,
+                    shareLabel: l10n.detailsShare,
+                    onShare: () async {
+                      final result = await shareIdentifier(context, txid);
+                      if (result is Err && context.mounted) {
+                        BullSnackBar.show(
+                          context,
+                          message: l10n.operationFailed,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
             // As the app's transaction details: money coming in
             // names the wallet it reached, anything else the
             // wallet it left.
@@ -93,41 +152,46 @@ class ArkMovementDetailsView extends StatelessWidget {
                   : l10n.movementFromWallet,
               displayValue: l10n.title,
             ),
-            if (address != null) _copyable(l10n.movementAddress, address),
-            if (incoming != true)
+            if (address != null && address.isNotEmpty)
               ArkMovementDetailRowData(
-                label: l10n.movementAmountSent,
-                displayValue: formatArkObservedSats(context, movement.amount),
+                label: l10n.movementAddress,
+                displayValue: bullShortIdentifier(address),
+                onTap: () => _openDestination(context, address),
               ),
-            if (received != null)
+            if (movement.status != ArkMovementStatus.unknown)
               ArkMovementDetailRowData(
-                label: l10n.movementAmountReceived,
-                displayValue: formatArkSats(context, received),
+                label: l10n.movementStatus,
+                displayValue: movement.status.toTranslated(context),
               ),
-            // Bark records only off-chain fees on a movement. An
-            // exit pays on-chain, so its 0 would be misleading.
-            if (incoming != true &&
-                fee != null &&
-                movement.kind != ArkMovementKind.exit)
+            if (fees != null)
               ArkMovementDetailRowData(
-                label: l10n.movementFee,
-                displayValue: formatArkSats(context, fee),
-              ),
-            ArkMovementDetailRowData(
-              label: l10n.movementStatus,
-              displayValue: movement.status.toTranslated(context),
-            ),
-            if (confirmed != null)
-              ArkMovementDetailRowData(
-                label: l10n.movementConfirmationTime,
-                displayValue: DateFormat.yMMMMd(locale)
-                    .add_jm()
-                    .format(confirmed.toLocal()),
+                label: l10n.txDetailsFees,
+                displayValue: formatFee(fees.total),
+                onTap: () => showArkDetailsFees(
+                  context,
+                  fees,
+                  formatFee: formatFee,
+                  afterTotal: [
+                    if (quotedRecipient != null)
+                      BullFeeLine(
+                        label: l10n.movementAmountReceived,
+                        value: formatArkObservedSats(context, quotedRecipient),
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
         copy: ArkMovementDetailsCopy(
-          movementDetailsTitle: l10n.movementDetailsTitle,
+          movementDetailsTitle: switch (movement.kind) {
+            ArkMovementKind.payment
+                when incoming == false &&
+                    movement.status == ArkMovementStatus.successful =>
+              l10n.detailsPaymentSent,
+            ArkMovementKind.payment => l10n.detailsPayment,
+            ArkMovementKind.board => l10n.boardToArk,
+            _ => movement.kind.toTranslated(context),
+          },
           copied: l10n.copied,
         ),
         onClose: close ?? () => Navigator.pop(context),

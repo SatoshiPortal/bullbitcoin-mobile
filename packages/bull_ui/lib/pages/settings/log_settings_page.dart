@@ -1,4 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
+    show BullRefreshLineAnchor;
+import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogSettingsPage extends StatelessWidget {
@@ -26,7 +29,13 @@ class LogSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
+  Widget build(BuildContext context) => BullRefreshScope.share(
+    child: BullRefreshLineAnchor(
+      builder: (line) => _buildScaffold(context, line),
+    ),
+  );
+
+  Widget _buildScaffold(BuildContext context, Widget line) => BullScaffold(
     appBar: AppBar(
       leading: onBack == null ? null : BackButton(onPressed: onBack),
       backgroundColor: context.bull.background,
@@ -54,9 +63,38 @@ class LogSettingsPage extends StatelessWidget {
         ),
       ],
     ),
-    body: SafeArea(child: viewer),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        SafeArea(child: viewer),
+        Positioned(top: 0, left: 0, right: 0, child: line),
+      ],
+    ),
   );
 }
+
+class LogsLoadProgress extends StatelessWidget {
+  final bool loading;
+
+  const LogsLoadProgress({super.key, required this.loading});
+
+  @override
+  Widget build(BuildContext context) => BullFadingLinearProgress(
+    trigger: loading,
+    backgroundColor: context.bull.background,
+    foregroundColor: context.bull.primary,
+  );
+}
+
+typedef LogLineData = ({
+  Key? key,
+  String text,
+  String query,
+  Color severityColor,
+  String expandHint,
+  String collapseHint,
+  VoidCallback onCopy,
+});
 
 class LogsList extends StatelessWidget {
   final String count;
@@ -64,7 +102,10 @@ class LogsList extends StatelessWidget {
   final String wrapLabel;
   final String collapseLabel;
   final VoidCallback onToggleWrap;
-  final Widget list;
+  final int lineCount;
+  final LogLineData Function(int index) lineAt;
+  final Future<void> Function() onRefresh;
+  final String emptyMessage;
 
   const LogsList({
     super.key,
@@ -73,39 +114,78 @@ class LogsList extends StatelessWidget {
     required this.wrapLabel,
     required this.collapseLabel,
     required this.onToggleWrap,
-    required this.list,
+    required this.lineCount,
+    required this.lineAt,
+    required this.onRefresh,
+    required this.emptyMessage,
   });
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.bull.background,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  count,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.bull.textMuted),
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.bull.background,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    count,
+                    style: context.bullType.label
+                        .copyWith(fontWeight: FontWeight.w400)
+                        .copyWith(color: context.bull.textMuted),
+                  ),
+                ),
+                BullViewerActionButton(
+                  key: const ValueKey('logs-wrap-all'),
+                  onTap: onToggleWrap,
+                  icon: expandAll ? Icons.compress : Icons.wrap_text,
+                  label: expandAll ? collapseLabel : wrapLabel,
+                ),
+              ],
+            ),
+            Expanded(
+              child: BullRefreshIndicator(
+                onRefresh: onRefresh,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: lineCount == 0 ? 1 : lineCount,
+                  itemBuilder: (context, index) {
+                    if (lineCount == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Text(
+                          emptyMessage,
+                          style: context.bullType.body.copyWith(
+                            color: context.bull.textMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    }
+                    final line = lineAt(index);
+                    return LogLine(
+                      key: line.key,
+                      text: line.text,
+                      index: index,
+                      query: line.query,
+                      expandAll: expandAll,
+                      severityColor: line.severityColor,
+                      expandHint: line.expandHint,
+                      collapseHint: line.collapseHint,
+                      onCopy: line.onCopy,
+                    );
+                  },
                 ),
               ),
-              BullViewerActionButton(
-                key: const ValueKey('logs-wrap-all'),
-                onTap: onToggleWrap,
-                icon: expandAll ? Icons.compress : Icons.wrap_text,
-                label: expandAll ? collapseLabel : wrapLabel,
-              ),
-            ],
-          ),
-          Expanded(child: list),
-        ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LogsFilterButton extends StatelessWidget {

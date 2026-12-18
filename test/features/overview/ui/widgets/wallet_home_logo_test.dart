@@ -1,6 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:settings/testing.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullSevenTapAction;
 import 'package:bb_mobile/router.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,10 +63,7 @@ void main() {
     final icon = tester.widget<Image>(
       find.descendant(of: gear, matching: find.byType(Image)),
     );
-    expect(
-      (icon.image as AssetImage).assetName,
-      Assets.icons.settingsLine.path,
-    );
+    expect(icon.image, BullBrandAssets.settings);
   });
 
   testWidgets('the wallet logo keeps its size and seven-tap activation', (
@@ -89,7 +86,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final target = find.byType(SuperuserTapUnlocker);
+    final target = find.byType(BullSevenTapAction);
     final loc = SettingsLocalizations.of(tester.element(target));
     expect(loc.localeName, 'fr');
     final semantics = tester.ensureSemantics();

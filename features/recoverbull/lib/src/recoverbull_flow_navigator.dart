@@ -10,6 +10,7 @@ import 'presentation/vault_flow_presentation.dart';
 import 'views/connecting_view.dart';
 import 'views/server_confirmation_view.dart';
 import 'views/settings_view.dart';
+import 'views/vault_setup_intro_view.dart';
 
 /// What every page of one flow shares: the presentation and the shell callbacks.
 class RecoverBullFlowScope extends InheritedWidget {
@@ -24,6 +25,8 @@ class RecoverBullFlowScope extends InheritedWidget {
   /// Leaves a successfully tested backup for the wallet home.
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
+  final VoidCallback? onOpenDataBackup;
+  final Future<bool?> Function()? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowScope({
@@ -37,6 +40,8 @@ class RecoverBullFlowScope extends InheritedWidget {
     this.routeIsCurrent = true,
     this.onRecovered,
     this.onOpenTorSettings,
+    this.onOpenDataBackup,
+    this.onOpenDataRestore,
   });
 
   static RecoverBullFlowScope of(BuildContext context) {
@@ -73,6 +78,8 @@ class RecoverBullFlowNavigator extends StatefulWidget {
   final VoidCallback onTestVault;
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
+  final VoidCallback? onOpenDataBackup;
+  final Future<bool?> Function()? onOpenDataRestore;
 
   const RecoverBullFlowNavigator({
     super.key,
@@ -83,6 +90,8 @@ class RecoverBullFlowNavigator extends StatefulWidget {
     required this.onFinished,
     this.onRecovered,
     this.onOpenTorSettings,
+    this.onOpenDataBackup,
+    this.onOpenDataRestore,
   });
 
   @override
@@ -135,9 +144,13 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
       onTestVault: widget.onTestVault,
       onFinished: widget.onFinished,
       onOpenTorSettings: widget.onOpenTorSettings,
+      onOpenDataBackup: widget.onOpenDataBackup,
+      onOpenDataRestore: widget.onOpenDataRestore,
       routeIsCurrent: ModalRoute.isCurrentOf(context) ?? true,
       page: switch (widget.flow) {
         RecoverBullFlow.settings => const SettingsView(),
+        RecoverBullFlow.secureVault when !granted =>
+          const VaultSetupIntroView(),
         _ when !granted => const ServerConfirmationView(),
         _ => const ConnectingView(),
       },
@@ -155,6 +168,8 @@ class RecoverBullFlowHost extends StatefulWidget {
   final VoidCallback onTestVault;
   final VoidCallback onFinished;
   final VoidCallback? onOpenTorSettings;
+  final VoidCallback? onOpenDataBackup;
+  final Future<bool?> Function()? onOpenDataRestore;
   final bool routeIsCurrent;
 
   const RecoverBullFlowHost({
@@ -167,6 +182,8 @@ class RecoverBullFlowHost extends StatefulWidget {
     required this.onFinished,
     this.onRecovered,
     this.onOpenTorSettings,
+    this.onOpenDataBackup,
+    this.onOpenDataRestore,
     this.routeIsCurrent = true,
   });
 
@@ -188,6 +205,8 @@ class _RecoverBullFlowHostState extends State<RecoverBullFlowHost> {
       onTestVault: widget.onTestVault,
       onFinished: widget.onFinished,
       onOpenTorSettings: widget.onOpenTorSettings,
+      onOpenDataBackup: widget.onOpenDataBackup,
+      onOpenDataRestore: widget.onOpenDataRestore,
       routeIsCurrent: widget.routeIsCurrent,
       child: NavigatorPopHandler<Object?>(
         onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),

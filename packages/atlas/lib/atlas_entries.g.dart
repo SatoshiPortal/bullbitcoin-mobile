@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '98aa7559284e457ea697c6ec0840e053ba00542824f42ff0c3cfb01e9eeb4360';
+    'd299a12db1272912241a9c01437ec203a6208081415bc9a7bc3d7c08b999ef60';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -103,16 +103,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'receive-lightning-amount',
-    flow: 'receive',
-    title: 'Lightning amount',
-    kind: 'route',
-    name: 'lightningAmount',
-    path: '/receive/lightning/amount',
-    source: 'features/receive/lib/src/receive_router.dart:248',
-    status: 'covered',
-  ),
-  AtlasEntry(
     id: 'receive-lightning-qr',
     flow: 'receive',
     title: 'Lightning invoice QR',
@@ -121,6 +111,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/receive/lightning/qr',
     source: 'features/receive/lib/src/receive_router.dart:238',
     status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'receive-lightning-amount',
+    flow: 'receive',
+    title: 'Lightning amount',
+    kind: 'route',
+    name: 'lightningAmount',
+    path: '/receive/lightning/qr/amount',
+    source: 'features/receive/lib/src/receive_router.dart:248',
+    status: 'placeholder',
+    note: 'Declared but not opened by Receive. Edit amount pops the invoice to the original amount entry.',
   ),
   AtlasEntry(
     id: 'receive-liquid',
@@ -325,8 +326,9 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'swapTransactionDetails',
     path: '/transaction/swap/:swapId',
-    source: 'features/transactions/lib/src/transactions_router.dart:121',
+    source: 'features/transactions/lib/src/transactions_router.dart:146',
     status: 'covered',
+    note: 'Frames the shared transaction Status and Details for a cross-chain transfer.',
   ),
   AtlasEntry(
     id: 'activity-list',
@@ -583,6 +585,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
+    id: 'settings-about',
+    flow: 'settings',
+    title: 'About',
+    kind: 'route',
+    name: 'about',
+    path: '/settings/about',
+    source: 'features/settings/lib/src/settings_feature.dart:124',
+    status: 'covered',
+  ),
+  AtlasEntry(
     id: 'settings-app',
     flow: 'settings',
     title: 'App settings',
@@ -623,13 +635,23 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'settings-exchange-quick-actions',
+    id: 'settings-exchange-shortcuts',
     flow: 'settings',
-    title: 'Exchange quick actions customisation',
+    title: 'Exchange shortcuts customisation',
     kind: 'route',
     name: 'exchangeQuickActions',
     path: '/settings/exchange-quick-actions',
-    source: 'lib/router.dart:294',
+    source: 'lib/router.dart:275',
+    status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'settings-danger-zone',
+    flow: 'settings',
+    title: 'Danger Zone',
+    kind: 'route',
+    name: 'experimental',
+    path: '/settings/experimental-settings',
+    source: 'features/settings/lib/src/settings_feature.dart:129',
     status: 'covered',
   ),
   AtlasEntry(
@@ -663,13 +685,13 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'settings-quick-actions',
+    id: 'settings-shortcuts',
     flow: 'settings',
-    title: 'Quick actions customisation',
+    title: 'Shortcuts customisation',
     kind: 'route',
     name: 'quickActions',
     path: '/settings/quick-actions',
-    source: 'lib/router.dart:251',
+    source: 'lib/router.dart:270',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1068,7 +1090,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/exchange/kyc',
     source: 'features/bull_exchange/lib/src/bull_exchange_feature.dart:272',
     status: 'covered',
-    note: 'Shows the native loading and failure states and labels the host webview slot. The external page itself is not rendered: it requires a platform webview.',
+    note: 'Shows the native loading and failure states. The external page is not rendered: it requires a platform webview.',
   ),
   AtlasEntry(
     id: 'exchange-landing',
@@ -1151,11 +1173,11 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
   AtlasEntry(
     id: 'exchange-access',
     flow: 'exchange',
-    title: 'Exchange access',
+    title: 'Exchange settings',
     kind: 'route',
     name: 'exchangeAccess',
     path: '/settings/exchange-access',
-    source: 'features/bull_exchange/lib/src/settings/exchange_access_settings_route.dart:30',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:82',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1165,7 +1187,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'accountInfo',
     path: '/settings/exchange-account-info',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:149',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:116',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1175,7 +1197,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'preferences',
     path: '/settings/exchange-app-settings',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:159',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:126',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1195,7 +1217,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'referrals',
     path: '/settings/exchange-referrals',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:144',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:111',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1205,18 +1227,18 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'security',
     path: '/settings/exchange-security',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:127',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:94',
     status: 'covered',
     note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
   ),
   AtlasEntry(
     id: 'exchange-settings',
     flow: 'exchange',
-    title: 'Exchange settings',
+    title: 'Exchange settings (existing deep link)',
     kind: 'route',
     name: 'home',
     path: '/settings/exchange-settings',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:106',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:88',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1226,7 +1248,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'statistics',
     path: '/settings/exchange-statistics',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:197',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:164',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1236,7 +1258,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'secureFileUpload',
     path: '/settings/secure-file-upload',
-    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
+    source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:148',
     status: 'placeholder',
     note: 'Exchange supplies the authenticated document status. Upload needs the platform file picker and an authenticated document submission.',
   ),

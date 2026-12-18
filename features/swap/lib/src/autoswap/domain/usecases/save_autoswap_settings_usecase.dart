@@ -9,10 +9,8 @@ class SaveAutoswapSettingsUsecase {
 
   /// Refuses settings the entity rejects, then writes them to [network].
   ///
-  /// The network is required and never re-read from the environment: the caller
-  /// writes the settings of the form it showed, so a switch between loading and
-  /// saving cannot store one network's thresholds or recipient wallet under
-  /// another's network.
+  /// The network is the one the form was populated from. [canCommit] allows
+  /// the caller to revoke the write if that form is no longer current.
   ///
   /// Validating here rather than in the caller means no future caller can
   /// persist settings that break the rules.
@@ -20,6 +18,7 @@ class SaveAutoswapSettingsUsecase {
   Future<Result<void, AutoswapFailure>> execute(
     AutoSwap settings, {
     required LiquidNetwork network,
+    bool Function()? canCommit,
   }) async {
     final violation = settings.violation;
     if (violation != null) return Err(_failureFor(violation));
@@ -27,6 +26,7 @@ class SaveAutoswapSettingsUsecase {
     return (await _autoSwapSettings.saveAutoSwap(
       settings,
       network: network,
+      canCommit: canCommit,
     )).mapErr(
       (failure) => switch (failure) {
         SwapsUnsupportedNetworkFailure() =>

@@ -37,7 +37,7 @@ class AppColors {
   final Color onBanner;
   final Color bannerBorder;
 
-  // Outline of a card that sits on the page (wallet cards, quick actions)
+  // Outline of a card that sits on the page (wallet cards, shortcuts)
   final Color cardBorder;
 
   // Behind the home header, seen when the page is pulled down

@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart' show Outpoint;
+import 'package:primitives/primitives.dart' show Outpoint, SendRouteArgs;
 import 'package:sync/sync.dart' show WalletKey;
-
-import 'send_route_args.dart';
 
 enum SendRoute {
   send('/send');
@@ -17,11 +15,14 @@ abstract final class SendNavigation {
   static Future<void> open(BuildContext context, {WalletKey? wallet}) =>
       context.pushNamed<void>(
         SendRoute.send.name,
-        extra: SendRouteArgs(wallet: wallet),
+        extra: SendRouteArgs<WalletKey>(wallet: wallet),
       );
 
-  static Future<void> openSilent(BuildContext context) => context
-      .pushNamed<void>(SendRoute.send.name, extra: const SendRouteArgs.sp());
+  static Future<void> openSilent(BuildContext context) =>
+      context.pushNamed<void>(
+        SendRoute.send.name,
+        extra: const SendRouteArgs<WalletKey>.sp(),
+      );
 
   static Future<void> openSelected(
     BuildContext context,
@@ -29,7 +30,10 @@ abstract final class SendNavigation {
     Set<Outpoint> outpoints,
   ) => context.pushNamed<void>(
     SendRoute.send.name,
-    extra: SendRouteArgs.selected(wallet: wallet, outpoints: outpoints),
+    extra: SendRouteArgs<WalletKey>.selected(
+      wallet: wallet,
+      outpoints: outpoints,
+    ),
   );
 
   static Future<void> openSweep(
@@ -38,6 +42,6 @@ abstract final class SendNavigation {
     Set<Outpoint> outpoints,
   ) => context.pushNamed<void>(
     SendRoute.send.name,
-    extra: SendRouteArgs.sweep(wallet: wallet, outpoints: outpoints),
+    extra: SendRouteArgs<WalletKey>.sweep(wallet: wallet, outpoints: outpoints),
   );
 }

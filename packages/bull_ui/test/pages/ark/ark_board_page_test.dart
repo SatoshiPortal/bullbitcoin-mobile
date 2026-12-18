@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,24 +14,34 @@ void main() {
       ArkBoardPage(
         data: const ArkBoardData(
           title: 'Board to Ark',
+          loadingLabel: 'Loading Ark',
           busy: false,
           review: ArkBoardReviewData(
-            title: 'Confirm Board',
-            amount: '10,000 sats',
+            amount: '10,000',
+            unit: 'sats',
             confirm: 'Confirm',
             failure: null,
           ),
         ),
-        facts: const [ArkReviewFact(label: 'Network fees', value: '540 sats')],
+        facts: const [
+          BullDetailsTableItem(
+            label: 'Network fees',
+            displayValue: '−540 sats',
+          ),
+        ],
         onBack: () {},
         onConfirm: () => actions++,
-        icon: null,
       ),
     );
-    expect(find.text('10,000 sats'), findsOneWidget);
-    expect(find.text('540 sats'), findsOneWidget);
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(hero.status, isNull);
+    expect(
+      (hero.amount, hero.unit, hero.sign),
+      ('10,000', 'sats', BullAmountSign.credit),
+    );
+    expect(find.text('−540 sats'), findsOneWidget);
     expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.bySemanticsLabel('Confirm'));
     expect(actions, 1);
   });
 }

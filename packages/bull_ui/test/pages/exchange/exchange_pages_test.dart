@@ -41,6 +41,57 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  _testPage('empty limit orders keeps the inset ink and a full tap target', (
+    tester,
+  ) async {
+    var creates = 0;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeLimitOrdersCard.empty(
+          title: 'Limit orders',
+          onCreate: () => creates++,
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(ExchangeLimitOrdersCard));
+    final ink = find.byType(InkWell);
+    expect(tester.getRect(ink), card.deflate(16));
+    final icon = tester.getRect(find.byIcon(Icons.multiline_chart));
+    final title = tester.getRect(find.text('Limit orders'));
+    expect(title.left - icon.right, 12);
+    await _guidelines(tester);
+
+    await tester.tapAt(card.topLeft + const Offset(4, 4));
+    expect(creates, 1);
+    await tester.tap(find.text('Limit orders'));
+    expect(creates, 2);
+  });
+
+  for (final (name, control) in [
+    ('loading', const BullShimmerLine(width: 48)),
+    ('retry', const TextButton(onPressed: _noop, child: Text('Check again'))),
+  ]) {
+    _testPage('Auto-Buy announces its context while $name', (tester) async {
+      await _mount(
+        tester,
+        Scaffold(
+          body: ExchangeDashboardToggleTile.withControl(
+            label: 'Deactivate Auto-Buy',
+            control: control,
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Deactivate Auto-Buy'), findsOneWidget);
+      if (name == 'retry') {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Check again')),
+          isSemantics(label: 'Check again', isButton: true, hasTapAction: true),
+        );
+      }
+    });
+  }
+
   _testPage(
     'accelerate uses formatted values and separates wait from confirm',
     (tester) async {
@@ -83,45 +134,22 @@ void main() {
     var signIns = 0;
     await _mount(
       tester,
-      ExchangeAccessPage(
-        settingsTitle: 'Exchange access',
-        settingsLabel: 'Exchange features',
-        settingsOnHint: 'Access enabled',
-        settingsOffHint: 'Access disabled',
-        logoutIncomplete: 'Sign-out incomplete',
-        retryLogout: 'Finish signing out',
-        expiring: 'Session expiring',
-        unreadable: 'Access unreadable',
-        exchangeTradingRetry: 'Retry',
-        reset: 'Reset',
-        settingsErrorSavingSetting: 'Could not save',
-        settingsAccountSettingsTitle: 'Account settings',
-        signIn: 'Sign in',
-        showControls: true,
-        showIncomplete: false,
-        showUnreadable: false,
-        showExpiring: false,
-        showError: false,
-        signedIn: false,
+      ExchangeSettingsPage(
+        title: 'Exchange',
+        switchTitle: 'Exchange features',
+        switchSubtitle: 'Turning this off signs you out',
+        signIn: (label: 'Sign in', onPressed: () => signIns++),
         enabled: true,
-        busy: false,
-        activationAllowed: true,
-        canChange: true,
-        description: 'Show trading options',
         onBack: _noop,
-        onRetrySignOut: _noop,
-        onRetry: _noop,
-        onReset: _noop,
-        onOpenAccount: _noop,
-        onAuthenticate: () => signIns++,
         onChanged: (value) => enabled = value,
       ),
     );
-    final toggle = find.bySemanticsLabel('Exchange features');
+    const switchLabel = 'Exchange features\nTurning this off signs you out';
+    final toggle = find.bySemanticsLabel(switchLabel);
     expect(
       tester.getSemantics(toggle),
       isSemantics(
-        label: 'Exchange features',
+        label: switchLabel,
         hasToggledState: true,
         isToggled: true,
         hasEnabledState: true,
@@ -160,8 +188,8 @@ void main() {
         onCurrency: (_) {},
         onEmail: (value) => email = value,
         onSave: () => fail('The incomplete form must not save'),
-        languages: const [BullPickerItem(value: 'en', label: 'English')],
-        currencies: const [BullPickerItem(value: 'CAD', label: 'CAD')],
+        languages: const [(value: 'en', label: 'English')],
+        currencies: const [(value: 'CAD', label: 'CAD')],
       ),
     );
     expect(
@@ -207,6 +235,8 @@ void main() {
     var deposits = 0;
     var withdrawals = 0;
     var refreshes = 0;
+    var activateDca = false;
+    var createOrders = 0;
     await _mount(
       tester,
       Scaffold(
@@ -220,10 +250,18 @@ void main() {
             showChart: false,
             chart: SizedBox.shrink(),
           ),
-          brand: const Icon(Icons.currency_bitcoin),
-          settingsIcon: const Icon(Icons.settings),
           announcements: const SizedBox.shrink(),
-          cards: const [],
+          cards: [
+            ExchangeDashboardToggleTile(
+              label: 'Activate Recurring Buy',
+              value: false,
+              onChanged: (value) => activateDca = value,
+            ),
+            ExchangeLimitOrdersCard.empty(
+              title: 'Limit orders',
+              onCreate: () => createOrders++,
+            ),
+          ],
           onRefresh: () async => refreshes++,
           chartVisible: (_) => false,
           onHideChart: (_) {},
@@ -236,21 +274,29 @@ void main() {
     );
     expect(find.text('250.00 CAD'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
-    final balance = tester.getSemantics(find.byType(ExchangeDashboardTop));
-    final refreshActionIds =
-        balance.getSemanticsData().customSemanticsActionIds ?? const <int>[];
-    expect(
-      refreshActionIds.map((id) => CustomSemanticsAction.getAction(id)?.label),
-      contains('Refresh'),
+    final recurringBuy = find.bySemanticsLabel('Activate Recurring Buy');
+    final limitOrders = find.bySemanticsLabel('Limit orders');
+    await tester.ensureVisible(recurringBuy);
+    await tester.tap(recurringBuy);
+    await tester.ensureVisible(limitOrders);
+    await tester.tap(limitOrders);
+    expect(activateDca, isTrue);
+    expect(createOrders, 1);
+    final action = CustomSemanticsAction.getIdentifier(
+      const CustomSemanticsAction(label: 'Refresh'),
     );
-    final refreshActionId = refreshActionIds.singleWhere(
-      (id) => CustomSemanticsAction.getAction(id)?.label == 'Refresh',
+    final refresh = find.semantics.byPredicate(
+      (node) =>
+          node.getSemanticsData().customSemanticsActionIds?.contains(action) ??
+          false,
     );
-    balance.owner?.performAction(
-      balance.id,
+    expect(refresh, findsOne);
+    tester.semantics.performAction(
+      refresh,
       SemanticsAction.customAction,
-      refreshActionId,
+      args: action,
     );
+    await tester.pumpAndSettle();
     expect(refreshes, 1);
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Deposit'));
@@ -312,19 +358,34 @@ void main() {
     await _mount(
       tester,
       ExchangeSettingsPage(
-        title: 'Exchange settings',
+        title: 'Exchange',
+        switchTitle: 'Exchange features',
+        switchSubtitle: 'Turning this off signs you out',
+        enabled: true,
+        onChanged: (_) {},
         onBack: _noop,
-        entries: [
+        sections: [
           (
-            label: 'Account information',
-            icon: Icons.person,
-            onTap: () => opens++,
+            key: null,
+            title: 'Account',
+            entries: [
+              (
+                label: 'Account information',
+                subtitle: null,
+                icon: Icons.person,
+                onTap: () => opens++,
+              ),
+            ],
           ),
         ],
         accountActions: const Text('Account actions slot'),
       ),
     );
     expect(find.text('Account actions slot'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Account')),
+      matchesSemantics(label: 'Account', isHeader: true),
+    );
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Account information'));
     expect(opens, 1);

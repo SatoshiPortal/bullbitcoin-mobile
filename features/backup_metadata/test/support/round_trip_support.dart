@@ -1,3 +1,4 @@
+import 'package:backup_storage/backup_storage.dart' show FolderBackupStorage;
 import 'package:backup_metadata/backup_metadata.dart';
 import 'package:backup_metadata/setup.dart' hide MetadataBackupInventory;
 import 'package:backup_metadata/src/data/backup_metadata_repository_impl.dart';
@@ -155,8 +156,12 @@ final class Engine {
         labels: labelsPort,
         secrets: secretsPort,
         codec: const SeedBackupMetadataCodec(),
-        storages: [storage],
+        storages: [storage, ?folder],
       );
+
+  /// A folder backend sharing this engine's journal. Set it before the
+  /// repository is first used.
+  FolderBackupStorage? folder;
 
   Engine(this.phone, this.storage, {this.real});
 

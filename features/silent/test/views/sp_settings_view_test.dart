@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verifyNever(() => settingsCubit.saveBackendConfig());
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.saveBackendConfig()).called(1);
@@ -272,7 +272,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verifyNever(() => spCubit.revokeWallet());
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.text('DELETE'));
     await tester.pumpAndSettle();
 
     verify(() => spCubit.revokeWallet()).called(1);
@@ -296,7 +296,7 @@ void main() {
     await tester.ensureVisible(find.text('Delete Silent Payments wallet'));
     await tester.tap(find.text('Delete Silent Payments wallet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.text('DELETE'));
     await tester.pumpAndSettle();
 
     verify(() => spCubit.revokeWallet()).called(1);

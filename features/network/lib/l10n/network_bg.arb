@@ -124,7 +124,7 @@
   "cancel": "Отказ",
   "delete": "Изтрий",
   "save": "Запази",
-  "statusCheckTitle": "Статус на услугите",
+  "statusCheckTitle": "Състояние",
   "statusCheckLastChecked": "Последна проверка: {time}",
   "statusCheckOnline": "Онлайн",
   "statusCheckOffline": "Офлайн",

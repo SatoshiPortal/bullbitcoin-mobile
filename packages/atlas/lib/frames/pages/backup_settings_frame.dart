@@ -1,14 +1,21 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BackupSettingsFrame extends StatelessWidget {
-  const BackupSettingsFrame({required this.entry, super.key});
+  const BackupSettingsFrame({
+    required this.entry,
+    super.key,
+    this.hasVault = true,
+    this.dataAvailable = true,
+  });
 
   final AtlasEntry entry;
+  final bool hasVault;
+  final bool dataAvailable;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -17,30 +24,39 @@ class BackupSettingsFrame extends StatelessWidget {
       title: 'Backup',
       moneySection: 'Money backup',
       dataSection: 'Data backup',
-      physicalStatus: (label: 'Physical Backup', value: 'Tested', tested: true),
-      encryptedStatus: (
-        label: 'Encrypted Vault',
-        value: 'Not Tested',
-        tested: false,
+      phrase: (
+        label: 'Recovery phrase',
+        status: 'Tested',
+        onOpen: () => AtlasLink.open(context, 'backup-options'),
       ),
-      startLabel: 'Start Backup',
-      testLabel: 'Test Backup',
-      recoverBullLabel: 'Recoverbull',
-      vaultKeyLabel: 'View Vault Key',
+      vault: (
+        label: 'Encrypted vault',
+        status: hasVault ? 'Not tested' : 'Not set up',
+        onOpen: () => AtlasLink.open(context, 'backup-recoverbull'),
+      ),
+      testLabel: 'Test backup',
+      vaultKeyLabel: 'Vault key',
       labelsLabel: 'Labels',
-      transactionsLabel: 'Transaction History',
+      transactionsLabel: 'Transactions',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      onStart: () => AtlasLink.open(context, 'backup-options'),
       onTest: () => AtlasLink.open(context, 'backup-options'),
-      onRecoverBull: () => AtlasLink.open(context, 'backup-recoverbull'),
+      onViewVaultKey: hasVault
+          ? () => showAtlasNotice(
+              context,
+              'Vault key is sealed and requires a PIN.',
+            )
+          : null,
       onLabels: () => AtlasLink.open(context, 'tools-labels'),
       onTransactions: () => AtlasLink.open(context, 'activity-export'),
-      automaticBackup: BullSettingsEntryItem(
-        icon: Icons.cloud_upload,
-        title: 'Metadata backup',
-        subtitle: 'Unknown',
-        onTap: () => AtlasLink.open(context, 'backup-data-backup'),
-      ),
+      metadata: dataAvailable
+          ? SettingsListRow(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Metadata',
+              status: 'On',
+              subtitle: 'Google Drive · Last backup 4:43 PM',
+              onTap: () => AtlasLink.open(context, 'backup-data-backup'),
+            )
+          : null,
     ),
   );
 }

@@ -47,6 +47,16 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
     final valid = state.isLightning
         ? state.canCreateInvoice
         : state.canConfirmAmount;
+    final limitWarning =
+        showLimits &&
+            state.amountEntryValid &&
+            !state.hasAmountInputFailure &&
+            state.inputAmount.isNotEmpty &&
+            outsideLimits
+        ? (state.isInputAmountBelowLimit
+              ? loc.receiveBelowMinimum(numbers.format(limits.min))
+              : loc.receiveAboveMaximum(numbers.format(limits.max)))
+        : null;
     return BlocListener<ReceiveBloc, ReceiveState>(
       listenWhen: (previous, current) =>
           previous.type == current.type &&
@@ -63,24 +73,16 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
         widget.onContinueNavigation?.call() ?? context.pop();
       },
       child: ReceiveAmountPage(
-        amountLabel: loc.amountLabel,
-        amountInput: ReceiveAmountInput(focusNode: _amountNode, inCard: true),
-        limits: showLimits
+        amountLabel: loc.receiveAmountPrompt,
+        amountInput: ReceiveAmountInput(focusNode: _amountNode, hero: true),
+        // Prototype `r-ln-amount`: the bounds show with the warning only.
+        limits: limitWarning != null && limits != null
             ? loc.receiveLimits(
                 numbers.format(limits.min),
                 numbers.format(limits.max),
               )
             : null,
-        limitWarning:
-            showLimits &&
-                state.amountEntryValid &&
-                !state.hasAmountInputFailure &&
-                state.inputAmount.isNotEmpty &&
-                outsideLimits
-            ? (state.isInputAmountBelowLimit
-                  ? loc.receiveBelowMinimum(numbers.format(limits.min))
-                  : loc.receiveAboveMaximum(numbers.format(limits.max)))
-            : null,
+        limitWarning: limitWarning,
         settlement: state.wallet?.isLiquid == true
             ? loc.receiveArrivesAsLiquid
             : null,

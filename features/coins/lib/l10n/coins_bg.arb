@@ -100,19 +100,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Сума: от висока към ниска",
+  "coinsSort": "Сортиране",
+  "coinsSortAmountDesc": "Най-големи",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Сума: от ниска към висока",
+  "coinsSortAmountAsc": "Най-малки",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Дата: най-нови",
+  "coinsSortDateNew": "Най-нови",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Дата: най-стари",
+  "coinsSortDateOld": "Най-стари",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -132,7 +133,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Статус на замразяване",
+  "coinsFrozenStatus": "Статус",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -194,7 +195,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Замразените монети остават в портфейла ви, но са изключени от харчене, докато не ги размразите.",
+  "coinsFreezeConfirmBody": "Замразените монети не се използват при изпращане. Размразете ги по всяко време.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -253,9 +254,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Плъзнете монета за замразяване · задръжте за избор",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Докоснете монетите, за да ги изберете, след това изберете действие",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Не успяхме да заредим монетите ви. Дръпнете надолу за опресняване, за да опитате отново.",
   "@coinsErrorLoadFailed": {

@@ -3,7 +3,9 @@ import 'package:labels/labels.dart' show LabelFailure;
 import 'package:primitives/primitives.dart';
 
 import '../domain/backup_metadata_failure.dart';
+import '../domain/entities/backup_content.dart';
 import '../domain/entities/backup_inventory.dart';
+import '../domain/entities/drive_restore_scope.dart';
 import '../domain/ports/backup_inventory_port.dart';
 import '../domain/ports/backup_labels_port.dart';
 import '../domain/ports/backup_secrets_port.dart';
@@ -67,11 +69,30 @@ final class MetadataBackupLabels implements BackupLabelsPort {
         (inventory as Ok<BackupInventory, BackupMetadataFailure>).value.groups;
     final group = groups.where((group) => group.id == groupId).firstOrNull;
     if (group == null) return const Err(BackupMetadataStalePlanFailure());
+    if (session is DriveRestoreScope &&
+        (group.ambiguous ||
+            !session.matchedLiquidWallets.every(
+              group.liquidWalletIds.contains,
+            ) ||
+            !session.matchedWallets.every(
+              (expected) => group.wallets.any(
+                (wallet) =>
+                    wallet.walletId == expected.walletId &&
+                    wallet.network == expected.network &&
+                    canonicalDescriptor(wallet.externalDescriptor) ==
+                        canonicalDescriptor(expected.externalDescriptor) &&
+                    canonicalDescriptor(wallet.internalDescriptor) ==
+                        canonicalDescriptor(expected.internalDescriptor),
+              ),
+            ))) {
+      return const Err(BackupMetadataStalePlanFailure());
+    }
     final scope = LabelBackupScope(
       groupId: groupId,
       bitcoinWalletIds: group.bitcoinWalletIds,
       liquidWalletIds: group.liquidWalletIds,
       authority: () => session.isCurrent,
+      walletScopedConflicts: session is DriveRestoreScope,
       allWalletIds: [
         for (final group in groups) ...group.bitcoinWalletIds,
         for (final group in groups) ...group.liquidWalletIds,

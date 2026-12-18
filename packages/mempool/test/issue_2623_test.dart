@@ -2,7 +2,7 @@
 // Finding: userinfo can make a trusted-looking prefix hide the actual host.
 // Regression test for the fix.
 
-import 'package:mempool/src/domain/services/mempool_url_parser.dart';
+import 'package:primitives/primitives.dart' show MempoolUrlParser;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,6 @@
 {
   "backupSettingsMoneySection": "Sauvegarde des fonds",
   "backupSettingsDataSection": "Sauvegarde des données",
-  "backupSettingsAutomaticBackup": "Sauvegarde des métadonnées",
   "globalDefaultBitcoinWalletLabel": "Bitcoin sécurisé",
   "@@locale": "fr",
   "walletDetailsUnnamedWalletFallback": "Portefeuille sans nom",
@@ -11,13 +10,13 @@
   "passphraseLabel": "Passphrase",
   "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
   "closeDialogButton": "Fermer",
-  "backupSettingsPhysicalBackup": "Sauvegarde physique",
-  "backupSettingsEncryptedVault": "Coffre-fort chiffré",
+  "backupSettingsPhysicalBackup": "Phrase de récupération",
+  "backupSettingsEncryptedVault": "Coffre chiffré",
   "backupSettingsTested": "Testé",
   "backupSettingsNotTested": "Non testé",
   "backupSettingsTestBackup": "Tester la sauvegarde",
   "backupSettingsStartBackup": "Démarrer la sauvegarde",
-  "backupSettingsViewVaultKey": "Afficher la clé du coffre-fort",
+  "backupSettingsViewVaultKey": "Clé du coffre-fort",
   "backupSettingsLabelsButton": "Étiquettes",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Sans sauvegarde, vous finirez par perdre l'accès à votre argent. Il est absolument essentiel d'effectuer une sauvegarde.",
@@ -76,7 +75,6 @@
   "testBackupSuccessMessage": "Vous êtes capable de récupérer l'accès à un portefeuille Bitcoin perdu",
   "testBackupSuccessButton": "Compris",
   "testBackupErrorIncorrectOrder": "Ordre des mots incorrect. Veuillez réessayer.",
-  "transactionHistoryTitle": "Historique des transactions",
   "retry": "Réessayer",
   "@retry": {
     "description": "Generic retry button label"
@@ -107,5 +105,7 @@
   "backupWarningLoseReasonKeystore": "Votre appareil invalide le keystore lorsque vous modifiez l'authentification de l'écran de verrouillage ou de l'appareil",
   "backupWarningLoseReasonLostPhone": "Vous perdez votre téléphone",
   "backupWarningNoRecovery": "Il n'existe aucun moyen de récupérer votre portefeuille sans sauvegarde.",
-  "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT"
+  "backupWarningTitle": "SAUVEGARDEZ VOTRE PORTEFEUILLE MAINTENANT",
+  "backupSettingsMetadataTitle": "Métadonnées",
+  "backupSettingsTransactionsTitle": "Transactions"
 }

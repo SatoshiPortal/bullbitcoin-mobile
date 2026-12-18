@@ -1,6 +1,5 @@
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gif/gif.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scanning/scanning.dart';
@@ -65,15 +64,9 @@ class BroadcastSignedTxView extends StatelessWidget {
                   child: _TransactionReviewSection(bitcoinTx: transaction.tx),
                 )
               : null,
-          success: state.isBroadcasted
-              ? Gif(
-                  image: successImage,
-                  autostart: Autostart.once,
-                  height: 200,
-                  width: 200,
-                )
-              : null,
+          successImage: state.isBroadcasted ? successImage : null,
           showPushTx: state.pushTxUri != null && !forSend,
+          broadcastingLabel: state.isBroadcasting ? loc.sendSending : null,
           onSharePushTx: state.isBroadcasting ? null : cubit.pushTxUri,
           onBroadcast: state.isBroadcasting
               ? null

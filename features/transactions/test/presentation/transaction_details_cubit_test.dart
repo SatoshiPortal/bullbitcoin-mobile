@@ -47,6 +47,9 @@ class _RetrySwap extends Mock implements RetrySwapUsecase {}
 
 void main() {
   late _Wallets wallets;
+  late _WalletTx walletTxs;
+  late _Swap swaps;
+  late _WatchSwap swapEvents;
   late TransactionDetailsCubit cubit;
 
   final sent = Transaction(walletTransaction: walletTx('tx'));
@@ -57,17 +60,20 @@ void main() {
 
   setUp(() {
     wallets = _Wallets();
+    walletTxs = _WalletTx();
+    swaps = _Swap();
+    swapEvents = _WatchSwap();
     cubit = TransactionDetailsCubit(
       getTransactionWalletUsecase: wallets,
       getTransactionsByTxIdUsecase: _ByTxId(),
-      getWalletTransactionUsecase: _WalletTx(),
+      getWalletTransactionUsecase: walletTxs,
       getTransactionOrderSwapUsecase: _OrderSwap(),
       watchWalletTransactionByTxIdUsecase: _WatchTx(),
-      getTransactionSwapUsecase: _Swap(),
+      getTransactionSwapUsecase: swaps,
       getPayjoinByIdUsecase: _Payjoin(),
       getPayjoinByTxIdUsecase: _PayjoinByTx(),
       getTransactionOrderUsecase: _Order(),
-      watchTransactionSwapUsecase: _WatchSwap(),
+      watchTransactionSwapUsecase: swapEvents,
       watchPayjoinUsecase: _WatchPayjoin(),
       watchTransactionOrderSwapUsecase: _WatchOrderSwap(),
       saveTransactionNoteUsecase: _SaveNote(),
@@ -79,6 +85,45 @@ void main() {
     );
     addTearDown(cubit.close);
   });
+
+  for (final incoming in [true, false]) {
+    test(
+      'a refund needs an incoming credit in the source wallet ($incoming)',
+      () async {
+        final swap = Swap.lnSend(
+          id: 'swap',
+          keyIndex: 0,
+          type: SwapType.bitcoinToLightning,
+          status: SwapStatus.refunded,
+          network: BitcoinNetwork.testnet,
+          creationTime: DateTime.utc(2026),
+          sendWalletId: 'wallet',
+          invoice: '',
+          paymentAddress: 'lockup-address',
+          paymentAmount: 100000,
+          refundTxid: 'refund',
+        );
+        final refund = walletTx(
+          'refund',
+          incoming: incoming,
+        ).copyWith(amountSat: 99240);
+        when(() => swaps.execute('swap')).thenAnswer((_) async => Ok(swap));
+        when(() => swapEvents.execute('swap')).thenAnswer(
+          (_) => const Stream<Result<Swap, TransactionFailure>>.empty(),
+        );
+        when(() => wallets.execute('wallet'))
+            .thenAnswer((_) async => Ok(wallet));
+        when(() => walletTxs.execute(txId: 'refund', walletId: 'wallet'))
+            .thenAnswer((_) async => Ok(refund));
+
+        await cubit.initBySwapId('swap', walletId: 'wallet');
+
+        expect(cubit.state.swapRefundTransaction, incoming ? refund : isNull);
+        verify(() => walletTxs.execute(txId: 'refund', walletId: 'wallet'))
+            .called(1);
+      },
+    );
+  }
 
   group('showTransaction', () {
     test('shows the transaction at once, then its wallet', () async {

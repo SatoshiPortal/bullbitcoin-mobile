@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullListGroup, BullListRow;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,66 @@ void main() {
     expect(taps, ['pin']);
   });
 
+  testWidgets('root rows share one list, including the final warning', (
+    tester,
+  ) async {
+    const titles = [
+      'App',
+      'Backup',
+      'Wallet',
+      'Exchange',
+      'Status',
+      'About',
+      'Danger Zone',
+    ];
+    for (final unlocked in [false, true]) {
+      final visible = unlocked ? titles : titles.take(titles.length - 1);
+      await tester.pumpWidget(
+        app(
+          hub(
+            entries: [
+              for (final title in visible)
+                SettingsHubEntry(
+                  title: title,
+                  icon: Icons.warning_amber_rounded,
+                  isSuperuser: title == 'Danger Zone',
+                  status: switch (title) {
+                    'Exchange' => const SettingsInlineLabel('On'),
+                    'Status' => const SettingsInlineLabel('Degraded'),
+                    _ => null,
+                  },
+                  onTap: _noop,
+                ),
+            ],
+          ),
+        ),
+      );
+      final list = find.byType(BullListGroup);
+      expect(list, findsOneWidget);
+      final rows = tester.widgetList<BullListRow>(
+        find.descendant(of: list, matching: find.byType(BullListRow)),
+      );
+      expect(rows.map((row) => row.title), orderedEquals(visible));
+      expect(
+        find.descendant(of: list, matching: find.byType(Divider)),
+        findsNWidgets(visible.length - 1),
+      );
+      expect(find.text('SUPERUSER'), findsNothing);
+      expect(
+        tester.getTopRight(find.text('On')).dx,
+        tester.getTopRight(find.text('Degraded')).dx,
+      );
+      expect(
+        tester.getTopLeft(find.text('On')).dx,
+        greaterThan(tester.getTopRight(find.text('Exchange')).dx),
+      );
+      if (unlocked) {
+        expect(rows.last.titleColor, testBullTheme.error);
+        expect(rows.last.iconColor, testBullTheme.error);
+      }
+    }
+  });
+
   testWidgets('the search entry point and the version line report theirs', (
     tester,
   ) async {
@@ -56,7 +117,7 @@ void main() {
       app(hub(onSearch: () => searches++, onCopyVersion: () => copies++)),
     );
 
-    await tester.tap(find.byKey(const Key('settings-search-bar')));
+    await tester.tap(find.byTooltip('Search settings'));
     expect(searches, 1);
 
     expect(find.text('Version 1.2.3'), findsOneWidget);
@@ -87,7 +148,7 @@ void main() {
             const SettingsHubEntry(
               title: 'Services',
               icon: Icons.monitor_heart,
-              health: SettingsEntryHealth.unhealthy,
+              status: Text('Degraded'),
               onTap: _noop,
             ),
           ],
@@ -96,17 +157,17 @@ void main() {
     );
 
     expect(
-      tester.getSemantics(find.text('Settings')),
+      tester.getSemantics(find.bySemanticsLabel('Settings')),
       isSemantics(label: 'Settings', isHeader: true),
     );
-    final search = tester.getSemantics(
-      find.bySemanticsLabel('Search settings'),
-    );
-    expect(search.getSemanticsData().label, 'Search settings');
-    expect(search.getSemanticsData().tooltip, isEmpty);
+    final search = tester.getSemantics(find.byTooltip('Search settings'));
     expect(
       search,
-      isSemantics(label: 'Search settings', isButton: true, hasTapAction: true),
+      isSemantics(
+        tooltip: 'Search settings',
+        isButton: true,
+        hasTapAction: true,
+      ),
     );
     final row = tester.getSemantics(find.bySemanticsLabel('PIN settings'));
     expect(

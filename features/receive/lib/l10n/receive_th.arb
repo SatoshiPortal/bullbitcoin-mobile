@@ -153,5 +153,19 @@
   "receiveErrorNoteNotSaved": "ไม่สามารถบันทึกหมายเหตุของคุณได้ โปรดลองอีกครั้ง",
   "receiveErrorAddressUnavailable": "ไม่สามารถเตรียมที่อยู่รับได้ โปรดลองอีกครั้ง",
   "receiveErrorBroadcastOriginal": "เราไม่สามารถกระจายธุรกรรมได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
-  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว"
+  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+  "receiveMoreOptions": "ตัวเลือกเพิ่มเติม",
+  "detailsShare": "แชร์",
+  "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
+  "receiveCopyAddress": "คัดลอกที่อยู่",
+  "receiveCopyInvoice": "คัดลอกใบแจ้งหนี้",
+  "receiveAmountPrompt": "คุณต้องการรับเท่าไร?",
+  "receiveAddressNumber": "ที่อยู่ #{index}",
+  "receiveFewerOptions": "ตัวเลือกน้อยลง",
+  "receiveEdit": "แก้ไข",
+  "receiveSwapId": "รหัสสวอป",
+  "receiveAddAmount": "เพิ่มจำนวน",
+  "receiveRequestAmount": "ขอจำนวนเงิน",
+  "receiveDone": "เสร็จสิ้น",
+  "receiveQrCode": "คิวอาร์โค้ด"
 }

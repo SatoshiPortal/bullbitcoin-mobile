@@ -69,8 +69,9 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   @override
   Result<BackupContent?, BackupMetadataFailure> decode(
     BackupGroup group,
-    Uint8List plaintext,
-  ) {
+    Uint8List plaintext, {
+    bool allowUnmatchedAccounts = false,
+  }) {
     try {
       if (plaintext.length < 4 || plaintext.length > _maxBucket) {
         throw const _Rejected();
@@ -87,7 +88,13 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
         throw const _Rejected();
       }
       final bytes = Uint8List.sublistView(plaintext, 4, 4 + length);
-      return Ok(_read(group, _object(jsonDecode(utf8.decode(bytes)))));
+      return Ok(
+        _read(
+          group,
+          _object(jsonDecode(utf8.decode(bytes))),
+          allowUnmatchedAccounts: allowUnmatchedAccounts,
+        ),
+      );
     } on _Rejected {
       return const Err(BackupMetadataIncompatibleFailure());
     } on FormatException {
@@ -322,15 +329,26 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   static Uint8List _json(Object value) =>
       Uint8List.fromList(utf8.encode(jsonEncode(value)));
 
-  static BackupContent? _read(BackupGroup group, Map<String, Object?> payload) {
-    if (payload.containsKey('version')) return _readBip139(group, payload);
+  static BackupContent? _read(
+    BackupGroup group,
+    Map<String, Object?> payload, {
+    bool allowUnmatchedAccounts = false,
+  }) {
+    if (payload.containsKey('version')) {
+      return _readBip139(group, payload, allowUnmatchedAccounts);
+    }
     if (_object(payload['bull']).containsKey('silent')) throw const _Rejected();
-    return _readLegacy(group, payload);
+    return _readLegacy(
+      group,
+      payload,
+      allowUnmatchedAccounts: allowUnmatchedAccounts,
+    );
   }
 
   static BackupContent? _readBip139(
     BackupGroup group,
     Map<String, Object?> payload,
+    bool allowUnmatchedAccounts,
   ) {
     _only(
       payload,
@@ -429,30 +447,36 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     for (final entry in liquid) {
       final id = _text(_object(entry)['wallet']);
       if (id != null &&
-          (!group.liquidWalletIds.contains(id) ||
+          ((!allowUnmatchedAccounts && !group.liquidWalletIds.contains(id)) ||
               wallets.any((wallet) => _object(wallet)['id'] == id))) {
         throw const _Rejected();
       }
     }
-    return _readLegacy(group, {
-      'bip329': '',
-      'bull': {
-        'v': 2,
-        'kind': 'seed',
-        'wallets': wallets,
-        'attribution': <Object?>[],
-        'liquid': liquid,
-        'derivations': vendor['derivations'],
-        if (vendor.containsKey('silent')) 'silent': vendor['silent'],
+    return _readLegacy(
+      group,
+      {
+        'bip329': '',
+        'bull': {
+          'v': 2,
+          'kind': 'seed',
+          'wallets': wallets,
+          'attribution': <Object?>[],
+          'liquid': liquid,
+          'derivations': vendor['derivations'],
+          if (vendor.containsKey('silent')) 'silent': vendor['silent'],
+        },
       },
-    }, records);
+      bitcoinRecords: records,
+      allowUnmatchedAccounts: allowUnmatchedAccounts,
+    );
   }
 
   static BackupContent? _readLegacy(
     BackupGroup group,
-    Map<String, Object?> payload, [
+    Map<String, Object?> payload, {
     List<BackupLabelRecord> bitcoinRecords = const [],
-  ]) {
+    bool allowUnmatchedAccounts = false,
+  }) {
     _only(
       payload,
       const {'bip329', 'bull'},
@@ -553,10 +577,12 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     final local = group.wallets.map(pair).toSet();
     if (archived.length != wallets.length ||
         local.length != group.wallets.length ||
-        local.length != archived.length ||
-        !local.containsAll(archived) ||
+        (!allowUnmatchedAccounts &&
+            (local.length != archived.length ||
+                !local.containsAll(archived))) ||
         wallets.map((wallet) => wallet.walletId).toSet().length !=
             wallets.length) {
+      if (allowUnmatchedAccounts) throw const _Rejected();
       return null;
     }
 

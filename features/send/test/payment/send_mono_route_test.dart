@@ -16,9 +16,8 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
-import 'package:send/src/payment/views/send_payment_view.dart';
 import 'package:send/src/payment/views/send_view.dart';
-import 'package:bull_ui/pages.dart' show PaymentReviewPage;
+import 'package:bull_ui/pages.dart' show PaymentReviewPage, SendPaymentPage;
 import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -197,7 +196,15 @@ void main() {
                     .pushReplacementNamed('coins', extra: wallet),
             orderUnderReview: (_) => const SizedBox.shrink(),
             successImage: const AssetImage('unused-success'),
-            child: child ?? const SizedBox.shrink(),
+            child: BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: value.bitcoinUnit ?? BitcoinUnit.sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           routerConfig:
               router ??
@@ -259,7 +266,7 @@ void main() {
     (tester) async {
       final cubit = await pump(tester, liquidState());
       when(() => cubit.amountChanged(isMax: true)).thenAnswer((_) async {});
-      expect(find.byType(SendPaymentView), findsOneWidget);
+      expect(find.byType(SendPaymentPage), findsOneWidget);
       await tester.tap(find.text('MAX'));
       verify(() => cubit.amountChanged(isMax: true)).called(1);
     },
@@ -271,16 +278,16 @@ void main() {
     await pump(tester, liquidState(step: SendStep.confirm));
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsOneWidget);
-    expect(find.text('100 sats'), findsOneWidget);
-    expect(find.text('10,100 sats'), findsOneWidget);
+    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−10,100 sats'), findsOneWidget);
     // Advanced settings live on the amount step, not on the review.
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
 
   testWidgets('Liquid shows no Advanced settings', (tester) async {
     await pump(tester, liquidState());
-    expect(find.byType(SendPaymentView), findsOneWidget);
-    expect(find.byType(BullSettingsEntryTile), findsNothing);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
   });
 
   testWidgets('the recipient decides whether Advanced settings shows', (
@@ -290,7 +297,7 @@ void main() {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     await pump(tester, empty, updates: updates.stream);
-    final tile = find.byType(BullSettingsEntryTile);
+    final tile = find.bySemanticsLabel('Advanced settings');
     // Nothing entered yet: no settings.
     expect(tile, findsNothing);
 
@@ -303,7 +310,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     expect(tile, findsNothing);
 
     updates.add(
@@ -348,7 +355,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
   });
 
@@ -374,7 +381,7 @@ void main() {
     expect(find.byType(SendAmountView), findsOneWidget);
     updates.add(liquid);
     await tester.pumpAndSettle();
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
     expect(
       tester
           .widget<BullAmountInput>(find.byType(BullAmountInput))
@@ -400,18 +407,84 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
   testWidgets('Continue confirms a recipient kept after Edit', (tester) async {
     final cubit = await pump(tester, state(step: SendStep.address));
     when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
 
-    expect(find.byType(SendPaymentView), findsOneWidget);
-    final button = find.widgetWithText(BullButton, 'Continue');
+    expect(find.byType(SendPaymentPage), findsOneWidget);
+    final button = find.byWidgetPredicate(
+      (w) => w is BullButton && w.label == 'Continue',
+    );
     expect(tester.widget<BullButton>(button).disabled, isFalse);
     await tester.tap(button);
     verify(cubit.continueOnAddressConfirmed).called(1);
+  });
+
+  testWidgets('picking one of my wallets waits for Continue', (tester) async {
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.address)
+          .copyWith(paymentRequest: null, wallets: [wallet]),
+    );
+    when(() => cubit.sendToOwnWallet(any())).thenAnswer((_) async {
+      when(
+        () => cubit.state,
+      ).thenReturn(state(step: SendStep.address).copyWith(wallets: [wallet]));
+    });
+    when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
+
+    await tester.tap(find.text('Send to one of my wallets'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BullListGroup),
+            matching: find.byType(BullListRow),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.sendToOwnWallet(wallet.id)).called(1);
+    // The recipient step stays, so Advanced settings can still be opened.
+    verifyNever(cubit.continueOnAddressConfirmed);
+  });
+
+  testWidgets('a failed own-wallet address stays on the recipient step', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.address)
+          .copyWith(paymentRequest: null, wallets: [wallet]),
+    );
+    when(() => cubit.sendToOwnWallet(any())).thenAnswer((_) async {
+      when(() => cubit.state).thenReturn(
+        state(step: SendStep.address).copyWith(
+          paymentRequest: null,
+          wallets: [wallet],
+          failure: const SendInvalidPaymentRequestFailure(),
+        ),
+      );
+    });
+    when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
+
+    await tester.tap(find.text('Send to one of my wallets'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BullListGroup),
+            matching: find.byType(BullListRow),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    verifyNever(cubit.continueOnAddressConfirmed);
   });
 
   testWidgets('a valid typed or pasted recipient stays on the recipient step', (
@@ -440,7 +513,7 @@ void main() {
     Device.screen = const Size(390, 844);
     await pump(
       tester,
-      state().copyWith(
+      state(step: SendStep.address).copyWith(
         sendType: SendType.liquid,
         paymentRequest: const PaymentRequest.liquid(
           address: 'lq1fixture',
@@ -451,11 +524,9 @@ void main() {
       ),
     );
 
-    // A swap funded by a Bitcoin transaction: its fee is chosen as usual.
-    expect(find.byType(SendAmountView), findsOneWidget);
-    await tester.tap(
-      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-    );
+    // A swap funded by a Bitcoin transaction: its fee is chosen as usual,
+    // on the recipient step.
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     expect(find.text('Replace-by-fee activated'), findsOneWidget);
   });
@@ -487,9 +558,7 @@ void main() {
       // The wallet funds the swap with a Bitcoin transaction: its fee is
       // chosen as usual, even before the amount.
       expect(find.byType(SendAddressView), findsOneWidget);
-      await tester.tap(
-        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-      );
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       expect(find.text('Replace-by-fee activated'), findsOneWidget);
     },
@@ -579,11 +648,9 @@ void main() {
         recipientAmountsSat: [8000, 2000],
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
 
-    await tester.tap(
-      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-    );
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     expect(find.text('Replace-by-fee activated'), findsOneWidget);
     expect(find.text('Multiple recipients'), findsNothing);
@@ -617,7 +684,7 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Total debit'), findsOneWidget);
     expect(find.textContaining('2,000'), findsWidgets);
   });
 
@@ -647,8 +714,7 @@ void main() {
       ),
     );
 
-    // The shared review has no PSBT or device action.
-    expect(find.byType(PaymentReviewPage), findsNothing);
+    expect(find.byType(ShowPsbtButton), findsOneWidget);
     expect(find.byType(SendConfirmView), findsOneWidget);
   });
 
@@ -671,9 +737,9 @@ void main() {
         recipientAmountsSat: [],
       ),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
-    expect(find.byType(BullSettingsEntryTile), findsNothing);
+    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
   });
 
   testWidgets(
@@ -701,10 +767,8 @@ void main() {
 
       // The request sets an amount, so the classic screen opens, before any
       // wallet is picked.
-      expect(find.byType(SendPaymentView), findsNothing);
-      await tester.tap(
-        find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-      );
+      expect(find.byType(SendPaymentPage), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       expect(find.text('Replace-by-fee activated'), findsOneWidget);
     },
@@ -719,12 +783,40 @@ void main() {
       state(step: SendStep.address)
           .copyWith(sweepOutpoints: {(txId: 'sweep', vout: 0)}),
     );
-    expect(find.byType(SendPaymentView), findsNothing);
-    await tester.tap(
-      find.widgetWithText(BullSettingsEntryTile, 'Advanced settings'),
-    );
+    expect(find.byType(SendPaymentPage), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     expect(find.text('Replace-by-fee activated'), findsOneWidget);
+  });
+
+  testWidgets('a sweep can pay one of my wallets, itself included', (
+    tester,
+  ) async {
+    Device.screen = const Size(390, 844);
+    final cubit = await pump(
+      tester,
+      state(step: SendStep.address).copyWith(
+        paymentRequest: null,
+        wallets: [wallet],
+        sweepOutpoints: {(txId: 'sweep', vout: 0)},
+      ),
+    );
+    when(() => cubit.sendToOwnWallet(any())).thenAnswer((_) async {});
+
+    expect(find.byType(SendPaymentPage), findsNothing);
+    await tester.tap(find.text('Send to one of my wallets'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BullListGroup),
+            matching: find.byType(BullListRow),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.sendToOwnWallet(wallet.id)).called(1);
   });
 
   testWidgets(
@@ -755,7 +847,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => cubit.updateSelectedWallet(hardware)).called(1);
-      expect(find.byType(SendPaymentView), findsNothing);
+      expect(find.byType(SendPaymentPage), findsNothing);
       expect(find.byType(SendAmountView), findsOneWidget);
     },
   );
@@ -777,7 +869,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAmountView), findsOneWidget);
   });
 
@@ -886,7 +978,7 @@ void main() {
     expect(input.amountController.text, '50000');
     expect(find.text('Amount set by the payment request'), findsOneWidget);
     expect(find.text('MAX'), findsNothing);
-    expect(find.byType(BullSettingsEntryTile), findsNothing);
+    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
     verifyNever(() => cubit.onAmountConfirmed());
     await tester.tap(find.text('Bitcoin source'));
     await tester.pumpAndSettle();
@@ -896,7 +988,7 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => cubit.updateSelectedWallet(liquid)).called(1);
     verifyNever(() => cubit.onAmountConfirmed());
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.bySemanticsLabel('Next'));
     await tester.pump();
     verify(() => cubit.onAmountConfirmed()).called(1);
   });
@@ -917,7 +1009,7 @@ void main() {
           .copyWith(sendType: SendType.lightning, paymentRequest: invoice),
     );
     expect(find.byType(SendConfirmView), findsOneWidget);
-    expect(find.byType(PaymentReviewPage), findsNothing);
+    expect(find.text('lnbc1invoice'), findsOneWidget);
   });
 
   testWidgets('fixed invoice locks source and continuation while creating', (
@@ -941,7 +1033,7 @@ void main() {
         creatingSwap: true,
       ),
     );
-    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
     // The From dropdown is the source picker.
     expect(
       tester
@@ -978,7 +1070,7 @@ void main() {
         wallets: [lowBalance, wallet],
       ),
     );
-    final page = tester.widget<SendPaymentView>(find.byType(SendPaymentView));
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
     expect(page.onContinue, isNull);
     expect(
       tester
@@ -993,16 +1085,16 @@ void main() {
   ) async {
     final cubit = await pump(
       tester,
-      state(),
+      state(step: SendStep.address),
       localizationOverride: const _DuplicateFeeLabelsDelegate(),
     );
     when(() => cubit.feeOptionSelected(any())).thenAnswer((_) async {});
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
 
     final duplicate = find.descendant(
       of: find.byType(BullSegmented),
-      matching: find.text('Same preset label'),
+      matching: find.text('SAME PRESET LABEL'),
     );
     expect(duplicate, findsNWidgets(2));
     await tester.tap(duplicate.at(1));
@@ -1019,12 +1111,12 @@ void main() {
   testWidgets('Multiple recipients opens the recipient list', (tester) async {
     await pump(tester, state(step: SendStep.address));
 
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SendPaymentView), findsNothing);
+    expect(find.byType(SendPaymentPage), findsNothing);
     expect(find.byType(SendAddressView), findsOneWidget);
   });
 
@@ -1035,7 +1127,7 @@ void main() {
     final updates = StreamController<SendState>.broadcast();
     addTearDown(updates.close);
     await pump(tester, start, updates: updates.stream);
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
@@ -1053,13 +1145,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple recipients'));
     await tester.pumpAndSettle();
     // The list is closed: the single-recipient page is back.
     expect(find.byType(SendAddressView), findsNothing);
-    expect(find.byType(SendPaymentView), findsOneWidget);
+    expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
   SendState beforeWalletPick(List<SendSource> wallets) =>
@@ -1092,11 +1184,11 @@ void main() {
       );
       addTearDown(router.dispose);
       await pump(tester, beforeWalletPick([wallet]), router: router);
-      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send UTXOs instead'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Open Coins'));
+      await tester.tap(find.text('OPEN COINS'));
       await tester.pumpAndSettle();
       expect(source, WalletKey(id: wallet.id, network: wallet.network));
     },
@@ -1138,11 +1230,11 @@ void main() {
         beforeWalletPick([wallet, second, liquid]),
         router: router,
       );
-      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send UTXOs instead'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Open Coins'));
+      await tester.tap(find.text('OPEN COINS'));
       await tester.pumpAndSettle();
 
       // The picker lists the Bitcoin wallets only.
@@ -1198,11 +1290,11 @@ void main() {
       ),
       router: router,
     );
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send UTXOs instead'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open Coins'));
+    await tester.tap(find.text('OPEN COINS'));
     await tester.pumpAndSettle();
 
     expect(find.text('Savings'), findsOneWidget);
@@ -1231,7 +1323,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     for (var opening = 0; opening < 2; opening++) {
-      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -1248,8 +1340,8 @@ void main() {
   testWidgets(
     'Advanced fee summary has single-spaced separators and no layout gaps',
     (tester) async {
-      await pump(tester, state());
-      await tester.tap(find.byType(BullSettingsEntryTile));
+      await pump(tester, state(step: SendStep.address));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       final line = find
           .ancestor(
@@ -1290,22 +1382,26 @@ void main() {
         ],
       );
       addTearDown(router.dispose);
-      final cubit = await pump(tester, state(), router: router);
+      final cubit = await pump(
+        tester,
+        state(step: SendStep.address),
+        router: router,
+      );
       router.push('/send');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced settings'));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send UTXOs instead'));
       await tester.pumpAndSettle();
       expect(find.text('Leave this payment?'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('CANCEL'));
       await tester.pumpAndSettle();
       expect(cubit.state.amount, '10000');
       expect(source, isNull);
-      expect(find.text('Advanced settings'), findsWidgets);
+      expect(find.bySemanticsLabel('Advanced settings'), findsWidgets);
       await tester.tap(find.text('Send UTXOs instead'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Open Coins'));
+      await tester.tap(find.text('OPEN COINS'));
       await tester.pumpAndSettle();
       expect(source, WalletKey(id: wallet.id, network: wallet.network));
       expect(find.byType(SendView), findsNothing);
@@ -1331,7 +1427,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('300 sats'), findsOneWidget);
+      expect(find.text('−300 sats'), findsOneWidget);
       expect(find.text('Custom · 2 sat/vB'), findsOneWidget);
       expect(find.textContaining('1 sat/vB'), findsNothing);
     },
@@ -1347,8 +1443,8 @@ void main() {
     );
     final button = tester.widget<BullButton>(find.byType(BullButton));
     expect(button.disabled, isTrue);
-    // A payment in progress shows it is working, not a frozen button.
-    expect(button.loading, isTrue);
+    expect(button.loading, isFalse);
+    expect(find.byType(BullShimmerLine), findsOneWidget);
     expect(button.label, 'Sending');
   });
 
@@ -1648,7 +1744,7 @@ void main() {
                 );
                 final sendingButton = find.widgetWithText(
                   BullButton,
-                  loc.sendSending,
+                  loc.sendSending.toUpperCase(),
                 );
                 expect(sendingButton, findsOneWidget);
                 expect(
@@ -1745,7 +1841,7 @@ void main() {
               .widget<BullButton>(
                 find.descendant(
                   of: reviewFinder,
-                  matching: find.widgetWithText(BullButton, 'Confirm'),
+                  matching: find.widgetWithText(BullButton, 'CONFIRM'),
                 ),
               )
               .onPressed();
@@ -1768,7 +1864,7 @@ void main() {
           );
           await tester.pump();
           expect(reviewFinder, findsOneWidget);
-          expect(find.widgetWithText(BullButton, 'Sending'), findsOneWidget);
+          expect(find.widgetWithText(BullButton, 'SENDING'), findsOneWidget);
           expect(confirmation.isCompleted, isFalse);
           expect(opened, isEmpty);
 
@@ -2759,18 +2855,18 @@ void main() {
         max: true,
       ).copyWith(confirmedAmountSat: 999800),
     );
-    expect(find.text('80,000 sats'), findsOneWidget);
-    expect(find.text('80,200 sats'), findsOneWidget);
+    expect(find.text('−80,000'), findsOneWidget);
+    expect(find.text('−80,200 sats'), findsOneWidget);
   });
   testWidgets('mono Total uses the real current preset preview size', (
     tester,
   ) async {
-    await pump(tester, state());
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await pump(tester, state(step: SendStep.address));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom'));
+    await tester.tap(find.text('CUSTOM'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Total (sats)'));
+    await tester.tap(find.bySemanticsLabel('Total (sats)'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(
@@ -2788,10 +2884,10 @@ void main() {
   testWidgets('mono unchanged Custom submit invalidates an old Custom PSBT', (
     tester,
   ) async {
-    final cubit = await pump(tester, state());
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    final cubit = await pump(tester, state(step: SendStep.address));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom'));
+    await tester.tap(find.text('CUSTOM'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -2809,10 +2905,10 @@ void main() {
   testWidgets('mono untouched Custom cancellation preserves a MAX preview', (
     tester,
   ) async {
-    final cubit = await pump(tester, state(max: true));
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    final cubit = await pump(tester, state(step: SendStep.address, max: true));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom'));
+    await tester.tap(find.text('CUSTOM'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back').last);
     await tester.pumpAndSettle();
@@ -2943,15 +3039,14 @@ void main() {
   ) async {
     final updates = StreamController<SendState>.broadcast(sync: true);
     addTearDown(updates.close);
-    final initial = state().copyWith(
-      feePreviewCache: BitcoinFeePreviewCache.empty,
-    );
+    final initial = state(step: SendStep.address)
+        .copyWith(feePreviewCache: BitcoinFeePreviewCache.empty);
     await pump(tester, initial, updates: updates.stream);
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom'));
+    await tester.tap(find.text('CUSTOM'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Total (sats)'));
+    await tester.tap(find.bySemanticsLabel('Total (sats)'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(

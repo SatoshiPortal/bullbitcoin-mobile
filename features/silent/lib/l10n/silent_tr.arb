@@ -56,5 +56,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "Panoya kopyalandı"
+  "copiedToClipboard": "Panoya kopyalandı",
+  "silentIncomingPayment": "Gelen ödeme",
+  "silentShare": "Paylaş",
+  "silentTransactionStatus": "Durum durumu",
+  "silentNetworkName": "Silent Payments"
 }

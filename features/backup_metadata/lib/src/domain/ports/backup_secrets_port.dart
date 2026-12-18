@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/metadata_backup.dart' show BackupSession;
 
 import '../backup_metadata_failure.dart';
 import '../entities/backup_content.dart';
@@ -19,6 +20,7 @@ final class SecretsRestoreReport {
   /// The registry conflicted with this phone's records and nothing of it
   /// was written.
   final bool derivationsRefused;
+  final BackupMetadataFailure? interruption;
 
   const SecretsRestoreReport({
     required this.walletsMatched,
@@ -28,6 +30,7 @@ final class SecretsRestoreReport {
     required this.derivationsAdded,
     required this.derivationsUpdated,
     this.derivationsRefused = false,
+    this.interruption,
   });
 }
 
@@ -50,9 +53,11 @@ typedef OpenedBackup = ({Uint8List plaintext, String parent});
 /// The Secrets owner's side of a metadata backup: the BIP85 registry, the
 /// public wallet match and the session. Secrets owns all seed access.
 abstract interface class BackupSecretsPort {
-  /// The live session; an error while the inventory is locked.
+  /// The live session, or exactly [expected] without adopting a later view.
   @useResult
-  Future<Result<BackupSessionRef, BackupMetadataFailure>> session();
+  Future<Result<BackupSessionRef, BackupMetadataFailure>> session({
+    BackupSession? expected,
+  });
 
   /// Reserves the `backup_data` path the next envelope of [group] is sealed
   /// under.

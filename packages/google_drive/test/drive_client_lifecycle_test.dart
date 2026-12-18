@@ -5,34 +5,72 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_drive/google_drive.dart';
 import 'package:google_drive/testing.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:primitives/primitives.dart';
 
 void main() {
   late _Google google;
-  late _Tokens tokens;
-  late GoogleSignInPlatform previousPlatform;
+  late _AuthorizationClient authorization;
   late _Client client;
   late GoogleDrive drive;
   late Future<http.Client?> Function() authenticate;
+
   setUp(() {
-    previousPlatform = GoogleSignInPlatform.instance;
-    tokens = _Tokens();
-    GoogleSignInPlatform.instance = tokens;
-    google = _Google();
+    authorization = _AuthorizationClient();
+    google = _Google(authorization);
     client = _Client();
     authenticate = () async => client;
     drive = openGoogleDriveForTesting(
       googleSignIn: google,
       authenticatedClient: () => authenticate(),
+      serverClientId: 'test-web-client-id',
     );
   });
+
   tearDown(() async {
     drive.dispose();
-    GoogleSignInPlatform.instance = previousPlatform;
     await google.events.close();
   });
+
+  test(
+    'initializes GoogleSignIn once with the configured serverClientId',
+    () async {
+      final second = openGoogleDriveForTesting(
+        googleSignIn: google,
+        authenticatedClient: () => authenticate(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(second.dispose);
+
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      expect(
+        await second.connectSilently(),
+        isA<Ok<String?, GoogleDriveFailure>>(),
+      );
+      expect(google.initializations, ['test-web-client-id']);
+    },
+  );
+
+  test(
+    'retries initialization after an initial configuration failure',
+    () async {
+      google.failInitializeOnce = true;
+
+      expect(
+        await drive.connect(),
+        isA<Err<void, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<GoogleDriveUnavailableFailure>(),
+        ),
+      );
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      expect(google.initializations, [
+        'test-web-client-id',
+        'test-web-client-id',
+      ]);
+    },
+  );
 
   test('a Drive page arriving after an account change is discarded', () async {
     final requested = Completer<void>();
@@ -46,7 +84,7 @@ void main() {
     final listing = drive.listFiles();
     await requested.future;
 
-    google.account = _Account('second@example.invalid');
+    google.account = _Account('second@example.invalid', authorization);
     response.complete(
       _jsonResponse({
         'nextPageToken': 'more-files',
@@ -161,7 +199,7 @@ void main() {
 
       expect(await drive.revokeAccess(), isA<Ok<void, GoogleDriveFailure>>());
       expect(google.disconnects, 1);
-      expect(google.currentUser, isNull);
+      expect(google.account, isNull);
       expect(client.closes, 1);
       client.respond = (_) =>
           fail('the revoked account must not send requests');
@@ -180,9 +218,41 @@ void main() {
     },
   );
 
+  test(
+    'immediate reconnect after disconnect tolerates queued async sign-out',
+    () async {
+      final asyncEvents =
+          StreamController<GoogleSignInAuthenticationEvent>.broadcast();
+      final asyncGoogle = _Google(authorization, events: asyncEvents);
+      final asyncDrive = openGoogleDriveForTesting(
+        googleSignIn: asyncGoogle,
+        authenticatedClient: () async => _Client(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(() async {
+        asyncDrive.dispose();
+        await asyncEvents.close();
+      });
+
+      expect(await asyncDrive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      expect(
+        await asyncDrive.revokeAccess(),
+        isA<Ok<void, GoogleDriveFailure>>(),
+      );
+      asyncGoogle.restoreAccountWithoutEvent(
+        _Account('first@example.invalid', authorization),
+      );
+      expect(await asyncDrive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      expect(asyncDrive.account, 'first@example.invalid');
+    },
+  );
+
   test('silent sign-in returns the account without prompting', () async {
     drive.dispose();
-    drive = openGoogleDriveForTesting(googleSignIn: google);
+    drive = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => client,
+    );
 
     expect(
       await drive.connectSilently(),
@@ -192,15 +262,22 @@ void main() {
         'first@example.invalid',
       ),
     );
-    expect(tokens.recoveryRequests, [false]);
+    expect(authorization.silentRequests, 2);
+    expect(authorization.interactiveRequests, 0);
+    expect(google.lightweightSignIns, 1);
+    expect(google.lastReportAllExceptions, isTrue);
     expect(google.signIns, 0);
     expect(google.disconnects, 0);
   });
 
-  test('silent discovery never requests interactive token recovery', () async {
+  test('silent discovery never requests interactive authorization', () async {
     drive.dispose();
-    drive = openGoogleDriveForTesting(googleSignIn: google);
-    tokens.accessToken = null;
+    drive = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => client,
+    );
+    authorization.silentToken = null;
+
     expect(
       (await drive.connectSilently()).fold(
         (value) => value,
@@ -208,7 +285,9 @@ void main() {
       ),
       isNull,
     );
-    expect(tokens.recoveryRequests, [false]);
+    expect(authorization.silentRequests, 1);
+    expect(authorization.interactiveRequests, 0);
+    expect(google.lightweightSignIns, 0);
     expect(google.signIns, 0);
     expect(google.disconnects, 0);
     expect(
@@ -217,31 +296,173 @@ void main() {
     );
   });
 
-  test('foreground connection can authenticate interactively', () async {
+  test('silent connect after interactive connect reuses known account without Credential Manager', () async {
     drive.dispose();
-    drive = openGoogleDriveForTesting(googleSignIn: google);
+    drive = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => client,
+    );
     expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
-    expect(google.signIns, 1);
-    expect(tokens.recoveryRequests, [true]);
-    expect(google.disconnects, 0);
+
+    final second = openGoogleDriveForTesting(
+      googleSignIn: google,
+      httpClient: () => _Client(),
+    );
+    addTearDown(second.dispose);
+
+    expect(
+      await second.connectSilently(),
+      isA<Ok<String?, GoogleDriveFailure>>().having(
+        (result) => result.value,
+        'account',
+        'first@example.invalid',
+      ),
+    );
+    expect(google.lightweightSignIns, 0);
+    expect(authorization.interactiveRequests, 0);
   });
+
+  test(
+    'concurrent cold-start silent connects share one lightweight attempt',
+    () async {
+      final pending = Completer<GoogleSignInAccount?>();
+      google.pendingSilent = pending.future;
+      final second = openGoogleDriveForTesting(
+        googleSignIn: google,
+        authenticatedClient: () async => _Client(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(second.dispose);
+
+      final firstCall = drive.connectSilently();
+      final secondCall = second.connectSilently();
+      await Future<void>.delayed(Duration.zero);
+      expect(google.lightweightSignIns, 1);
+
+      pending.complete(google.account);
+      expect(
+        await firstCall,
+        isA<Ok<String?, GoogleDriveFailure>>().having(
+          (result) => result.value,
+          'account',
+          'first@example.invalid',
+        ),
+      );
+      expect(
+        await secondCall,
+        isA<Ok<String?, GoogleDriveFailure>>().having(
+          (result) => result.value,
+          'account',
+          'first@example.invalid',
+        ),
+      );
+    },
+  );
+
+  test(
+    'foreground connection requests interactive scopes when needed',
+    () async {
+      drive.dispose();
+      drive = openGoogleDriveForTesting(
+        googleSignIn: google,
+        httpClient: () => client,
+      );
+      authorization.silentToken = null;
+
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      expect(google.signIns, 1);
+      expect(google.lastScopeHint, [
+        'https://www.googleapis.com/auth/drive.appdata',
+      ]);
+      expect(authorization.silentRequests, 1);
+      expect(authorization.interactiveRequests, 1);
+      expect(google.disconnects, 0);
+    },
+  );
+
+  test(
+    'HTTP 401 clears the cached access token and drops the client',
+    () async {
+      drive.dispose();
+      drive = openGoogleDriveForTesting(
+        googleSignIn: google,
+        httpClient: () => client,
+      );
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      client.respond = (request) async {
+        expect(request.headers['authorization'], 'Bearer synthetic-test-token');
+        return _jsonResponse({
+          'error': {
+            'code': 401,
+            'message': 'Invalid Credentials',
+            'errors': [
+              {'reason': 'authError', 'domain': 'global'},
+            ],
+          },
+        }, 401);
+      };
+
+      expect(
+        await drive.listFiles(),
+        isA<Err<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<GoogleDriveAuthorizationRequiredFailure>(),
+        ),
+      );
+      expect(authorization.clearedTokens, ['synthetic-test-token']);
+      expect(client.closes, 1);
+    },
+  );
+
+  for (final (code, expected) in [
+    (GoogleSignInExceptionCode.canceled, isA<GoogleDriveCancelledFailure>()),
+    (
+      GoogleSignInExceptionCode.userMismatch,
+      isA<GoogleDriveAuthorizationRequiredFailure>(),
+    ),
+    (
+      GoogleSignInExceptionCode.clientConfigurationError,
+      isA<GoogleDriveUnavailableFailure>(),
+    ),
+  ]) {
+    test('maps GoogleSignInException($code) to a typed failure', () async {
+      google.authenticateError = GoogleSignInException(
+        code: code,
+        description: 'untrusted platform text',
+      );
+      expect(
+        await drive.connect(),
+        isA<Err<void, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          expected,
+        ),
+      );
+    });
+  }
 
   for (final disposed in [false, true]) {
     test('late token recovery is fenced after '
         '${disposed ? 'disposal' : 'account change'}', () async {
       drive.dispose();
-      drive = openGoogleDriveForTesting(googleSignIn: google);
-      final pending = Completer<GoogleSignInTokenData>();
-      tokens.pending = pending.future;
+      drive = openGoogleDriveForTesting(
+        googleSignIn: google,
+        httpClient: () => client,
+      );
+      final pending = Completer<GoogleSignInClientAuthorization?>();
+      authorization.pendingSilent = pending.future;
       final refresh = drive.connectSilently();
-      await tokens.requested.future;
+      await authorization.requested.future;
       if (disposed) {
         drive.dispose();
       } else {
-        google.account = _Account('second@example.invalid');
+        google.account = _Account('second@example.invalid', authorization);
       }
       pending.complete(
-        GoogleSignInTokenData(accessToken: 'synthetic-test-token'),
+        const GoogleSignInClientAuthorization(
+          accessToken: 'synthetic-test-token',
+        ),
       );
       expect(await refresh, isA<Err<String?, GoogleDriveFailure>>());
       expect(
@@ -254,7 +475,8 @@ void main() {
               : isA<GoogleDriveAuthorizationRequiredFailure>(),
         ),
       );
-      expect(tokens.recoveryRequests, [false]);
+      expect(authorization.silentRequests, 1);
+      expect(authorization.interactiveRequests, 0);
       expect(google.disconnects, 0);
     });
   }
@@ -263,19 +485,17 @@ void main() {
     test(
       'a late silent result ($returnsAccount) cannot replace a newer account',
       () async {
-        expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
         final first = google.account;
         final pending = Completer<GoogleSignInAccount?>();
         google.pendingSilent = pending.future;
         final refresh = drive.connectSilently();
         await Future<void>.delayed(Duration.zero);
-        google.account = _Account('second@example.invalid');
+        google.account = _Account('second@example.invalid', authorization);
         final replacement = _Client();
         authenticate = () async => replacement;
         expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
         pending.complete(returnsAccount ? first : null);
         expect(await refresh, isA<Err<String?, GoogleDriveFailure>>());
-        expect(client.closes, 1);
         expect(client.writes, 0);
         expect(replacement.closes, 0);
         expect(
@@ -292,7 +512,7 @@ void main() {
 
   test('a failed silent discovery preserves the foreground client', () async {
     expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
-    google.failSilently = true;
+    authenticate = () async => throw const FormatException('Unavailable');
     expect(
       await drive.connectSilently(),
       isA<Err<String?, GoogleDriveFailure>>(),
@@ -307,12 +527,44 @@ void main() {
     expect(client.closes, 0);
     expect(google.disconnects, 0);
   });
+
+  test(
+    'a null silent probe on a second instance preserves a connected session',
+    () async {
+      final probe = openGoogleDriveForTesting(
+        googleSignIn: google,
+        authenticatedClient: () async => _Client(),
+        serverClientId: 'test-web-client-id',
+      );
+      addTearDown(probe.dispose);
+      final pending = Completer<GoogleSignInAccount?>();
+      google.pendingSilent = pending.future;
+      final discovery = probe.connectSilently();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+      pending.complete(null);
+      expect(await discovery, isA<Err<String?, GoogleDriveFailure>>());
+      expect(google.lastReportAllExceptions, isTrue);
+      expect(drive.account, 'first@example.invalid');
+      expect(
+        (await drive.listFiles()).fold(
+          (value) => value,
+          (_) => fail('foreground session must remain usable'),
+        ),
+        isEmpty,
+      );
+      expect(client.closes, 0);
+      expect(google.disconnects, 0);
+    },
+  );
+
   test(
     'a changed account cannot retain the old client on refresh failure',
     () async {
       expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
-      google.account = _Account('second@example.invalid');
-      google.failSilently = true;
+      google.account = _Account('second@example.invalid', authorization);
+      authenticate = () async => throw const FormatException('Unavailable');
       expect(
         await drive.connectSilently(),
         isA<Err<String?, GoogleDriveFailure>>(),
@@ -324,6 +576,7 @@ void main() {
       );
     },
   );
+
   test(
     'late authentication after disposal closes its transport once',
     () async {
@@ -344,90 +597,189 @@ void main() {
 final class _Account extends Fake implements GoogleSignInAccount {
   @override
   final String email;
-  _Account(this.email);
+  @override
+  final GoogleSignInAuthorizationClient authorizationClient;
+
+  _Account(this.email, this.authorizationClient);
 }
 
-final class _Google extends Fake implements GoogleSignIn {
-  GoogleSignInAccount? _account = _Account('first@example.invalid');
-  final events = StreamController<GoogleSignInAccount?>.broadcast(sync: true);
-  bool failSilently = false;
-  Future<GoogleSignInAccount?>? pendingSilent;
-  int disconnects = 0;
-  int signIns = 0;
-  GoogleSignInAccount? get account => _account;
-  set account(GoogleSignInAccount? value) {
-    _account = value;
-    events.add(value);
+final class _AuthorizationClient extends Fake
+    implements GoogleSignInAuthorizationClient {
+  int silentRequests = 0;
+  int interactiveRequests = 0;
+  String? silentToken = 'synthetic-test-token';
+  String interactiveToken = 'synthetic-interactive-token';
+  Future<GoogleSignInClientAuthorization?>? pendingSilent;
+  final requested = Completer<void>();
+  final clearedTokens = <String>[];
+
+  @override
+  Future<GoogleSignInClientAuthorization?> authorizationForScopes(
+    List<String> scopes,
+  ) async {
+    silentRequests++;
+    if (!requested.isCompleted) requested.complete();
+    final pending = pendingSilent;
+    if (pending != null) return await pending;
+    final token = silentToken;
+    return token == null
+        ? null
+        : GoogleSignInClientAuthorization(accessToken: token);
   }
 
   @override
-  GoogleSignInAccount? get currentUser => account;
+  Future<GoogleSignInClientAuthorization> authorizeScopes(
+    List<String> scopes,
+  ) async {
+    interactiveRequests++;
+    return GoogleSignInClientAuthorization(accessToken: interactiveToken);
+  }
+
   @override
-  List<String> get scopes => ['https://www.googleapis.com/auth/drive.appdata'];
+  Future<void> clearAuthorizationToken({required String accessToken}) async {
+    clearedTokens.add(accessToken);
+  }
+}
+
+final class _Google extends Fake implements GoogleSignIn {
+  final _AuthorizationClient _authorization;
+  GoogleSignInAccount? _account;
+  final StreamController<GoogleSignInAuthenticationEvent> events;
+  final initializations = <String?>[];
+  bool failInitializeOnce = false;
+  bool failSilently = false;
+  bool returnNullSilently = false;
+  bool? lastReportAllExceptions;
+  GoogleSignInException? authenticateError;
+  Future<GoogleSignInAccount?>? pendingSilent;
+  List<String>? lastScopeHint;
+  int disconnects = 0;
+  int signIns = 0;
+  int lightweightSignIns = 0;
+
+  _Google(
+    this._authorization, {
+    StreamController<GoogleSignInAuthenticationEvent>? events,
+  }) : events =
+           events ??
+           StreamController<GoogleSignInAuthenticationEvent>.broadcast(
+             sync: true,
+           ),
+       _account = _Account('first@example.invalid', _authorization);
+
+  void restoreAccountWithoutEvent(GoogleSignInAccount value) {
+    _account = value;
+  }
+
+  GoogleSignInAccount? get account => _account;
+  set account(GoogleSignInAccount? value) {
+    _account = value;
+    events.add(
+      value == null
+          ? GoogleSignInAuthenticationEventSignOut()
+          : GoogleSignInAuthenticationEventSignIn(user: value),
+    );
+  }
+
   @override
-  Stream<GoogleSignInAccount?> get onCurrentUserChanged => events.stream;
+  GoogleSignInAuthorizationClient get authorizationClient => _authorization;
+
   @override
-  Future<GoogleSignInAccount?> signIn() async {
+  Stream<GoogleSignInAuthenticationEvent> get authenticationEvents =>
+      events.stream;
+
+  @override
+  Future<void> initialize({
+    String? clientId,
+    String? serverClientId,
+    String? nonce,
+    String? hostedDomain,
+  }) async {
+    initializations.add(serverClientId);
+    if (failInitializeOnce) {
+      failInitializeOnce = false;
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+        description: 'temporary failure',
+      );
+    }
+  }
+
+  @override
+  Future<GoogleSignInAccount> authenticate({
+    List<String> scopeHint = const <String>[],
+  }) async {
     signIns++;
+    lastScopeHint = scopeHint;
+    final error = authenticateError;
+    if (error != null) {
+      events.addError(error);
+      throw error;
+    }
     final value = account;
-    if (value == null) throw const FormatException('Unavailable');
+    if (value == null) {
+      const canceled = GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+      );
+      events.addError(canceled);
+      throw canceled;
+    }
+    events.add(GoogleSignInAuthenticationEventSignIn(user: value));
     return value;
   }
 
   @override
-  Future<GoogleSignInAccount?> signInSilently({
-    bool suppressErrors = true,
-    bool reAuthenticate = false,
+  Future<GoogleSignInAccount?>? attemptLightweightAuthentication({
+    bool reportAllExceptions = false,
   }) {
+    lightweightSignIns++;
+    lastReportAllExceptions = reportAllExceptions;
     final pending = pendingSilent;
     if (pending != null) return pending;
-    if (failSilently) return Future.error(const FormatException('Unavailable'));
-    return Future.value(account);
+    if (failSilently) {
+      const error = GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'Unavailable',
+      );
+      events.addError(error);
+      return Future<GoogleSignInAccount?>.error(error);
+    }
+    if (returnNullSilently) {
+      return Future<GoogleSignInAccount?>.value();
+    }
+    final value = account;
+    if (value != null) {
+      events.add(GoogleSignInAuthenticationEventSignIn(user: value));
+    }
+    return Future<GoogleSignInAccount?>.value(value);
   }
 
   @override
-  Future<GoogleSignInAccount?> signOut() async {
+  Future<void> signOut() async {
     account = null;
-    return null;
   }
 
   @override
-  Future<GoogleSignInAccount?> disconnect() async {
+  Future<void> disconnect() async {
     disconnects++;
     account = null;
-    return null;
   }
 }
 
-final class _Tokens extends GoogleSignInPlatform {
-  final recoveryRequests = <bool?>[];
-  String? accessToken = 'synthetic-test-token';
-  Future<GoogleSignInTokenData>? pending;
-  final requested = Completer<void>();
-  @override
-  Future<GoogleSignInTokenData> getTokens({
-    required String email,
-    bool? shouldRecoverAuth,
-  }) async {
-    recoveryRequests.add(shouldRecoverAuth);
-    if (!requested.isCompleted) requested.complete();
-    final pendingTokens = pending;
-    if (pendingTokens != null) return await pendingTokens;
-    return GoogleSignInTokenData(accessToken: accessToken);
-  }
-}
-
-http.StreamedResponse _jsonResponse(Map<String, Object> body) =>
-    http.StreamedResponse(
-      Stream.value(utf8.encode(jsonEncode(body))),
-      200,
-      headers: {'content-type': 'application/json'},
-    );
+http.StreamedResponse _jsonResponse(
+  Map<String, Object> body, [
+  int status = 200,
+]) => http.StreamedResponse(
+  Stream.value(utf8.encode(jsonEncode(body))),
+  status,
+  headers: {'content-type': 'application/json'},
+);
 
 final class _Client extends http.BaseClient {
   int closes = 0;
   int writes = 0;
   Future<http.StreamedResponse> Function(http.BaseRequest)? respond;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     if (request.method != 'GET') writes++;

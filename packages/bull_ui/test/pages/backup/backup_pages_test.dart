@@ -44,25 +44,35 @@ void main() {
         title: 'Backup',
         moneySection: 'Money backup',
         dataSection: 'Data backup',
-        physicalStatus: (label: 'Physical', value: 'Tested', tested: true),
-        encryptedStatus: (label: 'Encrypted', value: 'Unknown', tested: false),
-        startLabel: 'Start Backup',
+        phrase: (
+          label: 'Recovery phrase',
+          status: 'Tested',
+          onOpen: () => actions.add('start'),
+        ),
+        vault: (
+          label: 'Encrypted vault',
+          status: 'Unknown',
+          onOpen: () => actions.add('vault'),
+        ),
         testLabel: 'Test Backup',
-        recoverBullLabel: 'RecoverBull',
         vaultKeyLabel: 'View Vault Key',
         labelsLabel: 'Labels',
-        transactionsLabel: 'Transaction History',
+        transactionsLabel: 'Transactions',
         onBack: () => actions.add('back'),
-        onStart: () => actions.add('start'),
         onTest: () => actions.add('test'),
-        onRecoverBull: () => actions.add('recover'),
         onLabels: () => actions.add('labels'),
         onTransactions: () => actions.add('transactions'),
         historicalWarning: const Text('Historical backup'),
       ),
     );
-    expect(find.bySemanticsLabel('Tested'), findsOneWidget);
-    expect(find.bySemanticsLabel('Unknown'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Recovery phrase\s+Tested')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'Encrypted vault\s+Unknown')),
+      findsOneWidget,
+    );
     expect(find.text('Historical backup'), findsOneWidget);
     expect(find.text('View Vault Key'), findsNothing);
     expect(

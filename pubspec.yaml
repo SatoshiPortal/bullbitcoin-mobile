@@ -75,7 +75,7 @@ workspace:
   - features/btc_map
   - packages/novlang
   - features/logs
-  - features/quick_actions
+  - features/shortcuts
   - features/recoverbull
   - features/backup_metadata
   - features/physical_backup_verification
@@ -153,7 +153,7 @@ dependencies:
   backup_metadata:
   bull_logs:
   swaps:
-  bull_quick_actions:
+  shortcuts:
   flutter_bloc: ^9.1.1
   get_it: ^9.1.1
   flutter_svg: ^2.4.0
@@ -203,7 +203,6 @@ dependencies:
   drift: ^2.35.4
   sqlite3: ^3.5.2
   package_info_plus: ^10.2.2
-  share_plus: ^13.3.1
   bolt11_decoder:
     git:
       url: https://github.com/SatoshiPortal/dart_bolt11_decoder
@@ -300,7 +299,6 @@ flutter:
     - assets/icons/
     - assets/logos/
     - assets/backgrounds/
-    - assets/animations/
     - assets/misc/
 
   fonts:

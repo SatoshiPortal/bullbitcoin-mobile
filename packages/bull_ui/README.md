@@ -40,6 +40,16 @@ Pass `onPressed: null` to disable a role button. `size: BullButtonSize.small` an
 
 The legacy `BullButton.big`/`.small` constructors and their appearance parameters remain during the Ark migration. Their `bgColor`/`textColor` properties represent explicit legacy colors; role buttons resolve their colors at build time and leave these properties null. The `onPressed` getter remains non-null for existing consumers; use `disabled` to inspect availability.
 
+### Transaction details and status
+
+Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; the feature provides the unit, localized caption, and optional unit toggle. Use `BullTextLink` to open a value’s details and `BullCopyValue` for values whose only action is copy. `bullShortIdentifier` shortens the visible label without altering the copy or share payload.
+
+Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. Open `BullIdentifierSheet`, `BullFeeSheet`, and `BullNoteSheet` through `BullBottomSheet.show`. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
+
+`BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. `BullIdentifierSheet` itself still takes callbacks so atlas scenes can render without invoking platform actions.
+
+`BullDetailsSkeleton` and `BullStatusSkeleton` own their scrolling content and pin inert button placeholders. Give them a bounded body, such as `BullPageShell(scrollable: false)`, with the same horizontal padding and safe area as the resolved page.
+
 ## Import surface
 
 Consumers import a single barrel:
@@ -67,6 +77,8 @@ The UI is split into two layers across the package boundary:
 Note the SDK overlap: Flutter also defines `abstract class Page<T>` (used by GoRouter's `NoTransitionPage`) and `class View extends StatefulWidget` (`package:flutter/widgets.dart`), so this rule applies to compound suffixes (`*Page` in `bull_ui/pages.dart`, `*View` in `features/`) while keeping `View` aligned with Flutter's MVVM vocabulary.
 
 The contract, in one paragraph: resolved data in, already-translated copy in, callbacks out, and any sealed content (a mnemonic, a PIN field, a fiat amount that depends on the price feature) passed as a `Widget` the caller builds. A page never reads a locator, a scope, a stream or a repository.
+
+Shared pages draw their fixed brand artwork from `BullBrandAssets`, so the app and atlas use the same package assets. Callers supply translated labels and actions, not alternative images for fixed marks.
 
 Everything under `lib/pages/` must compile for the browser, because the atlas renders these pages in a web build. `test/pages/dependencies_test.dart` restricts the packages a page may import, and CI runs `make atlas-web`, which compiles the atlas and therefore this whole directory for the web: that build is the check that proves portability, and the import guard is the fast local approximation. Add a page here only when the atlas has a frame for it; otherwise keep the view with its feature.
 

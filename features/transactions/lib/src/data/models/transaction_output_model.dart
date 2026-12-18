@@ -25,7 +25,7 @@ sealed class TransactionOutputModel with _$TransactionOutputModel {
     required String txId,
     required int vout,
     required bool isOwn,
-    required BigInt value,
+    required BigInt? value,
     required String scriptPubkey,
     required String address,
     @Default(false) bool isChange,

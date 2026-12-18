@@ -1,5 +1,9 @@
 import 'public/silent_metadata.dart';
 
+import 'dart:async';
+
+import 'package:bull_logger/bull_logger.dart';
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -8,10 +12,14 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:silent/src/data/bwk_sp_account_repository.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
+import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/retire_sp_session_usecase.dart';
+import 'package:silent/src/domain/sp_session_guard.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/silent.dart';
+import 'package:silent/src/silent_availability.dart';
 import 'package:silent/src/silent_graph.dart';
 import 'package:silent/src/sp_router.dart';
 import 'package:silent/src/watchers/sp_electrum_reconnect_watcher.dart';
@@ -33,6 +41,9 @@ final class SilentFeature {
   bool _stopFailed = false;
   bool _restartWatchers = false;
   Future<void>? _suspending;
+  Future<void>? _retiringSession;
+  bool _lastAvailable = false;
+  bool _lastAvailabilityBusy = false;
 
   SilentFeature._(
     this._services,
@@ -45,7 +56,7 @@ final class SilentFeature {
   SilentFeature.forTesting(GetIt services)
     : this._(services, '/', (_) => throw UnimplementedError(), const []);
 
-  static SilentFeature mount({
+  static Future<SilentFeature> mount({
     required Preferences preferences,
     required Secrets secrets,
     required ReadSilentFingerprint readDefaultFingerprint,
@@ -53,13 +64,19 @@ final class SilentFeature {
     required String walletHomePath,
     required void Function(BuildContext) openSend,
     required Widget Function(BuildContext, int) balanceBuilder,
-    required Widget Function(BuildContext) settingsIconBuilder,
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiat,
     bool startForegroundWatchers = false,
-  }) {
+  }) async {
     final services = GetIt.asNewInstance();
     services.registerSingleton(preferences);
     services.registerSingleton(secrets);
     SilentGraph.setup(services, readDefaultFingerprint: readDefaultFingerprint);
+    final availability = await SilentExperimental.open(
+      preferences,
+      revoke: services<RevokeSpWalletUsecase>(),
+    );
+    services.registerSingleton(availability);
     final feature = SilentFeature._(
       services,
       walletHomePath,
@@ -75,10 +92,13 @@ final class SilentFeature {
           openSend: openSend,
           exitRedirectPath: walletHomePath,
           balanceBuilder: balanceBuilder,
-          settingsIconBuilder: settingsIconBuilder,
+          shareIdentifier: shareIdentifier,
+          watchFiat: watchFiat,
         ),
       ]),
     );
+    feature._lastAvailable = availability.effective.value;
+    availability.addListener(feature._availabilityChanged);
     if (startForegroundWatchers) feature.startForegroundWatchers();
     return feature;
   }
@@ -96,6 +116,40 @@ final class SilentFeature {
 
   Silent get silent => _services<SilentCapability>();
 
+  SilentExperimental? get experimental =>
+      _services.maybeGet<SilentExperimental>();
+
+  void _availabilityChanged() {
+    final availability = experimental;
+    if (availability == null) return;
+    final available = availability.effective.value;
+    final changed = available != _lastAvailable;
+    final settled = _lastAvailabilityBusy && !availability.busy;
+    _lastAvailable = available;
+    _lastAvailabilityBusy = availability.busy;
+    if (!changed && !settled) return;
+
+    final account = _services<BwkSpAccountRepository>();
+    if (changed) account.notifySetupChanged();
+    if (!available && !availability.busy) {
+      // A switch-off closes through revoke. Other consent losses retire the
+      // live session without deleting the wallet. Recheck at settlement if
+      // consent was lost while a switch change was running.
+      final retiring =
+          RetireSpSessionUsecase(
+            _services<SpSessionGuard>(),
+            account,
+            () => account.hasSessionOrOpening,
+          ).execute().then((result) {
+            if (result case Err()) {
+              log.warning('Silent session did not close after consent changed');
+            }
+          });
+      _retiringSession = retiring;
+      unawaited(retiring);
+    }
+  }
+
   String? redirect(BuildContext context, String path) {
     if (!isSpPath(path)) return null;
     final access = _readRouteAccess(context);
@@ -104,6 +158,7 @@ final class SilentFeature {
       environment: access.environment,
       isSuperuser: access.isSuperuser,
       isDevModeEnabled: access.isDevModeEnabled,
+      effectiveAvailability: experimental?.effective.value,
       isSpWalletSetup: _services<SilentCapability>().isSetUpNow,
       gateClosedRedirectPath: _walletHomePath,
     );
@@ -154,6 +209,10 @@ final class SilentFeature {
   }
 
   Future<Result<void, SilentFailure>> close() async {
+    final availability = experimental;
+    availability?.removeListener(_availabilityChanged);
+    await availability?.close();
+    await _retiringSession;
     if (_foregroundWatchers) {
       await _services<SpTipWatcher>().dispose();
       await _services<SpElectrumReconnectWatcher>().dispose();

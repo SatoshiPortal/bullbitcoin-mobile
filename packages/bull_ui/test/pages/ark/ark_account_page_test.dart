@@ -25,7 +25,6 @@ void main() {
             send: 'Send',
             title: 'Ark',
             walletArkSettings: 'Ark settings',
-            refresh: 'Refresh',
             unavailable: 'Unavailable',
             tryAgain: 'Try again',
           ),
@@ -42,6 +41,7 @@ void main() {
         ),
       );
       expect(find.text('125,000 sats'), findsOneWidget);
+      expectOneRefreshAction(tester);
       expect(find.text('Last observation'), findsOneWidget);
       expect(find.bySemanticsLabel('Send'), findsOneWidget);
       await tester.tap(find.text('Send'));

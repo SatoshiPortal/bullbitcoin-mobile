@@ -1,5 +1,6 @@
 import '../fixtures.dart';
 
+import 'package:bull_ui/pages.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/src/tor_settings/widgets/tor_proxy_widget.dart';
@@ -211,6 +212,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.torSettingsStatusConnected), findsOneWidget);
+    expect(find.byType(TorConnectionStatus), findsOneWidget);
+    expect(find.text('Active transport: Direct'), findsOneWidget);
     expect(find.text(l10n.torSettingsExternalProxyReachable), findsNothing);
     expect(find.text(l10n.torSettingsAdvanced), findsOneWidget);
     expect(
@@ -437,6 +440,10 @@ void main() {
     await pumpWidgetWithState(tester, const TorSettingsState());
     await tester.tap(find.text('External proxy (Orbot)'));
     await tester.pumpAndSettle();
+    expect(
+      find.text('Orbot’s VPN mode can route all app traffic through Tor.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Learn about Orbot'));
     await tester.pump();
 

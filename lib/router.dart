@@ -19,7 +19,6 @@ import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
 import 'package:backups/backups.dart';
 import 'package:bull_recoverbull/storage.dart';
 import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_exchange/bull_exchange.dart'
@@ -36,10 +35,10 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullSnackBar, BullSpacing, BullThemeX;
+    show BullBrandAssets, BullShareIdentifier, BullSnackBar;
 import 'package:settings/settings.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_logs/bull_logs.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
@@ -69,12 +68,12 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/pages.dart' show EyeToggle, WalletHomeAppBar;
+import 'package:bull_ui/pages.dart'
+    show EyeToggle, SilentWalletBalance, WalletHomeAppBar, WalletHomeScaffold;
 import 'package:overview/overview.dart'
     show
         OverviewHomeController,
         OverviewHomeState,
-        SilentWalletBalance,
         WalletPicker,
         WalletPickerCopy;
 import 'package:silent/setup.dart';
@@ -101,29 +100,18 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// The main router of the app. It is the root of the routing tree and contains
 /// all the entry-level routes.
 class AppRouter {
-  static PreferredSizeWidget walletHomeAppBar() => WalletHomeAppBar(
-    title: SuperuserTapUnlocker(
-      child: SizedBox.square(
-        dimension: BullSpacing.xxl,
-        child: Center(
-          child: Assets.logos.bbLogoSmall.image(width: 40, height: 40),
+  static PreferredSizeWidget walletHomeAppBar() => PreferredSize(
+    preferredSize: const Size.fromHeight(kToolbarHeight),
+    child: Builder(
+      builder: (context) => WalletHomeAppBar(
+        settingsTooltip: context.loc.settingsScreenTitle,
+        onOpenSettings: () => SettingsNavigation.open(context),
+        logoActivation: (
+          label: SettingsLocalizations.of(context).onboardingBullBitcoin,
+          onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
       ),
     ),
-    actions: [
-      Builder(
-        builder: (context) => IconButton(
-          tooltip: context.loc.settingsScreenTitle,
-          onPressed: () => SettingsNavigation.open(context),
-          icon: Image.asset(
-            Assets.icons.settingsLine.path,
-            width: 32,
-            height: 32,
-            color: context.appColors.onPrimary,
-          ),
-        ),
-      ),
-    ],
   );
 
   static Widget withBackupWarning(Widget child) =>
@@ -169,9 +157,10 @@ class AppRouter {
     return null;
   }
 
-  static SilentFeature mountSilent({
+  static Future<SilentFeature> mountSilent({
     required GetIt locator,
     required ReadSilentFingerprint readDefaultFingerprint,
+    BullShareIdentifier? shareIdentifier,
   }) => SilentFeature.mount(
     preferences: locator(),
     secrets: locator(),
@@ -186,6 +175,8 @@ class AppRouter {
     },
     walletHomePath: WalletRoute.walletHome.path,
     openSend: SendNavigation.openSilent,
+    shareIdentifier: shareIdentifier,
+    watchFiat: BitcoinPriceFeature.watchFiatAmount,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
       background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,
@@ -203,12 +194,6 @@ class AppRouter {
         onCurrencyChanged: Settings.changeDisplayCurrency,
       ),
     ),
-    settingsIconBuilder: (context) => Image.asset(
-      Assets.icons.settingsLine.path,
-      width: 24,
-      height: 24,
-      color: context.bull.onSurface,
-    ),
   );
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'rootNav');
@@ -216,12 +201,7 @@ class AppRouter {
   static final exchangeSettingsHost = ExchangeSettingsHost(
     networkOf: Settings.networkOf,
     isSuperuser: Settings.isSuperuserOf,
-    title: (context) => context.loc.settingsExchangeSettingsTitle,
-    signedOutMessage: (context) => context.loc.notLoggedInMessage,
-    accessDescription: (context) =>
-        context.loc.exchangeAccessSettingsDescription,
-    accessFooter: (_) => Settings.exchangeTestnetCredentials(),
-    onOpenRecipients: (context) => context.pushNamed(PayRoute.pay.name),
+    onOpenRecipients: (context) => context.pushNamed<void>(PayRoute.pay.name),
     onOpenTransactions: (context) =>
         TransactionsNavigation.openHistory(context, exchangeOnly: true),
     includeDefaultWallets: true,
@@ -230,51 +210,48 @@ class AppRouter {
   static void exitExchange(BuildContext context) =>
       context.goNamed(WalletRoute.walletHome.name);
 
-  static void customizeQuickActions(BuildContext context) =>
-      context.pushNamed(SettingsRoute.quickActions.name);
+  static void customizeShortcuts(BuildContext context) =>
+      context.pushNamed(SettingsRoute.shortcuts.routeName);
 
-  /// The Exchange home's quick actions, the same row and editor as Wallet
+  /// The Exchange home's shortcuts, the same row and editor as Wallet
   /// Home over the exchange's own actions.
-  static Widget _exchangeQuickActions(BuildContext context) => QuickActionsRow(
-    cubit: locator<QuickActionsFeature>().exchangeQuickActions,
-    onAction: (action) => _openExchangeQuickAction(context, action),
+  static Widget _exchangeShortcuts(BuildContext context) => ShortcutsRow(
+    cubit: locator<ShortcutsFeature>().exchangeShortcuts,
+    onAction: (action) => _openExchangeShortcut(context, action),
     onCustomize: () =>
-        context.pushNamed(SettingsRoute.exchangeQuickActions.name),
+        context.pushNamed(SettingsRoute.exchangeShortcuts.routeName),
     unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
       context,
     ),
   );
 
-  static void _openExchangeQuickAction(
-    BuildContext context,
-    QuickAction action,
-  ) {
+  static void _openExchangeShortcut(BuildContext context, Shortcut action) {
     switch (action) {
-      case QuickAction.buy:
+      case Shortcut.buy:
         context.pushNamed<void>(BuyRoute.buy.name);
-      case QuickAction.sell:
+      case Shortcut.sell:
         context.pushNamed<void>(SellRoute.sell.name);
-      case QuickAction.pay:
+      case Shortcut.pay:
         context.pushNamed<void>(PayRoute.pay.name);
-      case QuickAction.transfer:
+      case Shortcut.transfer:
         SwapNavigation.open(context);
-      case QuickAction.history:
+      case Shortcut.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.support:
+      case Shortcut.support:
         Support.contactSupport(context);
       // On the Exchange home the chart replaces the balances, as before.
-      case QuickAction.priceHistory:
+      case Shortcut.priceHistory:
         unawaited(BitcoinPriceFeature.showChart(context));
       // Wallet Home only: never offered on the Exchange home.
-      case QuickAction.map || QuickAction.exchange || QuickAction.toggleAmounts:
+      case Shortcut.map || Shortcut.exchange || Shortcut.toggleAmounts:
         break;
     }
   }
 
   static List<RouteBase> settingsChildren({
     required List<RouteBase> priceRoutes,
-    required QuickActionsCubit Function() quickActions,
-    required QuickActionsCubit Function() exchangeQuickActions,
+    required ShortcutsCubit Function() shortcuts,
+    required ShortcutsCubit Function() exchangeShortcuts,
     required List<RouteBase> exchangeSettingsRoutes,
     required List<RouteBase> swapRecoveryRoutes,
     RouteBase? autoswapSettingsRoute,
@@ -286,15 +263,14 @@ class AppRouter {
   }) => [
     ...priceRoutes,
     GoRoute(
-      name: SettingsRoute.quickActions.name,
-      path: SettingsRoute.quickActions.path,
-      builder: (_, _) => QuickActionsCustomizationView(cubit: quickActions()),
+      name: SettingsRoute.shortcuts.routeName,
+      path: SettingsRoute.shortcuts.path,
+      builder: (_, _) => ShortcutsCustomizationView(cubit: shortcuts()),
     ),
     GoRoute(
-      name: SettingsRoute.exchangeQuickActions.name,
-      path: SettingsRoute.exchangeQuickActions.path,
-      builder: (_, _) =>
-          QuickActionsCustomizationView(cubit: exchangeQuickActions()),
+      name: SettingsRoute.exchangeShortcuts.routeName,
+      path: SettingsRoute.exchangeShortcuts.path,
+      builder: (_, _) => ShortcutsCustomizationView(cubit: exchangeShortcuts()),
     ),
     ...exchangeSettingsRoutes,
     ...swapRecoveryRoutes,
@@ -307,30 +283,30 @@ class AppRouter {
     ?seedViewRoute,
   ];
 
-  static void _openQuickAction(BuildContext context, QuickAction action) {
+  static void _openShortcut(BuildContext context, Shortcut action) {
     switch (action) {
-      case QuickAction.toggleAmounts:
+      case Shortcut.toggleAmounts:
         Settings.toggleAmountVisibility(context);
-      case QuickAction.map:
+      case Shortcut.map:
         context.pushNamed(BtcMapFeature.routeName);
-      case QuickAction.transfer:
+      case Shortcut.transfer:
         SwapNavigation.open(context);
-      case QuickAction.history:
+      case Shortcut.history:
         TransactionsNavigation.openHistory(context);
-      case QuickAction.support:
+      case Shortcut.support:
         Support.contactSupport(context);
-      case QuickAction.priceHistory:
+      case Shortcut.priceHistory:
         BitcoinPriceFeature.openHistory(context);
-      case QuickAction.pay:
+      case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
-      case QuickAction.exchange:
+      case Shortcut.exchange:
         if (locator<Exchange>().currentAccess is ExchangeAccessDisabled) {
           unawaited(_activateExchange(context));
         } else {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
       // Exchange home only: never offered on Wallet Home.
-      case QuickAction.buy || QuickAction.sell:
+      case Shortcut.buy || Shortcut.sell:
         break;
     }
   }
@@ -361,16 +337,14 @@ class AppRouter {
     }
   }
 
-  static final _exchangeFeature = BullExchangeFeature.mount(
+  static BullExchangeFeature _mountExchange() => BullExchangeFeature.mount(
     exchange: () => locator<Exchange>(),
     preferences: () => locator<Preferences>(),
     isSuperuser: (context) => Settings.readEnvironment(context).isSuperuser,
     homePath: WalletRoute.walletHome.path,
     onExit: exitExchange,
     onOpenSettings: SettingsNavigation.open,
-    quickActions: _exchangeQuickActions,
-    brandAssetPath: Assets.logos.bbLogoSmall.path,
-    settingsAssetPath: Assets.icons.settingsLine.path,
+    shortcuts: _exchangeShortcuts,
     settings: exchangeSettingsHost,
     purchases: (
       displayPreferences: () => locator<AmountDisplayPreferencesReader>(),
@@ -397,12 +371,7 @@ class AppRouter {
       payjoinSender: () => locator<PayjoinSender>(),
       payjoinSessions: () => locator<PayjoinSessions>(),
       labels: () => locator<Labels>(),
-      ui: (
-        walletCards: _payWalletCards,
-        openWalletHome: exitExchange,
-        brandAsset: Assets.logos.bbLogoSmall.path,
-        successAsset: Assets.animations.successTick.path,
-      ),
+      ui: (walletCards: _payWalletCards, openWalletHome: exitExchange),
     ),
   );
 
@@ -411,22 +380,23 @@ class AppRouter {
     router.goNamed(WalletRoute.walletHome.name);
   }
 
-  static final _announcements = AnnouncementsFeature.mount(
-    dismissals: locator<AnnouncementDismissals>(),
-    isAppUpdateRequired: () => locator<OrderSwaps>().isAppUpdateRequired,
-    watchAppUpdateRequired: () =>
-        locator<OrderSwaps>().watchAppUpdateRequired(),
-    openPayjoinSettings: (context) =>
-        context.pushNamed(SettingsRoute.payjoinSettings.name),
-  );
+  static AnnouncementsFeature _mountAnnouncements() =>
+      AnnouncementsFeature.mount(
+        dismissals: locator<AnnouncementDismissals>(),
+        isAppUpdateRequired: () => locator<OrderSwaps>().isAppUpdateRequired,
+        watchAppUpdateRequired: () =>
+            locator<OrderSwaps>().watchAppUpdateRequired(),
+        openPayjoinSettings: (context) =>
+            context.pushNamed(SettingsRoute.payjoinSettings.routeName),
+      );
 
-  static final _sendRoutes = SendFeature.mount(
+  static SendRoutes _mountSend() => SendFeature.mount(
     spend: locator<Spend>(),
     fees: locator<Fees>(),
     electrum: locator<Electrum>(),
     environment: locator<ActiveEnvironmentReader>(),
     goToWalletHome: (context) => context.goNamed(WalletRoute.walletHome.name),
-    broadcastSuccessImage: AssetImage(Assets.animations.successTick.path),
+    broadcastSuccessImage: BullBrandAssets.success,
     missingWalletRedirect: WalletRoute.walletHome.path,
     selectBalanceSat: _selectBalanceSat,
     payment: () => (
@@ -450,11 +420,36 @@ class AppRouter {
     arkAccounts: () => locator.isRegistered<ArkAccountsFacade>()
         ? locator<ArkAccountsFacade>()
         : null,
+    arkAvailability: () => locator.maybeGet<ArkForegroundHost>()?.availability,
+    allowSilentPayments: () =>
+        locator<SilentFeature>().experimental?.effective.value ?? false,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
   );
 
-  static final GoRouter router = GoRouter(
+  static GoRouter get router {
+    if (!locator.isRegistered<GoRouter>()) {
+      locator.registerLazySingleton<GoRouter>(
+        () => _createRouter(
+          exchange: _mountExchange(),
+          announcements: _mountAnnouncements(),
+          send: _mountSend(),
+        ),
+        dispose: (router) => router.dispose(),
+      );
+    }
+    return locator<GoRouter>();
+  }
+
+  static GoRouter _createRouter({
+    required BullExchangeFeature exchange,
+    required AnnouncementsFeature announcements,
+    required SendRoutes send,
+  }) => GoRouter(
+    refreshListenable: Listenable.merge([
+      locator.maybeGet<ArkExperimental>()?.effective,
+      locator<SilentFeature>().experimental?.effective,
+    ]),
     navigatorKey: rootNavigatorKey,
     onEnter: ExchangeRouteGuard(
       navigatorKey: rootNavigatorKey,
@@ -470,8 +465,14 @@ class AppRouter {
     // performance/TTID instrumentation so we stay within the
     // error-reporting scope (consent-gated) rather than perf tracing.
     observers: [SentryNavigatorObserver(enableAutoTransactions: false)],
-    redirect: (context, state) =>
-        locator<SilentFeature>().redirect(context, state.uri.path),
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (arkHostPaths.contains(path) &&
+          locator.maybeGet<ArkExperimental>()?.effective.value == false) {
+        return WalletRoute.walletHome.path;
+      }
+      return locator<SilentFeature>().redirect(context, path);
+    },
     routes: [
       // An admitted regtest Ark profile serves the feature; others stay closed.
       ...(locator.isRegistered<ArkForegroundHost>()
@@ -490,11 +491,10 @@ class AppRouter {
               context.goNamed(WalletRoute.walletHome.name);
             },
             child: withBackupWarning(
-              Scaffold(
+              WalletHomeScaffold(
                 // The app bar of the exchange tab is rendered by the
                 // ExchangeHomeView itself, as an overlay.
                 appBar: tabIndex == 0 ? walletHomeAppBar() : null,
-                extendBodyBehindAppBar: true,
                 body: child,
               ),
             ),
@@ -508,22 +508,22 @@ class AppRouter {
             arkHost: locator.isRegistered<ArkForegroundHost>()
                 ? locator<ArkForegroundHost>()
                 : null,
-            quickActions: () => locator<QuickActionsFeature>().quickActions,
-            onQuickAction: _openQuickAction,
-            onCustomizeQuickActions: customizeQuickActions,
-            exchangePrompt: () => locator<QuickActionsFeature>().exchangePrompt,
+            shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+            onShortcut: _openShortcut,
+            onCustomizeShortcuts: customizeShortcuts,
+            exchangePrompt: () => locator<ShortcutsFeature>().exchangePrompt,
             onActivateExchange: _activateExchange,
             watchUnreadSupportMessages:
                 ExchangeSessionScope.watchUnreadSupportMessages,
             networkWalletProvisioning: locator.call<NetworkWalletProvisioning>,
-            announcements: () => _announcements.carousel(),
+            announcements: () => announcements.carousel(),
           ),
-          ?_exchangeFeature.dashboardRoute,
-          ..._exchangeFeature.routes,
+          ?exchange.dashboardRoute,
+          ...exchange.routes,
         ],
       ),
-      ?_exchangeFeature.authRoute,
-      ?_exchangeFeature.supportChatRoute,
+      ?exchange.authRoute,
+      ?exchange.supportChatRoute,
       locator<OnboardingFeature>().route,
       ...locator<AccessFeature>().routes.root,
       ...locator<ViewsFeature>().routes,
@@ -532,22 +532,26 @@ class AppRouter {
         loadCoinSummary: (id) => locator<Coins>().summary(id),
         onOpenCoins: (context, key) => CoinsNavigation.open(context, key),
       ),
-      _sendRoutes.consolidation,
+      send.consolidation,
       SettingsFeature.mount(
         exchange: locator.call<Exchange>,
         settings: locator.call<Settings>,
+        readFeeSourceLabel: locator<FeesFeature>().selectedSourceLabel,
+        dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+            ? locator<BackupMetadataFeature>().availability
+            : null,
         appSettingsRoutes: locator<NetworkFeature>().routes.appSettings,
         status: locator<NetworkFeature>().status,
         childRoutes: settingsChildren(
-          quickActions: () => locator<QuickActionsFeature>().quickActions,
-          exchangeQuickActions: () =>
-              locator<QuickActionsFeature>().exchangeQuickActions,
+          shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+          exchangeShortcuts: () =>
+              locator<ShortcutsFeature>().exchangeShortcuts,
           swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
           autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
           addressRoutes: [locator<AddressViewFeature>().route],
           accessRoutes: locator<AccessFeature>().routes.settings,
           seedViewRoute: locator<AllSeedViewFeature>().route,
-          exchangeSettingsRoutes: _exchangeFeature.settingsRoutes,
+          exchangeSettingsRoutes: exchange.settingsRoutes,
           backupRoutes: [
             BackupsFeature.mount(
               secrets: () => locator<Secrets>(),
@@ -556,27 +560,25 @@ class AppRouter {
               records: (_) => locator<RecoverBullWalletBackups>(),
               vaultStatus: (context) =>
                   locator<RecoverBullFacade>().status(context),
-              encryptedIcon: Image.asset(
-                Assets.misc.encryptedVault.path,
-                fit: .contain,
-              ),
-              physicalIcon: Image.asset(
-                Assets.misc.physicalBackup.path,
-                fit: .contain,
-              ),
-              successImage: AssetImage(Assets.animations.successTick.path),
+              successImage: BullBrandAssets.success,
               onTestSucceeded: _onBackupTestSucceeded,
               onExportTransactions: TransactionsNavigation.openExport,
               dataBackup: locator.isRegistered<BackupMetadataFeature>()
-                  ? (context) => locator<BackupMetadataFeature>().page(
-                      onClose: () => context.pop(),
-                    )
+                  ? (context, {required restore}) =>
+                        locator<BackupMetadataFeature>().page(
+                          onClose: () => context.pop(),
+                          startInRestore: restore,
+                          onRestoreCompleted: () => context.pop(true),
+                        )
                   : null,
-              dataBackupStatus: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().statusLabel
+              dataBackupSummary: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().settingsSummary
                   : null,
               dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
                   ? locator<BackupMetadataFeature>().summary
+                  : null,
+              dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+                  ? locator<BackupMetadataFeature>().availability
                   : null,
             ).route,
           ],
@@ -603,21 +605,21 @@ class AppRouter {
       ).route,
       ...locator<TransactionsFeature>().routes,
       locator<ReceiveFeature>().route,
-      _sendRoutes.payment,
+      send.payment,
       locator<CoinsFeature>().route,
       ...locator<SwapFeature>().routes,
-      ..._exchangeFeature.buyRoutes,
-      ..._exchangeFeature.fundingRoutes,
-      ?_exchangeFeature.sellRoute,
-      ?_exchangeFeature.withdrawalRoute,
-      ?_exchangeFeature.payRoute,
-      _sendRoutes.broadcastSignedTx,
+      ...exchange.buyRoutes,
+      ...exchange.fundingRoutes,
+      ?exchange.sellRoute,
+      ?exchange.withdrawalRoute,
+      ?exchange.payRoute,
+      send.broadcastSignedTx,
       ...locator<SignersFeature>().routes,
-      ?_exchangeFeature.dcaRoute,
-      ?_exchangeFeature.autoBuy,
-      ?_exchangeFeature.limitOrderCreate,
-      ?_exchangeFeature.limitOrderDetails,
-      _sendRoutes.replaceByFee,
+      ?exchange.dcaRoute,
+      ?exchange.autoBuy,
+      ?exchange.limitOrderCreate,
+      ?exchange.limitOrderDetails,
+      send.replaceByFee,
       locator<Bip85Feature>().route,
       ...locator<NetworkFeature>().routes.root,
       ...locator<FeesFeature>().routes,
@@ -632,6 +634,9 @@ class AppRouter {
         onTested: _onBackupTestSucceeded,
         onOpenTorSettings: (context) =>
             NetworkNavigation.open(context, section: NetworkSection.tor),
+        onOpenDataBackup: BackupsNavigation.openDataBackup,
+        onOpenDataRestore: (context) =>
+            BackupsNavigation.openDataBackup(context, restore: true),
       ),
       ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
       BtcMapFeature.route,

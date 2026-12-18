@@ -4,10 +4,18 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
-import 'package:sync/sync.dart' show SyncBusyFailure, SyncFailure, WalletKey;
+import 'package:sync/sync.dart'
+    show
+        LiquidTransaction,
+        LiquidTxOut,
+        SyncBusyFailure,
+        SyncFailure,
+        WalletKey;
 import 'package:sync/testing.dart' show testWallet;
 import 'package:transactions/src/data/models/transaction_input_model.dart';
 import 'package:transactions/src/data/models/wallet_transaction_model.dart';
+import 'package:transactions/src/data/mappers/transaction_output_mapper.dart';
+import 'package:transactions/src/data/mappers/wallet_transaction_mapper.dart';
 import 'package:transactions/src/data/wallet_history_datasource.dart';
 import 'package:transactions/src/data/wallet_transaction_repository_impl.dart';
 
@@ -23,6 +31,108 @@ void main() {
       WalletKey(id: 'fallback', network: BitcoinNetwork.regtest),
     );
   });
+
+  test(
+    'Liquid history does not pass off an unlisted owned output as recipient',
+    () async {
+      final key = WalletKey(id: 'liquid', network: LiquidNetwork.regtest);
+      final wallet = await testWallet(
+        key: key,
+        transactions: [
+          LiquidTransaction(
+            txid: 'send',
+            feeSat: 26,
+            vsize: 200,
+            confirmationTime: null,
+            kind: 'outgoing',
+            policyBalanceSat: -12026,
+            unblindedUrl: '',
+            inputs: const [],
+            outputs: [
+              LiquidTxOut(
+                outpoint: (txId: 'send', vout: 1),
+                valueSat: BigInt.from(8000),
+                scriptPubkey: 'change-script',
+                standardAddress: 'change-standard',
+                confidentialAddress: 'change-confidential',
+                isPolicyAsset: true,
+              ),
+            ],
+          ),
+        ],
+      );
+      final history = WalletHistoryDatasource(load: (_) async => Ok(wallet));
+      final result = await history.getTransactions(key: key);
+      switch (result) {
+        case Ok(:final value):
+          final output = value.single.outputs.single;
+          expect(output.isOwn, isTrue);
+          expect(output.vout, 1);
+        case Err(:final failure):
+          fail('history failed: $failure');
+      }
+    },
+  );
+
+  test(
+    'Liquid external recipient is selected even when change precedes it',
+    () async {
+      final key = WalletKey(id: 'liquid', network: LiquidNetwork.regtest);
+      final wallet = await testWallet(
+        key: key,
+        transactions: [
+          LiquidTransaction(
+            txid: 'send',
+            feeSat: 26,
+            vsize: 200,
+            confirmationTime: null,
+            kind: 'outgoing',
+            policyBalanceSat: -12026,
+            unblindedUrl: '',
+            inputs: const [],
+            outputs: [
+              LiquidTxOut(
+                outpoint: (txId: 'send', vout: 0),
+                valueSat: BigInt.from(8000),
+                scriptPubkey: 'change-script',
+                standardAddress: 'change-standard',
+                confidentialAddress: 'change-confidential',
+                isPolicyAsset: true,
+              ),
+            ],
+            externalOutputs: const [
+              (
+                vout: 1,
+                scriptPubkey: 'recipient-script',
+                address: 'recipient-standard',
+              ),
+            ],
+          ),
+        ],
+      );
+      final history = WalletHistoryDatasource(load: (_) async => Ok(wallet));
+      final result = await history.getTransactions(key: key);
+      switch (result) {
+        case Ok(:final value):
+          final entry = value.single;
+          final tx = WalletTransactionMapper.toEntity(
+            entry,
+            walletId: key.id,
+            inputs: [],
+            outputs: entry.outputs
+                .map(TransactionOutputMapper.toEntity)
+                .toList(),
+            isRbf: false,
+          );
+          expect(tx.amountSat, 12000);
+          expect(tx.toAddress, 'recipient-standard');
+          expect(tx.destinationOutput?.vout, 1);
+          expect(tx.destinationOutput?.value, isNull);
+        case Err(:final failure):
+          fail('history failed: $failure');
+      }
+    },
+  );
 
   test(
     'an absent publication is not an empty history and does not hydrate',

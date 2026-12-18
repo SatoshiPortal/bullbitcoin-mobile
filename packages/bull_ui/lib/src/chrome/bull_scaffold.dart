@@ -1,8 +1,7 @@
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A thin themed [Scaffold] whose background comes from the injected
-/// [BullTheme].
+/// A thin themed [Scaffold] that defaults to the injected [BullTheme.background].
 class BullScaffold extends StatelessWidget {
   const BullScaffold({
     super.key,
@@ -25,13 +24,13 @@ class BullScaffold extends StatelessWidget {
   /// Forwarded to [Scaffold.resizeToAvoidBottomInset].
   final bool? resizeToAvoidBottomInset;
 
-  /// An optional theme role for pages with a background behind surface cards.
+  /// Overrides the theme's page background when supplied.
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor ?? context.bull.surface,
+      backgroundColor: backgroundColor ?? context.bull.background,
       appBar: appBar,
       body: body,
       bottomNavigationBar: bottomNavigationBar,

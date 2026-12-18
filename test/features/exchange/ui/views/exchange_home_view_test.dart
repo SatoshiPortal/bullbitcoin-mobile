@@ -1,4 +1,3 @@
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bitcoin_price/bitcoin_price.dart'
     show BitcoinPriceLocalizations;
 import 'package:exchange/exchange.dart';
@@ -99,8 +98,6 @@ ExchangeHomeView _dashboard({
   watchDashboard: ExchangeSessionScope.watchDashboard,
   exchange: () => locator<Exchange>(),
   preferences: () => locator<Preferences>(),
-  brandAsset: Assets.logos.bbLogoSmall.path,
-  settingsAsset: Assets.icons.settingsLine.path,
   refreshAccount: refreshAccount ?? () async {},
   stopDca: () async {},
   onOpenDca: () {},
@@ -110,7 +107,7 @@ ExchangeHomeView _dashboard({
   onHomeRefresh: onHomeRefresh,
   onOpenSettings: onOpenSettings,
   // The host's row; Wallet Home's quick actions are tested in their feature.
-  quickActions: (_) => const SizedBox.shrink(),
+  shortcuts: (_) => const SizedBox.shrink(),
   onExit: onExit,
 );
 

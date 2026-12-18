@@ -679,7 +679,7 @@
   "@movementAmount": {
     "description": "Ark movement details: amount of a movement without a known direction"
   },
-  "movementFee": "Transaction Fee",
+  "movementFee": "Transaction fee",
   "@movementFee": {
     "description": "Ark movement details: fee, worded as for app transactions"
   },
@@ -1398,5 +1398,57 @@
   "paymentViewsLabel": "Payment views",
   "@paymentViewsLabel": {
     "description": "Accessible name of the Status and Details switch on an Ark payment or Board"
+  },
+  "detailsDate": "Date",
+  "@detailsDate": {
+    "description": "Transaction details: Date"
+  },
+  "detailsPayment": "Ark payment",
+  "@detailsPayment": {
+    "description": "Transaction details: Ark payment"
+  },
+  "detailsPaymentSent": "Ark payment sent",
+  "@detailsPaymentSent": {
+    "description": "Transaction details: Ark payment sent"
+  },
+  "detailsExpectedCredit": "Expected credit",
+  "@detailsExpectedCredit": {
+    "description": "A label in transaction details"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Identifier sheet action: share the full value."
+  },
+  "detailsViewInExplorer": "View in explorer",
+  "@detailsViewInExplorer": {
+    "description": "Address identifier sheet action: view in a block explorer."
+  },
+  "sendReviewFees": "Fees",
+  "@sendReviewFees": {
+    "description": "Confirmation: label for the fee breakdown link"
+  },
+  "sendTotalDebited": "Total debit",
+  "@sendTotalDebited": {
+    "description": "Confirmation: total amount debited from the source wallet"
+  },
+  "txDetailsFeeDetails": "Fee details",
+  "@txDetailsFeeDetails": {
+    "description": "Confirmation: title of the fee breakdown sheet"
+  },
+  "txDetailsTotalFees": "Total fees",
+  "@txDetailsTotalFees": {
+    "description": "Confirmation: sum of the payment fees"
+  },
+  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
+  "@txDetailsFeeExplanation": {
+    "description": "Confirmation: explains that the fees shown belong to this payment"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of an Ark payment"
   }
 }

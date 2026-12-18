@@ -4,6 +4,7 @@ import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart'
 import 'package:bull_ark/src/domain/usecases/quote_ark_operation_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
 import 'package:bull_ark/src/views/ark_operation_review_view.dart';
+import 'package:bull_ui/bull_ui.dart' show BullFeeSheet, Navigator;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -131,7 +132,7 @@ void main() {
         details(tester)['Confirmed reserve at risk (sats)'],
         'Unavailable',
       );
-      expect(details(tester)['Estimated fee (sats)'], '12');
+      expect(details(tester)['Fees'], '≈ −12 sats');
     },
   );
 
@@ -148,9 +149,15 @@ void main() {
         await r.load(q);
         await tester.pumpWidget(app(r.screen));
         await pumpState(tester);
-        expect(details(tester)['Fee rate (sat/vB)'], '2.5');
         expect(details(tester)['Confirmed reserve at risk (sats)'], '$reserve');
-        expect(details(tester)['Estimated fee (sats)'], '0');
+        expect(details(tester)['Fees'], '≈ 0 sats');
+        await tester.tap(find.bySemanticsLabel('Fees: ≈ 0 sats'));
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+        expect(sheet.total.label, 'Estimated fee (sats)');
+        expect(sheet.rows.last.value, '2.5');
+        Navigator.of(tester.element(find.byType(BullFeeSheet))).pop();
+        await tester.pumpAndSettle();
         expect(q.reserveOutpoints, isEmpty);
         expect(button(tester, 'Confirm').disabled, false);
         expect(r.client.calls, [

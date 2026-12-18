@@ -10,6 +10,7 @@ import 'data/auto_swap_settings_repository_impl.dart';
 import 'data/boltz_swap_repository.dart';
 import 'data/db/boltz_swaps_database.dart' show BoltzSwapsDatabase;
 import 'data/db/drift_swap_row_store.dart';
+import 'data/swap_claim_fee.dart';
 import 'data/swap_integrations.dart';
 import 'data/swap_route_setting_repository_impl.dart';
 import 'data/swap_server_setting_repository_impl.dart';
@@ -31,7 +32,7 @@ import 'domain/swap_watcher.dart';
 import 'log.dart';
 import 'swap_engine_switcher.dart';
 import 'switchable_swap_engine.dart';
-import 'util.dart' show SwapWalletInfo, SwapWalletTx, SwapsException;
+import 'util.dart' show SwapWalletInfo, SwapWalletTx;
 
 /// Automatic swap settings in the canonical swap store.
 ///
@@ -45,10 +46,13 @@ abstract interface class AutoSwapSettings {
     required LiquidNetwork network,
   });
 
+  /// [canCommit] may revoke the write until the store submits its transaction
+  /// for commit. A revoked write is a successful no-op.
   @useResult
   Future<Result<void, SwapsFailure>> saveAutoSwap(
     AutoSwap settings, {
     required LiquidNetwork network,
+    bool Function()? canCommit,
   });
 }
 
@@ -159,11 +163,11 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
                 final Network network = isLiquid
                     ? LiquidNetwork.fromName(environment.name)
                     : BitcoinNetwork.fromName(environment.name);
-                return switch (await fees.estimate(network)) {
-                  Ok(:final value) =>
-                    value.toAbsolute(txSize).fastest.value.toInt(),
-                  Err() => throw SwapsException('Fee estimation unavailable'),
-                };
+                return estimateSwapClaimFee(
+                  fees,
+                  network: network,
+                  txSize: txSize,
+                );
               },
           wallets: ({required environment}) => wallets(environment),
           swapMasterKeySource: keySource.swapMasterKey,
@@ -271,12 +275,17 @@ final class Swaps implements SwapServerSettings, AutoSwapSettings, SwapRouting {
   Future<Result<void, SwapsFailure>> saveAutoSwap(
     AutoSwap settings, {
     required LiquidNetwork network,
+    bool Function()? canCommit,
   }) async {
     if (settings.violation != null) {
       return const Err(SwapsInvalidAutoSwapSettingsFailure());
     }
     try {
-      await _autoSwap.updateAutoSwapParams(network, settings);
+      await _autoSwap.updateAutoSwapParams(
+        network,
+        settings,
+        canCommit: canCommit,
+      );
       return const Ok(null);
     } on SwapsFailure catch (failure) {
       return Err(failure);

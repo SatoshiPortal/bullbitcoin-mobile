@@ -16,6 +16,9 @@ class SettingsSearchView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SettingsSearchPage(
+    onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+        ? () => Navigator.maybePop(context)
+        : null,
     hint: labels.searchHint,
     startTyping: labels.searchStartTyping,
     noResults: labels.searchNoResults,

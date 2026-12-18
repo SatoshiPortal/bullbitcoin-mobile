@@ -7,14 +7,16 @@ import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/quote_ark_operation_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/ark_amount.dart';
 import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullDetailsTable,
+        BullAmountHero,
+        BullAmountSign,
+        BullCopyValue,
         BullDetailsTableItem,
+        BullTextLink,
         BullTopBar,
         SingleChildScrollView,
         ValueKey,
@@ -99,17 +101,26 @@ class Rig {
 }
 
 BullButton button(WidgetTester tester, String label) {
-  final finder = find.widgetWithText(BullButton, label);
+  final finder = actionFinder(label);
   expect(finder, findsOneWidget, reason: 'Expected explicit $label action');
   return tester.widget<BullButton>(finder);
 }
 
+Finder actionFinder(String label) => find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == label,
+);
+
 Map<String, String?> details(WidgetTester tester) => {
-  for (final table in tester.widgetList<BullDetailsTable>(
-    find.byType(BullDetailsTable),
+  for (final item in tester.widgetList<BullDetailsTableItem>(
+    find.byType(BullDetailsTableItem),
   ))
-    for (final item in table.items.whereType<BullDetailsTableItem>())
-      item.label: item.displayValue,
+    item.label:
+        item.displayValue ??
+        switch (item.displayWidget) {
+          BullCopyValue(:final value) => value,
+          BullTextLink(:final text) => text,
+          _ => null,
+        },
 };
 
 // Drain asynchronous Cubit delivery before rendering its scheduled frame.
@@ -160,13 +171,16 @@ void main() {
     await tester.pumpWidget(app(r.screen));
     await pumpState(tester);
     expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Send');
-    expect(find.text('Confirm Send'), findsOneWidget);
+    final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+    expect(
+      (hero.amount, hero.sign, hero.status),
+      ('900', BullAmountSign.debit, null),
+    );
     expect(details(tester), {
       'From': 'Ark',
-      'To': 'reviewed-destination',
-      'Amount': '900 sats',
-      'Network fees': '100 sats',
-      'Total': '1,000 sats',
+      'To': 'reviewe…ination',
+      'Fees': '−100 sats',
+      'Total debit': '−1,000 sats',
     });
     expect(button(tester, 'Confirm').disabled, false);
     expect(r.client.calls, ['quote']);
@@ -180,8 +194,7 @@ void main() {
       await tester.pumpWidget(app(r.screen));
       await pumpState(tester);
       expect(button(tester, 'Confirm').disabled, true);
-      expect(find.text('900 sats'), findsNothing);
-      expect(find.byType(ArkFiatAmount), findsNothing);
+      expect(find.byType(BullAmountHero), findsNothing);
       expect(details(tester)['Net amount (sats)'], '900');
       button(tester, 'Confirm').onPressed();
       await pumpState(tester);
@@ -201,9 +214,12 @@ void main() {
       await r.ready();
       await tester.pumpWidget(app(r.screen));
       await pumpState(tester);
-      expect(find.text('900 sats'), findsOneWidget);
-      expect(details(tester)['Net amount (sats)'], '900');
-      final footer = find.widgetWithText(BullButton, 'Confirm');
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(
+        (hero.amount, hero.unit, hero.sign),
+        ('900', 'sats', BullAmountSign.none),
+      );
+      final footer = actionFinder('Confirm');
       final header = find.byType(BullTopBar);
       final headerY = tester.getTopLeft(header).dy;
       final footerY = tester.getTopLeft(footer).dy;
@@ -254,11 +270,9 @@ void main() {
         ),
       );
       await pumpState(tester);
-      final equivalent = tester.widget<ArkFiatAmount>(
-        find.byType(ArkFiatAmount),
-      );
-      expect(equivalent.amount, Sats.fromInt(900));
-      expect(equivalent.price, matches ? price : isNull);
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(hero.amount, '900');
+      expect(hero.fiat, matches ? isNotNull : isNull);
       expect(r.client.calls, ['quote']);
     }
   });
@@ -358,7 +372,7 @@ void main() {
       reply.complete(Ok(reviewed(r.cubit.account)));
       await requested;
       await pumpState(tester);
-      expect(find.widgetWithText(BullButton, 'Confirm'), findsOneWidget);
+      expect(actionFinder('Confirm'), findsOneWidget);
       expect(r.client.calls, ['quote']);
     },
   );
@@ -371,10 +385,9 @@ void main() {
       await pumpState(tester);
       expect(r.client.calls, ['quote']);
       expect(details(tester), {
-        'Amount in sats': '1000',
-        'Fee (sats)': '100',
-        'Net amount (sats)': '900',
-        'Payment address or BOLT11 invoice': 'reviewed-destination',
+        'Amount in sats': '1,000 sats',
+        'Fees': '−100 sats',
+        'Payment address or BOLT11 invoice': 'reviewe…ination',
         'Identifier': 'selected-vtxo',
       });
     },
@@ -457,7 +470,7 @@ void main() {
       reply.complete(Ok(reviewed(r.cubit.account)));
       await pumpState(tester);
       expect(r.ids, 0);
-      expect(find.widgetWithText(BullButton, 'Confirm'), findsOneWidget);
+      expect(actionFinder('Confirm'), findsOneWidget);
     },
   );
   for (final sameAccount in [false, true]) {

@@ -3,6 +3,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 class SwapRestoreFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -22,9 +23,9 @@ class SwapRestoreFrame extends StatelessWidget {
       allTitle: 'All swaps',
       recoverable: [
         SwapRestoreRowData(
-          kind: 'Cross Chain',
+          kind: 'Cross-chain',
           shortId: 'demo-btc-liq…',
-          detail: '124,081 sats · 2026-12-01',
+          detail: '${FormatAmount.sats(124081)} · 2026-12-01',
           completedLabel: 'Completed',
           onRescue: () => AtlasLink.open(context, 'move-swap-rescue'),
         ),

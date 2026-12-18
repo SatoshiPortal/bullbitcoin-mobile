@@ -2,7 +2,6 @@ import 'package:all_seed_view/testing.dart';
 import 'package:all_seed_view/setup.dart';
 import 'package:swaps/swaps.dart';
 import 'package:backups/testing.dart';
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -10,7 +9,7 @@ import 'dart:io';
 import '../../../../support/inventory_fixture.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFadingLinearProgress, BullPinPad;
+    show BullBrandAssets, BullButton, BullFadingLinearProgress, BullPinPad;
 
 import 'package:access/access.dart';
 import 'package:access/setup.dart';
@@ -238,7 +237,7 @@ void main() {
                 screen ??
                 VerifyMnemonicView(
                   onTestSucceeded: (_) {},
-                  successImage: AssetImage(Assets.animations.successTick.path),
+                  successImage: BullBrandAssets.success,
                 ),
           ),
         ),
@@ -297,7 +296,7 @@ void main() {
       tester,
       screen: ShowMnemonicView(
         onTestSucceeded: (_) {},
-        successImage: AssetImage(Assets.animations.successTick.path),
+        successImage: BullBrandAssets.success,
       ),
     );
     await tester.pump();
@@ -485,7 +484,7 @@ void main() {
         home: BlocProvider<TestWalletBackupBloc>.value(
           value: bloc,
           child: ShowMnemonicView(
-            successImage: AssetImage(Assets.animations.successTick.path),
+            successImage: BullBrandAssets.success,
             onTestSucceeded: (_) {},
           ),
         ),
@@ -789,7 +788,7 @@ void main() {
 
   Widget showScreen() => ShowMnemonicView(
     onTestSucceeded: (_) {},
-    successImage: AssetImage(Assets.animations.successTick.path),
+    successImage: BullBrandAssets.success,
   );
 
   testWidgets('backup screen ends the spinner when the wallets fail to load', (

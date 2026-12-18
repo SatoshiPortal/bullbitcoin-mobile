@@ -10,7 +10,7 @@ import '../settings_menu.dart';
 /// Resolves the menu and its labels from the current context, filters the rows
 /// that belong on the home screen and renders the presentational
 /// [SettingsHubPage]. The service-health stream stays here, so an update
-/// repaints one glyph instead of the whole menu.
+/// repaints one status label instead of the whole menu.
 class AllSettingsView extends StatefulWidget {
   final Stream<SettingsServiceHealth> Function() watchServiceHealth;
   final SettingsMenu Function(BuildContext) menuOf;
@@ -41,25 +41,28 @@ class _AllSettingsViewState extends State<AllSettingsView> {
       title: labels.title,
       searchHint: labels.searchHint,
       onSearch: () => widget.openSearch(context),
+      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+          ? () => Navigator.maybePop(context)
+          : null,
       entries: [
         for (final item in menu.entries.where((item) => item.showOnHome))
           SettingsHubEntry(
             title: item.title,
             icon: item.icon,
             isSuperuser: item.isSuperuser,
-            leading:
-                item.homeIcon ??
-                (item.indicatesServiceHealth
-                    ? _ServiceHealthIcon(
-                        icon: item.icon,
-                        health: _serviceHealth,
-                      )
-                    : null),
+            leading: item.homeIcon,
+            status: item.indicatesServiceHealth && item.homeIcon == null
+                ? _ServiceHealthLabel(health: _serviceHealth, labels: labels)
+                : switch (item.homeStatus) {
+                    final status? => SettingsInlineLabel(status),
+                    null => null,
+                  },
             onTap: () => item.open(context),
           ),
       ],
       appVersion: appVersion,
       appVersionLabel: labels.appVersionLabel,
+      copyVersionLabel: labels.copyVersionLabel,
       onCopyVersion: appVersion == null
           ? null
           : () => Clipboard.setData(ClipboardData(text: appVersion)),
@@ -67,25 +70,22 @@ class _AllSettingsViewState extends State<AllSettingsView> {
   }
 }
 
-/// Colours the service-status glyph from its own subscription, so a health
-/// update repaints this icon alone instead of rebuilding the whole menu
+/// Updates the status copy from its own subscription, so a health
+/// update repaints this label alone instead of rebuilding the whole menu
 /// (registry + every entry) on the frame that carries the update.
-class _ServiceHealthIcon extends StatelessWidget {
-  final IconData icon;
+class _ServiceHealthLabel extends StatelessWidget {
   final Stream<SettingsServiceHealth> health;
+  final SettingsLabels labels;
 
-  const _ServiceHealthIcon({required this.icon, required this.health});
+  const _ServiceHealthLabel({required this.health, required this.labels});
 
   @override
   Widget build(BuildContext context) => StreamBuilder<SettingsServiceHealth>(
     stream: health,
-    builder: (context, snapshot) => SettingsHealthIcon(
-      icon: icon,
-      health: switch (snapshot.data) {
-        null || SettingsServiceHealth.checking => SettingsEntryHealth.checking,
-        SettingsServiceHealth.healthy => SettingsEntryHealth.healthy,
-        SettingsServiceHealth.unhealthy => SettingsEntryHealth.unhealthy,
-      },
-    ),
+    builder: (context, snapshot) => SettingsInlineLabel(switch (snapshot.data) {
+      null || SettingsServiceHealth.checking => labels.healthChecking,
+      SettingsServiceHealth.healthy => labels.healthOperational,
+      SettingsServiceHealth.unhealthy => labels.healthDegraded,
+    }),
   );
 }

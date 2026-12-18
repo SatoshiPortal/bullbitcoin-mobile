@@ -153,5 +153,19 @@
   "receiveErrorNoteNotSaved": "Vaši poznámku nebylo možné uložit. Zkuste to prosím znovu.",
   "receiveErrorAddressUnavailable": "Nepodařilo se připravit přijímací adresu. Zkuste to prosím znovu.",
   "receiveErrorBroadcastOriginal": "Transakci se nepodařilo odeslat. Zkontrolujte připojení k internetu a zkuste to znovu.",
-  "copiedToClipboard": "Zkopírováno do schránky"
+  "copiedToClipboard": "Zkopírováno do schránky",
+  "receiveMoreOptions": "Další možnosti",
+  "detailsShare": "Sdílet",
+  "detailsViewInExplorer": "Zobrazit v prohlížeči",
+  "receiveCopyAddress": "Kopírovat adresu",
+  "receiveCopyInvoice": "Kopírovat fakturu",
+  "receiveAmountPrompt": "Kolik chceš přijmout?",
+  "receiveAddressNumber": "Adresa č. {index}",
+  "receiveFewerOptions": "Méně možností",
+  "receiveEdit": "Upravit",
+  "receiveSwapId": "ID swapu",
+  "receiveAddAmount": "Přidat částku",
+  "receiveRequestAmount": "Požádat o částku",
+  "receiveDone": "Hotovo",
+  "receiveQrCode": "QR kód"
 }

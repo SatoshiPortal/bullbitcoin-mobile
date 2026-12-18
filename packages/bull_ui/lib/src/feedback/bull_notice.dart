@@ -40,6 +40,7 @@ class BullNotice extends StatelessWidget {
     this.icon,
     this.action,
     this.onTap,
+    this.tinted = false,
   }) : assert(
          action == null || onTap == null,
          'Pass either an embedded action widget or a whole-card onTap, not both',
@@ -64,6 +65,9 @@ class BullNotice extends StatelessWidget {
   /// Makes the entire notice tappable when no embedded [action] is supplied.
   final VoidCallback? onTap;
 
+  /// Gives warning and error notices a semantic container background.
+  final bool tinted;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -73,11 +77,18 @@ class BullNotice extends StatelessWidget {
     // bar coloured by the tone, no fill, ink text); `ink` is the filled ink
     // block (prototype `.notice`), which inverts with the theme.
     final block = tone == BullNoticeTone.ink;
+    final wash = !tinted
+        ? null
+        : switch (tone) {
+            BullNoticeTone.warning => colors.warningContainer,
+            BullNoticeTone.error => colors.errorContainer,
+            _ => null,
+          };
     final accent = switch (tone) {
       BullNoticeTone.neutral => colors.outline,
       BullNoticeTone.info => colors.info,
       BullNoticeTone.warning => colors.warning,
-      BullNoticeTone.error => colors.primaryText,
+      BullNoticeTone.error => wash == null ? colors.primaryText : colors.error,
       BullNoticeTone.success => colors.success,
       BullNoticeTone.ink => colors.background,
     };
@@ -112,11 +123,15 @@ class BullNotice extends StatelessWidget {
               ],
               Text(
                 body,
-                style: typography.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  height: 1.45,
-                  color: block ? bodyColor.withValues(alpha: 0.82) : bodyColor,
-                ),
+                style: wash != null
+                    ? typography.body.copyWith(color: bodyColor)
+                    : typography.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        height: 1.45,
+                        color: block
+                            ? bodyColor.withValues(alpha: 0.82)
+                            : bodyColor,
+                      ),
               ),
               if (action case final embedded?) ...[
                 const Gap(BullSpacing.sm),
@@ -134,6 +149,7 @@ class BullNotice extends StatelessWidget {
       decoration: block
           ? BoxDecoration(color: colors.text, borderRadius: radius)
           : BoxDecoration(
+              color: wash,
               border: BorderDirectional(
                 start: BorderSide(color: accent, width: BullSizes.noticeAccent),
               ),
@@ -145,6 +161,8 @@ class BullNotice extends StatelessWidget {
               BullSpacing.md,
               BullSpacing.sm,
             )
+          : wash != null
+          ? const EdgeInsets.all(BullSpacing.sm)
           : const EdgeInsetsDirectional.fromSTEB(
               BullSpacing.sm + BullSpacing.xs,
               BullSpacing.xs,

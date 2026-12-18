@@ -94,7 +94,7 @@
   "cancel": "Ghairi",
   "delete": "Futa",
   "save": "Hifadhi",
-  "statusCheckTitle": "Hali ya Huduma",
+  "statusCheckTitle": "Hali",
   "statusCheckLastChecked": "Iliangaliwa mara ya mwisho: {time}",
   "statusCheckOnline": "Mtandaoni",
   "statusCheckOffline": "Nje ya Mtandao",

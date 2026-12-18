@@ -61,5 +61,6 @@
   "paymentTitleExit": "Salida",
   "setupHeader": "Configurar",
   "setupStorageChip": "ALMACENAMIENTO",
-  "setupWalletChip": "CARTERA"
+  "setupWalletChip": "CARTERA",
+  "amountFlipTo": "Introducir el importe en {currency}"
 }

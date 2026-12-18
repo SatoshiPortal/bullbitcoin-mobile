@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'generated/l10n/settings_localizations.dart';
 
 export 'generated/l10n/settings_localizations.dart';
+export 'src/developer_switches.dart' show DeveloperSwitchesScope;
 export 'src/presentation/settings_search.dart' show searchSettings;
 export 'src/data/background_preferences_repository_impl.dart';
 export 'src/data/payjoin_disclaimer_repository_impl.dart';
@@ -22,6 +23,7 @@ export 'src/domain/usecases/mark_payjoin_disclaimer_shown_usecase.dart';
 export 'src/domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 export 'src/domain/usecases/set_active_network_usecase.dart';
 export 'src/domain/usecases/set_amount_input_mode_usecase.dart';
+export 'src/domain/usecases/set_ark_experimental_usecase.dart';
 export 'src/domain/usecases/set_bitcoin_unit_usecase.dart';
 export 'src/domain/usecases/set_currency_usecase.dart';
 export 'src/domain/usecases/set_environment_usecase.dart';
@@ -49,6 +51,7 @@ export 'src/views/app_settings/permissions_view.dart';
 export 'src/views/bitcoin/payjoin_advanced_settings_view.dart';
 export 'src/views/bitcoin/payjoin_settings_view.dart';
 export 'src/views/bitcoin/wallet_settings_view.dart';
+export 'src/views/settings_destination_views.dart' show DangerZoneView;
 export 'src/settings_item.dart';
 export 'src/widgets/amount_input_mode_setting.dart';
 export 'src/widgets/dark_mode_switch.dart';
@@ -58,7 +61,6 @@ export 'src/widgets/error_reporting_switch.dart';
 export 'src/widgets/exchange_testnet_basic_auth_dialog.dart';
 export 'src/widgets/screen_capture_protection_switch.dart';
 export 'src/widgets/settings_failure_listener.dart';
-export 'src/widgets/superuser_tap_unlocker.dart';
 export 'src/widgets/testnet_mode_switch.dart';
 
 const settingsTestLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[

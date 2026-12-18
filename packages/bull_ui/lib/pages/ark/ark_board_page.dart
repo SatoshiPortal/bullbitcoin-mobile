@@ -1,13 +1,14 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages/ark/ark_review_facts.dart';
 
 final class ArkBoardData {
   final String title;
+  final String loadingLabel;
   final bool busy;
   final ArkBoardReviewData? review;
 
   const ArkBoardData({
     required this.title,
+    required this.loadingLabel,
     required this.busy,
     required this.review,
   });
@@ -16,7 +17,6 @@ final class ArkBoardData {
 class ArkBoardPage extends StatelessWidget {
   final ArkBoardData data;
   final List<Widget> facts;
-  final Widget? icon;
   final VoidCallback onBack;
   final VoidCallback? onConfirm;
 
@@ -24,7 +24,6 @@ class ArkBoardPage extends StatelessWidget {
     super.key,
     required this.data,
     required this.facts,
-    required this.icon,
     required this.onBack,
     required this.onConfirm,
   });
@@ -32,125 +31,63 @@ class ArkBoardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final review = data.review;
-    final bottom = review == null
-        ? null
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Like the app's confirm screens: why it was refused, in red, right
-              // above the button. Nothing was signed, so the user may try again.
-              if (review.failure case final failure? when !data.busy)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-                  child: Semantics(
+    return BullPageShell(
+      title: data.title,
+      onBack: onBack,
+      scrollable: review != null,
+      progress: BullFadingLinearProgress(
+        height: 3,
+        trigger: data.busy,
+        backgroundColor: context.bull.background,
+        foregroundColor: context.bull.primary,
+      ),
+      body: review == null
+          ? BullDetailsSkeleton(loadingLabel: data.loadingLabel, actionCount: 1)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BullAmountHero(
+                  amount: review.amount,
+                  unit: review.unit,
+                  sign: BullAmountSign.credit,
+                  fiat: review.fiat,
+                ),
+                const Gap(BullSpacing.lg),
+                BullDetailsTable(framed: false, items: facts),
+                if (review.failure case final failure? when !data.busy)
+                  Semantics(
                     liveRegion: true,
-                    child: BullText(
-                      failure,
-                      role: BullTextRole.body,
-                      fontWeight: FontWeight.w500,
-                      color: context.bull.error,
-                      textAlign: TextAlign.center,
-                      maxLines: 5,
+                    child: BullNotice(
+                      body: failure,
+                      tone: BullNoticeTone.warning,
+                      tinted: true,
                     ),
                   ),
-                ),
-              BullButton.primary(
-                // An expired review is priced again by the same button.
+              ],
+            ),
+      footer: review == null
+          ? null
+          : BullActionStack(
+              primary: BullStackAction(
                 label: review.confirm,
-                height: 56,
                 onPressed: onConfirm,
               ),
-            ],
-          );
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: bottom == null
-          ? null
-          : SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.lg,
-                  BullSpacing.sm,
-                  BullSpacing.lg,
-                  BullSpacing.lg,
-                ),
-                child: bottom,
-              ),
             ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BullSpacing.lg,
-                bottom: BullSpacing.sm,
-              ),
-              child: BullTopBar(
-                title: data.title,
-                titleWidget: Semantics(
-                  header: true,
-                  child: BullText(data.title, role: BullTextRole.subtitle),
-                ),
-                onBack: onBack,
-              ),
-            ),
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: data.busy,
-              backgroundColor: context.bull.background,
-              foregroundColor: context.bull.primary,
-            ),
-            Expanded(child: _body(review)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _body(ArkBoardReviewData? review) {
-    if (review == null) {
-      return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [BullLoader.large()],
-        ),
-      );
-    }
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.md,
-        BullSpacing.lg,
-        BullSpacing.md,
-        BullSpacing.lg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ArkReviewHeader(
-            title: review.title,
-            amount: review.amount,
-            icon: icon,
-          ),
-          const Gap(BullSpacing.xl),
-          ArkReviewFacts(children: facts),
-        ],
-      ),
     );
   }
 }
 
 final class ArkBoardReviewData {
-  final String title;
   final String amount;
+  final String unit;
+  final String? fiat;
   final String confirm;
   final String? failure;
 
   const ArkBoardReviewData({
-    required this.title,
     required this.amount,
+    required this.unit,
+    this.fiat,
     required this.confirm,
     required this.failure,
   });

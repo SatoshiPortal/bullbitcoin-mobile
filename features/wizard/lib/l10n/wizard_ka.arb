@@ -40,5 +40,7 @@
   "wizardServerWrongNetwork": "ეს სერვერი Bitcoin-ის სხვა ქსელშია.",
   "wizardServerNotElectrum": "როგორც ჩანს, ეს Electrum-ის სერვერი არ არის.",
   "wizardServerNotMempool": "როგორც ჩანს, ეს Mempool-ის სერვერი არ არის.",
-  "wizardServerTimedOut": "სერვერმა დროულად არ უპასუხა. სცადეთ ხელახლა."
+  "wizardServerTimedOut": "სერვერმა დროულად არ უპასუხა. სცადეთ ხელახლა.",
+  "wizardDataBackupTitle": "მეტამონაცემთა სარეზერვო ასლი",
+  "wizardDataBackupDetail": "გთავაზობთ მეტამონაცემთა სარეზერვო ასლს და თქვენი მეტამონაცემების დაშიფრულ საცავში შენახვას. ექსპერიმენტული."
 }

@@ -2,11 +2,10 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bitcoin_price/src/l10n/bitcoin_price_localizations_x.dart';
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
-
-import 'fiat_amount_text.dart';
 
 class HomeFiatBalance extends StatelessWidget {
   const HomeFiatBalance({
@@ -44,46 +43,24 @@ class HomeFiatBalance extends StatelessWidget {
         : SupportedCurrency.codes;
     final currentCurrency = priceState.amountDisplay?.currencyCode ?? 'CAD';
 
-    Widget picker(Widget child) => BullPickerMenu<String>(
+    return WalletFiatBalance(
+      formattedAmount: showSkeleton
+          ? null
+          : priceState.calculateFiatPrice(balanceSat),
+      hideAmounts:
+          forceHideAmounts || (priceState.amountDisplay?.hideAmounts ?? true),
       tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
-      value: currentCurrency,
-      items: [
+      currency: currentCurrency,
+      currencies: [
         for (final code in currencies)
-          BullPickerItem(
-            value: code,
+          (
+            code: code,
             label: '${SupportedCurrency.tryFromCode(code)?.flag ?? ''} $code',
           ),
       ],
-      onChanged: (picked) {
-        if (picked == currentCurrency) return;
-        onCurrencyChanged(context, picked);
-      },
-      child: child,
-    );
-
-    final amount = showSkeleton
-        ? const _HomeFiatBalanceSkeleton()
-        : FiatAmountText(
-            formattedAmount: priceState.calculateFiatPrice(balanceSat),
-            hideAmounts:
-                forceHideAmounts ||
-                (priceState.amountDisplay?.hideAmounts ?? true),
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-            color: context.bull.onPrimary,
-          );
-    return picker(
-      frameBuilder?.call(context, amount) ??
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.bullShapes.button),
-              border: Border.all(
-                color: context.bull.border.withValues(alpha: 0.3),
-              ),
-              color: context.bull.border.withValues(alpha: 0.3),
-            ),
-            child: amount,
-          ),
+      onCurrencyChanged: (picked) => onCurrencyChanged(context, picked),
+      loading: showSkeleton ? const _HomeFiatBalanceSkeleton() : null,
+      frameBuilder: frameBuilder,
     );
   }
 }

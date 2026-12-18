@@ -4,7 +4,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullHeaderBackground,
-        BullQuickActionBar,
+        BullShortcutBar,
         BullShimmerBox,
         BullTypographyX,
         Gap;
@@ -49,13 +49,13 @@ class WalletHomeTopSection extends StatelessWidget {
   /// Distance from the top of the dark area down to the balance.
   static const double _balanceTopSpacing = 112;
 
-  /// Backdrop kept visible between the balance and the quick actions card.
+  /// Backdrop kept visible between the balance and the shortcuts card.
   static const double _actionsTopSpacing = 25;
 
-  /// How far the quick actions card hangs below the background: half of it
+  /// How far the shortcuts card hangs below the background: half of it
   /// straddles the bottom edge, while the balance above is never covered.
   static double _actionsOverhang(BuildContext context) =>
-      BullQuickActionBar.heightOf(context) / 2;
+      BullShortcutBar.heightOf(context) / 2;
 
   /// Minimum height of the background image; anything painted behind this
   /// section must stay within it.

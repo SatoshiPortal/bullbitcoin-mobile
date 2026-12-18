@@ -254,7 +254,7 @@ class WidgetStyles {
   ) {
     final shapes = context.bullShapes;
     return InputDecoration(
-      fillColor: context.appColors.surface,
+      fillColor: context.appColors.cardBackground,
       filled: true,
       hintText: hintText,
       hintStyle: context.bullType.body.copyWith(

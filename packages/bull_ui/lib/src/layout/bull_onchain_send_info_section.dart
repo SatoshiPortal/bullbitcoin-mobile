@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/bull_switch.dart';
-import '../data_display/bull_payment_confirmation.dart';
 import '../data_display/bull_text.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_typography.dart';
@@ -50,8 +49,15 @@ class BullOnchainSendInfoSection extends StatelessWidget {
   final ValueChanged<bool>? _onPayjoinToggleChanged;
   final String _note;
   Widget _divider(BuildContext context) {
-    return Container(height: 1, color: context.bull.border);
+    return Container(height: 1, color: context.bull.outlineVariant);
   }
+
+  /// Prototype `.kv` values: ink, bold, tabular figures.
+  TextStyle _value(BuildContext context) => context.bullType.label.copyWith(
+    fontWeight: FontWeight.w700,
+    color: context.bull.text,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -60,16 +66,16 @@ class BullOnchainSendInfoSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          BullConfirmationRow(
+          _Fact(
             title: labels.from,
             details: BullText(
               _sendWalletLabel,
-              style: context.bullType.body.copyWith(color: context.bull.text),
+              style: _value(context),
               textAlign: .end,
             ),
           ),
           _divider(context),
-          BullConfirmationRow(
+          _Fact(
             title: labels.to,
             verticalPadding: 0,
             details: Semantics(
@@ -77,30 +83,23 @@ class BullOnchainSendInfoSection extends StatelessWidget {
               button: true,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
-                child: addressBuilder(
-                  context.bullType.body,
-                  context.bull.secondary,
-                ),
+                child: addressBuilder(context.bullType.mono, context.bull.text),
               ),
             ),
           ),
           if (_isToSelf) ...[
             _divider(context),
-            BullConfirmationRow(
+            _Fact(
               title: labels.selfTransfer,
               details: Align(
                 alignment: Alignment.centerRight,
-                child: Icon(
-                  Icons.check,
-                  color: context.bull.secondary,
-                  size: 20,
-                ),
+                child: Icon(Icons.check, color: context.bull.text, size: 20),
               ),
             ),
           ],
           if (_payjoinToggleValue != null) ...[
             _divider(context),
-            BullConfirmationRow(
+            _Fact(
               title: labels.payjoin,
               verticalPadding: 0,
               details: Align(
@@ -123,27 +122,18 @@ class BullOnchainSendInfoSection extends StatelessWidget {
           ],
           if (_note.isNotEmpty) ...[
             _divider(context),
-            BullConfirmationRow(
+            _Fact(
               title: labels.note,
-              details: BullText(
-                _note,
-                style: context.bullType.body.copyWith(color: context.bull.text),
-                textAlign: .end,
-              ),
+              details: BullText(_note, style: _value(context), textAlign: .end),
             ),
           ],
           _divider(context),
-          BullConfirmationRow(
+          _Fact(
             title: labels.amount,
             details: Column(
               crossAxisAlignment: .end,
               children: [
-                BullText(
-                  _formattedBitcoinAmount,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.text,
-                  ),
-                ),
+                BullText(_formattedBitcoinAmount, style: _value(context)),
                 BullText(
                   _formattedFiatEquivalent,
                   style: context.bullType.caption.copyWith(
@@ -154,17 +144,17 @@ class BullOnchainSendInfoSection extends StatelessWidget {
             ),
           ),
           _divider(context),
-          BullConfirmationRow(
+          _Fact(
             title: labels.networkFee,
             details: BullText(
               _absoluteFees,
-              style: context.bullType.body.copyWith(color: context.bull.text),
+              style: _value(context),
               textAlign: .end,
             ),
           ),
           _divider(context),
           if (_onFeePriorityTap != null)
-            BullConfirmationRow(
+            _Fact(
               title: labels.feePriority,
               verticalPadding: 0,
               details: Semantics(
@@ -203,4 +193,38 @@ class BullOnchainSendInfoSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A review fact (prototype `.kv`): muted label left, value right.
+class _Fact extends StatelessWidget {
+  const _Fact({
+    required this.title,
+    required this.details,
+    this.verticalPadding = 10,
+  });
+
+  final String title;
+  final Widget details;
+  final double verticalPadding;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 44),
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: verticalPadding),
+      child: Row(
+        children: [
+          BullText(
+            title,
+            style: context.bullType.label.copyWith(
+              fontWeight: FontWeight.w400,
+              color: context.bull.textMuted,
+            ),
+          ),
+          const Gap(24),
+          Expanded(child: details),
+        ],
+      ),
+    ),
+  );
 }

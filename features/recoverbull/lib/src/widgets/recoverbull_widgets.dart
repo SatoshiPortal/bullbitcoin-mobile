@@ -80,26 +80,34 @@ class RecoverBullStatusView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bull.surface,
-      body: BullStackedPage(
-        bottomChild: BullButton.secondary(label: buttonText, onPressed: onTap),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: Column(
-                children: [
-                  RecoverBullProgress(
-                    isLoading: false,
-                    title: title,
-                    description: description,
+      backgroundColor: context.bull.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  child: Column(
+                    children: [
+                      RecoverBullProgress(
+                        isLoading: false,
+                        title: title,
+                        description: description,
+                      ),
+                      if (extras.isNotEmpty) ...[const Gap(16), ...extras],
+                      const Gap(30),
+                    ],
                   ),
-                  if (extras.isNotEmpty) ...[const Gap(16), ...extras],
-                  const Gap(30),
-                ],
+                ),
               ),
             ),
-          ),
+            // Pinned under the scrolling content, never over it.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: BullButton.secondary(label: buttonText, onPressed: onTap),
+            ),
+          ],
         ),
       ),
     );
@@ -227,8 +235,17 @@ extension VaultProviderPresentation on VaultProvider {
 /// Google Drive and custom location cards; iCloud is not offered.
 class VaultProviderSelector extends StatelessWidget {
   final void Function(VaultProvider provider) onProviderSelected;
+  final VaultProvider? selected;
+  final bool isChoice;
+  final bool folderAvailable;
 
-  const VaultProviderSelector({super.key, required this.onProviderSelected});
+  const VaultProviderSelector({
+    super.key,
+    required this.onProviderSelected,
+    this.selected,
+    this.isChoice = false,
+    this.folderAvailable = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,10 +255,25 @@ class VaultProviderSelector extends StatelessWidget {
         for (final provider in VaultProvider.values.where(
           (p) => p != VaultProvider.iCloud,
         )) ...[
-          _ProviderCard(
-            provider: provider,
-            onTap: () => onProviderSelected(provider),
-          ),
+          if (isChoice)
+            BullBackupOptionCard(
+              icon: Image(image: recoverBullAsset(provider.iconAsset)),
+              title: folderAvailable && provider == VaultProvider.customLocation
+                  ? context.loc.recoverbullOtherLocation
+                  : provider.displayName(context),
+              description:
+                  folderAvailable && provider == VaultProvider.customLocation
+                  ? context.loc.recoverbullFolderGuide
+                  : provider.description(context),
+              selected: selected == provider,
+              onTap: () => onProviderSelected(provider),
+            )
+          else
+            _ProviderCard(
+              provider: provider,
+              folderAvailable: folderAvailable,
+              onTap: () => onProviderSelected(provider),
+            ),
           const Gap(12),
         ],
       ],
@@ -252,8 +284,13 @@ class VaultProviderSelector extends StatelessWidget {
 class _ProviderCard extends StatefulWidget {
   final VaultProvider provider;
   final VoidCallback onTap;
+  final bool folderAvailable;
 
-  const _ProviderCard({required this.provider, required this.onTap});
+  const _ProviderCard({
+    required this.provider,
+    required this.onTap,
+    required this.folderAvailable,
+  });
 
   @override
   State<_ProviderCard> createState() => _ProviderCardState();
@@ -285,6 +322,9 @@ class _ProviderCardState extends State<_ProviderCard>
 
   @override
   Widget build(BuildContext context) {
+    final folder =
+        widget.folderAvailable &&
+        widget.provider == VaultProvider.customLocation;
     return ScaleTransition(
       scale: _scaleAnimation,
       child: Material(
@@ -321,14 +361,18 @@ class _ProviderCardState extends State<_ProviderCard>
                       crossAxisAlignment: .start,
                       children: [
                         BullText(
-                          widget.provider.displayName(context),
+                          folder
+                              ? context.loc.recoverbullOtherLocation
+                              : widget.provider.displayName(context),
                           style: context.bullType.subtitle.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         const Gap(10),
                         BullOptionsTag(
-                          text: widget.provider.description(context),
+                          text: folder
+                              ? context.loc.recoverbullFolderGuide
+                              : widget.provider.description(context),
                         ),
                       ],
                     ),

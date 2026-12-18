@@ -660,7 +660,6 @@
   "comingSoonDefaultMessage": "Esta función está actualmente en desarrollo y estará disponible pronto.",
   "featureComingSoonTitle": "Función próximamente",
   "okButton": "Aceptar",
-  "notLoggedInMessage": "Por favor, inicie sesión en su cuenta de Bull Bitcoin para acceder a la configuración de intercambio.",
   "loginButton": "INICIAR SESIÓN",
   "selectAmountTitle": "Seleccionar monto",
   "amountRequestedLabel": "Monto solicitado: {amount}",
@@ -1308,8 +1307,6 @@
   "coreScreensSendNetworkFeeLabel": "Tarifa de red de envío",
   "coreScreensConfirmButton": "Confirmar",
   "save": "Guardar",
-  "logoutConfirmationCancel": "Cancelar",
-  "logoutConfirmationLogout": "Cerrar sesión",
   "autoswapInfoSettingsButton": "Configurar ajustes",
   "@autoswapInfoSettingsButton": {
     "description": "Secondary button to navigate to autoswap settings"
@@ -1607,7 +1604,6 @@
   "passphraseHide": "Ocultar frase de contraseña",
   "coreScreensOutputsExceedInputs": "Las salidas superan las entradas: esta transacción no es válida y la red la rechazará.",
   "exchangeAccessSettingsTitle": "BULL Exchange",
-  "exchangeAccessSettingsDescription": "Muestra Comprar, Vender y Pagar en la pantalla de inicio. Los intercambios siguen disponibles.",
   "exchangeAccessSignIn": "Iniciar sesión o crear una cuenta",
   "walletDiscoveryButton": "Buscar transacciones que faltan",
   "walletDiscoverySucceeded": "Escaneo de la billetera completado",

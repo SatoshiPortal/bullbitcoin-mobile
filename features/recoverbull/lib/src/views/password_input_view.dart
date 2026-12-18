@@ -11,6 +11,7 @@ import '../l10n/context_localizations.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
+import '../widgets/folder_vault_summary.dart';
 import 'fetch_vault_key_view.dart';
 import 'vault_provider_selection_view.dart';
 
@@ -228,6 +229,41 @@ class _PasswordInputViewState extends State<PasswordInputView>
                           child: Column(
                             crossAxisAlignment: .stretch,
                             children: [
+                              if (context.read<VaultFlowCubit>().hasReadFolder)
+                                FolderVaultSummary(
+                                  onChanged: _inputController.clear,
+                                ),
+                              if (flow == RecoverBullFlow.recoverVault &&
+                                  (context
+                                          .read<VaultFlowCubit>()
+                                          .offersDriveRestore ||
+                                      (_inputType != InputType.vaultKey &&
+                                          context
+                                              .read<VaultFlowCubit>()
+                                              .offersFolderRestore)))
+                                BullListRow(
+                                  title:
+                                      context.loc.recoverbullDriveRestoreSwitch,
+                                  subtitle:
+                                      context
+                                          .read<VaultFlowCubit>()
+                                          .hasReadFolder
+                                      ? null
+                                      : context
+                                            .loc
+                                            .recoverbullDriveRestoreSwitchDetail,
+                                  trailing: BullSwitch(
+                                    value: state.restoreDriveData,
+                                    semanticLabel: context
+                                        .loc
+                                        .recoverbullDriveRestoreSwitch,
+                                    onChanged: state.busy
+                                        ? null
+                                        : context
+                                              .read<VaultFlowCubit>()
+                                              .setRestoreDriveData,
+                                  ),
+                                ),
                               SizedBox(
                                 height: 50,
                                 child: Center(
@@ -410,11 +446,33 @@ class _PasswordInputViewState extends State<PasswordInputView>
                           ),
                         ),
                       ),
+                      // The prototype puts the action just above the keypad,
+                      // the keypad at the bottom of the screen.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: _inputType == InputType.pin ? 8 : 60,
+                        ),
+                        child: BullButton.primary(
+                          label: confirming
+                              ? context.loc.recoverbullConfirm
+                              : context.loc.recoverbullContinue,
+                          textStyle: context.bullType.subtitle.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          onPressed:
+                              (state.busy ||
+                                  (confirming &&
+                                      needsPassphraseAck &&
+                                      !_passphraseAccepted))
+                              ? null
+                              : () => _continue(flow, needsPassphraseAck),
+                        ),
+                      ),
                       if (_inputType == InputType.pin)
                         _gated(
                           context,
                           (_) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 40),
                             child: BullPinPad(
                               scrambleHint:
                                   context.loc.recoverbullScrambleKeypadHint,
@@ -432,25 +490,6 @@ class _PasswordInputViewState extends State<PasswordInputView>
                             ),
                           ),
                         ),
-                      if (_inputType == InputType.pin) const Gap(12),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 60),
-                        child: BullButton.primary(
-                          label: confirming
-                              ? context.loc.recoverbullConfirm
-                              : context.loc.recoverbullContinue,
-                          textStyle: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          onPressed:
-                              (state.busy ||
-                                  (confirming &&
-                                      needsPassphraseAck &&
-                                      !_passphraseAccepted))
-                              ? null
-                              : () => _continue(flow, needsPassphraseAck),
-                        ),
-                      ),
                     ],
                   ),
                 ),

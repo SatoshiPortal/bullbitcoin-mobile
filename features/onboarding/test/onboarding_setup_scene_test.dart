@@ -65,9 +65,7 @@ void main() {
       scanOnboardingWalletUsecase: _Scan(),
     );
     addTearDown(bloc.close);
-    await tester.pumpWidget(
-      host(bloc, const OnboardingSplash(loading: false, logo: SizedBox())),
-    );
+    await tester.pumpWidget(host(bloc, const OnboardingSplash(loading: false)));
     bloc.add(const OnboardingCreateNewWallet());
     await tester.pump();
     pending.complete(
@@ -151,9 +149,7 @@ void main() {
       scanOnboardingWalletUsecase: _Scan(),
     );
     addTearDown(bloc.close);
-    await tester.pumpWidget(
-      host(bloc, const OnboardingSplash(loading: false, logo: SizedBox())),
-    );
+    await tester.pumpWidget(host(bloc, const OnboardingSplash(loading: false)));
     bloc.add(const OnboardingCreateNewWallet());
     await tester.pump();
     await tester.pump();

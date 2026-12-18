@@ -43,32 +43,44 @@ class AutoSwapSettingsRepositoryImpl implements AutoSwapSettingsRepository {
   @override
   Future<void> updateAutoSwapParams(
     LiquidNetwork network,
-    AutoSwap params,
-  ) async {
+    AutoSwap params, {
+    bool Function()? canCommit,
+  }) async {
     final code = network.persistenceCode;
-    await _database.transaction(() async {
-      final existing = await (_database.select(
-        _database.autoSwap,
-      )..where((table) => table.network.equals(code))).getSingleOrNull();
-      final companion = AutoSwapCompanion(
-        id: existing == null ? const Value.absent() : Value(existing.id),
-        network: Value(code),
-        enabled: Value(params.enabled),
-        balanceThresholdSats: Value(params.balanceThresholdSats),
-        triggerBalanceSats: Value(params.triggerBalanceSats),
-        feeThresholdPercent: Value(params.feeThresholdPercent),
-        blockTillNextExecution: Value(params.blockTillNextExecution),
-        alwaysBlock: Value(params.alwaysBlock),
-        recipientWalletId: Value(params.recipientWalletId),
-        showWarning: Value(params.showWarning),
-      );
-      if (existing == null) {
-        await _database.into(_database.autoSwap).insert(companion);
-      } else {
-        await (_database.update(
+    try {
+      await _database.transaction(() async {
+        if (canCommit?.call() == false) return;
+        final existing = await (_database.select(
           _database.autoSwap,
-        )..where((table) => table.network.equals(code))).write(companion);
-      }
-    });
+        )..where((table) => table.network.equals(code))).getSingleOrNull();
+        if (canCommit?.call() == false) return;
+        final companion = AutoSwapCompanion(
+          id: existing == null ? const Value.absent() : Value(existing.id),
+          network: Value(code),
+          enabled: Value(params.enabled),
+          balanceThresholdSats: Value(params.balanceThresholdSats),
+          triggerBalanceSats: Value(params.triggerBalanceSats),
+          feeThresholdPercent: Value(params.feeThresholdPercent),
+          blockTillNextExecution: Value(params.blockTillNextExecution),
+          alwaysBlock: Value(params.alwaysBlock),
+          recipientWalletId: Value(params.recipientWalletId),
+          showWarning: Value(params.showWarning),
+        );
+        if (existing == null) {
+          await _database.into(_database.autoSwap).insert(companion);
+        } else {
+          await (_database.update(
+            _database.autoSwap,
+          )..where((table) => table.network.equals(code))).write(companion);
+        }
+        if (canCommit?.call() == false) throw const _AutoSwapWriteCancelled();
+      });
+    } on _AutoSwapWriteCancelled {
+      // Throwing inside the transaction rolls back the already-issued write.
+    }
   }
+}
+
+final class _AutoSwapWriteCancelled implements Exception {
+  const _AutoSwapWriteCancelled();
 }

@@ -10,12 +10,19 @@ import 'package:bull_pricer/bull_pricer.dart'
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullAmountHero,
+        BullAmountSign,
         BullAmountSnapshot,
+        BullCopyValue,
         BullButton,
+        BullDetailsTableItem,
+        BullFeeSheet,
+        BullIdentifierSheet,
         BullInputText,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
+        BullTextLink,
         SizedBox,
         ValueChanged,
         ValueKey,
@@ -37,6 +44,13 @@ Map<String, String> details(WidgetTester tester) => {
     find.byType(ArkReviewFact),
   ))
     fact.label: fact.value,
+  for (final row in tester.widgetList<BullDetailsTableItem>(
+    find.byType(BullDetailsTableItem),
+  ))
+    if (row.displayValue case final value?)
+      row.label: value
+    else if (row.displayWidget case BullTextLink(:final text))
+      row.label: text,
   for (final address in tester.widgetList<ArkReviewAddress>(
     find.byType(ArkReviewAddress),
   ))
@@ -49,7 +63,9 @@ Future<void> frame(WidgetTester tester) async {
 }
 
 BullButton action(WidgetTester tester, String label) {
-  final finder = find.widgetWithText(BullButton, label);
+  final finder = find.byWidgetPredicate(
+    (widget) => widget is BullButton && widget.label == label,
+  );
   expect(finder, findsOneWidget, reason: 'Explicit $label action');
   return tester.widget<BullButton>(finder);
 }
@@ -172,7 +188,7 @@ void main() {
     expect(r.client.calls.where((call) => call == 'submit').length, 1);
   });
 
-  testWidgets('a pending payment offers its status and details bar', (
+  testWidgets('a pending payment pins Details on Status without tabs', (
     tester,
   ) async {
     final r = PaymentRig();
@@ -199,8 +215,7 @@ void main() {
     action(tester, 'Confirm').onPressed();
     await frame(tester);
     expect(find.byType(BullPaymentTransition), findsOneWidget);
-    // The transition is the status view; the bar opens the facts beside it,
-    // and never a second button detour.
+    // The transition is the status view; Details is its only counterpart.
     final presentation = tester.widget<BullPaymentTransition>(
       find.byType(BullPaymentTransition),
     );
@@ -213,8 +228,8 @@ void main() {
       ),
     );
     expect(presentation.fiat, isNull);
-    expect(find.text('Status'), findsOneWidget);
-    expect(find.text('Details'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'DETAILS'), findsOneWidget);
     expect(find.text('View status'), findsNothing);
     expect(find.text('View details'), findsNothing);
     await tester.tapAt(const Offset(100, 100));
@@ -274,15 +289,16 @@ void main() {
         await frame(tester);
         action(tester, 'Confirm').onPressed();
         await frame(tester);
-        final transition = tester.widget<BullPaymentTransition>(
-          find.byType(BullPaymentTransition),
+        await tester.pump(const Duration(seconds: 2));
+        expect(
+          find.textContaining('~0.90 CAD', findRichText: true),
+          hasPrice && !hideAmounts ? findsOneWidget : findsNothing,
         );
-        expect(transition.fiat, hasPrice && !hideAmounts ? '~0.90 CAD' : null);
       },
     );
   }
 
-  testWidgets('the bar opens the payment facts beside its status', (
+  testWidgets('Details opens the payment facts and pins Status', (
     tester,
   ) async {
     final r = PaymentRig();
@@ -300,13 +316,20 @@ void main() {
     await frame(tester);
     action(tester, 'Confirm').onPressed();
     await frame(tester);
-    await tester.tap(find.text('Details'));
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
     await frame(tester);
     final facts = details(tester);
-    expect(facts['From'], 'Ark');
-    expect(facts['To'], destination);
-    expect(facts['Amount'], '900 sats');
-    expect(facts['Network fees'], '100 sats');
+    expect(facts['From wallet'], 'Ark');
+    expect(
+      tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+      destination,
+    );
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '900',
+    );
+    expect(find.widgetWithText(BullButton, 'STATUS'), findsOneWidget);
+    expect(find.text('−100 sats'), findsOneWidget);
     expect(facts['Status'], 'Pending');
     // The details' back returns to the status, without closing the flow.
     cancelAction(tester)();
@@ -365,11 +388,51 @@ void main() {
       expect(details(tester), {
         'From': 'Ark',
         'To': destination,
-        'Amount': '900 sats',
-        'Network fees': '100 sats',
+        'Fees': '−100 sats',
+        'Total debit': '−1,000 sats',
       });
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(
+        (hero.amount, hero.sign, hero.status),
+        ('900', BullAmountSign.debit, null),
+      );
+      expect(details(tester).keys, ['From', 'To', 'Fees', 'Total debit']);
+      expect(find.textContaining('+'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Fees: −100 sats'));
+      await tester.pumpAndSettle();
+      final fees = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(fees.title, 'Fee details');
+      expect(fees.rows.single.label, 'Network fees');
+      expect((fees.total.label, fees.total.value), ('Total fees', '−100 sats'));
       expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
       expect(r.ids, 0);
+    },
+  );
+
+  testWidgets(
+    'Ark recipient opens its full shareable address without an explorer',
+    (tester) async {
+      final r = PaymentRig();
+      await r.ready();
+      await tester.pumpWidget(app(page(r)));
+      await frame(tester);
+      final recipient = tester.widget<ArkReviewAddress>(
+        find.byType(ArkReviewAddress),
+      );
+      final addressLink = find.descendant(
+        of: find.byWidget(recipient),
+        matching: find.byType(BullTextLink),
+      );
+      expect(tester.getSize(addressLink).height, greaterThanOrEqualTo(48));
+      await tester.tap(addressLink);
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, destination);
+      expect(sheet.onShare, isNotNull);
+      expect(sheet.onExplorer, isNull);
+      expect(r.client.calls, ['quote']);
     },
   );
   testWidgets(
@@ -398,7 +461,11 @@ void main() {
       oldField('9999');
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentReview>());
-      expect(details(tester)['Amount'], '1,900 sats');
+      expect(
+        tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+        '1,900',
+      );
+      expect(details(tester)['Total debit'], '−2,000 sats');
       cancelAction(tester)();
       await frame(tester);
       expect(input(tester, 1).value, '2000');

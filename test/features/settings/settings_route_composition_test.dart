@@ -11,8 +11,8 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/router.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/bull_exchange.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
-import 'package:bull_quick_actions/setup.dart';
+import 'package:shortcuts/shortcuts.dart';
+import 'package:shortcuts/setup.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +23,7 @@ import 'package:network/network.dart' show NoDefaultWalletFailure;
 import 'package:network/testing.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:settings/settings.dart';
+import 'package:settings/testing.dart' show settingsTestLocalizationsDelegates;
 
 GoRoute _marker(String route) => GoRoute(
   name: route,
@@ -30,7 +31,16 @@ GoRoute _marker(String route) => GoRoute(
   builder: (_, _) => throw StateError('Unexpected build of $route'),
 );
 
-final class _Storage implements QuickActionsStorage {
+Iterable<(String?, String)> _registeredRoutes(
+  Iterable<RouteBase> routes,
+) sync* {
+  for (final route in routes) {
+    if (route is GoRoute) yield (route.name, route.path);
+    yield* _registeredRoutes(route.routes);
+  }
+}
+
+final class _Storage implements ShortcutsStorage {
   final reads = <String>[];
 
   @override
@@ -48,7 +58,41 @@ final class _Storage implements QuickActionsStorage {
 
 class _Consolidation extends Mock implements Consolidation {}
 
+class _LockedSettings extends Fake implements Settings {
+  @override
+  bool get isSuperuser => false;
+}
+
 void main() {
+  testWidgets('direct Danger Zone navigation redirects a locked user', (
+    tester,
+  ) async {
+    final hub = SettingsFeature.mount(
+      menuOf: (_) => (entries: [], appVersion: null),
+      settings: _LockedSettings.new,
+      status: networkStatusForTest(
+        () async => const Err(NoDefaultWalletFailure()),
+      ),
+      childRoutes: [],
+    );
+    final router = GoRouter(
+      initialLocation: '/settings/experimental-settings',
+      routes: [hub.route],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: settingsTestLocalizationsDelegates,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/settings');
+    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('DANGER ZONE'), findsNothing);
+  });
+
   for (final optional in [false, true]) {
     test(
       'Settings preserves the real route composition (options: $optional)',
@@ -62,24 +106,20 @@ void main() {
           homePath: '/',
           onExit: AppRouter.exitExchange,
           onOpenSettings: (_) {},
-          quickActions: (_) => const SizedBox.shrink(),
-          brandAssetPath: 'unused',
-          settingsAssetPath: 'unused',
+          shortcuts: (_) => const SizedBox.shrink(),
           settings: optional
               ? AppRouter.exchangeSettingsHost
               : ExchangeSettingsHost(
                   networkOf: (_) => null,
                   isSuperuser: (_) => false,
-                  title: (_) => '',
-                  signedOutMessage: (_) => '',
-                  onOpenRecipients: (_) {},
-                  onOpenTransactions: (_) {},
+                  onOpenRecipients: (_) async {},
+                  onOpenTransactions: (_) async {},
                 ),
         );
         final children = AppRouter.settingsChildren(
-          exchangeQuickActions: () =>
+          exchangeShortcuts: () =>
               fail('Unexpected Exchange Quick Actions resolution'),
-          quickActions: () =>
+          shortcuts: () =>
               throw StateError('Quick Actions resolved during mount'),
           priceRoutes: [_marker('price')],
           exchangeSettingsRoutes: exchange.settingsRoutes,
@@ -113,6 +153,12 @@ void main() {
         );
         expect((hub.route.name, hub.route.path), ('settings', '/settings'));
         expect(
+          _registeredRoutes(hub.route.routes),
+          containsAll(
+            SettingsRoute.values.map((route) => (route.routeName, route.path)),
+          ),
+        );
+        expect(
           hub.route.routes.cast<GoRoute>().map(
             (route) => (route.name, route.path),
           ),
@@ -122,13 +168,13 @@ void main() {
             ('payjoinSettings', 'payjoin-settings'),
             ('payjoinAdvancedSettings', 'payjoin-advanced-settings'),
             ('appSettings', 'app-settings'),
+            ('about', 'about'),
+            ('experimental', 'experimental-settings'),
             ('price', 'price'),
             ('quickActions', 'quick-actions'),
             ('exchangeQuickActions', 'exchange-quick-actions'),
-            if (optional) ...[
-              ('defaultWallets', 'exchange-bitcoin-wallets'),
-              ('exchangeAccess', 'exchange-access'),
-            ],
+            if (optional) ('defaultWallets', 'exchange-bitcoin-wallets'),
+            ('exchangeAccess', 'exchange-access'),
             ('home', 'exchange-settings'),
             ('security', 'exchange-security'),
             ('referrals', 'exchange-referrals'),
@@ -156,7 +202,7 @@ void main() {
   ) async {
     final storage = _Storage();
     var promptFactories = 0;
-    final owner = QuickActionsFeature.mount(
+    final owner = ShortcutsFeature.mount(
       storage: storage,
       warning: (_) {},
       isIOS: false,
@@ -170,11 +216,11 @@ void main() {
     addTearDown(owner.close);
     var resolutions = 0;
     final children = AppRouter.settingsChildren(
-      exchangeQuickActions: () =>
+      exchangeShortcuts: () =>
           fail('Unexpected Exchange Quick Actions resolution'),
-      quickActions: () {
+      shortcuts: () {
         resolutions++;
-        return owner.quickActions;
+        return owner.shortcuts;
       },
       priceRoutes: [],
       exchangeSettingsRoutes: [],
@@ -192,10 +238,10 @@ void main() {
           routes: [
             OverviewRouter.walletHomeRoute(
               arkHost: null,
-              quickActions: () => owner.quickActions,
+              shortcuts: () => owner.shortcuts,
               exchangePrompt: () => owner.exchangePrompt,
-              onQuickAction: (_, _) {},
-              onCustomizeQuickActions: AppRouter.customizeQuickActions,
+              onShortcut: (_, _) {},
+              onCustomizeShortcuts: AppRouter.customizeShortcuts,
               onActivateExchange: (_) {},
               watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
@@ -215,7 +261,7 @@ void main() {
     expect(promptFactories, 0);
     expect(storage.reads, isEmpty);
     await tester.runAsync(owner.preload);
-    final actions = owner.quickActions;
+    final actions = owner.shortcuts;
     expect(actions.state.initialized, isTrue);
     expect(promptFactories, 0);
     expect(storage.reads, ['quick_actions']);
@@ -255,7 +301,7 @@ void main() {
         child: MaterialApp.router(
           routerConfig: router,
           localizationsDelegates: const [
-            QuickActionsLocalizations.delegate,
+            ShortcutsLocalizations.delegate,
             bullUiLocalizationsDelegate,
             ...appLocalizationsDelegates,
           ],
@@ -270,23 +316,21 @@ void main() {
     expect(promptFactories, 0);
     router.goNamed(WalletRoute.walletHome.name);
     await tester.pumpAndSettle();
-    final home = tester.widget<WalletQuickActions>(
-      find.byType(WalletQuickActions),
-    );
-    expect(home.quickActions, same(actions));
+    final home = tester.widget<WalletShortcuts>(find.byType(WalletShortcuts));
+    expect(home.shortcuts, same(actions));
     expect(home.exchangePrompt, same(owner.exchangePrompt));
     expect(promptFactories, 1);
     await tester.longPress(find.text('Swap'));
     await tester.pumpAndSettle();
-    final screen = tester.widget<QuickActionsCustomizationView>(
-      find.byType(QuickActionsCustomizationView),
+    final screen = tester.widget<ShortcutsCustomizationView>(
+      find.byType(ShortcutsCustomizationView),
     );
     expect(screen.cubit, same(actions));
     expect(resolutions, greaterThanOrEqualTo(1));
     expect(
-      GoRouterState.of(
-        tester.element(find.byType(QuickActionsCustomizationView)),
-      ).uri.path,
+      GoRouterState.of(tester.element(find.byType(ShortcutsCustomizationView)))
+          .uri
+          .path,
       '/settings/quick-actions',
     );
     router.pop();

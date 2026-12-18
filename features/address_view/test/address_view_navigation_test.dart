@@ -1,5 +1,6 @@
 import 'package:address_view/address_view.dart';
 import 'package:address_view/routes.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -63,6 +64,7 @@ void main() {
       '/settings/wallet-details/wallet-1/addresses',
     );
     expect(router.state.pathParameters, {'walletId': 'wallet-1'});
+    expect(find.byType(AddressesPage), findsOneWidget);
     expect(find.text('This wallet could not be found.'), findsOneWidget);
     verifyZeroInteractions(native);
     expect(router.canPop(), isTrue);

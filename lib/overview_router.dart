@@ -3,10 +3,8 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
 import 'package:bull_ui/pages.dart';
-import 'package:bull_quick_actions/bull_quick_actions.dart';
+import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDisclosureLink;
 import 'package:coins/coins.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +15,6 @@ import 'package:overview/catalogue.dart';
 import 'package:overview/detail.dart';
 import 'package:overview/overview.dart';
 import 'package:overview/routes.dart';
-import 'package:primitives/primitives.dart' show NetworkCapability, Result;
 import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:receive/receive.dart';
 import 'package:receive/routes.dart';
@@ -37,9 +34,9 @@ import 'package:go_router/go_router.dart';
 abstract final class OverviewRouter {
   static GoRoute walletHomeRoute({
     required ArkForegroundHost? arkHost,
-    required QuickActionsCubit Function() quickActions,
-    required void Function(BuildContext, QuickAction) onQuickAction,
-    required void Function(BuildContext) onCustomizeQuickActions,
+    required ShortcutsCubit Function() shortcuts,
+    required void Function(BuildContext, Shortcut) onShortcut,
+    required void Function(BuildContext) onCustomizeShortcuts,
     required ExchangePromptCubit Function() exchangePrompt,
     required void Function(BuildContext) onActivateExchange,
     required int Function(BuildContext) watchUnreadSupportMessages,
@@ -65,10 +62,10 @@ abstract final class OverviewRouter {
                   required bool? hideAmounts,
                 }) => overviewHomeHeader(
                   context,
-                  actions: WalletQuickActions(
-                    quickActions: quickActions(),
-                    onAction: onQuickAction,
-                    onCustomize: onCustomizeQuickActions,
+                  actions: WalletShortcuts(
+                    shortcuts: shortcuts(),
+                    onAction: onShortcut,
+                    onCustomize: onCustomizeShortcuts,
                     exchangePrompt: exchangePrompt(),
                     onActivateExchange: onActivateExchange,
                     unreadSupportMessages: watchUnreadSupportMessages(context),
@@ -118,15 +115,20 @@ abstract final class OverviewRouter {
             onOpenSilent: () => SilentNavigation.openWallet(context),
             ark: (refresh, scope) {
               if (arkHost == null) return const SizedBox.shrink();
-              return NetworkCapabilityVisibility(
-                capability: NetworkCapability.ark,
-                child: ArkHomeCard(
-                  key: ValueKey(scope),
-                  host: arkHost,
-                  refresh: refresh,
-                  scope: scope,
-                  buildCard: overviewArkCard,
-                ),
+              final card = ArkHomeCard(
+                key: ValueKey(scope),
+                host: arkHost,
+                refresh: refresh,
+                scope: scope,
+                buildCard: overviewArkCard,
+              );
+              final availability = arkHost.availability;
+              if (availability == null) return card;
+              return ValueListenableBuilder(
+                valueListenable: availability,
+                builder: (_, enabled, child) =>
+                    enabled && child != null ? child : const SizedBox.shrink(),
+                child: card,
               );
             },
             bottomActions: OverviewWalletButtons.home(
@@ -205,18 +207,10 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     defaultLiquidLabel: context.loc.globalDefaultLiquidWalletLabel,
     unavailableMessage: context.loc.walletLoadFailed,
     home: locator<OverviewHomeController>(),
-    settings: IconButton(
-      tooltip: context.loc.settingsWalletSettingsTitle,
-      onPressed: () => SettingsNavigation.openWalletDetails(
-        context,
-        walletId: widget.walletId,
-      ),
-      icon: Image.asset(
-        Assets.icons.settingsLine.path,
-        width: 24,
-        height: 24,
-        color: context.appColors.onSurface,
-      ),
+    settingsTooltip: context.loc.settingsWalletSettingsTitle,
+    onSettings: () => SettingsNavigation.openWalletDetails(
+      context,
+      walletId: widget.walletId,
     ),
     scopeWalletHistory: widget.scopeWalletHistory,
     refreshPrice: (context) => BitcoinPriceFeature.refresh(context),
@@ -259,14 +253,14 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       syncCompletions: _syncCompletions,
       onOpen: (context, id) => widget.onOpenCoins(context, wallet.key),
     ),
-    liquidDisclosure: (context, wallet) => BullDisclosureLink(
+    liquidDisclosure: (context, wallet) => WalletLiquidDisclosure(
       label: context.loc.walletLiquidRiskDisclosureLabel,
       semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
       title: context.loc.liquidRiskDisclosureTitle,
       body: context.loc.liquidRiskDisclosureBody,
       closeLabel: context.loc.closeDialogButton,
     ),
-    history: (context, wallet) => const WalletDetailTxsList(sliver: true),
+    history: (context, wallet) => const WalletDetailTxsList(),
     receiveLabel: context.loc.walletButtonReceive,
     sendLabel: context.loc.walletButtonSend,
     onReceive: (target) => _openReceive(context, target),

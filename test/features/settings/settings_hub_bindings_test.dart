@@ -78,7 +78,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsNothing);
+    final exchangeHub = find.text('Exchange');
+    final accountSettings = find.text('Account settings');
+    final oldHubShortcut = find.textContaining(
+      RegExp(r'^account settings$', caseSensitive: false),
+    );
+    expect(exchangeHub, findsNothing);
 
     settingsChanges.add(
       const SettingsState(
@@ -90,32 +95,40 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsOneWidget);
+    expect(exchangeHub, findsOneWidget);
+    expect(oldHubShortcut, findsNothing);
 
     current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
     accessChanges.add(current);
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsNothing);
+    expect(exchangeHub, findsOneWidget);
+    expect(oldHubShortcut, findsNothing);
 
-    await tester.tap(find.byKey(const Key('settings-search-bar')));
+    await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('settings-search-field')),
       'account settings',
     );
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsNothing);
+    expect(accountSettings, findsNothing);
 
     current = const ExchangeAccessSignedIn(_testSession);
     accessChanges.add(current);
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsOneWidget);
+    expect(accountSettings, findsOneWidget);
 
     current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
     accessChanges.add(current);
     await tester.pumpAndSettle();
-    expect(find.text('Account Settings'), findsNothing);
+    expect(accountSettings, findsNothing);
     expect(find.text('account settings'), findsOneWidget);
+    final back = find.byTooltip('Back');
+    expect(back, findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/settings');
+    expect(find.byTooltip('Search settings'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -129,6 +129,7 @@ void main() {
       ],
       txid: 'self',
       outputs: outputs,
+      externalOutputs: const [],
       inputs: [owned('tlq1spent', 8527)],
       fee: BigInt.from(33),
       unblindedUrl: '',

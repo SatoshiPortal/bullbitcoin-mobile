@@ -23,6 +23,8 @@ import '../widgets/recoverbull_widgets.dart';
 import '../widgets/vault_animation.dart';
 import 'password_input_view.dart';
 import 'vault_completed_pages.dart';
+import 'vault_data_backup_notice.dart';
+import 'vault_data_restore_notice.dart';
 
 /// Recovery network, or null when the flow does not restore wallets.
 Result<BitcoinNetwork?, RecoverBullFailure> _network(BuildContext context) {
@@ -39,6 +41,7 @@ Future<void> _showCompletion(BuildContext context, VaultCompletion completion) {
   final scope = RecoverBullFlowScope.of(context);
   if (completion.recovery is VaultRecovered &&
       completion.warning == null &&
+      context.read<VaultFlowCubit>().state.driveRestore == null &&
       scope.onRecovered != null) {
     scope.onRecovered?.call();
     return Future.value();
@@ -179,6 +182,9 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
   VaultCaption? _outcome;
   List<Widget> _actions = const [];
 
+  /// The final action, pinned once the outcome is on screen.
+  Widget? _footer;
+
   /// What to do once the animation has reached the outcome, if anything.
   Future<void> Function()? _next;
   bool _finished = false;
@@ -232,18 +238,17 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
             title: loc.recoverbullFailed,
             description: failure.toTranslated(context),
           );
-          _actions = [
-            BullButton.secondary(
-              label: loc.recoverbullRetry,
-              onPressed: () {
-                navigator.pop();
-                // Only the user can fix their own proxy, in Tor settings.
-                if (failure is ExternalTorProxyUnavailableFailure) {
-                  scope.onOpenTorSettings?.call();
-                }
-              },
-            ),
-          ];
+          _actions = const [];
+          _footer = BullButton.primary(
+            label: loc.recoverbullRetry,
+            onPressed: () {
+              navigator.pop();
+              // Only the user can fix their own proxy, in Tor settings.
+              if (failure is ExternalTorProxyUnavailableFailure) {
+                scope.onOpenTorSettings?.call();
+              }
+            },
+          );
         });
       case _InvalidKey():
         BullSnackBar.show(
@@ -286,8 +291,11 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
     final scope = RecoverBullFlowScope.of(context);
     final loc = context.loc;
     final recovered = completion.recovery != null;
+    final withData =
+        recovered && context.read<VaultFlowCubit>().state.driveRestore != null;
     if (completion.recovery is VaultRecovered &&
         completion.warning == null &&
+        !withData &&
         scope.onRecovered != null) {
       _settle(
         BullVaultProgress.done,
@@ -312,20 +320,35 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
       _progress = BullVaultProgress.done;
       _outcome = (
         title: recovered
-            ? loc.recoverbullVaultImportedSuccess
+            ? withData
+                  ? loc.recoverbullStepWalletRecovered
+                  : loc.recoverbullVaultImportedSuccess
             : loc.recoverbullTestCompletedTitle,
-        description: recovered ? '' : loc.recoverbullTestSuccessDescription,
+        description: recovered
+            ? withData
+                  ? loc.recoverbullDriveRestoreWalletDetail
+                  : ''
+            : loc.recoverbullTestSuccessDescription,
       );
       _actions = [
         ...vaultCompletionNotices(context, completion),
-        const Gap(16),
-        BullButton.secondary(
-          label: loc.recoverbullGotIt,
-          onPressed: () => recovered
-              ? (scope.onRecovered ?? scope.onFinished)()
-              : scope.onFinished(),
-        ),
+        if (withData) const VaultDataRestoreNotice(),
+        if (withData) const VaultDataBackupNotice(),
       ];
+      _footer = BlocBuilder<VaultFlowCubit, VaultFlowState>(
+        buildWhen: (previous, current) =>
+            previous.driveRestore != current.driveRestore ||
+            previous.driveBackup != current.driveBackup,
+        builder: (context, _) => BullButton.primary(
+          label: loc.recoverbullGotIt,
+          // The result is final only once the data operation has ended.
+          onPressed: context.read<VaultFlowCubit>().dataOperationPending
+              ? null
+              : () => recovered
+                    ? (scope.onRecovered ?? scope.onFinished)()
+                    : scope.onFinished(),
+        ),
+      );
     });
   }
 
@@ -344,6 +367,7 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
   }
 
   void _onFinished() {
+    if (mounted) setState(() => _finished = true);
     _finished = true;
     unawaited(_runNext());
   }
@@ -360,6 +384,7 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
     final flow = _flow;
     final text = vaultAnimationText(context, flow);
     return VaultAnimationScaffold(
+      footer: _outcome != null && _finished ? _footer : null,
       // The outcome is committed: going back skips to what follows instead
       // of dropping it.
       onBack: _committed && _next != null ? () => unawaited(_runNext()) : null,

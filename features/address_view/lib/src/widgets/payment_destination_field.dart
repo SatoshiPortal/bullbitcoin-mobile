@@ -2,6 +2,7 @@ import 'package:silent/localizations.dart';
 
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show PaymentDestinationContent;
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart'
@@ -116,7 +117,7 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
     final destination = _destination;
     final invalid = _validated && _value.isNotEmpty && destination == null;
     final kind = destination == null ? null : _kind(destination.type);
-    return BullPaymentDestinationInput(
+    return PaymentDestinationContent(
       value: _value,
       label: widget.label,
       hint: widget.hint,
@@ -130,7 +131,6 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
               ? TextInputType.emailAddress
               : TextInputType.text),
       onChanged: _change,
-      onCommitted: _change,
       pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: context.silentLoc.silentScan,
       clearLabel: context.silentLoc.silentClearButton,

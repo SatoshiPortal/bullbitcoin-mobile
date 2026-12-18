@@ -1,4 +1,5 @@
 import 'package:bull_ui/testing.dart' show testBullExtensions;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,12 +50,13 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.byType(SwapRestorePage), findsOneWidget);
 
     final actionable = tester.getSemantics(
       find.bySemanticsLabel(RegExp('actionable-1')),
     );
     expect(actionable, isSemantics(isButton: true, hasTapAction: true));
-    expect(actionable.label, contains('Cross Chain'));
+    expect(actionable.label, contains('Cross-chain'));
 
     final resolved = tester.getSemantics(
       find.bySemanticsLabel(RegExp('resolved-2')),

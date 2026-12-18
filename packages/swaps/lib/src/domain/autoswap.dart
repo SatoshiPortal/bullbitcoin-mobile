@@ -82,7 +82,7 @@ final class _Autoswap implements Autoswap {
       case Err(:final failure):
         return Err(failure);
     }
-    if (!settings.enabled || settings.showWarning) {
+    if (!settings.hasConsent) {
       return const Err(AutoswapDisabledFailure());
     }
     if (settings.violation case final violation?) {

@@ -1,7 +1,7 @@
 import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Icons, LinearProgressIndicator;
+import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../network_l10n.dart';
 
@@ -165,26 +165,19 @@ final class TorConnectionStatusCard extends StatelessWidget {
         loc.torSettingsSnowflakeAdvice,
       ?proxyAttemptLabel,
     ];
-    return BullStatusBlock(
-      icon: icon,
-      tone: tone,
-      title: _getStatusTitle(context),
-      description: details.isEmpty ? null : details.join('\n'),
-      progress: status == _VisualStatus.connecting || proxyAttemptChecking
-          ? LinearProgressIndicator(
-              value: progress,
-              minHeight: BullSizes.borderHairline,
-              backgroundColor: context.bull.surface,
-              color: context.bull.warning,
-            )
-          : null,
-      action: label != null && callback != null
-          ? BullButton.secondary(
-              label: label,
-              uppercase: true,
-              onPressed: callback,
-            )
-          : null,
+    return TorConnectionStatus(
+      data: (
+        icon: icon,
+        tone: tone,
+        title: _getStatusTitle(context),
+        description: details.isEmpty ? null : details.join('\n'),
+        showProgress:
+            status == _VisualStatus.connecting || proxyAttemptChecking,
+        progress: progress,
+        action: label != null && callback != null
+            ? (label: label, onPressed: callback)
+            : null,
+      ),
     );
   }
 

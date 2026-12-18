@@ -8,12 +8,16 @@ final class LabelConflict {
   final String localLabel;
   final String incomingLabel;
 
+  /// The exact owner in a wallet-scoped merge; absent for interactive merges.
+  final String? walletId;
+
   const LabelConflict({
     required this.chain,
     required this.type,
     required this.ref,
     required this.localLabel,
     required this.incomingLabel,
+    this.walletId,
   });
 
   /// One conflict per record identity.
@@ -22,10 +26,11 @@ final class LabelConflict {
       other is LabelConflict &&
       other.chain == chain &&
       other.type == type &&
-      other.ref == ref;
+      other.ref == ref &&
+      other.walletId == walletId;
 
   @override
-  int get hashCode => Object.hash(chain, type, ref);
+  int get hashCode => Object.hash(chain, type, ref, walletId);
 }
 
 /// A freeze from the backup, checked against its attributed wallet only.
@@ -79,8 +84,14 @@ enum ConflictResolution { keepLocal, useBackup }
 final class MergeChoices {
   final Map<LabelConflict, ConflictResolution> resolutions;
 
-  MergeChoices(Map<LabelConflict, ConflictResolution> resolutions)
-    : resolutions = Map.unmodifiable(resolutions);
+  /// Replace the exact conflicting local label on a use-backup choice. The
+  /// standalone journey keeps its additive behavior by default.
+  final bool replaceConflictingLabels;
+
+  MergeChoices(
+    Map<LabelConflict, ConflictResolution> resolutions, {
+    this.replaceConflictingLabels = false,
+  }) : resolutions = Map.unmodifiable(resolutions);
 }
 
 enum LabelRejection { reservedLabel, notOwned, invalid }

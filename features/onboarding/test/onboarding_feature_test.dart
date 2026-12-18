@@ -304,7 +304,6 @@ OnboardingFeature _mount({
     recoverWallet: recover,
     walletImport: _Import(),
     onWalletReady: ready,
-    logo: const SizedBox.shrink(),
     connectivity: connectivity,
   );
 }

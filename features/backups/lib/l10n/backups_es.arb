@@ -8,13 +8,13 @@
   "passphraseLabel": "Frase de contraseña",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "closeDialogButton": "Cerrar",
-  "backupSettingsPhysicalBackup": "Respaldo Físico",
-  "backupSettingsEncryptedVault": "Bóveda Cifrada",
+  "backupSettingsPhysicalBackup": "Frase de recuperación",
+  "backupSettingsEncryptedVault": "Bóveda cifrada",
   "backupSettingsTested": "Probado",
   "backupSettingsNotTested": "No Probado",
   "backupSettingsTestBackup": "Probar Respaldo",
   "backupSettingsStartBackup": "Iniciar Respaldo",
-  "backupSettingsViewVaultKey": "Ver Clave de la Bóveda",
+  "backupSettingsViewVaultKey": "Clave de la bóveda",
   "backupSettingsLabelsButton": "Etiquetas",
   "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Sin un respaldo, eventualmente perderá el acceso a su dinero. Es críticamente importante hacer un respaldo.",
@@ -73,7 +73,6 @@
   "testBackupSuccessMessage": "Puede recuperar el acceso a una billetera Bitcoin perdida",
   "testBackupSuccessButton": "Entendido",
   "testBackupErrorIncorrectOrder": "Orden de palabras incorrecto. Por favor intente nuevamente.",
-  "transactionHistoryTitle": "Historial de transacciones",
   "retry": "Reintentar",
   "@retry": {
     "description": "Generic retry button label"
@@ -96,7 +95,6 @@
   "backupCardTitle": "Protege tus bitcoins.",
   "backupCardSubtitle": "Haz una copia de seguridad de tu billetera ahora.",
   "backupSettingsMoneySection": "Copia de seguridad de los fondos",
-  "backupSettingsDataSection": "Copia de seguridad de los datos",
   "backupWarningBackupLater": "NO, ENTIENDO EL RIESGO",
   "backupWarningBackupNow": "SÍ",
   "backupWarningDescription": "Sin una copia de seguridad, perderás el acceso a tus bitcoin si:",
@@ -106,5 +104,8 @@
   "backupWarningLoseReasonKeystore": "Tu dispositivo invalida el keystore al cambiar la autenticación del dispositivo o de la pantalla de bloqueo",
   "backupWarningLoseReasonLostPhone": "Pierdes tu teléfono",
   "backupWarningNoRecovery": "No hay forma de recuperar tu billetera sin una copia de seguridad.",
-  "backupWarningTitle": "RESPALDA TU BILLETERA AHORA"
+  "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
+  "backupSettingsDataSection": "Copia de seguridad de datos",
+  "backupSettingsMetadataTitle": "Metadatos",
+  "backupSettingsTransactionsTitle": "Transacciones"
 }

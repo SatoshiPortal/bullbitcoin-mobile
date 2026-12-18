@@ -231,14 +231,6 @@
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
   },
-  "logoutConfirmationCancel": "لغو",
-  "@logoutConfirmationCancel": {
-    "description": "Cancel button label for logout confirmation"
-  },
-  "logoutConfirmationLogout": "Logout",
-  "@logoutConfirmationLogout": {
-    "description": "Logout button label for logout confirmation"
-  },
   "swapMax": "MAX",
   "@swapMax": {
     "description": "MAX button label"
@@ -3307,10 +3299,6 @@
         "type": "String"
       }
     }
-  },
-  "notLoggedInMessage": "لطفا به حساب Bitcoin Bull خود وارد شوید تا به تنظیمات تبادل دسترسی داشته باشید.",
-  "@notLoggedInMessage": {
-    "description": "Message prompting user to log in for exchange features"
   },
   "swapTotalFees": "مجموع هزینه ها ",
   "@swapTotalFees": {

@@ -18,6 +18,7 @@ class ArkPaymentViews extends StatelessWidget {
     required this.detailsBack,
     required this.details,
     required this.status,
+    this.hero,
   });
 
   final String title;
@@ -32,6 +33,7 @@ class ArkPaymentViews extends StatelessWidget {
   /// The rows of the details, as the review's own.
   final List<Widget> details;
   final Widget status;
+  final Widget? hero;
 
   @override
   Widget build(BuildContext context) {
@@ -41,53 +43,59 @@ class ArkPaymentViews extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) detailsBack();
       },
-      child: BullPaymentViews(
-        showingStatus: showingStatus,
-        switcher: BullPaymentViewSwitch(
-          showingStatus: showingStatus,
-          statusLabel: l10n.paymentViewStatus,
-          detailsLabel: l10n.paymentViewDetails,
-          semanticsLabel: l10n.paymentViewsLabel,
-          onStatus: () => onShowingStatus(true),
-          onDetails: () => onShowingStatus(false),
-        ),
-        views: IndexedStack(
-          sizing: StackFit.expand,
-          index: showingStatus ? 0 : 1,
-          children: [
-            // A hidden view must not tick: its scene stops animating.
-            TickerMode(enabled: showingStatus, child: status),
-            TickerMode(enabled: !showingStatus, child: _details(context)),
-          ],
-        ),
+      child: IndexedStack(
+        sizing: StackFit.expand,
+        index: showingStatus ? 0 : 1,
+        children: [
+          // A hidden view must not tick: its scene stops animating.
+          TickerMode(
+            enabled: showingStatus,
+            child: Column(
+              children: [
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: status,
+                  ),
+                ),
+                BullActionBarSurface(
+                  onScene: true,
+                  child: BullActionStack(
+                    primary: BullStackAction(
+                      label: l10n.paymentViewDetails,
+                      onPressed: () => onShowingStatus(false),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TickerMode(enabled: !showingStatus, child: _details(context)),
+        ],
       ),
     );
   }
 
   Widget _details(BuildContext context) {
     final rows = details;
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(title: title, onBack: detailsBack),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.lg,
-                  BullSpacing.md,
-                  BullSpacing.lg,
-                  BullSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [ArkReviewFacts(children: rows)],
-                ),
-              ),
-            ),
+    return BullPageShell(
+      title: title,
+      onBack: detailsBack,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (hero case final headline?) ...[
+            headline,
+            const Gap(BullSpacing.lg),
           ],
+          ArkReviewFacts(children: rows),
+        ],
+      ),
+      footer: BullActionStack(
+        primary: BullStackAction(
+          label: arkLocalizationsOf(context).paymentViewStatus,
+          onPressed: () => onShowingStatus(true),
         ),
       ),
     );

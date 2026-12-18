@@ -1,0 +1,16 @@
+{
+  "@@locale": "ar",
+  "detailsDate": "التاريخ",
+  "detailsPayment": "دفعة Ark",
+  "detailsPaymentSent": "أُرسلت دفعة Ark",
+  "detailsExpectedCredit": "مبلغ متوقع إضافته",
+  "detailsShare": "مشاركة",
+  "detailsViewInExplorer": "عرض في المستكشف",
+  "sendReviewFees": "الرسوم",
+  "sendTotalDebited": "إجمالي الخصم",
+  "txDetailsFeeDetails": "تفاصيل الرسوم",
+  "txDetailsTotalFees": "مجموع الرسوم",
+  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
+  "txDetailsNetworkFee": "رسوم الشبكة",
+  "txDetailsFees": "الرسوم"
+}

@@ -13,20 +13,24 @@ ScuttleMovement _movement({
   String kind = 'send',
   ScuttleMovementStatus status = ScuttleMovementStatus.successful,
   int effective = -1000,
+  int? intended,
+  int fee = 3,
   int? completedAt,
   String? offboardTxid,
+  String? offboardAddress,
 }) => ScuttleMovement(
   id: id,
   subsystem: subsystem,
   kind: kind,
   status: status,
-  intendedSats: effective,
+  intendedSats: intended ?? effective,
   effectiveSats: effective,
-  feeSats: BigInt.from(3),
+  feeSats: BigInt.from(fee),
   createdAt: 1700000000,
   updatedAt: 1700000001,
   completedAt: completedAt,
   offboardTxid: offboardTxid,
+  offboardAddress: offboardAddress,
 );
 
 ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
@@ -64,6 +68,37 @@ Matcher _reason(ArkFailureReason reason) => throwsA(
 );
 
 void main() {
+  test(
+    'an on-chain send keeps its outgoing principal and fee across settlement',
+    () {
+      for (final status in [
+        ScuttleMovementStatus.pending,
+        ScuttleMovementStatus.successful,
+      ]) {
+        final projected = projectScuttleMovement(
+          _movement(
+            subsystem: 'bark.offboard',
+            kind: 'send_onchain',
+            status: status,
+            intended: -7000,
+            effective: -7521,
+            fee: 521,
+            offboardAddress: 'bitcoin-recipient',
+          ),
+        );
+        expect(projected.direction, ArkMovementDirection.outgoing);
+        expect(projected.amount, Sats.fromInt(7000));
+        expect(projected.fee, Sats.fromInt(521));
+        final reread = movementFromJson(movementToJson(projected));
+        expect(reread.sentTo, ['bitcoin-recipient']);
+        expect(
+          reread.pendingRecipientAmount,
+          status == ScuttleMovementStatus.pending ? Sats.fromInt(7000) : null,
+        );
+      }
+    },
+  );
+
   test('signed effective amounts survive projection and persistence', () {
     for (final (subsystem, amount, expected) in [
       ('bark.arkoor', 1000, true),

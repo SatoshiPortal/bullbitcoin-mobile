@@ -357,7 +357,13 @@ final class BitcoinOutput {
   int get hashCode => Object.hash(vout, valueSat, address, isOwn, isChange);
 }
 
-/// LWK lists only the inputs and outputs that belong to this wallet.
+typedef LiquidExternalOutput = ({
+  int vout,
+  String scriptPubkey,
+  String address,
+});
+
+/// LWK supplies the unblinded inputs and outputs that belong to this wallet.
 final class LiquidTransaction extends ChainTransaction {
   /// LWK's classification: incoming, outgoing, redeposit, ...
   final String kind;
@@ -367,6 +373,7 @@ final class LiquidTransaction extends ChainTransaction {
   final String unblindedUrl;
   final List<LiquidTxOut> inputs;
   final List<LiquidTxOut> outputs;
+  final List<LiquidExternalOutput> externalOutputs;
 
   LiquidTransaction({
     required super.txid,
@@ -378,8 +385,10 @@ final class LiquidTransaction extends ChainTransaction {
     required this.unblindedUrl,
     required List<LiquidTxOut> inputs,
     required List<LiquidTxOut> outputs,
+    List<LiquidExternalOutput> externalOutputs = const [],
   }) : inputs = List.unmodifiable(inputs),
-       outputs = List.unmodifiable(outputs);
+       outputs = List.unmodifiable(outputs),
+       externalOutputs = List.unmodifiable(externalOutputs);
 
   @override
   bool operator ==(Object other) =>
@@ -392,7 +401,8 @@ final class LiquidTransaction extends ChainTransaction {
       other.policyBalanceSat == policyBalanceSat &&
       other.unblindedUrl == unblindedUrl &&
       _listEqual(other.inputs, inputs) &&
-      _listEqual(other.outputs, outputs);
+      _listEqual(other.outputs, outputs) &&
+      _listEqual(other.externalOutputs, externalOutputs);
 
   @override
   int get hashCode => Object.hash(txid, confirmationTime, policyBalanceSat);

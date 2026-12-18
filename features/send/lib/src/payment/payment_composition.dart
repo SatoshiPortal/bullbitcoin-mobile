@@ -4,6 +4,7 @@ import 'package:send/src/payment/domain/usecases/read_send_payment_animations_us
 import 'domain/usecases/watch_send_settlement_usecase.dart';
 
 import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'domain/usecases/recognize_ark_address_usecase.dart';
 import 'presentation/send_ark_cubit.dart';
@@ -11,12 +12,13 @@ import 'domain/usecases/prepare_internal_recipient_usecase.dart';
 
 import 'package:send/src/payment/domain/usecases/retry_payjoin_proposal_usecase.dart';
 import 'package:send/src/payment/domain/usecases/watch_wallet_revisions_usecase.dart';
-import 'package:send/src/payment/public/send_route_args.dart';
 import 'package:send/src/payment/domain/usecases/load_send_network_fees_usecase.dart';
 import 'package:swaps/swaps.dart';
 import 'package:send/src/payment/domain/usecases/verify_chain_swap_amount_send_usecase.dart';
 import 'package:send/src/payment/domain/usecases/read_send_recipient_amount_usecase.dart';
 import 'package:send/send.dart';
+import 'package:primitives/primitives.dart' show SendRouteArgs;
+import 'package:sync/sync.dart' show WalletKey;
 import 'package:send/src/payment/domain/usecases/create_send_cross_chain_swap_usecase.dart';
 import 'package:send/src/payment/domain/usecases/create_send_swap_usecase.dart';
 import 'package:address_view/payment_destination.dart';
@@ -61,7 +63,7 @@ import 'send_payment_dependencies.dart';
 
 SendCubit createPaymentCubit({
   required SendPaymentDependencies dependencies,
-  required SendRouteArgs? args,
+  required SendRouteArgs<WalletKey>? args,
   required String? spWalletLabel,
   required Spend spend,
   required Fees fees,
@@ -197,6 +199,10 @@ SendCubit createPaymentCubit({
   );
 }
 
-SendArkCubit createPaymentArkCubit(ArkAccountsFacade? accounts) => SendArkCubit(
+SendArkCubit createPaymentArkCubit(
+  ArkAccountsFacade? accounts, {
+  ValueListenable<bool>? availability,
+}) => SendArkCubit(
   accounts == null ? null : RecognizeArkAddressUsecase(accounts),
+  availability: availability,
 );

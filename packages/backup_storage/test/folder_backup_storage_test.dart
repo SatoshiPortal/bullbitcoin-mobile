@@ -58,12 +58,171 @@ void main() {
     storageContract(() => storage, matchByExtension: true);
   });
 
+  test(
+    'a vault selection persists only after verified write and adoption',
+    () async {
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      expect(platform.grants, isEmpty);
+      expect(
+        await storage.stageVaultFolder(folder, scope: 'wallet'),
+        isA<Err<StorageSession, BackupStorageFailure>>(),
+      );
+      expect(platform.calls, ['pickVaultFolder']);
+      const name = '2026-12-13_example_encrypted_vault.json';
+      ok(await folder.writeVault(name: name, bytes: bytes));
+      expect(platform.grants, isEmpty);
+      final object = ok(await folder.listVaults()).objects.single;
+      expect(ok(await folder.read(object, maxBytes: bytes.length)), bytes);
+      final pending = ok(
+        await storage.stageVaultFolder(folder, scope: 'wallet'),
+      );
+      final pick = pending.account.pendingPick;
+      expect(pick, isNotNull);
+      ok(await storage.commitAuthorization(scope: 'wallet', pick: pick ?? ''));
+      ok(
+        await storage.reconcileAuthorization(
+          scope: 'wallet',
+          selectedAccount: pending.account.id,
+        ),
+      );
+      final next = ok(await storage.selectVaultFolder(writable: false));
+      expect(identical(folder, next), isFalse);
+      await next.close();
+      expect(
+        await next.listVaults(),
+        isA<Err<StorageListing, BackupStorageFailure>>(),
+      );
+      await folder.close();
+      expect(platform.grants, {'first'});
+      expect(
+        platform.calls.where((call) => call == 'persistSelection'),
+        hasLength(1),
+      );
+      expect(platform.calls, isNot(contains('release')));
+      ok(await storage.authorize(interactive: false, scope: 'wallet'))
+          .dispose();
+    },
+  );
+
+  group('promotion of a folder read for recovery', () {
+    const name = '2026-12-13_example_encrypted_vault.json';
+
+    Future<void> seed() async {
+      final writer = ok(await storage.selectVaultFolder(writable: true));
+      ok(await writer.writeVault(name: name, bytes: bytes));
+      await writer.close();
+    }
+
+    Future<void> readVault(FolderSelection folder) async {
+      final object = ok(await folder.listVaults()).objects.single;
+      ok(await folder.read(object, maxBytes: bytes.length));
+    }
+
+    FolderPromotionRefusal? refusal(
+      Result<void, BackupStorageFailure> result,
+    ) => switch (result) {
+      Err(failure: BackupStoragePromotionRefusedFailure(:final reason)) =>
+        reason,
+      _ => null,
+    };
+
+    test('a writable selection promotes after reading a vault', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+      await readVault(folder);
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+
+      ok(storage.promoteAfterVerifiedRead(folder));
+
+      expect(folder.hasVerifiedVaultWrite, isTrue);
+      ok(await storage.stageVaultFolder(folder, scope: 'wallet'));
+    });
+
+    test('a read-only selection is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: false));
+      await readVault(folder);
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.notWritable,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+
+    test('a selection that read nothing is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      ok(await folder.listVaults());
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.readNotVerified,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+
+    test('another storage or a closed selection is refused', () async {
+      await seed();
+      final folder = ok(await storage.selectVaultFolder(writable: true));
+      await readVault(folder);
+      expect(
+        refusal(FolderBackupStorage(_Store()).promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.differentSelection,
+      );
+      await folder.close();
+      expect(
+        refusal(storage.promoteAfterVerifiedRead(folder)),
+        FolderPromotionRefusal.differentSelection,
+      );
+      expect(folder.hasVerifiedVaultWrite, isFalse);
+    });
+  });
+
   Future<StoredObject> create(StorageSession session) async => ok(
     await session.create(
       name: 'bull-data-one.bullmeta',
       mimeType: mimeType,
       bytes: bytes,
     ),
+  );
+
+  test(
+    'a native folder result after timeout closes only its own selection',
+    () async {
+      (await select()).dispose();
+      platform.calls.clear();
+      final delayed = Completer<void>();
+      platform.pickGate = delayed;
+      final expirations = <void Function()>[];
+      await runZoned(
+        () async {
+          final result = storage.selectVaultFolder(writable: true);
+          await Future<void>.delayed(Duration.zero);
+          expect(platform.calls, ['pickVaultFolder']);
+          expirations.single();
+          expect(
+            _failure(await result),
+            isA<BackupStorageUnavailableFailure>(),
+          );
+          delayed.complete();
+          await Future<void>.delayed(Duration.zero);
+          expect(platform.calls, ['pickVaultFolder', 'closeSelection']);
+          expect(platform.grants, {'first'});
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (_, parent, zone, duration, callback) {
+            final timer = parent.createTimer(zone, duration, callback);
+            if (duration == const Duration(minutes: 2)) {
+              expirations.add(() {
+                timer.cancel();
+                zone.run(callback);
+              });
+            }
+            return timer;
+          },
+        ),
+      );
+    },
   );
 
   test(
@@ -99,6 +258,28 @@ void main() {
       expect(page.objects.single.id, object.id);
       expect(page.objects.single.durability, Durability.pending);
       expect(platform.calls, ['listBounded']);
+    },
+  );
+
+  test(
+    'a listing still loading is incomplete and never an empty folder',
+    () async {
+      final session = await select();
+      await create(session);
+      platform.files['second.json'] = bytes;
+      platform.loadingListings = 2;
+      final loading = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 10),
+      );
+      expect(loading.truncated, isTrue);
+      expect(
+        _failure(await session.list(mimeType: mimeType)),
+        isA<BackupStorageUnavailableFailure>(),
+      );
+      final complete = ok(
+        await session.listBounded(mimeType: mimeType, maxObjects: 10),
+      );
+      expect(complete.truncated, isFalse);
     },
   );
 
@@ -842,8 +1023,11 @@ final class _FolderPlatform {
   final grants = <String>{};
   final _folders = <String, Map<String, Uint8List>>{};
   final _accounts = <String, String>{};
+  final _leases = <String, String>{};
+  var _leaseCount = 0;
   String selection = 'first';
   String? tokenOverride;
+  int loadingListings = 0;
   bool corruptWrites = false;
   String? nextError;
   Completer<void>? releaseGate;
@@ -859,6 +1043,19 @@ final class _FolderPlatform {
       throw PlatformException(code: code);
     }
     if (call.method == 'persisted') return grants.toList();
+    if (call.method == 'pickVaultFolder') {
+      await pickGate?.future;
+      final token = tokenOverride ?? selection;
+      final lease = 'lease-${_leaseCount++}';
+      _leases[lease] = token;
+      _accounts[token] = selection;
+      return {
+        'token': token,
+        'id': selection,
+        'name': selection,
+        'lease': lease,
+      };
+    }
     if (call.method == 'pick') {
       await pickGate?.future;
       final token = tokenOverride ?? selection;
@@ -868,12 +1065,17 @@ final class _FolderPlatform {
     }
     final args = call.arguments as Map<Object?, Object?>;
     final token = args['token'] as String;
+    final lease = args['lease'] as String?;
+    if (call.method == 'closeSelection') {
+      _leases.remove(lease);
+      return null;
+    }
     if (call.method == 'release') {
       await releaseGate?.future;
       grants.remove(token);
       return null;
     }
-    if (!grants.contains(token)) {
+    if (lease == null ? !grants.contains(token) : _leases[lease] != token) {
       throw PlatformException(code: 'permissionRevoked');
     }
     final account = _accounts[token];
@@ -881,20 +1083,30 @@ final class _FolderPlatform {
     final files = _folders.putIfAbsent(account, () => {});
     final id = args['id'] as String?;
     switch (call.method) {
+      case 'persistSelection':
+        grants.add(token);
+        return null;
       case 'inspect':
         return {'id': account, 'name': account};
       case 'list':
+        if (loadingListings > 0) {
+          loadingListings--;
+          throw PlatformException(code: 'unavailable');
+        }
         return [
           for (final name in files.keys) {'id': name, 'name': name},
         ];
       case 'listBounded':
         final limit = args['maxObjects'] as int;
+        // A provider still loading answers with a partial page.
+        final loading = loadingListings > 0;
+        if (loading) loadingListings--;
         return {
           'objects': [
-            for (final name in files.keys.take(limit))
+            for (final name in files.keys.take(loading ? 1 : limit))
               {'id': name, 'name': name},
           ],
-          'truncated': files.length > limit,
+          'truncated': loading || files.length > limit,
         };
       case 'create':
         final name = args['name'] as String;

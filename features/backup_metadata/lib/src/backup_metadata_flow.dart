@@ -11,6 +11,7 @@ import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_status.dart';
 import 'domain/entities/backup_inventory.dart';
 import 'domain/entities/discovered_backup.dart';
+import 'domain/entities/restore_report.dart';
 import 'presentation/backup_metadata_failure_l10n.dart';
 import 'presentation/backup_metadata_restore_cubit.dart';
 import 'presentation/backup_metadata_settings_cubit.dart';
@@ -49,6 +50,10 @@ class BackupMetadataFlow extends StatefulWidget {
   final BackupMetadataRestoreCubit restore;
   final List<BackupDestination> destinations;
   final VoidCallback onClose;
+  final bool startInRestore;
+  final VoidCallback? onRestoreCompleted;
+  final List<DiscoveredBackup>? folderCopies;
+  final ValueChanged<bool>? onFolderRestoreCompleted;
 
   const BackupMetadataFlow({
     super.key,
@@ -56,6 +61,10 @@ class BackupMetadataFlow extends StatefulWidget {
     required this.restore,
     required this.destinations,
     required this.onClose,
+    this.startInRestore = false,
+    this.onRestoreCompleted,
+    this.folderCopies,
+    this.onFolderRestoreCompleted,
   });
 
   @override
@@ -104,6 +113,14 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
   @override
   void initState() {
     super.initState();
+    if (widget.folderCopies case final copies?) {
+      _stack.add(_Step.restore);
+      _restoreFrom = BackupDestination.folder;
+      _found = copies;
+      widget.restore.showFolderCopies(copies);
+      return;
+    }
+    if (widget.startInRestore) _stack.add(_Step.restoreLocation);
     widget.settings.refresh();
   }
 
@@ -222,6 +239,23 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.folderCopies != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          switch (widget.restore.state) {
+            case BackupMetadataRestoreLoading():
+              return;
+            case BackupMetadataRestoreReported(:final report):
+              _finishRestore(null, report);
+            default:
+              _back();
+          }
+        },
+        child: _restorePage(context, null),
+      );
+    }
     return BlocConsumer<
       BackupMetadataSettingsCubit,
       BackupMetadataSettingsState
@@ -707,8 +741,26 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     });
   }
 
-  void _finishRestore(BackupRunStatus status) {
-    if (status.destination == null) {
+  void _finishRestore(BackupRunStatus? status, RestoreReport report) {
+    final completed = widget.onRestoreCompleted;
+    final labels = report.labels;
+    final complete =
+        !report.isPartial &&
+        report.excluded == 0 &&
+        labels != null &&
+        labels.labelsRejected.isEmpty &&
+        labels.freezes.values.every(
+          (outcome) => outcome == FreezeOutcome.applied,
+        );
+    if (widget.onFolderRestoreCompleted case final onCompleted?) {
+      onCompleted(complete);
+      return;
+    }
+    if (widget.startInRestore && completed != null && complete) {
+      completed();
+      return;
+    }
+    if (status?.destination == null) {
       widget.onClose();
       return;
     }
@@ -716,7 +768,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     widget.settings.refresh();
   }
 
-  Widget _restorePage(BuildContext context, BackupRunStatus status) {
+  Widget _restorePage(BuildContext context, BackupRunStatus? status) {
     final locale = Localizations.localeOf(context).toString();
     final source = _restoreFrom ?? widget.destinations.first;
     return BlocBuilder<BackupMetadataRestoreCubit, BackupMetadataRestoreState>(
@@ -813,7 +865,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
                 : list(_found),
           final BackupMetadataRestoreReported reported => _result(
             reported,
-            () => _finishRestore(status),
+            () => _finishRestore(status, reported.report),
           ),
         };
       },
@@ -851,6 +903,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
       registryRefused: secrets?.derivationsRefused ?? false,
       labelsStepFailed: report.labelsFailure != null,
       excluded: report.excluded,
+      unmatchedAccounts: report.unmatchedAccounts,
       onDone: done,
       onRetry: report.isPartial || count((o) => o != FreezeOutcome.applied) > 0
           ? () {

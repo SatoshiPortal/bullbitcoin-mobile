@@ -155,8 +155,11 @@ What it shows: the fifteen flows with their entry counts on the left, a search
 field filtering the entries by id, title or path, the entries of the selected
 flow in the middle, and the selected entry in a 390x844 phone frame on the
 right. The frame scales down with the window. A status dot colours each entry
-by its manifest `status`. The three panes assume a desktop-width window; the
-phone body keeps its 390x844 proportions whatever the window height.
+by its manifest `status`. At or above 900 px the three panes stay side by side;
+below 900 px the viewer switches to a single-pane drill-down (`flows` →
+`entries` → `detail`) with a back bar, opening directly on `detail` when
+launched with `?entry=<id>`. The phone body keeps its 390x844 proportions
+whatever the window height.
 
 ### Deep-linking to an entry
 
@@ -171,6 +174,8 @@ The parameter is read once at startup from the URL query string (read-only):
 the phone frame mounts a nested `GoRouter` that owns the URL fragment (`#/...`),
 so fragment parameters are not used and keeping `?entry=` read-only avoids
 fighting that router or adding web-only history dependencies.
+
+Wallet Settings defaults to the mainnet fixture. Open `atlas/?entry=settings-wallet&walletNetwork=regtest` to review the regtest wallet list and follow its Ark link. This changes only the Wallet Settings fixture, not the environment of other Atlas pages.
 
 ### Semantics in the web build
 
@@ -241,6 +246,8 @@ A frame is one builder in a map plus the widget it builds:
 3. Keep the existing copy strings in the fixture file, not in the viewer. They are
    hard-coded English: an atlas frame proves a screen's structure and semantics,
    never the shipped copy, which stays in the owning feature's `context.loc`.
+
+The Atlas bundles `cupertino_icons` for the shared QR scanner close icon. The Atlas is a separate Flutter root, so it cannot rely on the production app to supply that font.
 
 A page frame wraps its page in `AtlasNavigableFrame(entry: entry, builder:
 ...)`, which supplies the atlas theme, the bull_ui localizations and a nested

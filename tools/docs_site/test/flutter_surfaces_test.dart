@@ -261,7 +261,6 @@ void main() {
         containsAll([
           'assets/backgrounds/bg_instant_wallet.png',
           'assets/backgrounds/bg_secure_wallet.png',
-          'assets/logos/bb-logo-small.png',
         ]),
       );
 

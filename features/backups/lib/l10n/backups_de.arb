@@ -29,8 +29,7 @@
   "testBackupNext": "Weiter",
   "testBackupScreenshot": "Screenshot",
   "backupWalletTitle": "Sichere deine Wallet",
-  "transactionHistoryTitle": "Transaktionsverlauf",
-  "backupSettingsPhysicalBackup": "Physische Sicherung",
+  "backupSettingsPhysicalBackup": "Wiederherstellungsphrase",
   "backupWalletHowToDecide": "Wie entscheiden?",
   "testBackupConfirm": "Bestätigen",
   "testBackupLastBackupTest": "Letzter Sicherungstest: {timestamp}",
@@ -53,7 +52,7 @@
   },
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "testBackupDoNotShare": "ZEIGE SIE NIEMANDEM",
-  "backupSettingsViewVaultKey": "Tresor-Schlüssel anzeigen",
+  "backupSettingsViewVaultKey": "Tresorschlüssel",
   "testBackupSuccessButton": "Verstanden",
   "testBackupStoreItSafe": "Lagere sie an einem sicheren Ort.",
   "testBackupWhatIsWordNumber": "Was ist Wort Nummer {number}?",
@@ -99,5 +98,13 @@
   "backupWarningLoseReasonKeystore": "Dein Gerät den Keystore ungültig macht, wenn du die Sperrbildschirm- oder Geräteauthentifizierung änderst",
   "backupWarningLoseReasonLostPhone": "Du dein Handy verlierst",
   "backupWarningNoRecovery": "Ohne Sicherung gibt es keine Möglichkeit, deine Wallet wiederherzustellen.",
-  "backupWarningTitle": "SICHERE DEINE WALLET JETZT"
+  "backupWarningTitle": "SICHERE DEINE WALLET JETZT",
+  "backupSettingsDataSection": "Datensicherung",
+  "backupSettingsMoneySection": "Geldsicherung",
+  "passphraseWhitespaceWarning": "Leerzeichen am Anfang oder Ende gehören zu deiner Passphrase.",
+  "passphraseBackupPrompt": "Gib deine Passphrase ein, um deine Sicherung zu prüfen.",
+  "passphraseIncorrect": "Falsche Passphrase.",
+  "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf.",
+  "backupSettingsMetadataTitle": "Metadaten",
+  "backupSettingsTransactionsTitle": "Transaktionen"
 }

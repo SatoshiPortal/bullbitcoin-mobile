@@ -1,4 +1,7 @@
 {
+  "settingsOpenExperimentalFeature": "{feature} খুলুন",
+  "settingsSilentExperimentalOffTitle": "Silent Payments বন্ধ করবেন?",
+  "settingsSilentExperimentalOffMessage": "আপনার Silent Payments ওয়ালেট বাতিল হবে এবং স্ক্যান বন্ধ হয়ে যাবে।",
   "@@locale": "bn",
   "translationWarningContributeButton": "অনুবাদ উন্নত করতে সাহায্য করুন",
   "@translationWarningContributeButton": {
@@ -125,11 +128,11 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "walletSettingsImportWalletTitle": "ওয়ালেট আমদানি করুন",
+  "walletSettingsImportWalletTitle": "ওয়ালেট যোগ করুন",
   "@walletSettingsImportWalletTitle": {
     "description": "Title for the import wallet option in Bitcoin settings"
   },
-  "settingsServiceStatusTitle": "সেবার স্ট্যাটাস",
+  "settingsServiceStatusTitle": "স্থিতি",
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
@@ -169,8 +172,8 @@
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
   },
-  "appSettingsDevModeTitle": "ডেভ মোড",
-  "exchangeTestnetBasicAuthTitle": "Testnet এক্সচেঞ্জ শংসাপত্র",
+  "appSettingsDevModeTitle": "পরীক্ষামূলক ফিচার",
+  "exchangeTestnetBasicAuthTitle": "Testnet-এর জন্য Exchange পরিচয়পত্র",
   "exchangeTestnetBasicAuthDescription": "Testnet এক্সচেঞ্জ ওয়েব পৃষ্ঠার জন্য HTTP বেসিক অথ (লগইন এবং KYC)।",
   "exchangeTestnetBasicAuthUsernameLabel": "ব্যবহারকারীর নাম",
   "exchangeTestnetBasicAuthPasswordLabel": "পাসওয়ার্ড",
@@ -203,7 +206,7 @@
   "@settingsDevModeWarningMessage": {
     "description": "Warning message displayed when enabling developer mode"
   },
-  "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন ব্রডকাস্ট করুন",
+  "bitcoinSettingsBroadcastTransactionTitle": "লেনদেন সম্প্রচার করুন",
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
@@ -243,7 +246,7 @@
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
   },
-  "torSettingsTitle": "টর সেটিংস",
+  "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
@@ -344,5 +347,45 @@
   "permissionsTitle": "অনুমতি",
   "settingsSearchPermissionsKeywords": "বিজ্ঞপ্তি|ব্যাকগ্রাউন্ড কাজ|ব্যাটারি|সতর্কতা",
   "errorReportingConsentTitle": "ত্রুটির প্রতিবেদন পাঠান",
-  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।"
+  "errorReportingConsentDescription": "সমস্যা সমাধানে সাহায্য করতে পরিচয়বিহীন ত্রুটির প্রতিবেদন ও ডায়াগনস্টিক লগ পাঠান।",
+  "settingsAboutTitle": "অ্যাপ সম্পর্কে",
+  "settingsAppearanceSection": "চেহারা",
+  "settingsBitcoinUnitTitle": "বিটকয়েন একক",
+  "settingsDangerZoneTitle": "বিপদ অঞ্চল",
+  "settingsDataBackupTitle": "ডেটা ব্যাকআপ",
+  "settingsDeveloperNetworkSection": "ডেভেলপার নেটওয়ার্ক",
+  "settingsEncryptedVaultTitle": "এনক্রিপ্ট করা ভল্ট",
+  "settingsExperimentalOffMessage": "অ্যাপ Mainnet-এ ফিরে যাবে। Silent Payments বাতিল হবে। আপনার অন্যান্য পছন্দ অক্ষুণ্ণ থাকবে।",
+  "settingsExperimentalOffTitle": "পরীক্ষামূলক ফিচার বন্ধ করবেন?",
+  "settingsExperimentalSection": "পরীক্ষামূলক",
+  "settingsExperimentalTurnOff": "বন্ধ করুন",
+  "settingsGeneralSection": "সাধারণ",
+  "settingsMoneyBackupSection": "তহবিলের ব্যাকআপ",
+  "settingsNotesHistorySection": "নোট ও ইতিহাস",
+  "settingsPaymentsSection": "পেমেন্ট",
+  "settingsRecoveryPhraseTitle": "পুনরুদ্ধারের বাক্যাংশ",
+  "settingsSecretToolsSection": "গোপন সরঞ্জাম",
+  "settingsSecuritySection": "নিরাপত্তা",
+  "settingsServersSection": "সার্ভার",
+  "amountInputTitle": "পরিমাণ প্রবেশ",
+  "settingsAppTitle": "অ্যাপ",
+  "settingsWalletTitle": "ওয়ালেট",
+  "bitcoinSettingsElectrumServerTitle": "Electrum সার্ভারসমূহ",
+  "bitcoinSettingsMempoolServerTitle": "Mempool সার্ভার",
+  "networkSelectorTitle": "নেটওয়ার্ক",
+  "settingsBackupTitle": "ব্যাকআপ",
+  "settingsExchangeTitle": "এক্সচেঞ্জ",
+  "electrumRegtest": "Regtest",
+  "bitcoinSettingsPayjoinTitle": "Payjoin",
+  "settingsSearchShortcutsKeywords": "দ্রুত অ্যাকশন",
+  "quickActionsSettingsTitle": "শর্টকাট",
+  "settingsHubChecking": "যাচাই চলছে",
+  "settingsHubOperational": "চালু আছে",
+  "settingsHubDegraded": "সেবায় বিঘ্ন",
+  "settingsHubCopyVersion": "অ্যাপের সংস্করণ কপি করুন",
+  "settingsSilentPaymentsTitle": "Silent Payments",
+  "settingsWalletFeeEstimatesTitle": "আনুমানিক ফি",
+  "settingsHubExchangeOn": "চালু",
+  "settingsHubExchangeOff": "বন্ধ",
+  "settingsSearchFeeSourceKeywords": "ফির উৎস"
 }

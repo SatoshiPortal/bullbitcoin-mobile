@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:backup_storage/backup_storage.dart'
+    show FolderSelection, StorageAccount;
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart' show VaultKey;
 
@@ -38,6 +40,7 @@ final class ManageVaultSessionUsecase {
   );
 
   bool get hasPendingProviderSave => _create.hasPendingProviderSave;
+  bool get hasPendingFolderSave => _create.hasPendingFolderSave;
 
   /// [restartTor] restarts a Tor bootstrap that failed or stalled, as Retry
   /// does when Tor is not ready; [viaSnowflake] restarts it through Snowflake.
@@ -62,6 +65,8 @@ final class ManageVaultSessionUsecase {
     required VaultProvider provider,
     required String password,
     bool passphraseWarningAccepted = false,
+    StorageAccount? preparedDriveAccount,
+    FolderSelection? folder,
   }) {
     if (hasPendingProviderSave) {
       return Future.value(const Err(VaultContextChangedFailure()));
@@ -73,6 +78,8 @@ final class ManageVaultSessionUsecase {
         provider: provider,
         password: password,
         passphraseWarningAccepted: passphraseWarningAccepted,
+        preparedDriveAccount: preparedDriveAccount,
+        folder: folder,
       ),
     );
   }
@@ -80,14 +87,22 @@ final class ManageVaultSessionUsecase {
   /// Without [provider], the vault goes where the user first chose.
   Future<Result<VaultCompletion, RecoverBullFailure>> retryProviderSave([
     VaultProvider? provider,
-  ]) async {
+  ]) => _retry(() => _create.retryProviderSave(provider));
+
+  Future<Result<VaultCompletion, RecoverBullFailure>> retryFolderSave(
+    FolderSelection folder,
+  ) => _retry(() => _create.retryFolderSave(folder));
+
+  Future<Result<VaultCompletion, RecoverBullFailure>> _retry(
+    Future<Result<VaultCompletion, RecoverBullFailure>> Function() save,
+  ) async {
     if (_closed) return const Err(VaultCancelledFailure());
     if (_active != null) return const Err(VaultContextChangedFailure());
     final active = Completer<void>();
     _active = active;
     try {
       // Saving an already sealed vault needs neither consent nor a Tor route.
-      return await _create.retryProviderSave(provider);
+      return await save();
     } finally {
       _active = null;
       active.complete();

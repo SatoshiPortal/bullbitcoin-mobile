@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Ποσό: Υψηλό προς Χαμηλό",
+  "coinsSort": "Ταξινόμηση",
+  "coinsSortAmountDesc": "Μεγαλύτερα",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Ποσό: Χαμηλό προς Υψηλό",
+  "coinsSortAmountAsc": "Μικρότερα",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Ημερομηνία: Νεότερα",
+  "coinsSortDateNew": "Νεότερα",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Ημερομηνία: Παλαιότερα",
+  "coinsSortDateOld": "Παλαιότερα",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Κατάσταση παγώματος",
+  "coinsFrozenStatus": "Κατάσταση",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Τα παγωμένα νομίσματα παραμένουν στο πορτοφόλι σας αλλά εξαιρούνται από τις δαπάνες μέχρι να τα ξεπαγώσετε.",
+  "coinsFreezeConfirmBody": "Τα παγωμένα νομίσματα δεν χρησιμοποιούνται στις αποστολές. Ξεπάγωσέ τα όποτε θέλεις.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Σύρετε ένα νόμισμα για πάγωμα · παρατεταμένο πάτημα για επιλογή",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Πάτησε νομίσματα για να τα επιλέξεις και μετά διάλεξε ενέργεια",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Δεν ήταν δυνατή η φόρτωση των νομισμάτων σας. Τραβήξτε για ανανέωση για να δοκιμάσετε ξανά.",
   "@coinsErrorLoadFailed": {

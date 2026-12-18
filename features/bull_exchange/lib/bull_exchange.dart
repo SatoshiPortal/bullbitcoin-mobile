@@ -40,9 +40,13 @@ export 'src/recipients/views/virtual_iban_onboarding_view.dart'
     show VirtualIbanOnboardingView;
 export 'src/session/exchange_access_builder.dart' show ExchangeAccessBuilder;
 export 'src/session/exchange_session_scope.dart' show ExchangeSessionScope;
-export 'src/settings/exchange_access_settings_route.dart'
-    show ExchangeAccessSettingsNavigation;
-export 'src/settings/exchange_settings_route.dart' show ExchangeSettingsRoute;
+export 'src/settings/exchange_settings_route.dart'
+    show
+        ExchangeAccessSettingsNavigation,
+        ExchangeSettingsGroup,
+        ExchangeSettingsRoute;
+export 'src/settings/presentation/exchange_settings_copy.dart'
+    show exchangeSettingsSearchEntries;
 export 'src/settings/exchange_settings_router.dart' show ExchangeSettingsHost;
 export 'generated/l10n/exchange_localizations.dart' show ExchangeLocalizations;
 export 'src/support_chat/exchange_support_chat_navigation.dart'

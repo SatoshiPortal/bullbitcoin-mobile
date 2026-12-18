@@ -18,6 +18,8 @@ class BullSegmented extends StatefulWidget {
     this.labelBuilder,
     this.disabledItems = const {},
     this.fitLabels = false,
+    this.outlined = false,
+    this.compact = false,
     this.height = BullSpacing.xl + BullSpacing.xs,
   }) : assert(items.length > 0, 'BullSegmented requires at least one item');
 
@@ -40,13 +42,27 @@ class BullSegmented extends StatefulWidget {
   /// Grows the control to fit translated labels at the current text scale.
   final bool fitLabels;
 
+  /// A hairline frame with an ink-filled selection and uppercase labels
+  /// instead of the grey track, as in the Send settings sheet.
+  final bool outlined;
+
+  /// Draws a compact proportional pill centered inside a 48 dp tap target.
+  final bool compact;
+
   @override
   State<BullSegmented> createState() => _BullSegmentedState();
 }
 
 class _BullSegmentedState extends State<BullSegmented> {
   static const _innerPadding = 4.0;
+  static const _outlinedInnerPadding = 3.0;
   static const _segmentPadding = 12.0;
+  static const _outlinedSegmentPadding = 4.0;
+  static const _outlinedRadius = 2.0;
+  static const _outlinedThumbRadius = 3.0;
+  static const _compactInnerPadding = 3.0;
+  static const _compactSegmentPadding = 8.0;
+  static const _compactMinThumbHeight = 28.0;
 
   late String selectedSegment;
 
@@ -67,6 +83,149 @@ class _BullSegmentedState extends State<BullSegmented> {
     }
   }
 
+  String _labelFor(String item) => widget.labelBuilder?.call(item) ?? item;
+
+  TextStyle _segmentTextStyle(
+    BuildContext context,
+    BullTheme colors,
+    String item,
+  ) {
+    if (item == selectedSegment) {
+      return context.bullType.label.copyWith(color: colors.primaryText);
+    }
+    if (widget.disabledItems.contains(item)) {
+      return context.bullType.label.copyWith(
+        fontWeight: FontWeight.w400,
+        color: colors.outline.withValues(alpha: 0.5),
+      );
+    }
+    return context.bullType.label.copyWith(
+      fontWeight: FontWeight.w400,
+      color: colors.secondary,
+    );
+  }
+
+  Color _trackColor(BullTheme colors, bool dark) =>
+      dark ? colors.surfaceContainer : colors.textMuted.withValues(alpha: 0.1);
+
+  void _select(String item) {
+    if (widget.disabledItems.contains(item)) return;
+    setState(() => selectedSegment = item);
+    widget.onSelected(item);
+  }
+
+  double _measureMaxLabelHeight(BuildContext context) {
+    final baseStyle = context.bullType.label;
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    var maxHeight = 0.0;
+    for (final item in widget.items) {
+      final label = _labelFor(item);
+      for (final weight in [baseStyle.fontWeight, FontWeight.w400]) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: baseStyle.copyWith(fontWeight: weight),
+          ),
+          textDirection: textDirection,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        maxHeight = math.max(maxHeight, painter.height);
+        painter.dispose();
+      }
+    }
+    return maxHeight;
+  }
+
+  Widget _buildCompact(BuildContext context, BullTheme colors, bool dark) {
+    final radius = BorderRadius.circular(context.bullShapes.button);
+    final itemsList = widget.items.toList(growable: false);
+    final count = itemsList.length;
+    final selectedIndex = math.max(0, itemsList.indexOf(selectedSegment));
+    final alignX = count <= 1 ? 0.0 : -1.0 + 2.0 * selectedIndex / (count - 1);
+
+    final thumbHeight = math.max(
+      _compactMinThumbHeight,
+      _measureMaxLabelHeight(context) + 8.0,
+    );
+    final visualTrackHeight = thumbHeight + _compactInnerPadding * 2;
+    final hitHeight = math.max(BullSizes.touchTarget, visualTrackHeight);
+
+    final visualTrack = Container(
+      height: visualTrackHeight,
+      padding: const EdgeInsets.all(_compactInnerPadding),
+      decoration: BoxDecoration(
+        color: _trackColor(colors, dark),
+        borderRadius: radius,
+      ),
+      child: AnimatedAlign(
+        alignment: AlignmentDirectional(alignX, 0),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInToLinear,
+        child: FractionallySizedBox(
+          widthFactor: 1 / count,
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.background,
+              borderRadius: radius,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return SizedBox(
+      height: hitHeight,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          visualTrack,
+          Row(
+            children: [
+              for (final item in itemsList)
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    enabled: !widget.disabledItems.contains(item),
+                    selected: item == selectedSegment,
+                    inMutuallyExclusiveGroup: true,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: radius,
+                        onTap: widget.disabledItems.contains(item)
+                            ? null
+                            : () => _select(item),
+                        child: SizedBox(
+                          height: hitHeight,
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: _compactSegmentPadding,
+                              ),
+                              child: Text(
+                                _labelFor(item),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _segmentTextStyle(context, colors, item),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -74,34 +233,63 @@ class _BullSegmentedState extends State<BullSegmented> {
     // away from it, in both themes: light thumb on a grey track, black thumb
     // on a dark grey track.
     final dark = Theme.of(context).brightness == Brightness.dark;
-    String labelFor(String item) => widget.labelBuilder?.call(item) ?? item;
+    if (widget.compact) {
+      return _buildCompact(context, colors, dark);
+    }
+
+    final outlined = widget.outlined;
+    final innerPadding = outlined ? _outlinedInnerPadding : _innerPadding;
+    final segmentPadding = outlined ? _outlinedSegmentPadding : _segmentPadding;
+    TextStyle styleFor(String item) {
+      final selected = item == selectedSegment;
+      final disabled = widget.disabledItems.contains(item);
+      if (outlined) {
+        return context.bullType.sectionLabel.copyWith(
+          letterSpacing: 1,
+          color: selected
+              ? colors.onActionButton
+              : disabled
+              ? colors.outline.withValues(alpha: 0.5)
+              : colors.textMuted,
+        );
+      }
+      return _segmentTextStyle(context, colors, item);
+    }
+
+    String shown(String item) =>
+        outlined ? _labelFor(item).toUpperCase() : _labelFor(item);
+    final radius = BorderRadius.circular(
+      outlined ? _outlinedRadius : context.bullShapes.button,
+    );
     Widget control(double height) => Center(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(context.bullShapes.button),
+        borderRadius: radius,
         clipBehavior: Clip.antiAliasWithSaveLayer,
         child: CustomSlidingSegmentedControl<String>(
           height: height,
           initialValue: widget.initialValue ?? widget.items.first,
-          onValueChanged: (v) {
-            if (widget.disabledItems.contains(v)) return;
-            setState(() => selectedSegment = v);
-            widget.onSelected(v);
-          },
-          innerPadding: const EdgeInsets.all(_innerPadding),
-          padding: _segmentPadding,
+          onValueChanged: _select,
+          innerPadding: EdgeInsets.all(innerPadding),
+          padding: segmentPadding,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInToLinear,
           isStretch: true,
           customSegmentSettings: CustomSegmentSettings(),
-          decoration: BoxDecoration(
-            color: dark
-                ? colors.surfaceContainer
-                : colors.textMuted.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(context.bullShapes.button),
-          ),
+          decoration: outlined
+              ? BoxDecoration(
+                  color: colors.transparent,
+                  border: Border.all(color: colors.outline),
+                  borderRadius: radius,
+                )
+              : BoxDecoration(
+                  color: _trackColor(colors, dark),
+                  borderRadius: radius,
+                ),
           thumbDecoration: BoxDecoration(
-            color: colors.background,
-            borderRadius: BorderRadius.circular(context.bullShapes.button),
+            color: outlined ? colors.actionButton : colors.background,
+            borderRadius: outlined
+                ? BorderRadius.circular(_outlinedThumbRadius)
+                : radius,
           ),
           children: {
             for (final item in widget.items)
@@ -112,20 +300,10 @@ class _BullSegmentedState extends State<BullSegmented> {
                 enabled: !widget.disabledItems.contains(item),
                 selected: item == selectedSegment,
                 inMutuallyExclusiveGroup: true,
-                child: Text(
-                  labelFor(item),
-                  style: item == selectedSegment
-                      ? context.bullType.label.copyWith(color: colors.primary)
-                      : widget.disabledItems.contains(item)
-                      ? context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.outline.withValues(alpha: 0.5),
-                        )
-                      : context.bullType.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colors.secondary,
-                        ),
-                ),
+                // Uppercase is drawn only: the spoken name stays as written.
+                label: outlined ? _labelFor(item) : null,
+                excludeSemantics: outlined,
+                child: Text(shown(item), style: styleFor(item)),
               ),
           },
         ),
@@ -137,21 +315,22 @@ class _BullSegmentedState extends State<BullSegmented> {
         if (!constraints.hasBoundedWidth) return control(widget.height);
         final labelWidth = math.max(
           1.0,
-          (constraints.maxWidth - 2 * _innerPadding) / widget.items.length -
-              2 * _segmentPadding,
+          (constraints.maxWidth - 2 * innerPadding) / widget.items.length -
+              2 * segmentPadding,
         );
         var height = widget.height;
         for (final item in widget.items) {
-          final label = labelFor(item);
-          for (final weight in [
-            context.bullType.label.fontWeight,
-            FontWeight.w400,
+          final label = shown(item);
+          for (final style in [
+            if (outlined)
+              styleFor(item)
+            else ...[
+              context.bullType.label,
+              context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+            ],
           ]) {
             final painter = TextPainter(
-              text: TextSpan(
-                text: label,
-                style: context.bullType.label.copyWith(fontWeight: weight),
-              ),
+              text: TextSpan(text: label, style: style),
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
             )..layout(maxWidth: labelWidth);

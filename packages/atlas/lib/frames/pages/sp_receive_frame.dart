@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,48 +13,40 @@ class SpReceiveFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => const _SpReceiveFixture(),
+    initialParentEntryId: 'tools-sp-wallet-detail',
+    builder: _receive,
   );
 }
 
-class _SpReceiveFixture extends StatefulWidget {
-  const _SpReceiveFixture();
-
-  @override
-  State<_SpReceiveFixture> createState() => _SpReceiveFixtureState();
-}
-
-class _SpReceiveFixtureState extends State<_SpReceiveFixture> {
-  int _demoAddress = 0;
-
-  @override
-  Widget build(BuildContext context) => SpReceivePage(
-    copy: const (
-      title: 'Receive',
-      reusableTab: 'Silent Payment',
-      taprootTab: 'Taproot',
-      reusableStatus: 'Manual scan required',
-      reusableInfo: 'This address is reusable. Incoming payments appear after they confirm and are scanned.',
-      reusableUnavailable:
-          'Reusable address unavailable. Pull to refresh or reopen the wallet.',
-      taprootInfo: 'Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.',
-      taprootEmpty: 'Tap below to generate a fresh taproot receive address.',
-      generate: 'Generate address',
-      generateNew: 'Generate new address',
-      qrLabel: 'QR Code',
-      addressTitle: 'Address',
-      viewLabel: 'View address',
-      copyLabel: 'Copy',
-      copiedMessage: 'Copied to clipboard',
+Widget _receive(BuildContext context) {
+  var index = 0;
+  return StatefulBuilder(
+    builder: (context, setState) => SpReceivePage(
+      copy: (
+        title: 'Receive',
+        reusableTab: 'Silent Payment',
+        taprootTab: 'Taproot',
+        reusableStatus: AtlasWalletScope.of(context).silentAutoScan
+            ? 'Automatic scanning is on'
+            : 'Manual scan required',
+        reusableInfo: 'This address is reusable. Incoming payments appear after they confirm and are scanned.',
+        reusableUnavailable: 'Reusable address unavailable. Pull to refresh or reopen the wallet.',
+        taprootInfo: 'Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.',
+        taprootEmpty: 'Tap below to generate a fresh taproot receive address.',
+        generate: 'Generate address',
+        generateNew: 'Generate new address',
+        qrLabel: 'QR Code',
+        addressTitle: 'Address',
+        viewLabel: 'View address',
+        copyLabel: 'Copy',
+        copiedMessage: 'Copied to clipboard',
+      ),
+      reusableAddress: spDemoReusableAddress,
+      taprootAddress: index == 0
+          ? ''
+          : spDemoTaprootAddresses[(index - 1) % spDemoTaprootAddresses.length],
+      isLoading: false,
+      onGenerate: () => setState(() => index++),
     ),
-    // Deliberately not valid payment destinations.
-    reusableAddress: 'sp1qdemo-atlas-not-a-real-address',
-    taprootAddress: _demoAddress == 0
-        ? ''
-        : 'bc1pdemo-atlas-invalid-$_demoAddress',
-    isLoading: false,
-    onGenerate: () => setState(() => _demoAddress++),
-    onBack: () =>
-        AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
   );
 }

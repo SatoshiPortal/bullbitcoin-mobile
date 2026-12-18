@@ -25,29 +25,42 @@ ArkMovementStatus scuttleMovementStatus(scuttle.ScuttleMovementStatus status) =>
       scuttle.ScuttleMovementStatus.canceled => ArkMovementStatus.failed,
     };
 
-/// Includes the native Bitcoin transaction ID for offboards.
-ArkMovement projectScuttleMovement(scuttle.ScuttleMovement movement) =>
-    ArkMovement(
-      id: movement.id.toString(),
-      transactionId: movement.offboardTxid,
-      kind: scuttleMovementKind(movement.subsystem),
-      status: scuttleMovementStatus(movement.status),
-      direction: switch ((movement.subsystem, movement.kind)) {
-        ('bark.arkoor', 'receive') ||
-        ('bark.lightning_receive', 'receive') => ArkMovementDirection.incoming,
-        ('bark.arkoor', 'send') ||
-        ('bark.lightning_send', 'send') => ArkMovementDirection.outgoing,
-        _ => ArkMovementDirection.unknown,
-      },
-      amount: Sats.fromInt(movement.effectiveSats.abs()),
-      positiveEffectiveAmount: movement.effectiveSats > 0,
-      fee: Sats(movement.feeSats),
-      createdAt: _seconds(movement.createdAt),
-      completedAt: switch (movement.completedAt) {
-        final at? => _seconds(at),
-        null => null,
-      },
-    );
+/// Includes the native Bitcoin transaction ID and destination for offboards.
+ArkMovement projectScuttleMovement(scuttle.ScuttleMovement movement) {
+  final isOnchainSend =
+      movement.subsystem == 'bark.offboard' && movement.kind == 'send_onchain';
+  final recipient = movement.offboardAddress;
+  return ArkMovement(
+    id: movement.id.toString(),
+    transactionId: movement.offboardTxid,
+    kind: scuttleMovementKind(movement.subsystem),
+    status: scuttleMovementStatus(movement.status),
+    direction: switch ((movement.subsystem, movement.kind)) {
+      ('bark.arkoor', 'receive') ||
+      ('bark.lightning_receive', 'receive') => ArkMovementDirection.incoming,
+      ('bark.arkoor', 'send') ||
+      ('bark.offboard', 'send_onchain') ||
+      ('bark.lightning_send', 'send') => ArkMovementDirection.outgoing,
+      _ => ArkMovementDirection.unknown,
+    },
+    amount: Sats.fromInt(
+      // Scuttle's intended balance is the recipient amount for send_onchain.
+      // The effective balance includes the fee that Details itemizes below.
+      isOnchainSend && movement.effectiveSats < 0
+          ? movement.intendedSats.abs()
+          : movement.effectiveSats.abs(),
+    ),
+    isOnchainSend: isOnchainSend,
+    sentTo: [?recipient],
+    positiveEffectiveAmount: movement.effectiveSats > 0,
+    fee: Sats(movement.feeSats),
+    createdAt: _seconds(movement.createdAt),
+    completedAt: switch (movement.completedAt) {
+      final at? => _seconds(at),
+      null => null,
+    },
+  );
+}
 
 DateTime _seconds(int seconds) =>
     DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);

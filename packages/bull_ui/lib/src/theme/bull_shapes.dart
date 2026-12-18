@@ -57,7 +57,7 @@ class BullShapes extends ThemeExtension<BullShapes> {
     checkbox: 4,
     badge: 4,
     chip: 4,
-    sheet: 8,
+    sheet: 4,
     dot: 999,
   );
 

@@ -335,7 +335,7 @@
   "@electrumDelete": {
     "description": "Delete button label in delete dialog"
   },
-  "statusCheckTitle": "Stav služby",
+  "statusCheckTitle": "Stav",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
   },

@@ -375,5 +375,27 @@ void main() {
       expect(cubit.state.filter.hasActiveFilter, isFalse);
       await cubit.close();
     });
+
+    test('a coin the filter hides leaves the selection', () async {
+      final utxos = [
+        walletUtxoFixture(sats: 100, txId: 'a', isFrozen: false),
+        walletUtxoFixture(sats: 200, txId: 'b', isFrozen: true),
+      ];
+      when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+          .thenAnswer((_) async => Ok(utxos));
+
+      final cubit = buildCubit();
+      await cubit.load();
+      cubit.enterSelect();
+      cubit.toggle('a:0');
+      cubit.toggle('b:0');
+      cubit.applyFilter(const CoinsFilter(frozen: FrozenFilter.frozen));
+      expect(cubit.state.selectedOutpoints, {'b:0'});
+      expect(cubit.state.selectedUtxos, hasLength(1));
+
+      cubit.clearFilters();
+      expect(cubit.state.selectedOutpoints, {'b:0'});
+      await cubit.close();
+    });
   });
 }

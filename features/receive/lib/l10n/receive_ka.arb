@@ -44,5 +44,19 @@
   "receiveErrorNoteNotSaved": "თქვენი შენიშვნა ვერ შეინახა. სცადეთ ხელახლა.",
   "receiveErrorAddressUnavailable": "მიღების მისამართის მომზადება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "receiveErrorBroadcastOriginal": "ტრანზაქციის გავრცელება ვერ მოხერხდა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.",
-  "copiedToClipboard": "დაკოპირდა ბუფერში"
+  "copiedToClipboard": "დაკოპირდა ბუფერში",
+  "receiveMoreOptions": "მეტი პარამეტრი",
+  "detailsShare": "გაზიარება",
+  "detailsViewInExplorer": "Დათვალიერება ექსპლორერში",
+  "receiveCopyAddress": "მისამართის კოპირება",
+  "receiveCopyInvoice": "ინვოისის კოპირება",
+  "receiveAmountPrompt": "რამდენის მიღება გსურთ?",
+  "receiveAddressNumber": "მისამართი #{index}",
+  "receiveFewerOptions": "ნაკლები პარამეტრი",
+  "receiveEdit": "რედაქტირება",
+  "receiveSwapId": "სვოპის ID",
+  "receiveAddAmount": "თანხის დამატება",
+  "receiveRequestAmount": "თანხის მოთხოვნა",
+  "receiveDone": "მზადაა",
+  "receiveQrCode": "QR კოდი"
 }

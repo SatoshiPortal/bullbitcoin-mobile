@@ -99,6 +99,36 @@ sealed class Transaction with _$Transaction {
       ? null
       : orderSwap?.destination;
 
+  /// The address belongs to the payout chain, not the wallet's payin chain.
+  primitives.Network? get orderSwapDestinationNetwork {
+    final record = orderSwap;
+    if (record == null) return null;
+    final environment = record.network.env.name;
+    return switch (record.outNetwork) {
+      OrderSwapNetwork.bitcoin => primitives.BitcoinNetwork.tryFromName(
+        environment,
+      ),
+      OrderSwapNetwork.liquid => primitives.LiquidNetwork.tryFromName(
+        environment,
+      ),
+      OrderSwapNetwork.lightning => null,
+    };
+  }
+
+  /// A Boltz refund goes back to the funding chain, not the claim chain.
+  primitives.Network? get swapRefundNetwork {
+    final origin = swap;
+    if (origin == null) return null;
+    final environment = origin.network.env.name;
+    return switch (origin.type) {
+      SwapType.liquidToBitcoin || SwapType.liquidToLightning =>
+        primitives.LiquidNetwork.tryFromName(environment),
+      SwapType.bitcoinToLiquid || SwapType.bitcoinToLightning =>
+        primitives.BitcoinNetwork.tryFromName(environment),
+      SwapType.lightningToBitcoin || SwapType.lightningToLiquid => null,
+    };
+  }
+
   bool get isBroadcasted => walletTransaction != null;
   bool get isSwap => swap != null || orderSwap != null;
   bool get isOngoingSwap =>

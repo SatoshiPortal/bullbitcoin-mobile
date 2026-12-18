@@ -1,0 +1,124 @@
+{
+  "exchangeOff": "Exchange is off",
+  "@exchangeOff": {
+    "description": "Exchange activation prompt in the More sheet."
+  },
+  "activate": "Activate",
+  "@activate": {
+    "description": "Exchange activation prompt in the More sheet."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Exchange activation prompt in the More sheet."
+  },
+  "pay": "Pay",
+  "@pay": {},
+  "transfer": "Swap",
+  "@transfer": {},
+  "map": "Map",
+  "@map": {},
+  "history": "History",
+  "@history": {},
+  "more": "More",
+  "@more": {},
+  "customize": "Customize",
+  "@customize": {},
+  "title": "Shortcuts",
+  "@title": {},
+  "reset": "Restore defaults",
+  "@reset": {},
+  "moveUp": "Move up",
+  "@moveUp": {},
+  "moveDown": "Move down",
+  "@moveDown": {},
+  "saveFailed": "Could not save changes. Please try again.",
+  "@saveFailed": {},
+  "loading": "Loading",
+  "@loading": {},
+  "support": "Support",
+  "@support": {},
+  "priceHistory": "Price",
+  "@priceHistory": {},
+  "quickActionTrade": "Exchange",
+  "@quickActionTrade": {},
+  "onHome": "On Home",
+  "@onHome": {
+    "description": "Wallet shortcut customization."
+  },
+  "inMore": "In More",
+  "@inMore": {
+    "description": "Wallet shortcut customization."
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Wallet shortcut customization."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Wallet shortcut customization."
+  },
+  "priceHistoryFull": "Price history",
+  "@priceHistoryFull": {
+    "description": "Wallet shortcut customization."
+  },
+  "saving": "Saving…",
+  "@saving": {
+    "description": "Wallet shortcut customization."
+  },
+  "emptyHint": "No actions selected. All actions are in More.",
+  "@emptyHint": {
+    "description": "Wallet shortcut customization."
+  },
+  "supportFull": "Support",
+  "@supportFull": {
+    "description": "Full accessible shortcut name."
+  },
+  "defaultsRestored": "Default actions restored.",
+  "@defaultsRestored": {
+    "description": "Confirmation after restoring the default Home actions."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Restore the complete preference from before Restore defaults."
+  },
+  "moveToHome": "Move to Home",
+  "@moveToHome": {
+    "description": "Accessible action that moves this row onto Home, displacing its previous last action if full."
+  },
+  "moveToMore": "Move to More",
+  "@moveToMore": {
+    "description": "Accessible action that moves this row below the fixed separator."
+  },
+  "dragHint": "Touch and hold an action to move it. Home holds up to 3 actions.",
+  "@dragHint": {
+    "description": "Explains whole-row long press and the Home capacity."
+  },
+  "hideAmounts": "Hide amounts",
+  "@hideAmounts": {},
+  "showAmounts": "Show amounts",
+  "@showAmounts": {},
+  "hide": "Hide",
+  "@hide": {},
+  "show": "Show",
+  "@show": {},
+  "buy": "Buy",
+  "@buy": {
+    "description": "Exchange shortcut that opens Buy."
+  },
+  "sell": "Sell",
+  "@sell": {
+    "description": "Exchange shortcut that opens Sell."
+  },
+  "onExchange": "On Exchange",
+  "@onExchange": {
+    "description": "Exchange shortcut customization: heading of the actions shown on the Exchange home."
+  },
+  "moveToExchange": "Move to Exchange",
+  "@moveToExchange": {
+    "description": "Accessible action that moves this row onto the Exchange home, displacing its previous last action if full."
+  },
+  "dragHintExchange": "Touch and hold an action to move it. Exchange holds up to 3 actions.",
+  "@dragHintExchange": {
+    "description": "Exchange shortcut customization: how to move actions."
+  }
+}

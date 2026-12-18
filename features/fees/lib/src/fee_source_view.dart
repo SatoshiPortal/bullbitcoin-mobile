@@ -21,9 +21,16 @@ class FeeSourceView extends StatelessWidget {
           title: copy.settingsTitle,
           onBack: () => Navigator.of(context).maybePop(),
           busy: busy,
+          defaultLabel: copy.mempoolDefault,
+          defaultOption: switch (state.defaultSource) {
+            FeeSource.electrum => copy.electrumLabel,
+            FeeSource.mempool => copy.mempoolLabel,
+            null => null,
+          },
+          caption: copy.feeSourceCaption,
           options: [
             if (state.source case final selected?)
-              for (final source in FeeSource.values)
+              for (final source in [FeeSource.mempool, FeeSource.electrum])
                 (
                   label: switch (source) {
                     FeeSource.electrum => copy.electrumLabel,

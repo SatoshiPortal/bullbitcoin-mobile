@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 typedef PayjoinThreshold = ({
   String title,
   String description,
+  String value,
+  String suffix,
   String? error,
-  Widget field,
+  ValueChanged<String> onChanged,
 });
 
-class PayjoinAdvancedPage extends StatelessWidget {
+class PayjoinAdvancedPage extends StatefulWidget {
   final String title;
   final String doneLabel;
   final PayjoinThreshold minimum;
@@ -30,14 +32,42 @@ class PayjoinAdvancedPage extends StatelessWidget {
   });
 
   @override
+  State<PayjoinAdvancedPage> createState() => _PayjoinAdvancedPageState();
+}
+
+class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
+  late final TextEditingController _minimumController;
+  late final TextEditingController _expiryController;
+  final FocusNode _minimumNode = FocusNode();
+  final FocusNode _expiryNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _minimumController = TextEditingController(text: widget.minimum.value);
+    _expiryController = TextEditingController(text: widget.expiry.value);
+  }
+
+  @override
+  void dispose() {
+    _minimumController.dispose();
+    _expiryController.dispose();
+    _minimumNode.dispose();
+    _expiryNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
+      leading: widget.onBack == null
+          ? null
+          : BackButton(onPressed: widget.onBack),
+      title: Text(widget.title),
     ),
     body: SafeArea(
       child: BullKeyboardActions(
-        doneText: doneLabel,
+        doneText: widget.doneLabel,
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Padding(
@@ -45,18 +75,28 @@ class PayjoinAdvancedPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _threshold(context, minimum),
+                _threshold(
+                  context,
+                  widget.minimum,
+                  controller: _minimumController,
+                  focusNode: _minimumNode,
+                ),
                 const Gap(24),
-                _threshold(context, expiry),
+                _threshold(
+                  context,
+                  widget.expiry,
+                  controller: _expiryController,
+                  focusNode: _expiryNode,
+                ),
                 const Gap(24),
                 BullText(
-                  serversTitle,
+                  widget.serversTitle,
                   style: context.bullType.body.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 const Gap(8),
-                for (final server in servers)
+                for (final server in widget.servers)
                   BullText(server, style: context.bullType.body),
               ],
             ),
@@ -66,7 +106,12 @@ class PayjoinAdvancedPage extends StatelessWidget {
     ),
   );
 
-  Widget _threshold(BuildContext context, PayjoinThreshold data) => Column(
+  Widget _threshold(
+    BuildContext context,
+    PayjoinThreshold data, {
+    required TextEditingController controller,
+    required FocusNode focusNode,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Row(
@@ -96,7 +141,18 @@ class PayjoinAdvancedPage extends StatelessWidget {
             ),
           ),
           const Gap(16),
-          SizedBox(width: 140, child: data.field),
+          SizedBox(
+            width: 140,
+            child: BullInputText(
+              value: data.value,
+              controller: controller,
+              focusNode: focusNode,
+              semanticLabel: data.title,
+              digitsOnly: true,
+              suffixText: data.suffix,
+              onChanged: data.onChanged,
+            ),
+          ),
         ],
       ),
       if (data.error case final error?) ...[

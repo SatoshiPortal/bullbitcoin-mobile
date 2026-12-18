@@ -775,5 +775,21 @@
   "silentFailurePassphraseUnsupported": "Silent Payments is not available for a wallet protected by a passphrase.",
   "@silentFailurePassphraseUnsupported": {
     "description": "Silent Payments failure: the default wallet has a BIP39 passphrase, which the Silent Payments library cannot use"
+  },
+  "silentIncomingPayment": "Incoming payment",
+  "@silentIncomingPayment": {
+    "description": "Transaction details: Incoming payment"
+  },
+  "silentShare": "Share",
+  "@silentShare": {
+    "description": "Transaction details: Share"
+  },
+  "silentTransactionStatus": "Status",
+  "@silentTransactionStatus": {
+    "description": "Transaction details: Status"
+  },
+  "silentNetworkName": "Silent Payments",
+  "@silentNetworkName": {
+    "description": "Transaction details: Silent Payments"
   }
 }

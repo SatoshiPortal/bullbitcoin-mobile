@@ -174,5 +174,9 @@
   "silentWalletScanUpToDate": "Escaneo al día",
   "silentWalletScanBehind": "Escaneo atrasado",
   "silentWalletScanRequired": "Escaneo necesario",
-  "silentWalletScanUnknown": "Estado del escaneo desconocido"
+  "silentWalletScanUnknown": "Estado del escaneo desconocido",
+  "silentIncomingPayment": "Pago entrante",
+  "silentShare": "Compartir",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments"
 }

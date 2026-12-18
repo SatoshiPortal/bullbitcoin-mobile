@@ -23,6 +23,59 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('App Settings changes the viewer and phone theme together', (
+    tester,
+  ) async {
+    await pumpViewer(tester, initialEntryId: 'settings-app');
+    await tester.pumpAndSettle();
+    final row = find.widgetWithText(SettingsListRow, 'Dark Mode');
+    final toggle = find.descendant(of: row, matching: find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(Theme.of(tester.element(row)).brightness, Brightness.light);
+    expect(find.byTooltip('Switch to the dark theme'), findsOneWidget);
+    await tester.tap(find.byTooltip('Switch to the dark theme'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+  });
+
+  testWidgets('wide layout leaves room for the phone and selects flows', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpViewer(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pump();
+    expect(
+      tester.getSize(find.byType(AtlasFramePane)).width,
+      greaterThanOrEqualTo(870),
+    );
+    final selector = find.bySemanticsLabel(RegExp('Select flow'));
+    expect(selector, findsOneWidget);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    final menuItem = find.byType(PopupMenuItem<String>).first;
+    expect(tester.getSize(menuItem).width, greaterThanOrEqualTo(284));
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Home · 1 entry'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('entry rows have at least 48 pixels of touch height', (
+    tester,
+  ) async {
+    await pumpViewer(tester);
+    final title = find.descendant(
+      of: find.byType(AtlasEntryList),
+      matching: find.text('App unlock (PIN)'),
+    );
+    final row = find.ancestor(of: title, matching: find.byType(InkWell)).first;
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+  });
+
   group('atlasEntryIdFromUri', () {
     test('extracts the entry id from the query string', () {
       expect(
@@ -137,11 +190,13 @@ void main() {
     expect(find.text('App atlas'), findsOneWidget);
     expect(
       find.text(
-        '136 routing-table entries · 15 flows · '
+        '138 routing-table entries · 15 flows · '
         'generated from packages/atlas/manifest.yaml',
       ),
       findsOneWidget,
     );
+    await tester.tap(find.byTooltip('Select flow'));
+    await tester.pumpAndSettle();
     for (final flow in const [
       'Start',
       'Home',
@@ -161,7 +216,21 @@ void main() {
     ]) {
       expect(find.text(flow), findsOneWidget, reason: flow);
     }
-
+    final rail = tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail));
+    for (final item in tester.widgetList<PopupMenuItem<String>>(
+      find.byType(PopupMenuItem<String>),
+    )) {
+      expect(rail.counts[item.value], isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(item),
+          matching: find.text('${rail.counts[item.value]}'),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.text('Start').last);
+    await tester.pumpAndSettle();
     expect(
       Theme.of(tester.element(find.text('App atlas'))).brightness,
       Brightness.dark,
@@ -198,8 +267,7 @@ void main() {
         tester.getSemantics(find.byTooltip('Switch to the light theme')),
         isSemantics(tooltip: 'Switch to the light theme', hasTapAction: true),
       );
-      final flow = tester.getSemantics(find.text('Home'));
-      expect(flow.label, startsWith('Home'));
+      final flow = tester.getSemantics(find.byTooltip('Select flow'));
       expect(flow, isSemantics(hasTapAction: true));
       final search = find.semantics.byLabel('Filter by id, title or path');
       expect(search, findsOne);
@@ -249,7 +317,9 @@ void main() {
     );
     expect(
       find.text(
-        'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:181',
+        atlasEntries
+            .singleWhere((entry) => entry.id == 'exchange-secure-upload')
+            .source,
       ),
       findsOneWidget,
     );
@@ -299,8 +369,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('1,665,000 sats'), findsOneWidget);
-    expect(find.text('Bitcoin wallet'), findsOneWidget);
-    expect(find.text('Liquid wallet'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.text('Instant payments'), findsOneWidget);
     expect(
       find.text('Preview pending — this entry has no frame yet.'),
       findsNothing,
@@ -372,7 +442,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Bitcoin wallet'),
+        matching: find.text('Secure Bitcoin'),
       ),
     );
     await tester.pumpAndSettle();
@@ -474,6 +544,342 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Unknown entry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'selected flow label and indicator use primaryText in dark mode',
+    (tester) async {
+      await pumpViewer(tester);
+
+      final startText = tester.widget<Text>(find.text('Start · 6'));
+      expect(startText.style?.color, AppColors.dark.primaryText);
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.text('Start')).style?.color,
+        AppColors.dark.primaryText,
+      );
+    },
+  );
+
+  testWidgets(
+    'narrow viewport opens ?entry= directly on detail and drills back',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Direct detail view: phone frame visible, flow rail and entry list hidden.
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+      expect(find.byType(AtlasFlowRail), findsNothing);
+      expect(find.byType(AtlasEntryList), findsNothing);
+
+      // Back button meets the 48x48 minimum touch target with semantic label.
+      final backToReceive = find.byTooltip('Back to Receive');
+      expect(backToReceive, findsOneWidget);
+      final backSize = tester.getSize(backToReceive);
+      expect(backSize.width, greaterThanOrEqualTo(48));
+      expect(backSize.height, greaterThanOrEqualTo(48));
+
+      // Back to the entry list of the active flow.
+      await tester.tap(backToReceive);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+      expect(find.text('Receive · 5 entries'), findsOneWidget);
+      expect(find.byType(AtlasFramePane), findsNothing);
+      expect(find.byTooltip('Select flow'), findsOneWidget);
+      expect(find.byTooltip('Back to flows'), findsNothing);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isTrue);
+
+      // Picking another entry opens its detail.
+      await tester.tap(find.text('Receive liquid'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(AtlasFramePane), findsOneWidget);
+      expect(find.byType(AtlasEntryList), findsNothing);
+
+      // Back to entries, then select another flow.
+      await tester.tap(find.byTooltip('Back to Receive'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(AtlasFlowRail), findsOneWidget);
+      expect(find.text('Home · 1 entry'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('1440px viewport keeps the three-column layout', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const AtlasApp(initialEntryId: 'receive-bitcoin'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(AtlasFlowRail), findsOneWidget);
+    expect(find.byType(AtlasEntryList), findsOneWidget);
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byTooltip('Back to Receive'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('layout switches cleanly across the 900px breakpoint', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(899, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const AtlasApp(initialEntryId: 'home-wallet'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byType(AtlasFlowRail), findsNothing);
+    expect(find.byType(AtlasEntryList), findsNothing);
+
+    // Navigate inside the phone before resizing.
+    final receiveInPhone = find.descendant(
+      of: find.byType(AtlasPhoneFrame),
+      matching: find.text('Receive'),
+    );
+    await tester.ensureVisible(receiveInPhone);
+    await tester.pumpAndSettle();
+    await tester.tap(receiveInPhone);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+
+    // Narrow -> wide: keeps the navigated page, flow selection and phone stack.
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AtlasFlowRail), findsOneWidget);
+    expect(find.byType(AtlasEntryList), findsOneWidget);
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byTooltip('Back to Receive'), findsNothing);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    expect(
+      tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+      'receive',
+    );
+
+    // Wide -> narrow: still keeps the navigated page and phone back stack.
+    tester.view.physicalSize = const Size(899, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AtlasFramePane), findsOneWidget);
+    expect(find.byType(AtlasFlowRail), findsNothing);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+    expect(find.byTooltip('Back to Receive'), findsOneWidget);
+
+    // In-phone Back still pops back to Wallet home.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.byTooltip('Back'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReceiveQrPage), findsNothing);
+    expect(find.text('1,665,000 sats'), findsOneWidget);
+    expect(find.byTooltip('Back to Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'leaving detail after in-frame navigation keeps the shown entry when widening',
+    (tester) async {
+      tester.view.physicalSize = const Size(899, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const AtlasApp(initialEntryId: 'home-wallet'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final receiveInPhone = find.descendant(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.text('Receive'),
+      );
+      await tester.ensureVisible(receiveInPhone);
+      await tester.pumpAndSettle();
+      await tester.tap(receiveInPhone);
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to Receive'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AtlasEntryList), findsOneWidget);
+
+      tester.view.physicalSize = const Size(900, 900);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReceiveQrPage), findsOneWidget);
+      expect(
+        tester.widget<AtlasFlowRail>(find.byType(AtlasFlowRail)).selected,
+        'receive',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'selecting a flow in wide layout does not steal focus when narrowing',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const AtlasApp());
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Select flow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Receive').last);
+      await tester.pumpAndSettle();
+
+      tester.view.physicalSize = const Size(899, 900);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Receive · 5 entries'), findsOneWidget);
+      final filter = tester.widget<TextField>(find.byType(TextField));
+      expect(filter.focusNode?.hasFocus, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'narrow viewport fits phone frame to width, scrolls vertically, and compacts header',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header is compact: title and theme toggle remain, count subtitle hidden.
+      expect(find.text('App atlas'), findsOneWidget);
+      expect(find.byTooltip('Switch to the light theme'), findsOneWidget);
+      expect(find.textContaining('routing-table'), findsNothing);
+
+      // Phone frame fits available width (scale >= 0.85, never upscaled).
+      final frameSize = tester.getSize(find.byType(AtlasPhoneFrame));
+      final scale = frameSize.width / AtlasPhoneFrame.size.width;
+      expect(scale, greaterThanOrEqualTo(0.85));
+      expect(scale, lessThanOrEqualTo(1.0));
+      expect(
+        frameSize.height,
+        moreOrLessEquals(AtlasPhoneFrame.size.height * scale, epsilon: 1.0),
+      );
+
+      // Detail pane scrolls vertically so the bottom of the frame can be reached.
+      final scrollable = find.ancestor(
+        of: find.byType(AtlasPhoneFrame),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scrollable, findsOneWidget);
+      final beforeTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      await tester.drag(scrollable, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final afterTop = tester.getTopLeft(find.byType(AtlasPhoneFrame)).dy;
+      expect(afterTop, lessThan(beforeTop));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'wide viewport keeps the full phone frame visible without scrolling',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const AtlasApp(initialEntryId: 'receive-bitcoin'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Header keeps its subtitle on wide viewports.
+      expect(find.textContaining('routing-table'), findsOneWidget);
+
+      // Full phone frame fits within the 900px viewport height.
+      final frameRect = tester.getRect(find.byType(AtlasPhoneFrame));
+      expect(frameRect.bottom, lessThanOrEqualTo(900));
+      expect(
+        find.ancestor(
+          of: find.byType(AtlasPhoneFrame),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'detail header wraps badges below a long title at 420px pane width without truncating it',
+    (tester) async {
+      const longTitle = 'Lightning invoice payment request';
+      const entry = AtlasEntry(
+        id: 'receive-bitcoin',
+        flow: 'receive',
+        title: longTitle,
+        kind: 'route',
+        path: '/receive/lightning/invoice',
+        source: 'synthetic',
+        status: 'covered',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          home: const Scaffold(
+            body: SizedBox(
+              width: 420,
+              height: 800,
+              child: AtlasFramePane(entry: entry, shown: entry),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final titleFinder = find.descendant(
+        of: find.byType(AtlasFramePane),
+        matching: find.text(longTitle),
+      );
+      expect(titleFinder, findsOneWidget);
+
+      final titleWidget = tester.widget<Text>(titleFinder);
+      expect(titleWidget.maxLines, isNull);
+      expect(titleWidget.overflow, isNot(TextOverflow.ellipsis));
+
+      // Badges wrap below the title/path instead of squeezing the title.
+      final titleRect = tester.getRect(titleFinder);
+      final badgeRect = tester.getRect(find.text('real frame'));
+      expect(badgeRect.top, greaterThanOrEqualTo(titleRect.bottom));
       expect(tester.takeException(), isNull);
     },
   );

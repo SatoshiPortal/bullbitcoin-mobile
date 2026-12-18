@@ -157,6 +157,35 @@ void main() {
       },
     );
   }
+  testWidgets('a mark is drawn while the payload fits the highest correction', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(const BullQrCode(data: 'public', size: 100, logo: FlutterLogo())),
+    );
+    expect(paints, findsOneWidget);
+    expect(find.byType(FlutterLogo), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('a payload too long for the mark keeps its code without it', (
+    tester,
+  ) async {
+    // Fits level L (2953 bytes), not level H (1273 bytes).
+    await tester.pumpWidget(
+      app(
+        BullQrCode(
+          data: List.filled(2000, 'x').join(),
+          size: 100,
+          logo: const FlutterLogo(),
+          errorBuilder: (_) => const Text('unavailable'),
+        ),
+      ),
+    );
+    expect(paints, findsOneWidget);
+    expect(find.byType(FlutterLogo), findsNothing);
+    expect(find.text('unavailable'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
   test('programmer sizes must be finite and positive', () {
     for (final size in [0.0, -1.0, double.infinity, double.nan]) {
       expect(

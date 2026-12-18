@@ -21,10 +21,9 @@ typedef ExchangeDashboardHost = ({
   void Function(BuildContext) onOpenDca,
   void Function(BuildContext) onWithdraw,
 
-  /// The host's quick action row for the Exchange home.
-  Widget Function(BuildContext) quickActions,
+  /// The host's shortcuts row for the Exchange home.
+  Widget Function(BuildContext) shortcuts,
   String Function(BuildContext, ExchangeFailure) failureMessage,
-  String settingsAsset,
 });
 
 GoRoute exchangeDashboardRoute({
@@ -33,7 +32,6 @@ GoRoute exchangeDashboardRoute({
   required Future<bool> Function() networkUnavailable,
   required bool Function(BuildContext) showWebsiteOnly,
   required String homePath,
-  required String brandAsset,
   required void Function(BuildContext) onExit,
   required Exchange Function()? limitOrders,
 }) => GoRoute(
@@ -54,7 +52,6 @@ GoRoute exchangeDashboardRoute({
       onExit: onExit,
       child: _DashboardContent(
         host: host,
-        brandAsset: brandAsset,
         onExit: onExit,
         limitOrders: limitOrders,
       ),
@@ -67,13 +64,11 @@ bool _signedIn(ExchangeAccess access) => access.isSignedIn;
 
 class _DashboardContent extends StatefulWidget {
   final ExchangeDashboardHost host;
-  final String brandAsset;
   final void Function(BuildContext) onExit;
   final Exchange Function()? limitOrders;
 
   const _DashboardContent({
     required this.host,
-    required this.brandAsset,
     required this.onExit,
     required this.limitOrders,
   });
@@ -98,8 +93,6 @@ class _DashboardContentState extends State<_DashboardContent> {
       watchDashboard: host.watchDashboard,
       exchange: host.exchange,
       preferences: host.preferences,
-      brandAsset: widget.brandAsset,
-      settingsAsset: host.settingsAsset,
       refreshAccount: () => host.refreshAccount(context),
       stopDca: () => host.stopDca(context),
       homeCards: [
@@ -113,7 +106,7 @@ class _DashboardContentState extends State<_DashboardContent> {
       onOpenSettings: () => host.onOpenSettings(context),
       onOpenDca: () => host.onOpenDca(context),
       onWithdraw: () => host.onWithdraw(context),
-      quickActions: host.quickActions,
+      shortcuts: host.shortcuts,
       onExit: () => widget.onExit(context),
       failureMessage: host.failureMessage,
     );

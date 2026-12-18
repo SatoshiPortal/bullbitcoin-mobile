@@ -3,11 +3,12 @@ import 'package:receive/src/receive_localizations.dart';
 import 'dart:async';
 
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
+import 'package:receive/src/presentation/receive_navigation.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primitives/primitives.dart';
 
 class ReceiveAmountInput extends StatefulWidget {
   const ReceiveAmountInput({
@@ -15,11 +16,19 @@ class ReceiveAmountInput extends StatefulWidget {
     required this.focusNode,
     this.live = false,
     this.inCard = false,
+    this.hero = false,
+    this.showCurrencyMenu = true,
   });
 
   final FocusNode focusNode;
   final bool live;
   final bool inCard;
+
+  /// The amount is the screen: large, unframed (the Lightning amount step).
+  final bool hero;
+
+  /// False hides the currency button beside the amount.
+  final bool showCurrencyMenu;
 
   @override
   State<ReceiveAmountInput> createState() => _ReceiveAmountInputState();
@@ -61,7 +70,9 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
           final bloc = context.read<ReceiveBloc>();
           _confirmation = Timer(const Duration(milliseconds: 300), () {
             if (!mounted || bloc.isClosed) return;
-            if (candidate.stillMatches(bloc.state.liveAmount)) {
+            // A sheet that closed first may have confirmed it already.
+            if (candidate.stillMatches(bloc.state.liveAmount) &&
+                !canReuseConfirmedReceiveDetails(bloc.state)) {
               bloc.add(const ReceiveAmountConfirmed());
             }
           });
@@ -73,12 +84,13 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
           _amountController.text = canonical;
         }
       },
-      child: BullAmountInput(
+      child: ReceiveAmountField(
         key: ValueKey((state.walletAdmitted, state.wallet?.id, state.type)),
-        canonicalUnit: BitcoinUnit.sats,
-        framed: widget.inCard,
+        framed: widget.inCard && !widget.hero,
+        hero: widget.hero,
+        showCurrencyMenu: widget.showCurrencyMenu,
         emptyEquivalent: widget.live ? context.loc.receiveOptional : null,
-        amountController: _amountController,
+        controller: _amountController,
         focusNode: widget.focusNode,
         readOnly: state.creatingSwap,
         isLiquid: state.type == ReceiveType.liquid,
@@ -86,7 +98,7 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
         initialCurrencyCode: state.amountConversion?.currencyCode,
         currencies: [
           for (final currency in SupportedCurrency.values)
-            BullAmountCurrency(
+            (
               code: currency.code,
               decimals: currency.decimals,
               price: state.amountQuotes[currency]?.fiatAmount,

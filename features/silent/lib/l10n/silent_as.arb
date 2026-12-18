@@ -41,5 +41,9 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে"
+  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
+  "silentIncomingPayment": "অহা পৰিশোধ",
+  "silentShare": "শ্বেয়াৰ কৰক",
+  "silentTransactionStatus": "স্থিতি",
+  "silentNetworkName": "Silent Payments"
 }
