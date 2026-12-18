@@ -83,10 +83,9 @@ runs:
         echo "PROTOC=$protoc_dir/bin/protoc" >> "$GITHUB_ENV"
 
     # Native Assets hooks compile the Rust crates with these pinned compilers.
-    # Always export the pinned Rust environment variables so artifact consumers
-    # match the producer's hook fingerprint, while only non-artifact jobs
-    # download and verify the Rust toolchains (failing fast instead of
-    # recompiling Rust if a hook unexpectedly invalidates in a consumer shard).
+    # Every caller, the cache warmer included, exports the pinned Rust
+    # environment here so the compilers, PATH and RUSTUP_* variables match
+    # across jobs.
     - name: Export pinned Rust toolchain environment
       shell: bash
       run: |
@@ -96,9 +95,14 @@ runs:
         echo RUSTUP_AUTO_INSTALL=0 >> "$GITHUB_ENV"
         echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
 
-    # The arm64 runner may lack rustup, so it is installed there first when needed.
+    # Every caller must install the pinned toolchains, artifact consumers
+    # included: restoring the codegen artifact does not prove that no hook
+    # re-runs in that job (the unit-test jobs of ark, onion and rust_bindings do
+    # exactly that), and with RUSTUP_AUTO_INSTALL=0 exported above a re-run hook
+    # fails with "override toolchain ... is not installed" instead of installing
+    # it. The arm64 runner may lack rustup, so it is installed there first when
+    # needed.
     - name: Install pinned Rust toolchains
-      if: ${{ inputs.codegen-artifact == '' }}
       shell: bash
       run: |
         eval "$(make -s rust-versions)"

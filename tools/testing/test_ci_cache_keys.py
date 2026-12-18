@@ -87,7 +87,10 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("RUSTUP_TOOLCHAIN=$RUST_VERSION", rust_env_step)
 
         rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
-        self.assertIn("inputs.codegen-artifact == ''", rust_step)
+        # Artifact consumers still re-run the ark, onion and rust_bindings
+        # Native Assets hooks, so the install must not be gated on the artifact.
+        self.assertNotIn("codegen-artifact", rust_step)
+        self.assertIn('rustup toolchain install "$RUST_VERSION"', rust_step)
         self.assertNotIn("clippy", rust_step)
         self.assertNotIn("rustfmt", rust_step)
 
