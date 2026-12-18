@@ -20,7 +20,7 @@
   "@pinCodeMismatchError": {
     "description": "Error message when PIN confirmation doesn't match"
   },
-  "pinCodeSecurityPinTitle": "Bezpečnostní PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "@pinCodeSecurityPinTitle": {
     "description": "AppBar title for PIN settings screen"
   },

@@ -7,12 +7,14 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String settingsTooltip;
   final VoidCallback onOpenSettings;
   final ({String label, VoidCallback onActivated})? logoActivation;
+  final ValueChanged<int>? onLogoRemainingTaps;
 
   const WalletHomeAppBar({
     super.key,
     required this.settingsTooltip,
     required this.onOpenSettings,
     this.logoActivation,
+    this.onLogoRemainingTaps,
   });
 
   @override
@@ -39,6 +41,7 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           : BullSevenTapAction(
               label: activation.label,
               onActivated: activation.onActivated,
+              onRemainingTaps: onLogoRemainingTaps,
               child: title,
             ),
       actionsPadding: const EdgeInsets.only(right: 8),

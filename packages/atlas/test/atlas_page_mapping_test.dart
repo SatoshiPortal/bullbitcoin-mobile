@@ -52,6 +52,7 @@ const Map<String, Type> _expectedPages = {
   // Backup
   'backup-options': BackupOptionsPage,
   'backup-settings': BackupSettingsPage,
+  'backup-encrypted-vault': EncryptedVaultPage,
   'backup-data-backup': BackupMetadataIntroPage,
   'backup-recoverbull': RecoverBullSettingsPage,
   'backup-seed-viewer': SeedViewerPage,
@@ -74,7 +75,7 @@ const Map<String, Type> _expectedPages = {
   // Activity (shared ActivityTransactionDetailsFrame for detail variants)
   'activity-list': TransactionHistoryPage,
   'activity-exchange': TransactionHistoryPage,
-  'activity-export': ExportTransactionsPage,
+  'activity-export': TransactionHistoryPage,
   'activity-pending': TransactionDetailsViewPage,
   'activity-transaction': TransactionDetailsViewPage,
   'activity-order': TransactionDetailsViewPage,

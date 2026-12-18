@@ -93,12 +93,13 @@ void main() {
     expect(find.text('No entries'), findsNothing);
 
     await show(null);
-    expect(find.text('Loading'), findsOneWidget);
+    expect(find.byType(BullTransactionListShimmer), findsOneWidget);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     expect(find.byType(SliverToBoxAdapter), findsOneWidget);
     expect(find.text('Ongoing swaps'), findsNothing);
 
     await show(null, error: 'Unavailable');
     expect(find.text('Unavailable'), findsOneWidget);
-    expect(find.text('Loading'), findsNothing);
+    expect(find.byType(BullTransactionListShimmer), findsNothing);
   });
 }

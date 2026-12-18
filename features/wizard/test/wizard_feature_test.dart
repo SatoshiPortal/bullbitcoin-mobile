@@ -1,5 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
-import 'package:material_ui/material_ui.dart' show ListTile;
+import 'package:bull_ui/bull_ui.dart' show BullListRow, BullSwitch;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -50,7 +49,7 @@ void main() {
       final reports = find.descendant(
         of: find.ancestor(
           of: find.text('Crash reports'),
-          matching: find.byType(ListTile),
+          matching: find.byType(BullListRow),
         ),
         matching: find.byType(BullSwitch),
       );

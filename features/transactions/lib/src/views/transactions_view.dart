@@ -1,20 +1,127 @@
+import 'dart:async';
+
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
+import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/widgets/exchange_orders_notice.dart';
 import 'package:transactions/src/widgets/ongoing_swaps.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
 
 import '../transactions_navigation.dart';
 
-class TransactionsView extends StatelessWidget {
+class TransactionsView extends StatefulWidget {
   final Future<void> Function(BuildContext) refreshWallets;
+  final ExportTransactionsCubit Function()? createExportCubit;
+  final bool openExportOnMount;
+  final bool loadOnReady;
 
-  const TransactionsView({super.key, required this.refreshWallets});
+  const TransactionsView({
+    super.key,
+    required this.refreshWallets,
+    this.createExportCubit,
+    this.openExportOnMount = false,
+    this.loadOnReady = false,
+  });
+
+  @override
+  State<TransactionsView> createState() => _TransactionsViewState();
+}
+
+class _TransactionsViewState extends State<TransactionsView> {
+  Animation<double>? _routeAnimation;
+  Timer? _deferredLoadTimer;
+  bool _readyDispatched = false;
+  bool _loadStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachRouteReady();
+  }
+
+  void _attachRouteReady() {
+    if (!mounted ||
+        _readyDispatched ||
+        (!widget.loadOnReady && !widget.openExportOnMount)) {
+      return;
+    }
+    final route = ModalRoute.of(context);
+    // HeroController builds a newly pushed route offstage for its first frame
+    // with kAlwaysCompleteAnimation; recheck after that frame once the real
+    // transition animation is active.
+    if (route?.offstage == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _attachRouteReady();
+      });
+      return;
+    }
+    final animation = route?.animation;
+    if (animation == null || animation.isCompleted) {
+      _readyDispatched = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onRouteReady();
+      });
+    } else if (_routeAnimation != animation) {
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _routeAnimation = animation;
+      animation.addStatusListener(_onRouteAnimationStatus);
+    }
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _readyDispatched) return;
+    _readyDispatched = true;
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+    _routeAnimation = null;
+    if (mounted) _onRouteReady();
+  }
+
+  void _startLoad() {
+    if (!widget.loadOnReady || _loadStarted || !mounted) return;
+    _loadStarted = true;
+    _deferredLoadTimer?.cancel();
+    _deferredLoadTimer = null;
+    unawaited(context.read<TransactionsCubit>().loadTxs());
+  }
+
+  void _onRouteReady() {
+    if (widget.openExportOnMount) {
+      // Let the export sheet finish sliding up before running DB/FFI work so
+      // neither the route push nor the sheet entrance drops frames.
+      unawaited(_openExport().whenComplete(_startLoad));
+      if (widget.loadOnReady) {
+        _deferredLoadTimer = Timer(
+          const Duration(milliseconds: 400),
+          _startLoad,
+        );
+      }
+      return;
+    }
+    _startLoad();
+  }
+
+  @override
+  void dispose() {
+    _deferredLoadTimer?.cancel();
+    _deferredLoadTimer = null;
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+    _routeAnimation = null;
+    super.dispose();
+  }
+
+  Future<void> _openExport() {
+    final createCubit = widget.createExportCubit;
+    if (createCubit != null) {
+      return showExportTransactionsSheet(context, createCubit: createCubit);
+    }
+    return TransactionsNavigation.openExport(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,9 +196,9 @@ class TransactionsView extends StatelessWidget {
             )
           : null,
       onBack: () => context.pop(),
-      onExport: () => TransactionsNavigation.openExport(context),
+      onExport: () => unawaited(_openExport()),
       // The history reloads from the sync coordinator's completion signal.
-      onRefresh: () => refreshWallets(context),
+      onRefresh: () => widget.refreshWallets(context),
     );
   }
 }

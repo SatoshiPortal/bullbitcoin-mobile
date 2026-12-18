@@ -203,7 +203,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.namedLocation('labels'), '/labels');
-    expect(find.text('BIP329 Labels Import/Export'), findsOneWidget);
+    expect(
+      find.text('Import or export wallet labels using the BIP329 standard'),
+      findsOneWidget,
+    );
+    expect(find.text('Import labels'), findsOneWidget);
+    expect(find.text('Export labels'), findsOneWidget);
     expect(lookups, greaterThan(0));
     expect(tester.takeException(), isNull);
   });

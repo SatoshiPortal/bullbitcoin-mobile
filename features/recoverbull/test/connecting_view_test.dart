@@ -983,6 +983,44 @@ void main() {
     });
   }
 
+  testWidgets('recoverVault opens provider selection directly when consented', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      throughFlowNavigator: true,
+      consent: true,
+      flow: .recoverVault,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(VaultProviderSelectionView), findsOneWidget);
+    expect(find.byType(ConnectingView), findsNothing);
+    expect(sessions.restarts, isEmpty);
+    await leave(tester);
+  });
+
+  testWidgets(
+    'recoverVault opens provider selection directly after accepting consent',
+    (tester) async {
+      await pumpPage(
+        tester,
+        throughFlowNavigator: true,
+        consent: false,
+        flow: .recoverVault,
+        size: const Size(1100, 850),
+        pixelRatio: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerConfirmationView), findsOneWidget);
+      await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+      await tester.pumpAndSettle();
+      expect(find.byType(VaultProviderSelectionView), findsOneWidget);
+      expect(find.byType(ConnectingView), findsNothing);
+      expect(sessions.restarts, isEmpty);
+      await leave(tester);
+    },
+  );
+
   testWidgets(
     'reduced motion hands off after a frame, without bootstrap replay',
     (tester) async {

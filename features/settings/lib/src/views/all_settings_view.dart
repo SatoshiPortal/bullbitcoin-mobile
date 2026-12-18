@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:bull_ui/bull_ui.dart' show copyWithFeedback;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../generated/l10n/settings_localizations.dart';
 import '../domain/watch_settings_service_health_usecase.dart';
+import '../settings.dart';
 import '../settings_menu.dart';
 
 /// The settings hub route.
@@ -65,7 +70,26 @@ class _AllSettingsViewState extends State<AllSettingsView> {
       copyVersionLabel: labels.copyVersionLabel,
       onCopyVersion: appVersion == null
           ? null
-          : () => Clipboard.setData(ClipboardData(text: appVersion)),
+          : () {
+              final loc = Localizations.of<SettingsLocalizations>(
+                context,
+                SettingsLocalizations,
+              );
+              if (loc != null) {
+                unawaited(
+                  copyWithFeedback(context, appVersion, loc.copiedToClipboard),
+                );
+              } else {
+                unawaited(Clipboard.setData(ClipboardData(text: appVersion)));
+              }
+            },
+      onSevenTapVersion: appVersion == null
+          ? null
+          : () => Settings.toggleSuperuserFromLogo(context),
+      onRemainingTapsVersion: appVersion == null
+          ? null
+          : (remaining) =>
+                Settings.notifySuperuserCountdown(context, remaining),
     );
   }
 }

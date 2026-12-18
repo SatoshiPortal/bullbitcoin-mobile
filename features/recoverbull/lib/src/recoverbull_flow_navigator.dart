@@ -10,6 +10,7 @@ import 'presentation/vault_flow_presentation.dart';
 import 'views/connecting_view.dart';
 import 'views/server_confirmation_view.dart';
 import 'views/settings_view.dart';
+import 'views/vault_provider_selection_view.dart';
 import 'views/vault_setup_intro_view.dart';
 
 /// What every page of one flow shares: the presentation and the shell callbacks.
@@ -130,8 +131,16 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
   Widget build(BuildContext context) {
     final presentation = _presentation;
     if (presentation == null || !_settingsRead) {
-      return const Scaffold(
-        body: Center(child: BullFadingLinearProgress(trigger: true)),
+      return BullScaffold(
+        appBar: AppBar(
+          forceMaterialTransparency: true,
+          leading: BackButton(onPressed: () => context.pop()),
+        ),
+        body: SafeArea(
+          child: BullRecoverBullFlowShimmer(
+            settings: widget.flow == RecoverBullFlow.settings,
+          ),
+        ),
       );
     }
     final granted =
@@ -151,6 +160,8 @@ class _RecoverBullFlowNavigatorState extends State<RecoverBullFlowNavigator> {
         RecoverBullFlow.settings => const SettingsView(),
         RecoverBullFlow.secureVault when !granted =>
           const VaultSetupIntroView(),
+        RecoverBullFlow.recoverVault when granted =>
+          const VaultProviderSelectionView(),
         _ when !granted => const ServerConfirmationView(),
         _ => const ConnectingView(),
       },

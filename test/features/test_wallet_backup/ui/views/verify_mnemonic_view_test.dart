@@ -9,7 +9,7 @@ import 'dart:io';
 import '../../../../support/inventory_fixture.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullBrandAssets, BullButton, BullFadingLinearProgress, BullPinPad;
+    show BullBrandAssets, BullButton, BullMnemonicWordsShimmer, BullPinPad;
 
 import 'package:access/access.dart';
 import 'package:access/setup.dart';
@@ -243,9 +243,7 @@ void main() {
         ),
       );
 
-  final spinner = find.byWidgetPredicate(
-    (widget) => widget is BullFadingLinearProgress && widget.trigger,
-  );
+  final spinner = find.byType(BullMnemonicWordsShimmer);
 
   // Secret operations complete off-isolate, so pump frames while letting the
   // real clock run. The challenge has a loading line. Passphrase verification
