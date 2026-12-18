@@ -65,6 +65,8 @@ abstract final class BullIcons {
   static const IconData link = Icons.link;
   static const IconData privacy = Icons.shield_outlined;
   static const IconData qrCode = Icons.qr_code_2;
+  static const IconData cropFree = Icons.crop_free;
+  static const IconData boltOutlined = Icons.bolt_outlined;
 }
 
 /// A thin wrapper over the Flutter [Icon] so feature code never touches

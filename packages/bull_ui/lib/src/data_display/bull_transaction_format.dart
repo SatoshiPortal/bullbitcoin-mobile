@@ -6,12 +6,21 @@ import 'package:primitives/primitives.dart';
 enum BullAmountSign { credit, debit, none }
 
 /// Adds a display sign to an already formatted, unsigned [magnitude].
-String bullSignedAmount(String magnitude, BullAmountSign sign) =>
-    switch (sign) {
-      BullAmountSign.credit => '+$magnitude',
-      BullAmountSign.debit => '−$magnitude',
-      BullAmountSign.none => magnitude,
-    };
+/// Without a locale, fixed-format presentation uses typographic signs.
+String bullSignedAmount(
+  String magnitude,
+  BullAmountSign sign, {
+  String? locale,
+}) {
+  if (sign == BullAmountSign.none) return magnitude;
+  final symbols = locale == null
+      ? null
+      : NumberFormat.decimalPattern(locale).symbols;
+  final prefix = sign == BullAmountSign.credit
+      ? symbols?.PLUS_SIGN ?? '+'
+      : symbols?.MINUS_SIGN ?? '−';
+  return '$prefix$magnitude';
+}
 
 String bullSatsMagnitude(int sats, BitcoinUnit unit, String locale) {
   final format = NumberFormat.decimalPattern(locale);

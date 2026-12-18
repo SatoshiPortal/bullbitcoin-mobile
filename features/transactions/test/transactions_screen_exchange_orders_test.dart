@@ -1,4 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,12 +52,18 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates:
-            TransactionsLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          bullUiLocalizationsDelegate,
+          ...TransactionsLocalizations.localizationsDelegates,
+        ],
         supportedLocales: TransactionsLocalizations.supportedLocales,
         home: BlocProvider.value(
           value: cubit,
-          child: TransactionsView(refreshWallets: (_) async {}),
+          child: TransactionsView(
+            refreshWallets: (_) async {},
+            openReceive: (_) {},
+            openBuy: (_) {},
+          ),
         ),
       ),
     );

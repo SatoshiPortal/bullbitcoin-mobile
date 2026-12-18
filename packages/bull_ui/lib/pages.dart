@@ -548,11 +548,12 @@ export 'pages/transactions/transaction_details_view_page.dart'
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
-        TransactionHistoryFilterData,
+        TransactionHistoryEmptyData,
         TransactionHistoryRow,
-        TransactionHistoryRowBuilder,
         TransactionHistoryRowData,
         TransactionHistoryStatusData,
         TransactionHistoryPage;
+export 'pages/transactions/transaction_history_filter_sheet.dart'
+    show TransactionHistoryFilterCopy, TransactionHistoryFilterSheet;
 export 'pages/views/views_page.dart'
     show ViewsBackgroundData, ViewsCopy, ViewsRowData, ViewsPage;

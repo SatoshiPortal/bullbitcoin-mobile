@@ -9,6 +9,8 @@ import 'domain/entities/wallet_transaction.dart';
 final class TransactionUiActions {
   final void Function(BuildContext) openExchange;
   final void Function(BuildContext) openWalletHome;
+  final void Function(BuildContext) openReceive;
+  final void Function(BuildContext) openBuy;
   final Future<void> Function(BuildContext) refreshWallets;
   final Widget Function(BuildContext, String orderId) accelerateOrder;
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
@@ -30,6 +32,8 @@ final class TransactionUiActions {
   const TransactionUiActions({
     required this.openExchange,
     required this.openWalletHome,
+    required this.openReceive,
+    required this.openBuy,
     required this.refreshWallets,
     required this.accelerateOrder,
     required this.showReceipt,

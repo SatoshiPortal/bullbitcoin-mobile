@@ -7,6 +7,66 @@ import 'test_app.dart';
 
 void main() {
   group('BullSegmented', () {
+    for (final compact in [false, true]) {
+      testWidgets(
+        'a controlled ${compact ? 'compact ' : ''}track can leave every segment unselected',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          String? tapped;
+          Widget build(String? selected) => wrapWithTheme(
+            BullSegmented(
+              items: const {'All', 'Frozen'},
+              controlled: true,
+              compact: compact,
+              allowEmptySelection: true,
+              initialValue: selected,
+              onSelected: (value) => tapped = value,
+            ),
+          );
+          bool? isSelected(String label) => tester
+              .getSemantics(find.bySemanticsLabel(label))
+              .flagsCollection
+              .isSelected
+              .toBoolOrNull();
+
+          await tester.pumpWidget(build(null));
+          expect(isSelected('All'), isFalse);
+          expect(isSelected('Frozen'), isFalse);
+          await tester.tap(find.text('Frozen'));
+          expect(tapped, 'Frozen');
+          expect(isSelected('Frozen'), isFalse);
+          await tester.pumpWidget(build('Frozen'));
+          await tester.pumpAndSettle();
+          expect(isSelected('Frozen'), isTrue);
+          await tester.pumpWidget(build(null));
+          await tester.pumpAndSettle();
+          expect(isSelected('All'), isFalse);
+          expect(isSelected('Frozen'), isFalse);
+          semantics.dispose();
+        },
+      );
+    }
+
+    testWidgets('uses the label style without losing state colors', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullSegmented(
+            items: const {'All', 'Frozen'},
+            labelStyle: BullTypography.standard.caption,
+            onSelected: (_) {},
+          ),
+        ),
+      );
+      final selected = tester.widget<Text>(find.text('All')).style;
+      final unselected = tester.widget<Text>(find.text('Frozen')).style;
+      expect(selected?.fontSize, BullTypography.standard.caption.fontSize);
+      expect(unselected?.fontSize, selected?.fontSize);
+      expect(selected?.color, testBullTheme.primaryText);
+      expect(unselected?.color, testBullTheme.secondary);
+    });
+
     testWidgets('reports the tapped segment via onSelected', (tester) async {
       String? selected;
       await tester.pumpWidget(

@@ -294,10 +294,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "การทําธุรกรรม",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "บันทึกของคุณได้รับการเริ่มต้น เรารอให้การชําระเงินจะได้รับในเครือข่ายไร้สาย.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -794,5 +790,16 @@
   "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
   "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
   "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ",
-  "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม"
+  "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม",
+  "activityTitle": "กิจกรรม",
+  "activityFilters": "ตัวกรอง",
+  "activityWallet": "กิจกรรมกระเป๋าเงิน",
+  "activityOrders": "คำสั่งแลกเปลี่ยน",
+  "activityEmptyTitle": "ยังไม่มีกิจกรรม",
+  "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
+  "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
+  "activityReset": "รีเซ็ต",
+  "activityApply": "นำไปใช้",
+  "activityReceive": "รับ",
+  "activityExchangeRail": "บริการซื้อขาย"
 }

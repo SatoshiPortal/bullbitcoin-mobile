@@ -20,6 +20,7 @@ abstract final class AtlasFixtureVariants {
       'external-valid': 'Recognized external address',
       'external-invalid': 'Invalid external address',
     },
+    'activity-list': {'ready': 'Activity', 'loading': 'Loading'},
     'activity-swap': {
       'pending': 'Sending lockup',
       'funded': 'Lockup sent',

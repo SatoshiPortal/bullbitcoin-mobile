@@ -197,6 +197,9 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   }
 
   void setFilter(TransactionsFilter filter) {
+    if (filter == state.filter || !state.availableFilters.contains(filter)) {
+      return;
+    }
     emit(state.copyWith(filter: filter));
   }
 

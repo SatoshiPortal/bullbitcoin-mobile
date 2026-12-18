@@ -5,6 +5,8 @@ import 'package:transactions/setup.dart';
 final transactionUiActions = TransactionUiActions(
   openExchange: (context) => context.goNamed('exchangeHome'),
   openWalletHome: (context) => context.goNamed('walletHome'),
+  openReceive: (_) {},
+  openBuy: (_) {},
   refreshWallets: (_) async {},
   accelerateOrder: (_, _) => const SizedBox.shrink(),
   showReceipt: (_, _) {},

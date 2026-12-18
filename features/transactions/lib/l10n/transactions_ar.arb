@@ -246,10 +246,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "المعاملات",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -793,5 +789,16 @@
   "txDetailsNetworkFee": "رسوم الشبكة",
   "txDetailsLockupAmount": "مبلغ القفل",
   "txDetailsUnconfidentialAddress": "عنوان غير سري",
-  "txDetailsFeeAdjustment": "تسوية الرسوم"
+  "txDetailsFeeAdjustment": "تسوية الرسوم",
+  "activityTitle": "النشاط",
+  "activityFilters": "عوامل التصفية",
+  "activityWallet": "نشاط المحفظة",
+  "activityOrders": "طلبات التداول",
+  "activityEmptyTitle": "لا يوجد نشاط بعد",
+  "activityEmptyBody": "تظهر هنا المدفوعات التي ترسلها وتتلقاها، وكذلك طلبات التداول الخاصة بك.",
+  "activityNoMatches": "لا توجد معاملات تطابق عامل التصفية هذا.",
+  "activityReset": "إعادة تعيين",
+  "activityApply": "تطبيق",
+  "activityReceive": "الاستلام",
+  "activityExchangeRail": "الصرف"
 }
