@@ -90,12 +90,6 @@ the override classes from the manifest; `make translations` runs it, or run
 `fvm dart tools/novlang_bridge.dart` after `gen-l10n` (use `dart <file>`, not
 `dart run`, which would build the app's native hooks).
 
-### Moving Send copy into shared pages
-
-Run `python3 tools/migrate_send_arb.py KEY ...` to copy exact values and ICU metadata into `bull_ui`. It preserves absent entries, regional variants and keys that exist only in a non-template locale. It never deletes from Send: remove a key separately only after updating its last consumer.
-
-Before removing source keys, keep a copy of the original ARBs outside the checkout. Run `python3 tools/migrate_send_arb.py --verify --source /path/to/original/send/l10n KEY ...` to compare each migrated value and metadata entry, including absences. `--prefix` selects a different source catalogue where a shared page previously borrowed copy from another feature. Run `make translations` after each migration.
-
 ## Launcher icons
 
 Run `make app-icons` from the repository root to regenerate the configured Android and iOS launcher icons. Configuration remains in the root `pubspec.yaml`, and asset and output paths remain relative to the app root. `make app-icons ICON_ARGS=--help` prints the upstream CLI help. `make app-icons-check` resolves the tool lockfile, analyzes the tool and checks CLI loading without regenerating assets.
