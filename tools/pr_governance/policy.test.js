@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { FINAL_REMINDER_MARKER, INITIAL_REMINDER_MARKER, lifecycle, messages, readiness, qualifyingActivity, selectReadinessRun } = require('./policy');
+const { FINAL_REMINDER_MARKER, INITIAL_REMINDER_MARKER, lifecycle, messages, readiness, qualifyingActivity, selectReadinessRun, selectMatchingWorkflowRun, readinessRerunAction } = require('./policy');
 
 const repo = 'bullbitcoin/bull';
 const issue = (number, state = 'OPEN', labels = ['ready']) => ({ number, state, labels, repository: { nameWithOwner: repo } });
@@ -33,6 +33,25 @@ test('run selection requires current PR SHA and readiness metadata', () => {
   assert.equal(selectReadinessRun([{ ...current, head_sha: 'old' }], 7, 'current'), null);
   assert.equal(selectReadinessRun([otherPr], 7, 'current'), null);
   assert.equal(selectReadinessRun([inProgress], 7, 'current'), null);
+});
+test('matching workflow run selection supports both pull_requests and fork metadata', () => {
+  const sameRepo = { id: 2, status: 'completed', head_sha: 'sha1', created_at: '2026-01-02T00:00:00Z', pull_requests: [{ number: 7 }] };
+  const forkRun = { id: 3, status: 'completed', head_sha: 'sha1', created_at: '2026-01-03T00:00:00Z', pull_requests: [], head_repository: { full_name: 'fork/bull' }, head_branch: 'feat' };
+  const otherBranch = { ...forkRun, id: 4, head_branch: 'other' };
+  assert.equal(selectMatchingWorkflowRun([sameRepo], { pullRequestNumber: 7, headSha: 'sha1' }), sameRepo);
+  assert.equal(selectMatchingWorkflowRun([otherBranch, forkRun], { pullRequestNumber: 7, headSha: 'sha1', headRepo: 'fork/bull', headBranch: 'feat' }), forkRun);
+  assert.equal(selectMatchingWorkflowRun([otherBranch], { pullRequestNumber: 7, headSha: 'sha1', headRepo: 'fork/bull', headBranch: 'feat' }), null);
+});
+test('readinessRerunAction reruns only failed readiness jobs and respects loop guard', () => {
+  const run = { id: 10, run_attempt: 1 };
+  const failedReadiness = [{ name: 'PR readiness', conclusion: 'failure' }];
+  const passedReadiness = [{ name: 'PR readiness', conclusion: 'success' }];
+  assert.equal(readinessRerunAction({ ready: true, run, jobs: failedReadiness }), 'rerun-failed-jobs');
+  assert.equal(readinessRerunAction({ ready: true, run, jobs: passedReadiness }), 'none');
+  assert.equal(readinessRerunAction({ ready: true, run: { ...run, run_attempt: 3 }, jobs: failedReadiness }), 'none');
+  assert.equal(readinessRerunAction({ ready: false, run, jobs: passedReadiness }), 'none');
+  assert.equal(readinessRerunAction({ ready: false, run, jobs: passedReadiness, allowDowngradeRerun: true }), 'rerun-workflow');
+  assert.equal(readinessRerunAction({ ready: false, run, jobs: failedReadiness, allowDowngradeRerun: true }), 'none');
 });
 
 test('normal timeline is none at J74, initial at J75, final at J83, and close at J90', () => {
