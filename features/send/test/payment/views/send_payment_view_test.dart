@@ -13,6 +13,8 @@ void main() {
     VoidCallback? onContinue,
     TextEditingController? controller,
     FocusNode? focusNode,
+    int initialSat = 1234,
+    BitcoinUnit unit = BitcoinUnit.sats,
   }) => MaterialApp(
     theme: ThemeData(
       extensions: testBullExtensions,
@@ -24,9 +26,9 @@ void main() {
       builder: (context) => SendPaymentPage(
         recipient: const Text('Recipient editor'),
         amount: (
-          canonicalUnit: BitcoinUnit.sats,
+          canonicalUnit: unit,
           controller: controller,
-          initialSat: 1234,
+          initialSat: initialSat,
           currencyCode: null,
           currencies: const [],
           isLiquid: false,
@@ -38,7 +40,7 @@ void main() {
           maxLoading: false,
           maxAmountSat: null,
         ),
-        unit: BitcoinUnit.sats,
+        unit: unit,
         onUnitChanged: (_) {},
         balanceSat: 1250000,
         walletId: 'w1',
@@ -121,5 +123,18 @@ void main() {
     await tester.tap(find.text('From'));
     await tester.pump();
     expect(focus.hasFocus, isFalse);
+  });
+
+  testWidgets('a locked amount displays changed raw sats in BTC', (
+    tester,
+  ) async {
+    final field = find.byType(TextField);
+    await tester.pumpWidget(page(ready: true, unit: BitcoinUnit.btc));
+    expect(tester.widget<TextField>(field).readOnly, isTrue);
+    expect(tester.widget<TextField>(field).controller?.text, '0.00001234');
+    await tester.pumpWidget(
+      page(ready: true, unit: BitcoinUnit.btc, initialSat: 50000),
+    );
+    expect(tester.widget<TextField>(field).controller?.text, '0.0005');
   });
 }

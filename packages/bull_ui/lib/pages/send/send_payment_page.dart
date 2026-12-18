@@ -154,21 +154,25 @@ class _SendAmountEditor extends StatefulWidget {
 }
 
 class _SendAmountEditorState extends State<_SendAmountEditor> {
-  late final _readOnly = TextEditingController(text: _initialText);
+  TextEditingController? _readOnly;
 
-  String get _initialText => widget.data.initialSat?.toString() ?? '';
+  String get _initialText => switch (widget.data.initialSat) {
+    final sats? => Sats.fromInt(sats).toBitcoinText(widget.data.canonicalUnit),
+    null => '',
+  };
 
   @override
   void didUpdateWidget(_SendAmountEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.data.initialSat != widget.data.initialSat) {
-      _readOnly.text = _initialText;
+    if ((oldWidget.data.initialSat, oldWidget.data.canonicalUnit) !=
+        (widget.data.initialSat, widget.data.canonicalUnit)) {
+      _readOnly?.text = _initialText;
     }
   }
 
   @override
   void dispose() {
-    _readOnly.dispose();
+    _readOnly?.dispose();
     super.dispose();
   }
 
@@ -177,7 +181,9 @@ class _SendAmountEditorState extends State<_SendAmountEditor> {
     final data = widget.data;
     final field = _amountField(
       canonicalUnit: data.canonicalUnit,
-      amountController: data.controller ?? _readOnly,
+      amountController:
+          data.controller ??
+          (_readOnly ??= TextEditingController(text: _initialText)),
       bitcoinDisplayUnit: widget.unit,
       onBitcoinUnitChanged: widget.onUnitChanged,
       defaultCurrencyCode: data.currencyCode,

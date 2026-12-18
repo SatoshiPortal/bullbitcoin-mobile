@@ -4,9 +4,6 @@ part of 'send_view.dart';
 final class _SendPaymentSession {
   _SendPaymentSession(this.cubit, this.confirm, this.recipientList)
     : amountController = TextEditingController(text: cubit.state.amount),
-      fixedAmountController = TextEditingController(
-        text: '${cubit.state.effectiveAmountSat}',
-      ),
       unit = ValueNotifier(cubit.state.bitcoinUnit ?? BitcoinUnit.btc);
   final SendCubit cubit;
   final Future<void> Function() confirm;
@@ -18,9 +15,6 @@ final class _SendPaymentSession {
   recipientList;
   final TextEditingController amountController;
 
-  /// Holds, in sats, the amount an invoice sets: shown in the same field as a
-  /// typed amount, read-only.
-  final TextEditingController fixedAmountController;
   final FocusNode amountFocus = FocusNode();
   final ValueNotifier<BitcoinUnit> unit;
   int _inputRevision = 0;
@@ -33,7 +27,6 @@ final class _SendPaymentSession {
     _disposed = true;
     _inputRevision++;
     amountController.dispose();
-    fixedAmountController.dispose();
     amountFocus.dispose();
     unit.dispose();
   }
@@ -100,10 +93,6 @@ final class _SendPaymentSession {
       !state.isSweep;
 
   void update(SendState state) {
-    final fixed = '${state.effectiveAmountSat}';
-    if (state.hasFixedRequestAmount && fixedAmountController.text != fixed) {
-      fixedAmountController.text = fixed;
-    }
     if (_canonicalText == state.amount) return;
     _canonicalText = state.amount;
     amountController.value = TextEditingValue(
@@ -277,8 +266,8 @@ final class _SendPaymentSession {
         // The invoice sets the amount: the same field as a typed one, locked.
         amount: (
           canonicalUnit: fixedInvoice ? BitcoinUnit.sats : canonical,
-          controller: fixedInvoice ? fixedAmountController : amountController,
-          initialSat: null,
+          controller: fixedInvoice ? null : amountController,
+          initialSat: fixedInvoice ? state.effectiveAmountSat : null,
           focusNode: fixedInvoice ? null : amountFocus,
           currencyCode: state.fiatCurrencyCode,
           currencies: amountCurrencies(state),
