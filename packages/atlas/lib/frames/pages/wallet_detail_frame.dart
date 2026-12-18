@@ -130,8 +130,8 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               final data = demoTransactionRow(context, tx, display.clock);
               return TransactionHistoryRow(
                 data,
-                flatTitle: tx.sats < 0 ? 'Sent' : 'Received',
-                flatSubtitle: switch (tx.confirmedAt) {
+                title: tx.sats < 0 ? 'Sent' : 'Received',
+                subtitle: switch (tx.confirmedAt) {
                   final date? => bullDateAndTime(context, date),
                   null => null,
                 },

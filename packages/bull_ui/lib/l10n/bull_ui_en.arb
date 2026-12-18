@@ -264,5 +264,9 @@
         "type": "String"
       }
     }
+  },
+  "amountHiddenSemantics": "Amount hidden",
+  "@amountHiddenSemantics": {
+    "description": "Spoken value for a Bitcoin amount masked for privacy."
   }
 }

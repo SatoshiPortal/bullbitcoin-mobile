@@ -351,10 +351,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Транзакции",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailLabelFromWallet": "От портфейла",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
@@ -740,5 +736,16 @@
   "txDetailsNetworkFee": "Такси за мрежата",
   "txDetailsLockupAmount": "Заключена сума",
   "txDetailsUnconfidentialAddress": "Неконфиденциален адрес",
-  "txDetailsFeeAdjustment": "Корекция на таксите"
+  "txDetailsFeeAdjustment": "Корекция на таксите",
+  "activityTitle": "Активност",
+  "activityFilters": "Филтри",
+  "activityWallet": "Активност на портфейла",
+  "activityOrders": "Поръчки за обмен",
+  "activityEmptyTitle": "Все още няма активност",
+  "activityEmptyBody": "Тук ще се показват плащанията, които изпращаш и получаваш, както и поръчките ти за обмен.",
+  "activityNoMatches": "Няма транзакции, които отговарят на този филтър.",
+  "activityReset": "Нулиране",
+  "activityApply": "Приложи",
+  "activityReceive": "Получаване",
+  "activityExchangeRail": "Борса"
 }

@@ -41,7 +41,6 @@ Widget _wallet(BuildContext context) {
         title: 'Received',
         direction: TransactionHistoryDirection.incoming,
         sats: payment.sats,
-        failed: false,
         status: TransactionHistoryStatusData(
           date == null
               ? 'Verifying'

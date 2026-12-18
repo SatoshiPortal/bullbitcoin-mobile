@@ -15,6 +15,8 @@ void main() {
     bool unavailable = false,
     bool hidden = false,
     bool longHistory = false,
+    String walletName = 'Savings',
+    double textScale = 1,
     double topInset = 0,
     AppThemeType theme = AppThemeType.light,
     VoidCallback? onSettings,
@@ -31,6 +33,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigator,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
         theme: AppTheme.themeData(theme),
         localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: BullUiLocalizations.supportedLocales,
@@ -48,7 +55,7 @@ void main() {
           writeUnit: (_) async => true,
           child: WalletDetailPage(
             wallet: (
-              name: 'Savings',
+              name: walletName,
               balanceSat: loading || unavailable ? null : 21000,
               isLoading: loading,
               isLiquid: false,
@@ -223,7 +230,6 @@ void main() {
                   TransactionHistoryRowData(
                     key: const ValueKey('test-transfer'),
                     direction: TransactionHistoryDirection.incoming,
-                    networkColor: context.bull.tertiary,
                     networkLabel: 'Bitcoin',
                     signedSats: 75000,
                     status: const TransactionHistoryStatusData(
@@ -232,8 +238,8 @@ void main() {
                     ),
                     onTap: () {},
                   ),
-                  flatTitle: 'Received',
-                  flatSubtitle: '7:08 PM',
+                  title: 'Received',
+                  subtitle: '7:08 PM',
                 ),
               ),
             ),
@@ -244,18 +250,84 @@ void main() {
       expect(find.text('Bitcoin'), findsNothing);
       expect(find.text('+75,000 sats'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Confirmed')), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('+75,000 sats'),
-          matching: find.byType(FittedBox),
-        ),
-        findsNothing,
-      );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('a long wallet name is ellipsized at 200% text', (tester) async {
+    const name = 'My long-term savings wallet for several financial goals';
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, walletName: name, textScale: 2);
+      final title = tester.widget<Text>(find.text(name.toUpperCase()));
+      expect(title.maxLines, 1);
+      expect(title.overflow, TextOverflow.ellipsis);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('a masked balance has a readable semantic value', (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, hidden: true);
+      final balance = find.bySemanticsLabel('Show this amount in BTC');
+      expect(tester.getSemantics(balance).value, 'Amount hidden');
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('history stacks a long amount at 320 dp and 200% text', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: .sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: TransactionHistoryRow(
+                TransactionHistoryRowData(
+                  key: const ValueKey('long-amount'),
+                  direction: .incoming,
+                  networkLabel: 'Bitcoin',
+                  signedSats: 2100000000000000,
+                  status: const TransactionHistoryStatusData('Confirmed'),
+                  onTap: () {},
+                ),
+                title: 'Received',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final amount = find.text('+2,100,000,000,000,000 sats');
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(amount).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Confirmed')).dy),
+    );
+    expect(tester.getTopRight(amount).dx, lessThanOrEqualTo(320));
   });
 
   for (final watchOnly in [false, true]) {

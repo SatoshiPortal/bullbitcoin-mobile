@@ -123,7 +123,7 @@ class WalletPaymentActions extends StatelessWidget {
     required this.onReceive,
     required this.onSend,
     this.receiveEnabled = true,
-    this.sendIcon = Icons.crop_free,
+    this.sendIcon = BullIcons.cropFree,
   });
 
   final String receiveLabel;
@@ -264,7 +264,7 @@ class WalletDetailConsolidationNotice extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.bolt_outlined, size: 18, color: ink),
+                BullIcon(BullIcons.boltOutlined, size: 18, color: ink),
                 const Gap(12),
                 Expanded(
                   child: Column(

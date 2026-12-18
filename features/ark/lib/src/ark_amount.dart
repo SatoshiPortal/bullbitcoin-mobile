@@ -115,24 +115,28 @@ String? arkFiatText(
   Sats amount,
   BitcoinPrice? price, {
   bool approximate = false,
-  bool withSymbol = false,
 }) {
+  final quote = arkFiatQuote(context, amount, price);
+  if (quote == null) return null;
+  final fiat = context.loc.fiatAmount(quote.amount, quote.currencyCode);
+  return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
+}
+
+({String amount, String currencyCode})? arkFiatQuote(
+  BuildContext context,
+  Sats amount,
+  BitcoinPrice? price,
+) {
   if (price == null || !arkAmountsVisible(context)) return null;
   final value = price.fiatValueOf(amount.value);
   if (!value.isFinite) return null;
-  final locale = bullDateLocale(context);
-  final formatted = withSymbol
-      ? NumberFormat.simpleCurrency(
-          locale: locale,
-          name: price.currency.code,
-          decimalDigits: 2,
-        ).format(value)
-      : NumberFormat(
-          '#,##0.00',
-          Localizations.localeOf(context).toString(),
-        ).format(value);
-  final fiat = context.loc.fiatAmount(formatted, price.currency.code);
-  return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
+  return (
+    amount: NumberFormat(
+      '#,##0.00',
+      Localizations.localeOf(context).toString(),
+    ).format(value),
+    currencyCode: price.currency.code,
+  );
 }
 
 /// The signed hero of a Detail view; no number is rendered for an unknown leg.

@@ -41,7 +41,6 @@
   "receivePaymentNormally": "সাধাৰণভাৱে পৰিশোধ গ্ৰহণ কৰক",
   "buyTitle": "Bitcoin কিনক",
   "sellTitle": "Bitcoin বিক্ৰী কৰক",
-  "transactionTitle": "লেনদেনসমূহ",
   "transactionDetailTitle": "লেনদেনৰ বিৱৰণ",
   "transactionDetailTransferProgress": "Swap অগ্ৰগতি",
   "transactionDetailSwapProgress": "Swap অগ্ৰগতি",
@@ -298,5 +297,16 @@
   "txDetailsNetworkFee": "নেটৱৰ্ক মাচুল",
   "txDetailsLockupAmount": "লকআপৰ পৰিমাণ",
   "txDetailsUnconfidentialAddress": "অগোপন ঠিকনা",
-  "txDetailsFeeAdjustment": "মাচুলৰ সমন্বয়"
+  "txDetailsFeeAdjustment": "মাচুলৰ সমন্বয়",
+  "activityTitle": "কাৰ্যকলাপ",
+  "activityFilters": "ফিল্টাৰ",
+  "activityWallet": "ৱালেটৰ কাৰ্যকলাপ",
+  "activityOrders": "এক্সচেঞ্জৰ অৰ্ডাৰ",
+  "activityEmptyTitle": "এতিয়ালৈকে কোনো কাৰ্যকলাপ নাই",
+  "activityEmptyBody": "আপুনি পঠোৱা আৰু পোৱা পেমেণ্ট আৰু আপোনাৰ এক্সচেঞ্জ অৰ্ডাৰ ইয়াত দেখা যাব।",
+  "activityNoMatches": "এই ফিল্টাৰৰ সৈতে কোনো লেনদেন মিলা নাই।",
+  "activityReset": "ৰিছেট",
+  "activityApply": "প্ৰয়োগ কৰক",
+  "activityReceive": "গ্ৰহণ কৰক",
+  "activityExchangeRail": "এক্সচেঞ্জ"
 }

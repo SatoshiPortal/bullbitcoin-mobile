@@ -34,7 +34,6 @@ Widget spPaymentListItem(BuildContext context, SpPayment payment) {
     direction: direction,
     sats: payment.amountSat.value.toInt(),
     status: spPaymentRowStatus(context, payment),
-    failed: failed,
     onOpenValidation: canInspectValidation
         ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
         : null,
@@ -67,6 +66,7 @@ TransactionHistoryStatusData spPaymentRowStatus(
   };
   return TransactionHistoryStatusData(
     label,
+    isFailed: payment.status == SpPaymentStatus.verifyFailed,
     stateLabel: payment.status == SpPaymentStatus.verified && time != null
         ? loc.silentConfirmed
         : null,

@@ -258,10 +258,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Transações",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescChainCompleted": "Seu swap foi concluído com sucesso! Os fundos já devem estar disponíveis na sua carteira.",
   "@transactionSwapDescChainCompleted": {
     "description": "Description for completed chain swap"
@@ -794,5 +790,16 @@
   "txDetailsNetworkFee": "Taxas de rede",
   "txDetailsLockupAmount": "Valor bloqueado",
   "txDetailsUnconfidentialAddress": "Endereço não confidencial",
-  "txDetailsFeeAdjustment": "Ajuste de taxas"
+  "txDetailsFeeAdjustment": "Ajuste de taxas",
+  "activityTitle": "Atividade",
+  "activityFilters": "Filtros",
+  "activityWallet": "Atividade da carteira",
+  "activityOrders": "Ordens de câmbio",
+  "activityEmptyTitle": "Ainda não há atividade",
+  "activityEmptyBody": "Os pagamentos que você envia e recebe e suas ordens de câmbio aparecem aqui.",
+  "activityNoMatches": "Nenhuma transação corresponde a este filtro.",
+  "activityReset": "Redefinir",
+  "activityApply": "Aplicar",
+  "activityReceive": "Receber",
+  "activityExchangeRail": "Troca"
 }

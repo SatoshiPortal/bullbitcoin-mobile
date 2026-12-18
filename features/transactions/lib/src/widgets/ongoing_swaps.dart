@@ -11,19 +11,14 @@ class OngoingSwapsWidget extends StatelessWidget {
     super.key,
     required this.ongoingSwaps,
     required this.onDetailsClosed,
-  }) : _walletDetail = false;
-
-  const OngoingSwapsWidget.walletDetail({
-    super.key,
-    required this.ongoingSwaps,
-    required this.onDetailsClosed,
-  }) : _walletDetail = true;
+    this.walletScoped = false,
+  });
 
   final List<Transaction> ongoingSwaps;
   final VoidCallback onDetailsClosed;
 
   /// The list shows one wallet's transactions.
-  final bool _walletDetail;
+  final bool walletScoped;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +31,7 @@ class OngoingSwapsWidget extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: _walletDetail ? 0 : 16,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 10),
 
           child: Row(
             children: [
@@ -71,10 +63,7 @@ class OngoingSwapsWidget extends StatelessWidget {
         ),
 
         Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: _walletDetail ? 0 : 16,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: BullText(
             context.loc.transactionListOngoingTransfersDescription,
             style: context.bullType.label
@@ -91,8 +80,7 @@ class OngoingSwapsWidget extends StatelessWidget {
               TransactionHistoryEntry(
                 tx,
                 onDetailsClosed: onDetailsClosed,
-                walletScoped: _walletDetail,
-                flat: _walletDetail,
+                walletScoped: walletScoped,
               ),
               const Gap(8),
             ],

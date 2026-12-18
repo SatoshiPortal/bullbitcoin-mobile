@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:bull_pricer/bull_pricer.dart'
+    show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
+import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
@@ -88,9 +91,11 @@ ArkAccountView screen(
   ArkCubit cubit,
   List<String> calls, {
   bool enabled = true,
+  ArkDisplayData? displayData,
 }) => ArkAccountView(
   cubit: cubit,
   enabled: enabled,
+  displayData: displayData,
   onSend: () => calls.add('send'),
   onReceive: () => calls.add('receive'),
   onVtxos: () => calls.add('vtxos'),
@@ -121,6 +126,38 @@ Map<String, String?> amounts(WidgetTester tester) => {
 const historical = 'Last observed data. Refresh before reviewing a payment.';
 
 void main() {
+  for (final (locale, currency, label) in [
+    ('en', SupportedCurrency.usd, '1.23 USD'),
+    ('fr', SupportedCurrency.eur, '1,23 EUR'),
+  ]) {
+    testWidgets('account shows one $locale fiat currency label', (
+      tester,
+    ) async {
+      final cubit = controller(Client()..snapshot = Ok(observation()));
+      await tester.pumpWidget(
+        app(
+          screen(
+            cubit,
+            [],
+            displayData: ArkDisplayData(
+              account: cubit.account,
+              walletId: 'source',
+              available: null,
+              price: BitcoinPrice(
+                currency: currency,
+                fiatAmount: 100000,
+                fetchedAt: DateTime.utc(2026),
+              ),
+            ),
+          ),
+          language: locale,
+        ),
+      );
+      await tester.pump();
+      expect(find.text(label, findRichText: true), findsOneWidget);
+    });
+  }
+
   testWidgets(
     'mount reads only and shows the balance without a pending frame',
     (tester) async {

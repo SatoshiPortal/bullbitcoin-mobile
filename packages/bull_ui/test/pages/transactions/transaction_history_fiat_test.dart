@@ -6,6 +6,49 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
+  for (final (locale, sign) in [('en', '-'), ('fi', '−')]) {
+    testWidgets('fiat and wallet debits use the same $locale sign', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: Locale(locale),
+          supportedLocales: const [Locale('en'), Locale('fi')],
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: Scaffold(
+            body: BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: BitcoinUnit.sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: Column(
+                children: [
+                  BullAmount.signedSats(-250, interactive: false),
+                  TransactionHistoryRow(
+                    TransactionHistoryRowData(
+                      key: const ValueKey('fiat'),
+                      direction: .outgoing,
+                      amountLabel: '250 CAD',
+                      networkLabel: 'Exchange',
+                      status: const TransactionHistoryStatusData('Today'),
+                      onTap: () {},
+                    ),
+                    title: 'Sold',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('${sign}250 sats'), findsOneWidget);
+      expect(find.text('${sign}250 CAD'), findsOneWidget);
+    });
+  }
+
   Widget buildRow({BullAmountScope? Function(Widget child)? wrap}) {
     final row = TransactionHistoryRow(
       TransactionHistoryRowData(
@@ -13,13 +56,10 @@ void main() {
         direction: TransactionHistoryDirection.exchange,
         amountLabel: '250.00 CAD',
         networkLabel: 'Funding',
-        networkColor: const Color(0xFFCCCCCC),
-        status: const TransactionHistoryStatusData(
-          'Today',
-          icon: Icons.check_circle_outline,
-        ),
+        status: const TransactionHistoryStatusData('Today'),
         onTap: () {},
       ),
+      title: 'Funding',
     );
     return MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),

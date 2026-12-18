@@ -34,7 +34,6 @@ Widget spActivityItem(
   required TransactionHistoryDirection direction,
   required int sats,
   required TransactionHistoryStatusData status,
-  required bool failed,
   required VoidCallback onTap,
   VoidCallback? onOpenValidation,
 }) => TransactionHistoryRow(
@@ -42,7 +41,7 @@ Widget spActivityItem(
     key: ValueKey(id),
     direction: direction,
     signedSats: sats,
-    amount: failed
+    amount: status.isFailed
         ? BullAmount.signedSats(
             sats,
             interactive: false,
@@ -52,13 +51,11 @@ Widget spActivityItem(
           )
         : null,
     networkLabel: '',
-    networkColor: context.bull.surface,
     status: status,
     onTap: onTap,
   ),
-  flatTitle: title,
-  flatStatusColor: failed ? context.bull.error : null,
-  onFlatStatusTap: onOpenValidation,
+  title: title,
+  onStatusTap: onOpenValidation,
 );
 
 class SpScanNudgeCard extends StatelessWidget {

@@ -90,21 +90,22 @@ class ArkActivityTile extends StatelessWidget {
       child: TransactionHistoryRow(
         TransactionHistoryRowData(
           key: ValueKey(data.index),
-          // The Ark projection has no reliable direction for plain payments.
           direction: TransactionHistoryDirection.transfer,
-          networkColor: context.bull.surface,
           networkLabel: '',
           amount: BullText(
             data.amount,
             role: BullTextRole.body,
             fontWeight: FontWeight.w700,
             color: data.credit ? context.bull.success : null,
+            textAlign: TextAlign.end,
           ),
-          status: TransactionHistoryStatusData(data.status),
+          status: TransactionHistoryStatusData(
+            data.status,
+            isFailed: data.failed,
+          ),
           onTap: onTap,
         ),
-        flatTitle: data.kind,
-        flatStatusColor: data.failed ? context.bull.error : null,
+        title: data.kind,
       ),
     );
   }
