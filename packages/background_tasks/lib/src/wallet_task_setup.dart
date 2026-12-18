@@ -143,7 +143,11 @@ Future<BackgroundTaskHandler> setupBackgroundWalletTask(
       logger: LoggerBackgroundTaskLogger(log),
       runBudget: backgroundRunBudget,
     );
-    return () => usecase.execute(clock: clock);
+    return () async => switch (await resources.admitWalletAttempt()) {
+      Ok(value: true) => await usecase.execute(clock: clock),
+      Ok(value: false) => const BackgroundTaskExecutionResult.success(),
+      Err() => const BackgroundTaskExecutionResult.retry(),
+    };
   }
 
   return setupWalletRun(
