@@ -400,8 +400,11 @@ final class _SendPaymentSession {
         }
       },
       onSettings: () => settings(context),
+      // A Lightning address fills in what its swap can pay; it has no
+      // whole-balance drain to review.
       onMax: ready
-          ? wallet?.isLiquid == true
+          ? wallet?.isLiquid == true ||
+                    state.paymentRequest is LnAddressPaymentRequest
                 ? () => cubit.amountChanged(
                     amount: state.isMaxSend ? amountController.text : null,
                     isMax: !state.isMaxSend,

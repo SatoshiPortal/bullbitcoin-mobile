@@ -29,6 +29,7 @@ import 'package:send/src/payment/domain/usecases/get_send_payjoin_enabled_usecas
 import 'package:send/src/payment/domain/usecases/verify_exchange_payin_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_swap_quote_usecase.dart';
 import 'package:send/src/payment/domain/usecases/create_boltz_send_swap_usecase.dart';
+import 'package:send/src/payment/domain/usecases/get_lightning_max_amount_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_cross_chain_quote_usecase.dart';
 import 'package:send/src/payment/domain/usecases/validate_bitcoin_selection_usecase.dart';
@@ -187,6 +188,10 @@ SendCubit createPaymentCubit({
       d.swaps.resolver,
     ),
     getSwapLimitsAndFeesUsecase: GetSwapLimitsAndFeesUsecase(d.swaps.boltz),
+    getLightningMaxAmountUsecase: GetLightningMaxAmountUsecase(
+      spend,
+      GetSwapLimitsAndFeesUsecase(d.swaps.boltz),
+    ),
     createBitcoinToLiquidSwapUsecase: CreateBitcoinToLiquidSwapUsecase(
       d.swaps.boltz,
       d.swaps.watcher,

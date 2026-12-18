@@ -27,6 +27,7 @@ import 'package:primitives/primitives.dart' show ConvertAmount, Ok;
 import 'dart:async';
 
 import 'package:send/src/payment/domain/usecases/create_boltz_send_swap_usecase.dart';
+import 'package:send/src/payment/domain/usecases/get_lightning_max_amount_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dart';
 import 'package:swaps/swaps.dart'
     show
@@ -124,6 +125,9 @@ class _MockBroadcastBitcoinTransactionUsecase extends Mock
 
 class _MockCreateSendSwapUsecase extends Mock
     implements CreateSendSwapUsecase {}
+
+class _MockGetLightningMaxAmountUsecase extends Mock
+    implements GetLightningMaxAmountUsecase {}
 
 class _MockGetSwapLimitsAndFeesUsecase extends Mock
     implements GetSwapLimitsAndFeesUsecase {}
@@ -277,6 +281,7 @@ class _TestSendCubit extends SendCubit {
     required super.dropPendingSwapLockupUsecase,
     required super.watchSwapUsecase,
     required super.getSwapLimitsAndFeesUsecase,
+    required super.getLightningMaxAmountUsecase,
     required super.createBitcoinToLiquidSwapUsecase,
     required super.createLiquidToBitcoinSwapUsecase,
   });
@@ -398,6 +403,7 @@ void main() {
       dropPendingSwapLockupUsecase: _MockDropPendingSwapLockupUsecase(),
       watchSwapUsecase: _MockWatchSwapUsecase(),
       getSwapLimitsAndFeesUsecase: _MockGetSwapLimitsAndFeesUsecase(),
+      getLightningMaxAmountUsecase: _MockGetLightningMaxAmountUsecase(),
       createBitcoinToLiquidSwapUsecase: _MockCreateBitcoinToLiquidSwapUsecase(),
       createLiquidToBitcoinSwapUsecase: _MockCreateLiquidToBitcoinSwapUsecase(),
     );

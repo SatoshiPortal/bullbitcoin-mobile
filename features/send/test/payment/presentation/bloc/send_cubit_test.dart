@@ -61,6 +61,7 @@ import 'package:send/src/payment/domain/usecases/update_send_swap_payin_usecase.
 import 'package:send/src/payment/domain/usecases/validate_coin_control_payment_request_usecase.dart';
 import 'package:send/src/payment/domain/usecases/watch_send_swap_usecase.dart';
 import 'package:send/src/payment/domain/usecases/create_boltz_send_swap_usecase.dart';
+import 'package:send/src/payment/domain/usecases/get_lightning_max_amount_usecase.dart';
 import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dart';
 import 'package:send/src/payment/domain/lnurl_pay_limits.dart';
 import 'package:send/src/payment/domain/lnurl_pay_limits_repository.dart';
@@ -181,6 +182,48 @@ class _MockOrderSwapRecord extends Mock implements OrderSwapRecord {}
 
 class _MockGetSwapLimitsAndFeesUsecase extends Mock
     implements boltz.GetSwapLimitsAndFeesUsecase {}
+
+/// Answers [result] and keeps what the cubit asked it with.
+class _FakeGetLightningMaxAmountUsecase
+    implements GetLightningMaxAmountUsecase {
+  Result<int, SendFailure> result = const Ok(0);
+  Completer<void>? gate;
+  final calls =
+      <
+        ({
+          SendSource wallet,
+          NetworkFee networkFee,
+          int recipientMinimumSat,
+          int? recipientMaximumSat,
+          Set<Outpoint>? selectedInputs,
+          bool selectedOnly,
+          bool replaceByFee,
+        })
+      >[];
+
+  @override
+  Future<Result<int, SendFailure>> execute({
+    required SendSource wallet,
+    required NetworkFee networkFee,
+    int recipientMinimumSat = 1,
+    int? recipientMaximumSat,
+    Set<Outpoint>? selectedInputs,
+    bool selectedOnly = false,
+    bool replaceByFee = true,
+  }) async {
+    calls.add((
+      wallet: wallet,
+      networkFee: networkFee,
+      recipientMinimumSat: recipientMinimumSat,
+      recipientMaximumSat: recipientMaximumSat,
+      selectedInputs: selectedInputs,
+      selectedOnly: selectedOnly,
+      replaceByFee: replaceByFee,
+    ));
+    await gate?.future;
+    return result;
+  }
+}
 
 class _MockCreateBitcoinToLiquidSwapUsecase extends Mock
     implements boltz.CreateBitcoinToLiquidSwapUsecase {}
@@ -340,6 +383,7 @@ class _TestableSendCubit extends SendCubit {
     required super.dropPendingSwapLockupUsecase,
     required super.watchSwapUsecase,
     required super.getSwapLimitsAndFeesUsecase,
+    required super.getLightningMaxAmountUsecase,
     required super.createBitcoinToLiquidSwapUsecase,
     required super.createLiquidToBitcoinSwapUsecase,
     super.parsePaymentRequest,
@@ -519,6 +563,7 @@ void main() {
   late _MockUpdateSendSwapPayinUsecase updateSendSwapPayinUsecase;
   late _MockWatchSendSwapUsecase watchSendSwapUsecase;
   late _MockGetSwapLimitsAndFeesUsecase getSwapLimitsAndFeesUsecase;
+  late _FakeGetLightningMaxAmountUsecase getLightningMaxAmountUsecase;
   late _MockCreateBitcoinToLiquidSwapUsecase createBitcoinToLiquidSwapUsecase;
   late _MockCreateLiquidToBitcoinSwapUsecase createLiquidToBitcoinSwapUsecase;
   late _MockSignBitcoinTxUsecase signBitcoinTxUsecase;
@@ -660,6 +705,7 @@ void main() {
       dropPendingSwapLockupUsecase: dropPendingLockup,
       watchSwapUsecase: watchSwapUsecase,
       getSwapLimitsAndFeesUsecase: getSwapLimitsAndFeesUsecase,
+      getLightningMaxAmountUsecase: getLightningMaxAmountUsecase,
       createBitcoinToLiquidSwapUsecase: createBitcoinToLiquidSwapUsecase,
       createLiquidToBitcoinSwapUsecase: createLiquidToBitcoinSwapUsecase,
       parsePaymentRequest: parsePaymentRequest,
@@ -788,6 +834,7 @@ void main() {
     updateSendSwapPayinUsecase = _MockUpdateSendSwapPayinUsecase();
     watchSendSwapUsecase = _MockWatchSendSwapUsecase();
     getSwapLimitsAndFeesUsecase = _MockGetSwapLimitsAndFeesUsecase();
+    getLightningMaxAmountUsecase = _FakeGetLightningMaxAmountUsecase();
     createBitcoinToLiquidSwapUsecase = _MockCreateBitcoinToLiquidSwapUsecase();
     createLiquidToBitcoinSwapUsecase = _MockCreateLiquidToBitcoinSwapUsecase();
     signBitcoinTxUsecase = _MockSignBitcoinTxUsecase();
@@ -1717,6 +1764,168 @@ void main() {
     expect(cubit.state.replaceByFee, isFalse);
     expect(cubit.state.failure, isNull);
     expect(cubit.state.unsignedPsbt, isNull);
+  });
+
+  group('Max on a Lightning address', () {
+    const recipient = 'user@example.com';
+    const request = PaymentRequest.lnAddress(address: recipient);
+    const liquidFees = FeeOptions(
+      fastest: RelativeFee(25),
+      economic: RelativeFee(25),
+      slow: RelativeFee(25),
+      minRelay: RelativeFee(25),
+    );
+
+    _TestableSendCubit start({
+      SendSource? wallet,
+      String amount = '',
+      String inputAmountCurrencyCode = 'sats',
+      double? exchangeRate,
+    }) {
+      when(() => getSendSwapRouteUsecase.execute())
+          .thenAnswer((_) async => SwapRoute.boltz);
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      cubit.setStateForTest(
+        SendState(
+          step: SendStep.amount,
+          sendType: SendType.lightning,
+          selectedWallet: SendWalletBitcoin(
+            wallet ?? _liquidWallet(balanceSat: 499278),
+          ),
+          paymentRequest: request,
+          lnurlPay: (
+            recipient: recipient,
+            limits: _lnurlLimits(1000, 400000000),
+          ),
+          liquidFeesList: liquidFees,
+          bitcoinFeesList: _sweepFeeOptions,
+          amount: amount,
+          inputAmountCurrencyCode: inputAmountCurrencyCode,
+          exchangeRate: exchangeRate,
+          bitcoinUnit: BitcoinUnit.sats,
+        ),
+      );
+      return cubit;
+    }
+
+    test('fills in what the swap can pay, not the balance', () async {
+      getLightningMaxAmountUsecase.result = const Ok(498713);
+      final cubit = start();
+
+      await cubit.amountChanged(isMax: true);
+
+      expect(cubit.state.failure, isNull);
+      expect(cubit.state.amount, '498713');
+      expect(cubit.state.inputAmountSat, 498713);
+      expect(cubit.state.effectiveAmountSat, 498713);
+      expect(cubit.state.amountEntryValid, isTrue);
+      expect(cubit.state.buildingTransaction, isFalse);
+      // A typed amount from here on: the lockup of its swap is never a drain.
+      expect(cubit.state.isMaxSend, isFalse);
+      expect(cubit.state.unsignedPsbt, isNull);
+      final call = getLightningMaxAmountUsecase.calls.single;
+      expect(call.wallet.id, 'w-liquid');
+      expect(call.networkFee, const RelativeFee(25));
+      expect(call.recipientMinimumSat, 1);
+      expect(call.recipientMaximumSat, 400000);
+      expect(call.selectedOnly, isFalse);
+    });
+
+    test('shows the wait while the amount is being computed', () async {
+      getLightningMaxAmountUsecase
+        ..result = const Ok(498713)
+        ..gate = Completer<void>();
+      final cubit = start();
+
+      final filling = cubit.amountChanged(isMax: true);
+      await pumpEventQueue();
+      expect(cubit.state.buildingTransaction, isTrue);
+      expect(cubit.state.amount, '');
+      getLightningMaxAmountUsecase.gate?.complete();
+      await filling;
+
+      expect(cubit.state.buildingTransaction, isFalse);
+      expect(cubit.state.amount, '498713');
+    });
+
+    test(
+      'a fiat input turns to bitcoin so the amount is not rounded',
+      () async {
+        getLightningMaxAmountUsecase.result = const Ok(498713);
+        final cubit = start(
+          amount: '12.50',
+          inputAmountCurrencyCode: 'CAD',
+          exchangeRate: 100000,
+        );
+
+        await cubit.amountChanged(isMax: true);
+
+        expect(cubit.state.inputAmountCurrencyCode, 'sats');
+        expect(cubit.state.inputAmountSat, 498713);
+        expect(cubit.state.amountConversion, isNull);
+      },
+    );
+
+    test('a Bitcoin wallet passes its fee and coins', () async {
+      getLightningMaxAmountUsecase.result = const Ok(1990000);
+      final cubit = start(wallet: _bitcoinWallet(balanceSat: 2000000));
+
+      await cubit.amountChanged(isMax: true);
+
+      expect(cubit.state.inputAmountSat, 1990000);
+      final call = getLightningMaxAmountUsecase.calls.single;
+      expect(call.wallet.id, 'w-bitcoin');
+      expect(call.networkFee, _sweepFeeOptions.fastest);
+      expect(call.selectedInputs, isEmpty);
+      expect(call.replaceByFee, isTrue);
+    });
+
+    test('reports why no amount can be sent and keeps the typed one', () async {
+      getLightningMaxAmountUsecase.result = const Err(
+        SendInsufficientBalanceFailure(),
+      );
+      final cubit = start(amount: '1500');
+
+      await cubit.amountChanged(isMax: true);
+
+      expect(cubit.state.failure, isA<SendInsufficientBalanceFailure>());
+      expect(cubit.state.amount, '1500');
+      expect(cubit.state.buildingTransaction, isFalse);
+    });
+
+    test('drops an answer that arrives for another recipient', () async {
+      getLightningMaxAmountUsecase
+        ..result = const Ok(498713)
+        ..gate = Completer<void>();
+      final cubit = start();
+
+      final filling = cubit.amountChanged(isMax: true);
+      await pumpEventQueue();
+      cubit.setStateForTest(
+        cubit.state.copyWith(
+          paymentRequest: const PaymentRequest.lnAddress(
+            address: 'other@example.com',
+          ),
+        ),
+      );
+      getLightningMaxAmountUsecase.gate?.complete();
+      await filling;
+
+      expect(cubit.state.amount, '');
+      expect(cubit.state.buildingTransaction, isFalse);
+    });
+
+    test('leaves Max as it was when the exchange creates the swap', () async {
+      final cubit = start();
+      when(() => getSendSwapRouteUsecase.execute())
+          .thenAnswer((_) async => SwapRoute.exchange);
+
+      await cubit.amountChanged(isMax: true);
+
+      expect(getLightningMaxAmountUsecase.calls, isEmpty);
+      expect(cubit.state.sendMax, isTrue);
+    });
   });
 
   group('SendCubit Liquid coin control', () {
