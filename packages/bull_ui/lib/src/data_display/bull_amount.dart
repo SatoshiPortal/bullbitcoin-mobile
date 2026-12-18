@@ -134,7 +134,8 @@ class _BullAmountState extends State<BullAmount> {
         snapshot == null ||
         !snapshot.isReady ||
         (snapshot.hideAmounts && !widget.overrideHideAmounts);
-    final format = NumberFormat.decimalPattern(l10n.localeName);
+    final locale = Localizations.localeOf(context).toString();
+    final format = NumberFormat.decimalPattern(locale);
     final magnitude = hidden
         ? l10n.amountHidden
         : _formatMagnitude(unit, format);
@@ -169,13 +170,17 @@ class _BullAmountState extends State<BullAmount> {
       );
     }
     final sign = hidden || widget.magnitude.value == BigInt.zero
-        ? ''
+        ? BullAmountSign.none
         : widget.isNegative
-        ? format.symbols.MINUS_SIGN
+        ? BullAmountSign.debit
         : widget.showPositiveSign
-        ? format.symbols.PLUS_SIGN
-        : '';
-    final text = '$sign$magnitude ${unit.code}';
+        ? BullAmountSign.credit
+        : BullAmountSign.none;
+    final text = bullSignedAmount(
+      '$magnitude ${unit.code}',
+      sign,
+      locale: locale,
+    );
     if (!widget.interactive) {
       return Text(
         text,

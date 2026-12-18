@@ -126,11 +126,15 @@ class TransactionHistoryRow extends StatelessWidget {
                 label,
                 BullUiLocalizations.of(context).amountHidden,
               )
-            : '${incoming
-                  ? '+'
-                  : outgoing
-                  ? '−'
-                  : ''}$label',
+            : bullSignedAmount(
+                label,
+                incoming
+                    ? BullAmountSign.credit
+                    : outgoing
+                    ? BullAmountSign.debit
+                    : BullAmountSign.none,
+                locale: Localizations.localeOf(context).toString(),
+              ),
         style: style.copyWith(color: amountColor),
         textAlign: TextAlign.end,
       ),
