@@ -246,10 +246,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "المعاملات",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"

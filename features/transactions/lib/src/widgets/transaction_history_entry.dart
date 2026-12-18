@@ -26,7 +26,6 @@ class TransactionHistoryEntry extends StatelessWidget {
     super.key,
     required this.onDetailsClosed,
     this.walletScoped = false,
-    this.flat = false,
     this.showDivider = true,
   });
 
@@ -35,7 +34,6 @@ class TransactionHistoryEntry extends StatelessWidget {
   /// The row is in one wallet's list: a swap shows that wallet's own side,
   /// its direction and exactly what it sent or received.
   final bool walletScoped;
-  final bool flat;
   final bool showDivider;
 
   /// Called when the details screen this row opened is closed, so the list
@@ -44,26 +42,24 @@ class TransactionHistoryEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final row = data(
+    final row = _data(
       context,
       _tx,
       onDetailsClosed: onDetailsClosed,
       walletScoped: walletScoped,
-      flat: flat,
     );
-    if (!flat) return TransactionHistoryRow(row);
     final loc = context.loc;
     if (walletScoped) {
       return TransactionHistoryRow(
         row,
         key: row.key,
-        flatTitle: switch (row.direction) {
+        title: switch (row.direction) {
           .incoming => loc.txDetailsReceived,
           .outgoing => loc.txDetailsSent,
           .transfer => loc.transactionFilterTransfer,
           .exchange => row.networkLabel,
         },
-        flatSubtitle: _walletSubtitle(context, row),
+        subtitle: _walletSubtitle(context, row),
         highlightPendingIncoming: true,
         showFailedAmountSign: _tx.isSwap && _tx.walletTransaction != null,
         showDivider: showDivider,
@@ -97,10 +93,10 @@ class TransactionHistoryEntry extends StatelessWidget {
     return TransactionHistoryRow(
       row,
       key: row.key,
-      flatTitle: title,
-      flatSubtitle:
+      title: title,
+      subtitle:
           '${order == null ? row.networkLabel : loc.activityExchangeRail} · $detail',
-      flatAmountDirection: order == null ? null : _orderAmountDirection(order),
+      amountDirection: order == null ? null : _orderAmountDirection(order),
       showDivider: showDivider,
     );
   }
@@ -144,13 +140,11 @@ class TransactionHistoryEntry extends StatelessWidget {
         : bullDateAndTime(context, timestamp);
   }
 
-  static TransactionHistoryRowData data(
+  static TransactionHistoryRowData _data(
     BuildContext context,
     Transaction transaction, {
     required VoidCallback onDetailsClosed,
-    Key? rowKey,
-    bool walletScoped = false,
-    bool flat = false,
+    required bool walletScoped,
   }) {
     final isLnSwap = transaction.isLnSwap;
     final isChainSwap = transaction.isChainSwap;
@@ -166,16 +160,14 @@ class TransactionHistoryEntry extends StatelessWidget {
     final labels = transaction.walletTransaction?.labels ?? const [];
 
     return TransactionHistoryRowData(
-      key:
-          rowKey ??
-          ValueKey((
-            transaction.walletTransaction?.walletId,
-            transaction.walletTransaction?.txId,
-            transaction.swap?.id,
-            transaction.orderSwap?.localId,
-            transaction.payjoin?.id,
-            transaction.order?.orderId,
-          )),
+      key: ValueKey((
+        transaction.walletTransaction?.walletId,
+        transaction.walletTransaction?.txId,
+        transaction.swap?.id,
+        transaction.orderSwap?.localId,
+        transaction.payjoin?.id,
+        transaction.order?.orderId,
+      )),
       direction: order != null
           ? TransactionHistoryDirection.exchange
           : !walletLeg && isChainSwap
@@ -183,9 +175,8 @@ class TransactionHistoryEntry extends StatelessWidget {
           : transaction.isOutgoing
           ? TransactionHistoryDirection.outgoing
           : TransactionHistoryDirection.incoming,
-      isOngoing: transaction.isOngoingSwap,
       amountLabel: fiat != null
-          ? '${(flat ? fiat.$1.abs() : fiat.$1).toStringAsFixed(2)} ${fiat.$2}'
+          ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
           : null,
       signedSats: fiat != null
           ? null
@@ -199,13 +190,10 @@ class TransactionHistoryEntry extends StatelessWidget {
           : [
               LabelsWidget(
                 labels: labels,
-                maxCharacters: flat ? null : 12,
-                plain: flat,
-                textStyle: flat
-                    ? context.bullType.caption.copyWith(
-                        color: context.bull.textMuted,
-                      )
-                    : null,
+                plain: true,
+                textStyle: context.bullType.caption.copyWith(
+                  color: context.bull.textMuted,
+                ),
               ),
             ],
       networkLabel: order != null
@@ -219,14 +207,7 @@ class TransactionHistoryEntry extends StatelessWidget {
           : transaction.isBitcoin
           ? context.loc.transactionNetworkBitcoin
           : context.loc.transactionNetworkLiquid,
-      networkColor: order != null
-          ? context.bull.border
-          : transaction.isOngoingSwap
-          ? context.bull.border.withValues(alpha: 0.3)
-          : transaction.isBitcoin
-          ? context.bull.onTertiary
-          : context.bull.tertiary,
-      status: _status(context, transaction, flat: flat),
+      status: _status(context, transaction),
       onTap: () => _openTransaction(context, transaction, onDetailsClosed),
     );
   }
@@ -252,9 +233,8 @@ class TransactionHistoryEntry extends StatelessWidget {
 
   static TransactionHistoryStatusData _status(
     BuildContext context,
-    Transaction tx, {
-    required bool flat,
-  }) {
+    Transaction tx,
+  ) {
     final order = tx.isOrder ? tx.order : null;
     final timestamp = _timestamp(tx);
     final date = timestamp == null ? null : bullTimeAgo(context, timestamp);
@@ -262,7 +242,6 @@ class TransactionHistoryEntry extends StatelessWidget {
     if (order != null && order.isCompleted() && date != null) {
       return TransactionHistoryStatusData(
         date,
-        icon: Icons.check_circle,
         stateLabel: order.orderStatus.toTranslated(context),
       );
     } else if (order != null) {
@@ -272,9 +251,8 @@ class TransactionHistoryEntry extends StatelessWidget {
             order.orderStatus == OrderStatus.failed ||
             order.orderStatus == OrderStatus.rejected,
       );
-    } else if (flat &&
-        (tx.swap?.status == SwapStatus.failed ||
-            tx.orderSwap?.localStatus == OrderSwapLocalStatus.failed)) {
+    } else if (tx.swap?.status == SwapStatus.failed ||
+        tx.orderSwap?.localStatus == OrderSwapLocalStatus.failed) {
       return TransactionHistoryStatusData(
         context.loc.coreSwapsStatusFailed,
         isFailed: true,
@@ -289,7 +267,6 @@ class TransactionHistoryEntry extends StatelessWidget {
           tx.orderSwap?.localStatus == OrderSwapLocalStatus.refunded;
       return TransactionHistoryStatusData(
         date ?? '',
-        icon: Icons.check_circle,
         stateLabel: refunded
             ? context.loc.coreSwapsStatusRefunded
             : context.loc.coreSwapsStatusCompleted,
@@ -297,14 +274,11 @@ class TransactionHistoryEntry extends StatelessWidget {
     } else if (!tx.isSwap && (tx.walletTransaction?.isConfirmed ?? false)) {
       return TransactionHistoryStatusData(
         date ?? '',
-        icon: Icons.check_circle,
         stateLabel: context.loc.coreWalletTransactionStatusConfirmed,
       );
     } else if (date != null && tx.isOngoingSwap) {
       return TransactionHistoryStatusData(
         date,
-        icon: Icons.sync,
-        mutedIcon: true,
         stateLabel: context.loc.transactionStatusInProgress,
       );
     }
@@ -313,8 +287,6 @@ class TransactionHistoryEntry extends StatelessWidget {
       tx.isOngoingSwap
           ? context.loc.transactionStatusInProgress
           : context.loc.transactionStatusPending,
-      icon: tx.isOngoingSwap ? Icons.sync : null,
-      mutedIcon: true,
     );
   }
 

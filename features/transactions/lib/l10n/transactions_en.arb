@@ -176,10 +176,6 @@
   "@payViewReceipt": {
     "description": "Button to view SINPE payment receipt"
   },
-  "transactionTitle": "Transactions",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailTitle": "Transaction details",
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"

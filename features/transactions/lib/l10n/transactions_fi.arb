@@ -6,7 +6,6 @@
   "receivePaymentNormally": "Vastaanota maksu normaalisti",
   "buyTitle": "Osta bitcoinia",
   "sellTitle": "Myy bitcoinia",
-  "transactionTitle": "Transaktiot",
   "transactionDetailTitle": "Transaktion tiedot",
   "transactionDetailTransferProgress": "Swapin edistyminen",
   "transactionDetailSwapProgress": "Swapin edistyminen",

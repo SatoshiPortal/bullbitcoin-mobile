@@ -55,7 +55,6 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
                 key: ValueKey('exchange-${order.type}'),
                 direction: .exchange,
                 networkLabel: order.type,
-                networkColor: context.bull.border,
                 signedSats: order.sats,
                 status: const TransactionHistoryStatusData(
                   'Completed',
@@ -68,10 +67,10 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
                 ),
               ),
               key: ValueKey('exchange-${order.type}'),
-              flatTitle: order.type == 'Buy' ? 'Buy Bitcoin' : 'Sell Bitcoin',
-              flatSubtitle:
+              title: order.type == 'Buy' ? 'Buy Bitcoin' : 'Sell Bitcoin',
+              subtitle:
                   'Exchange · ${TimeOfDay(hour: order.hour, minute: 0).format(context)}',
-              flatAmountDirection: order.type == 'Buy' ? .incoming : .outgoing,
+              amountDirection: order.type == 'Buy' ? .incoming : .outgoing,
               showDivider: index < visible.length - 1,
             ),
         ];

@@ -12,7 +12,6 @@ class OngoingSwapsWidget extends StatelessWidget {
     required this.ongoingSwaps,
     required this.onDetailsClosed,
     this.walletScoped = false,
-    this.flat = false,
   });
 
   final List<Transaction> ongoingSwaps;
@@ -20,7 +19,6 @@ class OngoingSwapsWidget extends StatelessWidget {
 
   /// The list shows one wallet's transactions.
   final bool walletScoped;
-  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +31,7 @@ class OngoingSwapsWidget extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: flat ? 0 : 16,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 10),
 
           child: Row(
             children: [
@@ -68,7 +63,7 @@ class OngoingSwapsWidget extends StatelessWidget {
         ),
 
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: flat ? 0 : 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: BullText(
             context.loc.transactionListOngoingTransfersDescription,
             style: context.bullType.label
@@ -86,7 +81,6 @@ class OngoingSwapsWidget extends StatelessWidget {
                 tx,
                 onDetailsClosed: onDetailsClosed,
                 walletScoped: walletScoped,
-                flat: flat,
               ),
               const Gap(8),
             ],

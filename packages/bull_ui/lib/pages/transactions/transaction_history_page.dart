@@ -13,8 +13,6 @@ enum TransactionHistoryDirection { incoming, outgoing, transfer, exchange }
 class TransactionHistoryRowData {
   final Key key;
   final TransactionHistoryDirection direction;
-  final bool isOngoing;
-  final Color networkColor;
   final String networkLabel;
   final Widget? amount;
   final int? signedSats;
@@ -26,7 +24,6 @@ class TransactionHistoryRowData {
   const TransactionHistoryRowData({
     required this.key,
     required this.direction,
-    required this.networkColor,
     required this.networkLabel,
     this.amount,
     this.signedSats,
@@ -34,14 +31,11 @@ class TransactionHistoryRowData {
     required this.status,
     required this.onTap,
     this.labels = const [],
-    this.isOngoing = false,
   }) : assert(amount != null || signedSats != null || amountLabel != null);
 }
 
 class TransactionHistoryStatusData {
   final String label;
-  final IconData? icon;
-  final bool mutedIcon;
   final bool isFailed;
 
   /// Localized state when the visible label only gives the time.
@@ -49,8 +43,6 @@ class TransactionHistoryStatusData {
 
   const TransactionHistoryStatusData(
     this.label, {
-    this.icon,
-    this.mutedIcon = false,
     this.stateLabel,
     this.isFailed = false,
   });
@@ -67,9 +59,9 @@ typedef TransactionHistoryEmptyData = ({
 
 class TransactionHistoryRow extends StatelessWidget {
   final TransactionHistoryRowData data;
-  final String? flatTitle;
-  final String? flatSubtitle;
-  final TransactionHistoryDirection? flatAmountDirection;
+  final String title;
+  final String? subtitle;
+  final TransactionHistoryDirection? amountDirection;
   final bool highlightPendingIncoming;
   final bool showFailedAmountSign;
   final bool showDivider;
@@ -77,9 +69,9 @@ class TransactionHistoryRow extends StatelessWidget {
   const TransactionHistoryRow(
     this.data, {
     super.key,
-    this.flatTitle,
-    this.flatSubtitle,
-    this.flatAmountDirection,
+    required this.title,
+    this.subtitle,
+    this.amountDirection,
     this.highlightPendingIncoming = false,
     this.showFailedAmountSign = false,
     this.showDivider = true,
@@ -93,65 +85,12 @@ class TransactionHistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (flatTitle case final title?) return _buildFlat(context, title);
-    final status = BullTransactionStatusRow(
-      label: data.status.label,
-      icon: data.status.icon,
-      iconColor: data.status.mutedIcon ? context.bull.textMuted : null,
-    );
-    final stateLabel = data.status.stateLabel;
-    final row = BullTransactionListItem(
-      BullTransactionListItemData(
-        icon: switch (data.direction) {
-          TransactionHistoryDirection.incoming => Icons.arrow_downward,
-          TransactionHistoryDirection.outgoing => Icons.arrow_upward,
-          TransactionHistoryDirection.transfer => Icons.swap_vert_rounded,
-          TransactionHistoryDirection.exchange => Icons.payments,
-        },
-        iconBackgroundColor: data.isOngoing
-            ? context.bull.border.withValues(alpha: 0.3)
-            : context.bull.surface,
-        iconBorderColor: data.isOngoing
-            ? context.bull.border.withValues(alpha: 0.5)
-            : context.bull.border,
-        amount: switch ((data.amount, data.signedSats, data.amountLabel)) {
-          (final widget?, _, _) => widget,
-          (_, final sats?, _) => BullAmount.signedSats(
-            sats,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          ),
-          (_, _, final label?) => BullText(
-            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true
-                ? _maskFiatLabel(
-                    label,
-                    BullUiLocalizations.of(context).amountHidden,
-                  )
-                : label,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-          ),
-          _ => const SizedBox.shrink(),
-        },
-        labels: data.labels,
-        networkLabel: data.networkLabel,
-        networkColor: data.networkColor,
-        status: stateLabel == null
-            ? status
-            : Semantics(label: stateLabel, child: status),
-        onTap: data.onTap,
-      ),
-      key: data.key,
-    );
-    // Keep each action separate from the shared day heading and other rows.
-    return Semantics(container: true, child: row);
-  }
-
-  Widget _buildFlat(BuildContext context, String title) {
     final colors = context.bull;
     final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
     final hidden =
         snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
     final failed = data.status.isFailed;
-    final direction = flatAmountDirection ?? data.direction;
+    final direction = amountDirection ?? data.direction;
     final showDirection = !failed || showFailedAmountSign;
     final incoming =
         showDirection && direction == TransactionHistoryDirection.incoming;
@@ -209,7 +148,7 @@ class TransactionHistoryRow extends StatelessWidget {
         Semantics(
           label: data.status.stateLabel,
           child: Text(
-            flatSubtitle ?? data.status.label,
+            subtitle ?? data.status.label,
             style: context.bullType.caption.copyWith(
               color: failed ? colors.error : colors.textMuted,
             ),

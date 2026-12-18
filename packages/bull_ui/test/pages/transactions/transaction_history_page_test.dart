@@ -146,7 +146,6 @@ void main() {
                   TransactionHistoryRowData(
                     key: const ValueKey('activity-row'),
                     direction: .outgoing,
-                    networkColor: context.bull.onTertiary,
                     networkLabel: 'Bitcoin',
                     signedSats: 75000,
                     status: const TransactionHistoryStatusData(
@@ -155,8 +154,8 @@ void main() {
                     ),
                     onTap: () => opens++,
                   ),
-                  flatTitle: 'Sent',
-                  flatSubtitle: 'Bitcoin · 7:08 PM',
+                  title: 'Sent',
+                  subtitle: 'Bitcoin · 7:08 PM',
                 ),
               ],
             },

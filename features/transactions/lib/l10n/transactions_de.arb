@@ -70,7 +70,6 @@
   "transactionSwapDescChainRefundable": "Der Swap wird zurückerstattet. Dein Guthaben wird automatisch an deine Wallet zurücküberwiesen.",
   "receivePaymentNormally": "Zahlung normal empfangen",
   "transactionSwapProgressConfirmed": "Bestätigt",
-  "transactionTitle": "Transaktionen",
   "transactionSwapDescLnReceivePending": "Dein Swap wurde initiiert. Wir warten auf den Zahlungseingang im Lightning Network.",
   "transactionDetailLabelFromWallet": "Von Wallet",
   "transactionSwapDescChainCompleted": "Dein Swap wurde erfolgreich abgeschlossen! Das Guthaben sollte nun in deiner Wallet verfügbar sein.",

@@ -159,10 +159,6 @@
   "@sellTitle": {
     "description": "AppBar title for sell screen"
   },
-  "transactionTitle": "Transactions",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailTitle": "Transaction ki jaankari",
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"

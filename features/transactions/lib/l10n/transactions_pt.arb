@@ -75,7 +75,6 @@
   "receivePaymentNormally": "Receber pagamento normalmente",
   "coreSwapsStatusInProgress": "Em progresso",
   "transactionSwapProgressConfirmed": "Confirmado",
-  "transactionTitle": "Transações",
   "transactionSwapDescLnReceivePending": "A tua troca foi iniciada. Estamos à espera de um pagamento a ser recebido na Rede Lightning.",
   "transactionDetailLabelFromWallet": "Da carteira",
   "transactionSwapDescChainCompleted": "Seu swap foi concluído com sucesso! Os fundos já devem estar disponíveis na sua carteira.",

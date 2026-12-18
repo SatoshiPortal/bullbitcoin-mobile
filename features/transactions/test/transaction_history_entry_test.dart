@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -39,7 +40,6 @@ WalletTransaction _walletTx({
 Future<void> _pump(
   WidgetTester tester,
   Transaction transaction, {
-  bool flat = false,
   bool walletScoped = true,
   double textScale = 1,
 }) => tester.pumpWidget(
@@ -67,7 +67,6 @@ Future<void> _pump(
           transaction,
           onDetailsClosed: () {},
           walletScoped: walletScoped,
-          flat: flat,
         ),
       ),
     ),
@@ -97,7 +96,6 @@ void main() {
         swap: chainSwap(status: SwapStatus.failed),
         walletTransaction: _walletTx(txId: 'lockup', amountSat: 50000),
       ),
-      flat: true,
       walletScoped: true,
     );
     final amount = find.text('−50,000 sats');
@@ -116,7 +114,6 @@ void main() {
       Transaction(
         swap: chainSwap(status: SwapStatus.completed, amount: -50000),
       ),
-      flat: true,
       walletScoped: true,
     );
     expect(find.text('-50,000 sats'), findsOneWidget);
@@ -135,7 +132,6 @@ void main() {
             amountSat: 2100000000000000,
           ),
         ),
-        flat: true,
         walletScoped: true,
         textScale: scale,
       );
@@ -165,7 +161,6 @@ void main() {
           labels: [Label.tx(id: 1, transactionId: 'label', label: label)],
         ),
       ),
-      flat: true,
       walletScoped: true,
     );
     final text = tester.widget<Text>(find.text(label));
@@ -211,7 +206,6 @@ void main() {
       await _pump(
         tester,
         Transaction(order: exchangeOrder(type, OrderStatus.inProgress)),
-        flat: true,
         walletScoped: false,
       );
       expect(find.text(title), findsOneWidget);
@@ -229,7 +223,6 @@ void main() {
       await _pump(
         tester,
         Transaction(order: exchangeOrder(OrderType.sell, status)),
-        flat: true,
         walletScoped: false,
       );
       expect(find.text('100,000 sats'), findsOneWidget);
@@ -248,7 +241,6 @@ void main() {
           settled: true,
         ),
       ),
-      flat: true,
       walletScoped: false,
     );
     expect(find.text('+125.00 CAD'), findsOneWidget);
@@ -269,14 +261,13 @@ void main() {
             payoutCurrency: currency,
           ),
         ),
-        flat: true,
         walletScoped: false,
       );
       expect(find.text(amount), findsOneWidget);
     });
   }
 
-  testWidgets('flat wallet amounts take their sign from direction', (
+  testWidgets('unscoped wallet amounts take their sign from direction', (
     tester,
   ) async {
     for (final (direction, magnitude, visible) in [
@@ -292,7 +283,6 @@ void main() {
             direction: direction,
           ),
         ),
-        flat: true,
         walletScoped: false,
       );
       await tester.pumpAndSettle();
@@ -335,12 +325,12 @@ void main() {
       ('outgoing', false, false),
       ('self-send', false, true),
     ]) {
-      testWidgets('flat $network $label uses direction for sign and color', (
+      testWidgets('wallet $network $label uses direction for sign and color', (
         tester,
       ) async {
         final tx = mappedPayment(network, incoming: incoming, toSelf: toSelf);
         expect(tx.walletListAmountSat, 75000);
-        await _pump(tester, tx, flat: true);
+        await _pump(tester, tx);
 
         final amount = find.textContaining('75,000 sats');
         expect(amount, findsOneWidget);
@@ -352,18 +342,14 @@ void main() {
     }
   }
 
-  testWidgets('unscoped History keeps its original row and magnitude', (
-    tester,
-  ) async {
+  testWidgets('unscoped History uses the shared row', (tester) async {
     await _pump(
       tester,
       mappedPayment(BitcoinNetwork.mainnet, incoming: false),
       walletScoped: false,
     );
-    expect(find.byType(BullTransactionListItem), findsOneWidget);
-    expect(find.text('75,000 sats'), findsOneWidget);
-    expect(find.text('−75,000 sats'), findsNothing);
-    expect(find.text('+75,000 sats'), findsNothing);
+    expect(find.byType(TransactionHistoryRow), findsOneWidget);
+    expect(find.text('−75,000 sats'), findsOneWidget);
   });
 
   final swap = Swap.chain(
@@ -548,9 +534,7 @@ void main() {
     expect(find.textContaining('49,000'), findsNothing);
   });
 
-  testWidgets('a swap claim shows what its wallet received, arrow down', (
-    tester,
-  ) async {
+  testWidgets('a swap claim shows what its wallet received', (tester) async {
     final swap = Swap.chain(
       id: 'chain',
       keyIndex: 0,
@@ -577,8 +561,7 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('49,500'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
-    expect(find.byIcon(Icons.swap_vert_rounded), findsNothing);
+    expect(find.text('+49,500 sats'), findsOneWidget);
+    expect(find.text('Received'), findsOneWidget);
   });
 }

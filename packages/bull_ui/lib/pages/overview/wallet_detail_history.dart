@@ -16,7 +16,6 @@ class WalletDetailHistory<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.header,
     required this.errorMessage,
-    this.flat = false,
   });
 
   final Map<int, List<T>>? itemsByDay;
@@ -28,7 +27,6 @@ class WalletDetailHistory<T> extends StatelessWidget {
   final String emptyMessage;
   final Widget? header;
   final String? errorMessage;
-  final bool flat;
 
   @override
   Widget build(BuildContext context) => BullTransactionsByDayList<T>(
@@ -42,7 +40,7 @@ class WalletDetailHistory<T> extends StatelessWidget {
     header: header,
     errorMessage: errorMessage,
     sliver: true,
-    flat: flat,
+    flat: true,
   );
 }
 

@@ -74,7 +74,6 @@
   "receivePaymentNormally": "Получение платежа обычно",
   "coreSwapsStatusInProgress": "Прогресс",
   "transactionSwapProgressConfirmed": "Подтверждено",
-  "transactionTitle": "Операции",
   "transactionSwapDescLnReceivePending": "Ваш обмен был инициирован. Мы ожидаем, что платеж будет получен в Lightning Network.",
   "transactionDetailLabelFromWallet": "Из кошелька",
   "transactionSwapDescChainCompleted": "Ваш своп успешно завершён! Средства теперь должны быть доступны в вашем кошельке.",

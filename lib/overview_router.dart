@@ -257,7 +257,7 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
       body: context.loc.liquidRiskDisclosureBody,
       closeLabel: context.loc.closeDialogButton,
     ),
-    history: (context, wallet) => const WalletDetailTxsList(flat: true),
+    history: (context, wallet) => const WalletDetailTxsList(),
     receiveLabel: context.loc.walletButtonReceive,
     sendLabel: context.loc.walletButtonSend,
     onReceive: (target) => _openReceive(context, target),

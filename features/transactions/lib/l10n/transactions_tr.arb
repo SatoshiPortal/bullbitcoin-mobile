@@ -294,10 +294,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "İşlemler",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "Değişiminiz başlatılmıştır. Lightning Network'te alınacak bir ödeme bekliyoruz.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"

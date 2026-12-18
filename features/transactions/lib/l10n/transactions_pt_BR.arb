@@ -258,10 +258,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Transações",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescChainCompleted": "Seu swap foi concluído com sucesso! Os fundos já devem estar disponíveis na sua carteira.",
   "@transactionSwapDescChainCompleted": {
     "description": "Description for completed chain swap"

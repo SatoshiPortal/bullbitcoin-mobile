@@ -13,13 +13,10 @@ void main() {
         direction: TransactionHistoryDirection.exchange,
         amountLabel: '250.00 CAD',
         networkLabel: 'Funding',
-        networkColor: const Color(0xFFCCCCCC),
-        status: const TransactionHistoryStatusData(
-          'Today',
-          icon: Icons.check_circle_outline,
-        ),
+        status: const TransactionHistoryStatusData('Today'),
         onTap: () {},
       ),
+      title: 'Funding',
     );
     return MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),

@@ -298,10 +298,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Transakce",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "Vaše výměna byla zahájena. Na bleskové síti čekáme platby.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"

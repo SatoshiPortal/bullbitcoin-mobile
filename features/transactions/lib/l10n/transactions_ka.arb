@@ -159,7 +159,6 @@
   "buyTitle": "Bitcoin-ის ყიდვა",
   "sellTitle": "Bitcoin-ის გაყიდვა",
   "payViewReceipt": "ქვითრის ნახვა",
-  "transactionTitle": "ტრანზაქციები",
   "transactionDetailTitle": "ტრანზაქციის დეტალები",
   "transactionDetailTransferProgress": "სვაპის მიმდინარეობა",
   "transactionDetailSwapProgress": "სვაპის მიმდინარეობა",

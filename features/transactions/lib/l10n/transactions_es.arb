@@ -42,7 +42,6 @@
   "buyTitle": "Comprar Bitcoin",
   "sellTitle": "Vender Bitcoin",
   "payViewReceipt": "Ver comprobante",
-  "transactionTitle": "Transacciones",
   "transactionDetailTitle": "Detalles de la transacción",
   "transactionDetailTransferProgress": "Progreso del intercambio",
   "transactionDetailSwapProgress": "Progreso del intercambio",

@@ -75,7 +75,6 @@
   "receivePaymentNormally": "1. 收到的款项",
   "coreSwapsStatusInProgress": "A. 进展",
   "transactionSwapProgressConfirmed": "1. 确认",
-  "transactionTitle": "交易",
   "transactionSwapDescLnReceivePending": "您的宣誓就职。 我们正在等待电灯网付款.",
   "transactionDetailLabelFromWallet": "来源钱包",
   "transactionSwapDescChainCompleted": "您的 Swap 已成功完成！资金现已存入您的钱包。",

@@ -120,12 +120,12 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
                           return TransactionHistoryRow(
                             row,
                             key: row.key,
-                            flatTitle:
+                            title:
                                 row.direction ==
                                     TransactionHistoryDirection.incoming
                                 ? 'Received'
                                 : 'Sent',
-                            flatSubtitle: '${row.networkLabel} · $detail',
+                            subtitle: '${row.networkLabel} · $detail',
                             showDivider: index < entry.value.length - 1,
                           );
                         },

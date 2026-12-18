@@ -41,7 +41,6 @@
   "receivePaymentNormally": "সাধাৰণভাৱে পৰিশোধ গ্ৰহণ কৰক",
   "buyTitle": "Bitcoin কিনক",
   "sellTitle": "Bitcoin বিক্ৰী কৰক",
-  "transactionTitle": "লেনদেনসমূহ",
   "transactionDetailTitle": "লেনদেনৰ বিৱৰণ",
   "transactionDetailTransferProgress": "Swap অগ্ৰগতি",
   "transactionDetailSwapProgress": "Swap অগ্ৰগতি",

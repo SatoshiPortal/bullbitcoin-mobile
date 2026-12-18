@@ -351,10 +351,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Транзакции",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailLabelFromWallet": "От портфейла",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"

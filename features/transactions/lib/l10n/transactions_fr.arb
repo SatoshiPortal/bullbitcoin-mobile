@@ -41,7 +41,6 @@
   "receivePaymentNormally": "Recevoir le paiement normalement",
   "buyTitle": "Acheter du Bitcoin",
   "sellTitle": "Vendre du Bitcoin",
-  "transactionTitle": "Transactions",
   "transactionDetailTitle": "Détails de la transaction",
   "transactionDetailTransferProgress": "Progression de l'échange",
   "transactionDetailSwapProgress": "Progression de l'échange",

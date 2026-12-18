@@ -168,7 +168,6 @@ void main() {
                   TransactionHistoryRowData(
                     key: const ValueKey('test-transfer'),
                     direction: TransactionHistoryDirection.incoming,
-                    networkColor: context.bull.tertiary,
                     networkLabel: 'Bitcoin',
                     signedSats: 75000,
                     status: const TransactionHistoryStatusData(
@@ -177,8 +176,8 @@ void main() {
                     ),
                     onTap: () {},
                   ),
-                  flatTitle: 'Received',
-                  flatSubtitle: '7:08 PM',
+                  title: 'Received',
+                  subtitle: '7:08 PM',
                 ),
               ),
             ),

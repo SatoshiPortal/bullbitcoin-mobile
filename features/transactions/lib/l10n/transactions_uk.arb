@@ -39,7 +39,6 @@
   "coreWalletTransactionStatusConfirmed": "Підтвердження",
   "buyTitle": "Bitcoin у USD",
   "sellTitle": "Bitcoin у USD",
-  "transactionTitle": "Твитнуть",
   "transactionDetailTitle": "Деталі транзакції",
   "transactionDetailTransferProgress": "Перебіг обміну",
   "transactionDetailSwapProgress": "Swap Прогрес",

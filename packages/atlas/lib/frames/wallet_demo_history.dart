@@ -1,6 +1,6 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,13 +102,11 @@ TransactionHistoryRowData demoTransactionRow(
     key: ValueKey(tx.id),
     direction: tx.sats < 0 ? .outgoing : .incoming,
     networkLabel: liquid ? 'Liquid' : 'Bitcoin',
-    networkColor: liquid ? context.bull.tertiary : context.bull.onTertiary,
     signedSats: tx.sats,
     status: date == null
         ? const TransactionHistoryStatusData('Pending')
         : TransactionHistoryStatusData(
             bullTimeAgo(context, date, clock: clock),
-            icon: Icons.check_circle,
             stateLabel: 'Confirmed',
           ),
     onTap: () => AtlasLink.open(

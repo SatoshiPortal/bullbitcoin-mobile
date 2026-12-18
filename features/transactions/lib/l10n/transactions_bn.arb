@@ -267,10 +267,6 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionTitle": "লেনদেন",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailLabelFromWallet": "ওয়ালেট থেকে",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"

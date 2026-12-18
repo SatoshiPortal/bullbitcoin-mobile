@@ -36,6 +36,11 @@ class TransactionsView extends StatefulWidget {
 }
 
 class _TransactionsViewState extends State<TransactionsView> {
+  Animation<double>? _routeAnimation;
+  Timer? _deferredLoadTimer;
+  bool _readyDispatched = false;
+  bool _loadStarted = false;
+
   Future<void> _showFilters(
     BuildContext context,
     TransactionsCubit cubit,
@@ -81,11 +86,6 @@ class _TransactionsViewState extends State<TransactionsView> {
     );
     if (result != null && context.mounted) cubit.setFilter(result);
   }
-
-  Animation<double>? _routeAnimation;
-  Timer? _deferredLoadTimer;
-  bool _readyDispatched = false;
-  bool _loadStarted = false;
 
   @override
   void didChangeDependencies() {
@@ -214,7 +214,6 @@ class _TransactionsViewState extends State<TransactionsView> {
                 for (final (index, tx) in transactions.indexed)
                   (_) => TransactionHistoryEntry(
                     tx,
-                    flat: true,
                     showDivider: index < transactions.length - 1,
                     onDetailsClosed: cubit.refreshLabels,
                     key: ValueKey((
@@ -237,7 +236,6 @@ class _TransactionsViewState extends State<TransactionsView> {
           ? OngoingSwapsWidget(
               ongoingSwaps: ongoingSwaps,
               onDetailsClosed: cubit.refreshLabels,
-              flat: true,
             )
           : null,
       onBack: () => context.pop(),
