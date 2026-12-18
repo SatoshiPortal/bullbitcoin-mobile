@@ -19,7 +19,14 @@ void main() {
       ),
     );
 
-    expect(await estimateSwapClaimFee(fees, network: network, txSize: 200), 20);
+    expect(
+      await electrumSwapClaimFee(fees)(
+        environment: NetworkEnv.mainnet,
+        isLiquid: false,
+        txSize: 200,
+      ),
+      20,
+    );
     verify(() => fees.estimate(network, source: FeeSource.electrum)).called(1);
   });
 }

@@ -1,4 +1,4 @@
-/// Foreground wallet inventory and the narrow descriptor capability for background sync.
+/// Foreground wallet inventory and the narrow background capabilities: descriptors for sync, the swap keychain view for claims.
 library;
 
 export 'src/domain/access_attempt.dart';
@@ -11,6 +11,7 @@ export 'src/domain/wallet_property_store.dart';
 export 'src/domain/wallet_registration.dart' show BitcoinRecoveryWallet;
 export 'src/public/ark_background_access.dart'
     show ArkBackgroundAccess, arkChildBip85Index;
+export 'src/public/background_swap_keychain.dart' show backgroundSwapKeychain;
 export 'src/data/view_format.dart' show multiViewSupported;
 export 'src/domain/view_summary.dart';
 export 'src/public/secrets_inventory.dart'

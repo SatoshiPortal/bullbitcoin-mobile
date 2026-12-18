@@ -4,6 +4,8 @@
 library;
 
 export 'src/swaps.dart';
+export 'src/background_swap_claims.dart'
+    show BackgroundSwapClaims, BackgroundSwapClaimsOutcome;
 export 'src/domain/autoswap.dart' show Autoswap;
 export 'src/domain/entities/swap_route.dart';
 export 'src/domain/swap_routing.dart' show SwapRouting;

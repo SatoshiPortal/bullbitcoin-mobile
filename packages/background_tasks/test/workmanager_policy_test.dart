@@ -1,4 +1,5 @@
 import 'package:background_tasks/background_tasks.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:workmanager/workmanager.dart';
@@ -26,6 +27,8 @@ class _Platform extends WorkmanagerPlatform with MockPlatformInterfaceMixin {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('a new interval replaces the one already scheduled', () async {
     // Creating the plugin first lets it pick its platform, which the fake
     // then replaces.
@@ -43,4 +46,27 @@ void main() {
     // KEEP would leave installed work on its old interval.
     expect(platform.policies['bitcoin'], ExistingPeriodicWorkPolicy.update);
   });
+
+  test(
+    'queries the native pending-request API for the exact identifier',
+    () async {
+      const channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.workmanager_platform_interface.WorkmanagerHostApi.isScheduledByUniqueName',
+        WorkmanagerHostApi.pigeonChannelCodec,
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const refreshId = 'com.bullbitcoin.mobile.background-refresh-id';
+      messenger.setMockDecodedMessageHandler(channel, (message) async {
+        expect(message, [refreshId]);
+        return [true];
+      });
+      addTearDown(() => messenger.setMockDecodedMessageHandler(channel, null));
+
+      expect(
+        await WorkmanagerScheduler().isScheduledByUniqueName(refreshId),
+        isTrue,
+      );
+    },
+  );
 }

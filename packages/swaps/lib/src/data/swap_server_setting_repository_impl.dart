@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/entities/swap_failure.dart';
 import '../domain/entities/swap_server.dart';
 import '../domain/swap_server_setting_repository.dart';
 
@@ -40,6 +41,25 @@ class SwapServerSettingRepositoryImpl implements SwapServerSettingRepository {
       log.warning('Swap server setting unreadable (${e.runtimeType})');
       return fallback;
     }
+  }
+
+  /// For a headless reader: reloads what the app may have changed since this
+  /// isolate cached it, and throws instead of falling back to the default
+  /// server when the stored one is unreadable, so a server the user chose is
+  /// never swapped for the default one.
+  Future<SwapServer> fetchFresh({required bool isTestnet}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final stored = prefs.getString(_key(isTestnet: isTestnet));
+    final server = stored == null
+        ? SwapServer.defaultFor(isTestnet: isTestnet)
+        : SwapServer.parse(stored, isTestnet: isTestnet);
+    if (server == null) {
+      throw const SwapsStorageFailure('Swap server setting unreadable');
+    }
+    return server.withCredentials(
+      await _fetchCredentials(isTestnet: isTestnet),
+    );
   }
 
   Future<SwapServerCredentials?> _fetchCredentials({

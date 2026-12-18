@@ -123,6 +123,7 @@ void main() {
       'lib/src/data/database_key_repository.dart', // not-found on an open-only read
       'lib/src/data/backup_guard.dart', // typed outcomes from backup proof reads
       'lib/src/data/view_administration_repository.dart', // typed refusals read from the memberships
+      'lib/src/data/owner_keychain.dart', // refusals of the background swap view
     };
 
     // Absence, unreadable records and duplicate identities are Results from
@@ -424,6 +425,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart'
       'SharedWithOtherViewFailure',
       // the failure family
       'SecretFailure',
+      'BackgroundKeychainRefusedFailure',
       'BackupRequiredFailure',
       'BackupStateUnavailableFailure',
       'BackupVerifierUnboundFailure',

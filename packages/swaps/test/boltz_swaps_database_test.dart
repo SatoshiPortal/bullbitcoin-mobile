@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:swaps/src/data/db/boltz_swaps_database.dart';
 import 'package:swaps/src/data/db/drift_swap_row_store.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
@@ -41,6 +43,122 @@ void main() {
   });
 
   tearDown(() => db.close());
+
+  for (final isClaim in [true, false]) {
+    final side = isClaim ? 'claim' : 'refund';
+    test('an independent writer cannot regress a settled $side', () async {
+      final directory = await Directory.systemTemp.createTemp('swaps-rows-');
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/swaps.sqlite');
+      final first = BoltzSwapsDatabase(NativeDatabase(file));
+      final second = BoltzSwapsDatabase(NativeDatabase(file));
+      addTearDown(first.close);
+      addTearDown(second.close);
+      final app = DriftSwapRowStore(first);
+      final task = DriftSwapRowStore(second);
+      const id = 'SAMEID000001';
+      final initial = (chain(id) as ChainSwapModel).copyWith(
+        claimFees: isClaim ? 1 : null,
+        refundFees: isClaim ? null : 1,
+        completionTime: 1,
+      );
+      await app.store(
+        initial.copyWith(status: isClaim ? 'claimable' : 'refundable'),
+      );
+      await app.store(chain(id, network: BitcoinNetwork.mainnet));
+      final stale = await app.fetch(LiquidNetwork.mainnet, id);
+      if (stale == null) fail('The app did not load the initial row');
+      final settled = initial.copyWith(
+        status: isClaim ? 'completed' : 'refunded',
+        receiveTxid: isClaim ? 'txid' : null,
+        refundTxid: isClaim ? null : 'txid',
+        claimFees: isClaim ? 500 : null,
+        refundFees: isClaim ? null : 700,
+        completionTime: 123,
+      );
+      await task.store(settled);
+      await app.store(stale);
+
+      expect(await task.fetch(LiquidNetwork.mainnet, id), settled);
+      expect(
+        await task.fetch(BitcoinNetwork.mainnet, id),
+        chain(id, network: BitcoinNetwork.mainnet),
+      );
+
+      await app.store(settled.copyWith(receiveTxid: null, refundTxid: null));
+      expect(await task.fetch(LiquidNetwork.mainnet, id), settled);
+
+      expect(
+        await app.reopenSettlement(
+          LiquidNetwork.mainnet,
+          id,
+          isClaim: isClaim,
+          verifiedTxid: 'stale-txid',
+        ),
+        isFalse,
+      );
+      expect(await task.fetch(LiquidNetwork.mainnet, id), settled);
+      expect(
+        await app.reopenSettlement(
+          LiquidNetwork.mainnet,
+          id,
+          isClaim: isClaim,
+          verifiedTxid: 'txid',
+        ),
+        isTrue,
+      );
+      expect(
+        await task.fetch(LiquidNetwork.mainnet, id),
+        settled.copyWith(
+          status: isClaim ? 'claimable' : 'refundable',
+          receiveTxid: null,
+          refundTxid: null,
+          claimFees: isClaim ? 0 : null,
+        ),
+      );
+      expect(
+        await task.fetch(BitcoinNetwork.mainnet, id),
+        chain(id, network: BitcoinNetwork.mainnet),
+      );
+    });
+  }
+
+  test(
+    'a chain completion without proof can reopen until a txid arrives',
+    () async {
+      const id = 'NOPROOF00001';
+      final completed = (chain(id) as ChainSwapModel).copyWith(
+        status: 'completed',
+        claimFees: 800,
+      );
+      await rows.store(completed);
+      expect(
+        await rows.reopenSettlement(
+          LiquidNetwork.mainnet,
+          id,
+          isClaim: true,
+          verifiedTxid: null,
+        ),
+        isTrue,
+      );
+      expect(
+        await rows.fetch(LiquidNetwork.mainnet, id),
+        completed.copyWith(status: 'claimable'),
+      );
+      final claimed = completed.copyWith(receiveTxid: 'new-proof');
+      await rows.store(claimed);
+      expect(
+        await rows.reopenSettlement(
+          LiquidNetwork.mainnet,
+          id,
+          isClaim: true,
+          verifiedTxid: null,
+        ),
+        isFalse,
+      );
+      expect(await rows.fetch(LiquidNetwork.mainnet, id), claimed);
+    },
+  );
 
   test('a damaged row is skipped; every other swap still loads', () async {
     await rows.store(chain('AAAAAAAAAAAA'));

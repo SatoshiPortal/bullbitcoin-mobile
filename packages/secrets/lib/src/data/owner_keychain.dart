@@ -98,4 +98,16 @@ final class OwnerKeychain {
       _write(_swapKey(key), value);
   Future<Result<void, SecretFailure>> deleteSwap(String key) =>
       _delete(_swapKey(key));
+
+  /// The background claim view: a swap's own secrets and the server
+  /// credentials, never the swap master key or its index.
+  Future<Result<String?, SecretFailure>> readSwapInBackground(
+    String key,
+  ) async => _swapKey(key).startsWith('swap_master_key')
+      ? const Err(BackgroundKeychainRefusedFailure())
+      : _read(key);
+
+  /// The background claim view writes nothing.
+  Future<Result<void, SecretFailure>> refuseBackgroundWrite() async =>
+      const Err(BackgroundKeychainRefusedFailure());
 }

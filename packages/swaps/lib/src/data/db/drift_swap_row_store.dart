@@ -20,7 +20,96 @@ class DriftSwapRowStore implements SwapRowStore {
 
   @override
   Future<void> store(SwapModel swapModel) async {
-    await _db.into(_db.swaps).insertOnConflictUpdate(swapModel.toSqlite());
+    final row = swapModel.toSqlite();
+    final table = _db.swaps;
+    await _db
+        .into(table)
+        .insert(
+          row,
+          onConflict: DoUpdate.withExcluded((old, incoming) {
+            const terminal = ['completed', 'refunded'];
+            final regresses =
+                old.status.isIn(terminal) & incoming.status.isNotIn(terminal);
+            Expression<T> keepSettlement<T extends Object>(
+              Expression<T> recorded,
+              Expression<T> proposed,
+            ) => CaseWhenExpression(
+              cases: [CaseWhen(regresses, then: recorded)],
+              orElse: proposed,
+            );
+
+            return RawValuesInsertable({
+              ...row.toColumns(true),
+              'status': keepSettlement(old.status, incoming.status),
+              'receive_txid': keepSettlement(
+                old.receiveTxid,
+                coalesce([incoming.receiveTxid, old.receiveTxid]),
+              ),
+              'refund_txid': keepSettlement(
+                old.refundTxid,
+                coalesce([incoming.refundTxid, old.refundTxid]),
+              ),
+              if (row.completionTime != null)
+                'completion_time': keepSettlement(
+                  old.completionTime,
+                  incoming.completionTime,
+                ),
+              if (row.boltzFees != null)
+                'boltz_fees': keepSettlement(old.boltzFees, incoming.boltzFees),
+              if (row.lockupFees != null)
+                'lockup_fees': keepSettlement(
+                  old.lockupFees,
+                  incoming.lockupFees,
+                ),
+              if (row.claimFees != null)
+                'claim_fees': keepSettlement(old.claimFees, incoming.claimFees),
+              if (row.refundFees != null)
+                'refund_fees': keepSettlement(
+                  old.refundFees,
+                  incoming.refundFees,
+                ),
+              if (row.serverNetworkFees != null)
+                'server_network_fees': keepSettlement(
+                  old.serverNetworkFees,
+                  incoming.serverNetworkFees,
+                ),
+            });
+          }, target: [table.network, table.id]),
+        );
+  }
+
+  @override
+  Future<bool> reopenSettlement(
+    Network network,
+    String swapId, {
+    required bool isClaim,
+    required String? verifiedTxid,
+  }) async {
+    // Reset a vanished claim's fee; a legacy 'completed' refund is still a refund.
+    final changed = await _db.customUpdate(
+      isClaim
+          ? '''
+UPDATE swaps
+SET status = 'claimable', receive_txid = NULL,
+    claim_fees = CASE WHEN receive_txid IS NULL THEN claim_fees ELSE 0 END
+WHERE network = ? AND id = ? AND status = 'completed'
+  AND receive_txid IS ? AND refund_txid IS NULL AND was_direct_payment = 0
+'''
+          : '''
+UPDATE swaps
+SET status = 'refundable', refund_txid = NULL
+WHERE network = ? AND id = ? AND status IN ('refunded', 'completed')
+  AND refund_txid = ? AND receive_txid IS NULL
+''',
+      variables: [
+        Variable(_code(network)),
+        Variable(swapId),
+        Variable<String>(verifiedTxid),
+      ],
+    );
+    if (changed == 0) return false;
+    _db.markTablesUpdated([_db.swaps]);
+    return true;
   }
 
   /// Migration-only write: inserts the row when absent and never overwrites

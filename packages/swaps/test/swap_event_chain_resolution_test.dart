@@ -115,6 +115,19 @@ class _Transport {
       HttpOverrides.runZoned(body, createHttpClient: (_) => client);
 }
 
+class _InterleavedStorage extends SwapStorage {
+  Future<void> Function()? beforeStore;
+
+  _InterleavedStorage(DriftSwapRowStore rows)
+    : super(rows: rows, secrets: ReproKeychainBackend().capability);
+
+  @override
+  Future<void> store(SwapModel swap) async {
+    await beforeStore?.call();
+    await super.store(swap);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -219,5 +232,33 @@ void main() {
       isNull,
       reason: 'the event belongs to the stored row and creates nothing else',
     );
+  });
+
+  test('a refused status regression is not emitted to the watcher', () async {
+    final rows = DriftSwapRowStore(db);
+    final interleaved = _InterleavedStorage(rows);
+    final pending = row(liquid) as LnReceiveSwapModel;
+    await rows.store(pending);
+    final completed = pending.copyWith(
+      status: SwapStatus.completed.name,
+      receiveTxid: 'already-claimed',
+    );
+    interleaved.beforeStore = () => rows.store(completed);
+    storage = interleaved;
+
+    await _Transport().run(() async {
+      final boltz = datasource();
+      final emitted = <SwapModel>[];
+      final subscription = boltz.swapUpdatesStream.listen(emitted.add);
+      try {
+        await boltz.reconcileSwaps([id]);
+        await Future<void>.delayed(Duration.zero);
+        expect(emitted, [completed]);
+        expect(await rows.fetch(liquid, id), completed);
+      } finally {
+        await subscription.cancel();
+        await boltz.close();
+      }
+    });
   });
 }

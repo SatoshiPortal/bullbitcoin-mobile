@@ -1,6 +1,6 @@
 library;
 
-export 'src/background_rollout.dart';
+export 'src/background_rollout.dart' hide BackgroundTaskPlatform;
 export 'src/background_schedule.dart' show BackgroundSchedule;
 export 'src/background_tasks_factories.dart';
 export 'src/domain/background_sync_interval.dart';
@@ -20,5 +20,7 @@ export 'src/domain/wallet_sync_job_claim.dart';
 // Construction for the shell: headless entry, scheduling, interval and logs.
 export 'src/data/logger_background_task_logger.dart';
 export 'src/data/shared_preferences_background_sync_interval_repository.dart';
-export 'src/data/workmanager_runner.dart';
-export 'src/data/workmanager_scheduler.dart';
+export 'src/data/workmanager_runner.dart'
+    hide mapBackgroundTaskResultForTesting;
+export 'src/data/workmanager_scheduler.dart'
+    hide applyBackgroundTaskScheduleForTesting, reconcileIosRefreshSchedule;

@@ -1,13 +1,8 @@
 import 'package:fees/fees.dart';
-import 'package:primitives/primitives.dart';
 
-import '../util.dart' show SwapsException;
+import 'boltz_swap_repository.dart' show FastestFee;
+import 'swap_integrations.dart' show fastestSwapFee;
 
-Future<int> estimateSwapClaimFee(
-  Fees fees, {
-  required Network network,
-  required int txSize,
-}) async => switch (await fees.estimate(network, source: FeeSource.electrum)) {
-  Ok(:final value) => value.toAbsolute(txSize).fastest.value.toInt(),
-  Err() => throw SwapsException('Fee estimation unavailable'),
-};
+FastestFee electrumSwapClaimFee(Fees fees) => fastestSwapFee(
+  (network) => fees.estimate(network, source: FeeSource.electrum),
+);

@@ -71,6 +71,20 @@ void main() {
     );
   });
 
+  test('the headless estimate asks Electrum only, Liquid its floor', () async {
+    expect(
+      await Fees.estimateWithElectrum(connections, BitcoinNetwork.mainnet),
+      isA<Err<FeeOptions, FeesFailure>>(),
+    );
+    expect(
+      await Fees.estimateWithElectrum(connections, LiquidNetwork.mainnet),
+      isA<Ok<FeeOptions, FeesFailure>>(),
+    );
+    expect(connections.networks, [BitcoinNetwork.mainnet]);
+    expect(bases, isEmpty);
+    verifyZeroInteractions(servers);
+  });
+
   for (final host in ['example.onion', 'example.onion.']) {
     test(
       'an explicit Mempool request never opens direct HTTP for $host',

@@ -1,5 +1,6 @@
 import 'package:electrum/electrum.dart';
 import 'package:electrum/setup.dart';
+import 'package:fees/fees.dart';
 import 'package:preferences/preferences.dart' show Preferences;
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart' as swaps;
@@ -7,6 +8,18 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
+
+swaps.FastestFee fastestSwapFee(
+  Future<Result<FeeOptions, FeesFailure>> Function(Network) estimate,
+) => ({required txSize, required isLiquid, required environment}) async {
+  final Network network = isLiquid
+      ? LiquidNetwork.fromName(environment.name)
+      : BitcoinNetwork.fromName(environment.name);
+  return switch (await estimate(network)) {
+    Ok(:final value) => value.toAbsolute(txSize).fastest.value.toInt(),
+    Err() => throw swaps.SwapsException('Fee estimation unavailable'),
+  };
+};
 
 /// App logger behind the package's silent-by-default log seam.
 class BullSwapsLog implements swaps.SwapsLog {

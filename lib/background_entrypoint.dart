@@ -4,7 +4,5 @@ import 'background_bootstrap.dart';
 
 @pragma('vm:entry-point')
 void backgroundTasksHandler() {
-  runWorkmanagerTaskDispatcher(
-    (task) => bootstrapBackgroundRunner(task, clock: Stopwatch()..start()),
-  );
+  runWorkmanagerTaskDispatcher(bootstrapBackgroundRunner);
 }
