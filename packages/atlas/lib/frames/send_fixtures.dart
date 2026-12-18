@@ -6,6 +6,7 @@ import 'package:bull_ui/pages.dart'
         PaymentReviewFeePriority,
         PaymentReviewPriority,
         PaymentReviewReferenceKind,
+        PaymentReviewWarnings,
         SendDestinationError,
         SendDestinationKind;
 
@@ -136,10 +137,14 @@ enum SendAmountFixture {
     ),
     feeComponents: [
       (kind: PaymentReviewFeeKind.lockup, sats: 100),
-      (kind: PaymentReviewFeeKind.claim, sats: 50),
-      (kind: PaymentReviewFeeKind.server, sats: 60),
-      (kind: PaymentReviewFeeKind.service, sats: 30),
+      (kind: PaymentReviewFeeKind.service, sats: 140),
     ],
+    warnings: (
+      feePercent: 24.0,
+      providerFeePercent: null,
+      slow: true,
+      unconfidential: false,
+    ),
     liquid: false,
     invoice: true,
     showSettings: false,
@@ -158,6 +163,7 @@ enum SendAmountFixture {
   final List<({PaymentReviewFeeKind kind, int sats})> feeComponents;
   final ({PaymentReviewReferenceKind kind, String value})? reference;
   final PaymentReviewFeePriority? feePriority;
+  final PaymentReviewWarnings warnings;
   final bool liquid;
   final bool invoice;
   final bool showSettings;
@@ -181,6 +187,12 @@ enum SendAmountFixture {
     this.feeComponents = const [],
     this.reference,
     this.feePriority,
+    this.warnings = (
+      feePercent: null,
+      providerFeePercent: null,
+      slow: false,
+      unconfidential: false,
+    ),
     this.consolidationWalletId,
   });
 }

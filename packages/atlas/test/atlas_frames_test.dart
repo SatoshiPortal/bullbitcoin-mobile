@@ -2375,13 +2375,29 @@ void main() {
     await tester.pumpAndSettle();
     for (final (label, value) in [
       ('Lockup network fee', '−100 sats'),
-      ('Receive network fee', '−50 sats'),
-      ('Server network fees', '−60 sats'),
-      ('Swap fee', '−30 sats'),
+      ('Swap fee', '−140 sats'),
     ]) {
       expect(find.text(label), findsOneWidget);
       expect(find.text(value), findsOneWidget);
     }
+    expect(find.text('Receive network fee'), findsNothing);
+    expect(find.text('Server network fees'), findsNothing);
+  });
+
+  testWidgets('Send Bitcoin invoice warns about high fees and a slow payment', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'send-payment', 'confirm-invoice');
+    expect(find.text('High fee warning'), findsOneWidget);
+    expect(
+      find.text('Total fee is 24.00% of the amount you are sending'),
+      findsOneWidget,
+    );
+    expect(find.text('Slow Payment Warning'), findsOneWidget);
+    expect(
+      find.text('Bitcoin swaps will take time to confirm.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Send Liquid Recipient does not show Advanced settings', (

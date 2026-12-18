@@ -252,12 +252,7 @@ class SendPaymentFrame extends StatelessWidget {
     return PaymentReviewPage(
       loading: false,
       working: false,
-      warnings: const (
-        feePercent: null,
-        providerFeePercent: null,
-        slow: false,
-        unconfidential: false,
-      ),
+      warnings: fixture.warnings,
       unit: session.unit,
       onUnitTap: () => session.unit = session.unit == BitcoinUnit.btc
           ? BitcoinUnit.sats
