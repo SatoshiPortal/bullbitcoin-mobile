@@ -13,7 +13,6 @@ import '../domain/usecases/get_swap_amount_quotes_usecase.dart';
 import '../domain/usecases/read_prepared_transfer_fee_usecase.dart';
 
 import 'package:bull_pricer/bull_pricer.dart';
-import 'package:swap_feature/src/domain/boltz_lockup_estimate_address.dart';
 import 'package:primitives/primitives.dart'
     show
         BitcoinTransactionRecipient,
