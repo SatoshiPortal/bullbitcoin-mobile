@@ -142,9 +142,9 @@ make atlas-registry     # fvm dart packages/atlas/tool/generate_registry.dart
 make atlas-graph        # resolve navigation and emit Dart data for the viewer
 ```
 
-`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace, `translations` writes the generated localizations the `bull_ui` pages import, and the web target generates the navigation graph. The localizations and graph are gitignored.
+`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace and `translations` writes the gitignored localizations the `bull_ui` pages import. The web build reads the committed navigation graph.
 
-The graph pass reads the app’s routing table and static navigation calls; only its generated Dart records are imported by the viewer. The Send bindings match app call sites, not destination strings. A destination must match one covered manifest route before the viewer can follow it. The Coldcard reader is a verified overlay, not a route; the native recipient scanner and dynamic or ambiguous destinations without a verified frame are shown as unavailable. The generator prints separate counts for resolved, unresolved, ambiguous and unframed sites. Use `make atlas-test`, `make unit-test` or `make atlas-web` to generate the data before running the consumer.
+The graph pass reads the app’s routing table and static navigation calls; the viewer imports only the generated action bindings, not the site inventory. The Send bindings match app call sites, not destination strings. A destination must match one covered manifest route before the viewer can follow it. The Coldcard reader is a verified overlay, not a route; the native recipient scanner and dynamic or ambiguous destinations without a verified frame are shown as unavailable. The generator prints separate counts for resolved, unresolved, ambiguous and unframed sites. Run `make atlas-graph` and commit `lib/atlas_navigation.g.dart` after changes to its inputs. `make atlas-check` checks freshness without writing.
 It stops at the bundle in `packages/atlas/build/web`; serving it is `python3 -m http.server` in that directory.
 `atlas-run` stays out of this path on purpose, since it needs a desktop session, and so does `atlas-registry`, which only changes after an edit to the manifest.
 

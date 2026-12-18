@@ -132,6 +132,7 @@ workspace-graph-check:
 atlas-check:
 	@echo "🗺️  Route atlas manifest should match the go_router table"
 	@fvm dart packages/atlas/tool/check_routes.dart
+	@$(SITE_DART) packages/atlas/tool/generate_navigation.dart --check
 
 # The dev viewer compiles a committed Dart registry instead of parsing YAML, so
 # the manifest stays the only source of truth. Run this after editing
@@ -146,8 +147,6 @@ atlas-registry:
 .PHONY: atlas-graph
 atlas-graph:
 	@$(SITE_DART) packages/atlas/tool/generate_navigation.dart
-
-analyze fix-check atlas-run atlas-web atlas-web-site atlas-test unit-test: atlas-graph
 
 # The atlas entry point to reach for: prepare what the web build reads, then
 # build it. `deps` resolves the workspace and `translations` writes the generated

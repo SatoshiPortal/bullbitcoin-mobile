@@ -1,7 +1,7 @@
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/atlas_navigation.dart';
-import 'package:atlas/generated/atlas_navigation.g.dart';
+import 'package:atlas/atlas_navigation.g.dart';
 import 'package:atlas/viewer/atlas_navigation_feedback.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

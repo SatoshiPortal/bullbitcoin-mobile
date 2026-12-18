@@ -310,7 +310,22 @@ AtlasNavigationEdge _resolve(
   );
 }
 
-void main() {
+String get atlasNavigationPath =>
+    p.join(atlasRepositoryRoot, 'packages/atlas/lib/atlas_navigation.g.dart');
+
+void main(List<String> args) {
+  final generated = buildAtlasNavigation(report: stdout.writeln);
+  final file = File(atlasNavigationPath);
+  if (file.existsSync() && file.readAsStringSync() == generated) return;
+  if (args.contains('--check')) {
+    stderr.writeln('Atlas navigation is stale. Run make atlas-graph.');
+    exitCode = 1;
+    return;
+  }
+  file.writeAsStringSync(generated);
+}
+
+String buildAtlasNavigation({void Function(String)? report}) {
   final root = atlasRepositoryRoot;
   final routes = scanRouteTable();
   final entries = loadAtlasManifest(atlasManifestPath).entries;
@@ -358,33 +373,17 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
     output.writeln(
       '  AtlasNavigationAction.${action.name}: ${_literal(result)},',
     );
-    stdout.writeln(
+    report?.call(
       '${action.name}: ${result.status.name} ${result.target ?? '-'}',
     );
   }
   output.writeln('};');
-  output.writeln('''
-const atlasNavigationSites = <({String source, String operation, AtlasNavigationEdge edge})>[
-''');
-  for (final MapEntry(key: site, value: edge) in bySite.entries) {
-    output.writeln(
-      '  (source: ${jsonEncode('${site.file}:${site.line}')}, operation: ${jsonEncode(site.method)}, edge: ${_literal(edge)}),',
-    );
-  }
-  output.writeln('];');
-  final file = File(
-    p.join(root, 'packages/atlas/lib/generated/atlas_navigation.g.dart'),
-  );
-  file.parent.createSync(recursive: true);
-  final generated = output.toString();
-  if (!file.existsSync() || file.readAsStringSync() != generated) {
-    file.writeAsStringSync(generated);
-  }
   for (final status in AtlasNavigationStatus.values) {
-    stdout.writeln(
+    report?.call(
       '${status.name}: ${bySite.values.where((edge) => edge.status == status).length}',
     );
   }
+  return output.toString();
 }
 
 String _literal(AtlasNavigationEdge edge) =>

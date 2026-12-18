@@ -1,5 +1,7 @@
+import 'dart:io';
+
 import 'package:atlas/atlas_navigation.dart';
-import 'package:atlas/generated/atlas_navigation.g.dart';
+import 'package:atlas/atlas_navigation.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/atlas_manifest.dart';
@@ -42,7 +44,12 @@ void main() {
       atlasNavigation[AtlasNavigationAction.finishSend]?.kind,
       AtlasNavigationKind.replace,
     );
-    expect(atlasNavigationSites, isNotEmpty);
+  });
+
+  test('navigation generation is deterministic and committed', () {
+    final first = buildAtlasNavigation();
+    expect(buildAtlasNavigation(), first);
+    expect(File(atlasNavigationPath).readAsStringSync(), first);
   });
 
   test('duplicate names or unframed targets never select a destination', () {
