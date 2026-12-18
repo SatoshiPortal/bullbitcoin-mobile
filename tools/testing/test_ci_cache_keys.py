@@ -169,7 +169,7 @@ class CiCacheKeysTest(unittest.TestCase):
 
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)
-        self.assertIn("payjoin-fixtures-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
+        self.assertIn("payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
         self.assertIn("tools/local_payjoin_mailrooms/Cargo.lock", restore)
         self.assertIn("tools/local_payjoin_mailrooms/build-peer.sh", restore)
 

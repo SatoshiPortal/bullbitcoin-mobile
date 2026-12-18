@@ -494,7 +494,7 @@ jobs:
           path: |
             ${{ runner.temp }}/payjoin-mailrooms-bin
             ${{ runner.temp }}/payjoin-peer
-          key: payjoin-fixtures-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
+          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
 
       - name: Build missing Payjoin fixture binaries
         run: |
