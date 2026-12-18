@@ -33,7 +33,7 @@ class SpHeaderValidationCard extends StatelessWidget {
             percentLabel,
           ].join(' · '),
     tone: failed ? BullNoticeTone.error : BullNoticeTone.info,
-    icon: failed ? Icons.warning_amber_rounded : Icons.verified_outlined,
+    icon: failed ? BullIcons.warningAmber : BullIcons.verifiedOutlined,
     actionHint: actionHint,
     onTap: onTap,
     detail: failed

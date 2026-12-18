@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmountScope,
+        BullAmountSnapshot,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         bullUiLocalizationsDelegate;
@@ -59,7 +61,15 @@ Widget _buildPage({required SpCubit cubit}) => MaterialApp(
     ...SilentLocalizations.localizationsDelegates,
   ],
   supportedLocales: SilentLocalizations.supportedLocales,
-  home: _walletView(cubit),
+  home: BullAmountScope(
+    snapshot: const BullAmountSnapshot(
+      unit: BitcoinUnit.sats,
+      hideAmounts: false,
+      isReady: true,
+    ),
+    writeUnit: (_) async => true,
+    child: _walletView(cubit),
+  ),
 );
 
 void main() {
@@ -183,32 +193,43 @@ void main() {
 
   // The flag itself is computed by LoadSpWalletDataUsecase (see its test); the
   // screen only has to render it.
-  testWidgets('wallet rows identify direction without a redundant rail badge', (
-    tester,
-  ) async {
-    final txid = 'aa' * 32;
-    when(() => loadUsecase.execute()).thenAnswer(
-      (_) async => Ok<SpWalletData, SilentFailure>(
-        _walletData(
-          history: [
-            SpPayment(
-              txid: txid,
-              direction: SpPaymentDirection.receive,
-              status: SpPaymentStatus.unconfirmed,
-              amountSat: Sats.fromInt(1000),
-              hasSpOutput: true,
-            ),
-          ],
+  for (final (hasSpOutput, source) in [
+    (true, 'Silent Payment'),
+    (false, 'Taproot'),
+  ]) {
+    testWidgets('a received payment names its $source provenance', (
+      tester,
+    ) async {
+      when(() => loadUsecase.execute()).thenAnswer(
+        (_) async => Ok<SpWalletData, SilentFailure>(
+          _walletData(
+            history: [
+              SpPayment(
+                txid: 'aa' * 32,
+                direction: SpPaymentDirection.receive,
+                status: SpPaymentStatus.unconfirmed,
+                amountSat: Sats.fromInt(1000),
+                hasSpOutput: hasSpOutput,
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-    await cubit.load();
-    await pumpPage(tester);
-    await tester.pump();
+      );
+      await cubit.load();
+      await pumpPage(tester);
+      await tester.pump();
 
-    expect(find.text('SP'), findsNothing);
-    expect(find.text('Received'), findsOneWidget);
-  });
+      final row = find.byType(TransactionHistoryRow);
+      expect(
+        find.descendant(of: row, matching: find.text(source)),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Received[\\s\\S]*$source')),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('shows verifying payment status', (tester) async {
     final timestamp = BigInt.from(
@@ -268,7 +289,7 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(find.text('7:08 PM'), findsOneWidget);
+    expect(find.text('7:08\u202FPM'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'\bConfirmed\b')), findsOneWidget);
     expect(find.textContaining('Block 800000'), findsNothing);
@@ -295,11 +316,11 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(
-      find.widgetWithText(TextButton, 'Verification failed'),
-      findsOneWidget,
-    );
+    final status = find.widgetWithText(TextButton, 'Verification failed');
+    expect(status, findsOneWidget);
+    expect(tester.getSize(status).height, greaterThanOrEqualTo(48));
     expect(find.byType(TransactionHistoryRow), findsOneWidget);
+    expect(find.text('-2,000 sats'), findsOneWidget);
   });
 
   testWidgets('a confirmed payment with no time sits under Verifying', (

@@ -24,5 +24,7 @@
   "silentIncomingPayment": "Malipo yanayoingia",
   "silentShare": "Shiriki",
   "silentTransactionStatus": "Hali",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Malipo kimya",
+  "silentPaymentSourceTaproot": "Taproot"
 }

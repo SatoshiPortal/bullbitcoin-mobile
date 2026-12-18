@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountScope, BullAmountSnapshot, bullUiLocalizationsDelegate;
-import 'package:bull_ui/pages.dart' show TransactionHistoryRow;
+import 'package:bull_ui/pages.dart'
+    show TransactionHistoryRow, TransactionHistoryStatusData, spActivityItem;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,48 @@ import '../sp_cubit_harness.dart';
 import '../sp_test_streams.dart';
 
 void main() {
+  testWidgets('the self-send presenter normalizes signed input and masks it', (
+    tester,
+  ) async {
+    Future<void> pump({required bool hidden}) => tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        home: Scaffold(
+          body: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hidden,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: Builder(
+              builder: (context) => spActivityItem(
+                context,
+                id: 'self-send',
+                title: 'Self-send',
+                provenance: 'Taproot',
+                direction: .transfer,
+                sats: -2000,
+                status: const TransactionHistoryStatusData('Pending'),
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump(hidden: false);
+    expect(find.text('2,000 sats'), findsOneWidget);
+    expect(find.text('-2,000 sats'), findsNothing);
+
+    await pump(hidden: true);
+    expect(find.text('** sats'), findsOneWidget);
+    expect(find.textContaining('2,000'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('2,000')), findsNothing);
+  });
+
   testWidgets('a self-send is shown as a neutral wallet movement', (
     tester,
   ) async {

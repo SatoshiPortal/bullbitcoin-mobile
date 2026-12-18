@@ -31,6 +31,7 @@ Widget spActivityItem(
   BuildContext context, {
   required String id,
   required String title,
+  required String provenance,
   required TransactionHistoryDirection direction,
   required int sats,
   required TransactionHistoryStatusData status,
@@ -40,21 +41,20 @@ Widget spActivityItem(
   TransactionHistoryRowData(
     key: ValueKey(id),
     direction: direction,
-    signedSats: sats,
-    amount: status.isFailed
-        ? BullAmount.signedSats(
-            sats,
-            interactive: false,
-            style: context.bullType.body.copyWith(
-              color: context.bull.textMuted,
-            ),
-          )
-        : null,
+    signedSats: sats.abs(),
     networkLabel: '',
+    labels: [
+      BullText(
+        provenance,
+        role: BullTextRole.caption,
+        color: context.bull.textMuted,
+      ),
+    ],
     status: status,
     onTap: onTap,
   ),
   title: title,
+  showFailedAmountSign: direction == TransactionHistoryDirection.outgoing,
   onStatusTap: onOpenValidation,
 );
 
@@ -74,7 +74,7 @@ class SpScanNudgeCard extends StatelessWidget {
   Widget build(BuildContext context) => BullNotice(
     body: description,
     tone: BullNoticeTone.info,
-    icon: Icons.info_outline,
+    icon: BullIcons.infoOutline,
     action: TextButton(
       onPressed: onScan,
       style: TextButton.styleFrom(
@@ -174,8 +174,8 @@ class SpWalletDetailPage extends StatelessWidget {
                     padding: const EdgeInsets.all(32),
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.search_off,
+                        BullIcon(
+                          BullIcons.searchOff,
                           size: 48,
                           color: context.bull.textMuted,
                         ),
@@ -248,8 +248,8 @@ class SpWalletDetailPage extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
-          Icon(
-            Icons.circle,
+          BullIcon(
+            BullIcons.circle,
             size: 7,
             color: scanUpToDate ? context.bull.success : context.bull.textMuted,
           ),

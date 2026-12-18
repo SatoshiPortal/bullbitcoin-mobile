@@ -1,4 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo, bullTimeOfDay;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +31,9 @@ Widget spPaymentListItem(BuildContext context, SpPayment payment) {
     context,
     id: payment.txid,
     title: title,
+    provenance: payment.hasSpOutput
+        ? loc.silentPaymentSourceSp
+        : loc.silentPaymentSourceTaproot,
     direction: direction,
     sats: payment.amountSat.value.toInt(),
     status: spPaymentRowStatus(context, payment),
@@ -58,10 +61,7 @@ TransactionHistoryStatusData spPaymentRowStatus(
           ? '${bullTimeAgo(context, time)} (${loc.silentVerifying})'
           : loc.silentVerifying,
     SpPaymentStatus.verified =>
-      time == null
-          ? loc.silentConfirmed
-          : MaterialLocalizations.of(context)
-                .formatTimeOfDay(TimeOfDay.fromDateTime(time)),
+      time == null ? loc.silentConfirmed : bullTimeOfDay(context, time),
     SpPaymentStatus.verifyFailed => loc.silentVerificationFailed,
   };
   return TransactionHistoryStatusData(

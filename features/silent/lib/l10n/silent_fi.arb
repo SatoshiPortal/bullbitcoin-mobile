@@ -27,5 +27,7 @@
   "silentIncomingPayment": "Saapuva maksu",
   "silentShare": "Jaa",
   "silentTransactionStatus": "Tila",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Hiljainen maksu",
+  "silentPaymentSourceTaproot": "Taproot"
 }
