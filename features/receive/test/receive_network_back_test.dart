@@ -110,15 +110,15 @@ void main() {
   ) async {
     final router = await pumpReceive(tester);
 
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.bySemanticsLabel('Lightning'));
     await tester.pumpAndSettle();
     expect(find.text('lightning page'), findsOneWidget);
 
-    await tester.tap(find.text('Liquid'));
+    await tester.tap(find.bySemanticsLabel('Liquid'));
     await tester.pumpAndSettle();
     expect(find.text('liquid page'), findsOneWidget);
 
-    await tester.tap(find.text('Bitcoin'));
+    await tester.tap(find.bySemanticsLabel('Bitcoin'));
     await tester.pumpAndSettle();
     expect(find.text('bitcoin page'), findsOneWidget);
 

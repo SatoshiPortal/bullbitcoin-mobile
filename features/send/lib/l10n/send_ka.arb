@@ -198,7 +198,6 @@
   "txDetailsFeeDetails": "საკომისიოს დეტალები",
   "txDetailsTotalFees": "ჯამური საკომისიო",
   "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
-  "txDetailsLockupNetworkFee": "დაბლოკვის ქსელის საკომისიო",
   "transactionLabelReceiveNetworkFee": "მიღების ქსელის საკომისიო",
   "transactionLabelServerNetworkFees": "სერვერის ქსელის საკომისიო",
   "transactionDetailLabelTransferFee": "სვაპის საკომისიო",
@@ -214,5 +213,14 @@
   "sendReviewTotalOutputs": "გამოსვლების ჯამი",
   "sendReviewInput": "შესვლა {number}",
   "sendReviewOutput": "გამოსვლა {number}",
-  "sendReviewChange": "ხურდა"
+  "sendReviewChange": "ხურდა",
+  "sendToOneOfMyWallets": "გაგზავნა ჩემს ერთ-ერთ საფულეში",
+  "sendAdvancedSettingsSummary": "ქსელის საკომისიო, Replace-by-fee, რამდენიმე მიმღები, მონეტები",
+  "sendAdvancedSettingsSummaryAmount": "ქსელის საკომისიო, Replace-by-fee, მონეტები",
+  "sendMultipleRecipientsCaption": "გადაიხადეთ რამდენიმე მისამართზე ერთი ტრანზაქციით",
+  "sendCoinsInsteadCaption": "აირჩიეთ დასახარჯი მონეტები",
+  "sendUseThisFee": "ამ საკომისიოს გამოყენება",
+  "sendAvailableAmount": "{amount} ხელმისაწვდომია",
+  "sendToRecipient": "ადრესატი: {recipient}",
+  "sendNext": "შემდეგი"
 }

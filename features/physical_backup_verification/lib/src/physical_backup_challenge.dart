@@ -247,9 +247,9 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
           fontWeight: .w700,
           color: context.bull.secondary,
         ),
-        placeholder: BullFadingLinearProgress(
-          trigger: true,
-          foregroundColor: context.bull.primary,
+        placeholder: const BullMnemonicWordsShimmer(
+          itemHeight: 48,
+          bottomSpacing: 13,
         ),
         failureBuilder: (context, _, retry) => Column(
           mainAxisSize: .min,

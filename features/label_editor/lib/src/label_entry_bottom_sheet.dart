@@ -2,17 +2,18 @@ import 'dart:math' as math;
 
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullBorderedTile,
         BullBottomSheet,
         BullButton,
         BullFadingLinearProgress,
-        BullLabelChip,
-        BullShapesX,
-        BullText,
+        BullIcon,
+        BullIcons,
+        BullInlineIconButton,
+        BullInputText,
+        BullSpacing,
+        BullSuggestionChip,
         BullThemeX,
         BullTypographyX,
         Gap;
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/src/domain/note_violation_to_label_failure.dart';
 import 'package:labels/labels.dart';
@@ -135,6 +136,7 @@ class _LabelEntryBottomSheet extends StatefulWidget {
 
 class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
   late final TextEditingController _controller;
+  final _focus = FocusNode(debugLabel: 'label entry');
   LabelFailure? _failure;
 
   String get _trimmed => _controller.text.trim();
@@ -146,10 +148,14 @@ class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
     super.initState();
     _controller = TextEditingController(text: widget.initialValue ?? '');
     _controller.addListener(_revalidate);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   @override
   void dispose() {
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -174,19 +180,19 @@ class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tightGap = MediaQuery.sizeOf(context).height * 0.01;
-    final gap = MediaQuery.sizeOf(context).height * 0.02;
-    final hPad = MediaQuery.sizeOf(context).width * 0.04;
     final inputHint = widget.hint ?? context.labelLoc.receiveEnterHere;
 
+    // The note sheet of the redesign (prototype `r-options`): a title on the
+    // left with Close, a white field, earlier notes as chips under it, and
+    // one uppercase action. The same sheet serves every note in the app.
     return Padding(
       // max(): the keyboard inset already covers the home-indicator area
       // when open; when closed, the indicator inset keeps the save button
       // off the screen edge.
       padding: EdgeInsets.fromLTRB(
-        hPad,
+        BullSpacing.page,
         0,
-        hPad,
+        BullSpacing.page,
         math.max(
           MediaQuery.of(context).viewInsets.bottom,
           MediaQuery.of(context).viewPadding.bottom,
@@ -196,130 +202,86 @@ class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gap(gap),
           Row(
             children: [
-              const Spacer(),
-              Semantics(
-                header: true,
-                namesRoute: true,
-                label: widget.title,
-                excludeSemantics: true,
-                child: BullText(
-                  widget.title,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  color: context.bull.secondary,
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  namesRoute: true,
+                  child: Text(widget.title, style: context.bullType.sheetTitle),
                 ),
               ),
-              const Spacer(),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              BullInlineIconButton(
                 onPressed: () => context.pop(),
-                color: context.bull.secondary,
-                icon: const Icon(Icons.close_sharp),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const BullIcon(BullIcons.close),
               ),
             ],
           ),
           if (widget.disclosure case final disclosure?) ...[
-            Gap(tightGap),
+            const Gap(BullSpacing.xxs),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  size: MediaQuery.sizeOf(context).height * 0.02,
-                  color: context.bull.onSurfaceVariant,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: BullIcon(
+                    BullIcons.infoOutline,
+                    size: 16,
+                    color: context.bull.textMuted,
+                  ),
                 ),
-                Gap(MediaQuery.sizeOf(context).width * 0.02),
+                const Gap(BullSpacing.xs),
                 Expanded(
-                  child: BullText(
+                  child: Text(
                     disclosure,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: context.bull.onSurfaceVariant,
                     maxLines: 3,
+                    style: context.bullType.caption.copyWith(
+                      color: context.bull.textMuted,
+                    ),
                   ),
                 ),
               ],
             ),
           ],
-          if (widget.suggestionsFuture != null) _buildSuggestionsBlock(),
-          Gap(gap),
-          BullBorderedTile(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: BullText(
-                    widget.title,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: context.bull.secondary,
-                  ),
-                ),
-                const Gap(4),
-                Semantics(
-                  label: widget.title,
-                  hint: inputHint,
-                  child: TextFormField(
-                    controller: _controller,
-                    autofocus: true,
-                    maxLength: NoteValidator.maxNoteLength,
-                    maxLines: 1,
-                    inputFormatters: [
-                      // Strip newline / tab / carriage return on type or paste.
-                      FilteringTextInputFormatter.deny(RegExp(r'[\n\t\r]')),
-                    ],
-                    style: context.bullType.body.copyWith(
-                      color: context.bull.secondary,
-                    ),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      hint: ExcludeSemantics(
-                        child: Text(
-                          inputHint,
-                          style: context.bullType.body.copyWith(
-                            color: context.bull.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      counterText: '',
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          const Gap(BullSpacing.md),
+          BullInputText(
+            controller: _controller,
+            focusNode: _focus,
+            value: _controller.text,
+            onChanged: (_) {},
+            semanticLabel: widget.title,
+            hint: inputHint,
+            // Notes are one line: the field offers no line break.
+            maxLines: 1,
+            onDone: (_) => _save(),
           ),
           if (_failure case final failure?) ...[
-            Gap(tightGap),
-            BullText(
+            const Gap(BullSpacing.xxs),
+            Text(
               failure.toTranslated(context),
               style: context.bullType.label.copyWith(
                 fontWeight: FontWeight.w400,
+                color: context.bull.error,
               ),
-              color: context.bull.error,
             ),
           ],
-          Gap(gap),
+          if (widget.suggestionsFuture != null) _buildSuggestionsBlock(),
+          const Gap(BullSpacing.lg),
           BullButton.primary(
             label: context.labelLoc.receiveSave,
+            uppercase: true,
             onPressed: (!_canSave) ? null : _save,
           ),
-          Gap(gap),
+          const Gap(BullSpacing.md),
         ],
       ),
     );
   }
 
-  /// Renders the suggestion strip when there are matching chips (or while
-  /// the future is still loading). Returns `SizedBox.shrink()` when nothing
-  /// would be visible — the parent always renders its own trailing gap
-  /// before the input so this widget never needs to reserve vertical space.
+  /// Earlier notes matching what is typed, as chips that fill the field
+  /// (the same chips as the Receive note). Nothing shows once the field
+  /// holds the only match.
   Widget _buildSuggestionsBlock() {
     return FutureBuilder<Set<String>>(
       future: widget.suggestionsFuture,
@@ -336,46 +298,25 @@ class _LabelEntryBottomSheetState extends State<_LabelEntryBottomSheet> {
 
         if (!loading && !showChips) return const SizedBox.shrink();
 
-        final tightGap = MediaQuery.sizeOf(context).height * 0.01;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Gap(tightGap),
-            if (loading) BullFadingLinearProgress(trigger: true),
-            if (showChips) ...[
-              if (loading) Gap(tightGap),
-              SizedBox(
-                height: math.max(
-                  48.0,
-                  MediaQuery.sizeOf(context).height * 0.05,
-                ),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, _) =>
-                      SizedBox(width: MediaQuery.sizeOf(context).width * 0.01),
-                  itemBuilder: (context, index) {
-                    final suggestion = filtered[index];
-                    return Semantics(
-                      button: true,
-                      child: InkWell(
-                        onTap: () => _applySuggestion(suggestion),
-                        borderRadius: BorderRadius.circular(
-                          context.bullShapes.chip,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 48),
-                          child: Center(
-                            child: BullLabelChip(label: suggestion),
-                          ),
-                        ),
+        return Padding(
+          padding: const EdgeInsets.only(top: BullSpacing.xxs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (loading) BullFadingLinearProgress(trigger: true),
+              if (showChips)
+                Wrap(
+                  spacing: BullSpacing.xs,
+                  children: [
+                    for (final suggestion in filtered)
+                      BullSuggestionChip(
+                        label: suggestion,
+                        onPressed: () => _applySuggestion(suggestion),
                       ),
-                    );
-                  },
+                  ],
                 ),
-              ),
             ],
-          ],
+          ),
         );
       },
     );

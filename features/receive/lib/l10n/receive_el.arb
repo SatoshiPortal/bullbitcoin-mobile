@@ -153,5 +153,19 @@
   "receiveErrorNoteNotSaved": "Η σημείωσή σας δεν μπόρεσε να αποθηκευτεί. Δοκιμάστε ξανά.",
   "receiveErrorAddressUnavailable": "Δεν ήταν δυνατή η προετοιμασία διεύθυνσης λήψης. Δοκιμάστε ξανά.",
   "receiveErrorBroadcastOriginal": "Δεν μπορέσαμε να μεταδώσουμε τη συναλλαγή. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
-  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο"
+  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
+  "receiveMoreOptions": "Περισσότερες επιλογές",
+  "detailsShare": "Κοινοποίηση",
+  "detailsViewInExplorer": "Προβολή στον εξερευνητή",
+  "receiveCopyAddress": "Αντιγραφή διεύθυνσης",
+  "receiveCopyInvoice": "Αντιγραφή τιμολογίου",
+  "receiveAmountPrompt": "Πόσα θέλεις να λάβεις;",
+  "receiveAddressNumber": "Διεύθυνση #{index}",
+  "receiveFewerOptions": "Λιγότερες επιλογές",
+  "receiveEdit": "Επεξεργασία",
+  "receiveSwapId": "Αναγνωριστικό swap",
+  "receiveAddAmount": "Πρόσθεσε ποσό",
+  "receiveRequestAmount": "Ζήτησε ποσό",
+  "receiveDone": "Τέλος",
+  "receiveQrCode": "Κωδικός QR"
 }

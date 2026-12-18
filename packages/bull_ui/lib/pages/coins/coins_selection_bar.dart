@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 
 typedef CoinsSelectionActionsData = ({
-  String summary,
   String send,
   String sweep,
   String freeze,
@@ -11,9 +10,9 @@ typedef CoinsSelectionActionsData = ({
   bool canUnfreeze,
 });
 
-/// Sticky bottom action bar shown in selection mode. Spending is available
-/// only when every selected coin is spendable; mixed frozen/unfrozen
-/// selections must be resolved first.
+/// Sticky bottom bar shown in selection mode (prototype `wa-coins`): outlined
+/// Freeze and Sweep, then Send in ink. Spending needs every selected coin to
+/// be spendable; when every selected coin is frozen, Freeze becomes Unfreeze.
 class CoinsSelectionBar extends StatelessWidget {
   const CoinsSelectionBar({
     super.key,
@@ -33,33 +32,33 @@ class CoinsSelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BullSelectionActionBar(
-      summary: data.summary,
       actions: [
-        if (data.canSpend)
-          BullToolButton(
-            label: data.send,
-            icon: BullIcons.arrowUpward,
-            onPressed: onSend,
-            primary: true,
-          ),
-        if (data.canSpend)
-          BullToolButton(
-            label: data.sweep,
-            icon: BullIcons.callMerge,
-            onPressed: onSweep,
-          ),
-        if (data.canFreeze)
-          BullToolButton(
-            label: data.freeze,
-            icon: BullIcons.acUnit,
-            onPressed: onFreeze,
-          ),
         if (data.canUnfreeze)
-          BullToolButton(
+          BullButton.secondary(
             label: data.unfreeze,
-            icon: BullIcons.lockOpen,
+            uppercase: true,
+            compact: true,
             onPressed: onUnfreeze,
+          )
+        else
+          BullButton.secondary(
+            label: data.freeze,
+            uppercase: true,
+            compact: true,
+            onPressed: data.canFreeze ? onFreeze : null,
           ),
+        BullButton.secondary(
+          label: data.sweep,
+          uppercase: true,
+          compact: true,
+          onPressed: data.canSpend ? onSweep : null,
+        ),
+        BullButton.ink(
+          label: data.send,
+          uppercase: true,
+          compact: true,
+          onPressed: data.canSpend ? onSend : null,
+        ),
       ],
     );
   }

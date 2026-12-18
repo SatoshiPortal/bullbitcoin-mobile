@@ -177,10 +177,18 @@ abstract class ReceiveState with _$ReceiveState {
         : null;
   }
 
+  /// The on-chain address on screen, for its index in "Address #7".
+  WalletAddress? get shownAddress => switch (type) {
+    ReceiveType.bitcoin when bitcoinAddress?.walletId == wallet?.id =>
+      bitcoinAddress,
+    ReceiveType.liquid => _ownedLiquidAddress,
+    _ => null,
+  };
+
   /// The complete request, including Payjoin once its preparation settles.
   String get qrData => paymentRequest;
 
-  bool get canOpenEnlargedQr {
+  bool get canShowQr {
     if (isLightning) return qrData.isNotEmpty;
     if (!canConfirmAmount) return false;
     return switch (type) {
@@ -191,10 +199,9 @@ abstract class ReceiveState with _$ReceiveState {
     };
   }
 
-  /// Visible QR bytes must describe the current live draft. The tap target
-  /// may already be active while its amount is still being confirmed.
+  /// Visible QR bytes must describe the current live draft.
   String get displayQrData {
-    if (!canOpenEnlargedQr) return '';
+    if (!canShowQr) return '';
     if (!isLightning && inputAmountSat != (confirmedAmountSat ?? 0)) return '';
     return qrData;
   }

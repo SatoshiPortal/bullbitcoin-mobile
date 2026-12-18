@@ -23,7 +23,7 @@ class CoinsSummaryBar extends StatelessWidget {
     final colors = context.bull;
     return Container(
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.background,
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),

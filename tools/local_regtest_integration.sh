@@ -3,17 +3,33 @@ set -euo pipefail
 
 # Run standalone integration tests inside a disposable Bitcoin/Electrum network.
 # The surrounding Linux build must be prepared before entering the namespace.
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "$script_dir/isolated_integration_env.sh"
+
 engine=${CONTAINER_ENGINE:-docker}
 case "$engine" in docker|podman) ;; *) echo "Unsupported container engine" >&2; exit 2 ;; esac
 state=$(mktemp -d "${TMPDIR:-/tmp}/bull-local-regtest.XXXXXXXX")
 name="bull-local-${state##*.}"
 cleanup() {
+  local code=$? unmount_status=0
+  trap - EXIT
   for container in "$name-electrs" "$name-bitcoin"; do
     if "$engine" inspect "$container" >/dev/null 2>&1; then
       "$engine" rm -f "$container" >/dev/null || echo "Could not remove $container" >&2
     fi
   done
-  rm -rf -- "$state"
+  unmount_state_documents "$state" || unmount_status=$?
+  if ((unmount_status != 0)); then
+    echo "local regtest integration: keeping $state because a document portal mount remained active." >&2
+    if ((code != 0)); then exit "$code"; fi
+    exit 1
+  fi
+  if ! remove_isolated_state "$state"; then
+    echo "local regtest integration: could not remove $state." >&2
+    if ((code != 0)); then exit "$code"; fi
+    exit 1
+  fi
+  exit "$code"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -72,25 +88,10 @@ else:
     raise SystemExit("Electrum did not index the expected regtest block")
 PY
 
-export FVM_CACHE_PATH="${FVM_CACHE_PATH:-$HOME/fvm}"
-export PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
-export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
-export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-export PATH="$CARGO_HOME/bin:$PATH"
 for test in integration_test/coins_test.dart integration_test/exchange_rate_test.dart; do
   test_home="$state/$(basename "$test" .dart)"
-  mkdir -p "$test_home"/{home/Documents,data,config,cache,tmp,runtime}
-  chmod 700 "$test_home/runtime"
-  printf 'XDG_DOCUMENTS_DIR="%s/home/Documents"\n' "$test_home" > "$test_home/config/user-dirs.dirs"
   echo "=== $test ==="
-  # sudo drops the CI environment; do not let rustup fetch unrelated targets offline.
-  net_exec env HOME="$test_home/home" XDG_DOCUMENTS_DIR="$test_home/home/Documents" \
-    XDG_DATA_HOME="$test_home/data" XDG_CONFIG_HOME="$test_home/config" \
-    XDG_CACHE_HOME="$test_home/cache" XDG_RUNTIME_DIR="$test_home/runtime" TMPDIR="$test_home/tmp" \
-    FVM_CACHE_PATH="$FVM_CACHE_PATH" PUB_CACHE="$PUB_CACHE" RUSTUP_HOME="$RUSTUP_HOME" CARGO_HOME="$CARGO_HOME" \
-    RUSTUP_AUTO_INSTALL=0 PATH="$PATH" \
-    xvfb-run -a dbus-run-session -- bash -c \
-    'echo -n ci | gnome-keyring-daemon --unlock --daemonize --components=secrets >/dev/null; exec "$@"' _ \
+  run_isolated_flutter_test "$test_home" -- \
     fvm flutter test "$test" -d linux --no-pub --reporter expanded \
     --dart-define=BULL_REGTEST_HOST=127.0.0.1 --dart-define=BULL_REGTEST_VALIDATION=true
 done

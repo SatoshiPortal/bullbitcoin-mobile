@@ -17,8 +17,7 @@ class ChoosePinCodeView extends StatelessWidget {
 
     return PinEntryPage(
       step: PinEntryStep.choose,
-      title: loc.pinCodeAuthentication,
-      prompt: loc.pinCodeCreateTitle,
+      title: loc.pinCodeCreateButton,
       description: loc.pinCodeCreateDescription,
       submitLabel: loc.pinCodeContinue,
       scrambleHint: loc.pinCodeScrambleKeypadHint,

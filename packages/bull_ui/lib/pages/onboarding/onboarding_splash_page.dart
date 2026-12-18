@@ -24,6 +24,7 @@ class OnboardingSplashPage extends StatelessWidget {
     this.actionsEnabled = true,
     this.connectivityFooter,
     this.logoActivation,
+    this.onLogoRemainingTaps,
   }) : assert(
          !provisioning || setupScene != null,
          'A provisioning screen has the scene that reports its progress',
@@ -50,6 +51,9 @@ class OnboardingSplashPage extends StatelessWidget {
   /// Optional host behavior for the seven-tap brand gesture.
   final ({String label, VoidCallback onActivated})? logoActivation;
 
+  /// Optional countdown callback starting on the 4th tap of [logoActivation].
+  final ValueChanged<int>? onLogoRemainingTaps;
+
   /// Label of the create-wallet action.
   final String createLabel;
 
@@ -72,6 +76,7 @@ class OnboardingSplashPage extends StatelessWidget {
           child: BullLaunchShell(
             logo: const Image(image: BullBrandAssets.lightLogo, width: 48),
             logoActivation: logoActivation,
+            onLogoRemainingTaps: onLogoRemainingTaps,
             headline: headline,
             footer: busy
                 ? const _BusyLine()

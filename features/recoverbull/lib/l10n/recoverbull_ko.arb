@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull 백업 파일은 유효하지 않습니다",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull 백업 파일은 유효하지 않습니다",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "사용자 지정 Recoverbull 서버를 사용하고 있습니다. 이 서버를 신뢰할 수 있는지 확인하세요.",
+  "recoverbullServerCustomWarning": "사용자 지정 RecoverBull 서버를 사용하고 있습니다. 이 서버를 신뢰할 수 있는지 확인하세요.",
   "recoverbullTestRecovery": "시험 회복",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull 설정",
+  "recoverbullSettingsTitle": "RecoverBull 설정",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull 서버",
   "@recoverbullRecoverBullServer": {
@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull에 대해 자세히 알아보기",
+  "recoverbullLearnMore": "RecoverBull에 대해 자세히 알아보기",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive에서 vault 삭제",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
@@ -454,7 +454,7 @@
   "@recoverbullRecoveryErrorWalletMismatch": {
     "description": "Error when different default wallet already exists"
   },
-  "recoverbullRecoveryTitle": "Recoverbull vault 복구",
+  "recoverbullRecoveryTitle": "RecoverBull vault 복구",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -494,7 +494,7 @@
   "@recoverbullSelectNoBackupsFound": {
     "description": "Empty state message when no backup files found in Google Drive"
   },
-  "recoverbullVaultRecoveryTitle": "Recoverbull vault 복구",
+  "recoverbullVaultRecoveryTitle": "RecoverBull vault 복구",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },

@@ -22,10 +22,9 @@ void main() {
             ),
           ),
         );
-        expect(
-          tester.getSize(find.byType(BullSettingsEntryTile)),
-          const Size(358, 56),
-        );
+        final size = tester.getSize(find.byType(BullSettingsEntryTile));
+        expect(size.width, 358);
+        expect(size.height, greaterThanOrEqualTo(48));
         expect(find.bySemanticsLabel('Settings'), findsOneWidget);
         expect(
           tester.getSemantics(find.byType(BullSettingsEntryTile)),
@@ -49,9 +48,10 @@ void main() {
           tester.widget<Text>(find.text('Fast')).style?.color,
           context.bull.textMuted,
         );
+        // Bold on every screen, as on the Send recipient step.
         expect(
-          tester.widget<Text>(find.text('Settings')).style?.fontSize,
-          context.bullType.body.fontSize,
+          tester.widget<Text>(find.text('Settings')).style?.fontWeight,
+          FontWeight.w600,
         );
       } finally {
         semantics.dispose();
@@ -59,7 +59,7 @@ void main() {
     },
   );
 
-  testWidgets('settings tile has both hairlines and decorative icons', (
+  testWidgets('settings tile has a top hairline and decorative icons', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -68,20 +68,20 @@ void main() {
       ),
     );
     final context = tester.element(find.byType(BullSettingsEntryTile));
-    final container = tester.widget<Container>(
-      find.descendant(
-        of: find.byType(BullSettingsEntryTile),
-        matching: find.byType(Container),
-      ),
+    final rule = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(BullSettingsEntryTile),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
     );
-    final decoration = container.decoration as BoxDecoration;
-    final border = decoration.border as Border;
+    final border = (rule.decoration as BoxDecoration).border as Border;
     expect(border.top.width, 1);
-    expect(border.bottom.width, 1);
-    expect(border.top.color, context.bull.border);
-    expect(border.bottom.color, context.bull.border);
+    expect(border.top.color, context.bull.outlineVariant);
+    expect(border.bottom, BorderSide.none);
     expect(find.byIcon(BullIcons.tune), findsOneWidget);
-    expect(find.byIcon(BullIcons.chevronRight), findsOneWidget);
+    expect(find.byType(BullGlyph), findsOneWidget);
     expect(BullIcons.edit, Icons.edit);
     expect(BullIcons.expandMore, Icons.expand_more);
   });
@@ -105,9 +105,16 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    final summary = tester.widget<Text>(find.text('Custom network fee'));
-    expect(summary.maxLines, 1);
-    expect(summary.overflow, TextOverflow.ellipsis);
+    // The summary sits under the title, so long copy wraps instead of
+    // being cut.
+    expect(
+      tester.getTopLeft(find.text('Custom network fee')).dy,
+      greaterThan(
+        tester
+            .getTopLeft(find.text('Advanced settings and transaction options'))
+            .dy,
+      ),
+    );
     expect(
       tester.getSize(find.byType(BullSettingsEntryTile)).height,
       greaterThan(56),

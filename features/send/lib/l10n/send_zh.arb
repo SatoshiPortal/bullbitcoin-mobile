@@ -205,7 +205,6 @@
   "txDetailsFeeDetails": "费用详情",
   "txDetailsTotalFees": "总费用",
   "txDetailsFeeExplanation": "所示费用属于这笔付款。",
-  "txDetailsLockupNetworkFee": "锁定网络费",
   "transactionLabelReceiveNetworkFee": "接待网",
   "transactionLabelServerNetworkFees": "服务器网",
   "transactionDetailLabelTransferFee": "Swap 费用",
@@ -221,5 +220,14 @@
   "sendReviewTotalOutputs": "输出总额",
   "sendReviewInput": "输入 {number}",
   "sendReviewOutput": "输出 {number}",
-  "sendReviewChange": "找零"
+  "sendReviewChange": "找零",
+  "sendToOneOfMyWallets": "发送到我的某个钱包",
+  "sendAdvancedSettingsSummary": "网络费用、Replace-by-fee、多个收款人、币",
+  "sendAdvancedSettingsSummaryAmount": "网络费用、Replace-by-fee、币",
+  "sendMultipleRecipientsCaption": "在一笔交易中支付多个地址",
+  "sendCoinsInsteadCaption": "选择要花费的币",
+  "sendUseThisFee": "使用此手续费",
+  "sendAvailableAmount": "可用 {amount}",
+  "sendToRecipient": "发送至 {recipient}",
+  "sendNext": "下一步"
 }

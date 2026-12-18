@@ -211,7 +211,7 @@ class TransactionDetailsViewRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
               child: Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.bullType.body.copyWith(
                   color: context.bull.textMuted,
@@ -327,10 +327,11 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SizedBox(
+                          // Same toolbar band as the resolved Status chrome:
+                          // the Close control must not move when it loads.
                           height:
-                              (AppBarTheme.of(context).toolbarHeight ??
-                                  kToolbarHeight) +
-                              3,
+                              AppBarTheme.of(context).toolbarHeight ??
+                              kToolbarHeight,
                           child: BullTopBar(
                             title: statusTitle,
                             onAction: onClose,
@@ -456,25 +457,32 @@ class TransactionDetailsViewPage extends StatelessWidget {
       ),
       null => null,
     };
+    final progress = busy
+        ? const PreferredSize(
+            preferredSize: Size.fromHeight(4),
+            child: BullFadingLinearProgress(
+              trigger: true,
+              height: 4,
+              fadeIn: false,
+            ),
+          )
+        : null;
     final scaffold = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,
-        flexibleSpace: TransactionDetailsTopBar(
-          title: title,
-          onClose: onClose,
-          fromHistory: fromHistory,
+        // A flexibleSpace spans the whole app bar, its bottom strip included,
+        // so reserving that strip keeps the bar in the toolbar band and the
+        // title on the same line as the Status chrome while a strip shows.
+        flexibleSpace: Padding(
+          padding: EdgeInsets.only(bottom: progress?.preferredSize.height ?? 0),
+          child: TransactionDetailsTopBar(
+            title: title,
+            onClose: onClose,
+            fromHistory: fromHistory,
+          ),
         ),
-        bottom: busy
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(4),
-                child: BullFadingLinearProgress(
-                  trigger: true,
-                  height: 4,
-                  fadeIn: false,
-                ),
-              )
-            : null,
+        bottom: progress,
       ),
       body: SafeArea(
         bottom: actions.isEmpty,

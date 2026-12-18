@@ -1,6 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,20 +31,13 @@ class BackupSettingsFrame extends StatelessWidget {
       vault: (
         label: 'Encrypted vault',
         status: hasVault ? 'Not tested' : 'Not set up',
-        onOpen: () => AtlasLink.open(context, 'backup-recoverbull'),
+        onOpen: () => AtlasLink.open(context, 'backup-encrypted-vault'),
       ),
       testLabel: 'Test backup',
       vaultKeyLabel: 'Vault key',
       labelsLabel: 'Labels',
       transactionsLabel: 'Transactions',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      onTest: () => AtlasLink.open(context, 'backup-options'),
-      onViewVaultKey: hasVault
-          ? () => showAtlasNotice(
-              context,
-              'Vault key is sealed and requires a PIN.',
-            )
-          : null,
       onLabels: () => AtlasLink.open(context, 'tools-labels'),
       onTransactions: () => AtlasLink.open(context, 'activity-export'),
       metadata: dataAvailable

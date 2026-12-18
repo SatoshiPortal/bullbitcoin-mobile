@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Montante: do maior para o menor",
+  "coinsSort": "Ordenar",
+  "coinsSortAmountDesc": "Maior",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Montante: do menor para o maior",
+  "coinsSortAmountAsc": "Menor",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Data: mais recentes",
+  "coinsSortDateNew": "Mais recente",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Data: mais antigas",
+  "coinsSortDateOld": "Mais antigo",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -105,7 +106,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Estado de congelamento",
+  "coinsFrozenStatus": "Estado",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "As moedas congeladas permanecem na sua carteira, mas ficam excluídas dos gastos até as descongelar.",
+  "coinsFreezeConfirmBody": "As moedas congeladas não são usadas quando envia. Descongele-as a qualquer momento.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Deslize uma moeda para congelar · mantenha premido para selecionar",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Toque nas moedas para as selecionar e depois escolha uma ação",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Não foi possível carregar as suas moedas. Puxe para atualizar e tentar novamente.",
   "@coinsErrorLoadFailed": {

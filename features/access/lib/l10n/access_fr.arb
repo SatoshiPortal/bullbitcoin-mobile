@@ -5,7 +5,7 @@
   "pinCodeCreateDescription": "Votre code PIN protège l'accès à votre portefeuille et à vos paramètres. Gardez-le mémorisable.",
   "pinCodeConfirmTitle": "Confirmer le nouveau code PIN",
   "pinCodeMismatchError": "Les codes PIN ne correspondent pas",
-  "pinCodeSecurityPinTitle": "Code PIN de sécurité",
+  "pinCodeSecurityPinTitle": "Code PIN",
   "pinCodeManageTitle": "Gérer votre code PIN de sécurité",
   "pinCodeChangeButton": "Modifier le code PIN",
   "pinCodeCreateButton": "Créer un code PIN",

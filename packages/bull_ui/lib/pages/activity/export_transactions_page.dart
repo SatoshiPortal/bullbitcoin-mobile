@@ -1,13 +1,7 @@
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullFadingLinearProgress,
-        BullText,
-        BullThemeX,
-        BullTopBar,
-        BullTypographyX,
-        Gap;
+import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../settings/settings_list_page.dart';
 
 typedef ExportDateFieldData = ({
   String label,
@@ -41,61 +35,134 @@ class ExportTransactionsPage extends StatelessWidget {
   final bool loading;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      forceMaterialTransparency: true,
-      automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(onBack: onBack, title: title),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          height: 3,
-          trigger: loading,
-          backgroundColor: context.bull.onPrimary,
-          foregroundColor: context.bull.primary,
-        ),
-      ),
-    ),
-    body: SafeArea(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const Gap(20),
-                  BullText(
-                    description,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullScaffold(
+      appBar: SettingsPageBar(title: title, onBack: onBack),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            BullFadingLinearProgress(
+              height: 3,
+              trigger: loading,
+              backgroundColor: colors.transparent,
+              foregroundColor: colors.primary,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    BullText(
+                      description,
+                      style: context.bullType.body.copyWith(
+                        color: colors.textMuted,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const Gap(32),
-                  _DateField(data: start, anyDateLabel: anyDateLabel),
-                  const Gap(12),
-                  _DateField(data: end, anyDateLabel: anyDateLabel),
-                  const Gap(32),
-                ],
+                    const Gap(BullSpacing.lg),
+                    BullListGroup(
+                      children: [
+                        _DateField(data: start, anyDateLabel: anyDateLabel),
+                        _DateField(data: end, anyDateLabel: anyDateLabel),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
-            child: BullButton.secondary(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.xs,
+                BullSpacing.page,
+                BullSpacing.lg,
+              ),
+              child: BullButton.primary(
+                label: exportLabel,
+                onPressed: loading ? null : onExport,
+                iconData: Icons.file_download,
+                iconFirst: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom-sheet content for exporting transaction history as CSV over Activity.
+class ExportTransactionsSheet extends StatelessWidget {
+  const ExportTransactionsSheet({
+    super.key,
+    required this.title,
+    required this.start,
+    required this.end,
+    required this.anyDateLabel,
+    required this.exportLabel,
+    required this.onExport,
+    required this.loading,
+  });
+
+  final String title;
+  final ExportDateFieldData start;
+  final ExportDateFieldData end;
+  final String anyDateLabel;
+  final String exportLabel;
+  final VoidCallback onExport;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          BullSpacing.page,
+          BullSpacing.xs,
+          BullSpacing.page,
+          BullSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: .stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: BullText(title, style: context.bullType.title),
+            ),
+            const Gap(BullSpacing.sm),
+            BullFadingLinearProgress(
+              height: 2,
+              trigger: loading,
+              backgroundColor: colors.transparent,
+              foregroundColor: colors.primary,
+            ),
+            const Gap(BullSpacing.xs),
+            BullListGroup(
+              children: [
+                _DateField(data: start, anyDateLabel: anyDateLabel),
+                _DateField(data: end, anyDateLabel: anyDateLabel),
+              ],
+            ),
+            const Gap(BullSpacing.lg),
+            BullButton.primary(
               label: exportLabel,
               onPressed: loading ? null : onExport,
               iconData: Icons.file_download,
               iconFirst: true,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _DateField extends StatelessWidget {
@@ -105,24 +172,21 @@ class _DateField extends StatelessWidget {
   final String anyDateLabel;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: data.onTap,
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: data.label,
-        border: const OutlineInputBorder(),
-        suffixIcon: data.onClear == null
-            ? const Icon(Icons.calendar_today)
-            : IconButton(
-                icon: const Icon(Icons.clear),
-                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                onPressed: data.onClear,
-              ),
-      ),
-      child: BullText(
-        data.value ?? anyDateLabel,
-        style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final clear = data.onClear;
+    return BullListRow(
+      icon: Icons.calendar_today_outlined,
+      title: data.label,
+      value: data.value ?? anyDateLabel,
+      onTap: data.onTap,
+      showChevron: clear == null,
+      trailing: clear == null
+          ? null
+          : BullInlineIconButton(
+              icon: const Icon(Icons.close, size: 18),
+              tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+              onPressed: clear,
+            ),
+    );
+  }
 }

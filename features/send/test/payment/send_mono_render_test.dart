@@ -298,6 +298,13 @@ void main() {
             ),
           );
         }
+        // Advanced settings open from the recipient step (prototype
+        // `s-manual`), with the recipient already entered.
+        if (scene == 'settings' ||
+            scene == 'leave-payment' ||
+            scene.startsWith('custom-')) {
+          value = value.copyWith(step: SendStep.address);
+        }
         if (scene.startsWith('recipient')) {
           value = value.copyWith(
             step: SendStep.address,
@@ -324,37 +331,16 @@ void main() {
         }
         await pump(tester, value, dark: dark);
         if (scene == 'amount') {
-          final colors = tester.element(find.byType(SendView)).appColors;
-          for (final field in [
-            find.byType(BullBorderedTile).first,
-            find.byType(BullAmountInput),
-          ]) {
-            final decorations = tester
-                .widgetList<DecoratedBox>(
-                  find.descendant(
-                    of: field,
-                    matching: find.byType(DecoratedBox),
-                  ),
-                )
-                .map((widget) => widget.decoration)
-                .whereType<BoxDecoration>();
-            expect(
-              decorations.any((decoration) {
-                final border = decoration.border;
-                return decoration.color == colors.surface &&
-                    border is Border &&
-                    border.top.color == colors.border;
-              }),
-              isTrue,
-              reason: 'To and amount fields must share actual theme surface and border',
-            );
-          }
+          // Prototype `s-amount`: the recipient is a "To …" line on top, not
+          // a field.
+          expect(find.bySemanticsLabel(RegExp('^To ')), findsWidgets);
+          expect(find.byType(BullBorderedTile), findsNothing);
         }
 
         if (scene == 'settings' ||
             scene == 'leave-payment' ||
             scene.startsWith('custom-')) {
-          await tester.tap(find.byType(BullSettingsEntryTile));
+          await tester.tap(find.bySemanticsLabel('Advanced settings'));
           await tester.pumpAndSettle();
         }
         if (scene == 'leave-payment') {
@@ -362,10 +348,10 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (scene.startsWith('custom-')) {
-          await tester.tap(find.text('Custom').last);
+          await tester.tap(find.text('CUSTOM').last);
           await tester.pumpAndSettle();
           if (scene == 'custom-total') {
-            await tester.tap(find.text('Total (sats)'));
+            await tester.tap(find.bySemanticsLabel('Total (sats)'));
             await tester.pumpAndSettle();
           }
           final raw = scene == 'custom-total'
@@ -393,15 +379,25 @@ void main() {
         if (scene == 'recipient-keyboard') {
           expect(
             tester.getBottomLeft(find.byType(TextField)).dy,
-            lessThan(tester.getTopLeft(find.text('Continue')).dy),
+            lessThan(
+              tester
+                  .getTopLeft(
+                    find.byWidgetPredicate(
+                      (w) => w is BullButton && w.label == 'Continue',
+                    ),
+                  )
+                  .dy,
+            ),
           );
         }
         if (scene == 'currency') {
+          // The large amount opens its currency choice from the code in its
+          // equivalent line (prototype `.amt .alt .tkr`).
           await tester.tap(
             find
                 .descendant(
                   of: find.byType(BullAmountInput),
-                  matching: find.byType(BullFieldAction),
+                  matching: find.bySemanticsLabel(RegExp('^Currency')),
                 )
                 .last,
           );

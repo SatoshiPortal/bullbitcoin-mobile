@@ -62,13 +62,16 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
-        BullAlertCard,
         BullAmount,
         BullKeyboardActions,
         BullFieldAction,
+        BullIcon,
         BullIcons,
+        BullInlineTextButton,
+        BullListGroup,
+        BullListRow,
+        BullListRowDensity,
         BullSpacing,
-        BullStepBar,
         BullSettingsEntryTile,
         BullAmountInput,
         BullAmountCurrency,
@@ -94,7 +97,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullSnackBar,
         BullText,
         BullTopBar,
-        Gap;
+        Gap,
+        BullThemeX;
 import 'package:go_router/go_router.dart';
 
 part 'send_payment_binding.dart';
@@ -141,17 +145,45 @@ bool _isPlainLiquidPayment(SendState state, {required bool spMode}) =>
 /// for its parent.
 typedef SendAdvancedSettings = VoidCallback;
 
-/// Recipient, amount and confirmation, as on the Bitcoin send page, so every
-/// payment shows where it is in the same three steps.
-Widget _sendStepBar(BuildContext context, int step) => BullStepBar(
-  labels: [
-    context.loc.sendRecipient,
-    context.loc.sendAmount,
-    context.loc.sendConfirm,
-  ],
-  currentStep: step,
-  semanticLabel: (index, label) => '${index + 1}: $label',
-);
+/// "To bcrt1qaq…ccyl" at the top of an amount step (prototype `s-amount`):
+/// the recipient shortened, in ink on a muted line; [suffix] names the kind,
+/// such as a Lightning invoice. Screen readers hear the whole recipient.
+Widget _sendRecipientSummary(
+  BuildContext context,
+  String address, {
+  String? suffix,
+}) {
+  final short = address.length > 16
+      ? '${address.substring(0, 8)}…${address.substring(address.length - 4)}'
+      : address;
+  const marker = '\u0000';
+  final parts = context.loc.sendToRecipient(marker).split(marker);
+  final muted = context.bullType.caption.copyWith(
+    color: context.bull.textMuted,
+  );
+  return Semantics(
+    label: [context.loc.sendToRecipient(address), ?suffix].join(' · '),
+    excludeSemantics: true,
+    child: Text.rich(
+      TextSpan(
+        style: muted,
+        children: [
+          TextSpan(text: parts.first),
+          TextSpan(
+            text: short,
+            style: context.bullType.mono.copyWith(
+              fontSize: muted.fontSize,
+              color: context.bull.text,
+            ),
+          ),
+          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
+          if (suffix != null) TextSpan(text: ' · $suffix'),
+        ],
+      ),
+      textAlign: TextAlign.center,
+    ),
+  );
+}
 
 class SendView extends StatefulWidget {
   const SendView({super.key});
@@ -743,12 +775,6 @@ class SendAddressView extends StatelessWidget {
         !state.addingInternalRecipient;
     return SendAddressPage(
       title: _sendFlowTitle(context),
-      stepLabels: [
-        context.loc.sendRecipient,
-        context.loc.sendAmount,
-        context.loc.sendConfirm,
-      ],
-      stepSemanticLabel: (index, label) => '${index + 1}: $label',
       loading: state.loadingBestWallet || state.creatingSwap,
       recipient: RecipientAddressFields(
         recipients: state.recipientDrafts,
@@ -758,15 +784,31 @@ class SendAddressView extends StatelessWidget {
         onRemoveRecipient: cubit.removeRecipient,
         onAddressChanged: cubit.recipientAddressChanged,
       ),
-      additionalRecipients: AddRecipientButton(
-        canAdd: canAdd,
-        onAdd: () async {
-          await cubit.addRecipient();
-        },
-        onMyWallet: () => _showWalletSheet(context, cubit),
+      additionalRecipients: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.isSweep && _sweepTargets(state).isNotEmpty) ...[
+            const Gap(BullSpacing.sm),
+            BullListRow(
+              title: context.loc.sendToOneOfMyWallets,
+              icon: BullIcons.accountBalanceWallet,
+              density: BullListRowDensity.compact,
+              enabled: !state.loadingBestWallet,
+              onTap: () => _sweepToOwnWallet(context, cubit),
+            ),
+          ],
+          AddRecipientButton(
+            canAdd: canAdd,
+            onAdd: () async {
+              await cubit.addRecipient();
+            },
+            onMyWallet: () => _showWalletSheet(context, cubit),
+          ),
+        ],
       ),
       errors: const AddressErrorSection(),
       settingsLabel: context.loc.sendAdvancedSettings,
+      settingsSummary: context.loc.sendAdvancedSettingsSummary,
       onSettings: advancedSettings,
       footer: const SendArkRoutingActions(
         fallback: SendContinueWithAddressButton(),
@@ -774,6 +816,23 @@ class SendAddressView extends StatelessWidget {
       onBack: () => context.pop(),
     );
   }
+}
+
+/// A sweep pays one of the wallets on its own network, itself included: the
+/// coins then consolidate into a fresh address.
+List<SendSource> _sweepTargets(SendState state) {
+  final source = state.selectedWallet;
+  if (source == null) return const [];
+  return [
+    for (final wallet in state.wallets)
+      if (wallet.network == source.network) wallet,
+  ];
+}
+
+Future<void> _sweepToOwnWallet(BuildContext context, SendCubit cubit) async {
+  final selected = await _pickOwnWallet(context, _sweepTargets(cubit.state));
+  if (selected == null || !context.mounted) return;
+  await cubit.sendToOwnWallet(selected.id);
 }
 
 Future<void> _showWalletSheet(BuildContext context, SendCubit cubit) async {
@@ -794,68 +853,11 @@ Future<void> _showWalletSheet(BuildContext context, SendCubit cubit) async {
                 )),
       )
       .toList();
-  final selected = await showModalBottomSheet<SendSource>(
-    context: context,
-    isScrollControlled: true,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(context.loc.sendToMyWallet, style: context.bullType.subtitle),
-            const Gap(4),
-            Text(
-              context.loc.sendMyWalletAddressHint,
-              style: context.bullType.label.copyWith(
-                color: context.appColors.textMuted,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const Gap(20),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (final wallet in wallets) ...[
-                      Container(
-                        decoration: BoxDecoration(
-                          color: context.appColors.surface,
-                          border: Border.all(color: context.appColors.border),
-                        ),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: ListTile(
-                            title: Text(
-                              wallet.displayLabel(context),
-                              style: context.bullType.body.copyWith(
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            subtitle: Text(
-                              wallet.isLiquid
-                                  ? context.loc.sendLiquidUnavailable
-                                  : wallet.typeLabel(context),
-                              style: context.bullType.label.copyWith(
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            onTap: wallet.isLiquid
-                                ? null
-                                : () => Navigator.of(sheetContext).pop(wallet),
-                          ),
-                        ),
-                      ),
-                      const Gap(8),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
+  final selected = await _pickOwnWallet(
+    context,
+    wallets,
+    unavailable: (wallet) =>
+        wallet.isLiquid ? context.loc.sendLiquidUnavailable : null,
   );
   if (selected != null && context.mounted) {
     await cubit.addInternalRecipient(selected.id);
@@ -1126,6 +1128,265 @@ class _SendAmountViewState extends State<SendAmountView> {
     bottom: BullSpacing.xs,
   );
 
+  /// Prototype `s-amount` for one recipient: "To …" on top, the amount in
+  /// the middle with what is available and Max, the paying wallet at the
+  /// bottom.
+  Widget _singleAmount(BuildContext context, SendState state) {
+    final cubit = context.read<SendCubit>();
+    final failure = state.failure;
+    final fixedAmount = state.hasFixedRequestAmount;
+    final showMax =
+        !fixedAmount && !state.isLightning && state.chainSwap == null;
+    final muted = context.bullType.caption.copyWith(
+      color: context.appColors.textMuted,
+    );
+    final error = failure?.toTranslated(
+      context,
+      formattedFrozenBalance: state.frozenBalanceHint,
+    );
+    final selected = state.selectedWallet;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    const padding = EdgeInsets.fromLTRB(
+      BullSpacing.page,
+      BullSpacing.xs,
+      BullSpacing.page,
+      BullSpacing.xs,
+    );
+    final available = state.usesSelectedInputsOnly
+        ? '${context.loc.sendSelectedCoinsLabel} ${state.formattedWalletBalance()}'
+        : context.loc.sendAvailableAmount(state.formattedWalletBalance());
+
+    final amount = fixedAmount
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: BullAmount.signedSats(
+                    state.effectiveAmountSat,
+                    interactive: true,
+                    style: context.bullType.heroAmount,
+                    color: context.appColors.text,
+                    overrideHideAmounts: true,
+                  ),
+                ),
+              ),
+              const Gap(BullSpacing.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BullIcon(BullIcons.lock, size: 14, color: muted.color),
+                  const Gap(BullSpacing.xxs),
+                  Flexible(
+                    child: Text(
+                      context.loc.sendAmountSetByRequest,
+                      textAlign: TextAlign.center,
+                      style: muted,
+                    ),
+                  ),
+                ],
+              ),
+              if (error != null) ...[
+                const Gap(BullSpacing.xs),
+                Text(
+                  error,
+                  textAlign: TextAlign.center,
+                  style: context.bullType.label.copyWith(
+                    color: context.appColors.error,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                label: context.loc.sendAmount,
+                container: true,
+                child: BullAmountInput(
+                  hero: true,
+                  canonicalUnit: BitcoinUnit.fromCode(
+                    state.inputAmountCurrencyCode,
+                  ),
+                  amountController: _amountController,
+                  defaultCurrencyCode: state.fiatCurrencyCode,
+                  currencies: [
+                    for (final currency in SupportedCurrency.values)
+                      BullAmountCurrency(
+                        code: currency.code,
+                        decimals: currency.decimals,
+                        price: state.amountQuotes[currency]?.fiatAmount,
+                        priceAt: state.amountQuotes[currency]?.fetchedAt,
+                      ),
+                  ],
+                  onEntryChanged: (entry) => cubit.amountEntryChanged(
+                    sats: entry.sats,
+                    currencyCode: entry.currencyCode,
+                    text: entry.text,
+                    rate: entry.price,
+                    quotedAt: entry.priceAt,
+                    isValid: entry.isValid,
+                    isEdit: entry.isEdit,
+                  ),
+                  error: error,
+                  focusNode: _amountFocusNode,
+                  isMax: state.isMaxSend,
+                  maxLoading:
+                      state.isMaxSend && cubit.preparedMaxAmountSat == null,
+                  maxAmountSat: switch (cubit.preparedMaxAmountSat) {
+                    final n? => BigInt.from(n),
+                    null => null,
+                  },
+                ),
+              ),
+              if (state.lnurlPayLimits case final limits?
+                  when failure is! SendLnurlAmountOutOfBoundsFailure) ...[
+                const Gap(BullSpacing.xs),
+                Text(
+                  context.loc.sendLnurlAmountRange(
+                    limits.minimumSat,
+                    limits.maximumSat,
+                  ),
+                  textAlign: TextAlign.center,
+                  style: muted,
+                ),
+              ],
+              const Gap(BullSpacing.xs),
+              // "49,999,984 available · Max".
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(available, style: muted),
+                  if (showMax) ...[
+                    Text(' · ', style: muted),
+                    MergeSemantics(
+                      child: Semantics(
+                        toggled: state.isMaxSend,
+                        child: BullInlineTextButton(
+                          onPressed: () {
+                            final isMax = !state.isMaxSend;
+                            cubit.amountChanged(
+                              amount: isMax ? null : _amountController.text,
+                              isMax: isMax,
+                            );
+                            if (!isMax) _amountFocusNode.requestFocus();
+                          },
+                          child: Text(
+                            context.loc.swapMax,
+                            style: muted.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: context.appColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          );
+
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        reverse: keyboard,
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight.isFinite
+                ? constraints.maxHeight - padding.vertical
+                : 0,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                button: true,
+                onTap: cubit.backClicked,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: cubit.backClicked,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: BullSpacing.xxl,
+                    ),
+                    child: Center(
+                      child: _sendRecipientSummary(
+                        context,
+                        state.paymentRequestAddress,
+                        suffix: state.paymentRequest?.isBolt11 == true
+                            ? context.loc.sendLightningInvoice
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: BullSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    amount,
+                    if (state.suggestsInstantPayments) ...[
+                      const Gap(BullSpacing.xs),
+                      BullText(
+                        context.loc.sendErrorAmountBelowSwapLimitsBitcoin,
+                        style: context.bullType.label.copyWith(
+                          fontWeight: FontWeight.w400,
+                        ),
+                        color: context.appColors.error,
+                        maxLines: 3,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.consolidationRequired && selected != null) ...[
+                    // Prototype `.note.amber`: no icon, the whole note taps.
+                    BullNotice(
+                      body: context.loc.consolidationRequiredTitle,
+                      tone: BullNoticeTone.warning,
+                      onTap: () => context.pushNamed(
+                        ConsolidationRoute.consolidation.name,
+                        pathParameters: {'walletId': selected.id},
+                      ),
+                    ),
+                    const Gap(BullSpacing.sm),
+                  ],
+                  if (state.hasBuildFailure) ...[
+                    const _SendError(),
+                    const Gap(BullSpacing.sm),
+                  ],
+                  // A plain Liquid payment takes its note on the review.
+                  if (!_isPlainLiquidPayment(state, spMode: cubit.isSpMode))
+                    BullListRow(
+                      title: context.loc.receiveNote,
+                      subtitle: state.label.isEmpty ? null : state.label,
+                      icon: BullIcons.edit,
+                      density: BullListRowDensity.compact,
+                      onTap: () => _editNote(context, state),
+                    ),
+                  if (selected != null) _sendFromRow(context, state),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _editNote(BuildContext context, SendState state) async {
     final cubit = context.read<SendCubit>();
     final saved = await LabelEditor.label(
@@ -1185,7 +1446,6 @@ class _SendAmountViewState extends State<SendAmountView> {
             backgroundColor: context.appColors.background,
             foregroundColor: context.appColors.primary,
           ),
-          _sendStepBar(context, 1),
           Expanded(
             child: BullKeyboardActions(
               doneText: context.loc.doneButton,
@@ -1253,9 +1513,6 @@ class _SendAmountViewState extends State<SendAmountView> {
                     final pickableWallet = context.select(
                       (SendCubit cubit) => cubit.state.selectedBitcoinWallet,
                     );
-                    final wallets = context.select(
-                      (SendCubit cubit) => cubit.state.selectableWallets,
-                    );
                     final request = state.paymentRequest;
                     final fixedAmount = state.hasFixedRequestAmount;
                     final balanceRow = Padding(
@@ -1321,528 +1578,447 @@ class _SendAmountViewState extends State<SendAmountView> {
                       child: Column(
                         crossAxisAlignment: .stretch,
                         children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: .stretch,
-                                children: [
-                                  if (!state.showsRecipientAmountList) ...[
-                                    const Gap(16),
-                                    Text(
-                                      context.loc.sendTo,
-                                      style: context.bullType.body,
-                                    ),
-                                    const Gap(8),
-                                    BullBorderedTile(
-                                      onTap: () => context
-                                          .read<SendCubit>()
-                                          .backClicked(),
-                                      padding: _fieldTilePadding,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                if (request?.isBolt11 == true)
-                                                  Text(
-                                                    (request?.amountSat ?? 0) >
-                                                            0
-                                                        ? context.loc
-                                                              .sendLightningInvoiceAmount(
-                                                                request?.amountSat ??
-                                                                    0,
-                                                              )
-                                                        : context
-                                                              .loc
-                                                              .sendLightningInvoice,
-                                                    style:
-                                                        context.bullType.body,
-                                                  )
-                                                else
-                                                  AddressViewer(
-                                                    state.paymentRequestAddress,
-                                                    style:
-                                                        context.bullType.body,
-                                                    clipboardText: state
-                                                        .copiedRawPaymentRequest,
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                          BullFieldAction(
-                                            icon: BullIcons.edit,
-                                            label: context.loc.sendEdit,
-                                            onPressed: () => context
-                                                .read<SendCubit>()
-                                                .backClicked(),
-                                          ),
-                                        ],
+                          if (!state.showsRecipientAmountList)
+                            Expanded(child: _singleAmount(context, state))
+                          else
+                            Expanded(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: BullSpacing.page,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: .stretch,
+                                  children: [
+                                    if (!state.showsRecipientAmountList) ...[
+                                      const Gap(16),
+                                      Text(
+                                        context.loc.sendTo,
+                                        style: context.bullType.body,
                                       ),
-                                    ),
-                                    const Gap(24),
-                                  ],
-                                  Text(
-                                    context.loc.sendFrom,
-                                    style: state.showsRecipientAmountList
-                                        ? context.bullType.label.copyWith(
-                                            color: context.appColors.textMuted,
-                                            fontWeight: FontWeight.w400,
-                                          )
-                                        : context.bullType.body,
-                                  ),
-                                  const Gap(8),
-                                  ColoredBox(
-                                    color: context.appColors.background,
-                                    // The dropdown draws its own border, aligned with
-                                    // the recipient tile; only bare text is inset.
-                                    child:
-                                        state.usesSelectedInputsOnly ||
-                                            pickableWallet == null
-                                        ? Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12.0,
-                                            ),
-                                            child: ConstrainedBox(
-                                              constraints: const BoxConstraints(
-                                                minHeight: 48,
+                                      const Gap(8),
+                                      BullBorderedTile(
+                                        onTap: () => context
+                                            .read<SendCubit>()
+                                            .backClicked(),
+                                        padding: _fieldTilePadding,
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  if (request?.isBolt11 == true)
+                                                    Text(
+                                                      (request?.amountSat ??
+                                                                  0) >
+                                                              0
+                                                          ? context.loc
+                                                                .sendLightningInvoiceAmount(
+                                                                  request?.amountSat ??
+                                                                      0,
+                                                                )
+                                                          : context
+                                                                .loc
+                                                                .sendLightningInvoice,
+                                                      style:
+                                                          context.bullType.body,
+                                                    )
+                                                  else
+                                                    AddressViewer(
+                                                      state
+                                                          .paymentRequestAddress,
+                                                      style:
+                                                          context.bullType.body,
+                                                      clipboardText: state
+                                                          .copiedRawPaymentRequest,
+                                                    ),
+                                                ],
                                               ),
-                                              child: Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text(
-                                                  selectedWallet.displayLabel(
-                                                    context,
+                                            ),
+                                            BullFieldAction(
+                                              icon: BullIcons.edit,
+                                              label: context.loc.sendEdit,
+                                              onPressed: () => context
+                                                  .read<SendCubit>()
+                                                  .backClicked(),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const Gap(24),
+                                    ],
+                                    // The same From row as one recipient
+                                    // (prototype `#s-amount`).
+                                    _sendFromRow(
+                                      context,
+                                      state,
+                                      // Several recipients: the balance sits
+                                      // in the row, not on a line of its own.
+                                      trailing: state.showsRecipientAmountList
+                                          ? Text(
+                                              state.formattedWalletBalance(),
+                                              style: context.bullType.label
+                                                  .copyWith(
+                                                    color: context
+                                                        .appColors
+                                                        .textMuted,
+                                                    fontWeight: FontWeight.w400,
                                                   ),
-                                                  style: context
-                                                      .bullType
-                                                      .subtitle
-                                                      .copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
+                                            )
+                                          : null,
+                                    ),
+                                    if (state.showsRecipientAmountList &&
+                                        pickableWallet != null &&
+                                        !state.usesSelectedInputsOnly)
+                                      const Gap(24)
+                                    // A typed amount shows its balance under
+                                    // the field, as on the Bitcoin send page.
+                                    else if (!state.showsRecipientAmountList &&
+                                        !fixedAmount)
+                                      const Gap(24)
+                                    else
+                                      balanceRow,
+                                    if (state.showsRecipientAmountList)
+                                      RecipientAmounts(
+                                        amountHeader: _multiAmountHeader(
+                                          context,
+                                          state,
+                                        ),
+                                        amountFieldBuilder:
+                                            (
+                                              recipient,
+                                              focusNode,
+                                            ) => _RecipientKitAmount(
+                                              key: ValueKey(recipient.id),
+                                              // The rest is computed after fees: shown like the others, never typed.
+                                              readOnly:
+                                                  recipient.receivesRemainder,
+                                              amount:
+                                                  !recipient.receivesRemainder
+                                                  ? recipient.amount
+                                                  : switch (state
+                                                        .recipientAmountsSat
+                                                        .elementAtOrNull(
+                                                          state.recipientDrafts
+                                                              .indexOf(
+                                                                recipient,
+                                                              ),
+                                                        )) {
+                                                      final rest? =>
+                                                        Sats.fromInt(
+                                                          rest,
+                                                        ).toBitcoinText(
+                                                          BitcoinUnit.fromCode(
+                                                            inputCurrency,
+                                                          ),
+                                                        ),
+                                                      null => '',
+                                                    },
+                                              canonicalUnit:
+                                                  BitcoinUnit.fromCode(
+                                                    inputCurrency,
+                                                  ),
+                                              currencyCode:
+                                                  _multiCurrency ??
+                                                  state.bitcoinUnit?.code ??
+                                                  'sats',
+                                              defaultCurrencyCode:
+                                                  state.fiatCurrencyCode,
+                                              quotes: state.amountQuotes,
+                                              focusNode: focusNode,
+                                              onChanged:
+                                                  recipient.receivesRemainder
+                                                  ? (_) {}
+                                                  : (entry) => context
+                                                        .read<SendCubit>()
+                                                        .recipientEntryChanged(
+                                                          recipient.id,
+                                                          entry.sats,
+                                                          isValid:
+                                                              entry.isValid,
+                                                          isEdit: entry.isEdit,
+                                                          currencyCode: entry
+                                                              .currencyCode,
+                                                          text: entry.text,
+                                                          rate: entry.price,
+                                                          quotedAt:
+                                                              entry.priceAt,
+                                                        ),
                                             ),
-                                          )
-                                        : BullDropdown<String>(
-                                            // Several recipients: the balance sits in the field, not on a line of its own.
-                                            trailing:
-                                                state.showsRecipientAmountList
-                                                ? Text(
-                                                    state
-                                                        .formattedWalletBalance(),
+                                        recipients: state.recipientDrafts,
+                                        preparedAmounts:
+                                            state.recipientAmountsSat,
+                                        internalRecipientWallets:
+                                            state.internalRecipientWallets,
+                                        qrAmountRecipientIds:
+                                            state.qrAmountRecipientIds,
+                                        feeSat: state.feePreviewCache
+                                            .slotFor(state.selectedFeeOption)
+                                            .feeSat,
+                                        fixedTotalSat:
+                                            state.totalFixedRecipientAmountSat,
+                                        isSweep: state.isSweep,
+                                        inputCurrency: inputCurrency,
+                                        focusNodes: _recipientAmountFocusNodes,
+                                        error: balanceError
+                                            ? (state.frozenBalanceSat > 0
+                                                  ? context.loc
+                                                        .sendErrorInsufficientBalanceFrozenHint(
+                                                          state
+                                                              .formattedFrozenBalance,
+                                                        )
+                                                  : context
+                                                        .loc
+                                                        .sendErrorInsufficientBalanceForPayment)
+                                            : (!walletHasBalance &&
+                                                  amountConfirmedClicked)
+                                            ? context
+                                                  .loc
+                                                  .sendInsufficientBalance
+                                            : failure?.toTranslated(context),
+                                        onRemoveRecipient: context
+                                            .read<SendCubit>()
+                                            .removeRecipient,
+                                        onAmountChanged: context
+                                            .read<SendCubit>()
+                                            .recipientAmountChanged,
+                                        onRemainderChanged: context
+                                            .read<SendCubit>()
+                                            .setRemainderRecipient,
+                                        amountBuilder:
+                                            (
+                                              amountSat, {
+                                              bool emphasized = false,
+                                            }) => Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.end,
+                                              children: [
+                                                BullAmount.signedSats(
+                                                  amountSat,
+                                                  color: context.appColors.text,
+                                                  style:
+                                                      (emphasized
+                                                              ? context
+                                                                    .bullType
+                                                                    .subtitle
+                                                              : context
+                                                                    .bullType
+                                                                    .label)
+                                                          .copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                  interactive: false,
+                                                ),
+                                                if (totalQuote
+                                                    case final quote?)
+                                                  Text(
+                                                    '≈ ${FormatAmount.fiat(quote.fiatValueOf(BigInt.from(amountSat)), quote.currency.code)}',
                                                     style: context
                                                         .bullType
-                                                        .label
+                                                        .caption
                                                         .copyWith(
                                                           color: context
                                                               .appColors
                                                               .textMuted,
-                                                          fontWeight:
-                                                              FontWeight.w400,
                                                         ),
-                                                  )
-                                                : null,
-                                            value: selectedWallet.id,
-                                            items: [
-                                              for (final w in wallets)
-                                                BullPickerItem(
-                                                  value: w.id,
-                                                  label: w.displayLabel(
-                                                    context,
                                                   ),
-                                                ),
-                                            ],
-                                            onChanged: (walletId) => context
-                                                .read<SendCubit>()
-                                                .updateSelectedWallet(
-                                                  wallets.firstWhere(
-                                                    (wallet) =>
-                                                        wallet.id == walletId,
-                                                  ),
-                                                ),
-                                          ),
-                                  ),
-                                  if (state.showsRecipientAmountList &&
-                                      pickableWallet != null &&
-                                      !state.usesSelectedInputsOnly)
-                                    const Gap(24)
-                                  // A typed amount shows its balance under
-                                  // the field, as on the Bitcoin send page.
-                                  else if (!state.showsRecipientAmountList &&
-                                      !fixedAmount)
-                                    const Gap(24)
-                                  else
-                                    balanceRow,
-                                  if (state.showsRecipientAmountList)
-                                    RecipientAmounts(
-                                      amountHeader: _multiAmountHeader(
-                                        context,
-                                        state,
-                                      ),
-                                      amountFieldBuilder:
-                                          (
-                                            recipient,
-                                            focusNode,
-                                          ) => _RecipientKitAmount(
-                                            key: ValueKey(recipient.id),
-                                            // The rest is computed after fees: shown like the others, never typed.
-                                            readOnly:
-                                                recipient.receivesRemainder,
-                                            amount: !recipient.receivesRemainder
-                                                ? recipient.amount
-                                                : switch (state
-                                                      .recipientAmountsSat
-                                                      .elementAtOrNull(
-                                                        state.recipientDrafts
-                                                            .indexOf(recipient),
-                                                      )) {
-                                                    final rest? =>
-                                                      Sats.fromInt(
-                                                        rest,
-                                                      ).toBitcoinText(
-                                                        BitcoinUnit.fromCode(
-                                                          inputCurrency,
-                                                        ),
-                                                      ),
-                                                    null => '',
-                                                  },
-                                            canonicalUnit: BitcoinUnit.fromCode(
-                                              inputCurrency,
+                                              ],
                                             ),
-                                            currencyCode:
-                                                _multiCurrency ??
-                                                state.bitcoinUnit?.code ??
-                                                'sats',
-                                            defaultCurrencyCode:
-                                                state.fiatCurrencyCode,
-                                            quotes: state.amountQuotes,
-                                            focusNode: focusNode,
-                                            onChanged:
-                                                recipient.receivesRemainder
-                                                ? (_) {}
-                                                : (entry) => context
-                                                      .read<SendCubit>()
-                                                      .recipientEntryChanged(
-                                                        recipient.id,
-                                                        entry.sats,
-                                                        isValid: entry.isValid,
-                                                        isEdit: entry.isEdit,
-                                                        currencyCode:
-                                                            entry.currencyCode,
-                                                        text: entry.text,
-                                                        rate: entry.price,
-                                                        quotedAt: entry.priceAt,
-                                                      ),
+                                      )
+                                    else if (fixedAmount)
+                                      Column(
+                                        children: [
+                                          const Gap(32),
+                                          BullAmount.signedSats(
+                                            state.effectiveAmountSat,
+                                            interactive: true,
+                                            style: context.bullType.display,
+                                            color: context.appColors.text,
+                                            overrideHideAmounts: true,
                                           ),
-                                      recipients: state.recipientDrafts,
-                                      preparedAmounts:
-                                          state.recipientAmountsSat,
-                                      internalRecipientWallets:
-                                          state.internalRecipientWallets,
-                                      qrAmountRecipientIds:
-                                          state.qrAmountRecipientIds,
-                                      feeSat: state.feePreviewCache
-                                          .slotFor(state.selectedFeeOption)
-                                          .feeSat,
-                                      fixedTotalSat:
-                                          state.totalFixedRecipientAmountSat,
-                                      isSweep: state.isSweep,
-                                      inputCurrency: inputCurrency,
-                                      focusNodes: _recipientAmountFocusNodes,
-                                      error: balanceError
-                                          ? (state.frozenBalanceSat > 0
-                                                ? context.loc
-                                                      .sendErrorInsufficientBalanceFrozenHint(
-                                                        state
-                                                            .formattedFrozenBalance,
-                                                      )
-                                                : context
-                                                      .loc
-                                                      .sendErrorInsufficientBalanceForPayment)
-                                          : (!walletHasBalance &&
-                                                amountConfirmedClicked)
-                                          ? context.loc.sendInsufficientBalance
-                                          : failure?.toTranslated(context),
-                                      onRemoveRecipient: context
-                                          .read<SendCubit>()
-                                          .removeRecipient,
-                                      onAmountChanged: context
-                                          .read<SendCubit>()
-                                          .recipientAmountChanged,
-                                      onRemainderChanged: context
-                                          .read<SendCubit>()
-                                          .setRemainderRecipient,
-                                      amountBuilder:
-                                          (
-                                            amountSat, {
-                                            bool emphasized = false,
-                                          }) => Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.end,
-                                            children: [
-                                              BullAmount.signedSats(
-                                                amountSat,
-                                                color: context.appColors.text,
-                                                style:
-                                                    (emphasized
-                                                            ? context
-                                                                  .bullType
-                                                                  .subtitle
-                                                            : context
-                                                                  .bullType
-                                                                  .label)
-                                                        .copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                interactive: false,
-                                              ),
-                                              if (totalQuote case final quote?)
-                                                Text(
-                                                  '≈ ${FormatAmount.fiat(quote.fiatValueOf(BigInt.from(amountSat)), quote.currency.code)}',
-                                                  style: context
-                                                      .bullType
-                                                      .caption
-                                                      .copyWith(
-                                                        color: context
-                                                            .appColors
-                                                            .textMuted,
-                                                      ),
-                                                ),
-                                            ],
-                                          ),
-                                    )
-                                  else if (fixedAmount)
-                                    Column(
-                                      children: [
-                                        const Gap(32),
-                                        BullAmount.signedSats(
-                                          state.effectiveAmountSat,
-                                          interactive: true,
-                                          style: context.bullType.display,
-                                          color: context.appColors.text,
-                                          overrideHideAmounts: true,
-                                        ),
-                                        const Gap(8),
-                                        Text(
-                                          context.loc.sendAmountSetByRequest,
-                                          style: context.bullType.label
-                                              .copyWith(
-                                                color:
-                                                    context.appColors.textMuted,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                        ),
-                                        if (failure != null) ...[
                                           const Gap(8),
                                           Text(
-                                            failure.toTranslated(
-                                              context,
-                                              formattedFrozenBalance:
-                                                  frozenBalanceHint,
-                                            ),
+                                            context.loc.sendAmountSetByRequest,
                                             style: context.bullType.label
-                                                .copyWith(
-                                                  color:
-                                                      context.appColors.error,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                          ),
-                                        ],
-                                      ],
-                                    )
-                                  else
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Text(
-                                          context.loc.sendAmount,
-                                          style: context.bullType.body.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const Gap(8),
-                                        BullAmountInput(
-                                          inCard: true,
-                                          framed: true,
-                                          canonicalUnit: BitcoinUnit.fromCode(
-                                            inputCurrency,
-                                          ),
-                                          amountController: _amountController,
-                                          defaultCurrencyCode:
-                                              state.fiatCurrencyCode,
-                                          currencies: [
-                                            for (final currency
-                                                in SupportedCurrency.values)
-                                              BullAmountCurrency(
-                                                code: currency.code,
-                                                decimals: currency.decimals,
-                                                price: state
-                                                    .amountQuotes[currency]
-                                                    ?.fiatAmount,
-                                                priceAt: state
-                                                    .amountQuotes[currency]
-                                                    ?.fetchedAt,
-                                              ),
-                                          ],
-                                          onEntryChanged: (entry) => context
-                                              .read<SendCubit>()
-                                              .amountEntryChanged(
-                                                sats: entry.sats,
-                                                currencyCode:
-                                                    entry.currencyCode,
-                                                text: entry.text,
-                                                rate: entry.price,
-                                                quotedAt: entry.priceAt,
-                                                isValid: entry.isValid,
-                                                isEdit: entry.isEdit,
-                                              ),
-                                          error: failure?.toTranslated(
-                                            context,
-                                            formattedFrozenBalance:
-                                                frozenBalanceHint,
-                                          ),
-                                          focusNode: _amountFocusNode,
-                                          isMax: state.isMaxSend,
-                                          maxLoading:
-                                              state.isMaxSend &&
-                                              context
-                                                      .read<SendCubit>()
-                                                      .preparedMaxAmountSat ==
-                                                  null,
-                                          maxAmountSat: switch (context
-                                              .read<SendCubit>()
-                                              .preparedMaxAmountSat) {
-                                            final amount? => BigInt.from(
-                                              amount,
-                                            ),
-                                            null => null,
-                                          },
-                                        ),
-                                        if (state.lnurlPayLimits
-                                            case final limits?
-                                            when failure
-                                                is! SendLnurlAmountOutOfBoundsFailure) ...[
-                                          const Gap(8),
-                                          Text(
-                                            context.loc.sendLnurlAmountRange(
-                                              limits.minimumSat,
-                                              limits.maximumSat,
-                                            ),
-                                            style: context.bullType.caption
                                                 .copyWith(
                                                   color: context
                                                       .appColors
                                                       .textMuted,
+                                                  fontWeight: FontWeight.w400,
                                                 ),
                                           ),
-                                        ],
-                                        balanceRow,
-                                      ],
-                                    ),
-                                  if (suggestsInstantPayments)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 6),
-                                      child: BullText(
-                                        context
-                                            .loc
-                                            .sendErrorAmountBelowSwapLimitsBitcoin,
-                                        style: context.bullType.label.copyWith(
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                        color: context.appColors.error,
-                                        maxLines: 3,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  // A plain Liquid payment takes its note on the review, as Bitcoin does.
-                                  if (!_isPlainLiquidPayment(
-                                    state,
-                                    spMode: context.read<SendCubit>().isSpMode,
-                                  )) ...[
-                                    Gap(Device.screen.height * 0.02),
-                                    BullBorderedTile(
-                                      onTap: () => _editNote(context, state),
-                                      padding: _fieldTilePadding,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                BullText(
-                                                  '${context.loc.receiveNote} (optional)',
-                                                  style: context.bullType.body
-                                                      .copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                      ),
-                                                  color: context
-                                                      .appColors
-                                                      .secondary,
-                                                ),
-                                                const Gap(4),
-                                                BullText(
-                                                  state.label.isEmpty
-                                                      ? context
-                                                            .loc
-                                                            .receiveEnterHere
-                                                      : state.label,
-                                                  style: context.bullType.body,
-                                                  maxLines: 4,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ],
+                                          if (failure != null) ...[
+                                            const Gap(8),
+                                            Text(
+                                              failure.toTranslated(
+                                                context,
+                                                formattedFrozenBalance:
+                                                    frozenBalanceHint,
+                                              ),
+                                              style: context.bullType.label
+                                                  .copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
                                             ),
+                                          ],
+                                        ],
+                                      )
+                                    else
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Text(
+                                            context.loc.sendAmount,
+                                            style: context.bullType.body
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                           ),
-                                          BullFieldAction(
-                                            icon: BullIcons.edit,
-                                            label: context.loc.sendEdit,
-                                            onPressed: () =>
-                                                _editNote(context, state),
+                                          const Gap(8),
+                                          BullAmountInput(
+                                            hero: true,
+                                            canonicalUnit: BitcoinUnit.fromCode(
+                                              inputCurrency,
+                                            ),
+                                            amountController: _amountController,
+                                            defaultCurrencyCode:
+                                                state.fiatCurrencyCode,
+                                            currencies: [
+                                              for (final currency
+                                                  in SupportedCurrency.values)
+                                                BullAmountCurrency(
+                                                  code: currency.code,
+                                                  decimals: currency.decimals,
+                                                  price: state
+                                                      .amountQuotes[currency]
+                                                      ?.fiatAmount,
+                                                  priceAt: state
+                                                      .amountQuotes[currency]
+                                                      ?.fetchedAt,
+                                                ),
+                                            ],
+                                            onEntryChanged: (entry) => context
+                                                .read<SendCubit>()
+                                                .amountEntryChanged(
+                                                  sats: entry.sats,
+                                                  currencyCode:
+                                                      entry.currencyCode,
+                                                  text: entry.text,
+                                                  rate: entry.price,
+                                                  quotedAt: entry.priceAt,
+                                                  isValid: entry.isValid,
+                                                  isEdit: entry.isEdit,
+                                                ),
+                                            error: failure?.toTranslated(
+                                              context,
+                                              formattedFrozenBalance:
+                                                  frozenBalanceHint,
+                                            ),
+                                            focusNode: _amountFocusNode,
+                                            isMax: state.isMaxSend,
+                                            maxLoading:
+                                                state.isMaxSend &&
+                                                context
+                                                        .read<SendCubit>()
+                                                        .preparedMaxAmountSat ==
+                                                    null,
+                                            maxAmountSat: switch (context
+                                                .read<SendCubit>()
+                                                .preparedMaxAmountSat) {
+                                              final amount? => BigInt.from(
+                                                amount,
+                                              ),
+                                              null => null,
+                                            },
                                           ),
+                                          if (state.lnurlPayLimits
+                                              case final limits?
+                                              when failure
+                                                  is! SendLnurlAmountOutOfBoundsFailure) ...[
+                                            const Gap(8),
+                                            Text(
+                                              context.loc.sendLnurlAmountRange(
+                                                limits.minimumSat,
+                                                limits.maximumSat,
+                                              ),
+                                              style: context.bullType.caption
+                                                  .copyWith(
+                                                    color: context
+                                                        .appColors
+                                                        .textMuted,
+                                                  ),
+                                            ),
+                                          ],
+                                          balanceRow,
                                         ],
                                       ),
-                                    ),
-                                  ],
-                                  if (state.consolidationRequired) ...[
-                                    const Gap(16),
-                                    BullAlertCard(
-                                      title: context
-                                          .loc
-                                          .consolidationRequiredTitle,
-                                      onTap: () => context.pushNamed(
-                                        ConsolidationRoute.consolidation.name,
-                                        pathParameters: {
-                                          'walletId': selectedWallet.id,
-                                        },
+                                    if (suggestsInstantPayments)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: BullText(
+                                          context
+                                              .loc
+                                              .sendErrorAmountBelowSwapLimitsBitcoin,
+                                          style: context.bullType.label
+                                              .copyWith(
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                          color: context.appColors.error,
+                                          maxLines: 3,
+                                          textAlign: TextAlign.center,
+                                        ),
                                       ),
-                                    ),
+                                    // A plain Liquid payment takes its note on the review, as Bitcoin does.
+                                    if (!_isPlainLiquidPayment(
+                                      state,
+                                      spMode: context
+                                          .read<SendCubit>()
+                                          .isSpMode,
+                                    )) ...[
+                                      Gap(Device.screen.height * 0.02),
+                                      BullListRow(
+                                        title: context.loc.receiveNote,
+                                        subtitle: state.label.isEmpty
+                                            ? null
+                                            : state.label,
+                                        icon: BullIcons.edit,
+                                        density: BullListRowDensity.compact,
+                                        onTap: () => _editNote(context, state),
+                                      ),
+                                    ],
+                                    if (state.consolidationRequired) ...[
+                                      const Gap(16),
+                                      BullNotice(
+                                        body: context
+                                            .loc
+                                            .consolidationRequiredTitle,
+                                        tone: BullNoticeTone.warning,
+                                        onTap: () => context.pushNamed(
+                                          ConsolidationRoute.consolidation.name,
+                                          pathParameters: {
+                                            'walletId': selectedWallet.id,
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                    if (buildError) ...[
+                                      const Gap(16),
+                                      const _SendError(),
+                                    ],
                                   ],
-                                  if (buildError) ...[
-                                    const Gap(16),
-                                    const _SendError(),
-                                  ],
-                                ],
+                                ),
                               ),
                             ),
-                          ),
                           Padding(
                             padding: EdgeInsets.fromLTRB(
-                              16,
+                              BullSpacing.page,
                               8,
-                              16,
+                              BullSpacing.page,
                               math.max(16, Device.screen.height * 0.04),
                             ),
                             child: Column(
@@ -1850,15 +2026,24 @@ class _SendAmountViewState extends State<SendAmountView> {
                               children: [
                                 // Fee, replace-by-fee and coins are chosen
                                 // here, as on the Bitcoin send page.
+                                // One recipient: the amount step ends on From
+                                // and Next (prototype `s-amount`); fees are
+                                // chosen on the recipient step.
                                 if (widget.advancedSettings case final settings?
-                                    when MediaQuery.viewInsetsOf(context)
-                                            .bottom ==
-                                        0) ...[
+                                    when state.showsRecipientAmountList &&
+                                        MediaQuery.viewInsetsOf(context)
+                                                .bottom ==
+                                            0) ...[
+                                  // The recipients are chosen already:
+                                  // the sheet holds fees and coins only.
                                   BullSettingsEntryTile(
                                     label: context.loc.sendAdvancedSettings,
+                                    summary: context
+                                        .loc
+                                        .sendAdvancedSettingsSummaryAmount,
                                     onPressed: settings,
                                   ),
-                                  const Gap(16),
+                                  const Gap(BullSpacing.xs),
                                 ],
                                 SendAmountConfirmButton(
                                   amountController: _amountController,
@@ -1907,7 +2092,9 @@ class SendAmountConfirmButton extends StatelessWidget {
       (SendCubit cubit) => cubit.state.usesRecipientList,
     );
     return BullButton.primary(
-      label: context.loc.sendContinue,
+      // Prototype `s-amount`: the amount step leads on with Next.
+      label: context.loc.sendNext,
+      uppercase: true,
       onPressed:
           (amountConfirmedClicked ||
               creatingSwap ||
@@ -1982,12 +2169,6 @@ class _SendConfirmViewState extends State<SendConfirmView> {
         state.chainSwap != null || (state.lightningOrder != null && !lightning);
     return PaymentReviewPage(
       title: _sendFlowTitle(context),
-      stepLabels: [
-        context.loc.sendRecipient,
-        context.loc.sendAmount,
-        context.loc.sendConfirm,
-      ],
-      stepSemanticLabel: (index, label) => '${index + 1}: $label',
       hero: review.hero(
         onUnitTap: () => setState(() {
           _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
@@ -2106,8 +2287,8 @@ class _ReviewWarnings extends StatelessWidget {
             body: loc.sendHighFeeWarningDescription(
               state.getFeeAsPercentOfAmount().toStringAsFixed(2),
             ),
-            tone: BullNoticeTone.warning,
-            tinted: true,
+            // Prototype `.note`: a red start bar, no fill, no icon.
+            tone: BullNoticeTone.error,
           ),
         if (showProviderFeeWarning && state.showProviderFeeWarning)
           BullNotice(
@@ -2115,22 +2296,21 @@ class _ReviewWarnings extends StatelessWidget {
             body: loc.sendHighProviderFeeWarningDescription(
               state.providerFeePercent.toStringAsFixed(2),
             ),
-            tone: BullNoticeTone.warning,
-            tinted: true,
+            tone: BullNoticeTone.error,
           ),
         if (showSlowPaymentWarning)
           BullNotice(
             title: loc.sendSlowPaymentWarning,
             body: loc.sendSlowPaymentWarningDescription,
+            // Prototype `.note.amber`: an amber start bar, no fill.
             tone: BullNoticeTone.warning,
-            tinted: true,
           ),
         if (state.isUnconfidentialLiquidDestination)
           BullNotice(
             title: loc.sendUnconfidentialLiquidWarning,
             body: loc.sendUnconfidentialLiquidWarningDescription,
+            // Prototype `.note.amber`: an amber start bar, no fill.
             tone: BullNoticeTone.warning,
-            tinted: true,
           ),
       ],
     );
@@ -2715,8 +2895,10 @@ class _RecipientKitAmountState extends State<_RecipientKitAmount> {
     amountController: _controller,
     focusNode: widget.focusNode,
     readOnly: widget.readOnly,
-    // The list header shows the unit once for every row.
+    // The recipient's card draws the field; the list header shows the unit
+    // once for every row.
     showUnit: false,
+    compactBorder: false,
     currencies: [
       for (final currency in SupportedCurrency.values)
         BullAmountCurrency(
@@ -2727,5 +2909,49 @@ class _RecipientKitAmountState extends State<_RecipientKitAmount> {
         ),
     ],
     onEntryChanged: widget.onChanged,
+  );
+}
+
+/// The From row of the amount step (prototype `#s-amount`): a caption row
+/// with the wallet's coin, shared by one and several recipients. Selected
+/// coins or a wallet that cannot be swapped keep it read-only.
+Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
+  final cubit = context.read<SendCubit>();
+  final selected = state.selectedWallet;
+  if (selected == null) return const SizedBox.shrink();
+  final locked =
+      state.usesSelectedInputsOnly || state.selectedBitcoinWallet == null;
+  Widget coin({required bool isLiquid}) => BullIcon(
+    isLiquid ? BullIcons.waterDrop : BullIcons.currencyBitcoin,
+    size: 22,
+    color: isLiquid
+        ? context.appColors.liquidTeal
+        : context.appColors.bitcoinOrange,
+  );
+  final wallets = state.selectableWallets;
+  return BullDropdown<String>(
+    caption: context.loc.sendFrom,
+    value: selected.id,
+    trailing: trailing,
+    items: [
+      if (locked)
+        BullPickerItem(
+          value: selected.id,
+          label: selected.displayLabel(context),
+          leading: coin(isLiquid: selected.isLiquid),
+        )
+      else
+        for (final wallet in wallets)
+          BullPickerItem(
+            value: wallet.id,
+            label: wallet.displayLabel(context),
+            leading: coin(isLiquid: wallet.isLiquid),
+          ),
+    ],
+    onChanged: locked
+        ? null
+        : (id) => cubit.updateSelectedWallet(
+            wallets.firstWhere((wallet) => wallet.id == id),
+          ),
   );
 }

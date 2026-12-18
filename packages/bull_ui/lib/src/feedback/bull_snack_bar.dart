@@ -22,12 +22,16 @@ class BullSnackBar {
 
   /// Show a message toast, optionally with a [leadingIcon] and an action
   /// (`actionLabel` + `onAction`) rendered as a tappable label (e.g. "Undo").
+  ///
+  /// Set [ignorePointer] to true for transient hints (such as a tap countdown)
+  /// that must not intercept continued taps on controls beneath the top bar.
   static void show(
     BuildContext context, {
     required String message,
     IconData? leadingIcon,
     String? actionLabel,
     VoidCallback? onAction,
+    bool ignorePointer = false,
   }) {
     showIn(
       Overlay.of(context, rootOverlay: true),
@@ -35,6 +39,7 @@ class BullSnackBar {
       leadingIcon: leadingIcon,
       actionLabel: actionLabel,
       onAction: onAction,
+      ignorePointer: ignorePointer,
     );
   }
 
@@ -64,6 +69,7 @@ class BullSnackBar {
     IconData? leadingIcon,
     String? actionLabel,
     VoidCallback? onAction,
+    bool ignorePointer = false,
   }) {
     late final OverlayEntry entry;
     entry = _showIn(
@@ -80,6 +86,7 @@ class BullSnackBar {
                 onAction();
               },
       ),
+      ignorePointer: ignorePointer,
     );
     return () {
       if (!identical(_entry, entry)) return;
@@ -99,22 +106,29 @@ class BullSnackBar {
     _showIn(Overlay.of(context, rootOverlay: true), content);
   }
 
-  static OverlayEntry _showIn(OverlayState overlay, Widget content) {
+  static OverlayEntry _showIn(
+    OverlayState overlay,
+    Widget content, {
+    bool ignorePointer = false,
+  }) {
     _disposeEntryImmediate();
     final entry = OverlayEntry(
       builder: (_) => Positioned(
         top: 0,
         left: 16,
         right: 16,
-        child: SafeArea(
-          bottom: false,
-          minimum: const EdgeInsets.only(top: 8),
-          // Size the bubble to its content and centre it, so the trailing
-          // action (e.g. "Undo") hugs the message instead of being stranded at
-          // the far edge of a forced full-width bar.
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: _BullSnackBarWidget(content: content),
+        child: IgnorePointer(
+          ignoring: ignorePointer,
+          child: SafeArea(
+            bottom: false,
+            minimum: const EdgeInsets.only(top: 8),
+            // Size the bubble to its content and centre it, so the trailing
+            // action (e.g. "Undo") hugs the message instead of being stranded at
+            // the far edge of a forced full-width bar.
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: _BullSnackBarWidget(content: content),
+            ),
           ),
         ),
       ),
@@ -197,10 +211,10 @@ class _BullSnackBarContent extends StatelessWidget {
             onTap: onAction,
             child: Text(
               actionLabel!,
-              // Error reads as a warm red on both the light and the dark toast.
+              // Ink, as the message: bold sets it apart, not colour.
               style: context.bullType.body
                   .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(color: colors.error, fontWeight: FontWeight.w700),
+                  .copyWith(color: colors.text, fontWeight: FontWeight.w700),
             ),
           ),
         ],

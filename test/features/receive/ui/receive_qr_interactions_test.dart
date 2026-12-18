@@ -9,13 +9,18 @@ import 'package:receive/receive.dart' show ReceiveWallet;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show ReceiveAddressSheet;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _Receive extends Mock implements ReceiveBloc {}
+class _Receive extends Mock implements ReceiveBloc {
+  // The open "More options" offers earlier notes as suggestions.
+  @override
+  Future<Set<String>> fetchDistinctLabels() async => {};
+}
 
 ReceiveState _state() {
   final wallet = ReceiveWallet(
@@ -58,54 +63,12 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
-  for (final closeWithX in [false, true]) {
-    testWidgets(
-      'enlarged QR preserves payload; ${closeWithX ? 'X' : 'scrim'} closes it',
-      (tester) async {
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final state = _state();
-        final bloc = _Receive();
-        when(() => bloc.state).thenReturn(state);
-        when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
-        await tester.pumpWidget(
-          _app(
-            BlocProvider<ReceiveBloc>.value(
-              value: bloc,
-              child: const Scaffold(body: ReceiveQrContainer()),
-            ),
-          ),
-        );
-        await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
-        await tester.pumpAndSettle();
-        final modal = find.byType(ReceiveEnlargedQrPage);
-        final modalQr = find.descendant(
-          of: modal,
-          matching: find.byType(BullQrCode),
-        );
-        expect(tester.widget<BullQrCode>(modalQr).data, state.paymentRequest);
-        await tester.tapAt(tester.getTopLeft(modalQr) + const Offset(1, 1));
-        await tester.pumpAndSettle();
-        expect(modal, findsOneWidget);
-        if (closeWithX) {
-          await tester.tap(find.byTooltip('Close'));
-        } else {
-          await tester.tapAt(const Offset(10, 100));
-        }
-        await tester.pumpAndSettle();
-        expect(modal, findsNothing);
-      },
-    );
-  }
-
   test(
     'on-chain QR checks draft validity, address owner and Payjoin readiness',
     () {
       final current = _state();
       final preparingPayjoin = current.copyWith(payjoinAttemptSettled: false);
-      expect(preparingPayjoin.canOpenEnlargedQr, isTrue);
+      expect(preparingPayjoin.canShowQr, isTrue);
       expect(preparingPayjoin.displayQrData, isEmpty);
       expect(current.displayQrData, current.qrData);
       for (final state in [
@@ -115,13 +78,13 @@ void main() {
           bitcoinAddress: current.bitcoinAddress!.copyWith(walletId: 'old'),
         ),
       ]) {
-        expect(state.canOpenEnlargedQr, isFalse);
+        expect(state.canShowQr, isFalse);
         expect(state.displayQrData, isEmpty);
       }
     },
   );
 
-  testWidgets('an open enlarged QR waits for live amount confirmation', (
+  testWidgets('closing the amount sheet confirms what was typed', (
     tester,
   ) async {
     final bloc = _Receive();
@@ -133,7 +96,6 @@ void main() {
       inputAmount: '321',
       confirmedAmountSat: 321,
     );
-    final initialData = state.qrData;
     when(() => bloc.state).thenAnswer((_) => state);
     when(() => bloc.stream).thenAnswer((_) => states.stream);
     when(() => bloc.isClosed).thenReturn(false);
@@ -149,73 +111,27 @@ void main() {
         ),
       ),
     );
-    expect(
-      tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
-      initialData,
-    );
+    await tester.pumpAndSettle();
+    // A set amount opens More options with its row: the amount and Edit.
+    // The full-width QR can push the row below the fold.
+    await tester.ensureVisible(find.bySemanticsLabel(RegExp(r'^Edit\b')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Edit\b')));
+    await tester.pumpAndSettle();
+    expect(find.text('Request an amount'), findsOneWidget);
+
+    // Typed, then Done before the field's own pause confirms it.
     state = state.copyWith(inputAmount: '654');
     states.add(state);
     await tester.pump();
-
-    // Tap the normal QR target while the actual amount widget is debouncing.
-    await tester.tap(find.bySemanticsLabel('Enlarge the QR code'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 299));
-    final modal = find.byType(ReceiveEnlargedQrPage);
-    final modalQr = find.descendant(
-      of: modal,
-      matching: find.byType(BullQrCode),
-    );
-    expect(modal, findsOneWidget);
-    final openDialog = tester.element(modal);
-    expect(find.byType(BullQrCode), findsNothing);
-    final dataBeforeConfirmation = tester
-        .widgetList<BullQrCode>(modalQr)
-        .map((qr) => qr.data)
-        .toList();
-    verifyNever(() => bloc.add(const ReceiveAmountConfirmed()));
-
-    await tester.pump(const Duration(milliseconds: 1));
-    await tester.pump();
-    verify(() => bloc.add(const ReceiveAmountConfirmed())).called(1);
-    expect(tester.element(modal), same(openDialog));
-    final dataAfterConfirmation = tester
-        .widgetList<BullQrCode>(modalQr)
-        .map((qr) => qr.data)
-        .toList();
-    expect(
-      [dataBeforeConfirmation, dataAfterConfirmation],
-      [
-        <String>[],
-        [state.qrData],
-      ],
-    );
-    expect(Uri.parse(state.qrData).queryParameters['amount'], '0.00000654');
-  });
-
-  testWidgets('the normal QR opens from its outer tap target', (tester) async {
-    final bloc = _Receive();
-    when(() => bloc.state).thenReturn(_state());
-    when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
-    await tester.pumpWidget(
-      _app(
-        BlocProvider<ReceiveBloc>.value(
-          value: bloc,
-          child: const Scaffold(body: ReceiveQrContainer()),
-        ),
-      ),
-    );
-
-    await tester.tapAt(
-      tester.getTopLeft(find.byType(BullQrCode)) + const Offset(1, 1),
-    );
+    await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
-
-    expect(find.byType(ReceiveEnlargedQrPage), findsOneWidget);
+    verify(() => bloc.add(const ReceiveAmountConfirmed())).called(1);
+    expect(find.text('Request an amount'), findsNothing);
   });
 
   testWidgets(
-    'long press on the real address viewer copies the live amount and message',
+    'the address opens its sheet, whose Copy address takes the request',
     (tester) async {
       final state = _state();
       final bloc = _Receive();
@@ -245,9 +161,33 @@ void main() {
           ),
         ),
       );
-      await tester.longPress(find.byType(AddressViewer));
-      await tester.pump();
-      expect(copied, 'bitcoin:bc1qpublic?amount=0.00025&message=Coffee');
+      const request = 'bitcoin:bc1qpublic?amount=0.00025&message=Coffee';
+      // No copy buttons on the page: the address opens its sheet, which
+      // shows the whole request.
+      expect(find.bySemanticsLabel('Copy link'), findsNothing);
+      await tester.ensureVisible(find.bySemanticsLabel('Address'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Address'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(ReceiveAddressSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.byType(SelectableText)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<SelectableText>(
+              find.descendant(of: sheet, matching: find.byType(SelectableText)),
+            )
+            .data,
+        request,
+      );
+      // Copy takes the request, so the amount is locked, and closes.
+      await tester.tap(find.text('COPY ADDRESS'));
+      await tester.pumpAndSettle();
+      expect(copied, request);
+      expect(sheet, findsNothing);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
     },

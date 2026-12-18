@@ -16,7 +16,7 @@ import 'domain/ark_display_data_port.dart';
 import 'domain/ark_failure.dart';
 
 /// Binds Ark to the app's wallet capabilities. Service lookups happen only
-/// when a callback needs them. The host supplies artwork and navigation.
+/// when a callback needs them. The host supplies the confirmation icon and navigation.
 ArkAppServices arkWalletAppServices(
   GetIt locator, {
   Widget? confirmIcon,

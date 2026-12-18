@@ -59,19 +59,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "თანხა: მაღლიდან დაბლა",
+  "coinsSort": "დალაგება",
+  "coinsSortAmountDesc": "უდიდესი",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "თანხა: დაბლიდან მაღლა",
+  "coinsSortAmountAsc": "უმცირესი",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "თარიღი: უახლესი",
+  "coinsSortDateNew": "უახლესი",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "თარიღი: უძველესი",
+  "coinsSortDateOld": "უძველესი",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -91,7 +92,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "გაყინვის სტატუსი",
+  "coinsFrozenStatus": "სტატუსი",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -153,7 +154,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "გაყინული მონეტები რჩება თქვენს საფულეში, მაგრამ გამორიცხულია დახარჯვისგან მათ გაყინვის გაუქმებამდე.",
+  "coinsFreezeConfirmBody": "გაყინული მონეტები გაგზავნისას არ გამოიყენება. გაყინვა ნებისმიერ დროს მოხსენით.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -212,9 +213,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "გადაასრიალეთ მონეტა გასაყინად · დააჭირეთ ხანგრძლივად მოსანიშნად",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "შეეხეთ მონეტებს მათ ასარჩევად, შემდეგ აირჩიეთ მოქმედება",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "თქვენი მონეტების ჩატვირთვა ვერ მოხერხდა. ჩამოწიეთ განახლებისთვის და სცადეთ ხელახლა.",
   "@coinsErrorLoadFailed": {

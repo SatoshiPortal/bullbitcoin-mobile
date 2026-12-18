@@ -329,14 +329,6 @@ class TransactionHistoryPage extends StatelessWidget {
         ),
       ),
       slivers: [
-        SliverToBoxAdapter(
-          child: BullFadingLinearProgress(
-            trigger: isSyncing,
-            height: 3,
-            backgroundColor: Theme.of(context).colorScheme.secondary,
-            foregroundColor: Theme.of(context).colorScheme.primary,
-          ),
-        ),
         if (failure != null)
           SliverToBoxAdapter(
             child: Padding(
@@ -369,22 +361,36 @@ class TransactionHistoryPage extends StatelessWidget {
         ),
       ],
     );
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        titleSpacing: 0,
-        title: BullTopBar(
-          title: title,
-          onBack: onBack,
-          actionIcon: Icons.file_download,
-          actionTooltip: exportLabel,
-          onAction: onExport,
+    return BullRefreshIndicator.shareProgress(
+      child: Scaffold(
+        appBar: AppBar(
+          forceMaterialTransparency: true,
+          automaticallyImplyLeading: false,
+          titleSpacing: 0,
+          title: BullTopBar(
+            title: title,
+            onBack: onBack,
+            actionIcon: Icons.file_download,
+            actionTooltip: exportLabel,
+            onAction: onExport,
+          ),
+          backgroundColor: context.bull.onPrimary,
+          elevation: 0,
         ),
-        backgroundColor: context.bull.onPrimary,
-        elevation: 0,
+        body: Stack(
+          children: [
+            body,
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: BullFadingLinearProgress(trigger: isSyncing),
+              ),
+            ),
+          ],
+        ),
       ),
-      body: body,
     );
   }
 }

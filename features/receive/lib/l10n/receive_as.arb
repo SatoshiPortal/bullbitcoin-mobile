@@ -87,5 +87,19 @@
   "receiveErrorNoteNotSaved": "আপোনাৰ টোকা সংৰক্ষণ কৰিব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "receiveErrorAddressUnavailable": "গ্ৰহণৰ ঠিকনা প্ৰস্তুত কৰিব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "receiveErrorBroadcastOriginal": "আমি লেনদেনটো প্ৰচাৰ কৰিব নোৱাৰিলোঁ। আপোনাৰ ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
-  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে"
+  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
+  "receiveMoreOptions": "অধিক বিকল্প",
+  "detailsShare": "শ্বেয়াৰ কৰক",
+  "detailsViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
+  "receiveCopyAddress": "ঠিকনা কপি কৰক",
+  "receiveCopyInvoice": "ইনভইচ কপি কৰক",
+  "receiveAmountPrompt": "আপুনি কিমান গ্ৰহণ কৰিব বিচাৰে?",
+  "receiveAddressNumber": "ঠিকনা #{index}",
+  "receiveFewerOptions": "কম বিকল্প",
+  "receiveEdit": "সম্পাদনা",
+  "receiveSwapId": "ছুৱেপ আইডি",
+  "receiveAddAmount": "এটা পৰিমাণ যোগ কৰক",
+  "receiveRequestAmount": "এটা পৰিমাণ অনুৰোধ কৰক",
+  "receiveDone": "হ'ল",
+  "receiveQrCode": "QR ক'ড"
 }

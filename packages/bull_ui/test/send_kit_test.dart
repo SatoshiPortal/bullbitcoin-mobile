@@ -15,11 +15,14 @@ void main() {
         wrapWithTheme(BullFieldAction(label: 'MAX', onPressed: () => taps++)),
       );
       expect(tester.getSize(find.byType(BullFieldAction)), const Size(48, 48));
-      final fill = find.descendant(
-        of: find.byType(BullFieldAction),
-        matching: find.byType(Ink),
+      // Prototype field actions are plain: no filled box behind them.
+      expect(
+        find.descendant(
+          of: find.byType(BullFieldAction),
+          matching: find.byType(Ink),
+        ),
+        findsNothing,
       );
-      expect(tester.getSize(fill), const Size(48, 40));
       expect(
         tester.getSemantics(find.byType(BullFieldAction)),
         matchesSemantics(

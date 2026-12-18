@@ -521,7 +521,6 @@
   "txDetailsFeeDetails": "تفاصيل الرسوم",
   "txDetailsTotalFees": "مجموع الرسوم",
   "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
-  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
   "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
   "transactionLabelServerNetworkFees": "شبكة السيرفر",
   "transactionDetailLabelTransferFee": "رسوم المبادلة",
@@ -537,5 +536,14 @@
   "sendReviewTotalOutputs": "إجمالي المخرجات",
   "sendReviewInput": "المدخل {number}",
   "sendReviewOutput": "المخرج {number}",
-  "sendReviewChange": "الباقي"
+  "sendReviewChange": "الباقي",
+  "sendToOneOfMyWallets": "أرسل إلى إحدى محافظي",
+  "sendAdvancedSettingsSummary": "رسوم الشبكة، الاستبدال بالرسوم، عدة مستلمين، العملات",
+  "sendAdvancedSettingsSummaryAmount": "رسوم الشبكة، الاستبدال بالرسوم، العملات",
+  "sendMultipleRecipientsCaption": "ادفع لعدة عناوين في معاملة واحدة",
+  "sendCoinsInsteadCaption": "اختر العملات التي ستُنفق",
+  "sendUseThisFee": "استخدم هذه الرسوم",
+  "sendAvailableAmount": "{amount} متاح",
+  "sendToRecipient": "إلى {recipient}",
+  "sendNext": "التالي"
 }

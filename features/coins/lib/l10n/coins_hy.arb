@@ -55,19 +55,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Գումար՝ բարձրից ցածր",
+  "coinsSort": "Դասավորել",
+  "coinsSortAmountDesc": "Մեծագույն",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Գումար՝ ցածրից բարձր",
+  "coinsSortAmountAsc": "Փոքրագույն",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Ամսաթիվ՝ նորագույն",
+  "coinsSortDateNew": "Նորագույն",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Ամսաթիվ՝ հնագույն",
+  "coinsSortDateOld": "Հնագույն",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -87,7 +88,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Սառեցման կարգավիճակ",
+  "coinsFrozenStatus": "Կարգավիճակ",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -149,7 +150,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Սառեցված մետաղադրամները մնում են ձեր դրամապանակում, սակայն բացառվում են ծախսելուց, մինչև դրանք ապասառեցնեք։",
+  "coinsFreezeConfirmBody": "Սառեցված մետաղադրամները ուղարկելիս չեն օգտագործվում։ Ապասառեցրեք ցանկացած պահի։",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -208,9 +209,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Սահեցրեք մետաղադրամը՝ սառեցնելու համար · երկար սեղմեք՝ ընտրելու համար",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Հպեք մետաղադրամներին՝ դրանք ընտրելու համար, ապա ընտրեք գործողություն",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Չհաջողվեց բեռնել ձեր մետաղադրամները։ Քաշեք՝ թարմացնելու և կրկին փորձելու համար։",
   "@coinsErrorLoadFailed": {

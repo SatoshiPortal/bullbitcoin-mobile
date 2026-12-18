@@ -25,34 +25,34 @@ const _initial = PinCodeSettingState(
 
 void main() {
   for (final theme in [Brightness.light, Brightness.dark]) {
-    for (final status in [
-      PinCodeSettingStatus.initializing,
-      PinCodeSettingStatus.success,
-    ]) {
-      testWidgets('PIN progress ${status.name} in ${theme.name}', (
+    testWidgets('PIN initializing shows layout shimmer in ${theme.name}', (
+      tester,
+    ) async {
+      final loc = await _showProgress(
         tester,
-      ) async {
-        final loc = await _showProgress(
-          tester,
-          theme,
-          initialState: _initial.copyWith(status: status),
-        );
-        final initializing = status == PinCodeSettingStatus.initializing;
-        expect(
-          find.text(initializing ? loc.pinCodeLoading : loc.pinCodeProcessing),
-          findsOneWidget,
-        );
-        expect(
-          find.text(
-            initializing ? loc.pinCodeCheckingStatus : loc.pinCodeSettingUp,
-          ),
-          findsOneWidget,
-        );
-        final loader = find.byType(BullLoader);
-        expect(tester.getSize(loader), const Size.square(BullLoader.largeSize));
-        expect(find.byType(BullButton), findsNothing);
-      });
-    }
+        theme,
+        initialState: _initial.copyWith(
+          status: PinCodeSettingStatus.initializing,
+        ),
+      );
+      expect(find.text(loc.pinCodeSecurityPinTitle), findsOneWidget);
+      expect(find.byType(BullPinEntryShimmer), findsOneWidget);
+      expect(find.byType(BullLoader), findsNothing);
+      expect(find.byType(BullButton), findsNothing);
+    });
+
+    testWidgets('PIN progress success in ${theme.name}', (tester) async {
+      final loc = await _showProgress(
+        tester,
+        theme,
+        initialState: _initial.copyWith(status: PinCodeSettingStatus.success),
+      );
+      expect(find.text(loc.pinCodeProcessing), findsOneWidget);
+      expect(find.text(loc.pinCodeSettingUp), findsOneWidget);
+      final loader = find.byType(BullLoader);
+      expect(tester.getSize(loader), const Size.square(BullLoader.largeSize));
+      expect(find.byType(BullButton), findsNothing);
+    });
   }
 
   testWidgets('PIN setting failure returns with the translated message', (

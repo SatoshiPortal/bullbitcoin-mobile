@@ -782,16 +782,6 @@
       }
     }
   },
-  "sendRecipientAddressNumber": "Recipient {number} address",
-  "@sendRecipientAddressNumber": {
-    "description": "Numbered address-field heading in the multi-recipient form",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "sendToRecipientNumber": "To {number}",
   "@sendToRecipientNumber": {
     "description": "Numbered recipient destination label on transaction confirmation",
@@ -858,8 +848,6 @@
   "@sendRemoveOtherRecipientsMessage": {},
   "sendToMyWallet": "Send to my wallet",
   "@sendToMyWallet": {},
-  "sendMyWalletAddressHint": "A new receive address of the chosen wallet is used.",
-  "@sendMyWalletAddressHint": {},
   "sendLiquidUnavailable": "Liquid is not available for multiple recipients",
   "@sendLiquidUnavailable": {},
   "sendLightningInvoice": "Lightning invoice",
@@ -1011,6 +999,32 @@
   "@sendEdit": {},
   "sendClose": "Close",
   "@sendClose": {},
+  "sendReviewSendNetworkFee": "Send network fee",
+  "@sendReviewSendNetworkFee": {
+    "description": "Swap fee details: the network fee of the transaction that funds the swap"
+  },
+  "sendReviewTotalFee": "Total fee",
+  "@sendReviewTotalFee": {
+    "description": "Swap fee details: the sum of the fees"
+  },
+  "sendReviewSwapFeeExplanation": "Taken from the amount sent: {debit} leave {wallet}, the invoice gets {amount}.",
+  "@sendReviewSwapFeeExplanation": {
+    "description": "Swap fee details for paying a Lightning invoice: what leaves the wallet and what the invoice receives",
+    "placeholders": {
+      "debit": {
+        "type": "String",
+        "example": "50,412 sats"
+      },
+      "wallet": {
+        "type": "String",
+        "example": "Bitcoin"
+      },
+      "amount": {
+        "type": "String",
+        "example": "50,000 sats"
+      }
+    }
+  },
   "sendBack": "Back",
   "@sendBack": {},
   "sendBalance": "Balance",
@@ -1122,10 +1136,6 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
-  "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
-  },
   "transactionLabelReceiveNetworkFee": "Receive network fee",
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
@@ -1207,5 +1217,51 @@
   "sendReviewOrderNumber": "Order number",
   "@sendReviewOrderNumber": {
     "description": "Exchange order reference in Send review"
+  },
+  "sendToOneOfMyWallets": "Send to one of my wallets",
+  "@sendToOneOfMyWallets": {
+    "description": "Row on the recipient step that pays a new address of one of the user's own wallets"
+  },
+  "sendAdvancedSettingsSummary": "Network fee, Replace-by-fee, Multiple recipients, coins",
+  "sendAdvancedSettingsSummaryAmount": "Network fee, Replace-by-fee, coins",
+  "@sendAdvancedSettingsSummary": {
+    "description": "What the Advanced settings of Send hold, under its row"
+  },
+  "@sendAdvancedSettingsSummaryAmount": {
+    "description": "Advanced settings summary on the amount step of several recipients, where Multiple recipients is no longer offered"
+  },
+  "sendMultipleRecipientsCaption": "Pay several addresses in one transaction",
+  "@sendMultipleRecipientsCaption": {
+    "description": "Caption under the Multiple recipients switch"
+  },
+  "sendCoinsInsteadCaption": "Pick the coins to spend",
+  "@sendCoinsInsteadCaption": {
+    "description": "Caption under Send UTXOs instead"
+  },
+  "sendUseThisFee": "Use this fee",
+  "@sendUseThisFee": {
+    "description": "Button on the custom network fee screen that applies the entered fee"
+  },
+  "sendAvailableAmount": "{amount} available",
+  "@sendAvailableAmount": {
+    "description": "Spendable balance under the amount on the send amount step, before the Max link",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendToRecipient": "To {recipient}",
+  "@sendToRecipient": {
+    "description": "Line at the top of the send amount step naming the shortened recipient",
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "sendNext": "Next",
+  "@sendNext": {
+    "description": "Button that leaves the send amount step for the review"
   }
 }

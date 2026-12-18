@@ -533,6 +533,20 @@ void main() {
       expect(searchSettings(_frenchItems(), 'zzz'), isEmpty);
     });
 
+    test('finds amount input by both current and legacy titles', () {
+      for (final query in ['Amount input', 'Default amount input']) {
+        expect(
+          searchSettings(_englishItems(), query).map((item) => item.id),
+          contains(SettingsItemId.amountInput),
+          reason: query,
+        );
+      }
+      expect(
+        searchSettings(_frenchItems(), 'Saisie montant').map((item) => item.id),
+        contains(SettingsItemId.amountInput),
+      );
+    });
+
     // Some items exist only on some networks (Ark is regtest only), so the registry is the union over every network.
     test('every item id has one authoritative registry entry', () {
       final ids = <SettingsItemId>{};

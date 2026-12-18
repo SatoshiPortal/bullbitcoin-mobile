@@ -9,6 +9,7 @@ import 'package:atlas/frames/pages/ark_frame.dart';
 import 'package:atlas/frames/pages/ark_receive_frame.dart';
 import 'package:atlas/frames/pages/autoswap_settings_frame.dart';
 import 'package:atlas/frames/pages/backup_data_frame.dart';
+import 'package:atlas/frames/pages/backup_encrypted_vault_frame.dart';
 import 'package:atlas/frames/pages/backup_options_frame.dart';
 import 'package:atlas/frames/pages/backup_physical_test_frame.dart';
 import 'package:atlas/frames/pages/backup_recoverbull_frame.dart';
@@ -206,6 +207,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'exchange-settings': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-statistics': (entry) => ExchangeStatisticsFrame(entry: entry),
   'backup-settings': (entry) => BackupSettingsFrame(entry: entry),
+  'backup-encrypted-vault': (entry) => BackupEncryptedVaultFrame(entry: entry),
   'backup-data-backup': (entry) => BackupDataFrame(entry: entry),
   'backup-recoverbull': (entry) => BackupRecoverBullFrame(entry: entry),
   'backup-seed-viewer': (entry) => BackupSeedViewerFrame(entry: entry),

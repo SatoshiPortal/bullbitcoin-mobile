@@ -528,7 +528,6 @@
   "txDetailsFeeDetails": "ফির বিবরণ",
   "txDetailsTotalFees": "মোট ফি",
   "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
-  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
   "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
   "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
   "transactionDetailLabelTransferFee": "সোয়াপ ফি",
@@ -544,5 +543,14 @@
   "sendReviewTotalOutputs": "মোট আউটপুট",
   "sendReviewInput": "ইনপুট {number}",
   "sendReviewOutput": "আউটপুট {number}",
-  "sendReviewChange": "ফেরত অর্থ"
+  "sendReviewChange": "ফেরত অর্থ",
+  "sendToOneOfMyWallets": "আমার একটি ওয়ালেটে পাঠান",
+  "sendAdvancedSettingsSummary": "নেটওয়ার্ক ফি, Replace-by-fee, একাধিক প্রাপক, কয়েন",
+  "sendAdvancedSettingsSummaryAmount": "নেটওয়ার্ক ফি, Replace-by-fee, কয়েন",
+  "sendMultipleRecipientsCaption": "একটি লেনদেনে একাধিক ঠিকানায় পেমেন্ট করুন",
+  "sendCoinsInsteadCaption": "খরচ করার কয়েন বেছে নিন",
+  "sendUseThisFee": "এই ফি ব্যবহার করুন",
+  "sendAvailableAmount": "{amount} উপলব্ধ",
+  "sendToRecipient": "{recipient}-কে",
+  "sendNext": "পরবর্তী"
 }

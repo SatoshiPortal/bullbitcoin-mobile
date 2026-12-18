@@ -164,6 +164,21 @@ final class SendReview {
     };
     final fee = amounts.fee;
     final debit = amounts.debit;
+    // A swap's fee sheet (prototype `s-review-busy-fees`).
+    final swapFees =
+        fee != null && (state.lightningSwap != null || state.chainSwap != null);
+    final recipient = amounts.recipient;
+    final swapExplanation =
+        state.lightningSwap == null ||
+            debit == null ||
+            recipient == null ||
+            wallet == null
+        ? null
+        : loc.sendReviewSwapFeeExplanation(
+            money.sats(debit),
+            wallet.displayLabel(context),
+            money.sats(recipient),
+          );
     final note = state.label;
     final unavailable = state.buildingTransaction || state.signingTransaction
         ? null
@@ -268,12 +283,15 @@ final class SendReview {
                 total: (
                   label: amounts.estimated
                       ? loc.sendReviewEstimatedFees
+                      : swapFees
+                      ? loc.sendReviewTotalFee
                       : loc.txDetailsTotalFees,
                   value: money.sats(fee, sign: BullAmountSign.debit),
                 ),
                 explanation: amounts.estimated
                     ? loc.sendReviewPayjoinEstimate
-                    : loc.txDetailsFeeExplanation,
+                    : swapExplanation ?? loc.txDetailsFeeExplanation,
+                closeLabel: swapFees ? loc.sendClose : null,
               ),
         approximate: amounts.estimated && !money.hidden,
         detail: feeDetail,
@@ -293,6 +311,7 @@ final class SendReview {
             ? unavailable
             : '${amounts.estimated && !money.hidden ? '≈ ' : ''}${money.sats(debit, sign: BullAmountSign.debit)}',
         detail: debit == null ? null : _fiat(debit),
+        emphasized: true,
       ),
     ];
   }
@@ -312,7 +331,7 @@ final class SendReview {
     final loc = context.loc;
     return switch (kind) {
       ReviewFeeKind.network => loc.sendNetworkFees,
-      ReviewFeeKind.lockup => loc.txDetailsLockupNetworkFee,
+      ReviewFeeKind.lockup => loc.sendReviewSendNetworkFee,
       ReviewFeeKind.claim => loc.transactionLabelReceiveNetworkFee,
       ReviewFeeKind.server => loc.transactionLabelServerNetworkFees,
       ReviewFeeKind.service => loc.transactionDetailLabelTransferFee,

@@ -23,8 +23,10 @@ import 'presentation/bloc/test_wallet_backup_bloc.dart';
 import 'presentation/cubit/backup_settings_cubit.dart';
 import 'views/backup_options_view.dart';
 import 'views/backup_settings_view.dart';
+import 'views/encrypted_vault_view.dart';
 
 const _statusRoute = 'backupSettings';
+const _encryptedVaultRoute = 'encryptedVault';
 const _optionsRoute = 'backupOptions';
 const _physicalRoute = 'testPhysicalBackupFlow';
 const _dataBackupRoute = 'dataBackup';
@@ -100,6 +102,22 @@ final class BackupsFeature {
           ),
         ),
         routes: [
+          GoRoute(
+            name: _encryptedVaultRoute,
+            path: 'encrypted-vault',
+            builder: (context, _) => BlocProvider(
+              create: (_) => BackupSettingsCubit(
+                ReadBackupStatusUsecase(
+                  inventory(),
+                  environment(),
+                  (network, fingerprint) =>
+                      records(network).projection(fingerprint),
+                  vaultStatus,
+                ),
+              )..checkBackupStatus(),
+              child: const EncryptedVaultView(),
+            ),
+          ),
           if (dataBackup != null)
             GoRoute(
               name: _dataBackupRoute,
@@ -210,6 +228,9 @@ abstract final class BackupsNavigation {
 
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(_statusRoute);
+
+  static Future<void> openEncryptedVault(BuildContext context) =>
+      context.pushNamed<void>(_encryptedVaultRoute);
 
   static Future<void> start(BuildContext context) =>
       context.pushNamed<void>(_optionsRoute, extra: _BackupIntent.start);

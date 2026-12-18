@@ -94,6 +94,9 @@ void main() {
           null,
         ),
       );
+      // The full-width QR can push the tile below the fold.
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
       await tester.tap(tile);
       await tester.pump();
       expect(copied, [

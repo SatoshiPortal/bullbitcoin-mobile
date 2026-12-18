@@ -261,9 +261,9 @@ const settingsCatalogue = [
   ),
   SettingsCatalogueEntry(
     'settings-app',
-    'Default amount input',
+    'Amount input',
     Icons.calculate_outlined,
-    'enter amounts in',
+    'default amount input|enter amounts in',
     sections: _general,
   ),
   SettingsCatalogueEntry(

@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "राशि: अधिक से कम",
+  "coinsSort": "क्रम",
+  "coinsSortAmountDesc": "सबसे बड़े",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "राशि: कम से अधिक",
+  "coinsSortAmountAsc": "सबसे छोटे",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "तिथि: नवीनतम",
+  "coinsSortDateNew": "नवीनतम",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "तिथि: सबसे पुराना",
+  "coinsSortDateOld": "सबसे पुराने",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "फ्रोज़न स्थिति",
+  "coinsFrozenStatus": "स्थिति",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "फ्रोज़न कॉइन आपके वॉलेट में रहते हैं लेकिन जब तक आप उन्हें अनफ्रीज़ नहीं करते, तब तक खर्च से बाहर रहते हैं।",
+  "coinsFreezeConfirmBody": "भेजते समय फ़्रीज़ किए गए कॉइन इस्तेमाल नहीं होते। कभी भी अनफ़्रीज़ करें।",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "फ्रीज़ करने के लिए कॉइन को स्वाइप करें · चुनने के लिए लॉन्ग-प्रेस करें",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "चुनने के लिए कॉइन पर टैप करें, फिर कोई कार्रवाई चुनें",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "आपके कॉइन लोड नहीं हो सके। पुनः प्रयास करने के लिए पुल टू रिफ्रेश करें।",
   "@coinsErrorLoadFailed": {

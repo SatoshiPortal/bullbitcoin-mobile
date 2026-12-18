@@ -129,6 +129,9 @@ void main() {
       tester.element(find.byType(SpReceiveView)),
     ).closeButtonLabel;
     final close = find.widgetWithText(BullViewerActionButton, closeLabel);
+    // The full-width QR can push the address below the fold.
+    await tester.ensureVisible(find.text(address));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(address));
     await tester.pumpAndSettle();
     expect(preview, findsOneWidget);

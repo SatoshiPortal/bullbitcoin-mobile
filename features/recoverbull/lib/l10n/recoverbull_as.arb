@@ -150,7 +150,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull বেকআপ ফাইল বৈধ নহয়",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull বেকআপ ফাইল বৈধ নহয়",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -248,7 +248,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "আপুনি এটা কাষ্টম Recoverbull চাৰ্ভাৰ ব্যৱহাৰ কৰি আছে। নিশ্চিত কৰক যে আপুনি এই চাৰ্ভাৰক বিশ্বাস কৰে।",
+  "recoverbullServerCustomWarning": "আপুনি এটা কাষ্টম RecoverBull চাৰ্ভাৰ ব্যৱহাৰ কৰি আছে। নিশ্চিত কৰক যে আপুনি এই চাৰ্ভাৰক বিশ্বাস কৰে।",
   "recoverbullTestRecovery": "পুনৰুদ্ধাৰ পৰীক্ষা কৰক",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -258,7 +258,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull ছেটিংছ",
+  "recoverbullSettingsTitle": "RecoverBull ছেটিংছ",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
@@ -292,7 +292,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull ৰ বিষয়ে অধিক জানক",
+  "recoverbullLearnMore": "RecoverBull ৰ বিষয়ে অধিক জানক",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive-ৰ পৰা vault মচিবলৈ বিফল হৈছে",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
@@ -417,7 +417,7 @@
   "recoverbullMonitoringDisableCancel": "বাতিল কৰক",
   "recoverbullMonitoringServerUnsupported": "এই ছাৰ্ভাৰে প্ৰচেষ্টাৰ নিৰীক্ষণ সমৰ্থন নকৰে। আপুনি এতিয়াও ভল্টৰ বেকআপ ল’ব আৰু পুনৰুদ্ধাৰ কৰিব পাৰে।",
   "recoverbullTemporaryStorageNotice": "এতিয়া ছেটিংছ আৰু বেকআপৰ যাচাই সংৰক্ষণ কৰিব নোৱাৰি। আপুনি এতিয়াও ছাৰ্ভাৰ অনুমোদন কৰি ভল্ট পুনৰুদ্ধাৰ কৰিব পাৰে।",
-  "recoverbullVaultRecoveryTitle": "Recoverbull vault পুনৰুদ্ধাৰ",
+  "recoverbullVaultRecoveryTitle": "RecoverBull vault পুনৰুদ্ধাৰ",
   "recoverbullGoogleDriveErrorDisplay": "ত্ৰুটি: {error}",
   "@recoverbullGoogleDriveErrorDisplay": {
     "description": "Error message display format",
@@ -502,7 +502,7 @@
   "@recoverbullSelectCustomLocationError": {
     "description": "Error when file selection from custom location fails"
   },
-  "recoverbullRecoveryTitle": "Recoverbull vault পুনৰুদ্ধাৰ",
+  "recoverbullRecoveryTitle": "RecoverBull vault পুনৰুদ্ধাৰ",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
