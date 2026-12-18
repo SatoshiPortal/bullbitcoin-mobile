@@ -53,6 +53,7 @@ Widget spActivityItem(
     status: status,
     onTap: onTap,
   ),
+  key: ValueKey(id),
   title: title,
   showFailedAmountSign: direction == TransactionHistoryDirection.outgoing,
   onStatusTap: onOpenValidation,
