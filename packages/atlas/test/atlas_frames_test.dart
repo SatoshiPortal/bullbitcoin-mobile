@@ -174,10 +174,10 @@ void main() {
     );
     expect(progress, findsOneWidget);
     expect(find.byType(TransactionHistoryRow), findsNothing);
-    expect(
-      tester.widget<IconButton>(find.byTooltip('Filters')).onPressed,
-      isNull,
+    final filter = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'Filters',
     );
+    expect(tester.widget<IconButton>(filter).onPressed, isNull);
   });
 
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
