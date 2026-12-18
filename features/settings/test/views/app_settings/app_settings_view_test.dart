@@ -240,7 +240,7 @@ void main() {
         'Bitcoin unit',
         'Amount input',
         'Shortcuts',
-        'Security PIN',
+        'PIN',
         'Screen Privacy',
         'Tor',
         'Permissions',

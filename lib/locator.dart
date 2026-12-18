@@ -503,6 +503,7 @@ class AppLocator {
           label: SettingsLocalizations.of(context).onboardingBullBitcoin,
           onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
+        onLogoRemainingTaps: Settings.notifySuperuserCountdown,
         connectivity: locator.isRegistered<OnionSetup>()
             ? _onboardingConnectivity(
                 locator<OnionSetup>(),

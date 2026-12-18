@@ -21,6 +21,7 @@ class BullLaunchShell extends StatelessWidget {
     required this.headline,
     required this.footer,
     this.logoActivation,
+    this.onLogoRemainingTaps,
   });
 
   /// Brand glyph (or a control wrapping it, such as a seven-tap unlocker).
@@ -28,6 +29,9 @@ class BullLaunchShell extends StatelessWidget {
 
   /// Optional named tap target placed over the glyph without sizing the headline.
   final ({String label, VoidCallback onActivated})? logoActivation;
+
+  /// Optional countdown callback starting on the 4th tap of [logoActivation].
+  final ValueChanged<int>? onLogoRemainingTaps;
 
   /// Wordmark shown in Bebas Neue, uppercased, one word per line (announced
   /// in its original casing).
@@ -72,6 +76,7 @@ class BullLaunchShell extends StatelessWidget {
                     child: BullSevenTapAction(
                       label: activation.label,
                       onActivated: activation.onActivated,
+                      onRemainingTaps: onLogoRemainingTaps,
                       child: const SizedBox.square(dimension: BullSpacing.xxl),
                     ),
                   ),

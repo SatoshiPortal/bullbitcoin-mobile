@@ -136,7 +136,7 @@
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
-  "settingsSecurityPinTitle": "নিরাপত্তা PIN",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },

@@ -37,6 +37,7 @@ final class OnboardingFeature {
     required ImportFeature walletImport,
     required void Function(BuildContext) onWalletReady,
     OnboardingLogoActivation? logoActivation,
+    void Function(BuildContext, int remaining)? onLogoRemainingTaps,
     OnboardingConnectivity? connectivity,
   }) => mountOnboardingRoutes(
     createWallet: CreateOnboardingWalletUsecase(defaultWallets: defaultWallets)
@@ -49,6 +50,7 @@ final class OnboardingFeature {
     walletImport: walletImport,
     onWalletReady: onWalletReady,
     logoActivation: logoActivation,
+    onLogoRemainingTaps: onLogoRemainingTaps,
     connectivity: connectivity,
   );
 
@@ -84,12 +86,14 @@ OnboardingFeature mountOnboardingRoutes({
   required ImportFeature walletImport,
   required void Function(BuildContext) onWalletReady,
   OnboardingLogoActivation? logoActivation,
+  void Function(BuildContext, int remaining)? onLogoRemainingTaps,
   OnboardingConnectivity? connectivity,
 }) {
   final shellNavigatorKey = GlobalKey<NavigatorState>();
   Widget splash(bool loading) => OnboardingSplash(
     loading: loading,
     logoActivation: logoActivation,
+    onLogoRemainingTaps: onLogoRemainingTaps,
     connectivity: connectivity,
   );
 

@@ -78,6 +78,18 @@ class Settings {
     );
   }
 
+  /// Announces remaining taps from the 4th tap toward toggling superuser mode.
+  static void notifySuperuserCountdown(BuildContext context, int remaining) {
+    final isSuperuser =
+        context.read<SettingsCubit>().state.isSuperuser ?? false;
+    BullSnackBar.show(
+      context,
+      message: isSuperuser
+          ? context.loc.settingsSuperuserDisableCountdown(remaining)
+          : context.loc.settingsSuperuserUnlockCountdown(remaining),
+    );
+  }
+
   /// Captures the active environment when a new account journey starts.
   static NetworkEnv? networkOf(BuildContext context) => context.select(
     (SettingsCubit cubit) => cubit.state.environment?.networkEnv,
@@ -375,11 +387,11 @@ class Settings {
           child: PermissionsView(
             backgroundTasksAvailable: backgroundSyncAvailable,
             consents: const [
+              ErrorReportingSetting(contentPadding: null),
               StatisticsConsentSwitch(
                 showRestartNotice: true,
                 contentPadding: null,
               ),
-              ErrorReportingSetting(contentPadding: null),
             ],
           ),
         ),

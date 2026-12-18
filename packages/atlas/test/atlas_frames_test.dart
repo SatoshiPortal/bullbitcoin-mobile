@@ -2986,7 +2986,7 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.tap(find.text('App version: 27.01.0'));
+    await tester.longPress(find.text('27.01.0'));
     expect(clipboard.single.arguments, {'text': '27.01.0'});
 
     await tester.tap(find.text('Status'));
@@ -3658,7 +3658,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(row).dy,
-        lessThan(
+        greaterThan(
           tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy,
         ),
       );
@@ -3760,7 +3760,7 @@ void main() {
     (
       'settings-permissions',
       [
-        'Permissions',
+        'PERMISSIONS',
         'Share usage statistics',
         'Send error reports',
         'Background Tasks',

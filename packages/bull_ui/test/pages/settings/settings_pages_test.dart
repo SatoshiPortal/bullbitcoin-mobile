@@ -161,7 +161,7 @@ void main() {
     await tester.tap(switches.first);
     await tester.tap(switches.last);
     await tester.tap(find.bySemanticsLabel('Open system settings'));
-    expect((background, notification, opened), (false, true, true));
+    expect((notification, background, opened), (true, false, true));
     await _checkTargets(tester);
   });
 

@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'settings_list_page.dart';
+
 class PermissionConsentRow extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -21,11 +23,14 @@ class PermissionConsentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: BullSettingsEntryItem(
+    child: BullListRow(
       icon: icon,
       title: title,
       subtitle: subtitle,
-      contentPadding: contentPadding,
+      density: BullListRowDensity.tall,
+      padding:
+          contentPadding ??
+          const EdgeInsetsDirectional.symmetric(vertical: BullSpacing.sm),
       trailing: BullSwitch(value: value, onChanged: onChanged),
     ),
   );
@@ -46,20 +51,19 @@ class PermissionsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
-    ),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [...consents, ?backgroundTasks],
+  Widget build(BuildContext context) => SettingsListPage(
+    onBack: onBack,
+    title: title,
+    rows: [
+      ?backgroundTasks,
+      if (backgroundTasks != null && consents.isNotEmpty)
+        Divider(
+          height: BullSizes.borderHairline,
+          thickness: BullSizes.borderHairline,
+          color: context.bull.outlineVariant,
         ),
-      ),
-    ),
+      if (consents.isNotEmpty) BullListGroup(children: consents),
+    ],
   );
 }
 
@@ -93,47 +97,55 @@ class BackgroundPermissionsSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      MergeSemantics(
-        child: BullSettingsEntryItem(
-          icon: Icons.sync,
-          title: backgroundTitle,
-          trailing: BullSwitch(value: enabled, onChanged: onBackgroundChanged),
-        ),
+      BullListGroup(
+        children: [
+          MergeSemantics(
+            child: BullListRow(
+              icon: Icons.notifications_none,
+              title: notificationsTitle,
+              trailing: BullSwitch(
+                value: allowed,
+                onChanged: onNotificationsChanged,
+              ),
+            ),
+          ),
+          MergeSemantics(
+            child: BullListRow(
+              icon: Icons.sync,
+              title: backgroundTitle,
+              trailing: BullSwitch(
+                value: enabled,
+                onChanged: onBackgroundChanged,
+              ),
+            ),
+          ),
+        ],
       ),
-      if (enabled) ...[
-        MergeSemantics(
-          child: BullSettingsEntryItem(
-            icon: Icons.notifications_none,
-            title: notificationsTitle,
-            trailing: BullSwitch(
-              value: allowed,
-              onChanged: onNotificationsChanged,
-            ),
+      if (blockedMessage case final message?)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BullInfoBar(
+                tone: BullInfoTone.warning,
+                icon: Icons.notifications_off_outlined,
+                message: message,
+              ),
+              const Gap(BullSpacing.sm),
+              BullButton.secondary(
+                label: openSettingsLabel,
+                onPressed: onOpenSettings,
+              ),
+            ],
           ),
         ),
-        if (blockedMessage case final message?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BullInfoBar(
-                  tone: BullInfoTone.warning,
-                  icon: Icons.notifications_off_outlined,
-                  message: message,
-                ),
-                const SizedBox(height: 16),
-                BullButton.secondary(
-                  label: openSettingsLabel,
-                  onPressed: onOpenSettings,
-                ),
-              ],
-            ),
-          ),
-      ],
       if (error case final message?) ...[
-        const SizedBox(height: 16),
-        Text(message),
+        const Gap(BullSpacing.sm),
+        Text(
+          message,
+          style: context.bullType.body.copyWith(color: context.bull.error),
+        ),
       ],
     ],
   );

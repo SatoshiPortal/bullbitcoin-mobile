@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,10 +43,9 @@ class SettingsHubPage extends StatelessWidget {
     this.appVersionLabel,
     this.onCopyVersion,
     this.copyVersionLabel,
-  }) : assert(
-         appVersion == null || appVersionLabel != null,
-         'The version line needs its label',
-       );
+    this.onSevenTapVersion,
+    this.onRemainingTapsVersion,
+  });
 
   /// Screen title.
   final String title;
@@ -70,11 +71,18 @@ class SettingsHubPage extends StatelessWidget {
   final VoidCallback? onCopyVersion;
   final String? copyVersionLabel;
 
+  /// Activated after seven rapid taps on the version footer (e.g. superuser).
+  final VoidCallback? onSevenTapVersion;
+
+  /// Called with remaining taps (3, 2, 1) starting from the 4th rapid tap.
+  final ValueChanged<int>? onRemainingTapsVersion;
+
   @override
   Widget build(BuildContext context) {
     final version = appVersion;
-    final label = appVersionLabel;
     final onCopy = onCopyVersion;
+    final onSevenTap = onSevenTapVersion;
+    final onRemainingTaps = onRemainingTapsVersion;
     final rows = <Widget>[];
     for (final entry in entries) {
       final warningColor = entry.isSuperuser ? context.bull.error : null;
@@ -114,7 +122,7 @@ class SettingsHubPage extends StatelessWidget {
       onSearch: onSearch,
       searchLabel: searchHint,
       rows: [if (rows.isNotEmpty) BullListGroup(children: rows)],
-      footer: version == null || label == null
+      footer: version == null
           ? null
           : BottomAppBar(
               height: 72,
@@ -123,31 +131,86 @@ class SettingsHubPage extends StatelessWidget {
               child: SafeArea(
                 child: Align(
                   alignment: Alignment.topCenter,
-                  child: onCopy == null
+                  child: onCopy == null && onSevenTap == null
                       ? Text(
-                          '$label$version',
+                          version,
                           style: context.bullType.caption.copyWith(
                             color: context.bull.textMuted,
                           ),
                         )
-                      : TextButton.icon(
-                          onPressed: onCopy,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, BullSizes.touchTarget),
-                            foregroundColor: context.bull.textMuted,
-                            textStyle: context.bullType.caption,
-                          ),
-                          icon: const Icon(Icons.copy_outlined, size: 16),
-                          label: Text(
-                            '$label$version',
-                            semanticsLabel: copyVersionLabel == null
-                                ? null
-                                : '$copyVersionLabel, $version',
-                          ),
+                      : _VersionFooterButton(
+                          version: version,
+                          copyVersionLabel: copyVersionLabel,
+                          onCopy: onCopy,
+                          onSevenTap: onSevenTap,
+                          onRemainingTaps: onRemainingTaps,
                         ),
                 ),
               ),
             ),
     );
   }
+}
+
+class _VersionFooterButton extends StatefulWidget {
+  const _VersionFooterButton({
+    required this.version,
+    this.copyVersionLabel,
+    this.onCopy,
+    this.onSevenTap,
+    this.onRemainingTaps,
+  });
+
+  final String version;
+  final String? copyVersionLabel;
+  final VoidCallback? onCopy;
+  final VoidCallback? onSevenTap;
+  final ValueChanged<int>? onRemainingTaps;
+
+  @override
+  State<_VersionFooterButton> createState() => _VersionFooterButtonState();
+}
+
+class _VersionFooterButtonState extends State<_VersionFooterButton> {
+  int _tapCount = 0;
+  Timer? _resetTimer;
+
+  void _handleTap() {
+    final onSevenTap = widget.onSevenTap;
+    if (onSevenTap == null) return;
+    _resetTimer?.cancel();
+    final count = ++_tapCount;
+    if (count == 7) {
+      _tapCount = 0;
+      onSevenTap();
+    } else {
+      if (count >= 4) {
+        widget.onRemainingTaps?.call(7 - count);
+      }
+      _resetTimer = Timer(const Duration(seconds: 2), () => _tapCount = 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: widget.onSevenTap == null ? null : _handleTap,
+    onLongPress: widget.onCopy,
+    style: TextButton.styleFrom(
+      minimumSize: const Size(BullSizes.touchTarget, BullSizes.touchTarget),
+      foregroundColor: context.bull.textMuted,
+      textStyle: context.bullType.caption,
+    ),
+    child: Text(
+      widget.version,
+      semanticsLabel: widget.copyVersionLabel == null
+          ? null
+          : '${widget.copyVersionLabel}, ${widget.version}',
+    ),
+  );
 }

@@ -2,7 +2,7 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:settings/testing.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInfoBar, BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullInfoBar, BullListRow, BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +44,7 @@ class _Preferences implements BackgroundPreferencesRepository {
 }
 
 Finder _switchOf(String title) => find.descendant(
-  of: find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+  of: find.ancestor(of: find.text(title), matching: find.byType(BullListRow)),
   matching: find.byType(BullSwitch),
 );
 
@@ -116,8 +116,8 @@ void main() {
       ),
     );
     expect(
-      tester.getTopLeft(find.byType(PermissionConsentRow)).dy,
-      lessThan(tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy),
+      tester.getTopLeft(find.byType(BackgroundPermissionsSection)).dy,
+      lessThan(tester.getTopLeft(find.byType(PermissionConsentRow)).dy),
     );
 
     await tester.tap(_switchOf('Notifications'));
@@ -141,7 +141,7 @@ void main() {
     await tester.tap(_switchOf('Background Tasks'));
     await tester.pumpAndSettle();
     expect(preferences.selected, BackgroundSyncInterval.off);
-    expect(find.text('Notifications'), findsNothing);
+    expect(find.text('Notifications'), findsOneWidget);
     expect(find.byType(BullInfoBar), findsNothing);
 
     // Back on: the interval chosen before is gone, the default returns.
