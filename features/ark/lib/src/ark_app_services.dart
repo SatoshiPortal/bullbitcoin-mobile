@@ -24,8 +24,6 @@ final class ArkAppServices {
   /// How the wallet list names [walletId], for reviews.
   final Future<ArkSourceWalletName?> Function(String walletId)? walletName;
 
-  /// The Secure Bitcoin wallet card's artwork, for Ark's wallet card.
-
   /// The arrow the app's send confirmation shows.
   final Widget? confirmIcon;
 
