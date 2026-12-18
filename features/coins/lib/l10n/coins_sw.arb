@@ -55,19 +55,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Kiasi: Juu hadi Chini",
+  "coinsSort": "Panga",
+  "coinsSortAmountDesc": "Kubwa zaidi",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Kiasi: Chini hadi Juu",
+  "coinsSortAmountAsc": "Ndogo zaidi",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Tarehe: Mpya zaidi",
+  "coinsSortDateNew": "Mpya zaidi",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Tarehe: Kongwe zaidi",
+  "coinsSortDateOld": "Za zamani zaidi",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -87,7 +88,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Hali ya kugandishwa",
+  "coinsFrozenStatus": "Hali",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -149,7 +150,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Sarafu zilizogandishwa hubaki kwenye pochi yako lakini hazijumuishwi katika matumizi hadi uziondoe kugandishwa.",
+  "coinsFreezeConfirmBody": "Sarafu zilizogandishwa hazitumiki unapotuma. Ziachilie wakati wowote.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -208,9 +209,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Telezesha sarafu ili kugandisha · bonyeza kwa muda mrefu ili kuchagua",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Gusa sarafu ili kuzichagua, kisha chagua kitendo",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Imeshindwa kupakia sarafu zako. Vuta ili kuonyesha upya na ujaribu tena.",
   "@coinsErrorLoadFailed": {

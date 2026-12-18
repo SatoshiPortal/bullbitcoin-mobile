@@ -79,14 +79,14 @@ void main() {
 
     expect(find.byType(BullQrCode), findsNothing);
     expect(find.text(_thousandSatInvoice), findsNothing);
-    expect(find.byType(BullInfoCard), findsOneWidget);
+    expect(find.byType(BullNotice), findsOneWidget);
 
-    await tester.tap(find.text('Show invoice anyway'));
+    await tester.tap(find.bySemanticsLabel('Show invoice anyway'));
     await tester.pump();
 
     expect(find.byType(BullQrCode), findsOneWidget);
-    expect(find.byType(BullInfoCard), findsOneWidget);
-    expect(find.text('Show invoice anyway'), findsNothing);
+    expect(find.byType(BullNotice), findsOneWidget);
+    expect(find.bySemanticsLabel('Show invoice anyway'), findsNothing);
   });
 
   testWidgets('an honest swap shows the invoice with no warning', (
@@ -95,7 +95,7 @@ void main() {
     await _pump(tester, _state(swapId: 'honest', delivered: 977));
 
     expect(find.byType(BullQrCode), findsOneWidget);
-    expect(find.byType(BullInfoCard), findsNothing);
-    expect(find.text('Show invoice anyway'), findsNothing);
+    expect(find.byType(BullNotice), findsNothing);
+    expect(find.bySemanticsLabel('Show invoice anyway'), findsNothing);
   });
 }

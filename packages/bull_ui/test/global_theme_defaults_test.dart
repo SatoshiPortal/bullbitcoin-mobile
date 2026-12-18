@@ -52,7 +52,8 @@ void main() {
           .toList();
       expect(frames, hasLength(1));
       expect(frames.single.border, Border.all(color: colors.border));
-      expect(frames.single.color, colors.surface);
+      // Text and amount fields share the card white (prototype `.field`).
+      expect(frames.single.color, colors.cardBackground);
     });
   }
   for (final name in ['tile', 'copy', 'pin']) {
@@ -239,21 +240,20 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(BullFieldAction)), const Size(48, 48));
+      // Prototype field actions are plain: no filled box.
       expect(
-        tester.getSize(
-          find.descendant(
-            of: find.byType(BullFieldAction),
-            matching: find.byType(Ink),
-          ),
+        find.descendant(
+          of: find.byType(BullFieldAction),
+          matching: find.byType(Ink),
         ),
-        const Size(48, 40),
+        findsNothing,
       );
       await tester.tap(find.byType(BullFieldAction));
       expect(
         DefaultTextStyle.of(tester.element(find.text('Owned action')))
             .style
             .color,
-        testBullTheme.onSecondary,
+        testBullTheme.textMuted,
       );
       expect(taps, 2);
     },

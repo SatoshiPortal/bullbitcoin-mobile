@@ -215,7 +215,6 @@
   "txDetailsFeeDetails": "Gebührendetails",
   "txDetailsTotalFees": "Gesamtgebühren",
   "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
-  "txDetailsLockupNetworkFee": "Netzwerkgebühr der Sperrtransaktion",
   "transactionLabelReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
   "transactionLabelServerNetworkFees": "Server-Netzwerkgebühren",
   "transactionDetailLabelTransferFee": "Swap-Gebühr",
@@ -233,5 +232,14 @@
   "sendReviewOutput": "Ausgang {number}",
   "sendReviewChange": "Wechselgeld",
   "sendReviewTransferId": "Transfer-ID",
-  "sendReviewOrderNumber": "Auftragsnummer"
+  "sendReviewOrderNumber": "Auftragsnummer",
+  "sendToOneOfMyWallets": "An eine meiner Wallets senden",
+  "sendAdvancedSettingsSummary": "Netzwerkgebühr, Replace-by-fee, mehrere Empfänger, Coins",
+  "sendAdvancedSettingsSummaryAmount": "Netzwerkgebühr, Replace-by-fee, Coins",
+  "sendMultipleRecipientsCaption": "Zahle mehrere Adressen in einer Transaktion",
+  "sendCoinsInsteadCaption": "Wähle die Coins, die du ausgibst",
+  "sendUseThisFee": "Diese Gebühr verwenden",
+  "sendAvailableAmount": "{amount} verfügbar",
+  "sendToRecipient": "An {recipient}",
+  "sendNext": "Weiter"
 }

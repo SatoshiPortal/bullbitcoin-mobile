@@ -72,7 +72,11 @@ class ReceiveTopBar extends StatelessWidget {
 }
 
 /// Network labels and the selected network are resolved by the caller.
-class ReceiveNetworkPage extends StatelessWidget {
+///
+/// Underline tabs (prototype `.tabs`). Like the segmented control it
+/// replaces, the tab keeps its own selection from the tap until the caller
+/// selects another network.
+class ReceiveNetworkPage extends StatefulWidget {
   const ReceiveNetworkPage({
     super.key,
     required this.labels,
@@ -85,15 +89,34 @@ class ReceiveNetworkPage extends StatelessWidget {
   final ValueChanged<String> onSelected;
 
   @override
+  State<ReceiveNetworkPage> createState() => _ReceiveNetworkPageState();
+}
+
+class _ReceiveNetworkPageState extends State<ReceiveNetworkPage> {
+  late String _selected = widget.selectedLabel;
+
+  @override
+  void didUpdateWidget(ReceiveNetworkPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedLabel != widget.selectedLabel) {
+      _selected = widget.selectedLabel;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (labels.isEmpty) return const SizedBox.shrink();
+    if (widget.labels.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: BullSegmented(
-        items: labels,
-        initialValue: selectedLabel,
-        onSelected: onSelected,
-        height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+      child: BullTabs(
+        items: widget.labels.toList(),
+        selected: widget.labels.contains(_selected)
+            ? _selected
+            : widget.labels.first,
+        onSelected: (label) {
+          setState(() => _selected = label);
+          widget.onSelected(label);
+        },
       ),
     );
   }

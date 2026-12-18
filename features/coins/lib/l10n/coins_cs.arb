@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Částka: od nejvyšší",
+  "coinsSort": "Řazení",
+  "coinsSortAmountDesc": "Největší",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Částka: od nejnižší",
+  "coinsSortAmountAsc": "Nejmenší",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Datum: nejnovější",
+  "coinsSortDateNew": "Nejnovější",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Datum: nejstarší",
+  "coinsSortDateOld": "Nejstarší",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Stav zmrazení",
+  "coinsFrozenStatus": "Stav",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Zmrazené mince zůstávají v peněžence, ale jsou vyloučeny z utrácení, dokud je nerozmrazíte.",
+  "coinsFreezeConfirmBody": "Zmrazené mince se při odesílání nepoužívají. Rozmrazit je můžete kdykoli.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Přejetím mince ji zmrazíte · dlouhým stiskem vyberete",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Klepnutím vyberte mince a pak zvolte akci",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Nepodařilo se načíst vaše mince. Obnovte tažením dolů a zkuste to znovu.",
   "@coinsErrorLoadFailed": {

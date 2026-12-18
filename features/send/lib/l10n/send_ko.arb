@@ -518,7 +518,6 @@
   "txDetailsFeeDetails": "수수료 내역",
   "txDetailsTotalFees": "총 수수료",
   "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
-  "txDetailsLockupNetworkFee": "잠금 네트워크 수수료",
   "transactionLabelReceiveNetworkFee": "네트워크 수수료",
   "transactionLabelServerNetworkFees": "서버 네트워크 요금",
   "transactionDetailLabelTransferFee": "스왑 수수료",
@@ -534,5 +533,14 @@
   "sendReviewTotalOutputs": "출력 합계",
   "sendReviewInput": "입력 {number}",
   "sendReviewOutput": "출력 {number}",
-  "sendReviewChange": "거스름돈"
+  "sendReviewChange": "거스름돈",
+  "sendToOneOfMyWallets": "내 지갑 중 하나로 보내기",
+  "sendAdvancedSettingsSummary": "네트워크 수수료, Replace-by-fee, 여러 수신자, 코인",
+  "sendAdvancedSettingsSummaryAmount": "네트워크 수수료, Replace-by-fee, 코인",
+  "sendMultipleRecipientsCaption": "한 번의 거래로 여러 주소에 지불",
+  "sendCoinsInsteadCaption": "사용할 코인 선택",
+  "sendUseThisFee": "이 수수료 사용",
+  "sendAvailableAmount": "{amount} 사용 가능",
+  "sendToRecipient": "받는 사람 {recipient}",
+  "sendNext": "다음"
 }

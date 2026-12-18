@@ -207,4 +207,58 @@ void main() {
     expect(lookups, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a suggestion fills the note and Save returns it', (
+    tester,
+  ) async {
+    String? saved;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () async => saved = await LabelEditor.label(
+                context,
+                title: 'Transaction note',
+                suggestionsFuture: Future.value({'Rent', 'Groceries'}),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          LabelEditorLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: LabelEditorLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    // The title leads the sheet and the field opens focused.
+    expect(find.text('Transaction note'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+    await tester.tap(find.bySemanticsLabel('Rent'));
+    await tester.pump();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'Rent',
+    );
+
+    await tester.tap(find.byType(BullButton));
+    await tester.pumpAndSettle();
+    expect(saved, 'Rent');
+  });
 }

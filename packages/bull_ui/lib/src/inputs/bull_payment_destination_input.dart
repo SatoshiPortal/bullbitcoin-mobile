@@ -1,4 +1,6 @@
 import '../buttons/bull_field_action.dart';
+import '../buttons/bull_inline_buttons.dart';
+import '../theme/bull_icon.dart';
 
 import 'package:bull_ui/src/buttons/bull_button.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
@@ -71,8 +73,38 @@ class _BullPaymentDestinationInputState
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.value);
+    _hadText = widget.value.isNotEmpty;
+    _controller.addListener(_onTextChanged);
     _focus.addListener(_onFocusChanged);
   }
+
+  bool _hadText = false;
+
+  // The clear button shows while the field holds any text, valid or not.
+  void _onTextChanged() {
+    final hasText = _controller.text.isNotEmpty;
+    if (hasText != _hadText && mounted) setState(() => _hadText = hasText);
+  }
+
+  /// Empties the field, typed text included, then reports the clear.
+  void _clear() {
+    _controller.clear();
+    _replacing(widget.onClear)();
+  }
+
+  /// Prototype `s-manual`: a plain muted "x" inside the field.
+  Widget _clearButton(BuildContext context) => Semantics(
+    button: true,
+    enabled: widget.enabled,
+    label: widget.clearLabel,
+    onTap: widget.enabled ? _clear : null,
+    excludeSemantics: true,
+    child: BullInlineIconButton(
+      onPressed: widget.enabled ? _clear : null,
+      tooltip: widget.clearLabel,
+      icon: BullIcon(BullIcons.close, size: 20, color: context.bull.textMuted),
+    ),
+  );
 
   void _onFocusChanged() {
     if (!mounted) return;
@@ -112,7 +144,9 @@ class _BullPaymentDestinationInputState
     _focus
       ..removeListener(_onFocusChanged)
       ..dispose();
-    _controller.dispose();
+    _controller
+      ..removeListener(_onTextChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -157,7 +191,8 @@ class _BullPaymentDestinationInputState
         Container(
           height: 56,
           decoration: BoxDecoration(
-            color: colors.surface,
+            // Fields share the card white (prototype `.field`).
+            color: colors.cardBackground,
             borderRadius: BorderRadius.circular(context.bullShapes.input),
             border: Border.all(
               color: error == null ? colors.border : colors.error,
@@ -197,14 +232,8 @@ class _BullPaymentDestinationInputState
                         ),
                       ),
                     ),
-                    BullFieldAction(
-                      label: widget.clearLabel,
-                      onPressed: widget.enabled
-                          ? _replacing(widget.onClear)
-                          : null,
-                      icon: Icons.close,
-                    ),
-                    const SizedBox(width: 8),
+                    _clearButton(context),
+                    const SizedBox(width: 4),
                   ],
                 )
               : Semantics(
@@ -239,6 +268,12 @@ class _BullPaymentDestinationInputState
                           ),
                         ),
                       ),
+                      suffixIcon: _controller.text.isEmpty
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: _clearButton(context),
+                            ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -258,7 +293,9 @@ class _BullPaymentDestinationInputState
             Text(helper, style: messageStyle.copyWith(color: colors.textMuted)),
           ],
         ],
-        if (!valid) ...[
+        // Prototype `#s-manual`: Paste and Scan stay under the address line,
+        // so a recognised address can still be replaced.
+        ...[
           const SizedBox(height: 8),
           Row(
             children: [
@@ -271,8 +308,11 @@ class _BullPaymentDestinationInputState
                   iconData: Icons.paste_sharp,
                   iconFirst: true,
                   height: 44,
-                  textStyle: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
+                  uppercase: true,
+                  // Prototype `.btn.line.sm`.
+                  textStyle: context.bullType.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ),
@@ -286,8 +326,11 @@ class _BullPaymentDestinationInputState
                   iconData: Icons.qr_code_scanner,
                   iconFirst: true,
                   height: 44,
-                  textStyle: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
+                  uppercase: true,
+                  // Prototype `.btn.line.sm`.
+                  textStyle: context.bullType.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ),

@@ -6,19 +6,30 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
   final String summary;
   final VoidCallback onPressed;
 
+  /// A "More options" link (prototype `r-btc-more`) instead of a settings
+  /// row.
+  final bool link;
+
   const ReceiveAdvancedSettingsTile({
     super.key,
     required this.label,
     required this.summary,
     required this.onPressed,
+    this.link = false,
   });
 
   @override
-  Widget build(BuildContext context) => BullSettingsEntryTile(
-    label: label,
-    summary: summary,
-    onPressed: onPressed,
-  );
+  Widget build(BuildContext context) => link
+      ? BullMoreOptionsLink(
+          label: label,
+          summary: summary,
+          onPressed: onPressed,
+        )
+      : BullSettingsEntryTile(
+          label: label,
+          summary: summary,
+          onPressed: onPressed,
+        );
 }
 
 class ReceiveAdvancedSettingsSheet extends StatelessWidget {
@@ -44,6 +55,10 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   final Widget? newAddress;
   final Widget? verification;
 
+  /// Drawn inside the QR page's "More options" (prototype `r-btc-more`): no
+  /// title, no wallet choice and no scrolling of its own.
+  final bool inline;
+
   const ReceiveAdvancedSettingsSheet({
     super.key,
     required this.title,
@@ -60,29 +75,34 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
     this.payjoin,
     this.newAddress,
     this.verification,
+    this.inline = false,
   });
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    child: Column(
+  Widget build(BuildContext context) {
+    final fields = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullTopBar(title: title, onAction: onClose),
-        if (wallet case final slot?) ...[slot, const Gap(16)],
-        _ReceiveSettingsHeading(
-          icon: BullIcons.chatBubbleOutline,
-          title: messageLabel,
-        ),
+        if (!inline) BullTopBar(title: title, onAction: onClose),
+        if (!inline)
+          if (wallet case final slot?) ...[slot, const Gap(16)],
+        if (!inline)
+          _ReceiveSettingsHeading(
+            icon: BullIcons.chatBubbleOutline,
+            title: messageLabel,
+          )
+        else
+          const Gap(BullSpacing.xs),
         BullInputText(
           controller: message,
           focusNode: messageFocus,
           value: message.text,
           onChanged: onMessageChanged,
+          // Notes reject line breaks, so the keyboard must not offer one.
           maxLines: 1,
           disabled: messageReadOnly,
-          hint: messageHint,
+          hint: inline ? '$messageLabel · $messageHint' : messageHint,
         ),
         if (messageError case final error?)
           Text(
@@ -91,27 +111,37 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               color: context.appColors.error,
             ),
           ),
-        if (!messageReadOnly)
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final suggestion in suggestions)
-                BullInlineTextButton(
-                  child: Text(suggestion),
-                  onPressed: () {
-                    message.text = suggestion;
-                    onMessageChanged(suggestion);
-                  },
-                ),
-            ],
+        // Earlier notes, as chips that fill the field.
+        if (!messageReadOnly && suggestions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: BullSpacing.xxs),
+            child: Wrap(
+              spacing: BullSpacing.xs,
+              children: [
+                for (final suggestion in suggestions)
+                  BullSuggestionChip(
+                    label: suggestion,
+                    onPressed: () {
+                      message.text = suggestion;
+                      onMessageChanged(suggestion);
+                    },
+                  ),
+              ],
+            ),
           ),
         const Gap(12),
         ?payjoin,
         ?newAddress,
         ?verification,
       ],
-    ),
-  );
+    );
+    return inline
+        ? fields
+        : SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: fields,
+          );
+  }
 }
 
 class ReceiveWalletChoice extends StatelessWidget {
@@ -247,6 +277,121 @@ class ReceivePayjoinTile extends StatelessWidget {
           child: BullSwitch(value: enabled, onChanged: onChanged),
         ),
       ),
+    ),
+  );
+}
+
+/// The wallet that receives, above the QR when there is a choice (prototype
+/// `r-btc-multi`): a field that opens the wallet list.
+class ReceiveWalletField extends StatelessWidget {
+  final String caption;
+  final String label;
+  final VoidCallback onPick;
+
+  const ReceiveWalletField({
+    super.key,
+    required this.caption,
+    required this.label,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Semantics(
+      button: true,
+      label: caption,
+      value: label,
+      excludeSemantics: true,
+      onTap: onPick,
+      child: BullBorderedTile(
+        backgroundColor: colors.cardBackground,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        onTap: onPick,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Row(
+            children: [
+              Text(
+                caption.toUpperCase(),
+                style: context.bullType.sectionLabel.copyWith(
+                  color: colors.textMuted,
+                ),
+              ),
+              const Gap(BullSpacing.sm),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              BullIcon(BullIcons.expandMore, color: colors.textMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The shown address by its number and derivation path, with a New address
+/// action (prototype `r-btc-more`).
+class ReceiveAddressNumberRow extends StatelessWidget {
+  final String? title;
+  final String? path;
+  final String newAddressLabel;
+  final VoidCallback onNewAddress;
+
+  const ReceiveAddressNumberRow({
+    super.key,
+    required this.title,
+    required this.path,
+    required this.newAddressLabel,
+    required this.onNewAddress,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title case final text?)
+                Text(
+                  text,
+                  style: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              if (path case final derivation?)
+                Text(
+                  derivation,
+                  style: BullAddressGrid.style(
+                    context,
+                    compact: true,
+                  ).copyWith(height: 1.4, color: context.appColors.textMuted),
+                ),
+            ],
+          ),
+        ),
+        const Gap(BullSpacing.xs),
+        BullButton.secondary(
+          label: newAddressLabel,
+          iconData: BullIcons.sync,
+          iconFirst: true,
+          compact: true,
+          size: BullButtonSize.small,
+          uppercase: true,
+          onPressed: onNewAddress,
+        ),
+      ],
     ),
   );
 }

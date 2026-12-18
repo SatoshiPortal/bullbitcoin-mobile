@@ -9,12 +9,12 @@ import 'package:material_ui/material_ui.dart';
 class BullSelectionActionBar extends StatelessWidget {
   const BullSelectionActionBar({
     super.key,
-    required this.summary,
+    this.summary,
     required this.actions,
   });
 
   /// Summary line, e.g. "3 selected · total 0.001 BTC".
-  final String summary;
+  final String? summary;
 
   /// Action buttons laid out in an even row.
   final List<Widget> actions;
@@ -24,15 +24,10 @@ class BullSelectionActionBar extends StatelessWidget {
     final colors = context.bull;
     return Container(
       decoration: BoxDecoration(
-        color: colors.surface,
+        // The page's own background (pure black on dark), as every footer:
+        // a hairline, no raised surface.
+        color: colors.background,
         border: Border(top: BorderSide(color: colors.outlineVariant)),
-        boxShadow: [
-          BoxShadow(
-            color: colors.scrim,
-            offset: const Offset(0, -4),
-            blurRadius: 16,
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
@@ -42,13 +37,18 @@ class BullSelectionActionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                summary,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(fontWeight: FontWeight.w600, color: colors.text),
-              ),
-              const SizedBox(height: 8),
+              if (summary case final summary?) ...[
+                Text(
+                  summary,
+                  style: context.bullType.body
+                      .copyWith(fontWeight: FontWeight.w500)
+                      .copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.text,
+                      ),
+                ),
+                const SizedBox(height: 8),
+              ],
               Row(
                 children: [
                   for (var i = 0; i < actions.length; i++) ...[

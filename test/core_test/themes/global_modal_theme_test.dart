@@ -52,7 +52,7 @@ void main() {
         );
         expect(
           shape?.borderRadius,
-          const BorderRadius.vertical(top: Radius.circular(8)),
+          const BorderRadius.vertical(top: Radius.circular(4)),
         );
         final bounds = tester.getRect(find.byType(BottomSheet));
         expect(bounds.left, 0);
