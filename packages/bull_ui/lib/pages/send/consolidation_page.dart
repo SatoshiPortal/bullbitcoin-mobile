@@ -16,14 +16,12 @@ enum ConsolidationPageStatus { review, failed, broadcasting, success }
 class ConsolidationPage extends StatelessWidget {
   const ConsolidationPage({
     super.key,
-    required this.amountLocale,
     required this.status,
     required this.onBack,
     required this.review,
     required this.onSubmit,
   });
 
-  final String amountLocale;
   final ConsolidationPageStatus status;
   final VoidCallback onBack;
   final ConsolidationReviewData? review;
@@ -73,7 +71,7 @@ class ConsolidationPage extends StatelessWidget {
     ConsolidationReviewData data,
     BullUiLocalizations copy,
   ) {
-    final amount = FormatAmount.sats(data.amountSat, locale: amountLocale);
+    final amount = FormatAmount.sats(data.amountSat);
     final fee = data.feeSat;
     final before = data.outputs;
     final after = data.transactions;
@@ -141,9 +139,7 @@ class ConsolidationPage extends StatelessWidget {
                   title: copy.consolidationRowNetworkFees,
                   details: _valueText(
                     context,
-                    fee == null
-                        ? dash
-                        : FormatAmount.sats(fee, locale: amountLocale),
+                    fee == null ? dash : FormatAmount.sats(fee),
                   ),
                 ),
                 _divider(context),

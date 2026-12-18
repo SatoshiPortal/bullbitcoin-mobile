@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -73,7 +74,6 @@ void main() {
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: ConsolidationPage(
-              amountLocale: 'en',
               status: ConsolidationPageStatus.review,
               review: const (
                 amountSat: 612000,
@@ -195,6 +195,35 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('consolidation preserves the default Intl number locale', (
+    tester,
+  ) async {
+    final previous = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = previous);
+    Intl.defaultLocale = 'en_US';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        locale: const Locale('fr'),
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: ConsolidationPage(
+          status: ConsolidationPageStatus.review,
+          onBack: () {},
+          review: const (
+            amountSat: 612000,
+            feeSat: 1960,
+            outputs: 48,
+            transactions: 2,
+          ),
+          onSubmit: null,
+        ),
+      ),
+    );
+    expect(find.text('612,000 sats'), findsWidgets);
+    expect(find.text('1,960 sats'), findsOneWidget);
+  });
+
   testWidgets('consolidation distinguishes review, progress and success', (
     tester,
   ) async {
@@ -203,7 +232,6 @@ void main() {
     var backs = 0;
     Widget page(ConsolidationPageStatus status, {VoidCallback? submit}) =>
         ConsolidationPage(
-          amountLocale: 'en',
           status: status,
           onBack: () => backs++,
           review: const (

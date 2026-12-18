@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart'
     show Icon, MaterialLocalizations, TimeOfDay;
 import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
@@ -280,8 +281,6 @@ final class _PaymentReviewDisplay {
 
   BullUiLocalizations get copy => BullUiLocalizations.of(context);
 
-  String get _locale => bullDateLocale(context);
-
   bool get visible => switch (BullAmountScope.maybeOf(context)?.snapshot) {
     BullAmountSnapshot(isReady: true, hideAmounts: false) => true,
     _ => false,
@@ -290,7 +289,7 @@ final class _PaymentReviewDisplay {
   String magnitude(int sats, BitcoinUnit unit) => FormatAmount.reviewMagnitude(
     sats,
     unit,
-    locale: _locale,
+    locale: bullDateLocale(context),
     showAmount: visible,
     hiddenAmount: copy.amountHidden,
   );
@@ -304,7 +303,7 @@ final class _PaymentReviewDisplay {
         sats,
         currency,
         rate: rate,
-        locale: _locale,
+        locale: Intl.getCurrentLocale(),
         showAmount: visible,
       );
       if (value != null) return '≈ $value';

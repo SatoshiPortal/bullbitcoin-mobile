@@ -1,7 +1,6 @@
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart' show Intl;
 import 'package:send/src/consolidation/presentation/consolidation_cubit.dart';
 import 'package:send/src/consolidation/presentation/consolidation_state.dart';
 
@@ -30,8 +29,6 @@ class ConsolidationView extends StatelessWidget {
         final feeSat = state.feeSat;
         final cubit = context.read<ConsolidationCubit>();
         return ConsolidationPage(
-          // Preserve the locale used by the existing amount display.
-          amountLocale: Intl.getCurrentLocale(),
           status: status,
           review: balanceSat == null
               ? null

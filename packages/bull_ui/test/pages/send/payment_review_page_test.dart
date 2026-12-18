@@ -2,13 +2,17 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
-  testWidgets('review uses the selected app locale for both amounts', (
+  testWidgets('review preserves the default Intl locale for fiat', (
     tester,
   ) async {
+    final previous = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = previous);
+    Intl.defaultLocale = 'en_US';
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(
@@ -54,9 +58,7 @@ void main() {
       ),
     );
     expect(find.text('−0,0005'), findsOneWidget);
-    final french = FormatAmount.fiat(1234.50, 'USD', locale: 'fr');
-    expect(find.text('≈ $french'), findsOneWidget);
-    expect(find.text('≈ 1,234.50 USD'), findsNothing);
+    expect(find.text('≈ 1,234.50 USD'), findsOneWidget);
   });
 
   testWidgets('review keeps the facts ordered and names all actions', (

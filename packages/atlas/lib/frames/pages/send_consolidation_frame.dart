@@ -14,7 +14,6 @@ class SendConsolidationFrame extends StatelessWidget {
     entry: entry,
     initialPathParameters: const {'walletId': 'demo-liquid'},
     builder: (context) => ConsolidationPage(
-      amountLocale: Localizations.localeOf(context).toLanguageTag(),
       status: AtlasFixtureVariants.of(context, entry.id) == 'success'
           ? ConsolidationPageStatus.success
           : ConsolidationPageStatus.review,
