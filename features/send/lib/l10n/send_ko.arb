@@ -1,67 +1,15 @@
 {
-  "replaceByFeeErrorNoFeeRateSelected": "요금 선택",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "broadcastSignedTxNfcTitle": "NFC 카드",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
-  "broadcastSignedTxCameraButton": "관련 기사",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxDoneButton": "한국어",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
-  "broadcastSignedTxPasteHint": "PSBT 또는 거래 HEX를 붙여",
-  "@broadcastSignedTxPasteHint": {
-    "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxBroadcast": "- 연혁",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
-  "broadcastSignedTxPageTitle": "방송 서명 거래",
-  "@broadcastSignedTxPageTitle": {
-    "description": "Page title for broadcast signed transaction screen"
-  },
   "coreScreensAmountLabel": "계정 정보",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "broadcastSignedTxPushTxButton": "푸시Tx",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
-  "replaceByFeeScreenTitle": "결제 방법",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
-  "replaceByFeeBroadcastButton": "- 연혁",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "네트워크 수수료",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "replaceByFeeFastestTitle": "빠른 속도",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeOriginalTransactionTitle": "Original 거래",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
   "coreScreensFromLabel": "내 계정",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
-  },
-  "replaceByFeeFastestDescription": "예상 배송 ~ 10 분",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
   },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
@@ -70,10 +18,6 @@
   "doneButton": "한국어",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "원래 거래에 비해 최소 1 sat/vbyte로 수수료율을 늘릴 필요가 있습니다",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "계속하기",
   "@continueButton": {
@@ -85,37 +29,16 @@
   },
   "broadcastSignedTxBroadcastError": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
-  "broadcastSignedTxErrorInvalidPushTx": "이 태그에서 거래를 읽을 수 없습니다. 다시 스캔해 주세요.",
-  "replaceByFeeFeeRateDisplay": "수수료율: {feeRate} sat/vbyte",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
-  "coreScreensResolvingInputs": "거래 입력을 확인하는 중...",
-  "coreScreensFeeRateLabel": "수수료율",
-  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "거스름돈 출력을 알 수 없음 — 모든 출력이 동일하게 표시됩니다",
   "coreScreensUnknown": "알 수 없음",
-  "coreScreensFetchFailed": "Electrum에서 거래 {txid}를 가져올 수 없습니다.",
-  "coreScreensInputResolutionFailed": "입력을 찾을 수 없음: {parentTxId}의 출력 {vout}이 존재하지 않습니다.",
-  "coreScreensNoServersAvailable": "사용 가능한 Electrum 서버가 없습니다.",
   "mempoolServerStatusUnknown": "알 수 없음",
-  "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxColdcardNfcSheetTitle": "Coldcard를 태그하여 NFC로 서명된 트랜잭션을 받으세요",
   "consolidationDone": "완료",
   "consolidationFailedBody": "예기치 않은 오류가 발생했습니다. 자금은 안전하며 어떤 거래도 브로드캐스트되지 않았습니다. 다시 시도해 주세요.",
   "consolidationFailedTitle": "통합 실패",
   "consolidationInProgress": "통합 중…",
   "consolidationRequiredTitle": "지갑 통합",
   "consolidationRequiredTitleNamed": "{walletName} 지갑 통합",
-  "consolidationRowAmount": "금액",
   "consolidationRowNetworkFees": "네트워크 수수료",
-  "consolidationRowOutputs": "출력",
-  "consolidationRowTransactions": "거래",
   "consolidationScreenDescription": "출력이 너무 많으면 지갑이 불안정해질 수 있습니다. 통합하면 더 적은 수로 합쳐져 지갑이 제대로 작동합니다.",
   "consolidationScreenTitle": "통합",
   "consolidationSuccessBody": "코인이 합쳐지고 있습니다. 네트워크가 확인되면 완료됩니다.",
@@ -167,10 +90,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendErrorInsufficientFundsForFees": "금액과 수수료에 대한 자금이 아닌",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
   "sendSwapWillTakeTime": "확인하는 동안 걸릴 것입니다",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -178,10 +97,6 @@
   "sendOpenTheCamera": "카메라 열기",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
-  },
-  "sendSwapId": "스왑 ID",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "* 이름",
   "@receiveNote": {
@@ -200,10 +115,6 @@
       }
     }
   },
-  "sendRecipientAddress": "Recipient의 주소",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendServerNetworkFees": "서버 네트워크 요금",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -212,7 +123,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "지원되지 않는 QR 코드 형식",
   "appStartupErrorMessage": "앱을 시작하지 못했습니다. 앱을 완전히 종료한 후 다시 시작해 보세요. 오류가 계속되면 지원팀에 문의하고 로그를 공유하세요.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -240,10 +150,6 @@
   "transactionNoteAddTitle": "더 보기",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "sendHighFeeWarning": "높은 수수료 경고",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
   },
   "receiveEnterHere": "이...",
   "@receiveEnterHere": {
@@ -279,13 +185,8 @@
     "description": "Button label for continuing in the send flow"
   },
   "sendErrorSwapCreationFailed": "스왑을 생성하는 실패.",
-  "sendErrorInvoiceMustContainAmount": "인보이스에는 금액이 포함되어야 합니다",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorHardwareWalletCannotSwap": "하드웨어 지갑은 스왑에 사용할 수 없습니다.",
-  "@sendErrorHardwareWalletCannotSwap": {
-    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "addressViewBalance": "(주)",
   "@addressViewBalance": {
@@ -315,15 +216,6 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
-  "sendHighFeeWarningDescription": "총 수수료는 전송 금액의 {feePercent} %입니다",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendTo": "으로",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -339,10 +231,6 @@
   "transactionNetworkBitcoin": "비트 코인",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
-  },
-  "sendBroadcastTransaction": "방송 거래",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "Transaction은 Ledger와 성공적으로 서명했습니다",
   "@sendTransactionSignedLedger": {
@@ -363,10 +251,6 @@
   "sendTitle": "지원하다",
   "@sendTitle": {
     "description": "Title for the send screen"
-  },
-  "sendSlowPaymentWarningDescription": "Bitcoin swaps는 확인 시간을 취할 것입니다.",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "즉시 결제",
   "@globalDefaultLiquidWalletLabel": {
@@ -427,18 +311,6 @@
   "sendSignWithLedger": "Ledger로 로그인",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "sendSlowPaymentWarning": "공급 업체",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendErrorAmountBelowSwapLimits": "금액은 스왑 제한 이하입니다",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "동전 통제",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "제품정보",
   "@transactionNetworkLiquid": {
@@ -501,15 +373,10 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "주문 만료",
   "sendSwapExpiredMessage": "자금이 전송되기 전에 이 주문이 만료되었습니다. 지갑에서 아무것도 전송되지 않았습니다.",
-  "sendErrorFeeBelowRelayFloor": "네트워크 수수료가 너무 낮습니다. 더 높은 수수료를 선택하세요.",
-  "sendErrorFeesUnavailable": "네트워크 수수료를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
-  "sendErrorExchangeOrderMismatch": "이 결제가 주문과 더 이상 일치하지 않습니다. 결제를 다시 시작하세요.",
-  "sendErrorInvoiceExpiryTooShort": "이 인보이스는 너무 빨리 만료됩니다. 수취인에게 새 인보이스를 요청하세요.",
   "closeDialogButton": "닫기",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendPayjoinSpendPaused": "지갑이 안전하게 계속할 수 없어 이 Payjoin 결제가 일시 중지되었습니다. 입력은 계속 예약되어 있습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후, 이 제안이 유효한 동안 다시 시도하세요. 만료되었다면 추가 조치를 하기 전에 거래 내역에서 결제를 확인하세요.",
   "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
   "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
   "txDetailsShare": "공유",
@@ -526,13 +393,5 @@
   "transactionDetailLabelTransactionId": "거래 ID",
   "sendReviewFees": "수수료",
   "sendTotalDebited": "총 출금액",
-  "sendReviewEstimatedDebit": "예상 총 출금액",
-  "sendReviewEstimatedFees": "예상 총 수수료",
-  "sendReviewOriginalFee": "원래 거래 수수료",
-  "sendReviewSenderFee": "보내는 사람의 수수료 부담액",
-  "sendReviewPayjoinEstimate": "보내는 사람의 최종 부담액은 Payjoin 협상 후에만 알 수 있습니다.",
-  "sendReviewTotalOutputs": "출력 합계",
-  "sendReviewInput": "입력 {number}",
-  "sendReviewOutput": "출력 {number}",
-  "sendReviewChange": "거스름돈"
+  "sendReviewTotalOutputs": "출력 합계"
 }

@@ -12,78 +12,12 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "replaceByFeeBroadcastButton": "Broadcast Karo",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "Original transaction se kam se kam 1 sat/vbyte zyaada fee rate rakhni hogi",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
-  },
-  "replaceByFeeErrorNoFeeRateSelected": "Kripya fee rate select karo",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "replaceByFeeFastestDescription": "Estimated delivery ~ 10 minute",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
-  },
-  "replaceByFeeFastestTitle": "Sabse Tez",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeFeeRateDisplay": "Fee Rate: {feeRate} sat/vbyte",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
-  "replaceByFeeOriginalTransactionTitle": "Original transaction",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
-  "replaceByFeeScreenTitle": "Replace by fee",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
   "doneButton": "Ho Gaya",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "broadcastSignedTxBroadcast": "Broadcast Karo",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
   "broadcastSignedTxBroadcastError": "Hum aapka transaction broadcast nahi kar sake. Apna internet connection jaanchein aur phir se koshish karein.",
   "broadcastSignedTxErrorInvalidTransaction": "Yeh valid signed transaction nahi lagta. Pakka karein ki aapne poora PSBT ya transaction paste kiya hai.",
-  "broadcastSignedTxErrorInvalidPushTx": "Hum is tag se koi transaction nahi padh sake. Kripya phir se scan karein.",
-  "broadcastSignedTxPageTitle": "Signed transaction broadcast karo",
-  "@broadcastSignedTxPageTitle": {
-    "description": "Page title for broadcast signed transaction screen"
-  },
-  "broadcastSignedTxPasteHint": "PSBT ya transaction HEX paste karo",
-  "@broadcastSignedTxPasteHint": {
-    "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxCameraButton": "Camera",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxPushTxButton": "PushTx",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
-  "broadcastSignedTxDoneButton": "Ho Gaya",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
-  "broadcastSignedTxNfcTitle": "NFC",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
   "coreScreensFromLabel": "Se",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -100,26 +34,15 @@
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxColdcardNfcSheetTitle": "Signed transaction NFC se receive karne ke liye apna Coldcard tap karo",
-  "coreScreensResolvingInputs": "Transaction inputs resolve ho rahe hain...",
-  "coreScreensFeeRateLabel": "Fee Rate",
-  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "Change output pata nahi hai — sabhi outputs barabar dikhaye gaye hain",
   "coreScreensUnknown": "Unknown",
-  "coreScreensFetchFailed": "Electrum se transaction {txid} fetch nahi ho saka.",
-  "coreScreensInputResolutionFailed": "Input nahi mila: {parentTxId} ka output {vout} exist nahi karta.",
-  "coreScreensNoServersAvailable": "Koi Electrum server uplabdh nahi hai.",
   "consolidationDone": "Done",
   "consolidationFailedBody": "Ek anapekshit truti hui. Aapka dhan surakshit hai: koi lenden prasarit nahi kiya gaya. Kripya punah prayas karein.",
   "consolidationFailedTitle": "Samekan viphal",
   "consolidationInProgress": "Samekit kiya ja raha hai…",
   "consolidationRequiredTitle": "Wallet samekit karein",
   "consolidationRequiredTitleNamed": "{walletName} wallet samekit karein",
-  "consolidationRowAmount": "Rashi",
   "consolidationRowNetworkFees": "Network shulk",
-  "consolidationRowOutputs": "Output",
-  "consolidationRowTransactions": "Lenden",
   "consolidationScreenDescription": "Bahut adhik output wallet ko asthir kar sakte hain. Samekan unhe kam mein jod deta hai taaki aapka wallet sahi se kaam kare.",
   "consolidationScreenTitle": "Samekit karein",
   "consolidationSuccessBody": "Aapke coins jode ja rahe hain. Network confirm karne par yeh pura hoga.",
@@ -167,10 +90,6 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "sendRecipientAddress": "Praaptakarta ka pata",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendInsufficientBalance": "Balance kam hai",
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
@@ -203,18 +122,6 @@
   "@sendType": {
     "description": "Label prefix for transaction type field"
   },
-  "sendHighFeeWarning": "Fee bahut zyada hai",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
-  },
-  "sendSlowPaymentWarning": "Dheema payment chetavni",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendSlowPaymentWarningDescription": "Bitcoin swap confirm hone mein samay lagega.",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
-  },
   "sendAdvancedSettings": "Advanced Settings",
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
@@ -222,10 +129,6 @@
   "sendConfirm": "Confirm Karo",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendBroadcastTransaction": "Transaction Broadcast Karo",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendFrom": "Se",
   "@sendFrom": {
@@ -279,10 +182,6 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "sendCoinControl": "Coin Control",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
-  },
   "sendEconomyFee": "Sasta",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
@@ -290,10 +189,6 @@
   "sendFastFee": "Tez",
   "@sendFastFee": {
     "description": "Highest fee tier"
-  },
-  "sendSwapId": "Swap ID",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "sendSendAmount": "Bhejne ki Raashi",
   "@sendSendAmount": {
@@ -391,22 +286,9 @@
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
   },
-  "sendHighFeeWarningDescription": "Kul fee aapki bheji gayi raashi ka {feePercent}% hai",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapCreationFailed": "Swap banana fail ho gaya.",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorInvoiceMustContainAmount": "Invoice mein raashi honi chahiye",
-  "@sendErrorInvoiceMustContainAmount": {
-    "description": "Error when a Lightning invoice without an amount is used"
   },
   "sendErrorInsufficientBalanceForPayment": "Is payment ke liye enough balance nahi hai",
   "@sendErrorInsufficientBalanceForPayment": {
@@ -416,7 +298,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "Asamarthit QR code format",
   "sendErrorBuildFailed": "Yah payment taiyar nahi ki ja saki. Kripya phir koshish karein.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
@@ -424,10 +305,6 @@
   "sendErrorConfirmationFailed": "Confirmation Fail Ho Gayi",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "sendErrorAmountBelowSwapLimits": "Raashi swap limits se kam hai",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
   },
   "sendErrorAmountBelowSwapLimitsBitcoin": "Chhoti payments ke liye Instant Payments fund karne par sochiye.",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
@@ -450,10 +327,6 @@
         "type": "String"
       }
     }
-  },
-  "sendErrorInsufficientFundsForFees": "Raashi aur fees cover karne ke liye enough paise nahi hain",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
   },
   "sendErrorBroadcastFailed": "Transaction broadcast karna fail ho gaya. Apna network connection check karo aur dobara koshish karo.",
   "@sendErrorBroadcastFailed": {
@@ -505,21 +378,15 @@
       }
     }
   },
-  "sendErrorHardwareWalletCannotSwap": "Hardware wallets ko swaps ke liye use nahi kiya ja sakta.",
   "sendErrorInvoiceExpired": "Ye invoice khatam ho gaya. Praaptakarta se nayi invoice maango.",
   "sendErrorInsufficientBalanceFrozenHint": "Itna spendable balance nahi hai — {amount} frozen hai. Ise use karne ke liye Coins manage karein mein coins unfreeze karo.",
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Order Khatam Ho Gaya",
   "sendSwapExpiredMessage": "Koi bhi rashi bheje jaane se pehle hi yeh order khatam ho gaya. Aapke wallet se kuch bhi nahi bheja gaya.",
-  "sendErrorFeeBelowRelayFloor": "Network fee bahut kam hai. Zyada fee chunein.",
-  "sendErrorFeesUnavailable": "Network fees load nahi ho sake. Apna connection check karein aur phir koshish karein.",
-  "sendErrorExchangeOrderMismatch": "Yah payment ab order se match nahi karta. Kripya payment phir se shuru karein.",
-  "sendErrorInvoiceExpiryTooShort": "Ye invoice bahut jaldi expire ho jayegi. Praaptakarta se nayi invoice maango.",
   "closeDialogButton": "Band Karo",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendPayjoinSpendPaused": "Yeh Payjoin payment rok diya gaya hai kyunki wallet surakshit roop se aage nahi badh sakta. Iske inputs reserved rahenge. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir jab tak yeh proposal valid hai, ise dobara try karein. Agar yeh expire ho gaya hai, toh aage kuch bhi karne se pehle Transactions mein payment check karein.",
   "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
   "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
   "walletTypeWatchOnly": "Sirf Dekhne Wala",
@@ -537,13 +404,5 @@
   "transactionDetailLabelTransactionId": "Transaction ID",
   "sendReviewFees": "Fees",
   "sendTotalDebited": "Kul debit",
-  "sendReviewEstimatedDebit": "Anumaanit kul debit",
-  "sendReviewEstimatedFees": "Anumaanit kul shulk",
-  "sendReviewOriginalFee": "Mool len-den ka shulk",
-  "sendReviewSenderFee": "Bhejne wale ka shulk hissa",
-  "sendReviewPayjoinEstimate": "Bhejne wale ka antim hissa Payjoin ki baatcheet ke baad hi pata chalta hai.",
-  "sendReviewTotalOutputs": "Kul outputs",
-  "sendReviewInput": "Input {number}",
-  "sendReviewOutput": "Output {number}",
-  "sendReviewChange": "Vapasi rashi"
+  "sendReviewTotalOutputs": "Kul outputs"
 }

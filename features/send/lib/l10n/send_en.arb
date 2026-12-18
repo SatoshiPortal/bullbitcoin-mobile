@@ -12,43 +12,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "replaceByFeeBroadcastButton": "Broadcast",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "You need to increase the fee rate by at least 1 sat/vbyte compared to the original transaction",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
-  },
-  "replaceByFeeErrorNoFeeRateSelected": "Please select a fee rate",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "replaceByFeeFastestDescription": "Estimated delivery ~ 10 minutes",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
-  },
-  "replaceByFeeFastestTitle": "Fastest",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeFeeRateDisplay": "Fee Rate: {feeRate} sat/vbyte",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
-  "replaceByFeeOriginalTransactionTitle": "Original transaction",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
-  "replaceByFeeScreenTitle": "Replace-by-fee",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
   "doneButton": "Done",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
@@ -89,21 +52,9 @@
   "@consolidationScreenDescription": {
     "description": "Explanation shown on the consolidation screen under the header"
   },
-  "consolidationRowOutputs": "Outputs",
-  "@consolidationRowOutputs": {
-    "description": "Row label showing the wallet output count before and after consolidation"
-  },
-  "consolidationRowAmount": "Amount",
-  "@consolidationRowAmount": {
-    "description": "Row label for the total amount being consolidated"
-  },
   "consolidationRowNetworkFees": "Network fees",
   "@consolidationRowNetworkFees": {
     "description": "Row label for the total network fee of the consolidation"
-  },
-  "consolidationRowTransactions": "Transactions",
-  "@consolidationRowTransactions": {
-    "description": "Row label for the number of transactions the consolidation will take"
   },
   "consolidationRequiredTitleNamed": "Consolidate the {walletName} wallet",
   "@consolidationRequiredTitleNamed": {
@@ -114,10 +65,6 @@
       }
     }
   },
-  "broadcastSignedTxBroadcast": "Broadcast",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
   "broadcastSignedTxBroadcastError": "We couldn't broadcast your transaction. Check your internet connection and try again.",
   "@broadcastSignedTxBroadcastError": {
     "description": "Headline shown when broadcasting a signed transaction fails"
@@ -125,42 +72,6 @@
   "broadcastSignedTxErrorInvalidTransaction": "This doesn't look like a valid signed transaction. Make sure you pasted the full PSBT or transaction.",
   "@broadcastSignedTxErrorInvalidTransaction": {
     "description": "Shown when pasted/scanned input is not a valid PSBT or raw transaction"
-  },
-  "broadcastSignedTxErrorInvalidPushTx": "We couldn't read a transaction from this tag. Please try scanning again.",
-  "@broadcastSignedTxErrorInvalidPushTx": {
-    "description": "Shown when an NFC PushTx tag cannot be parsed into a transaction"
-  },
-  "broadcastSignedTxPageTitle": "Broadcast signed transaction",
-  "@broadcastSignedTxPageTitle": {
-    "description": "Page title for broadcast signed transaction screen"
-  },
-  "broadcastSignedTxPasteHint": "Paste a PSBT or transaction HEX",
-  "@broadcastSignedTxPasteHint": {
-    "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxCameraButton": "Camera",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxPushTxButton": "PushTx",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
-  "broadcastSignedTxNfcButton": "NFC",
-  "@broadcastSignedTxNfcButton": {
-    "description": "Button to receive a signed transaction over NFC"
-  },
-  "broadcastSignedTxColdcardNfcSheetTitle": "Tap your Coldcard to receive the signed transaction via NFC",
-  "@broadcastSignedTxColdcardNfcSheetTitle": {
-    "description": "NFC read sheet title for receiving a signed transaction from Coldcard"
-  },
-  "broadcastSignedTxDoneButton": "Done",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
-  "broadcastSignedTxNfcTitle": "NFC",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
   },
   "coreScreensFromLabel": "From",
   "@coreScreensFromLabel": {
@@ -178,23 +89,6 @@
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "coreScreensResolvingInputs": "Resolving transaction inputs…",
-  "@coreScreensResolvingInputs": {
-    "description": "Loading message while resolving transaction input values"
-  },
-  "coreScreensFeeRateLabel": "Fee rate",
-  "@coreScreensFeeRateLabel": {
-    "description": "Label for fee rate row in transaction review"
-  },
-  "coreScreensFeeRateValue": "{rate} sat/vB",
-  "@coreScreensFeeRateValue": {
-    "description": "Fee rate value with unit",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "coreScreensChangeOutputUnknown": "Change output unknown — all outputs shown equally",
   "@coreScreensChangeOutputUnknown": {
     "description": "Info text when change output cannot be identified"
@@ -203,31 +97,6 @@
   "@coreScreensUnknown": {
     "description": "Fallback text for unknown values"
   },
-  "coreScreensFetchFailed": "Could not fetch transaction {txid} from Electrum.",
-  "@coreScreensFetchFailed": {
-    "description": "Error when transaction fetch fails",
-    "placeholders": {
-      "txid": {
-        "type": "String"
-      }
-    }
-  },
-  "coreScreensInputResolutionFailed": "Input not found: output {vout} of {parentTxId} does not exist.",
-  "@coreScreensInputResolutionFailed": {
-    "description": "Error when input resolution fails",
-    "placeholders": {
-      "vout": {
-        "type": "int"
-      },
-      "parentTxId": {
-        "type": "String"
-      }
-    }
-  },
-  "coreScreensNoServersAvailable": "No Electrum servers available.",
-  "@coreScreensNoServersAvailable": {
-    "description": "Error when no Electrum servers are available"
-  },
   "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
   "@walletLoadFailed": {
     "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
@@ -235,18 +104,6 @@
   "broadcastSignedTxErrorPsbtFinalization": "The signed transaction could not be finalized. Make sure it contains all required signatures and try again.",
   "@broadcastSignedTxErrorPsbtFinalization": {
     "description": "Shown when a signed PSBT cannot be finalized before broadcast"
-  },
-  "replaceByFeeManipulatedTransaction": "The signatures on this transaction are invalid. It was most likely replaced by your Electrum server with a manipulated copy designed to redirect your funds if accelerated. Do not accelerate it, and do not trust this server. Please report this to support.",
-  "@replaceByFeeManipulatedTransaction": {
-    "description": "RBF screen warning when the original transaction fails signature verification (likely a malicious Electrum server planted a forged transaction)"
-  },
-  "replaceByFeeReportToSupport": "Report to support",
-  "@replaceByFeeReportToSupport": {
-    "description": "Button on the RBF manipulated-transaction warning that opens the support chat"
-  },
-  "replaceByFeeUnverifiableTransaction": "This transaction could not be verified yet, so acceleration is disabled. Wait for the wallet to finish syncing.",
-  "@replaceByFeeUnverifiableTransaction": {
-    "description": "Shown on the fee-bump screen when the original transaction's signatures could not be verified (not proof of manipulation); the bump is refused."
   },
   "coreScreensOutputsExceedInputs": "Outputs exceed inputs: this transaction is invalid and the network will reject it.",
   "@coreScreensOutputsExceedInputs": {
@@ -316,10 +173,6 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "sendRecipientAddress": "Recipient's address",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendInsufficientBalance": "Insufficient balance",
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
@@ -352,18 +205,6 @@
   "@sendType": {
     "description": "Label prefix for transaction type field"
   },
-  "sendHighFeeWarning": "High fee warning",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
-  },
-  "sendSlowPaymentWarning": "Slow Payment Warning",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendSlowPaymentWarningDescription": "Bitcoin swaps will take time to confirm.",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
-  },
   "sendAdvancedSettings": "Advanced settings",
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
@@ -371,10 +212,6 @@
   "sendConfirm": "Confirm",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendBroadcastTransaction": "Broadcast Transaction",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendFrom": "From",
   "@sendFrom": {
@@ -432,10 +269,6 @@
   "@feePrioritySlow": {
     "description": "Name of the slow (cheapest) network fee tier"
   },
-  "sendCoinControl": "Coin Control",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
-  },
   "sendEconomyFee": "Economy",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
@@ -443,10 +276,6 @@
   "sendFastFee": "Fast",
   "@sendFastFee": {
     "description": "Highest fee tier"
-  },
-  "sendSwapId": "Swap ID",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "sendSendAmount": "Send Amount",
   "@sendSendAmount": {
@@ -544,30 +373,9 @@
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
   },
-  "sendHighFeeWarningDescription": "Total fee is {feePercent}% of the amount you are sending",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapCreationFailed": "Failed to create swap.",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorHardwareWalletCannotSwap": "Hardware wallets cannot be used for swaps.",
-  "@sendErrorHardwareWalletCannotSwap": {
-    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
-  },
-  "sendLnurlLimitsUnavailable": "Could not read the Lightning recipient’s payment limits. Try again.",
-  "@sendLnurlLimitsUnavailable": {
-    "description": "Shown on the recipient step when LNURL-pay limits cannot be fetched"
-  },
-  "sendLnurlNoPayableAmount": "This Lightning request doesn’t allow a whole-satoshi amount.",
-  "@sendLnurlNoPayableAmount": {
-    "description": "Shown when no whole-satoshi amount fits the LNURL-pay limits"
   },
   "sendLnurlAmountRange": "This recipient accepts {minimumSat}–{maximumSat} sats.",
   "@sendLnurlAmountRange": {
@@ -581,10 +389,6 @@
       }
     }
   },
-  "sendErrorInvoiceMustContainAmount": "Invoice must contain an amount",
-  "@sendErrorInvoiceMustContainAmount": {
-    "description": "Error when a Lightning invoice without an amount is used"
-  },
   "sendErrorInvoiceExpired": "This invoice is expired. Ask the recipient for a new invoice.",
   "@sendErrorInvoiceExpired": {
     "description": "Error when an expired Lightning invoice is used"
@@ -597,10 +401,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "Unsupported QR code format",
-  "@sendErrorUnsupportedQrCodeFormat": {
-    "description": "Error shown when a scanned QR code does not contain a recognisable Bitcoin payment request"
-  },
   "sendErrorBuildFailed": "This payment could not be prepared. Please try again.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
@@ -608,10 +408,6 @@
   "sendErrorConfirmationFailed": "Confirmation Failed",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "sendErrorAmountBelowSwapLimits": "Amount is below swap limits",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
   },
   "sendErrorAmountBelowSwapLimitsBitcoin": "Consider funding Instant Payments to make smaller payments.",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
@@ -634,10 +430,6 @@
         "type": "String"
       }
     }
-  },
-  "sendErrorInsufficientFundsForFees": "Not enough funds to cover amount and fees",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
   },
   "sendErrorBroadcastFailed": "Failed to broadcast transaction. Check your network connection and try again.",
   "@sendErrorBroadcastFailed": {
@@ -707,14 +499,6 @@
   "@sendPayjoinLabel": {
     "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
   },
-  "sendUnconfidentialLiquidWarning": "Public amount",
-  "@sendUnconfidentialLiquidWarning": {
-    "description": "Liquid send confirm: warning title when the destination address does not support Confidential Transactions"
-  },
-  "sendUnconfidentialLiquidWarningDescription": "This Liquid address does not support Confidential Transactions. The amount you send will be publicly visible on the blockchain.",
-  "@sendUnconfidentialLiquidWarningDescription": {
-    "description": "Liquid send confirm: warning body when the destination address does not support Confidential Transactions"
-  },
   "swapErrorRateLimited": "Too many requests. Please wait {seconds} seconds and try again.",
   "@swapErrorRateLimited": {
     "description": "Error shown when the swap provider rate limits a request",
@@ -748,25 +532,9 @@
   "@swapErrorRouteUnavailableGeneric": {
     "description": "Fallback for ERR_ORD_PO404 when the source or destination network is unknown."
   },
-  "sendErrorFeeBelowRelayFloor": "Network fee too low. Choose a higher fee.",
-  "@sendErrorFeeBelowRelayFloor": {
-    "description": "Shown when the built transaction fee falls under the network relay floor, so no node would accept it. Actionable: the user must raise the fee."
-  },
-  "sendErrorExchangeOrderMismatch": "This payment no longer matches the order. Please start the payment again.",
-  "@sendErrorExchangeOrderMismatch": {
-    "description": "Shown when the built transaction does not pay exactly the pinned Exchange order (amount or payin address). Fail-closed: the transaction is refused before signing."
-  },
-  "sendErrorFeesUnavailable": "Network fees could not be loaded. Check your connection and try again.",
-  "@sendErrorFeesUnavailable": {
-    "description": "Shown when the network fee rates cannot be fetched. Blocking: the send cannot be built without them, so the message tells the user what to do rather than showing a generic error."
-  },
   "walletSpTitle": "Silent Payments",
   "@walletSpTitle": {
     "description": "Title for the Silent Payments wallet card"
-  },
-  "sendErrorAddressNetworkMismatch": "This address is for a different network than your wallet.",
-  "@sendErrorAddressNetworkMismatch": {
-    "description": "Send failure: the recipient address belongs to another network"
   },
   "coinsSweepTitle": "Sweep coins",
   "@coinsSweepTitle": {
@@ -792,16 +560,6 @@
       }
     }
   },
-  "sendToRecipientNumber": "To {number}",
-  "@sendToRecipientNumber": {
-    "description": "Numbered recipient destination label on transaction confirmation",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "sendRemoveRecipient": "Remove Recipient",
   "@sendRemoveRecipient": {
     "description": "Tooltip for removing an on-chain send recipient"
@@ -809,10 +567,6 @@
   "sendSelectedCoinsLabel": "Selected coins",
   "@sendSelectedCoinsLabel": {
     "description": "Label for the amount available from manually selected transaction inputs"
-  },
-  "sendPayjoinSpendPaused": "This Payjoin payment is paused because the wallet cannot safely continue. Its inputs remain reserved. Refresh the wallet or use Scan for missing transactions, then retry this proposal while it is still valid. If it has expired, check the payment in Transactions before taking further action.",
-  "@sendPayjoinSpendPaused": {
-    "description": "A retained Payjoin proposal cannot proceed; keep reservations and retry the same proposal only."
   },
   "walletTypeBitcoinNetwork": "Bitcoin network",
   "@walletTypeBitcoinNetwork": {
@@ -914,12 +668,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "sendSilentPaymentAddress": "Silent payment address",
-  "@sendSilentPaymentAddress": {},
-  "sendPsbtRequest": "PSBT",
-  "@sendPsbtRequest": {
-    "description": "Interpreted type of a partially signed Bitcoin transaction in Send"
   },
   "networkRelaunchRequiredError": "The network changed since the app started. Close and reopen the app, then try again.",
   "@networkRelaunchRequiredError": {
@@ -1053,10 +801,6 @@
   "@sendOpenCoins": {
     "description": "Mono Send payment interface"
   },
-  "sendErrorInvoiceExpiryTooShort": "This invoice expires too soon. Ask the recipient for a new invoice.",
-  "@sendErrorInvoiceExpiryTooShort": {
-    "description": "Error shown when Boltz rejects a Lightning invoice with too little time before expiry"
-  },
   "closeDialogButton": "Close",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
@@ -1073,19 +817,6 @@
   "paymentStepPayoutInProgress": "Payout in progress",
   "paymentPendingMempool": "Pending in the mempool",
   "paymentExchangeDescriptor": "EXCHANGE // ORDER",
-  "sendHighProviderFeeWarning": "Swap provider fee is high",
-  "@sendHighProviderFeeWarning": {
-    "description": "Warning title when the swap provider's own fee is above 1%"
-  },
-  "sendHighProviderFeeWarningDescription": "The swap provider charges {feePercent}% of the amount, more than usual.",
-  "@sendHighProviderFeeWarningDescription": {
-    "description": "Warning message showing the swap provider fee as a percentage of the amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendClearAmountRequest": "Clear this payment request?",
   "@sendClearAmountRequest": {
     "description": "Title of the dialog shown when the user turns on Multiple recipients while the pasted or scanned payment request sets its own amount"
@@ -1154,58 +885,8 @@
   "@sendTotalDebited": {
     "description": "Transaction confirmation: Total debit"
   },
-  "sendReviewEstimatedDebit": "Estimated total debit",
-  "@sendReviewEstimatedDebit": {
-    "description": "Transaction confirmation: Estimated total debit"
-  },
-  "sendReviewEstimatedFees": "Estimated total fees",
-  "@sendReviewEstimatedFees": {
-    "description": "Transaction confirmation: Estimated total fees"
-  },
-  "sendReviewOriginalFee": "Original transaction fee",
-  "@sendReviewOriginalFee": {
-    "description": "Transaction confirmation: Original transaction fee"
-  },
-  "sendReviewSenderFee": "Sender’s fee share",
-  "@sendReviewSenderFee": {
-    "description": "Transaction confirmation: Sender’s fee share"
-  },
-  "sendReviewPayjoinEstimate": "The final sender share is only known after Payjoin negotiation.",
-  "@sendReviewPayjoinEstimate": {
-    "description": "Transaction confirmation: The final sender share is only known after Payjoin negotiation."
-  },
   "sendReviewTotalOutputs": "Total outputs",
   "@sendReviewTotalOutputs": {
     "description": "Transaction confirmation: Total outputs"
-  },
-  "sendReviewInput": "Input {number}",
-  "@sendReviewInput": {
-    "description": "Transaction confirmation: Input {number}",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "sendReviewOutput": "Output {number}",
-  "@sendReviewOutput": {
-    "description": "Transaction confirmation: Output {number}",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "sendReviewChange": "Change",
-  "@sendReviewChange": {
-    "description": "Transaction confirmation: Change"
-  },
-  "sendReviewTransferId": "Transfer ID",
-  "@sendReviewTransferId": {
-    "description": "Chain transfer identifier in Send review"
-  },
-  "sendReviewOrderNumber": "Order number",
-  "@sendReviewOrderNumber": {
-    "description": "Exchange order reference in Send review"
   }
 }

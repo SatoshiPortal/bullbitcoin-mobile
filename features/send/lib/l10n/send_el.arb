@@ -1,75 +1,19 @@
 {
-  "replaceByFeeErrorNoFeeRateSelected": "Επιλέξτε ένα επιτόκιο χρέωσης",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "broadcastSignedTxNfcTitle": "NFC",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
-  "broadcastSignedTxCameraButton": "Κάμερα",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxDoneButton": "Έγινε",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
-  "broadcastSignedTxPasteHint": "Paste a PSBT ή συναλλαγή HEX",
-  "@broadcastSignedTxPasteHint": {
-    "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxBroadcast": "Broadcast",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
-  "broadcastSignedTxPageTitle": "Broadcast υπογεγραμμένη συναλλαγή",
-  "@broadcastSignedTxPageTitle": {
-    "description": "Page title for broadcast signed transaction screen"
-  },
   "coreScreensAmountLabel": "Ποσο Ποσό Ποσο",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "broadcastSignedTxPushTxButton": "PushTxx",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
-  "replaceByFeeScreenTitle": "Αντικαταστήστε με αμοιβή",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
-  "replaceByFeeBroadcastButton": "Broadcast",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "Network χρεώσεις",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "replaceByFeeFastestTitle": "Πιο γρήγορα",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeOriginalTransactionTitle": "Original συναλλαγή",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
   "coreScreensFromLabel": "Από",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
   },
-  "replaceByFeeFastestDescription": "Εκτιμώμενη παράδοση - 10 λεπτά",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
-  },
   "doneButton": "Έγινε",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "Πρέπει να αυξήσετε το ποσοστό χρέωσης κατά τουλάχιστον 1 sat/vbyte σε σύγκριση με την αρχική συναλλαγή",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "Συνεχίστε να συνεχίζετε",
   "@continueButton": {
@@ -81,41 +25,20 @@
   },
   "broadcastSignedTxBroadcastError": "Δεν μπορέσαμε να μεταδώσουμε τη συναλλαγή σας. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
   "broadcastSignedTxErrorInvalidTransaction": "Αυτό δεν μοιάζει με έγκυρη υπογεγραμμένη συναλλαγή. Βεβαιωθείτε ότι επικολλήσατε ολόκληρο το PSBT ή τη συναλλαγή.",
-  "broadcastSignedTxErrorInvalidPushTx": "Δεν μπορέσαμε να διαβάσουμε συναλλαγή από αυτή την ετικέτα. Δοκιμάστε να σαρώσετε ξανά.",
-  "replaceByFeeFeeRateDisplay": "Fee rate: {feeRate} sat/vbyte",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "coreScreensResolvingInputs": "Επίλυση εισόδων συναλλαγής...",
-  "coreScreensFeeRateLabel": "Ποσοστό χρέωσης",
-  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "Η έξοδος ρέστων είναι άγνωστη — όλες οι έξοδοι εμφανίζονται ισότιμα",
   "coreScreensUnknown": "Άγνωστο",
-  "coreScreensFetchFailed": "Αδυναμία ανάκτησης συναλλαγής {txid} από το Electrum.",
-  "coreScreensInputResolutionFailed": "Η είσοδος δεν βρέθηκε: η έξοδος {vout} του {parentTxId} δεν υπάρχει.",
-  "coreScreensNoServersAvailable": "Δεν υπάρχουν διαθέσιμοι Electrum διακομιστές.",
   "mempoolServerStatusUnknown": "Άγνωστο",
-  "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxColdcardNfcSheetTitle": "Πλησιάστε το Coldcard σας για να λάβετε την υπογεγραμμένη συναλλαγή μέσω NFC",
   "consolidationDone": "Τέλος",
   "consolidationFailedBody": "Παρουσιάστηκε μη αναμενόμενο σφάλμα. Τα κεφάλαιά σας είναι ασφαλή: δεν μεταδόθηκε καμία συναλλαγή. Δοκιμάστε ξανά.",
   "consolidationFailedTitle": "Η ενοποίηση απέτυχε",
   "consolidationInProgress": "Ενοποίηση…",
   "consolidationRequiredTitle": "Ενοποίηση πορτοφολιού",
   "consolidationRequiredTitleNamed": "Ενοποίηση πορτοφολιού {walletName}",
-  "consolidationRowAmount": "Ποσό",
   "consolidationRowNetworkFees": "Τέλη δικτύου",
-  "consolidationRowOutputs": "Έξοδοι",
-  "consolidationRowTransactions": "Συναλλαγές",
   "consolidationScreenDescription": "Οι πάρα πολλές έξοδοι μπορούν να κάνουν το πορτοφόλι ασταθές. Η ενοποίηση τις συνδυάζει σε λιγότερες ώστε το πορτοφόλι σας να λειτουργεί σωστά.",
   "consolidationScreenTitle": "Ενοποίηση",
   "consolidationSuccessBody": "Τα νομίσματά σας συνδυάζονται. Θα ολοκληρωθεί μόλις το επιβεβαιώσει το δίκτυο.",
@@ -167,10 +90,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendErrorInsufficientFundsForFees": "Όχι αρκετά κεφάλαια για να καλύψει το ποσό και τα τέλη",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
   "sendSwapWillTakeTime": "Θα χρειαστεί λίγος χρόνος για να επιβεβαιωθεί",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -178,10 +97,6 @@
   "sendOpenTheCamera": "Ανοίξτε την κάμερα",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
-  },
-  "sendSwapId": "Swap ID",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "Σημείωση",
   "@receiveNote": {
@@ -200,10 +115,6 @@
       }
     }
   },
-  "sendRecipientAddress": "Η διεύθυνση του Recipient",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendServerNetworkFees": "Δίκτυο server Fees",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -212,7 +123,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "Μη υποστηριζόμενη μορφή κωδικού QR",
   "appStartupErrorMessage": "Η εφαρμογή απέτυχε να ξεκινήσει. Δοκιμάστε να την κλείσετε εντελώς και να την επανεκκινήσετε. Αν το πρόβλημα συνεχιστεί, επικοινωνήστε με την υποστήριξη και μοιραστείτε τα logs σας.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -240,10 +150,6 @@
   "transactionNoteAddTitle": "Προσθήκη σημείωση",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "sendHighFeeWarning": "Υψηλή προειδοποίηση",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
   },
   "receiveEnterHere": "Εισάγετε εδώ...",
   "@receiveEnterHere": {
@@ -279,13 +185,8 @@
     "description": "Button label for continuing in the send flow"
   },
   "sendErrorSwapCreationFailed": "Απέτυχε να δημιουργήσει ανταλλαγή.",
-  "sendErrorInvoiceMustContainAmount": "Το τιμολόγιο πρέπει να περιέχει ποσό",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorHardwareWalletCannotSwap": "Τα hardware πορτοφόλια δεν μπορούν να χρησιμοποιηθούν για ανταλλαγές.",
-  "@sendErrorHardwareWalletCannotSwap": {
-    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "addressViewBalance": "Ισορροπία",
   "@addressViewBalance": {
@@ -315,15 +216,6 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
-  "sendHighFeeWarningDescription": "Η συνολική αμοιβή είναι {feePercent}% του ποσού που στέλνετε",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendTo": "Για να",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -339,10 +231,6 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
-  },
-  "sendBroadcastTransaction": "Broadcast Transaction",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "Η συναλλαγή υπέγραψε με επιτυχία με τον Ledger",
   "@sendTransactionSignedLedger": {
@@ -363,10 +251,6 @@
   "sendTitle": "Αποστολή αποστολής",
   "@sendTitle": {
     "description": "Title for the send screen"
-  },
-  "sendSlowPaymentWarningDescription": "Bitcoin swaps θα χρειαστεί χρόνος για να επιβεβαιωθεί.",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "Instant πληρωμές",
   "@globalDefaultLiquidWalletLabel": {
@@ -427,18 +311,6 @@
   "sendSignWithLedger": "Εγγραφείτε με Ledger",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "sendSlowPaymentWarning": "Αργή προειδοποίηση πληρωμής",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendErrorAmountBelowSwapLimits": "Ποσό είναι κάτω από όρια ανταλλαγής",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "Έλεγχος νομισμάτων",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "Υγρό",
   "@transactionNetworkLiquid": {
@@ -501,15 +373,10 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Η παραγγελία έληξε",
   "sendSwapExpiredMessage": "Αυτή η παραγγελία έληξε προτού σταλούν χρήματα. Δεν στάλθηκε τίποτα από το πορτοφόλι σας.",
-  "sendErrorFeeBelowRelayFloor": "Το τέλος δικτύου είναι πολύ χαμηλό. Επιλέξτε υψηλότερο τέλος.",
-  "sendErrorFeesUnavailable": "Τα τέλη δικτύου δεν φορτώθηκαν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
-  "sendErrorExchangeOrderMismatch": "Αυτή η πληρωμή δεν αντιστοιχεί πλέον στην εντολή. Ξεκινήστε ξανά την πληρωμή.",
-  "sendErrorInvoiceExpiryTooShort": "Αυτό το invoice λήγει πολύ σύντομα. Ζητήστε ένα νέο invoice από τον παραλήπτη.",
   "closeDialogButton": "Κλείσιμο",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendPayjoinSpendPaused": "Αυτή η πληρωμή Payjoin έχει τεθεί σε παύση επειδή το πορτοφόλι δεν μπορεί να συνεχίσει με ασφάλεια. Οι είσοδοί της παραμένουν δεσμευμένες. Ανανεώστε το πορτοφόλι ή χρησιμοποιήστε τη Σάρωση για συναλλαγές που λείπουν και επαναλάβετε αυτή την πρόταση όσο είναι ακόμη έγκυρη. Αν έχει λήξει, ελέγξτε την πληρωμή στις Συναλλαγές πριν κάνετε οτιδήποτε άλλο.",
   "walletSpendAwaitingObservation": "Οι δαπάνες δεν είναι διαθέσιμες μέχρι να συγχρονιστεί αυτό το πορτοφόλι και να δει τις προηγούμενες πληρωμές του στο δίκτυο. Ανανεώστε το πορτοφόλι ή χρησιμοποιήστε τη Σάρωση για συναλλαγές που λείπουν και δοκιμάστε ξανά.",
   "walletSpendBusy": "Το πορτοφόλι είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.",
   "txDetailsShare": "Κοινοποίηση",
@@ -526,13 +393,5 @@
   "transactionDetailLabelTransactionId": "Σύνδεση ID",
   "sendReviewFees": "Χρεώσεις",
   "sendTotalDebited": "Συνολική χρέωση",
-  "sendReviewEstimatedDebit": "Εκτιμώμενη συνολική χρέωση",
-  "sendReviewEstimatedFees": "Εκτιμώμενες συνολικές προμήθειες",
-  "sendReviewOriginalFee": "Προμήθεια αρχικής συναλλαγής",
-  "sendReviewSenderFee": "Μερίδιο προμήθειας του αποστολέα",
-  "sendReviewPayjoinEstimate": "Το τελικό μερίδιο του αποστολέα γίνεται γνωστό μετά τη διαπραγμάτευση Payjoin.",
-  "sendReviewTotalOutputs": "Σύνολο εξόδων",
-  "sendReviewInput": "Είσοδος {number}",
-  "sendReviewOutput": "Έξοδος {number}",
-  "sendReviewChange": "Ρέστα"
+  "sendReviewTotalOutputs": "Σύνολο εξόδων"
 }

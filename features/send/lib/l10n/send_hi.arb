@@ -1,68 +1,16 @@
 {
   "@@locale": "hi",
-  "replaceByFeeErrorNoFeeRateSelected": "कृपया शुल्क दर का चयन करें",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "broadcastSignedTxNfcTitle": "एनएफसी",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
-  "broadcastSignedTxCameraButton": "कैमरा",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxDoneButton": "दान",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
-  "broadcastSignedTxPasteHint": "PSBT या लेनदेन HEX पेस्ट करें",
-  "@broadcastSignedTxPasteHint": {
-    "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxBroadcast": "प्रसारण",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
-  "broadcastSignedTxPageTitle": "प्रसारण हस्ताक्षरित लेनदेन",
-  "@broadcastSignedTxPageTitle": {
-    "description": "Page title for broadcast signed transaction screen"
-  },
   "coreScreensAmountLabel": "राशि",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "broadcastSignedTxPushTxButton": "पुशटेक्स",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
-  "replaceByFeeScreenTitle": "शुल्क द्वारा बदलें",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
-  "replaceByFeeBroadcastButton": "प्रसारण",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "नेटवर्क शुल्क",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "replaceByFeeFastestTitle": "सबसे तेज़",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeOriginalTransactionTitle": "मूल लेनदेन",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
   "coreScreensFromLabel": "से",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
-  },
-  "replaceByFeeFastestDescription": "अनुमानित प्रसव ~ 10 मिनट",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
   },
   "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
   "@oopsSomethingWentWrong": {
@@ -71,10 +19,6 @@
   "doneButton": "दान",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "आपको मूल लेन-देन की तुलना में कम से कम 1 sat/vbyte द्वारा शुल्क दर बढ़ाने की आवश्यकता है",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "जारी",
   "@continueButton": {
@@ -86,37 +30,16 @@
   },
   "broadcastSignedTxBroadcastError": "हम आपका ट्रांज़ैक्शन ब्रॉडकास्ट नहीं कर सके। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
   "broadcastSignedTxErrorInvalidTransaction": "यह एक मान्य साइन्ड ट्रांज़ैक्शन नहीं लगता। पक्का करें कि आपने पूरा PSBT या ट्रांज़ैक्शन पेस्ट किया है।",
-  "broadcastSignedTxErrorInvalidPushTx": "हम इस टैग से कोई ट्रांज़ैक्शन नहीं पढ़ सके। कृपया फिर से स्कैन करें।",
-  "replaceByFeeFeeRateDisplay": "शुल्क दर: {feeRate}",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
   "mempoolServerStatusUnknown": "अज्ञात",
-  "coreScreensResolvingInputs": "लेन-देन इनपुट हल किए जा रहे हैं...",
-  "coreScreensFeeRateLabel": "शुल्क दर",
-  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "परिवर्तन आउटपुट अज्ञात — सभी आउटपुट समान रूप से दिखाए गए",
   "coreScreensUnknown": "अज्ञात",
-  "coreScreensFetchFailed": "Electrum से लेन-देन {txid} प्राप्त नहीं हो सका।",
-  "coreScreensInputResolutionFailed": "इनपुट नहीं मिला: {parentTxId} का आउटपुट {vout} मौजूद नहीं है।",
-  "coreScreensNoServersAvailable": "कोई Electrum सर्वर उपलब्ध नहीं है।",
-  "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxColdcardNfcSheetTitle": "हस्ताक्षरित लेनदेन को NFC के ज़रिए प्राप्त करने के लिए अपने कोल्डकार्ड को टैप करें",
   "consolidationDone": "पूर्ण",
   "consolidationFailedBody": "एक अनपेक्षित त्रुटि हुई। आपका धन सुरक्षित है: कोई लेनदेन प्रसारित नहीं किया गया। कृपया पुनः प्रयास करें।",
   "consolidationFailedTitle": "समेकन विफल",
   "consolidationInProgress": "समेकित किया जा रहा है…",
   "consolidationRequiredTitle": "वॉलेट समेकित करें",
   "consolidationRequiredTitleNamed": "{walletName} वॉलेट समेकित करें",
-  "consolidationRowAmount": "राशि",
   "consolidationRowNetworkFees": "नेटवर्क शुल्क",
-  "consolidationRowOutputs": "आउटपुट",
-  "consolidationRowTransactions": "लेनदेन",
   "consolidationScreenDescription": "बहुत अधिक आउटपुट वॉलेट को अस्थिर कर सकते हैं। समेकन उन्हें कम में जोड़ देता है ताकि आपका वॉलेट सही ढंग से काम करे।",
   "consolidationScreenTitle": "समेकित करें",
   "consolidationSuccessBody": "आपके सिक्के जोड़े जा रहे हैं। नेटवर्क पुष्टि करने पर यह पूरा होगा।",
@@ -168,10 +91,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendErrorInsufficientFundsForFees": "राशि और शुल्क को कवर करने के लिए पर्याप्त धन नहीं",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
   "sendSwapWillTakeTime": "यह पुष्टि करने में कुछ समय लगेगा",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -179,10 +98,6 @@
   "sendOpenTheCamera": "कैमरा खोलें",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
-  },
-  "sendSwapId": "Swap ID",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "नोट",
   "@receiveNote": {
@@ -201,10 +116,6 @@
       }
     }
   },
-  "sendRecipientAddress": "प्राप्तकर्ता का पता",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendServerNetworkFees": "सर्वर नेटवर्क शुल्क",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -213,7 +124,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "असमर्थित QR कोड प्रारूप",
   "appStartupErrorMessage": "ऐप स्टार्टअप में विफल रहा। पूरी तरह से एप्लिकेशन को रोकने और पुनः आरंभ करने की कोशिश करें। यदि त्रुटि बनी रहती है, तो अपने लॉग को समर्थन देने और साझा करने के लिए मुद्दे को रिपोर्ट करें।।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -241,10 +151,6 @@
   "transactionNoteAddTitle": "नोट जोड़ें",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "sendHighFeeWarning": "उच्च शुल्क चेतावनी",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
   },
   "receiveEnterHere": "यहाँ दर्ज करें...",
   "@receiveEnterHere": {
@@ -280,13 +186,8 @@
     "description": "Button label for continuing in the send flow"
   },
   "sendErrorSwapCreationFailed": "स्वैप बनाने में विफल रहा।।",
-  "sendErrorInvoiceMustContainAmount": "इनवॉइस में एक राशि होनी चाहिए",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorHardwareWalletCannotSwap": "हार्डवेयर वॉलेट का उपयोग स्वैप के लिए नहीं किया जा सकता।",
-  "@sendErrorHardwareWalletCannotSwap": {
-    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "addressViewBalance": "शेष",
   "@addressViewBalance": {
@@ -316,15 +217,6 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
-  "sendHighFeeWarningDescription": "कुल शुल्क है {feePercent}% राशि का आप भेज रहे हैं",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendTo": "को",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -340,10 +232,6 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
-  },
-  "sendBroadcastTransaction": "लेनदेन प्रसारित करें",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "लेन-देन ने सफलतापूर्वक लेज़र के साथ हस्ताक्षर किए",
   "@sendTransactionSignedLedger": {
@@ -364,10 +252,6 @@
   "sendTitle": "भेजें",
   "@sendTitle": {
     "description": "Title for the send screen"
-  },
-  "sendSlowPaymentWarningDescription": "Bitcoin swap की पुष्टि में समय लगेगा।",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "तत्काल भुगतान",
   "@globalDefaultLiquidWalletLabel": {
@@ -428,18 +312,6 @@
   "sendSignWithLedger": "लेजर के साथ साइन इन करें",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "sendSlowPaymentWarning": "धीमा भुगतान चेतावनी",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendErrorAmountBelowSwapLimits": "राशि स्वैप सीमा से नीचे है",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "सिक्का नियंत्रण",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
@@ -508,15 +380,10 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "ऑर्डर समाप्त हो गया",
   "sendSwapExpiredMessage": "कोई भी राशि भेजे जाने से पहले ही यह ऑर्डर समाप्त हो गया। आपके वॉलेट से कुछ भी नहीं भेजा गया।",
-  "sendErrorFeeBelowRelayFloor": "नेटवर्क शुल्क बहुत कम है। अधिक शुल्क चुनें।",
-  "sendErrorFeesUnavailable": "नेटवर्क शुल्क लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
-  "sendErrorExchangeOrderMismatch": "यह भुगतान अब ऑर्डर से मेल नहीं खाता। कृपया भुगतान फिर से शुरू करें।",
-  "sendErrorInvoiceExpiryTooShort": "इस चालान की वैधता बहुत जल्द समाप्त हो जाएगी। प्राप्तकर्ता से नया चालान मांगें।",
   "closeDialogButton": "बंद",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendPayjoinSpendPaused": "यह Payjoin भुगतान रोका गया है क्योंकि वॉलेट सुरक्षित रूप से आगे नहीं बढ़ सकता। इसके इनपुट आरक्षित रहेंगे। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर जब तक यह प्रस्ताव मान्य है, इसे दोबारा आज़माएँ। अगर इसकी समय-सीमा निकल गई है, तो आगे कुछ भी करने से पहले लेनदेन में भुगतान जाँचें।",
   "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
   "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
   "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क",
@@ -534,13 +401,5 @@
   "transactionDetailLabelTransactionId": "लेनदेन ID",
   "sendReviewFees": "शुल्क",
   "sendTotalDebited": "कुल डेबिट",
-  "sendReviewEstimatedDebit": "अनुमानित कुल डेबिट",
-  "sendReviewEstimatedFees": "अनुमानित कुल शुल्क",
-  "sendReviewOriginalFee": "मूल लेन-देन का शुल्क",
-  "sendReviewSenderFee": "प्रेषक का शुल्क हिस्सा",
-  "sendReviewPayjoinEstimate": "प्रेषक का अंतिम हिस्सा Payjoin वार्ता के बाद ही पता चलता है।",
-  "sendReviewTotalOutputs": "कुल आउटपुट",
-  "sendReviewInput": "इनपुट {number}",
-  "sendReviewOutput": "आउटपुट {number}",
-  "sendReviewChange": "वापसी राशि"
+  "sendReviewTotalOutputs": "कुल आउटपुट"
 }

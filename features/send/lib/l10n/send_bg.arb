@@ -1,71 +1,18 @@
 {
   "broadcastSignedTxBroadcastError": "Не успяхме да излъчим вашата транзакция. Проверете интернет връзката си и опитайте отново.",
   "broadcastSignedTxErrorInvalidTransaction": "Това не изглежда като валидна подписана транзакция. Уверете се, че сте поставили целия PSBT или цялата транзакция.",
-  "broadcastSignedTxErrorInvalidPushTx": "Не успяхме да прочетем транзакция от този етикет. Моля, опитайте да сканирате отново.",
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
-  "replaceByFeeErrorNoFeeRateSelected": "Моля, изберете скорост на таксата.",
-  "@replaceByFeeErrorNoFeeRateSelected": {
-    "description": "Error message when no fee rate is selected"
-  },
-  "replaceByFeeScreenTitle": "Замени с такса.",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
-  "replaceByFeeBroadcastButton": "Разпрати",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeFastestTitle": "Най-бързият",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
-  "replaceByFeeOriginalTransactionTitle": "Оригинална транзакция.",
-  "@replaceByFeeOriginalTransactionTitle": {
-    "description": "Title for original transaction section"
-  },
-  "replaceByFeeFastestDescription": "Очаквано време за потвърждение ~ 10 минути.",
-  "@replaceByFeeFastestDescription": {
-    "description": "Description for fastest fee option"
-  },
   "doneButton": "Готово",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "replaceByFeeErrorFeeRateTooLow": "Трябва да увеличите таксата с поне 1 сат/байт спрямо оригиналната транзакция.",
-  "@replaceByFeeErrorFeeRateTooLow": {
-    "description": "Error message when new fee rate is not high enough"
   },
   "continueButton": "Продължи",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "replaceByFeeFeeRateDisplay": "Скорост на таксата: {feeRate} sat/vbyte",
-  "@replaceByFeeFeeRateDisplay": {
-    "description": "Display text showing the fee rate",
-    "placeholders": {
-      "feeRate": {
-        "type": "String"
-      }
-    }
-  },
-  "coreScreensResolvingInputs": "Разрешаване на входовете на транзакцията...",
-  "coreScreensFeeRateLabel": "Размер на таксата",
-  "coreScreensFeeRateValue": "{rate} sat/vB",
   "coreScreensChangeOutputUnknown": "Изходът за ресто е неизвестен — всички изходи са показани еднакво",
   "coreScreensUnknown": "Неизвестно",
-  "coreScreensFetchFailed": "Неуспешно извличане на транзакция {txid} от Electrum.",
-  "coreScreensInputResolutionFailed": "Входът не е намерен: изход {vout} на {parentTxId} не съществува.",
-  "coreScreensNoServersAvailable": "Няма налични Electrum сървъри.",
   "mempoolServerStatusUnknown": "Неизвестен",
-  "broadcastSignedTxBroadcast": "Излъчи",
-  "broadcastSignedTxPageTitle": "Излъчи подписана транзакция",
-  "broadcastSignedTxPasteHint": "Постави PSBT или HEX на транзакция",
-  "broadcastSignedTxCameraButton": "Камера",
-  "broadcastSignedTxPushTxButton": "PushTx",
-  "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxColdcardNfcSheetTitle": "Докоснете вашия Coldcard, за да получите подписаната транзакция през NFC",
-  "broadcastSignedTxDoneButton": "Готово",
-  "broadcastSignedTxNfcTitle": "NFC",
   "coreScreensFromLabel": "От",
   "coreScreensToLabel": "До",
   "coreScreensAmountLabel": "Сума",
@@ -76,10 +23,7 @@
   "consolidationInProgress": "Консолидиране…",
   "consolidationRequiredTitle": "Консолидиране на портфейла",
   "consolidationRequiredTitleNamed": "Консолидиране на портфейла {walletName}",
-  "consolidationRowAmount": "Сума",
   "consolidationRowNetworkFees": "Мрежови такси",
-  "consolidationRowOutputs": "Изходи",
-  "consolidationRowTransactions": "Транзакции",
   "consolidationScreenDescription": "Твърде многото изходи могат да направят портфейла нестабилен. Консолидирането ги обединява в по-малко, за да работи портфейлът правилно.",
   "consolidationScreenTitle": "Консолидиране",
   "consolidationSuccessBody": "Вашите монети се обединяват. Ще завърши след потвърждение от мрежата.",
@@ -127,10 +71,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendErrorInsufficientFundsForFees": "Нямате достатъчно средства, за да покриете сумата и таксите",
-  "@sendErrorInsufficientFundsForFees": {
-    "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
   "sendSwapWillTakeTime": "Ще отнеме известно време за потвърждение",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
@@ -138,10 +78,6 @@
   "sendOpenTheCamera": "Отвори камерата",
   "@sendOpenTheCamera": {
     "description": "Button label for opening the camera to scan QR codes"
-  },
-  "sendSwapId": "ID за размяна",
-  "@sendSwapId": {
-    "description": "Label for swap identifier in transaction details"
   },
   "receiveNote": "Бележка",
   "@receiveNote": {
@@ -160,10 +96,6 @@
       }
     }
   },
-  "sendRecipientAddress": "Адрес на получателя",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendServerNetworkFees": "Сървърни такси за мрежата",
   "@sendServerNetworkFees": {
     "description": "Label for Boltz server fees"
@@ -172,7 +104,6 @@
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
-  "sendErrorUnsupportedQrCodeFormat": "Неподдържан формат на QR код",
   "sendSignWithBitBox": "Подпиши с BitBox",
   "@sendSignWithBitBox": {
     "description": "Button to sign transaction with BitBox hardware wallet"
@@ -196,10 +127,6 @@
   "transactionNoteAddTitle": "Добави бележка",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "sendHighFeeWarning": "Предупреждение за висока такса",
-  "@sendHighFeeWarning": {
-    "description": "Warning title for high transaction fees"
   },
   "receiveEnterHere": "Въведете тук...",
   "@receiveEnterHere": {
@@ -231,13 +158,8 @@
     "description": "Button label for continuing in the send flow"
   },
   "sendErrorSwapCreationFailed": "Не успях да създам размяна",
-  "sendErrorInvoiceMustContainAmount": "Фактурата трябва да съдържа сума",
   "@sendErrorSwapCreationFailed": {
     "description": "Error when swap creation fails"
-  },
-  "sendErrorHardwareWalletCannotSwap": "Хардуерните портфейли не могат да се използват за суапове.",
-  "@sendErrorHardwareWalletCannotSwap": {
-    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
   "sendReplaceByFeeActivated": "Replace-by-fee е активирана",
   "@sendReplaceByFeeActivated": {
@@ -263,15 +185,6 @@
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
   },
-  "sendHighFeeWarningDescription": "Общата такса е {feePercent}% от сумата, която изпращате",
-  "@sendHighFeeWarningDescription": {
-    "description": "Warning message showing fee as percentage of send amount",
-    "placeholders": {
-      "feePercent": {
-        "type": "String"
-      }
-    }
-  },
   "sendTo": "До",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
@@ -287,10 +200,6 @@
   "transactionNetworkBitcoin": "Биткойн",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
-  },
-  "sendBroadcastTransaction": "Изпрати транзакцията",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "Транзакцията е успешно подписана с Ledger",
   "@sendTransactionSignedLedger": {
@@ -311,10 +220,6 @@
   "sendTitle": "Изпрати",
   "@sendTitle": {
     "description": "Title for the send screen"
-  },
-  "sendSlowPaymentWarningDescription": "Обменът на биткойни ще отнеме време за потвърждение.",
-  "@sendSlowPaymentWarningDescription": {
-    "description": "Description for slow payment warning"
   },
   "globalDefaultLiquidWalletLabel": "Моментални плащания",
   "@globalDefaultLiquidWalletLabel": {
@@ -363,18 +268,6 @@
   "sendSignWithLedger": "Подпиши с Ledger",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "sendSlowPaymentWarning": "Предупреждение за бавно плащане",
-  "@sendSlowPaymentWarning": {
-    "description": "Warning title for slow payment confirmation"
-  },
-  "sendErrorAmountBelowSwapLimits": "Сумата е под лимитите за обмен",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "Контрол на монетите",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
@@ -441,15 +334,10 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Поръчката изтече",
   "sendSwapExpiredMessage": "Тази поръчка изтече, преди да бъдат изпратени средства. От портфейла ви не е изпратено нищо.",
-  "sendErrorFeeBelowRelayFloor": "Мрежовата такса е твърде ниска. Изберете по-висока такса.",
-  "sendErrorFeesUnavailable": "Мрежовите такси не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
-  "sendErrorExchangeOrderMismatch": "Това плащане вече не съответства на заявката. Моля, започнете плащането отново.",
-  "sendErrorInvoiceExpiryTooShort": "Валидността на тази фактура изтича твърде скоро. Поискайте нова фактура от получателя.",
   "closeDialogButton": "Затвори",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendPayjoinSpendPaused": "Това Payjoin плащане е на пауза, защото портфейлът не може да продължи безопасно. Входовете му остават резервирани. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново това предложение, докато е валидно. Ако е изтекло, проверете плащането в „Транзакции“, преди да предприемете други действия.",
   "walletSpendAwaitingObservation": "Харченето не е възможно, докато този портфейл не се синхронизира и не види предишните си плащания в мрежата. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново.",
   "walletSpendBusy": "Портфейлът е зает. Опитайте отново след малко.",
   "txDetailsShare": "Споделяне",
@@ -466,13 +354,5 @@
   "transactionDetailLabelTransactionId": "ID на транзакцията",
   "sendReviewFees": "Такси",
   "sendTotalDebited": "Обща сума за дебитиране",
-  "sendReviewEstimatedDebit": "Прогнозна обща сума за дебитиране",
-  "sendReviewEstimatedFees": "Прогнозни общи такси",
-  "sendReviewOriginalFee": "Такса на първоначалната трансакция",
-  "sendReviewSenderFee": "Дял на подателя от таксата",
-  "sendReviewPayjoinEstimate": "Окончателният дял на подателя става известен след договарянето на Payjoin.",
-  "sendReviewTotalOutputs": "Обща сума на изходите",
-  "sendReviewInput": "Вход {number}",
-  "sendReviewOutput": "Изход {number}",
-  "sendReviewChange": "Ресто"
+  "sendReviewTotalOutputs": "Обща сума на изходите"
 }
