@@ -158,6 +158,7 @@ class TransactionHistoryRow extends StatelessWidget {
             : sats,
         interactive: false,
         showPositiveSign: incoming || outgoing,
+        textAlign: TextAlign.end,
         style: style.copyWith(
           color: incoming && sats != 0 && !hidden
               ? colors.success
@@ -188,35 +189,42 @@ class TransactionHistoryRow extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: style),
-                          Semantics(
-                            label: data.status.stateLabel,
-                            child: Text(
-                              flatSubtitle ?? data.status.label,
-                              style: context.bullType.caption.copyWith(
-                                color: colors.textMuted,
-                              ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final description = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: style),
+                        Semantics(
+                          label: data.status.stateLabel,
+                          child: Text(
+                            flatSubtitle ?? data.status.label,
+                            style: context.bullType.caption.copyWith(
+                              color: colors.textMuted,
                             ),
                           ),
-                          ...data.labels,
-                        ],
-                      ),
-                    ),
-                    const Gap(8),
-                    Expanded(
-                      child: FittedBox(
-                        alignment: AlignmentDirectional.centerEnd,
-                        fit: BoxFit.scaleDown,
-                        child: amount,
-                      ),
-                    ),
-                  ],
+                        ),
+                        ...data.labels,
+                      ],
+                    );
+                    final total = Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: amount,
+                    );
+                    return constraints.maxWidth <
+                            MediaQuery.textScalerOf(context).scale(300)
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [description, const Gap(4), total],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(child: description),
+                              const Gap(8),
+                              Expanded(child: total),
+                            ],
+                          );
+                  },
                 ),
               ),
             ),
