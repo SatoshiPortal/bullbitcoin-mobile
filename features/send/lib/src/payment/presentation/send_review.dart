@@ -187,8 +187,6 @@ final class SendReview {
     amountSat: amountSat,
     conversion: _conversion(conversion),
     onOpen: address ? (title) => _openAddress(title, value, network) : null,
-    onShare: null,
-    onExplore: null,
   );
 
   PaymentReviewConversion? _conversion(SendAmountConversion? value) =>

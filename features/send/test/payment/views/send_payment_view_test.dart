@@ -51,6 +51,9 @@ void main() {
         onMax: () {},
         onContinue: onContinue,
         recipientReady: ready,
+        isBusy: false,
+        showSettings: true,
+        showMax: true,
       ),
     ),
   );

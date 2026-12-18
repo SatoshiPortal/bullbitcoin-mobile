@@ -16,8 +16,6 @@ typedef PaymentReviewRecipient = ({
   int? amountSat,
   PaymentReviewConversion? conversion,
   void Function(String title)? onOpen,
-  VoidCallback? onShare,
-  VoidCallback? onExplore,
 });
 
 enum PaymentReviewReferenceKind { swap, order, transfer }
@@ -77,20 +75,20 @@ final class PaymentReviewData {
     required this.feeSat,
     required this.recipients,
     this.preparedOutputSat,
-    this.estimated = false,
+    required this.estimated,
     this.feeComponents = const [],
     this.feePriority,
     this.walletLabel,
-    this.lightning = false,
-    this.multipleRecipients = false,
+    required this.lightning,
+    required this.multipleRecipients,
     this.reference,
-    this.isSelfTransfer = false,
+    required this.isSelfTransfer,
     this.payjoin,
     this.note,
     this.selection,
     this.conversion,
     this.fiat,
-    this.awaitingAmounts = false,
+    required this.awaitingAmounts,
   });
 }
 
@@ -145,14 +143,9 @@ class PaymentReviewPage extends StatelessWidget {
     this.onNote,
     this.onPayjoin,
     this.error,
-    this.warnings = (
-      feePercent: null,
-      providerFeePercent: null,
-      slow: false,
-      unconfidential: false,
-    ),
-    this.loading = false,
-    this.working = false,
+    required this.warnings,
+    required this.loading,
+    required this.working,
     required this.onBack,
     required this.footer,
   });
@@ -349,8 +342,6 @@ final class _PaymentReviewDisplay {
           amountSat: row.amountSat,
           conversion: row.conversion,
           onOpen: row.onOpen,
-          onShare: row.onShare,
-          onExplore: row.onExplore,
         ),
       if (data.reference case (:final kind, :final value))
         _identifier(switch (kind) {
@@ -423,26 +414,10 @@ final class _PaymentReviewDisplay {
     int? amountSat,
     PaymentReviewConversion? conversion,
     void Function(String title)? onOpen,
-    VoidCallback? onShare,
-    VoidCallback? onExplore,
   }) {
     final shortened = bullShortIdentifier(value);
     final name = '$label: $shortened';
-    final open = onOpen != null
-        ? () => onOpen(label)
-        : onShare != null || onExplore != null
-        ? () => BullIdentifierSheet.show(
-            context,
-            title: label,
-            value: value,
-            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-            copiedMessage: copy.copiedToClipboard,
-            shareLabel: onShare == null ? null : copy.txDetailsShare,
-            onShare: onShare,
-            explorerLabel: onExplore == null ? null : copy.viewerViewInExplorer,
-            onExplorer: onExplore,
-          )
-        : null;
+    final open = onOpen == null ? null : () => onOpen(label);
     final link = value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: .end)
         : open != null

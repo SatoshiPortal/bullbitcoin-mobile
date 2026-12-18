@@ -19,6 +19,13 @@ import 'package:transactions/transactions.dart';
 
 import 'testing/send_source_fixture.dart';
 
+const _noWarnings = (
+  feePercent: null,
+  providerFeePercent: null,
+  slow: false,
+  unconfidential: false,
+);
+
 SendState _payment() => SendState(
   selectedWallet: SendWalletBitcoin(sendSourceFixture(id: 'source')),
   confirmedAmountSat: 100000,
@@ -48,7 +55,15 @@ void main() {
             debitSat: 123456,
             feeSat: null,
             recipients: [],
+            estimated: false,
+            awaitingAmounts: false,
+            lightning: false,
+            multipleRecipients: false,
+            isSelfTransfer: false,
           ),
+          loading: false,
+          working: false,
+          warnings: _noWarnings,
           unit: BitcoinUnit.btc,
           onBack: () {},
           footer: const SizedBox.shrink(),
@@ -124,6 +139,9 @@ void main() {
             builder: (context) => PaymentReviewPage(
               data: SendReview(context, state).data(),
               unit: BitcoinUnit.sats,
+              loading: false,
+              working: false,
+              warnings: _noWarnings,
               onBack: () {},
               footer: const SizedBox.shrink(),
             ),

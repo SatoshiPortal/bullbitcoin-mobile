@@ -7,7 +7,7 @@ typedef ReplaceByFeeCustomFeeData = ({
   bool selected,
   FocusNode? focusNode,
   ReplaceByFeeRatePreview? Function(String) previewFor,
-  ValueChanged<String>? onChanged,
+  ValueChanged<String> onChanged,
 });
 
 typedef ReplaceByFeeRatePreview = ({
@@ -30,7 +30,7 @@ enum ReplaceByFeeIssue {
 typedef ReplaceByFeeOptionsData = ({
   double fastestSatPerVbyte,
   bool fastestSelected,
-  VoidCallback? onSelectFastest,
+  VoidCallback onSelectFastest,
   ReplaceByFeeCustomFeeData customFee,
 });
 
@@ -208,12 +208,9 @@ class _FastestTile extends StatelessWidget {
     selected: data.fastestSelected,
     child: InkWell(
       radius: 2,
-      onTap: switch (data.onSelectFastest) {
-        final select? => () {
-          FocusScope.of(context).unfocus();
-          select();
-        },
-        null => null,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        data.onSelectFastest();
       },
       child: Material(
         elevation: data.fastestSelected ? 4 : 1,
@@ -294,7 +291,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
 
   void _selectAndValidate() {
     _focusNode.requestFocus();
-    widget.data.onChanged?.call(_controller.text);
+    widget.data.onChanged(_controller.text);
   }
 
   @override
@@ -314,7 +311,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
     );
     return InkWell(
       radius: 2,
-      onTap: data.onChanged == null ? null : _selectAndValidate,
+      onTap: _selectAndValidate,
       child: Material(
         elevation: selected ? 4 : 1,
         borderRadius: BorderRadius.circular(context.bullShapes.card),
@@ -393,8 +390,7 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                readOnly: data.onChanged == null,
-                onTap: data.onChanged == null ? null : _selectAndValidate,
+                onTap: _selectAndValidate,
                 onChanged: data.onChanged,
               ),
               if (preview?.warning case final warning?) ...[

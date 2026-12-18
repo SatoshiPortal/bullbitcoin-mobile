@@ -33,7 +33,7 @@ class BullPaymentDestinationInput extends StatefulWidget {
   }) : assert(onRemove == null || removeLabel != null);
 
   final String value;
-  final ValueChanged<String>? onChanged;
+  final ValueChanged<String> onChanged;
 
   /// When set, typing stays in the field and the text is reported here once
   /// the user leaves the field or submits it, instead of to [onChanged] on
@@ -216,8 +216,6 @@ class _BullPaymentDestinationInputState
                     controller: _controller,
                     focusNode: _focus,
                     enabled: widget.enabled,
-                    readOnly:
-                        widget.onChanged == null && widget.onCommitted == null,
                     onChanged: widget.onCommitted == null
                         ? widget.onChanged
                         : null,

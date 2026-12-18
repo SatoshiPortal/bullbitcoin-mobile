@@ -99,7 +99,7 @@ class SendAddressInput extends StatelessWidget {
   final bool showLabel;
   final String value;
   final bool enabled;
-  final ValueChanged<String>? onInput;
+  final ValueChanged<String> onInput;
   final VoidCallback onPaste;
   final VoidCallback onScan;
   final Widget? validAddress;
@@ -144,7 +144,7 @@ class SendAddressInput extends StatelessWidget {
       pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: copy.silentScan,
       clearLabel: copy.silentClearButton,
-      onClear: () => onInput?.call(''),
+      onClear: () => onInput(''),
       onPaste: onPaste,
       onScan: onScan,
       validAddress: validAddress,

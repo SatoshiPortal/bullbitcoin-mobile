@@ -224,16 +224,16 @@ class SendPaymentPage extends StatelessWidget {
     required this.onSettings,
     required this.onMax,
     required this.onContinue,
-    this.recipientReady = false,
-    this.isBusy = false,
-    this.showMax = true,
-    this.showSettings = true,
+    required this.recipientReady,
+    required this.isBusy,
+    required this.showMax,
+    required this.showSettings,
     this.onEditRecipient,
     this.onConsolidate,
   });
 
   final Widget recipient;
-  final SendPaymentAmountData? amount;
+  final SendPaymentAmountData amount;
   final int? balanceSat;
   final String? walletId;
   final List<SendPaymentWalletChoice> wallets;
@@ -241,7 +241,7 @@ class SendPaymentPage extends StatelessWidget {
   final ValueChanged<BitcoinUnit> onUnitChanged;
   final ValueChanged<String>? onWalletChanged;
   final VoidCallback onBack;
-  final VoidCallback? onSettings;
+  final VoidCallback onSettings;
   final VoidCallback? onMax;
   final VoidCallback? onContinue;
   final bool recipientReady;
@@ -308,12 +308,11 @@ class SendPaymentPage extends StatelessWidget {
                           ),
                         ),
                         const Gap(BullSpacing.xs),
-                        if (amount case final data?)
-                          _SendAmountEditor(
-                            data: data,
-                            unit: unit,
-                            onUnitChanged: onUnitChanged,
-                          ),
+                        _SendAmountEditor(
+                          data: amount,
+                          unit: unit,
+                          onUnitChanged: onUnitChanged,
+                        ),
                         const Gap(BullSpacing.md),
                         Row(
                           children: [

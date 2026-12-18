@@ -29,13 +29,13 @@ class SendReplaceByFeeFrame extends StatelessWidget {
         options: (
           fastestSatPerVbyte: 8.5,
           fastestSelected: fastest,
-          onSelectFastest: null,
+          onSelectFastest: () {},
           customFee: (
             initialValue: belowFloor ? '0.05' : '3',
             selected: !fastest,
             focusNode: null,
             previewFor: (_) => preview,
-            onChanged: null,
+            onChanged: (_) {},
           ),
         ),
       );

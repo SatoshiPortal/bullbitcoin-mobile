@@ -66,7 +66,7 @@ class SendBroadcastFrame extends StatelessWidget {
       return BroadcastSignedTxPage(
         forSend: false,
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'send-payment'),
-        onPaste: null,
+        onPaste: (_) {},
         onCamera: () =>
             AtlasLink.follow(context, AtlasNavigationAction.scanBroadcastQr),
         onNfc: () => AtlasLink.follow(

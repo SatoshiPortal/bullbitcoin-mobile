@@ -29,7 +29,7 @@ void main() {
                 showLabel: true,
                 value: address,
                 enabled: true,
-                onInput: null,
+                onInput: (_) {},
                 onPaste: () {},
                 onScan: () {},
                 validAddress: const Text(address),
@@ -72,19 +72,20 @@ void main() {
     }
   }
 
-  testWidgets('a recipient without an input action cannot be edited', (
+  testWidgets('an invalid recipient stays editable and reports input', (
     tester,
   ) async {
+    final values = <String>[];
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: bullUiLocalizationsDelegates,
-        home: const Scaffold(
+        home: Scaffold(
           body: SendAddressInput(
             showLabel: true,
             value: '',
             enabled: true,
-            onInput: null,
+            onInput: values.add,
             onPaste: _noop,
             onScan: _noop,
             validAddress: null,
@@ -95,11 +96,17 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    final field = find.byType(TextField);
+    expect(tester.widget<TextField>(field).readOnly, isFalse);
     final copy = BullUiLocalizations.of(
       tester.element(find.byType(SendAddressInput)),
     );
     expect(find.text(copy.sendErrorInvalidAddressOrInvoice), findsOneWidget);
+    await tester.enterText(field, 'replacement');
+    expect(values, isEmpty);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(values, ['replacement']);
   });
 }
 

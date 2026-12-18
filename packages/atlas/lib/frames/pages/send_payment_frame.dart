@@ -6,6 +6,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
 import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
+import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
@@ -71,7 +72,7 @@ class SendPaymentFrame extends StatelessWidget {
           showLabel: classic,
           value: sample,
           enabled: true,
-          onInput: null,
+          onInput: (_) {},
           onPaste: _inert,
           onScan: () =>
               AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
@@ -183,10 +184,11 @@ class SendPaymentFrame extends StatelessWidget {
       unit: demo.unit,
       onUnitChanged: (unit) => demo.unit = unit,
       recipientReady: ready,
+      isBusy: false,
       showMax: !invoice,
       showSettings: showSettings,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSettings: null,
+      onSettings: _inert,
       onMax: null,
       onContinue: ready
           ? invoice || liquid
@@ -233,6 +235,14 @@ class SendPaymentFrame extends StatelessWidget {
   PaymentReviewPage _confirm(BuildContext context) {
     final session = AtlasWalletScope.of(context);
     return PaymentReviewPage(
+      loading: false,
+      working: false,
+      warnings: const (
+        feePercent: null,
+        providerFeePercent: null,
+        slow: false,
+        unconfidential: false,
+      ),
       unit: session.unit,
       onUnitTap: () => session.unit = session.unit == BitcoinUnit.btc
           ? BitcoinUnit.sats
@@ -241,14 +251,21 @@ class SendPaymentFrame extends StatelessWidget {
         recipientSat: sendDemoAmount,
         debitSat: 251240,
         feeSat: 1240,
-        recipients: const [
+        estimated: false,
+        awaitingAmounts: false,
+        lightning: false,
+        multipleRecipients: false,
+        isSelfTransfer: false,
+        recipients: [
           (
             value: sendDemoBitcoinAddress,
             amountSat: null,
             conversion: null,
-            onOpen: null,
-            onShare: _inert,
-            onExplore: _inert,
+            onOpen: (title) => showAtlasIdentifier(
+              context,
+              title: title,
+              value: sendDemoBitcoinAddress,
+            ),
           ),
         ],
         walletLabel: demoWallets.first.title,

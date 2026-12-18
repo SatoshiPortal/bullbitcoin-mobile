@@ -49,7 +49,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
 
   final bool forSend;
   final VoidCallback onBack;
-  final ValueChanged<String>? onPaste;
+  final ValueChanged<String> onPaste;
   final VoidCallback? onCamera;
   final VoidCallback? onNfc;
   final VoidCallback? onScanPushTx;

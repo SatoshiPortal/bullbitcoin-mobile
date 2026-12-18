@@ -1918,7 +1918,9 @@ void main() {
       final page = tester.widget<BroadcastSignedTxPage>(
         find.byType(BroadcastSignedTxPage),
       );
-      expect(page.onPaste, isNull);
+      page.onPaste('offline fixture');
+      await tester.pump();
+      expect(find.byType(BroadcastTransactionReview), findsOneWidget);
       expect(page.onBroadcast, isNull);
       final items = tester.widgetList<BullDetailsTableItem>(
         find.descendant(
@@ -2249,7 +2251,7 @@ void main() {
     final input = tester.widget<SendAddressInput>(
       find.byType(SendAddressInput),
     );
-    expect(input.onInput, isNull);
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
     expect(input.value, isEmpty);
     expect(tester.widget<SendAddressPage>(page).onSettings, isNull);
   });
@@ -2264,9 +2266,14 @@ void main() {
       final input = tester.widget<SendAddressInput>(
         find.byType(SendAddressInput),
       );
-      expect(input.onInput, isNull);
       expect(input.validAddress != null, recognized);
       expect(input.error != null, hasError);
+      if (!recognized) {
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).readOnly,
+          isFalse,
+        );
+      }
       final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
       expect(page.onContinue != null, recognized);
     }
