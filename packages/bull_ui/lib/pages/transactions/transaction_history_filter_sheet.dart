@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 typedef TransactionHistoryFilterCopy = ({
   String title,
@@ -111,92 +110,32 @@ class _TransactionHistoryFilterSheetState<T extends Object>
   );
 
   Widget _walletOptions(BuildContext context) {
-    final theme = Theme.of(context);
-    final type = context.bullType;
-    final labelStyle = type.caption.copyWith(fontWeight: FontWeight.w500);
+    final labelStyle = context.bullType.caption.copyWith(fontWeight: .w500);
     final options = widget.walletTypes.entries.toList(growable: false);
     final selected = options.indexWhere((entry) => entry.key == _draft);
+    Widget track(int start, int end) => BullSegmented(
+      items: {for (var i = start; i < end; i++) '$i'},
+      initialValue: selected >= start && selected < end ? '$selected' : null,
+      onSelected: (id) => _select(options[int.parse(id)].key),
+      labelBuilder: (id) => options[int.parse(id)].value,
+      labelStyle: labelStyle,
+      controlled: true,
+      allowEmptySelection: true,
+      height: 48,
+      fitLabels: true,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Match the kit's track inset and segment padding; fall back before
-        // an option would break inside a translated word.
-        final width = (constraints.maxWidth - 8) / options.length - 24;
-        final painter = TextPainter(
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        );
-        final fits = options.every((option) {
-          painter.text = TextSpan(
-            text: option.value,
-            style: labelStyle.copyWith(fontWeight: FontWeight.w700),
-          );
-          painter.layout();
-          return painter.width <= width;
-        });
-        painter.dispose();
-        if (!fits) {
-          return Column(
-            children: [for (final option in options) _picker(option)],
-          );
+        if (constraints.maxWidth >= 400 || options.length <= 3) {
+          return track(0, options.length);
         }
-        if (selected >= 0) {
-          return Theme(
-            data: theme.copyWith(
-              extensions: [
-                ...theme.extensions.values,
-                type.copyWith(label: labelStyle),
-              ],
-            ),
-            child: BullSegmented(
-              items: {for (final i in options.asMap().keys) '$i'},
-              initialValue: '$selected',
-              labelBuilder: (id) => options[int.parse(id)].value,
-              onSelected: (id) => _select(options[int.parse(id)].key),
-              height: 48,
-              fitLabels: true,
-            ),
-          );
-        }
-        // The kit requires a selected segment. An exchange order leaves the
-        // wallet track neutral; don't mark All as selected as well.
-        final colors = context.bull;
-        final radius = BorderRadius.circular(context.bullShapes.button);
-        return Material(
-          color: theme.brightness == Brightness.dark
-              ? colors.surfaceContainer
-              : colors.textMuted.withValues(alpha: .1),
-          borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              children: [
-                for (final option in options)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: false,
-                      inMutuallyExclusiveGroup: true,
-                      child: InkWell(
-                        onTap: () => _select(option.key),
-                        child: SizedBox(
-                          height: 48,
-                          child: Center(
-                            child: Text(
-                              option.value,
-                              style: labelStyle.copyWith(
-                                color: colors.secondary,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        final split = (options.length + 1) ~/ 2;
+        return Column(
+          children: [
+            track(0, split),
+            const Gap(4),
+            track(split, options.length),
+          ],
         );
       },
     );
