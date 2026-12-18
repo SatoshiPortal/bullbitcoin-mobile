@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,12 +11,19 @@ from pathlib import Path
 
 
 TOOLS_DIR = Path(__file__).resolve().parents[1]
+ENV_SCRIPT = TOOLS_DIR / "isolated_integration_env.sh"
 REGTEST_SCRIPT = TOOLS_DIR / "local_regtest_integration.sh"
 PAYJOIN_SCRIPT = TOOLS_DIR / "local_payjoin_integration.sh"
 
 
 class IsolatedRegtestEnvTest(unittest.TestCase):
-    def _create_fake_toolchain(self, root: Path, *, fvm_exit_code: int = 0) -> tuple[Path, Path]:
+    def _create_fake_toolchain(
+        self,
+        root: Path,
+        *,
+        fvm_exit_code: int = 0,
+        system_path: str = "/usr/bin:/bin",
+    ) -> tuple[Path, Path]:
         fake_bin = root / "fake_bin"
         fake_bin.mkdir(parents=True)
         capture_file = root / "captures.jsonl"
@@ -77,7 +86,7 @@ if [ "${{1:-}}" = "rm" ]; then
   shift
   exec /bin/rm "$@"
 fi
-exec /usr/bin/env -i PATH="{fake_bin}:/usr/bin:/bin" "$@"
+exec /usr/bin/env -i PATH="{fake_bin}:{system_path}" "$@"
 """,
         )
         self._write_exec(
@@ -203,16 +212,20 @@ sys.exit({fvm_exit_code})
                 "HOME": str(caller_home),
                 "FVM_CACHE_PATH": str(caller_home / "fvm"),
                 "PUB_CACHE": str(caller_home / ".pub-cache"),
-                "RUSTUP_HOME": str(caller_home / ".rustup"),
-                "CARGO_HOME": str(caller_home / ".cargo"),
                 "PROTOC": "/opt/protoc/bin/protoc",
                 "RUSTUP_TOOLCHAIN": "1.100.0",
+                "RUSTUP_AUTO_INSTALL": "0",
+                "ANDROID_NDK": "/opt/android/ndk/27",
+                "ANDROID_NDK_LATEST_HOME": "/opt/android/ndk/28",
+                "CARGO_TARGET_DIR": "/tmp/shared-target",
+                "CCACHE_DIR": "/tmp/ccache",
+                "NIX_CFLAGS_COMPILE": "-O2",
                 "NO_PROXY": "localhost,127.0.0.1",
                 "no_proxy": "localhost,127.0.0.1",
                 "GNOME_KEYRING_CONTROL": "/run/user/1000/keyring",
                 "GNOME_KEYRING_PID": "99999",
             }
-            # Leave TMPDIR intentionally unset to confirm it is not fabricated.
+            # Leave TMPDIR, CARGO_HOME, and RUSTUP_HOME unset to confirm none are fabricated.
             result = subprocess.run(
                 ["bash", str(REGTEST_SCRIPT)],
                 cwd=TOOLS_DIR.parent,
@@ -233,12 +246,21 @@ sys.exit({fvm_exit_code})
             cenv = cap["env"]
             self.assertEqual(cenv["HOME"], str(caller_home))
             self.assertEqual(cenv["PATH"], caller_path)
+            self.assertEqual(cenv["FVM_CACHE_PATH"], str(caller_home / "fvm"))
+            self.assertEqual(cenv["PUB_CACHE"], str(caller_home / ".pub-cache"))
             self.assertEqual(cenv["PROTOC"], "/opt/protoc/bin/protoc")
             self.assertEqual(cenv["RUSTUP_TOOLCHAIN"], "1.100.0")
             self.assertEqual(cenv["RUSTUP_AUTO_INSTALL"], "0")
+            self.assertEqual(cenv["ANDROID_NDK"], "/opt/android/ndk/27")
+            self.assertEqual(cenv["ANDROID_NDK_LATEST_HOME"], "/opt/android/ndk/28")
+            self.assertEqual(cenv["CARGO_TARGET_DIR"], "/tmp/shared-target")
+            self.assertEqual(cenv["CCACHE_DIR"], "/tmp/ccache")
+            self.assertEqual(cenv["NIX_CFLAGS_COMPILE"], "-O2")
             self.assertEqual(cenv["NO_PROXY"], "localhost,127.0.0.1")
             self.assertEqual(cenv["no_proxy"], "localhost,127.0.0.1")
             self.assertNotIn("TMPDIR", cenv)
+            self.assertNotIn("CARGO_HOME", cenv)
+            self.assertNotIn("RUSTUP_HOME", cenv)
             self.assertNotIn("GNOME_KEYRING_CONTROL", cenv)
             self.assertNotIn("GNOME_KEYRING_PID", cenv)
             self.assertEqual(cap["runtime_mode"], 0o700)
@@ -289,6 +311,10 @@ sys.exit({fvm_exit_code})
             self.assertEqual(cenv["TMPDIR"], str(caller_tmp))
             self.assertNotIn("GNOME_KEYRING_CONTROL", cenv)
             self.assertNotIn("GNOME_KEYRING_PID", cenv)
+            self.assertNotIn("FVM_CACHE_PATH", cenv)
+            self.assertNotIn("PUB_CACHE", cenv)
+            self.assertNotIn("CARGO_HOME", cenv)
+            self.assertNotIn("RUSTUP_HOME", cenv)
             self.assertNotEqual(cenv["XDG_DATA_HOME"], str(caller_home / ".local/share"))
 
     def test_payjoin_preserves_hook_env_and_isolates_xdg(self):
@@ -310,6 +336,7 @@ sys.exit({fvm_exit_code})
                 "TMPDIR": str(caller_tmp),
                 "PROTOC": "/opt/protoc/bin/protoc",
                 "RUSTUP_TOOLCHAIN": "1.100.0",
+                "RUSTUP_AUTO_INSTALL": "0",
                 "BULL_PAYJOIN_TEST_PEER": str(peer),
                 "BULL_PAYJOIN_MAILROOMS": str(mailrooms),
                 "GNOME_KEYRING_CONTROL": "/run/user/1000/host-keyring",
@@ -340,6 +367,8 @@ sys.exit({fvm_exit_code})
         self.assertTrue(cenv["BULL_PAYJOIN_TEST_CERT"].endswith("/mailrooms/cert.der"))
         self.assertNotIn("GNOME_KEYRING_CONTROL", cenv)
         self.assertNotIn("GNOME_KEYRING_PID", cenv)
+        self.assertNotIn("CARGO_HOME", cenv)
+        self.assertNotIn("RUSTUP_HOME", cenv)
         self.assertEqual(cap["runtime_mode"], 0o700)
         self.assertFalse(Path(cenv["XDG_DATA_HOME"]).is_relative_to(caller_home))
 
@@ -371,13 +400,38 @@ sys.exit({fvm_exit_code})
     def test_cargo_bin_added_once_only_when_cargo_not_on_path(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            fake_bin, capture_file = self._create_fake_toolchain(root)
+            hermetic_bin = root / "hermetic_bin"
+            hermetic_bin.mkdir()
+            for tool in (
+                "awk",
+                "basename",
+                "bash",
+                "cat",
+                "chmod",
+                "cut",
+                "date",
+                "dirname",
+                "env",
+                "grep",
+                "id",
+                "mkdir",
+                "mktemp",
+                "python3",
+                "rm",
+                "sleep",
+                "sort",
+            ):
+                resolved = shutil.which(tool)
+                self.assertIsNotNone(resolved, f"Missing required system utility: {tool}")
+                (hermetic_bin / tool).symlink_to(resolved)
+
+            fake_bin, capture_file = self._create_fake_toolchain(root, system_path=str(hermetic_bin))
             (fake_bin / "cargo").unlink()
             caller_home = root / "caller_home"
             cargo_bin = caller_home / ".cargo" / "bin"
             cargo_bin.mkdir(parents=True)
             self._write_exec(cargo_bin / "cargo", "#!/bin/sh\nexit 0\n")
-            caller_path = f"{fake_bin}:/usr/bin:/bin"
+            caller_path = f"{fake_bin}:{hermetic_bin}"
             env = {
                 "PATH": caller_path,
                 "HOME": str(caller_home),
@@ -398,6 +452,148 @@ sys.exit({fvm_exit_code})
         expected_path = f"{cargo_bin}:{caller_path}"
         self.assertEqual(captures[0]["env"]["PATH"], expected_path)
         self.assertEqual(captures[1]["env"]["PATH"], expected_path)
+        self.assertNotIn("CARGO_HOME", captures[0]["env"])
+
+    def test_unmount_state_documents_retries_stale_mountinfo_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake_bin = root / "fake_bin"
+            fake_bin.mkdir()
+            state_dir = root / "state"
+            stale_doc = state_dir / "app" / "runtime" / "doc"
+            (state_dir / "app" / "runtime").mkdir(parents=True)
+            # Intentionally do NOT create `stale_doc` directory so we verify mountinfo works without stat().
+            mountinfo = root / "mountinfo"
+            mountinfo.write_text(
+                f"101 22 0:99 / {stale_doc} rw - fuse.portal rw\n",
+                encoding="utf-8",
+            )
+            count_file = root / "attempts"
+            self._write_exec(
+                fake_bin / "fusermount",
+                f"""#!{sys.executable}
+import sys
+from pathlib import Path
+count_file = Path({str(count_file)!r})
+count = int(count_file.read_text()) + 1 if count_file.exists() else 1
+count_file.write_text(str(count))
+if count >= 2:
+    Path({str(mountinfo)!r}).write_text("", encoding="utf-8")
+sys.exit(0)
+""",
+            )
+            result = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'source "{ENV_SCRIPT}" && unmount_state_documents "{state_dir}"',
+                ],
+                env={
+                    "PATH": f"{fake_bin}:{os.environ['PATH']}",
+                    "ISOLATED_MOUNTINFO_FILE": str(mountinfo),
+                },
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(count_file.read_text(encoding="utf-8"), "2")
+
+    def test_unmount_state_documents_preserves_state_when_mount_persists(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake_bin, _ = self._create_fake_toolchain(root)
+            state_parent = root / "states"
+            state_parent.mkdir()
+            mountinfo = root / "mountinfo"
+            self._write_exec(
+                fake_bin / "fusermount",
+                "#!/bin/sh\nexit 1\n",
+            )
+            # Wrap fvm to register a persistent document portal mount for coins_test.
+            orig_fvm = (fake_bin / "fvm").read_text(encoding="utf-8")
+            self._write_exec(
+                fake_bin / "fvm",
+                f"""#!{sys.executable}
+import os
+from pathlib import Path
+doc = Path(os.environ["XDG_RUNTIME_DIR"]) / "doc"
+Path({str(mountinfo)!r}).write_text(f"101 22 0:99 / {{doc}} rw - fuse.portal rw\\n", encoding="utf-8")
+exec({orig_fvm!r})
+""",
+            )
+            caller_home = root / "caller_home"
+            caller_home.mkdir()
+            result = subprocess.run(
+                ["bash", str(REGTEST_SCRIPT)],
+                cwd=TOOLS_DIR.parent,
+                env={
+                    "PATH": f"{fake_bin}:/usr/bin:/bin",
+                    "HOME": str(caller_home),
+                    "TMPDIR": str(state_parent),
+                    "ISOLATED_MOUNTINFO_FILE": str(mountinfo),
+                },
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("still mounted after five unmount attempts", result.stderr)
+            self.assertEqual(len(list(state_parent.iterdir())), 1)
+
+    def test_subshell_trap_unmounts_doc_on_inner_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake_bin = root / "fake_bin"
+            fake_bin.mkdir()
+            test_home = root / "isolated_home"
+            doc_dir = test_home / "runtime" / "doc"
+            mountinfo = root / "mountinfo"
+            mountinfo.write_text("", encoding="utf-8")
+            unmounted_flag = root / "unmounted"
+            self._write_exec(fake_bin / "xvfb-run", "#!/bin/sh\nshift\nexec \"$@\"\n")
+            self._write_exec(fake_bin / "dbus-run-session", "#!/bin/sh\nshift\nexec \"$@\"\n")
+            self._write_exec(fake_bin / "gnome-keyring-daemon", "#!/bin/sh\ncat >/dev/null\nexit 0\n")
+            self._write_exec(
+                fake_bin / "fusermount",
+                f"""#!{sys.executable}
+import sys
+from pathlib import Path
+Path({str(unmounted_flag)!r}).write_text(sys.argv[2], encoding="utf-8")
+Path({str(mountinfo)!r}).write_text("", encoding="utf-8")
+sys.exit(0)
+""",
+            )
+            self._write_exec(
+                fake_bin / "failing-runner",
+                f"""#!{sys.executable}
+import sys
+from pathlib import Path
+Path({str(mountinfo)!r}).write_text("101 22 0:99 / {doc_dir} rw - fuse.portal rw\\n", encoding="utf-8")
+sys.exit(17)
+""",
+            )
+            result = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'source "{ENV_SCRIPT}" && net_exec() {{ "$@"; }} && run_isolated_flutter_test "{test_home}" -- failing-runner',
+                ],
+                env={
+                    "PATH": f"{fake_bin}:{os.environ['PATH']}",
+                    "HOME": str(root / "caller_home"),
+                    "ISOLATED_MOUNTINFO_FILE": str(mountinfo),
+                },
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+
+            self.assertEqual(result.returncode, 17, result.stderr)
+            self.assertTrue(unmounted_flag.exists())
+            self.assertEqual(unmounted_flag.read_text(encoding="utf-8"), str(doc_dir))
 
 
 if __name__ == "__main__":
