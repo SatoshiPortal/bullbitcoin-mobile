@@ -17,7 +17,6 @@ class CoinsEntry extends StatefulWidget {
     required this.loadCoinSummary,
     required this.syncCompletions,
     required this.onOpen,
-    this.fieldManual = false,
   });
 
   final String walletId;
@@ -26,7 +25,6 @@ class CoinsEntry extends StatefulWidget {
   loadCoinSummary;
   final Stream<void> syncCompletions;
   final Future<void> Function(BuildContext context, String walletId) onOpen;
-  final bool fieldManual;
 
   @override
   State<CoinsEntry> createState() => _CoinsEntryState();
@@ -84,13 +82,11 @@ class _CoinsEntryState extends State<CoinsEntry> {
     final summary = _summary;
     return CoinsEntryCard(
       label: widget.label,
-      fieldManual: widget.fieldManual,
       subtitle: summary == null
           ? null
           : CoinsEntrySubtitle(
               utxoCount: summary.count,
               frozenSat: summary.frozenSat,
-              fieldManual: widget.fieldManual,
             ),
       onOpen: () async {
         final walletId = widget.walletId;
@@ -107,12 +103,10 @@ class CoinsEntrySubtitle extends StatelessWidget {
     super.key,
     required this.utxoCount,
     required this.frozenSat,
-    this.fieldManual = false,
   });
 
   final int utxoCount;
   final BigInt frozenSat;
-  final bool fieldManual;
 
   // Marks where the localized sentence puts the amount.
   static const _marker = '\u{E000}';
@@ -122,9 +116,7 @@ class CoinsEntrySubtitle extends StatelessWidget {
     final loc = context.loc;
     final parts = loc.walletCoinsEntryFrozen(_marker).split(_marker);
     return CoinsEntrySubtitleText(
-      count: fieldManual
-          ? loc.coinsSummaryCoinsCount(utxoCount)
-          : loc.walletCoinsEntryUtxoCount(utxoCount),
+      count: loc.coinsSummaryCoinsCount(utxoCount),
       frozenSat: frozenSat,
       frozenPrefix: parts.first,
       frozenSuffix: parts.length > 1 ? parts.last : '',

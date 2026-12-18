@@ -65,6 +65,7 @@ class TransactionHistoryRow extends StatelessWidget {
   final bool highlightPendingIncoming;
   final bool showFailedAmountSign;
   final bool showDivider;
+  final VoidCallback? onStatusTap;
 
   const TransactionHistoryRow(
     this.data, {
@@ -75,6 +76,7 @@ class TransactionHistoryRow extends StatelessWidget {
     this.highlightPendingIncoming = false,
     this.showFailedAmountSign = false,
     this.showDivider = true,
+    this.onStatusTap,
   });
 
   static String _maskFiatLabel(String label, String hidden) {
@@ -124,11 +126,15 @@ class TransactionHistoryRow extends StatelessWidget {
                 label,
                 BullUiLocalizations.of(context).amountHidden,
               )
-            : '${incoming
-                  ? '+'
-                  : outgoing
-                  ? '−'
-                  : ''}$label',
+            : bullSignedAmount(
+                label,
+                incoming
+                    ? BullAmountSign.credit
+                    : outgoing
+                    ? BullAmountSign.debit
+                    : BullAmountSign.none,
+                locale: Localizations.localeOf(context).toString(),
+              ),
         style: style.copyWith(color: amountColor),
         textAlign: TextAlign.end,
       ),
@@ -141,63 +147,95 @@ class TransactionHistoryRow extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: amount,
           );
+    final statusAction = onStatusTap;
+    final statusLabel = subtitle ?? data.status.label;
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: style),
-        Semantics(
-          label: data.status.stateLabel,
-          child: Text(
-            subtitle ?? data.status.label,
-            style: context.bullType.caption.copyWith(
-              color: failed ? colors.error : colors.textMuted,
+        if (statusAction == null)
+          Semantics(
+            label: data.status.stateLabel,
+            child: Text(
+              statusLabel,
+              style: context.bullType.caption.copyWith(
+                color: failed ? colors.error : colors.textMuted,
+              ),
             ),
           ),
-        ),
         ...data.labels,
       ],
     );
     final large = MediaQuery.textScalerOf(context).scale(15) >= 24;
-    return MergeSemantics(
+    final row = MergeSemantics(
       child: Semantics(
         button: true,
         child: InkWell(
           onTap: data.onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: showDivider
-                  ? Border(bottom: BorderSide(color: colors.outlineVariant))
-                  : null,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => large
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [details, const Gap(4), fittedAmount],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: details),
-                            const Gap(12),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: constraints.maxWidth * .48,
-                              ),
-                              child: fittedAmount,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: LayoutBuilder(
+                builder: (context, constraints) => large
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [details, const Gap(4), fittedAmount],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: details),
+                          const Gap(12),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: constraints.maxWidth * .48,
                             ),
-                          ],
-                        ),
-                ),
+                            child: fittedAmount,
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),
         ),
       ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: showDivider
+            ? Border(bottom: BorderSide(color: colors.outlineVariant))
+            : null,
+      ),
+      child: statusAction == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: statusAction,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.square(48),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      padding: EdgeInsets.zero,
+                      foregroundColor: failed
+                          ? colors.error
+                          : colors.primaryText,
+                      textStyle: context.bullType.caption.copyWith(
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                    child: Semantics(
+                      label: data.status.stateLabel,
+                      child: Text(statusLabel),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

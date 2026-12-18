@@ -5,6 +5,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -98,7 +99,7 @@ void main() {
       ),
       walletScoped: true,
     );
-    final amount = find.text('−50,000 sats');
+    final amount = find.text('-50,000 sats');
     expect(amount, findsOneWidget);
     expect(
       tester.widget<Text>(amount).style?.color,
@@ -135,7 +136,7 @@ void main() {
         walletScoped: true,
         textScale: scale,
       );
-      final amount = find.text('−2,100,000,000,000,000 sats');
+      final amount = find.text('-2,100,000,000,000,000 sats');
       final title = find.text('Sent');
       expect(tester.getSize(amount).height, tester.getSize(title).height);
       if (scale == 2) {
@@ -271,7 +272,7 @@ void main() {
     tester,
   ) async {
     for (final (direction, magnitude, visible) in [
-      (WalletTransactionDirection.outgoing, 75000, '−75,000 sats'),
+      (WalletTransactionDirection.outgoing, 75000, '-75,000 sats'),
       (WalletTransactionDirection.incoming, -75000, '+75,000 sats'),
     ]) {
       await _pump(
@@ -335,7 +336,11 @@ void main() {
         final amount = find.textContaining('75,000 sats');
         expect(amount, findsOneWidget);
         final text = tester.widget<Text>(amount);
-        expect(text.data, incoming ? '+75,000 sats' : '−75,000 sats');
+        final sign = NumberFormat.decimalPattern('en').symbols;
+        expect(
+          text.data,
+          '${incoming ? sign.PLUS_SIGN : sign.MINUS_SIGN}75,000 sats',
+        );
         final colors = tester.element(amount).bull;
         expect(text.style?.color, incoming ? colors.success : colors.text);
       });
@@ -349,7 +354,7 @@ void main() {
       walletScoped: false,
     );
     expect(find.byType(TransactionHistoryRow), findsOneWidget);
-    expect(find.text('−75,000 sats'), findsOneWidget);
+    expect(find.text('-75,000 sats'), findsOneWidget);
   });
 
   final swap = Swap.chain(

@@ -327,7 +327,6 @@ void main() {
       final detail = tester.widget<WalletDetailPage>(
         find.byType(WalletDetailPage),
       );
-      expect(detail.fieldManual, isTrue);
       expect(detail.wallet.isLiquid, scenario == 'liquid-watch');
       expect(detail.wallet.watchOnly, scenario.endsWith('watch'));
       final context = tester.element(find.byType(BullReceiveSendButtons));
@@ -361,11 +360,7 @@ void main() {
       expect(
         (body.slivers[scenario == 'liquid-watch' ? 0 : 1] as SliverToBoxAdapter)
             .child,
-        isA<TxsSyncingIndicator>().having(
-          (indicator) => indicator.fieldManual,
-          'fieldManual',
-          isTrue,
-        ),
+        isA<TxsSyncingIndicator>(),
       );
       expect(body.slivers.last, isA<WalletDetailTxsList>());
       expect(find.text(context.loc.walletButtonReceive), findsOneWidget);

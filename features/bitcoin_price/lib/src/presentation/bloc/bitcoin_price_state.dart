@@ -20,12 +20,24 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
     null => false,
   };
 
-  String? calculateFiatPrice(int satAmount, {String? currencySymbolLocale}) {
+  String? calculateFiatPrice(
+    int satAmount, {
+    String? currencySymbolLocale,
+    String? amountOnlyLocale,
+  }) {
     final rate = bitcoinPrice;
     final code = currency;
     if (rate == null || !(rate > 0) || code == null) return null;
     final fiat = rate * ConvertAmount.satsToBtc(satAmount);
     if (!fiat.isFinite) return null;
+    if (amountOnlyLocale != null) {
+      return NumberFormat.currency(
+        locale: amountOnlyLocale,
+        name: code,
+        symbol: '',
+        decimalDigits: 2,
+      ).format(fiat).trim();
+    }
     if (currencySymbolLocale != null) {
       return NumberFormat.simpleCurrency(
         locale: currencySymbolLocale,

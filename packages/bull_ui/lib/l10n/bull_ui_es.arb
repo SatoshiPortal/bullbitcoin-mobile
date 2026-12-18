@@ -62,5 +62,6 @@
   "setupHeader": "Configurar",
   "setupStorageChip": "ALMACENAMIENTO",
   "setupWalletChip": "CARTERA",
-  "amountFlipTo": "Introducir el importe en {currency}"
+  "amountFlipTo": "Introducir el importe en {currency}",
+  "amountHiddenSemantics": "Importe oculto"
 }

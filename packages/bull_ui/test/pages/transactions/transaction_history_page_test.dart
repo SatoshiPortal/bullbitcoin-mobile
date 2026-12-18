@@ -169,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ACTIVITY'), findsOneWidget);
     expect(find.text('TODAY'), findsOneWidget);
-    expect(find.text('−75,000 sats'), findsOneWidget);
+    expect(find.text('-75,000 sats'), findsOneWidget);
     final filter = find.bySemanticsLabel('Filters');
     expect(
       tester.getSemantics(filter).flagsCollection.isSelected.toBoolOrNull(),

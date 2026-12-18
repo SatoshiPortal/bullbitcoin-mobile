@@ -107,7 +107,8 @@ void main() {
       await tester.pump();
       expect(find.text('** BTC'), findsOneWidget);
       final node = tester.getSemantics(find.byType(BullAmountUnitToggle));
-      expect(node.value, '** BTC');
+      expect(node.value, 'Amount hidden');
+      expect(node.label, 'Show this amount in sats');
       expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
       source.value = snapshot();
       await tester.pump();

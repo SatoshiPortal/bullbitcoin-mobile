@@ -202,8 +202,7 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
 
   @override
   Widget build(BuildContext context) => OverviewSelectedWalletDetail(
-    fieldManual: true,
-    syncingIndicator: const TxsSyncingIndicator(fieldManual: true),
+    syncingIndicator: const TxsSyncingIndicator(),
     controller: _controller,
     defaultBitcoinLabel: context.loc.globalDefaultBitcoinWalletLabel,
     defaultLiquidLabel: context.loc.globalDefaultLiquidWalletLabel,
@@ -233,7 +232,7 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     consolidation: (context, wallet) =>
         ValueListenableBuilder<OverviewHomeState>(
           valueListenable: locator<OverviewHomeController>(),
-          builder: (context, state, _) => ConsolidationBanner(
+          builder: (context, state, _) => ConsolidationBanner.walletDetail(
             consolidation: context.read<Consolidation>(),
             walletId: wallet.key.id,
             isRefreshing: state.isRefreshing,
@@ -242,7 +241,6 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
           ),
         ),
     coinsEntry: (context, wallet) => CoinsEntry(
-      fieldManual: true,
       walletId: wallet.key.id,
       label: context.loc.walletButtonCoins,
       loadCoinSummary: widget.loadCoinSummary,
