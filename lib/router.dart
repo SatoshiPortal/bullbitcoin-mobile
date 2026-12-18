@@ -69,7 +69,7 @@ import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/pages.dart'
-    show EyeToggle, SilentWalletBalance, WalletHomeAppBar, WalletHomeScaffold;
+    show SilentWalletBalance, WalletHomeAppBar, WalletHomeScaffold;
 import 'package:overview/overview.dart'
     show
         OverviewHomeController,
@@ -180,20 +180,11 @@ class AppRouter {
     shareIdentifier: shareIdentifier,
     watchFiat: BitcoinPriceFeature.watchFiatAmount,
     balanceBuilder: (context, balanceSat) => SilentWalletBalance(
-      background: AssetImage(Assets.backgrounds.bgSecureWallet.path),
       balanceSat: balanceSat,
-      eyeToggle: ValueListenableBuilder<OverviewHomeState>(
-        valueListenable: locator<OverviewHomeController>(),
-        builder: (context, state, _) => EyeToggle(
-          hideAmounts: state.hideAmounts,
-          showLabel: context.loc.walletShowAmountsTooltip,
-          hideLabel: context.loc.walletHideAmountsTooltip,
-          onChanged: (hide) => Settings.setAmountsHidden(context, hide),
-        ),
-      ),
       fiatBalance: HomeFiatBalance(
         balanceSat: balanceSat,
         onCurrencyChanged: Settings.changeDisplayCurrency,
+        fieldManual: true,
       ),
     ),
   );

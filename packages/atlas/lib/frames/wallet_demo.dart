@@ -240,3 +240,6 @@ String demoWalletQuote(int sats, String currency) {
     currency,
   ).replaceFirst(RegExp(r'\.00 (?=[A-Z]{3}$)'), ' ');
 }
+
+String demoWalletQuoteAmount(int sats, String currency) =>
+    FormatAmount.fiat(sats * demoWalletPrice(currency) / 100000000, '').trim();

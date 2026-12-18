@@ -1,15 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show BoxFit, Image, ImageProvider, SliverToBoxAdapter;
+    show AlignmentDirectional, Builder, SliverToBoxAdapter;
 
-class ArkWalletArtwork extends StatelessWidget {
-  final ImageProvider image;
-
-  const ArkWalletArtwork({super.key, required this.image});
-
-  @override
-  Widget build(BuildContext context) => Image(image: image, fit: BoxFit.cover);
-}
+import '../overview/wallet_detail_balance_amount.dart';
+import '../overview/wallet_detail_balance_card.dart';
+import '../overview/wallet_detail_page.dart';
+import '../overview/wallet_detail_scaffold.dart';
+import '../overview/wallet_fiat_balance.dart';
 
 /// An already formatted fiat equivalent; pricing and privacy stay in the view.
 class ArkFiatEquivalent extends StatelessWidget {
@@ -53,6 +50,8 @@ final class ArkAccountData {
   final bool hasSnapshot;
   final bool loading;
   final String balance;
+  final String? unit;
+  final bool hidden;
   final String? qualifier;
   final String? attention;
 
@@ -61,6 +60,8 @@ final class ArkAccountData {
     required this.hasSnapshot,
     required this.loading,
     required this.balance,
+    this.unit,
+    this.hidden = false,
     required this.qualifier,
     required this.attention,
   });
@@ -71,6 +72,7 @@ final class ArkAccountCopy {
   final String send;
   final String title;
   final String walletArkSettings;
+  final String vtxos;
   final String unavailable;
   final String tryAgain;
 
@@ -79,6 +81,7 @@ final class ArkAccountCopy {
     required this.send,
     required this.title,
     required this.walletArkSettings,
+    required this.vtxos,
     required this.unavailable,
     required this.tryAgain,
   });
@@ -88,8 +91,7 @@ class ArkAccountPage extends StatelessWidget {
   final ArkAccountData data;
   final ArkAccountCopy copy;
   final Widget? activity;
-  final Widget? fiat;
-  final Widget? walletBackground;
+  final ({String amount, String currencyCode})? fiat;
   final VoidCallback onBack;
   final VoidCallback onSend;
   final VoidCallback onReceive;
@@ -104,7 +106,6 @@ class ArkAccountPage extends StatelessWidget {
     required this.copy,
     required this.activity,
     required this.fiat,
-    required this.walletBackground,
     required this.onBack,
     required this.onSend,
     required this.onReceive,
@@ -118,171 +119,116 @@ class ArkAccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BullScaffold(
       backgroundColor: context.bull.background,
-      // Same paired buttons and insets as the app's wallet screens.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _paymentButton(
-                  copy.receive,
-                  BullIcons.arrowDownward,
-                  onReceive,
+          padding: const EdgeInsets.symmetric(
+            horizontal: walletDetailInset,
+            vertical: 16,
+          ),
+          child: WalletPaymentActions(
+            receiveLabel: copy.receive,
+            sendLabel: copy.send,
+            onReceive: onReceive,
+            onSend: data.enabled ? onSend : null,
+            receiveEnabled: data.enabled,
+            sendIcon: BullIcons.arrowUpward,
+          ),
+        ),
+      ),
+      body: WalletDetailChrome(
+        tone: BullPatternTone.arkBlue,
+        title: copy.title,
+        onBack: onBack,
+        onSettings: onSettings,
+        settingsTooltip: copy.walletArkSettings,
+        child: SafeArea(
+          top: false,
+          child: BullPullableBody(
+            onRefresh: onRefresh,
+            slowPlane: data.hasSnapshot ? _hero() : null,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    walletDetailInset,
+                    12,
+                    walletDetailInset,
+                    12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (data.qualifier case final qualifier?)
+                        BullText(
+                          qualifier,
+                          role: BullTextRole.caption,
+                          color: context.bull.textMuted,
+                        ),
+                      if (!data.hasSnapshot && !data.loading)
+                        BullErrorState(
+                          message: copy.unavailable,
+                          retryLabel: copy.tryAgain,
+                          onRetry: onRetry,
+                        ),
+                      if (data.hasSnapshot) ...[
+                        if (data.attention case final attention?) ...[
+                          if (data.qualifier != null) const Gap(12),
+                          BullNotice(
+                            body: attention,
+                            tone: BullNoticeTone.warning,
+                            tinted: true,
+                            icon: BullIcons.infoOutline,
+                            actionHint: copy.vtxos,
+                            onTap: onVtxos,
+                          ),
+                        ],
+                        const Gap(16),
+                        ?activity,
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-              const Gap(BullSpacing.xxs),
-              Expanded(
-                child: _paymentButton(copy.send, BullIcons.arrowUpward, onSend),
               ),
             ],
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(
-              title: copy.title,
-              onBack: onBack,
-              actionIcon: BullIcons.settings,
-              actionTooltip: copy.walletArkSettings,
-              onAction: onSettings,
+    );
+  }
+
+  Widget _hero() => WalletDetailHero(
+    key: const ValueKey('ark-wallet-balance'),
+    tone: BullPatternTone.arkBlue,
+    child: WalletDetailBalanceCard(
+      balanceText: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: MergeSemantics(
+            child: WalletDetailAmountText(
+              amount: data.balance,
+              unit: data.unit,
+              hidden: data.hidden,
             ),
-            Expanded(
-              child: BullPullableBody(
-                onRefresh: onRefresh,
-                slowPlane: data.hasSnapshot ? _hero(context) : null,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Gap(BullSpacing.xs),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BullSpacing.md,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ?_qualifier(context),
-                              // A failed refresh keeps the data shown; the
-                              // note above says when it is only the last one.
-                              // No data at all: the app's error state.
-                              if (!data.hasSnapshot && !data.loading)
-                                BullErrorState(
-                                  message: copy.unavailable,
-                                  retryLabel: copy.tryAgain,
-                                  onRetry: onRetry,
-                                ),
-                              if (data.hasSnapshot) ...[
-                                if (data.attention case final attention?)
-                                  BullInfoCard(
-                                    description: attention,
-                                    tagColor: context.bull.tertiary,
-                                    bgColor: context.bull.warningContainer,
-                                    onTap: onVtxos,
-                                  )
-                                else
-                                  const SizedBox.shrink(),
-                                const Gap(BullSpacing.md),
-                                // Like the app's wallets: unsettled funds show
-                                // as Pending in the list, not in a frame.
-                                ?activity,
-                              ],
-                            ],
-                          ),
-                        ),
-                        const Gap(BullSpacing.sm),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _hero(BuildContext context) {
-    final background = walletBackground;
-    // Same card as the app's Secure Bitcoin wallet: full width, its artwork
-    // behind the balance, and its orange bottom edge.
-    return SizedBox(
-      key: const ValueKey('ark-wallet-balance'),
-      height: 185,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: BullPullableBody.stationaryBackdrop(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: context.bull.secondaryFixed,
-                  borderRadius: BorderRadius.circular(context.bullShapes.card),
-                  border: Border(
-                    bottom: BorderSide(
-                      color: context.bull.onTertiary,
-                      width: 9,
-                    ),
-                  ),
-                ),
-                child: background == null
-                    ? null
-                    : ExcludeSemantics(child: background),
-              ),
+      fiatBalance: switch (fiat) {
+        final value? => Builder(
+          builder: (context) => Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: WalletFiatAmount(
+              formattedAmount: value.amount,
+              currencyCode: value.currencyCode,
+              hideAmounts: false,
+              style: context.bullType.body,
+              color: context.bull.walletHeroMuted,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  BullText(
-                    data.balance,
-                    role: BullTextRole.headline,
-                    color: context.bull.onPrimary,
-                    textAlign: TextAlign.center,
-                  ),
-                  if (fiat case final value?) ...[
-                    const Gap(BullSpacing.sm),
-                    value,
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Says when the figures are loading or may be out of date; refresh itself
-  // is pull-to-refresh plus a named semantics action, as on the app's wallets.
-  Widget? _qualifier(BuildContext context) {
-    final qualifier = data.qualifier;
-    if (qualifier == null) return null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-      child: BullText(
-        qualifier,
-        role: BullTextRole.caption,
-        color: context.bull.textMuted,
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  Widget _paymentButton(String label, IconData icon, VoidCallback onPressed) =>
-      BullButton.secondary(
-        label: label,
-        iconData: icon,
-        iconFirst: true,
-        onPressed: data.enabled ? onPressed : null,
-      );
+        ),
+        null => const SizedBox.shrink(),
+      },
+    ),
+  );
 }

@@ -15,7 +15,15 @@ class ConsolidationBanner extends StatelessWidget {
     required this.walletId,
     required this.isRefreshing,
     this.walletName,
-    this.detailSubtitle,
+  }) : detailSubtitle = null;
+
+  const ConsolidationBanner.walletDetail({
+    super.key,
+    required this.consolidation,
+    required this.walletId,
+    required this.isRefreshing,
+    required this.walletName,
+    required this.detailSubtitle,
   });
 
   final Consolidation consolidation;

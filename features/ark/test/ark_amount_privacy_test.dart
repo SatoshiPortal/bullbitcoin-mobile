@@ -41,8 +41,9 @@ void main() {
             wallet.Client()..snapshot = Ok(wallet.observation()),
           );
           final sender = payment.PaymentRig();
+          final accountView = wallet.screen(controller, []);
           final screens = <Widget>[
-            wallet.screen(controller, []),
+            accountView,
             ArkBoardAmountView(
               config: config(),
               onReviewRequest: (_, _) {},
@@ -74,6 +75,7 @@ void main() {
             for (final amount in [
               '1,234 sats',
               '1234 sats',
+              '1,234',
               '1234',
               '1,000 sats',
               '1000 sats',
@@ -88,14 +90,11 @@ void main() {
               );
             }
             expect(
-              find.text('••••'),
+              find.text(identical(screen, accountView) ? '**' : '••••'),
               findsWidgets,
               reason: screen.runtimeType.toString(),
             );
-            expect(
-              find.bySemanticsLabel(RegExp(r'1,234 sats|1234 sats')),
-              findsNothing,
-            );
+            expect(find.bySemanticsLabel(RegExp(r'\b1,?234\b')), findsNothing);
           }
         } finally {
           semantics.dispose();

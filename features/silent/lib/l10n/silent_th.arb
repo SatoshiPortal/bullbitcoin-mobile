@@ -60,5 +60,7 @@
   "silentIncomingPayment": "การชำระเงินขาเข้า",
   "silentShare": "แชร์",
   "silentTransactionStatus": "สถานะ",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
+  "silentPaymentSourceTaproot": "Taproot"
 }

@@ -31,12 +31,7 @@ export 'pages/activity/pending_transaction_page.dart'
         TransactionPaymentStatus,
         transactionSwapProgress;
 export 'pages/ark/ark_account_page.dart'
-    show
-        ArkAccountCopy,
-        ArkAccountData,
-        ArkAccountPage,
-        ArkFiatEquivalent,
-        ArkWalletArtwork;
+    show ArkAccountCopy, ArkAccountData, ArkAccountPage, ArkFiatEquivalent;
 export 'pages/ark/ark_activity_page.dart'
     show
         ArkActivityCopy,
@@ -44,7 +39,6 @@ export 'pages/ark/ark_activity_page.dart'
         ArkActivityGroupData,
         ArkActivityRowData,
         ArkActivityTile,
-        ArkActivityTone,
         ArkActivityPage;
 export 'pages/ark/ark_board_amount_page.dart'
     show ArkBoardAmountCopy, ArkBoardAmountData, ArkBoardAmountPage;
@@ -255,7 +249,6 @@ export 'pages/onboarding/onboarding_physical_recovery_page.dart'
 export 'pages/onboarding/onboarding_recover_options_page.dart'
     show OnboardingRecoverOptionsPage;
 export 'pages/onboarding/onboarding_splash_page.dart' show OnboardingSplashPage;
-export 'pages/overview/eye_toggle.dart' show EyeToggle;
 export 'pages/overview/home_warning_carousel.dart'
     show
         HomeNetworkWarning,
@@ -537,11 +530,11 @@ export 'pages/tools/silent/sp_transaction_page.dart'
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
         SpActivityRow,
-        SpActivityStatus,
         SpScanNudgeCard,
         SpWalletDetailCopy,
         SpWalletDetailPage,
-        spActivityItemData;
+        SpWalletScanProgress,
+        spActivityItem;
 export 'pages/tools/silent/sp_wallet_balance.dart' show SilentWalletBalance;
 export 'pages/transactions/transaction_details_table.dart'
     show
@@ -571,11 +564,12 @@ export 'pages/transactions/transaction_details_view_page.dart'
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
-        TransactionHistoryFilterData,
+        TransactionHistoryEmptyData,
         TransactionHistoryRow,
-        TransactionHistoryRowBuilder,
         TransactionHistoryRowData,
         TransactionHistoryStatusData,
         TransactionHistoryPage;
+export 'pages/transactions/transaction_history_filter_sheet.dart'
+    show TransactionHistoryFilterCopy, TransactionHistoryFilterSheet;
 export 'pages/views/views_page.dart'
     show ViewsBackgroundData, ViewsCopy, ViewsRowData, ViewsPage;

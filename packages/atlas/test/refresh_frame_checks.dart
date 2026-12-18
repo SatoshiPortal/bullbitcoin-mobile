@@ -31,7 +31,12 @@ Finder refreshChrome() {
 
 double refreshChromeBottom(WidgetTester tester) {
   final chrome = refreshChrome();
-  return chrome.evaluate().isEmpty
+  // A toolbar in the scroller belongs to the hero and isn't fixed chrome.
+  return chrome.evaluate().isEmpty ||
+          find
+              .ancestor(of: chrome, matching: find.byType(BullRefreshIndicator))
+              .evaluate()
+              .isNotEmpty
       ? tester.view.padding.top / tester.view.devicePixelRatio
       : tester.getBottomLeft(chrome).dy;
 }

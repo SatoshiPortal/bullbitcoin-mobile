@@ -60,5 +60,7 @@
   "silentIncomingPayment": "پرداخت ورودی",
   "silentShare": "اشتراک‌گذاری",
   "silentTransactionStatus": "وضعیت",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "پرداخت خاموش",
+  "silentPaymentSourceTaproot": "Taproot"
 }

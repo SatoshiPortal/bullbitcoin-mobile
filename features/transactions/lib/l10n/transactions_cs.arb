@@ -298,10 +298,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "transactionTitle": "Transakce",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "Vaše výměna byla zahájena. Na bleskové síti čekáme platby.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -794,5 +790,16 @@
   "txDetailsNetworkFee": "Síťové poplatky",
   "txDetailsLockupAmount": "Uzamčená částka",
   "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
-  "txDetailsFeeAdjustment": "Úprava poplatků"
+  "txDetailsFeeAdjustment": "Úprava poplatků",
+  "activityTitle": "Aktivita",
+  "activityFilters": "Filtry",
+  "activityWallet": "Aktivita peněženky",
+  "activityOrders": "Příkazy na burze",
+  "activityEmptyTitle": "Zatím žádná aktivita",
+  "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
+  "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
+  "activityReset": "Obnovit",
+  "activityApply": "Použít",
+  "activityReceive": "Přijmout",
+  "activityExchangeRail": "Burza"
 }

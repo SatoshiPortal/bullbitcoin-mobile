@@ -21,8 +21,6 @@ void main() {
     for (final (name, build, assets) in [
       ('onboarding splash', _splash, [_lightLogo]),
       ('wallet app bar', _wallet, [_mark, _settings]),
-      ('wallet detail', _walletDetail, [_settings]),
-      ('Silent Payments wallet detail', _silentDetail, [_settings]),
       ('exchange landing', _landing, [_mark]),
       ('exchange dashboard', _dashboard, [_mark, _settings]),
       ('backup options', _backup, [_encrypted, _physical]),
@@ -77,52 +75,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
-
-Widget _walletDetail() => WalletDetailPage(
-  wallet: (
-    name: 'Bitcoin wallet',
-    balanceSat: 1000,
-    isLoading: false,
-    isLiquid: false,
-    watchOnly: false,
-  ),
-  settingsTooltip: 'Wallet settings',
-  onSettings: _noop,
-  unavailableMessage: 'Balance unavailable',
-  onRefresh: (_) async {},
-  balanceCard: (_) => const SizedBox(),
-  consolidation: (_) => const SizedBox(),
-  coinsEntry: (_) => const SizedBox(),
-  liquidDisclosure: (_) => const SizedBox(),
-  history: (_) => const SliverToBoxAdapter(),
-  receiveLabel: 'Receive',
-  sendLabel: 'Send',
-  onReceive: null,
-  onSend: null,
-);
-
-Widget _silentDetail() => SpWalletDetailPage(
-  copy: const (
-    title: 'Silent Payments',
-    settings: 'Wallet settings',
-    receive: 'Receive',
-    send: 'Send',
-    empty: 'No activity',
-    loading: 'Loading',
-    pending: 'Pending',
-    today: 'Today',
-    yesterday: 'Yesterday',
-  ),
-  balance: const SizedBox(),
-  isLoading: false,
-  historyByDay: const {},
-  onRefresh: () async {},
-  onBack: _noop,
-  onSettings: _noop,
-  onScan: _noop,
-  onReceive: _noop,
-  onSend: _noop,
-);
 
 Widget _splash() => const OnboardingSplashPage(
   loading: false,

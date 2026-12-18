@@ -14,3 +14,6 @@ String bullDateLocale(BuildContext context) {
 
 String bullDateAndTime(BuildContext context, DateTime date) =>
     DateFormat.yMMMd(bullDateLocale(context)).add_jm().format(date);
+
+String bullTimeOfDay(BuildContext context, DateTime date) =>
+    DateFormat.jm(bullDateLocale(context)).format(date.toLocal());

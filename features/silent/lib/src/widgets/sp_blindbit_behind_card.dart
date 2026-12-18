@@ -1,4 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullInfoCard, BullThemeX;
+import 'package:bull_ui/bull_ui.dart' show BullNotice, BullNoticeTone;
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,10 +11,7 @@ class SpBlindbitBehindCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullInfoCard(
-      description: context.silentLoc.silentBlindbitBehindWarning(blocksBehind),
-      tagColor: context.bull.warning,
-      bgColor: context.bull.warningContainer,
-    );
+    final warning = context.silentLoc.silentBlindbitBehindWarning(blocksBehind);
+    return BullNotice(body: warning, tone: BullNoticeTone.warning);
   }
 }

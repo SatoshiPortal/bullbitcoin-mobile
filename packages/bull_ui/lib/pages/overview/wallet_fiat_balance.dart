@@ -1,7 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Offset, Transform;
+import 'package:material_ui/material_ui.dart' show AlignmentDirectional;
 
 typedef WalletFiatCurrency = ({String code, String label});
 
@@ -14,7 +12,7 @@ class WalletFiatAmount extends StatelessWidget {
     this.style,
     this.color,
     this.textAlign,
-    this.underlineCurrency = false,
+    this.currencyCode,
   });
 
   final String? formattedAmount;
@@ -22,20 +20,21 @@ class WalletFiatAmount extends StatelessWidget {
   final TextStyle? style;
   final Color? color;
   final TextAlign? textAlign;
-  final bool underlineCurrency;
+
+  /// When supplied, [formattedAmount] contains only the amount.
+  final String? currencyCode;
 
   @override
   Widget build(BuildContext context) {
     final amount = formattedAmount;
     if (amount == null) return const SizedBox.shrink();
-    final split = amount.lastIndexOf(' ');
-    if (underlineCurrency && split > 0 && split < amount.length - 1) {
+    if (currencyCode case final code?) {
       return Text.rich(
         TextSpan(
-          text: hideAmounts ? '** ' : amount.substring(0, split + 1),
+          text: '${hideAmounts ? '**' : amount} ',
           children: [
             TextSpan(
-              text: amount.substring(split + 1),
+              text: code,
               style: TextStyle(
                 decoration: TextDecoration.underline,
                 decorationStyle: TextDecorationStyle.dotted,
@@ -48,8 +47,13 @@ class WalletFiatAmount extends StatelessWidget {
         textAlign: textAlign,
       );
     }
+    final legacyCode = hideAmounts
+        ? RegExp(r'[\s\u00a0\u202f]+([A-Z]{3})$')
+              .firstMatch(amount.trimRight())
+              ?.group(1)
+        : null;
     return Text(
-      hideAmounts ? '** ${amount.split(' ').last}' : amount,
+      hideAmounts ? (legacyCode == null ? '**' : '** $legacyCode') : amount,
       style: style?.copyWith(color: color),
       textAlign: textAlign,
     );
@@ -69,6 +73,7 @@ class WalletFiatBalance extends StatelessWidget {
     this.loading,
     this.frameBuilder,
     this.fieldManual = false,
+    this.quoteCurrency,
   });
 
   final String? formattedAmount;
@@ -81,6 +86,9 @@ class WalletFiatBalance extends StatelessWidget {
   final Widget Function(BuildContext, Widget)? frameBuilder;
   final bool fieldManual;
 
+  /// Currency of a detail quote; it can briefly differ from the picker value.
+  final String? quoteCurrency;
+
   @override
   Widget build(BuildContext context) {
     final amount =
@@ -92,16 +100,16 @@ class WalletFiatBalance extends StatelessWidget {
               ? context.bullType.body
               : context.bullType.body.copyWith(fontWeight: FontWeight.w500),
           color: fieldManual
-              ? Color.lerp(
-                  context.bull.onSurfaceInkMuted,
-                  context.bull.onPrimary,
-                  .58,
-                )
+              ? context.bull.walletHeroMuted
               : context.bull.onPrimary,
-          underlineCurrency: fieldManual,
+          currencyCode: fieldManual ? quoteCurrency ?? currency : null,
         );
     final border = context.bull.border.withValues(alpha: 0.3);
+    final alignQuote = fieldManual && loading == null && frameBuilder == null;
     return BullPickerMenu<String>(
+      alignment: alignQuote
+          ? AlignmentDirectional.topStart
+          : AlignmentDirectional.center,
       tooltip: tooltip,
       value: currency,
       items: [
@@ -114,7 +122,12 @@ class WalletFiatBalance extends StatelessWidget {
       child:
           frameBuilder?.call(context, amount) ??
           (fieldManual
-              ? _detailFrame(context, amount)
+              ? (alignQuote
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: amount,
+                      )
+                    : amount)
               : Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -129,18 +142,6 @@ class WalletFiatBalance extends StatelessWidget {
                   ),
                   child: amount,
                 )),
-    );
-  }
-
-  Widget _detailFrame(BuildContext context, Widget child) {
-    if (child is! WalletFiatAmount) return child;
-    final line = context.bullType.body;
-    final height =
-        MediaQuery.textScalerOf(context).scale(line.fontSize ?? 15) *
-        (line.height ?? 1.4);
-    return Transform.translate(
-      offset: Offset(0, -math.max(0.0, (48 - height) / 2 - 2)),
-      child: child,
     );
   }
 }

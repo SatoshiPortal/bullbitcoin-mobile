@@ -66,7 +66,6 @@
   "buyTitle": "Mua Bitcoin",
   "sellTitle": "Bán Bitcoin",
   "payViewReceipt": "Xem biên lai",
-  "transactionTitle": "Giao dịch",
   "transactionDetailTitle": "Chi tiết giao dịch",
   "transactionDetailTransferProgress": "Tiến trình swap",
   "transactionDetailSwapProgress": "Tiến trình swap",
@@ -287,5 +286,16 @@
   "txDetailsNetworkFee": "Phí mạng",
   "txDetailsLockupAmount": "Số tiền bị khóa",
   "txDetailsUnconfidentialAddress": "Địa chỉ không bảo mật",
-  "txDetailsFeeAdjustment": "Điều chỉnh phí"
+  "txDetailsFeeAdjustment": "Điều chỉnh phí",
+  "activityTitle": "Hoạt động",
+  "activityFilters": "Bộ lọc",
+  "activityWallet": "Hoạt động ví",
+  "activityOrders": "Lệnh giao dịch",
+  "activityEmptyTitle": "Chưa có hoạt động",
+  "activityEmptyBody": "Các khoản thanh toán bạn gửi và nhận cùng các lệnh giao dịch của bạn sẽ xuất hiện ở đây.",
+  "activityNoMatches": "Không có giao dịch nào khớp với bộ lọc này.",
+  "activityReset": "Đặt lại",
+  "activityApply": "Áp dụng",
+  "activityReceive": "Nhận",
+  "activityExchangeRail": "Sàn giao dịch"
 }

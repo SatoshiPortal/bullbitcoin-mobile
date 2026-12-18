@@ -257,6 +257,8 @@ void main() {
     (tester) async {
       var settings = 0;
       var scan = 0;
+      var sent = 0;
+      var received = 0;
       await _pump(
         tester,
         SpWalletDetailPage(
@@ -279,15 +281,19 @@ void main() {
           onBack: () {},
           onSettings: () => settings++,
           onScan: () => scan++,
-          onReceive: () {},
-          onSend: () {},
+          onReceive: () => received++,
+          onSend: () => sent++,
         ),
       );
       expect(find.text('No activity'), findsOneWidget);
       await tester.tap(find.byTooltip('Wallet settings'));
       await tester.tap(find.bySemanticsLabel('Scan behind'));
+      await tester.tap(find.bySemanticsLabel('Receive'));
+      await tester.tap(find.bySemanticsLabel('Send'));
       expect(settings, 1);
       expect(scan, 1);
+      expect(received, 1);
+      expect(sent, 1);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     },

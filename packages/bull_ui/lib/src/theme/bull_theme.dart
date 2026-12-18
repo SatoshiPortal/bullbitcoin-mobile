@@ -32,6 +32,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.liquidTeal,
     required this.torPurple,
     required this.arkSlate,
+    required this.arkBlue,
     required this.actionButton,
     required this.onActionButton,
     required this.cardBorder,
@@ -103,6 +104,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
 
   /// Ark pattern & account accent colour.
   final Color arkSlate;
+  final Color arkBlue;
+
+  /// Secondary foreground on a patterned wallet balance.
+  Color get walletHeroMuted =>
+      Color.lerp(onSurfaceInkMuted, onPrimary, .58) ?? onPrimary;
 
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
@@ -178,6 +184,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? liquidTeal,
     Color? torPurple,
     Color? arkSlate,
+    Color? arkBlue,
     Color? actionButton,
     Color? onActionButton,
     Color? cardBorder,
@@ -234,6 +241,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       liquidTeal: liquidTeal ?? this.liquidTeal,
       torPurple: torPurple ?? this.torPurple,
       arkSlate: arkSlate ?? this.arkSlate,
+      arkBlue: arkBlue ?? this.arkBlue,
       actionButton: actionButton ?? this.actionButton,
       onActionButton: onActionButton ?? this.onActionButton,
       cardBorder: cardBorder ?? this.cardBorder,
@@ -308,6 +316,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       liquidTeal: Color.lerp(liquidTeal, other.liquidTeal, t)!,
       torPurple: Color.lerp(torPurple, other.torPurple, t)!,
       arkSlate: Color.lerp(arkSlate, other.arkSlate, t)!,
+      arkBlue: Color.lerp(arkBlue, other.arkBlue, t) ?? arkBlue,
       actionButton: Color.lerp(actionButton, other.actionButton, t)!,
       onActionButton: Color.lerp(onActionButton, other.onActionButton, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,

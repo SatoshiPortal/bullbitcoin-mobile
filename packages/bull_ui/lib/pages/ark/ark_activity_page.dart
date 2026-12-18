@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../transactions/transaction_history_page.dart';
+
 final class ArkActivityData {
   final List<ArkActivityGroupData> groups;
 
@@ -9,13 +11,8 @@ final class ArkActivityData {
 final class ArkActivityCopy {
   final String empty;
   final String hint;
-  final String badge;
 
-  const ArkActivityCopy({
-    required this.empty,
-    required this.hint,
-    required this.badge,
-  });
+  const ArkActivityCopy({required this.empty, required this.hint});
 }
 
 class ArkActivityPage extends StatelessWidget {
@@ -37,20 +34,11 @@ class ArkActivityPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final group in data.groups) ...[
-          Semantics(
-            header: true,
-            child: BullText(
-              group.label,
-              role: BullTextRole.label,
-              color: context.bull.onSurface,
-            ),
-          ),
-          const Gap(BullSpacing.md),
+          BullSectionHeader(title: group.label),
           for (final movement in group.rows)
             ArkActivityTile(
               data: movement,
               hint: copy.hint,
-              badge: copy.badge,
               onTap: () => onOpen(movement.index),
             ),
           const Gap(BullSpacing.md),
@@ -82,150 +70,45 @@ class _ArkActivityEmpty extends StatelessWidget {
 class ArkActivityTile extends StatelessWidget {
   final ArkActivityRowData data;
   final String hint;
-  final String badge;
   final VoidCallback onTap;
 
   const ArkActivityTile({
     super.key,
     required this.data,
     required this.hint,
-    required this.badge,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-      child: Semantics(
-        button: true,
-        label: data.semantics,
-        hint: hint,
-        onTap: onTap,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(BullSpacing.md),
-            decoration: BoxDecoration(
-              color: context.bull.surface,
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(BullSpacing.xs),
-                  decoration: BoxDecoration(
-                    color: context.bull.surface,
-                    border: Border.all(color: context.bull.border),
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                  ),
-                  child: BullIcon(data.icon, color: context.bull.onSurface),
-                ),
-                const Gap(BullSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullText(
-                        data.amount,
-                        role: BullTextRole.body,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      // A plain payment needs no label: its direction shows.
-                      if (data.kind case final kind?) ...[
-                        const Gap(BullSpacing.xxs),
-                        _KindChip(kind),
-                      ],
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    BullBadge(
-                      label: badge,
-                      background: context.bull.bitcoinOrange,
-                      foreground: context.bull.onSurface,
-                      radius: context.bullShapes.badge,
-                      textStyle: context.bullType.caption,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BullSpacing.xxs,
-                        vertical: 2,
-                      ),
-                    ),
-                    const Gap(BullSpacing.xxs),
-                    _status(context),
-                  ],
-                ),
-              ],
-            ),
+    return Semantics(
+      button: true,
+      label: data.semantics,
+      hint: hint,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: TransactionHistoryRow(
+        TransactionHistoryRowData(
+          key: ValueKey(data.index),
+          direction: TransactionHistoryDirection.transfer,
+          networkLabel: '',
+          amount: BullText(
+            data.amount,
+            role: BullTextRole.body,
+            fontWeight: FontWeight.w700,
+            color: data.credit ? context.bull.success : null,
+            textAlign: TextAlign.end,
           ),
+          status: TransactionHistoryStatusData(
+            data.status,
+            isFailed: data.failed,
+          ),
+          onTap: onTap,
         ),
+        title: data.kind,
       ),
     );
   }
-
-  // As the app's rows: settled shows when with a check, pending says so.
-  Widget _status(BuildContext context) {
-    return switch (data.tone) {
-      ArkActivityTone.settled => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BullText(
-            data.status,
-            role: BullTextRole.caption,
-            color: context.bull.textMuted,
-          ),
-          const Gap(BullSpacing.xxs),
-          BullIcon(
-            BullIcons.checkCircle,
-            size: 12,
-            color: context.bull.success,
-          ),
-        ],
-      ),
-      ArkActivityTone.failed => BullText(
-        data.status,
-        role: BullTextRole.caption,
-        color: context.bull.error,
-      ),
-      _ => BullText(
-        data.status,
-        role: BullTextRole.caption,
-        color: context.bull.textMuted,
-      ),
-    };
-  }
-}
-
-/// The kind of movement, in the chip style the app uses for notes.
-class _KindChip extends StatelessWidget {
-  final String label;
-
-  const _KindChip(this.label);
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: BullSpacing.xs,
-      vertical: BullSpacing.xxs,
-    ),
-    decoration: BoxDecoration(
-      color: context.bull.onSecondary,
-      borderRadius: BorderRadius.circular(context.bullShapes.chip),
-      border: Border.all(color: context.bull.secondaryFixedDim),
-    ),
-    child: BullText(
-      label,
-      role: BullTextRole.caption,
-      fontWeight: FontWeight.w500,
-      color: context.bull.secondary,
-    ),
-  );
 }
 
 final class ArkActivityGroupData {
@@ -238,11 +121,11 @@ final class ArkActivityGroupData {
 final class ArkActivityRowData {
   final int index;
   final String amount;
-  final String? kind;
+  final String kind;
   final String status;
   final String semantics;
-  final IconData icon;
-  final ArkActivityTone tone;
+  final bool failed;
+  final bool credit;
 
   const ArkActivityRowData({
     required this.index,
@@ -250,9 +133,7 @@ final class ArkActivityRowData {
     required this.kind,
     required this.status,
     required this.semantics,
-    required this.icon,
-    required this.tone,
+    required this.failed,
+    this.credit = false,
   });
 }
-
-enum ArkActivityTone { neutral, settled, failed }

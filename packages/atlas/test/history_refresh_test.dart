@@ -8,12 +8,14 @@ void main() {
     ('activity-list', 'sample-pending'),
     ('activity-exchange', 'exchange-Buy'),
   ]) {
-    testWidgets('$id moves only the filters at quarter speed', (tester) async {
+    testWidgets('$id keeps the filter fixed during pull refresh', (
+      tester,
+    ) async {
       await mountRefreshFrame(tester, id);
       await expectFrameRefresh(
         tester,
         first: find.byKey(ValueKey(key)).first,
-        slow: find.byType(SingleChildScrollView).first,
+        stationary: find.byTooltip('Filters'),
       );
     });
   }

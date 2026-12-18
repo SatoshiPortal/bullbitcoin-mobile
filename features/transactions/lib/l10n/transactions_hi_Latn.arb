@@ -159,10 +159,6 @@
   "@sellTitle": {
     "description": "AppBar title for sell screen"
   },
-  "transactionTitle": "Transactions",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionDetailTitle": "Transaction ki jaankari",
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"
@@ -819,5 +815,16 @@
   "txDetailsNetworkFee": "Network fees",
   "txDetailsLockupAmount": "Lock ki gayi rashi",
   "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
-  "txDetailsFeeAdjustment": "Fees ka samayojan"
+  "txDetailsFeeAdjustment": "Fees ka samayojan",
+  "activityTitle": "Gatividhi",
+  "activityFilters": "Filter",
+  "activityWallet": "Wallet ki gatividhi",
+  "activityOrders": "Exchange ke orders",
+  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
+  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
+  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
+  "activityReset": "Reset karo",
+  "activityApply": "Apply karo",
+  "activityReceive": "Prapt Karo",
+  "activityExchangeRail": "Exchange"
 }

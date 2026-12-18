@@ -43,6 +43,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullShortcutBar,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
+        BullSegmented,
         BullSettingsEntryItem,
         BullSwitch,
         BullTextLink,
@@ -172,6 +173,21 @@ void main() {
           child: frameOf(id)(entryOf(id)),
         ),
       );
+
+  testWidgets('Activity exposes its initial loading state in Atlas', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'activity-list', 'loading');
+    final progress = find.byWidgetPredicate(
+      (widget) => widget is BullFadingLinearProgress && widget.trigger,
+    );
+    expect(progress, findsOneWidget);
+    expect(find.byType(TransactionHistoryRow), findsNothing);
+    final filter = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'Filters',
+    );
+    expect(tester.widget<IconButton>(filter).onPressed, isNull);
+  });
 
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
     testWidgets('KYC has the exchange scaffold in $theme', (tester) async {
@@ -348,11 +364,10 @@ void main() {
       );
       final mark = find.byKey(const ValueKey('bull-refresh-mark'));
       expect(mark, findsOneWidget);
-      double refreshTop() => id == 'accounts-wallet'
-          ? MediaQuery.paddingOf(tester.element(find.byType(WalletDetailPage)))
-                .top
-          : refreshChromeBottom(tester);
-      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
       expect(tester.getSize(line), const Size(390, 1.5));
       final bar = tester.widget<LinearProgressIndicator>(line);
       expect(bar.value, isNull);
@@ -365,7 +380,10 @@ void main() {
       final first = tester.widget<CustomPaint>(paint).painter;
       if (first == null) fail('Expected the SDK progress painter');
       await tester.pump(const Duration(milliseconds: 150));
-      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
+      expect(
+        tester.getTopLeft(line).dy,
+        closeTo(refreshChromeBottom(tester), .01),
+      );
       expect(
         tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
         isTrue,
@@ -769,6 +787,18 @@ void main() {
       final path = entryOf(target).path;
       if (atlasPageFrames.containsKey(target)) {
         expect(_location(tester), path);
+        if (target == 'activity-export') {
+          expect(find.byType(ExportTransactionsSheet), findsOneWidget);
+          await tester.tap(find.text('Start date'));
+          await tester.pumpAndSettle();
+          expect(find.byType(DatePickerDialog), findsOneWidget);
+          await tester.tap(find.text('OK'));
+          await tester.pumpAndSettle();
+          expect(find.text('Any'), findsOneWidget);
+          await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+          await tester.pumpAndSettle();
+          expect(find.byTooltip('Export CSV'), findsNothing);
+        }
         await tester.tap(find.byTooltip('Back'));
       } else {
         expect(find.text(path ?? ''), findsOneWidget);
@@ -1049,7 +1079,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      final validation = find.widgetWithText(SpActivityStatus, 'Verifying');
+      final validation = find.widgetWithText(TextButton, 'Verifying');
       await tester.ensureVisible(validation);
       await tester.tap(validation);
       await tester.pumpAndSettle();
@@ -1095,13 +1125,12 @@ void main() {
       }
       final row = find.byKey(ValueKey(payment.id));
       await tester.ensureVisible(row);
-      final status = find.descendant(
-        of: row,
-        matching: find.byType(SpActivityStatus),
-      );
       expect(
-        tester.widget<SpActivityStatus>(status).label,
-        date == null ? 'Verifying' : '2 hours ago (Verifying)',
+        find.widgetWithText(
+          TextButton,
+          date == null ? 'Verifying' : '2 hours ago (Verifying)',
+        ),
+        findsOneWidget,
       );
       await tester.tap(row);
       await tester.pumpAndSettle();
@@ -1839,8 +1868,9 @@ void main() {
     final activityRow = byDay?.values
         .expand((rows) => rows)
         .map((build) => build(context))
-        .where((data) => data.key == walletRow.key)
-        .single;
+        .whereType<TransactionHistoryRow>()
+        .singleWhere((row) => row.key == walletRow.key)
+        .data;
     expect(activityRow?.direction, walletRow.direction);
     expect(activityRow?.networkLabel, walletRow.networkLabel);
     expect(activityRow?.signedSats, walletRow.signedSats);
@@ -2640,7 +2670,7 @@ void main() {
     final page = find.byType(TransactionHistoryPage);
     expect(page, findsOneWidget);
     final router = GoRouter.of(tester.element(page));
-    expect(tester.widget<TransactionHistoryPage>(page).filters, hasLength(12));
+    expect(find.text('ACTIVITY'), findsOneWidget);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/transactions',
@@ -2660,15 +2690,16 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('sample-pending')), findsNothing);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(TransactionHistoryRow),
-        matching: find.text('2 hours ago'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey('sample-receive')));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-receive');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
@@ -3094,7 +3125,7 @@ void main() {
     }
   });
 
-  testWidgets('exchange history filters orders and returns from export', (
+  testWidgets('exchange history filters its orders without an export action', (
     tester,
   ) async {
     final entry = entryOf('activity-exchange');
@@ -3107,7 +3138,15 @@ void main() {
     final sell = order('Sell');
     final buy = order('Buy');
     expect(sell, findsOneWidget);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullSegmented), findsNothing);
     await tester.tap(find.bySemanticsLabel('Buy'));
+    await tester.pumpAndSettle();
+    expect(sell, findsOneWidget);
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
     expect(sell, findsNothing);
     expect(buy, findsOneWidget);
@@ -3119,23 +3158,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/transactions/exchange');
 
-    await tester.tap(find.byTooltip('Export CSV'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/transactions/export');
-    await tester.tap(find.byTooltip('Export CSV'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Start date'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('Any'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), '/transactions/exchange');
+    expect(find.byTooltip('Export CSV'), findsNothing);
     expect(sell, findsNothing);
   });
 

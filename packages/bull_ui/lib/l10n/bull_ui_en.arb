@@ -1150,5 +1150,9 @@
   "sendClose": "Close",
   "sendReviewSendNetworkFee": "Send network fee",
   "sendReviewSwapFeeExplanation": "Taken from the amount sent: {debit} leave {wallet}, the invoice gets {amount}.",
-  "sendReviewTotalFee": "Total fee"
+  "sendReviewTotalFee": "Total fee",
+  "amountHiddenSemantics": "Amount hidden",
+  "@amountHiddenSemantics": {
+    "description": "Spoken value for a Bitcoin amount masked for privacy."
+  }
 }

@@ -27,6 +27,8 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
     this.sliver = false,
     this.dayLabel,
     this.flat = false,
+    this.horizontalPadding,
+    this.groupGap = 16,
   });
 
   /// Items keyed by the day's epoch milliseconds. Null means still loading.
@@ -47,6 +49,8 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
   /// CustomScrollView and share the parent's scroll/refresh gesture.
   final bool sliver;
   final bool flat;
+  final double? horizontalPadding;
+  final double groupGap;
 
   /// Label for a group key that is not a day; null falls back to
   /// [_transactionDayLabel].
@@ -136,14 +140,16 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
               const Gap(16),
             ],
             ...entry.value.map((item) => itemBuilder(context, item)),
-            const Gap(16),
+            Gap(groupGap),
           ],
         );
       }
 
       if (sliver) {
         return SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: flat ? 20 : 16),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding ?? (flat ? 20 : 16),
+          ),
           sliver: SliverList.builder(
             itemCount: itemCount,
             itemBuilder: dayBuilder,

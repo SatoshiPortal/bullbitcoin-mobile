@@ -290,5 +290,6 @@
   "sendClose": "Fermer",
   "sendReviewSendNetworkFee": "Frais de réseau d'envoi",
   "sendReviewSwapFeeExplanation": "Prélevés sur le montant envoyé : {debit} quittent {wallet}, la facture reçoit {amount}.",
-  "sendReviewTotalFee": "Frais totaux"
+  "sendReviewTotalFee": "Frais totaux",
+  "amountHiddenSemantics": "Montant masqué"
 }

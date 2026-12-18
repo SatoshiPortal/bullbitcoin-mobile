@@ -60,5 +60,7 @@
   "silentIncomingPayment": "받는 결제",
   "silentShare": "공유",
   "silentTransactionStatus": "주요연혁",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "사일런트 결제",
+  "silentPaymentSourceTaproot": "Taproot"
 }

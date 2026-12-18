@@ -1,9 +1,12 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -19,6 +22,7 @@ WalletTransaction _walletTx({
   required String txId,
   required int amountSat,
   WalletTransactionDirection direction = WalletTransactionDirection.outgoing,
+  List<Label> labels = const [],
 }) => WalletTransaction(
   walletId: 'w1',
   network: BitcoinNetwork.mainnet,
@@ -31,13 +35,14 @@ WalletTransaction _walletTx({
   inputs: const [],
   outputs: const [],
   isRbf: false,
+  labels: labels,
 );
 
 Future<void> _pump(
   WidgetTester tester,
   Transaction transaction, {
-  bool flat = false,
   bool walletScoped = true,
+  double textScale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
@@ -46,6 +51,11 @@ Future<void> _pump(
       bullUiLocalizationsDelegate,
     ],
     supportedLocales: TransactionsLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child ?? const SizedBox.shrink(),
+    ),
     home: BullAmountScope(
       snapshot: const BullAmountSnapshot(
         unit: BitcoinUnit.sats,
@@ -58,7 +68,6 @@ Future<void> _pump(
           transaction,
           onDetailsClosed: () {},
           walletScoped: walletScoped,
-          flat: flat,
         ),
       ),
     ),
@@ -66,6 +75,223 @@ Future<void> _pump(
 );
 
 void main() {
+  Swap chainSwap({required SwapStatus status, int amount = 50000}) =>
+      Swap.chain(
+        id: 'chain',
+        keyIndex: 0,
+        type: SwapType.bitcoinToLiquid,
+        status: status,
+        network: BitcoinNetwork.mainnet,
+        creationTime: DateTime.utc(2026),
+        sendWalletId: 'w1',
+        paymentAddress: 'lockup-fixture',
+        paymentAmount: amount,
+      );
+
+  testWidgets('a failed swap keeps the sign of a real wallet debit', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Transaction(
+        swap: chainSwap(status: SwapStatus.failed),
+        walletTransaction: _walletTx(txId: 'lockup', amountSat: 50000),
+      ),
+      walletScoped: true,
+    );
+    final amount = find.text('-50,000 sats');
+    expect(amount, findsOneWidget);
+    expect(
+      tester.widget<Text>(amount).style?.color,
+      tester.element(amount).bull.textMuted,
+    );
+  });
+
+  testWidgets('a wallet-scoped transfer without a leg retains negative sats', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Transaction(
+        swap: chainSwap(status: SwapStatus.completed, amount: -50000),
+      ),
+      walletScoped: true,
+    );
+    expect(find.text('-50,000 sats'), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a wallet amount uses one line at $scale×', (tester) async {
+      tester.view.physicalSize = const Size(300, 750);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        Transaction(
+          walletTransaction: _walletTx(
+            txId: 'long-amount',
+            amountSat: 2100000000000000,
+          ),
+        ),
+        walletScoped: true,
+        textScale: scale,
+      );
+      final amount = find.text('-2,100,000,000,000,000 sats');
+      final title = find.text('Sent');
+      expect(tester.getSize(amount).height, tester.getSize(title).height);
+      if (scale == 2) {
+        expect(
+          tester.getTopLeft(amount).dy,
+          greaterThan(tester.getBottomLeft(title).dy),
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a long wallet label is one line with an ellipsis', (
+    tester,
+  ) async {
+    const label = 'A long payment label with enough words to wrap';
+    await _pump(
+      tester,
+      Transaction(
+        walletTransaction: _walletTx(
+          txId: 'label',
+          amountSat: 50000,
+          labels: [Label.tx(id: 1, transactionId: 'label', label: label)],
+        ),
+      ),
+      walletScoped: true,
+    );
+    final text = tester.widget<Text>(find.text(label));
+    expect(text.maxLines, 1);
+    expect(text.overflow, TextOverflow.ellipsis);
+  });
+
+  Order exchangeOrder(
+    OrderType type,
+    OrderStatus status, {
+    bool settled = false,
+    String? payoutCurrency,
+  }) => Order.generic(
+    orderId: 'order',
+    orderType: type,
+    orderTypeName: 'Order',
+    message: OrderMessage(code: '', message: ''),
+    orderNumber: 1,
+    payinAmount: type == OrderType.sell ? .001 : 100,
+    payinCurrency: type == OrderType.sell ? 'BTC' : 'USD',
+    payoutAmount: type == OrderType.buy || payoutCurrency == 'BTC' ? .001 : 125,
+    payoutCurrency: payoutCurrency ?? (type == OrderType.buy ? 'BTC' : 'CAD'),
+    payinMethod: OrderPaymentMethod.eTransfer,
+    payoutMethod: OrderPaymentMethod.cadBalance,
+    orderStatus: status,
+    payinStatus: settled
+        ? OrderPayinStatus.completed
+        : OrderPayinStatus.notStarted,
+    payoutStatus: settled
+        ? OrderPayoutStatus.completed
+        : OrderPayoutStatus.notStarted,
+    createdAt: DateTime.utc(2026),
+    isTestnet: true,
+  );
+
+  for (final (type, title) in [
+    (OrderType.buy, 'Buy Bitcoin'),
+    (OrderType.sell, 'Sell Bitcoin'),
+  ]) {
+    testWidgets('a pending ${type.name} uses the order type as its title', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Transaction(order: exchangeOrder(type, OrderStatus.inProgress)),
+        walletScoped: false,
+      );
+      expect(find.text(title), findsOneWidget);
+    });
+  }
+
+  for (final status in [
+    OrderStatus.canceled,
+    OrderStatus.expired,
+    OrderStatus.orderExpired,
+  ]) {
+    testWidgets('an unsettled ${status.name} order has no amount sign', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Transaction(order: exchangeOrder(OrderType.sell, status)),
+        walletScoped: false,
+      );
+      expect(find.text('100,000 sats'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a settled Sell USDT shows a positive fiat payout', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Transaction(
+        order: exchangeOrder(
+          OrderType.sellUsdt,
+          OrderStatus.completed,
+          settled: true,
+        ),
+      ),
+      walletScoped: false,
+    );
+    expect(find.text('+125.00 CAD'), findsOneWidget);
+  });
+
+  for (final (currency, amount) in [
+    ('BTC', '+100,000 sats'),
+    ('CAD', '+125.00 CAD'),
+  ]) {
+    testWidgets('a balance adjustment credits $currency', (tester) async {
+      await _pump(
+        tester,
+        Transaction(
+          order: exchangeOrder(
+            OrderType.balanceAdjustment,
+            OrderStatus.completed,
+            settled: true,
+            payoutCurrency: currency,
+          ),
+        ),
+        walletScoped: false,
+      );
+      expect(find.text(amount), findsOneWidget);
+    });
+  }
+
+  testWidgets('unscoped wallet amounts take their sign from direction', (
+    tester,
+  ) async {
+    for (final (direction, magnitude, visible) in [
+      (WalletTransactionDirection.outgoing, 75000, '-75,000 sats'),
+      (WalletTransactionDirection.incoming, -75000, '+75,000 sats'),
+    ]) {
+      await _pump(
+        tester,
+        Transaction(
+          walletTransaction: _walletTx(
+            txId: direction.name,
+            amountSat: magnitude,
+            direction: direction,
+          ),
+        ),
+        walletScoped: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(visible), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+    }
+  });
+
   Transaction mappedPayment(
     Network network, {
     required bool incoming,
@@ -100,35 +326,35 @@ void main() {
       ('outgoing', false, false),
       ('self-send', false, true),
     ]) {
-      testWidgets('flat $network $label uses direction for sign and color', (
+      testWidgets('wallet $network $label uses direction for sign and color', (
         tester,
       ) async {
         final tx = mappedPayment(network, incoming: incoming, toSelf: toSelf);
         expect(tx.walletListAmountSat, 75000);
-        await _pump(tester, tx, flat: true);
+        await _pump(tester, tx);
 
         final amount = find.textContaining('75,000 sats');
         expect(amount, findsOneWidget);
         final text = tester.widget<Text>(amount);
-        expect(text.data, incoming ? '+75,000 sats' : '−75,000 sats');
+        final sign = NumberFormat.decimalPattern('en').symbols;
+        expect(
+          text.data,
+          '${incoming ? sign.PLUS_SIGN : sign.MINUS_SIGN}75,000 sats',
+        );
         final colors = tester.element(amount).bull;
         expect(text.style?.color, incoming ? colors.success : colors.text);
       });
     }
   }
 
-  testWidgets('unscoped History keeps its original row and magnitude', (
-    tester,
-  ) async {
+  testWidgets('unscoped History uses the shared row', (tester) async {
     await _pump(
       tester,
       mappedPayment(BitcoinNetwork.mainnet, incoming: false),
       walletScoped: false,
     );
-    expect(find.byType(BullTransactionListItem), findsOneWidget);
-    expect(find.text('75,000 sats'), findsOneWidget);
-    expect(find.text('−75,000 sats'), findsNothing);
-    expect(find.text('+75,000 sats'), findsNothing);
+    expect(find.byType(TransactionHistoryRow), findsOneWidget);
+    expect(find.text('-75,000 sats'), findsOneWidget);
   });
 
   final swap = Swap.chain(
@@ -313,9 +539,7 @@ void main() {
     expect(find.textContaining('49,000'), findsNothing);
   });
 
-  testWidgets('a swap claim shows what its wallet received, arrow down', (
-    tester,
-  ) async {
+  testWidgets('a swap claim shows what its wallet received', (tester) async {
     final swap = Swap.chain(
       id: 'chain',
       keyIndex: 0,
@@ -342,8 +566,7 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('49,500'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
-    expect(find.byIcon(Icons.swap_vert_rounded), findsNothing);
+    expect(find.text('+49,500 sats'), findsOneWidget);
+    expect(find.text('Received'), findsOneWidget);
   });
 }

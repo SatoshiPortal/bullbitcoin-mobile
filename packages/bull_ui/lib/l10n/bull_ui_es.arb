@@ -289,5 +289,6 @@
   "sendClose": "Cerrar",
   "sendReviewSendNetworkFee": "Comisión de red de envío",
   "sendReviewSwapFeeExplanation": "Se descuenta del importe enviado: salen {debit} de {wallet} y la factura recibe {amount}.",
-  "sendReviewTotalFee": "Comisión total"
+  "sendReviewTotalFee": "Comisión total",
+  "amountHiddenSemantics": "Importe oculto"
 }

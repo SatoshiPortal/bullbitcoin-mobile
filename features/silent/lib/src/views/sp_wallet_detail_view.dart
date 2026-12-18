@@ -1,13 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullFadingLinearProgress,
-        BullThemeX,
-        BullTypographyX,
-        Gap,
-        bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/widgets/sp_blindbit_behind_card.dart';
 import 'package:silent/src/widgets/sp_tx_list_item.dart';
@@ -45,6 +39,9 @@ class SpWalletDetailView extends StatelessWidget {
     final lag = state.blindbitLag;
     final scannedHeight = state.lastScannedHeight;
     final tip = state.chainTip;
+    final scanCurrent = state.scanCurrent ?? state.scanFrom;
+    final scanTo = state.scanTo;
+    final hasScanRange = scanCurrent != null && scanTo != null;
     return SpWalletDetailPage(
       copy: (
         title: loc.silentWalletDetailTitle,
@@ -64,9 +61,25 @@ class SpWalletDetailView extends StatelessWidget {
       onSettings: () => context.pushNamed(SpRoute.spSettings.name),
       onScan: () => context.pushNamed(SpRoute.spScan.name),
       onReceive: () => context.pushNamed(SpRoute.spReceive.name),
-      onSend: onSend ?? () {},
-      scanProgress: state.isScanning ? _SpScanStatusStrip(state: state) : null,
-      scanStatus: state.isLoading || state.minBirthdayHeight == null
+      onSend: onSend,
+      scanProgress: state.isScanning
+          ? (
+              actionLabel: loc.silentScan,
+              blockLabel: hasScanRange
+                  ? loc.silentScanBlockProgress('$scanCurrent', '$scanTo')
+                  : null,
+              percentLabel: hasScanRange
+                  ? loc.silentScanPercent(
+                      '${(state.scanProgress * 100).round()}',
+                    )
+                  : null,
+              fraction: hasScanRange ? state.scanProgress : null,
+            )
+          : null,
+      scanUpToDate: !state.isScanning && state.isCaughtUp,
+      scanStatus: state.isScanning
+          ? loc.silentScanScanning
+          : state.isLoading || state.minBirthdayHeight == null
           ? null
           : state.hasPendingScan
           ? loc.silentScanResumeInterrupted
@@ -102,7 +115,7 @@ class SpWalletDetailView extends StatelessWidget {
             for (final payment in group.value)
               (
                 id: payment.txid,
-                buildData: (context) => spPaymentListItemData(context, payment),
+                build: (context) => spPaymentListItem(context, payment),
               ),
           ],
       },
@@ -135,6 +148,9 @@ class _HeaderValidationCard extends StatelessWidget {
       progress: progress,
       percentLabel: context.silentLoc.silentScanPercent('$percent'),
       progressLabel: _progressLabel(context),
+      actionHint: invalidChain
+          ? context.silentLoc.silentSettingsTitle
+          : context.silentLoc.silentHeaderValidationTitle,
       // The fix is another server, so go where it is changed.
       onTap: () => context.pushNamed(
         invalidChain
@@ -168,44 +184,6 @@ class _HeaderValidationCard extends StatelessWidget {
     final total = state.headerValidationTo;
     if (current == null || total == null) return '';
     return context.silentLoc.silentScanBlockProgress('$current', '$total');
-  }
-}
-
-class _SpScanStatusStrip extends StatelessWidget {
-  const _SpScanStatusStrip({required this.state});
-  final SpState state;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.pushNamed(SpRoute.spScan.name),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BullFadingLinearProgress(
-              trigger: true,
-              value: state.scanProgress,
-              height:
-                  Theme.of(context).progressIndicatorTheme.linearMinHeight ?? 4,
-              backgroundColor: context.bull.surface,
-              foregroundColor: context.bull.primary,
-            ),
-            const Gap(4),
-            Text(
-              context.silentLoc.silentScanBlockProgress(
-                '${state.scanCurrent ?? state.scanFrom}',
-                '${state.scanTo}',
-              ),
-              style: context.bullType.label
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(color: context.bull.textMuted),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

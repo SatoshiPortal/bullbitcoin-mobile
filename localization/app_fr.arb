@@ -1801,7 +1801,7 @@
   "sendAddRecipient": "Ajouter un destinataire",
   "walletWarningSwapServerUnreachable": "Impossible de se connecter à Boltz",
   "walletWarningSwapServerAction": "Touchez pour configurer",
-  "walletDetailLiquidNote": "Pour les dépenses. Garde ton épargne en bitcoin.",
+  "walletDetailLiquidNote": "Pour les dépenses. Gardez votre épargne en bitcoin.",
   "walletDetailLiquidWhy": "Pourquoi ?",
   "walletDetailConsolidationHint": "Trop de sorties peuvent rendre le portefeuille instable."
 }

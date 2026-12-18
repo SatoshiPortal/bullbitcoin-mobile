@@ -791,5 +791,13 @@
   "silentNetworkName": "Silent Payments",
   "@silentNetworkName": {
     "description": "Transaction details: Silent Payments"
+  },
+  "silentPaymentSourceSp": "Silent Payment",
+  "@silentPaymentSourceSp": {
+    "description": "Provenance of an activity row with a Silent Payment output."
+  },
+  "silentPaymentSourceTaproot": "Taproot",
+  "@silentPaymentSourceTaproot": {
+    "description": "Provenance of an activity row without a Silent Payment output: the Taproot address."
   }
 }

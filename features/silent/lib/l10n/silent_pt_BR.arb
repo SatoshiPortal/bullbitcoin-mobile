@@ -60,5 +60,7 @@
   "silentIncomingPayment": "Pagamento de entrada",
   "silentShare": "Compartilhar",
   "silentTransactionStatus": "Estado",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Pagamento silencioso",
+  "silentPaymentSourceTaproot": "Taproot"
 }

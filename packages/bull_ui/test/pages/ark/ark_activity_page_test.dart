@@ -1,6 +1,6 @@
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bull_ui/bull_ui.dart' show BullScaffold, BullIcons;
+import 'package:bull_ui/bull_ui.dart' show BullScaffold;
 
 import 'ark_test_app.dart';
 
@@ -24,8 +24,7 @@ void main() {
                       kind: 'Board',
                       status: 'Pending',
                       semantics: '125,000 sats, Board, Pending',
-                      icon: BullIcons.arrowDownward,
-                      tone: ArkActivityTone.neutral,
+                      failed: false,
                     ),
                   ],
                 ),
@@ -34,13 +33,12 @@ void main() {
             copy: const ArkActivityCopy(
               empty: 'No observations',
               hint: 'Show details',
-              badge: 'Ark',
             ),
             onOpen: opened.add,
           ),
         ),
       );
-      expect(find.text('Today'), findsOneWidget);
+      expect(find.bySemanticsLabel('Today'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
       final row = find.bySemanticsLabel('125,000 sats, Board, Pending');
       expect(row, findsOneWidget);

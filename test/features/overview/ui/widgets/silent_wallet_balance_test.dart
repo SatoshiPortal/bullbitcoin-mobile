@@ -1,4 +1,3 @@
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bull_ui/pages.dart'
     show SilentWalletBalance, WalletDetailBalanceCard;
 import 'package:bull_ui/app_theme.dart';
@@ -8,34 +7,28 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
-    'Silent balance keeps the supplied slots and noninteractive sats',
+    'Silent balance keeps supplied fiat and uses the wallet unit control',
     (tester) async {
-      final background = AssetImage(Assets.backgrounds.bgSecureWallet.path);
-      const eye = Text('visibility control');
       const fiat = Text('fiat quote');
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: bullUiLocalizationsDelegates,
           home: Scaffold(
-            body: SilentWalletBalance(
-              background: background,
-              balanceSat: 1200,
-              eyeToggle: eye,
-              fiatBalance: fiat,
-            ),
+            body: SilentWalletBalance(balanceSat: 1200, fiatBalance: fiat),
           ),
         ),
       );
       final card = tester.widget<WalletDetailBalanceCard>(
         find.byType(WalletDetailBalanceCard),
       );
-      expect(card.background, same(background));
-      expect(card.eyeToggle, same(eye));
+      expect(find.byIcon(Icons.visibility), findsNothing);
+      expect(find.byIcon(Icons.visibility_off), findsNothing);
+      expect(find.byType(Image), findsNothing);
       expect(card.fiatBalance, same(fiat));
       final amount = tester.widget<BullAmount>(find.byType(BullAmount));
       expect(amount.magnitude.value, BigInt.from(1200));
-      expect(amount.interactive, isFalse);
+      expect(amount.interactive, isTrue);
     },
   );
 }

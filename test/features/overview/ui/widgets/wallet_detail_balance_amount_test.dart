@@ -46,11 +46,13 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('12,345 sats'));
+    expect(find.text('SATS'), findsOneWidget);
+    await tester.tap(find.text('12,345'));
     await tester.pump();
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
+    expect(find.text('0.00012345'), findsOneWidget);
+    expect(find.text('BTC'), findsOneWidget);
 
-    await tester.longPress(find.text('0.00012345 BTC'));
+    await tester.longPress(find.text('0.00012345'));
     await tester.pump();
     expect(written, [BitcoinUnit.sats]);
   });

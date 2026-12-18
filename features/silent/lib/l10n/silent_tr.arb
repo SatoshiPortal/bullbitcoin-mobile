@@ -60,5 +60,7 @@
   "silentIncomingPayment": "Gelen ödeme",
   "silentShare": "Paylaş",
   "silentTransactionStatus": "Durum durumu",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "silentPaymentSourceSp": "Sessiz ödeme",
+  "silentPaymentSourceTaproot": "Taproot"
 }

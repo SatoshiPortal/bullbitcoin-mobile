@@ -58,10 +58,9 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               : sum,
         );
         return WalletDetailPage(
-          fieldManual: true,
           syncingIndicator: WalletHistorySyncIndicator(
             isSyncing: refreshing,
-            fieldManual: true,
+            label: 'Loading transactions…',
           ),
           wallet: (
             name: wallet?.title ?? '',
@@ -80,17 +79,14 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   pathParameters: {'walletId': wallet.id},
                 ),
           onRefresh: (_) => _refresh(),
-          balanceCard: (_) => WalletDetailBalanceCard.fieldManual(
-            balanceText: WalletDetailBalanceAmount(
-              balanceSat: sats ?? 0,
-              fieldManual: true,
-            ),
+          balanceCard: (_) => WalletDetailBalanceCard(
+            balanceText: WalletDetailBalanceAmount(balanceSat: sats ?? 0),
             identityLabel: watchOnly ? 'Watch-Only' : null,
             fiatBalance: WalletFiatBalance(
               fieldManual: true,
               formattedAmount: sats == null
                   ? null
-                  : demoWalletQuote(sats, display.currency),
+                  : demoWalletQuoteAmount(sats, display.currency),
               hideAmounts: display.hideAmounts,
               tooltip: 'Default fiat currency',
               currency: display.currency,
@@ -103,7 +99,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               ? const WalletEmptySlot()
               : CoinsEntryCard(
                   label: 'Manage coins',
-                  fieldManual: true,
                   subtitle: CoinsEntrySubtitleText(
                     count: coins.length == 1
                         ? '1 coin'
@@ -126,7 +121,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
             closeLabel: 'Close',
           ),
           history: (_) => WalletDetailHistory<DemoTransaction>(
-            flat: true,
             itemsByDay: groupDemoTransactions(
               display.transactions.where((tx) => tx.walletId == id),
               display.clock,
@@ -135,8 +129,8 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
               final data = demoTransactionRow(context, tx, display.clock);
               return TransactionHistoryRow(
                 data,
-                flatTitle: tx.sats < 0 ? 'Sent' : 'Received',
-                flatSubtitle: switch (tx.confirmedAt) {
+                title: tx.sats < 0 ? 'Sent' : 'Received',
+                subtitle: switch (tx.confirmedAt) {
                   final date? => bullDateAndTime(context, date),
                   null => null,
                 },

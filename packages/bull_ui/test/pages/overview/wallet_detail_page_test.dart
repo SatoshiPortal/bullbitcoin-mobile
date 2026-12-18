@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsAction, SemanticsRole;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,8 +12,13 @@ void main() {
     WidgetTester tester, {
     bool watchOnly = false,
     bool loading = false,
-    bool fieldManual = false,
+    bool unavailable = false,
     bool hidden = false,
+    bool longHistory = false,
+    String walletName = 'Savings',
+    double textScale = 1,
+    double topInset = 0,
+    AppThemeType theme = AppThemeType.light,
     VoidCallback? onSettings,
     VoidCallback? onReceive,
     VoidCallback? onSend,
@@ -20,12 +26,19 @@ void main() {
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
+    tester.view.padding = FakeViewPadding(top: topInset);
+    tester.view.viewPadding = tester.view.padding;
     addTearDown(tester.view.reset);
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigator,
-        theme: AppTheme.themeData(AppThemeType.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        theme: AppTheme.themeData(theme),
         localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: BullUiLocalizations.supportedLocales,
         home: const Scaffold(body: Text('Wallet home')),
@@ -41,10 +54,9 @@ void main() {
           ),
           writeUnit: (_) async => true,
           child: WalletDetailPage(
-            fieldManual: fieldManual,
             wallet: (
-              name: 'Savings',
-              balanceSat: loading ? null : 21000,
+              name: walletName,
+              balanceSat: loading || unavailable ? null : 21000,
               isLoading: loading,
               isLiquid: false,
               watchOnly: watchOnly,
@@ -53,40 +65,30 @@ void main() {
             onSettings: onSettings ?? () {},
             unavailableMessage: 'Balance unavailable',
             onRefresh: (_) async => await onRefresh?.call(),
-            balanceCard: (_) => fieldManual
-                ? WalletDetailBalanceCard.fieldManual(
-                    identityLabel: watchOnly ? 'Watch-Only' : null,
-                    balanceText: const WalletDetailBalanceAmount(
-                      balanceSat: 21000,
-                      fieldManual: true,
-                    ),
-                    fiatBalance: WalletFiatBalance(
-                      fieldManual: true,
-                      formattedAmount: r'$21.00 USD',
-                      hideAmounts: hidden,
-                      tooltip: 'Default currency',
-                      currency: 'USD',
-                      currencies: const [(code: 'USD', label: 'USD')],
-                      onCurrencyChanged: (_) {},
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: .center,
-                    children: [
-                      const WalletDetailBalanceAmount(balanceSat: 21000),
-                      EyeToggle(
-                        hideAmounts: false,
-                        showLabel: 'Show amounts',
-                        hideLabel: 'Hide amounts',
-                        onChanged: (_) {},
-                      ),
-                    ],
-                  ),
+            balanceCard: (_) => WalletDetailBalanceCard(
+              identityLabel: watchOnly ? 'Watch-Only' : null,
+              balanceText: const WalletDetailBalanceAmount(balanceSat: 21000),
+              fiatBalance: WalletFiatBalance(
+                fieldManual: true,
+                formattedAmount: '21.00',
+                hideAmounts: hidden,
+                tooltip: 'Default currency',
+                currency: 'USD',
+                currencies: const [(code: 'USD', label: 'USD')],
+                onCurrencyChanged: (_) {},
+              ),
+            ),
             consolidation: (_) => const SizedBox.shrink(),
             coinsEntry: (_) =>
                 const SizedBox(key: ValueKey('coins entry'), height: 32),
             liquidDisclosure: (_) => const SizedBox.shrink(),
-            history: (_) => const SliverToBoxAdapter(),
+            history: (_) => longHistory
+                ? SliverList.builder(
+                    itemCount: 50,
+                    itemBuilder: (_, index) =>
+                        SizedBox(height: 64, child: Text('Movement $index')),
+                  )
+                : const SliverToBoxAdapter(),
             receiveLabel: 'Receive',
             sendLabel: 'Send',
             onReceive: onReceive ?? () {},
@@ -104,12 +106,72 @@ void main() {
     }
   }
 
+  for (final loading in [true, false]) {
+    testWidgets('wallet fallback uses patterned chrome (loading: $loading)', (
+      tester,
+    ) async {
+      await mount(
+        tester,
+        loading: loading,
+        unavailable: !loading,
+        topInset: 54,
+      );
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(BullPatternBackground), findsOneWidget);
+      expect(find.byTooltip('Wallet settings'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byTooltip('Back')).dy,
+        greaterThanOrEqualTo(54),
+      );
+      expect(
+        find.text('Balance unavailable'),
+        loading ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
+  for (final theme in AppThemeType.values) {
+    testWidgets('wallet chrome stays below the status inset in $theme', (
+      tester,
+    ) async {
+      var opened = false;
+      await mount(
+        tester,
+        longHistory: true,
+        topInset: 54,
+        theme: theme,
+        onSettings: () => opened = true,
+      );
+      final back = find.byTooltip('Back');
+      final settings = find.byTooltip('Wallet settings');
+      final initial = tester.getRect(back);
+      expect(initial.top, greaterThanOrEqualTo(54));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -630));
+      await tester.pumpAndSettle();
+      expect(find.byType(WalletDetailBalanceCard).hitTestable(), findsNothing);
+      expect(back.hitTestable(), findsOneWidget);
+      expect(tester.getRect(back), initial);
+      expect(settings.hitTestable(), findsOneWidget);
+      final overlay = find.ancestor(
+        of: back,
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      );
+      final style = tester
+          .widget<AnnotatedRegion<SystemUiOverlayStyle>>(overlay.first)
+          .value;
+      expect(style.statusBarIconBrightness, Brightness.light);
+      expect(style.statusBarBrightness, Brightness.dark);
+      await tester.tap(settings);
+      expect(opened, isTrue);
+    });
+  }
+
   testWidgets(
     'field manual keeps wallet-local controls accessible without the eye',
     (tester) async {
       final semantics = tester.ensureSemantics();
       try {
-        await mount(tester, fieldManual: true, watchOnly: true, hidden: true);
+        await mount(tester, watchOnly: true, hidden: true);
 
         expect(find.text('SAVINGS'), findsOneWidget);
         expect(find.text('Watch-Only'), findsOneWidget);
@@ -168,7 +230,6 @@ void main() {
                   TransactionHistoryRowData(
                     key: const ValueKey('test-transfer'),
                     direction: TransactionHistoryDirection.incoming,
-                    networkColor: context.bull.tertiary,
                     networkLabel: 'Bitcoin',
                     signedSats: 75000,
                     status: const TransactionHistoryStatusData(
@@ -177,8 +238,8 @@ void main() {
                     ),
                     onTap: () {},
                   ),
-                  flatTitle: 'Received',
-                  flatSubtitle: '7:08 PM',
+                  title: 'Received',
+                  subtitle: '7:08 PM',
                 ),
               ),
             ),
@@ -194,6 +255,79 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('a long wallet name is ellipsized at 200% text', (tester) async {
+    const name = 'My long-term savings wallet for several financial goals';
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, walletName: name, textScale: 2);
+      final title = tester.widget<Text>(find.text(name.toUpperCase()));
+      expect(title.maxLines, 1);
+      expect(title.overflow, TextOverflow.ellipsis);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('a masked balance has a readable semantic value', (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await mount(tester, hidden: true);
+      final balance = find.bySemanticsLabel('Show this amount in BTC');
+      expect(tester.getSemantics(balance).value, 'Amount hidden');
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('history stacks a long amount at 320 dp and 200% text', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: .sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: TransactionHistoryRow(
+                TransactionHistoryRowData(
+                  key: const ValueKey('long-amount'),
+                  direction: .incoming,
+                  networkLabel: 'Bitcoin',
+                  signedSats: 2100000000000000,
+                  status: const TransactionHistoryStatusData('Confirmed'),
+                  onTap: () {},
+                ),
+                title: 'Received',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final amount = find.text('+2,100,000,000,000,000 sats');
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(amount).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Confirmed')).dy),
+    );
+    expect(tester.getTopRight(amount).dx, lessThanOrEqualTo(320));
   });
 
   for (final watchOnly in [false, true]) {
@@ -227,7 +361,7 @@ void main() {
         for (final control in [back, settings, receive, send]) {
           expect(control, findsOneWidget);
         }
-        expect(find.byTooltip('Hide amounts'), findsOneWidget);
+        expect(find.byTooltip('Hide amounts'), findsNothing);
         final amount = find.bySemanticsLabel('Show this amount in BTC');
         expect(amount, findsOneWidget);
         expect(

@@ -1,4 +1,5 @@
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
@@ -40,6 +41,8 @@ class BullNotice extends StatelessWidget {
     this.icon,
     this.action,
     this.onTap,
+    this.actionHint,
+    this.detail,
     this.tinted = false,
   }) : assert(
          action == null || onTap == null,
@@ -64,6 +67,12 @@ class BullNotice extends StatelessWidget {
 
   /// Makes the entire notice tappable when no embedded [action] is supplied.
   final VoidCallback? onTap;
+
+  /// Optional route hint for a tappable note; also draws a chevron.
+  final String? actionHint;
+
+  /// Extra non-interactive content described by [body] (for example progress).
+  final Widget? detail;
 
   /// Gives warning and error notices a semantic container background.
   final bool tinted;
@@ -119,20 +128,25 @@ class BullNotice extends StatelessWidget {
                     color: titleColor,
                   ),
                 ),
-                const Gap(BullSpacing.xxs),
+                if (body.isNotEmpty) const Gap(BullSpacing.xxs),
               ],
-              Text(
-                body,
-                style: wash != null
-                    ? typography.body.copyWith(color: bodyColor)
-                    : typography.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        height: 1.45,
-                        color: block
-                            ? bodyColor.withValues(alpha: 0.82)
-                            : bodyColor,
-                      ),
-              ),
+              if (body.isNotEmpty)
+                Text(
+                  body,
+                  style: wash != null
+                      ? typography.body.copyWith(color: bodyColor)
+                      : typography.label.copyWith(
+                          fontWeight: FontWeight.w400,
+                          height: 1.45,
+                          color: block
+                              ? bodyColor.withValues(alpha: 0.82)
+                              : bodyColor,
+                        ),
+                ),
+              if (detail case final details?) ...[
+                const Gap(BullSpacing.xs),
+                details,
+              ],
               if (action case final embedded?) ...[
                 const Gap(BullSpacing.sm),
                 embedded,
@@ -140,6 +154,10 @@ class BullNotice extends StatelessWidget {
             ],
           ),
         ),
+        if (onTap != null && actionHint != null) ...[
+          const Gap(BullSpacing.xs),
+          BullIcon(BullIcons.chevronRight, size: 18, color: colors.textMuted),
+        ],
       ],
     );
     Widget card = Container(
@@ -179,7 +197,12 @@ class BullNotice extends StatelessWidget {
       );
       card = Semantics(
         button: true,
-        label: title != null ? '$title\n$body' : body,
+        label: switch ((title, body)) {
+          (final title?, '') => title,
+          (final title?, final body) => '$title\n$body',
+          (null, final body) => body,
+        },
+        hint: actionHint,
         onTap: tap,
         excludeSemantics: true,
         child: card,
