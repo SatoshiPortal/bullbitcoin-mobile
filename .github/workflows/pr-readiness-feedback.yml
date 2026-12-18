@@ -1,17 +1,16 @@
 name: PR readiness feedback
 
-# Mirrors the pull-request readiness verdict as a comment and the `not-ready` label on the pull request, so a contributor sees what "Analyze and Test" requires without opening the run. The policy: tools/pr_governance/policy.js.
+# Mirrors the pull-request readiness verdict as a comment and the `not-ready` label on the pull request, and reruns failed `PR readiness` jobs in "Analyze and Test" when metadata/labels turn a PR ready without cancelling builds on unrelated edits. The policy: tools/pr_governance/policy.js.
 #
-# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02, so this workflow no longer triggers on the pull request event; it runs when "Analyze and Test" completes for that pull request instead. The automation stays privileged, so it still never checks out or executes pull-request head content: the checkout is the trusted default branch and the pull request is read through the API only.
-#
-# A label, title or body edit also restarts "Analyze and Test", so the feedback still refreshes on those events.
+# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02, so this workflow runs via `workflow_run` when "Analyze and Test" or "PR readiness check" completes. The automation stays privileged, so it still never checks out or executes pull-request head content: the checkout is the trusted default branch and the pull request is read through the API only.
 
 on:
   workflow_run:
-    workflows: ["Analyze and Test"]
+    workflows: ["Analyze and Test", "PR readiness check"]
     types: [completed]
 
 permissions:
+  actions: write
   contents: read
   issues: write
   pull-requests: write
@@ -36,7 +35,7 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const { readiness } = require('./tools/pr_governance/policy');
+            const { readiness, selectMatchingWorkflowRun, readinessRerunAction } = require('./tools/pr_governance/policy');
             const { owner, repo } = context.repo;
             const run = context.payload.workflow_run;
             const { openPullRequestsForRun } = require('./tools/pr_governance/run_pull_requests');
@@ -48,7 +47,7 @@ jobs:
             for (const number of numbers) {
               let cursor = null, pr, refs = [];
               do {
-                const data = await github.graphql(`query($owner:String!,$name:String!,$number:Int!,$cursor:String){ repository(owner:$owner,name:$name){ pullRequest(number:$number){ author{login} labels(first:100){nodes{name}} closingIssuesReferences(first:100,after:$cursor){nodes{state repository{nameWithOwner} labels(first:100){nodes{name}}} pageInfo{hasNextPage endCursor}}}}}`, { owner, name: repo, number, cursor });
+                const data = await github.graphql(`query($owner:String!,$name:String!,$number:Int!,$cursor:String){ repository(owner:$owner,name:$name){ pullRequest(number:$number){ isDraft author{login} labels(first:100){nodes{name}} closingIssuesReferences(first:100,after:$cursor){nodes{state repository{nameWithOwner} labels(first:100){nodes{name}}} pageInfo{hasNextPage endCursor}}}}}`, { owner, name: repo, number, cursor });
                 pr = data.repository.pullRequest;
                 refs = refs.concat(pr.closingIssuesReferences.nodes);
                 cursor = pr.closingIssuesReferences.pageInfo.hasNextPage ? pr.closingIssuesReferences.pageInfo.endCursor : null;
@@ -63,6 +62,34 @@ jobs:
               if (result.ready) {
                 try { await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: 'not-ready' }); }
                 catch (error) { if (error.status !== 404) throw error; }
+                if (!pr.isDraft) {
+                  const atRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                    owner,
+                    repo,
+                    workflow_id: 'analyze_and_test.yml',
+                    event: 'pull_request',
+                    head_sha: run.head_sha,
+                    per_page: 100,
+                  });
+                  const atRun = selectMatchingWorkflowRun(atRuns, {
+                    pullRequestNumber: number,
+                    headSha: run.head_sha,
+                    headRepo: run.head_repository?.full_name,
+                    headBranch: run.head_branch,
+                  });
+                  if (atRun && atRun.conclusion === 'failure') {
+                    const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                      owner,
+                      repo,
+                      run_id: atRun.id,
+                      per_page: 100,
+                    });
+                    if (readinessRerunAction({ ready: true, run: atRun, jobs }) === 'rerun-failed-jobs') {
+                      await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: atRun.id });
+                      core.info(`Requested reRunWorkflowFailedJobs for Analyze and Test run ${atRun.id} on PR #${number}.`);
+                    }
+                  }
+                }
               }
               else await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['not-ready'] });
             }

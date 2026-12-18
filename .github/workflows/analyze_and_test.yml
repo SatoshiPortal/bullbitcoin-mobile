@@ -8,7 +8,7 @@ on:
       # Silent-payments staging branch: PRs (e.g. #2408) target it instead of
       # develop, and the filter is evaluated against the PR's base branch.
       - feat/sp-9-26
-    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review]
   # Develop always runs the full suite; pull requests select impacted unit-test
   # members and workflow_dispatch provides a full run for an arbitrary branch.
   push:
@@ -154,7 +154,10 @@ jobs:
             do {
               const data = await github.graphql(`query($owner:String!,$name:String!,$number:Int!,$cursor:String){ repository(owner:$owner,name:$name){ pullRequest(number:$number){ author{login} labels(first:100){nodes{name}} closingIssuesReferences(first:100,after:$cursor){nodes{state repository{nameWithOwner} labels(first:100){nodes{name}}} pageInfo{hasNextPage endCursor}}}}}`, { owner, name, number: context.issue.number, cursor });
               const pr = data.repository.pullRequest;
-              if (!pr) core.setFailed('Pull request metadata is unavailable');
+              if (!pr) {
+                core.setFailed('Pull request metadata is unavailable');
+                return;
+              }
               if (!global.pr) global.pr = { repository: { nameWithOwner: `${owner}/${name}` }, author: pr.author, labels: pr.labels.nodes, closingIssuesReferences: [] };
               refs = refs.concat(pr.closingIssuesReferences.nodes); cursor = pr.closingIssuesReferences.pageInfo.hasNextPage ? pr.closingIssuesReferences.pageInfo.endCursor : null;
             } while (cursor);
@@ -257,22 +260,53 @@ jobs:
           name: flutter-codegen-${{ github.run_attempt }}
           path: ${{ runner.temp }}/flutter-codegen.tar.gz
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 3
           compression-level: 0
 
-  checks:
-    needs: prepare-x64
-    name: Static checks and AOT
+  # Host-only checks need neither Flutter setup nor codegen and run in parallel
+  # with preparation. Keep governance and custody in separate steps so one
+  # failure never masks the other.
+  host-checks:
+    needs: [classification, action-pins, readiness]
+    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'true' }}
+    name: Host checks (JVM, governance, tooling)
     runs-on: ubuntu-24.04
-    # Static checks share the preparation artefact but no longer wait for unit
-    # suites. Keep the slow-runner margin used by the previous combined job.
-    timeout-minutes: 90
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Repository
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: PR governance policy tests (CI only)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make pr-governance-ci-test
+
+      - name: Custody import policy (CI only)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make custody-ci-check
+
+      - name: Rust compiler pin verifier regressions
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make rustc-pins-test
+
+      - name: Unit test shard script regressions
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make unit-test-shard-test
+
+      # Plain-Java host tests for the native legacy rescue (reader, PIN budget,
+      # grant); they need a JDK 21 and Gradle, both preinstalled on the runner.
+      - name: Native legacy rescue tests (host JVM)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make legacy-rescue-native-test
+
+  checks-quality:
+    needs: prepare-x64
+    name: Static checks / quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: PR governance and custody imports (CI only)
-        run: make pr-governance-ci-test custody-ci-check
 
       # The gates below reference steps.setup.outcome — if this `id` is ever
       # renamed, the expression silently evaluates to '' and every check
@@ -280,16 +314,13 @@ jobs:
       - name: Flutter setup
         id: setup
         uses: ./.github/actions/flutter-setup
-
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
       # Static checks are gated on `!cancelled()` + setup success
       # instead of the implicit success(): one CI run surfaces ALL static
-      # failures instead of stopping at the first (they're independent and
-      # cheap, ~1.5min combined). `!cancelled()` (not `always()`) so a
-      # superseded run cancelled by the concurrency group stops immediately.
-      # `make checks` runs the Dart/Flutter gates locally; the Node gates above run only in CI.
+      # failures instead of stopping at the first. `!cancelled()` (not
+      # `always()`) so a superseded run cancelled by concurrency stops immediately.
       - name: Linter shouldn't raise errors, warnings or infos
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make analyze
@@ -298,29 +329,33 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
-      - name: Route atlas manifest should match the go_router table
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make atlas-check
-
-      # The atlas tests guard cross-package state the impacted unit-test
-      # selection does not attribute to a member: the app routing table against
-      # the manifest, the committed registry against the manifest, the viewer
-      # against its fixtures. `make unit-test` only picks packages/atlas when
-      # the package itself changed.
-      - name: Route atlas manifest, registry and viewer tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make atlas-test
-
-      # Every real atlas frame is a `bull_ui` page, so this build compiles the
-      # shared page tier for the browser. It is the portability check the
-      # package-level import guard can only approximate.
-      - name: The atlas and its pages must compile for the web
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make atlas-web
-
       - name: bull_ui import boundary (coins/ui imports only package:bull_ui)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make bull-ui-check
+
+      - name: dart fix should have nothing to suggest
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make fix-check
+
+      # The gate's filter regex and pipefail rationale live in the makefile's format-check target; the staged-files variant in .git_hooks/pre-commit keeps its own copy of the regex.
+      - name: dart format should have nothing to change
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make format-check
+
+  checks-architecture:
+    needs: prepare-x64
+    name: Static checks / architecture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Flutter setup
+        id: setup
+        uses: ./.github/actions/flutter-setup
+        with:
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
       - name: Custody key material (resolved derivation and vault decryption)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -338,28 +373,40 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make sync-api-docs-check
 
-      - name: dart fix should have nothing to suggest
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make fix-check
+  checks-compile:
+    needs: prepare-x64
+    name: Static checks / atlas and AOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The gate's filter regex and pipefail rationale live in the makefile's format-check target; the staged-files variant in .git_hooks/pre-commit keeps its own copy of the regex.
-      - name: dart format should have nothing to change
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make format-check
+      - name: Flutter setup
+        id: setup
+        uses: ./.github/actions/flutter-setup
+        with:
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
-      - name: Rust compiler pin verifier regressions
+      - name: Route atlas manifest should match the go_router table
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make rustc-pins-test
+        run: make atlas-check
 
-      # Plain-Java host tests for the native legacy rescue (reader, PIN budget,
-      # grant); they need a JDK 21 and Gradle, both preinstalled on the runner.
-      - name: Native legacy rescue tests (host JVM)
+      # The atlas tests guard cross-package state the impacted unit-test
+      # selection does not attribute to a member: the app routing table against
+      # the manifest, the committed registry against the manifest, the viewer
+      # against its fixtures. `unit_test_matrix.py` excludes `atlas` because
+      # this check runs unconditionally in every app run.
+      - name: Route atlas manifest, registry and viewer tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make legacy-rescue-native-test
+        run: make atlas-test
 
-      - name: Unit test shard script regressions
+      # Every real atlas frame is a `bull_ui` page, so this build compiles the
+      # shared page tier for the browser. It is the portability check the
+      # package-level import guard can only approximate.
+      - name: The atlas and its pages must compile for the web
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make unit-test-shard-test
+        run: make atlas-web
 
       # Debug builds and tests run on the JIT, so only this catches a Dart AOT compiler crash before a release build does (dart-lang/sdk#64917).
       - name: Release AOT snapshot compiles
@@ -529,7 +576,7 @@ jobs:
   ci:
     name: CI
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    needs: [classification, action-pins, readiness, prepare-x64, checks, unit-tests, unit-multiview, integration]
+    needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-compile, unit-tests, unit-multiview, integration]
     runs-on: ubuntu-24.04
     steps:
       - name: Require the expected checks
@@ -538,8 +585,11 @@ jobs:
           RUN_APP_CHECKS: ${{ needs.classification.outputs.run_app_checks }}
           ACTION_PINS_RESULT: ${{ needs.action-pins.result }}
           READINESS_RESULT: ${{ needs.readiness.result }}
+          HOST_CHECKS_RESULT: ${{ needs.host-checks.result }}
           PREPARE_RESULT: ${{ needs.prepare-x64.result }}
-          CHECKS_RESULT: ${{ needs.checks.result }}
+          CHECKS_QUALITY_RESULT: ${{ needs.checks-quality.result }}
+          CHECKS_ARCHITECTURE_RESULT: ${{ needs.checks-architecture.result }}
+          CHECKS_COMPILE_RESULT: ${{ needs.checks-compile.result }}
           UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
           MULTI_VIEW_RESULT: ${{ needs.unit-multiview.result }}
           MULTI_VIEW_REQUIRED: ${{ needs.prepare-x64.outputs.unit-test-multi-view }}
@@ -563,12 +613,24 @@ jobs:
 
           case "$RUN_APP_CHECKS" in
             true)
+              [[ "$HOST_CHECKS_RESULT" == success ]] || {
+                echo "Host checks result was ${HOST_CHECKS_RESULT}, expected success" >&2
+                exit 1
+              }
               [[ "$PREPARE_RESULT" == success ]] || {
                 echo "Preparation result was ${PREPARE_RESULT}, expected success" >&2
                 exit 1
               }
-              [[ "$CHECKS_RESULT" == success ]] || {
-                echo "Application checks result was ${CHECKS_RESULT}, expected success" >&2
+              [[ "$CHECKS_QUALITY_RESULT" == success ]] || {
+                echo "Quality checks result was ${CHECKS_QUALITY_RESULT}, expected success" >&2
+                exit 1
+              }
+              [[ "$CHECKS_ARCHITECTURE_RESULT" == success ]] || {
+                echo "Architecture checks result was ${CHECKS_ARCHITECTURE_RESULT}, expected success" >&2
+                exit 1
+              }
+              [[ "$CHECKS_COMPILE_RESULT" == success ]] || {
+                echo "Compile checks result was ${CHECKS_COMPILE_RESULT}, expected success" >&2
                 exit 1
               }
               [[ "$UNIT_TESTS_RESULT" == success ]] || {
@@ -599,8 +661,8 @@ jobs:
               }
               ;;
             false)
-              [[ "$PREPARE_RESULT" == skipped && "$CHECKS_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_RESULT" == skipped ]] || {
-                echo "Docs-only PR expected every application job to be skipped; got prepare=${PREPARE_RESULT}, checks=${CHECKS_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration=${INTEGRATION_RESULT}" >&2
+              [[ "$HOST_CHECKS_RESULT" == skipped && "$PREPARE_RESULT" == skipped && "$CHECKS_QUALITY_RESULT" == skipped && "$CHECKS_ARCHITECTURE_RESULT" == skipped && "$CHECKS_COMPILE_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_RESULT" == skipped ]] || {
+                echo "Docs-only PR expected every application job to be skipped; got host=${HOST_CHECKS_RESULT}, prepare=${PREPARE_RESULT}, quality=${CHECKS_QUALITY_RESULT}, architecture=${CHECKS_ARCHITECTURE_RESULT}, compile=${CHECKS_COMPILE_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration=${INTEGRATION_RESULT}" >&2
                 exit 1
               }
               ;;

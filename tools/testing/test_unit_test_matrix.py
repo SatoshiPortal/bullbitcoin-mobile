@@ -148,6 +148,29 @@ class MatrixWorkspace(unittest.TestCase):
         self.assertIn('"package": "exchange"', stdout.getvalue())
         self.assertIn("multi_view=false", text)
 
+    def test_atlas_is_omitted_from_matrix_because_checks_compile_runs_it(self):
+        members_with_atlas = {**MEMBERS, "atlas": "packages/atlas"}
+        (self.workspace / "packages" / "atlas" / "test").mkdir(parents=True)
+
+        full_jobs, _ = tool.build_jobs(
+            mode=tool.FULL,
+            packages="",
+            members=members_with_atlas,
+            workspace=self.workspace,
+        )
+        self.assertNotIn("atlas", {job["package"] for job in full_jobs})
+
+        impacted_jobs, multi_view = tool.build_jobs(
+            mode=tool.IMPACTED,
+            packages="atlas",
+            members=members_with_atlas,
+            workspace=self.workspace,
+        )
+        self.assertFalse(multi_view)
+        self.assertEqual(len(impacted_jobs), 1)
+        self.assertFalse(impacted_jobs[0]["run"])
+        self.assertEqual(impacted_jobs[0]["name"], "Unit tests / no impacted test suites")
+
 
 class WorkflowContractTest(unittest.TestCase):
     def test_dynamic_matrix_is_independent_and_root_subshards_are_explicit(self):
@@ -183,19 +206,32 @@ class WorkflowContractTest(unittest.TestCase):
                         value = value[segment]
                     self.assertIsNotNone(value)
 
-    def test_static_checks_no_longer_run_an_aggregate_unit_shard(self):
-        checks = WORKFLOW.split("  checks:\n", 1)[1].split("  # Each selected", 1)[0]
-        self.assertNotIn("make unit-test ", checks)
-        self.assertIn("run: make aot-check", checks)
+    def test_static_checks_are_split_into_host_and_three_parallel_flutter_jobs(self):
+        host_checks = WORKFLOW.split("  host-checks:\n", 1)[1].split("  checks-quality:\n", 1)[0]
+        self.assertNotIn("flutter-setup", host_checks)
+        self.assertIn("make pr-governance-ci-test", host_checks)
+        self.assertIn("make custody-ci-check", host_checks)
+        self.assertIn("make legacy-rescue-native-test", host_checks)
+
+        static_block = WORKFLOW.split("  checks-quality:\n", 1)[1].split("  # Each selected", 1)[0]
+        self.assertNotIn("make unit-test ", static_block)
+        self.assertIn("  checks-architecture:\n", WORKFLOW)
+        compile_job = WORKFLOW.split("  checks-compile:\n", 1)[1].split("  # Each selected", 1)[0]
+        self.assertIn("run: make atlas-test", compile_job)
+        self.assertIn("run: make aot-check", compile_job)
 
     def test_gate_depends_on_preparation_and_every_unit_test_result(self):
         self.assertIn(
-            "needs: [classification, action-pins, readiness, prepare-x64, checks, unit-tests, unit-multiview, integration]",
+            "needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-compile, unit-tests, unit-multiview, integration]",
             WORKFLOW,
         )
         gate = WORKFLOW.split("  ci:\n", 1)[1]
         for name in (
+            "HOST_CHECKS_RESULT",
             "PREPARE_RESULT",
+            "CHECKS_QUALITY_RESULT",
+            "CHECKS_ARCHITECTURE_RESULT",
+            "CHECKS_COMPILE_RESULT",
             "UNIT_TESTS_RESULT",
             "MULTI_VIEW_RESULT",
             "MULTI_VIEW_REQUIRED",
