@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../src/animations/bull_refresh_mark.dart';
 import '../overview/wallet_refresh_body.dart';
 
 enum TransactionHistoryDirection { incoming, outgoing, transfer, exchange }
@@ -314,7 +315,7 @@ class TransactionHistoryPage extends StatelessWidget {
             child: BullFadingLinearProgress(
               trigger: loading || isSyncing,
               height: 3,
-              backgroundColor: colors.surfaceContainerHighest,
+              backgroundColor: colors.surfaceContainer,
               foregroundColor: Theme.of(context).brightness == Brightness.dark
                   ? colors.primaryText
                   : colors.primary,
@@ -336,7 +337,22 @@ class TransactionHistoryPage extends StatelessWidget {
           ),
         if (notice != null && failure == null)
           SliverToBoxAdapter(child: notice),
-        if (showEmpty)
+        if (loading)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: ExcludeSemantics(
+                child: CustomPaint(
+                  size: const Size(42, 42 / BullRefreshMark.aspectRatio),
+                  painter: BullRefreshMark(
+                    color: colors.onSurface,
+                    ink: BullRefreshMark.solid,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else if (showEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: _EmptyActivity(empty),
@@ -356,7 +372,7 @@ class TransactionHistoryPage extends StatelessWidget {
             horizontalPadding: 16,
             groupGap: 0,
           ),
-        if (!showEmpty)
+        if (!showEmpty && !loading)
           SliverToBoxAdapter(
             child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
           ),

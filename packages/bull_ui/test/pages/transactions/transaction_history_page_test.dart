@@ -1,11 +1,108 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Size;
+import 'package:material_ui/material_ui.dart'
+    show CustomPaint, MaterialApp, Size, WidgetBuilder;
+
+TransactionHistoryPage _page({
+  Map<int, List<WidgetBuilder>>? itemsByDay,
+  bool hasActivity = false,
+  String? errorMessage,
+}) => TransactionHistoryPage(
+  title: 'Activity',
+  filterLabel: 'Filters',
+  loadingMessage: 'Loading transactions…',
+  pendingLabel: 'Pending',
+  todayLabel: 'Today',
+  yesterdayLabel: 'Yesterday',
+  emptyMessage: 'No matches',
+  empty: (
+    title: 'No activity yet',
+    description: 'Activity appears here',
+    receiveLabel: 'Receive',
+    buyLabel: 'Buy Bitcoin',
+    onReceive: () {},
+    onBuy: () {},
+  ),
+  hasActivity: hasActivity,
+  isFilterActive: hasActivity,
+  itemsByDay: itemsByDay,
+  errorMessage: errorMessage,
+  onBack: () {},
+  onFilter: () {},
+  onRefresh: () async {},
+);
 
 void main() {
+  for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+    testWidgets(
+      'initial loading shows the decorative refresh mark in ${theme.name}',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.themeData(theme),
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            home: _page(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        final progress = find.byWidgetPredicate(
+          (widget) => widget is BullFadingLinearProgress && widget.trigger,
+        );
+        final mark = find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is BullRefreshMark,
+        );
+        expect(mark, findsOneWidget);
+        expect(
+          tester.getTopLeft(mark).dy,
+          greaterThan(tester.getBottomLeft(progress).dy),
+        );
+        expect(find.bySemanticsLabel('Loading transactions…'), findsOneWidget);
+        expect(find.text('No activity yet'), findsNothing);
+        expect(
+          tester.widget<BullFadingLinearProgress>(progress).backgroundColor,
+          tester.element(progress).bull.surfaceContainer,
+        );
+        semantics.dispose();
+      },
+    );
+  }
+
+  testWidgets('an error replaces loading and empty activity', (tester) async {
+    await tester.pumpWidget(
+      wrapWithTheme(_page(errorMessage: 'Could not load')),
+    );
+    expect(find.text('Could not load'), findsOneWidget);
+    expect(find.text('No activity yet'), findsNothing);
+    expect(
+      tester
+          .widgetList<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .map((progress) => progress.trigger),
+      everyElement(isFalse),
+    );
+  });
+
+  testWidgets(
+    'an empty filter result retains the filter without empty activity actions',
+    (tester) async {
+      await tester.pumpWidget(
+        wrapWithTheme(_page(itemsByDay: const {}, hasActivity: true)),
+      );
+      expect(find.text('No matches'), findsOneWidget);
+      expect(find.byTooltip('Filters'), findsOneWidget);
+      expect(find.text('No activity yet'), findsNothing);
+      expect(find.text('Receive'), findsNothing);
+    },
+  );
+
   testWidgets('flat activity exposes row, filter and non-gesture refresh', (
     tester,
   ) async {

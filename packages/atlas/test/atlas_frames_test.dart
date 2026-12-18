@@ -165,6 +165,21 @@ void main() {
         ),
       );
 
+  testWidgets('Activity exposes its initial loading state in Atlas', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'activity-list', 'loading');
+    final progress = find.byWidgetPredicate(
+      (widget) => widget is BullFadingLinearProgress && widget.trigger,
+    );
+    expect(progress, findsOneWidget);
+    expect(find.byType(TransactionHistoryRow), findsNothing);
+    expect(
+      tester.widget<IconButton>(find.byTooltip('Filters')).onPressed,
+      isNull,
+    );
+  });
+
   for (final theme in [AppThemeType.light, AppThemeType.dark]) {
     testWidgets('KYC has the exchange scaffold in $theme', (tester) async {
       await pumpFrame(

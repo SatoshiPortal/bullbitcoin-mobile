@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -80,6 +81,8 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           });
         }
         final session = AtlasWalletScope.of(context);
+        final loading =
+            AtlasFixtureVariants.of(context, widget.entry.id) == 'loading';
         final byDay = groupDemoTransactions(
           session.transactions.where(
             (tx) => _filter == 0 || _filter == (tx.sats < 0 ? 1 : 2),
@@ -95,31 +98,39 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           yesterdayLabel: 'Yesterday',
           emptyMessage: 'No transactions match this filter.',
           empty: atlasEmptyActivity(context),
-          hasActivity: session.transactions.isNotEmpty,
-          isFilterActive: _filter != 0,
-          itemsByDay: {
-            for (final entry in byDay.entries)
-              entry.key: [
-                for (final (index, tx) in entry.value.indexed)
-                  (context) {
-                    final row = demoTransactionRow(context, tx, session.clock);
-                    final timestamp = tx.confirmedAt;
-                    final detail = timestamp == null
-                        ? 'Pending'
-                        : TimeOfDay.fromDateTime(timestamp).format(context);
-                    return TransactionHistoryRow(
-                      row,
-                      key: row.key,
-                      flatTitle:
-                          row.direction == TransactionHistoryDirection.incoming
-                          ? 'Received'
-                          : 'Sent',
-                      flatSubtitle: '${row.networkLabel} · $detail',
-                      showDivider: index < entry.value.length - 1,
-                    );
-                  },
-              ],
-          },
+          hasActivity: !loading && session.transactions.isNotEmpty,
+          isFilterActive: !loading && _filter != 0,
+          itemsByDay: loading
+              ? null
+              : {
+                  for (final entry in byDay.entries)
+                    entry.key: [
+                      for (final (index, tx) in entry.value.indexed)
+                        (context) {
+                          final row = demoTransactionRow(
+                            context,
+                            tx,
+                            session.clock,
+                          );
+                          final timestamp = tx.confirmedAt;
+                          final detail = timestamp == null
+                              ? 'Pending'
+                              : TimeOfDay.fromDateTime(timestamp)
+                                    .format(context);
+                          return TransactionHistoryRow(
+                            row,
+                            key: row.key,
+                            flatTitle:
+                                row.direction ==
+                                    TransactionHistoryDirection.incoming
+                                ? 'Received'
+                                : 'Sent',
+                            flatSubtitle: '${row.networkLabel} · $detail',
+                            showDivider: index < entry.value.length - 1,
+                          );
+                        },
+                    ],
+                },
           onBack: openExport == null
               ? () => context.go('/wallet')
               : () =>
