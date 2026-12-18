@@ -80,9 +80,24 @@ class CiCacheKeysTest(unittest.TestCase):
         ):
             self.assertIn(expected, outputs_block)
 
+        rust_env_step = _extract_block(text, "- name: Export pinned Rust toolchain environment")
+        self.assertNotIn("codegen-artifact", rust_env_step)
+        self.assertIn("make -s rust-versions", rust_env_step)
+        self.assertIn("RUSTUP_AUTO_INSTALL=0", rust_env_step)
+        self.assertIn("RUSTUP_TOOLCHAIN=$RUST_VERSION", rust_env_step)
+
         rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
+        self.assertIn("inputs.codegen-artifact == ''", rust_step)
         self.assertNotIn("clippy", rust_step)
         self.assertNotIn("rustfmt", rust_step)
+
+        fvm_cache_step = _extract_block(text, "- name: Cache Flutter SDK (FVM)")
+        self.assertIn("id: fvm-cache", fvm_cache_step)
+
+        fvm_check_step = _extract_block(text, "- name: Check Flutter version")
+        self.assertIn("steps.fvm-cache.outputs.cache-hit", fvm_check_step)
+        self.assertIn(".frameworkVersion == $v and .flutterRoot == $r", fvm_check_step)
+        self.assertIn("make fvm-check", fvm_check_step)
 
         cargo_step = _extract_block(text, "- name: Restore Cargo cache (FRB native crates)")
         self.assertIn("id: cargo-cache", cargo_step)
