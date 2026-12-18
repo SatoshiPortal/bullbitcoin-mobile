@@ -8,7 +8,8 @@ import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:transactions/testing.dart';
 import 'package:shortcuts/shortcuts.dart' show ShortcutsLocalizations;
-import 'package:bull_ui/pages.dart' show WalletDetailPage;
+import 'package:bull_ui/pages.dart'
+    show WalletDetailBalanceCard, WalletDetailPage;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -94,7 +95,11 @@ void main() {
                           child: child,
                         ),
                     onRefresh: (_) async {},
-                    balanceCard: (_) => const SizedBox.shrink(),
+                    balanceCard: (_) =>
+                        const WalletDetailBalanceCard.fieldManual(
+                          balanceText: Text('0 SATS'),
+                          fiatBalance: SizedBox.shrink(),
+                        ),
                     consolidation: (_) => const SizedBox.shrink(),
                     coinsEntry: (_) => const SizedBox.shrink(),
                     liquidDisclosure: (_) => const SizedBox.shrink(),

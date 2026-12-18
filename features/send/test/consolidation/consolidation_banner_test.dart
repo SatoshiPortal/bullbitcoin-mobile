@@ -158,22 +158,30 @@ void main() {
     });
 
     Widget detail(bool refreshing) => app(
-      ConsolidationBanner(
+      ConsolidationBanner.walletDetail(
         consolidation: consolidation,
         walletId: 'one',
         isRefreshing: refreshing,
+        walletName: 'Instant wallet',
+        detailSubtitle: 'Details',
       ),
     );
     await tester.pumpWidget(detail(false));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.consolidationRequiredTitle), findsOneWidget);
+    expect(
+      find.text(l10n.consolidationRequiredTitleNamed('Instant wallet')),
+      findsOneWidget,
+    );
     await tester.pumpWidget(detail(true));
     await tester.pumpAndSettle();
     expect(calls, 1);
     await tester.pumpWidget(detail(false));
     await tester.pumpAndSettle();
     expect(calls, 2);
-    expect(find.text(l10n.consolidationRequiredTitle), findsNothing);
+    expect(
+      find.text(l10n.consolidationRequiredTitleNamed('Instant wallet')),
+      findsNothing,
+    );
   });
 
   testWidgets('tapping a named banner opens the selected wallet route', (

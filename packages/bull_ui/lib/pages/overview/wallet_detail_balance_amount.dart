@@ -29,11 +29,7 @@ class WalletDetailBalanceAmount extends StatelessWidget {
                 color: colors.onPrimary,
               );
               final unitStyle = context.bullType.walletDetailUnit.copyWith(
-                color: Color.lerp(
-                  colors.onSurfaceInkMuted,
-                  colors.onPrimary,
-                  .58,
-                ),
+                color: colors.walletHeroMuted,
               );
               final magnitude = bullSatsMagnitude(
                 balanceSat,

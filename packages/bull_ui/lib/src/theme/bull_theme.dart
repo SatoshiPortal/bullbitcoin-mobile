@@ -104,6 +104,10 @@ class BullTheme extends ThemeExtension<BullTheme> {
   /// Ark pattern & account accent colour.
   final Color arkSlate;
 
+  /// Secondary foreground on a patterned wallet balance.
+  Color get walletHeroMuted =>
+      Color.lerp(onSurfaceInkMuted, onPrimary, .58) ?? onPrimary;
+
   // Action buttons: the main wallet actions (Receive / Send)
   final Color actionButton;
   final Color onActionButton;

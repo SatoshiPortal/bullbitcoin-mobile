@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -110,7 +111,11 @@ void main() {
         final amount = find.textContaining('75,000 sats');
         expect(amount, findsOneWidget);
         final text = tester.widget<Text>(amount);
-        expect(text.data, incoming ? '+75,000 sats' : '−75,000 sats');
+        final sign = NumberFormat.decimalPattern('en').symbols;
+        expect(
+          text.data,
+          '${incoming ? sign.PLUS_SIGN : sign.MINUS_SIGN}75,000 sats',
+        );
         final colors = tester.element(amount).bull;
         expect(text.style?.color, incoming ? colors.success : colors.text);
       });

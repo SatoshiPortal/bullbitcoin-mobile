@@ -73,11 +73,7 @@ class WalletDetailBalanceCard extends StatelessWidget {
               Text(
                 identity,
                 style: context.bullType.caption.copyWith(
-                  color: Color.lerp(
-                    context.bull.onSurfaceInkMuted,
-                    context.bull.onPrimary,
-                    .58,
-                  ),
+                  color: context.bull.walletHeroMuted,
                 ),
               ),
             const Gap(6),
