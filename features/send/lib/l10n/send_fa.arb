@@ -30,8 +30,6 @@
   "broadcastSignedTxBroadcastError": "نتوانستیم تراکنش شما را منتشر کنیم. اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.",
   "broadcastSignedTxErrorInvalidTransaction": "این به نظر یک تراکنش امضاشده معتبر نمی‌رسد. مطمئن شوید که PSBT یا تراکنش کامل را چسبانده‌اید.",
   "coreScreensChangeOutputUnknown": "خروجی باقی‌مانده نامشخص است — همه خروجی‌ها به طور مساوی نمایش داده می‌شوند",
-  "coreScreensUnknown": "نامشخص",
-  "mempoolServerStatusUnknown": "نامشخص",
   "consolidationDone": "تمام",
   "consolidationFailedBody": "خطای غیرمنتظره‌ای رخ داد. وجوه شما امن است: هیچ تراکنشی ارسال نشد. لطفاً دوباره تلاش کنید.",
   "consolidationFailedTitle": "تجمیع ناموفق بود",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "تجمیع",
   "consolidationSuccessBody": "سکه‌های شما در حال ترکیب هستند. پس از تأیید شبکه کامل می‌شود.",
   "consolidationSuccessTitle": "تجمیع آغاز شد",
-  "walletLoadFailed": "کیف‌پول‌های شما بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
   "broadcastSignedTxErrorPsbtFinalization": "تراکنش امضاشده نهایی نشد. مطمئن شوید همه امضاهای لازم را دارد و دوباره تلاش کنید.",
   "coreScreensOutputsExceedInputs": "خروجی‌ها از ورودی‌ها بیشترند: این تراکنش نامعتبر است و شبکه آن را رد خواهد کرد.",
   "broadcastSignedTxErrorAlreadyInChain": "این تراکنش از قبل در بلاک‌چین ثبت شده است. چیزی برای انتشار باقی نمانده است.",
@@ -57,14 +54,6 @@
   "exchangeDcaAddressLabelBitcoin": "Bitcoin Address",
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLightning": "آدرس Lightning",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLiquid": "آدرس مایع",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
   },
   "cancel": "لغو",
   "@cancel": {
@@ -85,10 +74,6 @@
   "transactionNoteHint": "Note",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "رعد و برق",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "معامله را پخش کنید.",
   "@sendBroadcastingTransaction": {
@@ -179,15 +164,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "sendErrorAmountAboveMaximum": "مقدار بالاتر از حد مبادله: {maxLimit}",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "بازپرداخت شما پردازش شده است.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -199,10 +175,6 @@
   "sendContinue": "ادامه",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "شکست برای ایجاد مبادله.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "تعادل",
   "@addressViewBalance": {
@@ -243,10 +215,6 @@
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "امضای موفقیت آمیز با Ledger",
   "@sendTransactionSignedLedger": {
@@ -316,10 +284,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "مایع",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "تایید",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "نرخ ارز در دسترس نیست. لطفاً بعداً دوباره امتحان کنید.",
   "sendEstimatedDeliveryHours": "ساعت",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
-  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید.",
   "txDetailsShare": "اشتراک‌گذاری",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "viewerViewInExplorer": "مشاهده در اکسپلورر",
-  "txDetailsFeeDetails": "جزئیات کارمزد",
-  "txDetailsTotalFees": "مجموع هزینه ها",
-  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
-  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
-  "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
-  "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
-  "transactionDetailLabelTransferFee": "هزینه مبادله",
-  "txDetailsLoading": "در حال بارگیری",
-  "transactionDetailLabelTransactionId": "تراکنش ID",
-  "sendReviewFees": "کارمزدها",
-  "sendTotalDebited": "مجموع برداشت",
   "sendReviewTotalOutputs": "مجموع خروجی‌ها"
 }

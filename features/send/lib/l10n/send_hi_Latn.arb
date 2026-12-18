@@ -1,9 +1,5 @@
 {
   "@@locale": "hi_Latn",
-  "mempoolServerStatusUnknown": "Pata Nahi",
-  "@mempoolServerStatusUnknown": {
-    "description": "Status label when mempool server status is unknown"
-  },
   "continueButton": "Aage Badho",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -35,7 +31,6 @@
     "description": "Label for network fees field"
   },
   "coreScreensChangeOutputUnknown": "Change output pata nahi hai — sabhi outputs barabar dikhaye gaye hain",
-  "coreScreensUnknown": "Unknown",
   "consolidationDone": "Done",
   "consolidationFailedBody": "Ek anapekshit truti hui. Aapka dhan surakshit hai: koi lenden prasarit nahi kiya gaya. Kripya punah prayas karein.",
   "consolidationFailedTitle": "Samekan viphal",
@@ -47,7 +42,6 @@
   "consolidationScreenTitle": "Samekit karein",
   "consolidationSuccessBody": "Aapke coins jode ja rahe hain. Network confirm karne par yeh pura hoga.",
   "consolidationSuccessTitle": "Samekan prarambh hua",
-  "walletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein.",
   "broadcastSignedTxErrorPsbtFinalization": "Signed transaction ko final nahin kiya ja saka. Pakka karen ki ismein sabhi zaroori signatures hain, phir dobara koshish karen.",
   "coreScreensOutputsExceedInputs": "Outputs inputs se zyada hain: yeh transaction invalid hai aur network ise reject kar dega.",
   "broadcastSignedTxErrorAlreadyInChain": "Yeh transaction pehle se hi blockchain mein hai. Broadcast karne ke liye kuch bhi baaki nahin hai.",
@@ -153,18 +147,6 @@
   "receiveEnterHere": "Yahan likho...",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
-  },
-  "transactionNetworkLightning": "Lightning",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
-  },
-  "transactionNetworkLiquid": "Liquid",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "transactionNoteAddTitle": "Note jodo",
   "@transactionNoteAddTitle": {
@@ -286,10 +268,6 @@
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
   },
-  "sendErrorSwapCreationFailed": "Swap banana fail ho gaya.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
-  },
   "sendErrorInsufficientBalanceForPayment": "Is payment ke liye enough balance nahi hai",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -319,15 +297,6 @@
       }
     }
   },
-  "sendErrorAmountAboveMaximum": "Raashi maximum swap limit se zyada hai: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorBroadcastFailed": "Transaction broadcast karna fail ho gaya. Apna network connection check karo aur dobara koshish karo.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
@@ -348,14 +317,6 @@
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
   },
-  "exchangeDcaAddressLabelLightning": "Lightning address",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLiquid": "Liquid address",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
@@ -364,7 +325,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "bitcoinPriceExchangeRateUnavailable": "Vinimay dar anuplabdh hai. Kripya baad mein punah prayas karein.",
   "sendEstimatedDeliveryHours": "ghante",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -387,22 +347,9 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
-  "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
   "walletTypeWatchOnly": "Sirf Dekhne Wala",
   "txDetailsShare": "Share karein",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "viewerViewInExplorer": "Explorer mein dekho",
-  "txDetailsFeeDetails": "Fees ki jaankari",
-  "txDetailsTotalFees": "Total fees",
-  "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
-  "txDetailsLockupNetworkFee": "Lock karne ki network fees",
-  "transactionLabelReceiveNetworkFee": "Prapt Network Fee",
-  "transactionLabelServerNetworkFees": "Server Network Fees",
-  "transactionDetailLabelTransferFee": "Swap Fee",
-  "txDetailsLoading": "Load ho raha hai",
-  "transactionDetailLabelTransactionId": "Transaction ID",
-  "sendReviewFees": "Fees",
-  "sendTotalDebited": "Kul debit",
   "sendReviewTotalOutputs": "Kul outputs"
 }

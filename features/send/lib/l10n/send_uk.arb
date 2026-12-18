@@ -8,9 +8,7 @@
   "coreScreensToLabel": "До",
   "broadcastSignedTxBroadcastError": "Не вдалося передати вашу транзакцію. Перевірте підключення до інтернету та спробуйте ще раз.",
   "broadcastSignedTxErrorInvalidTransaction": "Це не схоже на дійсну підписану транзакцію. Переконайтеся, що ви вставили повний PSBT або транзакцію.",
-  "mempoolServerStatusUnknown": "Невідомо",
   "coreScreensChangeOutputUnknown": "Вихід решти невідомий — усі виходи показані однаково",
-  "coreScreensUnknown": "Невідомо",
   "consolidationDone": "Готово",
   "consolidationFailedBody": "Сталася неочікувана помилка. Ваші кошти в безпеці: транзакцію не було надіслано. Спробуйте ще раз.",
   "consolidationFailedTitle": "Помилка консолідації",
@@ -22,7 +20,6 @@
   "consolidationScreenTitle": "Консолідувати",
   "consolidationSuccessBody": "Ваші монети об’єднуються. Це завершиться після підтвердження мережею.",
   "consolidationSuccessTitle": "Консолідацію розпочато",
-  "walletLoadFailed": "Не вдалося завантажити ваші гаманці. Перевірте підключення та спробуйте ще раз.",
   "broadcastSignedTxErrorPsbtFinalization": "Не вдалося фіналізувати підписану транзакцію. Переконайтеся, що вона містить усі необхідні підписи, і повторіть спробу.",
   "coreScreensOutputsExceedInputs": "Виходи перевищують входи: ця транзакція недійсна, і мережа її відхилить.",
   "broadcastSignedTxErrorAlreadyInChain": "Ця транзакція вже в блокчейні. Транслювати більше нічого.",
@@ -41,9 +38,6 @@
   "sendNetworkFees": "Мережеві збори",
   "receiveNote": "Зареєструватися",
   "receiveEnterHere": "Увійти.",
-  "transactionNetworkLightning": "Освітлення",
-  "transactionNetworkBitcoin": "Bitcoin у USD",
-  "transactionNetworkLiquid": "Рідина",
   "transactionNoteAddTitle": "Додати замітку",
   "transactionNoteHint": "Зареєструватися",
   "sendPasteAddressOrInvoice": "Введіть адресу платежу або рахунок-фактуру",
@@ -81,18 +75,8 @@
   "sendSignWithBitBox": "Підписатися на BitBox",
   "sendSwapRefundInProgress": "Повернення коштів в прогрес",
   "sendSwapInitiated": "Обмін ініціюється",
-  "exchangeDcaAddressLabelLiquid": "Контакти",
-  "sendErrorAmountAboveMaximum": "Кількість вище максимальна кількість ковпачок: {maxLimit} сати",
-  "@sendErrorAmountAboveMaximum": {
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "Опрацьовується Ваше повернення.",
   "sendTransferFee": "Комісія обміну",
-  "sendErrorSwapCreationFailed": "В'язаний для створення застібки.",
   "addressViewBalance": "Посилання",
   "sendPaymentWillTakeTime": "Оплата буде приймати час",
   "sendReceiveNetworkFee": "Отримувати Мережі",
@@ -113,7 +97,6 @@
   "sendErrorBuildFailed": "Не вдалося підготувати цей платіж. Будь ласка, спробуйте ще раз.",
   "sendSuccessfullySent": "Успішно",
   "sendSwapFailed": "Не вдалося. Ваше повернення буде оброблятися найближчим часом.",
-  "exchangeDcaAddressLabelLightning": "Адреса блискавки",
   "sendErrorInsufficientBalanceForPayment": "Не достатній баланс для покриття платежу",
   "sendReceiveAmount": "Отримувати Amount",
   "retry": "Птиця",
@@ -121,7 +104,6 @@
     "description": "Generic retry button label"
   },
   "sendSelfTransfer": "Переказ собі",
-  "bitcoinPriceExchangeRateUnavailable": "Обмінний курс недоступний. Будь ласка, спробуйте пізніше.",
   "sendEstimatedDeliveryHours": "години",
   "coinsSelectedCount": "{count, plural, one{Вибрано {count}} few{Вибрано {count}} many{Вибрано {count}} other{Вибрано {count}}}",
   "@coinsSelectedCount": {
@@ -138,21 +120,8 @@
   "sendSwapExpiredTitle": "Термін заявки минув",
   "sendSwapExpiredMessage": "Термін дії цієї заявки минув до відправлення коштів. З вашого гаманця нічого не відправлено.",
   "closeDialogButton": "Закрити",
-  "walletSpendAwaitingObservation": "Витрати недоступні, доки цей гаманець не синхронізовано і він не побачив свої попередні платежі в мережі. Оновіть гаманець або скористайтеся «Пошуком пропущених транзакцій», потім повторіть спробу.",
-  "walletSpendBusy": "Гаманець зайнятий. Повторіть спробу за мить.",
   "txDetailsShare": "Поділитися",
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "viewerViewInExplorer": "Переглянути в оглядачі",
-  "txDetailsFeeDetails": "Деталі комісій",
-  "txDetailsTotalFees": "Загальна вартість",
-  "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
-  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
-  "transactionLabelReceiveNetworkFee": "Отримувати Мережі",
-  "transactionLabelServerNetworkFees": "Статус на сервери",
-  "transactionDetailLabelTransferFee": "Комісія обміну",
-  "txDetailsLoading": "Завантаження",
-  "transactionDetailLabelTransactionId": "Код транзакції",
-  "sendReviewFees": "Комісії",
-  "sendTotalDebited": "Загальна сума списання",
   "sendReviewTotalOutputs": "Сума виходів"
 }

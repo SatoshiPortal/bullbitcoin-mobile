@@ -30,8 +30,6 @@
     "description": "Default button text for success state"
   },
   "coreScreensChangeOutputUnknown": "Saída de troco desconhecida — todas as saídas mostradas igualmente",
-  "coreScreensUnknown": "Desconhecido",
-  "mempoolServerStatusUnknown": "Desconhecido",
   "consolidationDone": "Concluído",
   "consolidationFailedBody": "Ocorreu um erro inesperado. Seus fundos estão seguros: nenhuma transação foi transmitida. Tente novamente.",
   "consolidationFailedTitle": "Falha na consolidação",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "Consolidar",
   "consolidationSuccessBody": "Suas moedas estão sendo combinadas. Será concluído assim que a rede confirmar.",
   "consolidationSuccessTitle": "Consolidação iniciada",
-  "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
   "broadcastSignedTxErrorPsbtFinalization": "Não foi possível finalizar a transação assinada. Confirme se ela contém todas as assinaturas necessárias e tente novamente.",
   "coreScreensOutputsExceedInputs": "As saídas excedem as entradas: esta transação é inválida e a rede vai rejeitá-la.",
   "broadcastSignedTxErrorAlreadyInChain": "Esta transação já está na blockchain. Não há mais nada para transmitir.",
@@ -61,10 +58,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin seguro",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionNetworkLightning": "Luz",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "Transmitir a transação.",
   "@sendBroadcastingTransaction": {
@@ -147,22 +140,9 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "exchangeDcaAddressLabelLiquid": "Endereço líquido",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
   "sendDone": "Feito",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "sendErrorAmountAboveMaximum": "Montante acima do limite máximo de swap: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
   },
   "sendRefundProcessed": "O seu reembolso foi processado.",
   "@sendRefundProcessed": {
@@ -171,10 +151,6 @@
   "sendTransferFee": "Taxa de swap",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendErrorSwapCreationFailed": "Falhado para criar swap.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "sendReplaceByFeeActivated": "Substitui-a-taxa activada",
   "@sendReplaceByFeeActivated": {
@@ -215,10 +191,6 @@
   "sendPasteAddressOrInvoice": "Cole um endereço de pagamento ou fatura",
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "retry": "Repito",
   "@retry": {
@@ -300,10 +272,6 @@
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
   },
-  "transactionNetworkLiquid": "Líquido",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "Confirmado",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -319,10 +287,6 @@
   "sendScanBitcoinQRCode": "Digitalize qualquer código QR Bitcoin ou Lightning para pagar com bitcoin.",
   "@sendScanBitcoinQRCode": {
     "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
-  "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
   },
   "sendSwapFailed": "A troca falhou. Seu reembolso será processado em breve.",
   "@sendSwapFailed": {
@@ -352,7 +316,6 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
-  "bitcoinPriceExchangeRateUnavailable": "Taxa de câmbio indisponível. Por favor, tente novamente mais tarde.",
   "sendEstimatedDeliveryHours": "horas",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "Não é possível gastar até que esta carteira esteja sincronizada e tenha visto seus pagamentos anteriores na rede. Atualize a carteira ou use \"Buscar transações ausentes\" e tente novamente.",
-  "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
   "txDetailsShare": "Compartilhar",
   "copiedToClipboard": "Copiado para a área de transferência",
   "viewerViewInExplorer": "Ver no explorador",
-  "txDetailsFeeDetails": "Detalhes das taxas",
-  "txDetailsTotalFees": "Taxas totais",
-  "txDetailsFeeExplanation": "As taxas exibidas são deste pagamento.",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
-  "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
-  "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
-  "transactionDetailLabelTransferFee": "Taxa de swap",
-  "txDetailsLoading": "Carregando",
-  "transactionDetailLabelTransactionId": "ID de transação",
-  "sendReviewFees": "Taxas",
-  "sendTotalDebited": "Débito total",
   "sendReviewTotalOutputs": "Total das saídas"
 }

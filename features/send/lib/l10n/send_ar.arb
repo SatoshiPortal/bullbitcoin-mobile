@@ -30,8 +30,6 @@
   "broadcastSignedTxBroadcastError": "تعذّر علينا بث معاملتك. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "broadcastSignedTxErrorInvalidTransaction": "لا تبدو هذه معاملة موقّعة صالحة. تأكد من أنك لصقت PSBT أو المعاملة كاملةً.",
   "coreScreensChangeOutputUnknown": "مخرج الباقي غير معروف — يتم عرض جميع المخرجات بالتساوي",
-  "coreScreensUnknown": "غير معروف",
-  "mempoolServerStatusUnknown": "غير معروف",
   "consolidationDone": "تم",
   "consolidationFailedBody": "حدث خطأ غير متوقع. أموالك آمنة: لم يتم بث أي معاملة. يرجى المحاولة مرة أخرى.",
   "consolidationFailedTitle": "فشل الدمج",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "دمج",
   "consolidationSuccessBody": "يتم دمج عملاتك. سيكتمل بمجرد تأكيد الشبكة.",
   "consolidationSuccessTitle": "بدأ الدمج",
-  "walletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
   "broadcastSignedTxErrorPsbtFinalization": "تعذّر إنهاء المعاملة الموقّعة. تأكد من أنها تحتوي على جميع التوقيعات المطلوبة، ثم حاول مرة أخرى.",
   "coreScreensOutputsExceedInputs": "المخرجات تتجاوز المدخلات: هذه المعاملة غير صالحة وسترفضها الشبكة.",
   "broadcastSignedTxErrorAlreadyInChain": "هذه المعاملة موجودة بالفعل في سلسلة الكتل. لم يتبقَّ شيء لبثه.",
@@ -61,10 +58,6 @@
   "transactionNoteHint": "ملاحظة",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "البرق",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "بث الصفقة.",
   "@sendBroadcastingTransaction": {
@@ -159,19 +152,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "العنوان السائل",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "المبلغ فوق الحد الأقصى للمبادلات: {maxLimit}",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "ردك تم تجهيزه.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -183,10 +163,6 @@
   "sendContinue": "استمر",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "فشل في إحداث تبادل.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "الرصيد",
   "@addressViewBalance": {
@@ -227,10 +203,6 @@
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "المعاملات الموقعة بنجاح مع ليدجر",
   "@sendTransactionSignedLedger": {
@@ -312,10 +284,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "سائل",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -340,10 +308,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "عنوان البرق",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "رصيد غير كاف لتغطية هذا المبلغ",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "سعر الصرف غير متاح. يرجى المحاولة مرة أخرى لاحقاً.",
   "sendEstimatedDeliveryHours": "ساعات",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
-  "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل.",
   "txDetailsShare": "مشاركة",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "viewerViewInExplorer": "عرض في المستكشف",
-  "txDetailsFeeDetails": "تفاصيل الرسوم",
-  "txDetailsTotalFees": "مجموع الرسوم",
-  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
-  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
-  "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
-  "transactionLabelServerNetworkFees": "شبكة السيرفر",
-  "transactionDetailLabelTransferFee": "رسوم المبادلة",
-  "txDetailsLoading": "جارٍ التحميل",
-  "transactionDetailLabelTransactionId": "هوية المعاملات",
-  "sendReviewFees": "الرسوم",
-  "sendTotalDebited": "إجمالي الخصم",
   "sendReviewTotalOutputs": "إجمالي المخرجات"
 }

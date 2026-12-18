@@ -30,8 +30,6 @@
   "broadcastSignedTxBroadcastError": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
   "coreScreensChangeOutputUnknown": "거스름돈 출력을 알 수 없음 — 모든 출력이 동일하게 표시됩니다",
-  "coreScreensUnknown": "알 수 없음",
-  "mempoolServerStatusUnknown": "알 수 없음",
   "consolidationDone": "완료",
   "consolidationFailedBody": "예기치 않은 오류가 발생했습니다. 자금은 안전하며 어떤 거래도 브로드캐스트되지 않았습니다. 다시 시도해 주세요.",
   "consolidationFailedTitle": "통합 실패",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "통합",
   "consolidationSuccessBody": "코인이 합쳐지고 있습니다. 네트워크가 확인되면 완료됩니다.",
   "consolidationSuccessTitle": "통합 시작됨",
-  "walletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorPsbtFinalization": "서명된 거래를 완료할 수 없습니다. 필요한 모든 서명이 포함되어 있는지 확인한 후 다시 시도하세요.",
   "coreScreensOutputsExceedInputs": "출력이 입력을 초과합니다. 이 거래는 유효하지 않으며 네트워크에서 거부됩니다.",
   "broadcastSignedTxErrorAlreadyInChain": "이 거래는 이미 블록체인에 있습니다. 더 이상 브로드캐스트할 것이 없습니다.",
@@ -61,10 +58,6 @@
   "transactionNoteHint": "* 이름",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "거래 방송.",
   "@sendBroadcastingTransaction": {
@@ -159,19 +152,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "액체 주소",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "최대 스왑 제한 위 금액: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "환불이 처리되었습니다.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -183,10 +163,6 @@
   "sendContinue": "계속하기",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "스왑을 생성하는 실패.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "(주)",
   "@addressViewBalance": {
@@ -227,10 +203,6 @@
   "retry": "이름 *",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "비트 코인",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "Transaction은 Ledger와 성공적으로 서명했습니다",
   "@sendTransactionSignedLedger": {
@@ -312,10 +284,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "이름 *",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -340,10 +308,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "연락처",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "이 지불을 덮는 충분한 균형",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "환율을 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
   "sendEstimatedDeliveryHours": "시간",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
-  "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
   "txDetailsShare": "공유",
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "viewerViewInExplorer": "탐색기에서 보기",
-  "txDetailsFeeDetails": "수수료 내역",
-  "txDetailsTotalFees": "총 수수료",
-  "txDetailsFeeExplanation": "표시된 수수료는 이 결제에 대한 것입니다.",
-  "txDetailsLockupNetworkFee": "잠금 네트워크 수수료",
-  "transactionLabelReceiveNetworkFee": "네트워크 수수료",
-  "transactionLabelServerNetworkFees": "서버 네트워크 요금",
-  "transactionDetailLabelTransferFee": "스왑 수수료",
-  "txDetailsLoading": "불러오는 중",
-  "transactionDetailLabelTransactionId": "거래 ID",
-  "sendReviewFees": "수수료",
-  "sendTotalDebited": "총 출금액",
   "sendReviewTotalOutputs": "출력 합계"
 }

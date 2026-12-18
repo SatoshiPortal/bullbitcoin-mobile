@@ -30,9 +30,7 @@
   },
   "broadcastSignedTxBroadcastError": "আমরা আপনার লেনদেন ব্রডকাস্ট করতে পারিনি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "broadcastSignedTxErrorInvalidTransaction": "এটি একটি বৈধ স্বাক্ষরিত লেনদেন বলে মনে হচ্ছে না। নিশ্চিত করুন যে আপনি সম্পূর্ণ PSBT বা লেনদেন পেস্ট করেছেন।",
-  "mempoolServerStatusUnknown": "অজানা",
   "coreScreensChangeOutputUnknown": "পরিবর্তন আউটপুট অজানা — সমস্ত আউটপুট সমানভাবে দেখানো হচ্ছে",
-  "coreScreensUnknown": "অজানা",
   "consolidationDone": "সম্পন্ন",
   "consolidationFailedBody": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার তহবিল নিরাপদ: কোনো লেনদেন সম্প্রচার করা হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "consolidationFailedTitle": "একত্রীকরণ ব্যর্থ",
@@ -44,7 +42,6 @@
   "consolidationScreenTitle": "একত্রিত করুন",
   "consolidationSuccessBody": "আপনার কয়েনগুলি একত্রিত করা হচ্ছে। নেটওয়ার্ক নিশ্চিত করলে এটি সম্পন্ন হবে।",
   "consolidationSuccessTitle": "একত্রীকরণ শুরু হয়েছে",
-  "walletLoadFailed": "আপনার ওয়ালেটগুলি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "broadcastSignedTxErrorPsbtFinalization": "স্বাক্ষরিত লেনদেনটি চূড়ান্ত করা যায়নি। এতে প্রয়োজনীয় সব স্বাক্ষর আছে কি না নিশ্চিত করে আবার চেষ্টা করুন।",
   "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটের চেয়ে বেশি: এই লেনদেনটি অবৈধ এবং নেটওয়ার্ক এটি প্রত্যাখ্যান করবে।",
   "broadcastSignedTxErrorAlreadyInChain": "এই লেনদেনটি ইতিমধ্যেই ব্লকচেইনে আছে। সম্প্রচার করার মতো আর কিছু নেই।",
@@ -58,10 +55,6 @@
   "sendSendNetworkFee": "পাঠানোর নেটওয়ার্ক ফি",
   "@sendSendNetworkFee": {
     "description": "Label for network fee on send side of swap"
-  },
-  "transactionNetworkLightning": "লাইটনিং নেটওয়ার্ক",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "লেনদেনটি প্রচার করা হচ্ছে।",
   "@sendBroadcastingTransaction": {
@@ -156,19 +149,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "লিকুইড ঠিকানা",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "সর্বোচ্চ স্যুইপ সীমারের ওপর পরিমাণ: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "আপনার রিফান্ড প্রক্রিয়াকৃত হয়েছে।",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -180,10 +160,6 @@
   "sendContinue": "চালিয়ে যান",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "বদল তৈরি করতে ব্যর্থ হয়েছে।",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "ব্যালান্স",
   "@addressViewBalance": {
@@ -224,10 +200,6 @@
   "retry": "পুনরায় চেষ্টা করুন",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "বিটকয়েন",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "Ledger-এর সাথে লেনদেন সফলভাবে সাইন করা হয়েছে",
   "@sendTransactionSignedLedger": {
@@ -309,10 +281,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "লিকুইড নেটওয়ার্ক",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -337,10 +305,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "এই পেমেন্ট কভার করতে যথেষ্ট ব্যালেন্স নেই",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -361,7 +325,6 @@
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
     "description": "Suggestion to fund Instant Payment wallet for smaller Lightning payments"
   },
-  "bitcoinPriceExchangeRateUnavailable": "বিনিময় হার অনুপলব্ধ। পরে আবার চেষ্টা করুন।",
   "sendEstimatedDeliveryHours": "ঘণ্টা",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -384,24 +347,11 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "এই ওয়ালেটটি সিঙ্ক হয়ে নেটওয়ার্কে এর আগের পেমেন্টগুলো না দেখা পর্যন্ত খরচ করা যাবে না। ওয়ালেট রিফ্রেশ করুন বা \"হারানো লেনদেন স্ক্যান করুন\" ব্যবহার করুন, তারপর আবার চেষ্টা করুন।",
-  "walletSpendBusy": "ওয়ালেট ব্যস্ত। একটু পরে আবার চেষ্টা করুন।",
   "walletTypeBitcoinNetwork": "বিটকয়েন নেটওয়ার্ক",
   "walletTypeWatchOnly": "শুধু পর্যবেক্ষণ",
   "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
   "txDetailsShare": "শেয়ার করুন",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
-  "txDetailsFeeDetails": "ফির বিবরণ",
-  "txDetailsTotalFees": "মোট ফি",
-  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
-  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
-  "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
-  "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
-  "transactionDetailLabelTransferFee": "সোয়াপ ফি",
-  "txDetailsLoading": "লোড হচ্ছে",
-  "transactionDetailLabelTransactionId": "লেনদেনের আইডি",
-  "sendReviewFees": "ফি",
-  "sendTotalDebited": "মোট ডেবিট",
   "sendReviewTotalOutputs": "মোট আউটপুট"
 }

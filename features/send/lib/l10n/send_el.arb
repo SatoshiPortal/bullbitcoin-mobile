@@ -30,8 +30,6 @@
     "description": "Error title when something goes wrong"
   },
   "coreScreensChangeOutputUnknown": "Η έξοδος ρέστων είναι άγνωστη — όλες οι έξοδοι εμφανίζονται ισότιμα",
-  "coreScreensUnknown": "Άγνωστο",
-  "mempoolServerStatusUnknown": "Άγνωστο",
   "consolidationDone": "Τέλος",
   "consolidationFailedBody": "Παρουσιάστηκε μη αναμενόμενο σφάλμα. Τα κεφάλαιά σας είναι ασφαλή: δεν μεταδόθηκε καμία συναλλαγή. Δοκιμάστε ξανά.",
   "consolidationFailedTitle": "Η ενοποίηση απέτυχε",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "Ενοποίηση",
   "consolidationSuccessBody": "Τα νομίσματά σας συνδυάζονται. Θα ολοκληρωθεί μόλις το επιβεβαιώσει το δίκτυο.",
   "consolidationSuccessTitle": "Η ενοποίηση ξεκίνησε",
-  "walletLoadFailed": "Δεν ήταν δυνατή η φόρτωση των πορτοφολιών σας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
   "broadcastSignedTxErrorPsbtFinalization": "Δεν ήταν δυνατή η οριστικοποίηση της υπογεγραμμένης συναλλαγής. Βεβαιωθείτε ότι περιέχει όλες τις απαιτούμενες υπογραφές και δοκιμάστε ξανά.",
   "coreScreensOutputsExceedInputs": "Οι έξοδοι υπερβαίνουν τις εισόδους: αυτή η συναλλαγή είναι άκυρη και το δίκτυο θα την απορρίψει.",
   "broadcastSignedTxErrorAlreadyInChain": "Αυτή η συναλλαγή βρίσκεται ήδη στο blockchain. Δεν υπάρχει τίποτα άλλο προς μετάδοση.",
@@ -61,10 +58,6 @@
   "transactionNoteHint": "Σημείωση",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "Lightning",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "Διατυπώνοντας τη συναλλαγή.",
   "@sendBroadcastingTransaction": {
@@ -159,19 +152,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "Liquid διεύθυνση",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "Ποσό πάνω από το μέγιστο όριο ανταλλαγής: {maxLimit} καθόταν",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "Η επιστροφή σας έχει υποβληθεί σε επεξεργασία.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -183,10 +163,6 @@
   "sendContinue": "Συνεχίστε να συνεχίζετε",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "Απέτυχε να δημιουργήσει ανταλλαγή.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "Ισορροπία",
   "@addressViewBalance": {
@@ -227,10 +203,6 @@
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "Η συναλλαγή υπέγραψε με επιτυχία με τον Ledger",
   "@sendTransactionSignedLedger": {
@@ -312,10 +284,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "Υγρό",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "Επιβεβαιώθηκε",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -340,10 +308,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "Lightning διεύθυνση Lightning",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "Όχι αρκετή ισορροπία για να καλύψει αυτή την πληρωμή",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "Η συναλλαγματική ισοτιμία δεν είναι διαθέσιμη. Παρακαλώ δοκιμάστε ξανά αργότερα.",
   "sendEstimatedDeliveryHours": "ώρες",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "Οι δαπάνες δεν είναι διαθέσιμες μέχρι να συγχρονιστεί αυτό το πορτοφόλι και να δει τις προηγούμενες πληρωμές του στο δίκτυο. Ανανεώστε το πορτοφόλι ή χρησιμοποιήστε τη Σάρωση για συναλλαγές που λείπουν και δοκιμάστε ξανά.",
-  "walletSpendBusy": "Το πορτοφόλι είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.",
   "txDetailsShare": "Κοινοποίηση",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "viewerViewInExplorer": "Προβολή στον εξερευνητή",
-  "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
-  "txDetailsTotalFees": "Σύνολο τελών",
-  "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
-  "txDetailsLockupNetworkFee": "Χρέωση δικτύου κλειδώματος",
-  "transactionLabelReceiveNetworkFee": "Λήψη δικτύου Fee",
-  "transactionLabelServerNetworkFees": "Δίκτυο server Fees",
-  "transactionDetailLabelTransferFee": "Τέλος ανταλλαγής",
-  "txDetailsLoading": "Φόρτωση",
-  "transactionDetailLabelTransactionId": "Σύνδεση ID",
-  "sendReviewFees": "Χρεώσεις",
-  "sendTotalDebited": "Συνολική χρέωση",
   "sendReviewTotalOutputs": "Σύνολο εξόδων"
 }

@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "mempoolServerStatusUnknown": "Unknown",
-  "@mempoolServerStatusUnknown": {
-    "description": "Status label when mempool server status is unknown"
-  },
   "continueButton": "Continue",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -93,14 +89,6 @@
   "@coreScreensChangeOutputUnknown": {
     "description": "Info text when change output cannot be identified"
   },
-  "coreScreensUnknown": "Unknown",
-  "@coreScreensUnknown": {
-    "description": "Fallback text for unknown values"
-  },
-  "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
-  "@walletLoadFailed": {
-    "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
-  },
   "broadcastSignedTxErrorPsbtFinalization": "The signed transaction could not be finalized. Make sure it contains all required signatures and try again.",
   "@broadcastSignedTxErrorPsbtFinalization": {
     "description": "Shown when a signed PSBT cannot be finalized before broadcast"
@@ -109,17 +97,9 @@
   "@coreScreensOutputsExceedInputs": {
     "description": "Transaction review alert when a Bitcoin transaction's outputs exceed its inputs"
   },
-  "walletSpendAwaitingObservation": "Spending is unavailable until this wallet is synced and has seen its previous payments on the network. Refresh the wallet or use Scan for missing transactions, then try again.",
-  "@walletSpendAwaitingObservation": {
-    "description": "Bitcoin wallet spend gate. No timeout releases a payment: a sync must see it, or prove it can no longer confirm. A payment no sync ever sees keeps the wallet blocked, so the text promises no end."
-  },
   "walletSpendReplacementUnavailable": "Fee bumping is unavailable until this wallet sees the payment on the network. Refresh the wallet, then try again.",
   "@walletSpendReplacementUnavailable": {
     "description": "RBF is refused only while the tracked Bitcoin broadcast it replaces has not been observed by a sync."
-  },
-  "walletSpendBusy": "The wallet is busy. Try again in a moment.",
-  "@walletSpendBusy": {
-    "description": "Bitcoin spend refused only because another wallet operation, usually a sync, holds the wallet. Retrying shortly works; it says nothing about previous payments."
   },
   "broadcastSignedTxErrorAlreadyInChain": "This transaction is already in the blockchain. There is nothing left to broadcast.",
   "@broadcastSignedTxErrorAlreadyInChain": {
@@ -236,18 +216,6 @@
   "receiveEnterHere": "Enter here…",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
-  },
-  "transactionNetworkLightning": "Lightning",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
-  },
-  "transactionNetworkLiquid": "Liquid",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "transactionNoteAddTitle": "Add note",
   "@transactionNoteAddTitle": {
@@ -373,10 +341,6 @@
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
   },
-  "sendErrorSwapCreationFailed": "Failed to create swap.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
-  },
   "sendLnurlAmountRange": "This recipient accepts {minimumSat}–{maximumSat} sats.",
   "@sendLnurlAmountRange": {
     "description": "Inclusive range allowed by a Lightning recipient",
@@ -422,15 +386,6 @@
       }
     }
   },
-  "sendErrorAmountAboveMaximum": "Amount above maximum swap limit: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorBroadcastFailed": "Failed to broadcast transaction. Check your network connection and try again.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
@@ -451,27 +406,13 @@
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
   },
-  "exchangeDcaAddressLabelLightning": "Lightning address",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLiquid": "Liquid address",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "sendErrorSelectedCoinsUnavailable": "One or more selected coins are no longer available. Review your coin selection and try again.",
-  "sendErrorSelectedCoinsInsufficient": "The selected coins do not cover the amount and fees. Select more coins or reduce the amount.",
   "coreScreensFeePriorityLabel": "Fee Priority",
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
-  },
-  "bitcoinPriceExchangeRateUnavailable": "Exchange rate unavailable. Please try again later.",
-  "@bitcoinPriceExchangeRateUnavailable": {
-    "description": "Error shown when exchange rate cannot be fetched"
   },
   "sendEstimatedDeliveryHours": "hours",
   "@sendEstimatedDeliveryHours": {
@@ -499,15 +440,6 @@
   "@sendPayjoinLabel": {
     "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
   },
-  "swapErrorRateLimited": "Too many requests. Please wait {seconds} seconds and try again.",
-  "@swapErrorRateLimited": {
-    "description": "Error shown when the swap provider rate limits a request",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "sendSwapExpiredTitle": "Order Expired",
   "@sendSwapExpiredTitle": {
     "description": "Title on the send result screen when a swap order expired before any funds were sent."
@@ -515,22 +447,6 @@
   "sendSwapExpiredMessage": "This order expired before any funds were sent. Nothing was sent from your wallet.",
   "@sendSwapExpiredMessage": {
     "description": "Message on the send result screen when a swap order expired before any funds were sent, so there is nothing to refund."
-  },
-  "swapErrorRouteUnavailable": "{fromNetwork} to {toNetwork} is not available.",
-  "@swapErrorRouteUnavailable": {
-    "description": "Shown when the exchange rejects a swap because no payment option/route exists for it (API ERR_ORD_PO404), naming the source and destination networks.",
-    "placeholders": {
-      "fromNetwork": {
-        "type": "String"
-      },
-      "toNetwork": {
-        "type": "String"
-      }
-    }
-  },
-  "swapErrorRouteUnavailableGeneric": "This swap is not available.",
-  "@swapErrorRouteUnavailableGeneric": {
-    "description": "Fallback for ERR_ORD_PO404 when the source or destination network is unknown."
   },
   "walletSpTitle": "Silent Payments",
   "@walletSpTitle": {
@@ -583,18 +499,6 @@
   "walletTypeWatchSigner": "Watch-Signer",
   "@walletTypeWatchSigner": {
     "description": "Subtitle of a wallet card on the home screen: a wallet signed by an external signer"
-  },
-  "destinationAmountFromQr": "{type} · {amount} sats from the QR",
-  "@destinationAmountFromQr": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
   },
   "sendRecipients": "Recipients",
   "@sendRecipients": {},
@@ -666,25 +570,6 @@
       "amount": {
         "type": "int",
         "format": "decimalPattern"
-      }
-    }
-  },
-  "networkRelaunchRequiredError": "The network changed since the app started. Close and reopen the app, then try again.",
-  "@networkRelaunchRequiredError": {
-    "description": "Error shown when a payment cannot start because the app is still running on the network it was launched with"
-  },
-  "amountEnteredAtRate": "You entered {amount} {currency} · rate of {time}",
-  "@amountEnteredAtRate": {
-    "description": "Original fiat entry and the time of its frozen conversion quote.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
       }
     }
   },
@@ -840,50 +725,6 @@
   "viewerViewInExplorer": "View in explorer",
   "@viewerViewInExplorer": {
     "description": "Button to open address or transaction in block explorer"
-  },
-  "txDetailsFeeDetails": "Fee details",
-  "@txDetailsFeeDetails": {
-    "description": "Transaction details: Fee details"
-  },
-  "txDetailsTotalFees": "Total fees",
-  "@txDetailsTotalFees": {
-    "description": "Transaction details: Total fees"
-  },
-  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
-  "@txDetailsFeeExplanation": {
-    "description": "Transaction details: Fee amounts shown are for this payment."
-  },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
-  "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
-  },
-  "transactionLabelReceiveNetworkFee": "Receive network fee",
-  "@transactionLabelReceiveNetworkFee": {
-    "description": "Label for receive network fee in swap details"
-  },
-  "transactionLabelServerNetworkFees": "Server network fees",
-  "@transactionLabelServerNetworkFees": {
-    "description": "Label for server network fees in swap details"
-  },
-  "transactionDetailLabelTransferFee": "Swap fee",
-  "@transactionDetailLabelTransferFee": {
-    "description": "Label for transfer fee (Boltz fee)"
-  },
-  "txDetailsLoading": "Loading",
-  "@txDetailsLoading": {
-    "description": "Transaction details: Loading"
-  },
-  "transactionDetailLabelTransactionId": "Transaction ID",
-  "@transactionDetailLabelTransactionId": {
-    "description": "Label for transaction ID in details"
-  },
-  "sendReviewFees": "Fees",
-  "@sendReviewFees": {
-    "description": "Combined network and service fees on the swap confirmation screen"
-  },
-  "sendTotalDebited": "Total debit",
-  "@sendTotalDebited": {
-    "description": "Transaction confirmation: Total debit"
   },
   "sendReviewTotalOutputs": "Total outputs",
   "@sendReviewTotalOutputs": {

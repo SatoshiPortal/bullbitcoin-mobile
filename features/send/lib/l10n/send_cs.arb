@@ -30,8 +30,6 @@
     "description": "Default button text for success state"
   },
   "coreScreensChangeOutputUnknown": "Výstup drobných neznámý — všechny výstupy zobrazeny stejně",
-  "coreScreensUnknown": "Neznámé",
-  "mempoolServerStatusUnknown": "Neznámý",
   "consolidationDone": "Hotovo",
   "consolidationFailedBody": "Došlo k neočekávané chybě. Vaše prostředky jsou v bezpečí: žádná transakce nebyla odeslána. Zkuste to prosím znovu.",
   "consolidationFailedTitle": "Konsolidace selhala",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "Konsolidovat",
   "consolidationSuccessBody": "Vaše mince se slučují. Dokončí se, jakmile to síť potvrdí.",
   "consolidationSuccessTitle": "Konsolidace zahájena",
-  "walletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
   "broadcastSignedTxErrorPsbtFinalization": "Podepsanou transakci se nepodařilo dokončit. Zkontrolujte, zda obsahuje všechny požadované podpisy, a zkuste to znovu.",
   "coreScreensOutputsExceedInputs": "Výstupy převyšují vstupy: tato transakce je neplatná a síť ji odmítne.",
   "broadcastSignedTxErrorAlreadyInChain": "Tato transakce už je v blockchainu. Není co dalšího vysílat.",
@@ -69,10 +66,6 @@
   "transactionNoteHint": "Poznámka",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "Blesk",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "Vysílání transakce.",
   "@sendBroadcastingTransaction": {
@@ -167,19 +160,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "Liquid adresa",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "Výše nad maximálním limitem výměny: {maxLimit} seděly",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "Vaše náhrada byla zpracována.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -191,10 +171,6 @@
   "sendContinue": "Pokračovat",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "Neúspěšné vytvořit swap.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "Čeština",
   "@addressViewBalance": {
@@ -231,10 +207,6 @@
   "retry": "Hledat",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "Transakce úspěšně podepsala s Ledgerem",
   "@sendTransactionSignedLedger": {
@@ -316,10 +288,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "sendErrorBuildFailed": "Tuto platbu nebylo možné připravit. Zkuste to prosím znovu.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
@@ -340,10 +308,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "Blesková adresa",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "Není dostatek zůstatku na pokrytí této platby",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "Směnný kurz není dostupný. Zkuste to prosím později.",
   "sendEstimatedDeliveryHours": "hodiny",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "Utrácení není dostupné, dokud tato peněženka není synchronizovaná a nevidí v síti své předchozí platby. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a zkuste to znovu.",
-  "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
   "txDetailsShare": "Sdílet",
   "copiedToClipboard": "Zkopírováno do schránky",
   "viewerViewInExplorer": "Zobrazit v prohlížeči",
-  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
-  "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
-  "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
-  "transactionLabelServerNetworkFees": "Server Síťové poplatky",
-  "transactionDetailLabelTransferFee": "Poplatek za swap",
-  "txDetailsLoading": "Načítání",
-  "transactionDetailLabelTransactionId": "ID transakce",
-  "sendReviewFees": "Poplatky",
-  "sendTotalDebited": "Celková odepsaná částka",
   "sendReviewTotalOutputs": "Celková hodnota výstupů"
 }

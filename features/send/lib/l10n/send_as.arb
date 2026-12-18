@@ -1,5 +1,4 @@
 {
-  "mempoolServerStatusUnknown": "অজ্ঞাত",
   "continueButton": "অব্যাহত ৰাখক",
   "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",
   "@oopsSomethingWentWrong": {
@@ -28,7 +27,6 @@
     "description": "Label for network fees field"
   },
   "coreScreensChangeOutputUnknown": "পৰিবৰ্তন আউটপুট অজ্ঞাত — সকলো আউটপুট সমানভাৱে দেখুওৱা হৈছে",
-  "coreScreensUnknown": "Unknown",
   "consolidationDone": "সম্পূৰ্ণ",
   "consolidationFailedBody": "এটা অপ্ৰত্যাশিত ত্ৰুটি হ'ল। আপোনাৰ ধন সুৰক্ষিত: কোনো লেনদেন সম্প্ৰচাৰ কৰা হোৱা নাই। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "consolidationFailedTitle": "একত্ৰীকৰণ বিফল",
@@ -40,7 +38,6 @@
   "consolidationScreenTitle": "একত্ৰিত কৰক",
   "consolidationSuccessBody": "আপোনাৰ কইনসমূহ একত্ৰিত কৰা হৈছে। নেটৱৰ্কে নিশ্চিত কৰিলে সম্পূৰ্ণ হ'ব।",
   "consolidationSuccessTitle": "একত্ৰীকৰণ আৰম্ভ হৈছে",
-  "walletLoadFailed": "আপোনাৰ ৱালেটসমূহ লʼড কৰিব পৰা নগʼল। আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
   "broadcastSignedTxErrorPsbtFinalization": "স্বাক্ষৰিত লেনদেনটো চূড়ান্ত কৰিব পৰা নগ'ল। ইয়াত সকলো প্ৰয়োজনীয় স্বাক্ষৰ আছে বুলি নিশ্চিত কৰি পুনৰ চেষ্টা কৰক।",
   "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটতকৈ বেছি: এই লেনদেনটো অবৈধ আৰু নেটৱৰ্কে ইয়াক নাকচ কৰিব।",
   "broadcastSignedTxErrorAlreadyInChain": "এই লেনদেনটো ইতিমধ্যে ব্লকচেইনত আছে। সম্প্ৰচাৰ কৰিবলৈ একো বাকী নাই।",
@@ -73,9 +70,6 @@
   "sendNetworkFees": "নেটৱৰ্ক মাচুল",
   "receiveNote": "টোকা",
   "receiveEnterHere": "ইয়াত দিয়ক...",
-  "transactionNetworkLightning": "Lightning",
-  "transactionNetworkBitcoin": "Bitcoin",
-  "transactionNetworkLiquid": "Liquid",
   "transactionNoteAddTitle": "টোকা যোগ কৰক",
   "transactionNoteHint": "টোকা",
   "globalDefaultBitcoinWalletLabel": "সুৰক্ষিত Bitcoin",
@@ -184,10 +178,6 @@
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
   },
-  "sendErrorSwapCreationFailed": "Swap তৈয়াৰ কৰিবলৈ বিফল হৈছে।",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
-  },
   "sendErrorInsufficientBalanceForPayment": "এই পেমেণ্ট কৰিবলৈ পৰ্যাপ্ত বেলেন্স নাই",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -217,15 +207,6 @@
       }
     }
   },
-  "sendErrorAmountAboveMaximum": "পৰিমাণ সৰ্বোচ্চ Swap সীমাতকৈ বেছি: {maxLimit} sats",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorBroadcastFailed": "লেনদেন broadcast কৰিবলৈ বিফল হৈছে। আপোনাৰ নেটৱৰ্ক সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
@@ -245,14 +226,6 @@
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
   },
-  "exchangeDcaAddressLabelLightning": "Lightning ঠিকনা",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLiquid": "Liquid ঠিকনা",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
   "cancel": "বাতিল কৰক",
   "@cancel": {
     "description": "Generic cancel button label"
@@ -261,7 +234,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "bitcoinPriceExchangeRateUnavailable": "বিনিময় হাৰ উপলব্ধ নহয়। অনুগ্ৰহ কৰি পাছত পুনৰাই চেষ্টা কৰক।",
   "sendEstimatedDeliveryHours": "ঘণ্টা",
   "coinsSelectedCount": "{count, plural, one{১ টা বাছনি কৰা হৈছে} other{{count} টা বাছনি কৰা হৈছে}}",
   "@coinsSelectedCount": {
@@ -281,21 +253,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "এই ৱালেটটো ছিংক হৈ নেটৱৰ্কত ইয়াৰ আগৰ পৰিশোধসমূহ নেদেখালৈকে খৰচ কৰিব নোৱাৰি। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
-  "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।",
   "txDetailsShare": "শ্বেয়াৰ কৰক",
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
-  "txDetailsFeeDetails": "মাচুলৰ বিৱৰণ",
-  "txDetailsTotalFees": "মুঠ ফি",
-  "txDetailsFeeExplanation": "দেখুওৱা মাচুল এই পৰিশোধৰ।",
-  "txDetailsLockupNetworkFee": "ধন লক কৰাৰ নেটৱৰ্ক মাচুল",
-  "transactionLabelReceiveNetworkFee": "গ্ৰহণ নেটৱৰ্ক মাচুল",
-  "transactionLabelServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক মাচুল",
-  "transactionDetailLabelTransferFee": "Swap ফী",
-  "txDetailsLoading": "লোড হৈ আছে",
-  "transactionDetailLabelTransactionId": "লেনদেন ID",
-  "sendReviewFees": "মাচুল",
-  "sendTotalDebited": "মুঠ ডেবিট",
   "sendReviewTotalOutputs": "মুঠ আউটপুট"
 }

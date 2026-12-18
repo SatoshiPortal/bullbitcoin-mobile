@@ -30,8 +30,6 @@
   "broadcastSignedTxBroadcastError": "İşleminizi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "broadcastSignedTxErrorInvalidTransaction": "Bu, geçerli bir imzalı işlem gibi görünmüyor. PSBT'nin ya da işlemin tamamını yapıştırdığınızdan emin olun.",
   "coreScreensChangeOutputUnknown": "Para üstü çıktısı bilinmiyor — tüm çıktılar eşit gösteriliyor",
-  "coreScreensUnknown": "Bilinmiyor",
-  "mempoolServerStatusUnknown": "Bilinmiyor",
   "consolidationDone": "Tamam",
   "consolidationFailedBody": "Beklenmeyen bir hata oluştu. Paranız güvende: hiçbir işlem yayınlanmadı. Lütfen tekrar deneyin.",
   "consolidationFailedTitle": "Birleştirme başarısız",
@@ -43,7 +41,6 @@
   "consolidationScreenTitle": "Birleştir",
   "consolidationSuccessBody": "Coinleriniz birleştiriliyor. Ağ onayladığında tamamlanacak.",
   "consolidationSuccessTitle": "Birleştirme başladı",
-  "walletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "broadcastSignedTxErrorPsbtFinalization": "İmzalanmış işlem sonlandırılamadı. Gerekli tüm imzaları içerdiğinden emin olup tekrar deneyin.",
   "coreScreensOutputsExceedInputs": "Çıktılar girdileri aşıyor: bu işlem geçersiz ve ağ tarafından reddedilecek.",
   "broadcastSignedTxErrorAlreadyInChain": "Bu işlem zaten blokzincirde. Yayınlanacak başka bir şey yok.",
@@ -61,10 +58,6 @@
   "transactionNoteHint": "Not",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "Lightning",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "İşlemi yayınlayın.",
   "@sendBroadcastingTransaction": {
@@ -159,19 +152,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "Sıvı Adres",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "En yüksek takas limitinin üzerinde $: {maxLimit} oturdu",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "Para iadeniz işlendi.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -183,10 +163,6 @@
   "sendContinue": "Devam etmeye devam et",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "Takas oluşturmak için başarısız oldu.",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "Denge dengesi",
   "@addressViewBalance": {
@@ -227,10 +203,6 @@
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "İşlem, Ledger ile başarıyla imzalanan",
   "@sendTransactionSignedLedger": {
@@ -312,10 +284,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "Sıvı",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "Onaylandı",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -340,10 +308,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "Lightning address",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "Bu ödemeyi kapsamak için yeterli bakiye değil",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -352,7 +316,6 @@
   "@sendReceiveAmount": {
     "description": "Label for amount being received in swap"
   },
-  "bitcoinPriceExchangeRateUnavailable": "Döviz kuru mevcut değil. Lütfen daha sonra tekrar deneyin.",
   "sendEstimatedDeliveryHours": "saatler",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -377,21 +340,8 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "Bu cüzdan senkronize olup önceki ödemelerini ağda görene kadar harcama yapılamaz. Cüzdanı yenileyin veya \"Eksik işlemleri tara\" özelliğini kullanın, ardından tekrar deneyin.",
-  "walletSpendBusy": "Cüzdan meşgul. Birazdan tekrar deneyin.",
   "txDetailsShare": "Paylaş",
   "copiedToClipboard": "Panoya kopyalandı",
   "viewerViewInExplorer": "Gezginde görüntüle",
-  "txDetailsFeeDetails": "Ücret ayrıntıları",
-  "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
-  "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
-  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
-  "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
-  "transactionLabelServerNetworkFees": "Server Network Fees",
-  "transactionDetailLabelTransferFee": "Takas Ücreti",
-  "txDetailsLoading": "Yükleniyor",
-  "transactionDetailLabelTransactionId": "İşlem ID",
-  "sendReviewFees": "Ücretler",
-  "sendTotalDebited": "Toplam borç",
   "sendReviewTotalOutputs": "Toplam çıktı tutarı"
 }

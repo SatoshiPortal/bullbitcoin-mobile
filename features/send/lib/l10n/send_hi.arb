@@ -30,9 +30,7 @@
   },
   "broadcastSignedTxBroadcastError": "हम आपका ट्रांज़ैक्शन ब्रॉडकास्ट नहीं कर सके। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
   "broadcastSignedTxErrorInvalidTransaction": "यह एक मान्य साइन्ड ट्रांज़ैक्शन नहीं लगता। पक्का करें कि आपने पूरा PSBT या ट्रांज़ैक्शन पेस्ट किया है।",
-  "mempoolServerStatusUnknown": "अज्ञात",
   "coreScreensChangeOutputUnknown": "परिवर्तन आउटपुट अज्ञात — सभी आउटपुट समान रूप से दिखाए गए",
-  "coreScreensUnknown": "अज्ञात",
   "consolidationDone": "पूर्ण",
   "consolidationFailedBody": "एक अनपेक्षित त्रुटि हुई। आपका धन सुरक्षित है: कोई लेनदेन प्रसारित नहीं किया गया। कृपया पुनः प्रयास करें।",
   "consolidationFailedTitle": "समेकन विफल",
@@ -44,7 +42,6 @@
   "consolidationScreenTitle": "समेकित करें",
   "consolidationSuccessBody": "आपके सिक्के जोड़े जा रहे हैं। नेटवर्क पुष्टि करने पर यह पूरा होगा।",
   "consolidationSuccessTitle": "समेकन प्रारंभ हुआ",
-  "walletLoadFailed": "आपके वॉलेट लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
   "broadcastSignedTxErrorPsbtFinalization": "हस्ताक्षरित लेनदेन को अंतिम रूप नहीं दिया जा सका। सुनिश्चित करें कि इसमें सभी आवश्यक हस्ताक्षर हैं और फिर से प्रयास करें।",
   "coreScreensOutputsExceedInputs": "आउटपुट इनपुट से अधिक हैं: यह लेनदेन अमान्य है और नेटवर्क इसे अस्वीकार कर देगा।",
   "broadcastSignedTxErrorAlreadyInChain": "यह लेनदेन पहले से ही ब्लॉकचेन में है। प्रसारित करने के लिए कुछ भी बाकी नहीं है।",
@@ -62,10 +59,6 @@
   "transactionNoteHint": "नोट",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "Lightning",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
   },
   "sendBroadcastingTransaction": "लेनदेन का प्रसारण करना।।",
   "@sendBroadcastingTransaction": {
@@ -160,19 +153,6 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "exchangeDcaAddressLabelLiquid": "तरल पता",
-  "@exchangeDcaAddressLabelLiquid": {
-    "description": "Label for Liquid address in DCA settings"
-  },
-  "sendErrorAmountAboveMaximum": "अधिकतम स्वैप सीमा से ऊपर की राशि: {maxLimit}",
-  "@sendErrorAmountAboveMaximum": {
-    "description": "Error with specific maximum swap amount",
-    "placeholders": {
-      "maxLimit": {
-        "type": "String"
-      }
-    }
-  },
   "sendRefundProcessed": "आपकी वापसी संसाधित की गई है।।",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
@@ -184,10 +164,6 @@
   "sendContinue": "जारी रखें",
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
-  },
-  "sendErrorSwapCreationFailed": "स्वैप बनाने में विफल रहा।।",
-  "@sendErrorSwapCreationFailed": {
-    "description": "Error when swap creation fails"
   },
   "addressViewBalance": "शेष",
   "@addressViewBalance": {
@@ -228,10 +204,6 @@
   "retry": "पुनः प्रयास करें",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Bitcoin",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendTransactionSignedLedger": "लेन-देन ने सफलतापूर्वक लेज़र के साथ हस्ताक्षर किए",
   "@sendTransactionSignedLedger": {
@@ -313,10 +285,6 @@
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
   },
-  "transactionNetworkLiquid": "Liquid",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "coreWalletTransactionStatusConfirmed": "पुष्टि हो गई",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -341,10 +309,6 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "exchangeDcaAddressLabelLightning": "बिजली का पता",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "sendErrorInsufficientBalanceForPayment": "इस भुगतान को कवर करने के लिए पर्याप्त शेष राशि नहीं",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -361,7 +325,6 @@
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
     "description": "Suggestion to fund Instant Payment wallet for smaller Lightning payments"
   },
-  "bitcoinPriceExchangeRateUnavailable": "विनिमय दर अनुपलब्ध है। कृपया बाद में पुनः प्रयास करें।",
   "sendEstimatedDeliveryHours": "घंटे",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -384,22 +347,9 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
-  "walletSpendBusy": "वॉलेट व्यस्त है। थोड़ी देर में फिर से प्रयास करें।",
   "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क",
   "txDetailsShare": "शेयर करें",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
   "viewerViewInExplorer": "एक्सप्लोरर में देखें",
-  "txDetailsFeeDetails": "शुल्क का विवरण",
-  "txDetailsTotalFees": "कुल शुल्क",
-  "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
-  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
-  "transactionLabelReceiveNetworkFee": "नेटवर्क प्राप्त करने का शुल्क",
-  "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
-  "transactionDetailLabelTransferFee": "स्वैप शुल्क",
-  "txDetailsLoading": "लोड हो रहा है",
-  "transactionDetailLabelTransactionId": "लेनदेन ID",
-  "sendReviewFees": "शुल्क",
-  "sendTotalDebited": "कुल डेबिट",
   "sendReviewTotalOutputs": "कुल आउटपुट"
 }
