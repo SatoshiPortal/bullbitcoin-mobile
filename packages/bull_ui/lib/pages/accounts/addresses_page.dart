@@ -1,11 +1,16 @@
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFadingLinearProgress,
+        BullScaffold,
         BullSegmented,
+        BullShimmerLine,
+        BullSpacing,
         BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:material_ui/material_ui.dart';
+
+import '../settings/settings_list_page.dart' show SettingsPageBar;
 
 class AddressesPage extends StatelessWidget {
   const AddressesPage({
@@ -36,53 +41,72 @@ class AddressesPage extends StatelessWidget {
   final String? errorMessage;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Semantics(header: true, child: Text(title)),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          trigger: loading,
-          backgroundColor: context.bull.surface,
-          foregroundColor: context.bull.primary,
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullScaffold(
+      appBar: SettingsPageBar(
+        title: title,
+        onBack: () => Navigator.maybePop(context),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullFadingLinearProgress(
+              trigger: loading && itemCount > 0,
+              height: 3,
+              backgroundColor: colors.surface,
+              foregroundColor: colors.primary,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                BullSpacing.md,
+              ),
+              child: BullSegmented(
+                items: {receiveLabel, changeLabel},
+                initialValue: selectedTab,
+                onSelected: onTabSelected,
+                height: kMinInteractiveDimension,
+              ),
+            ),
+            Expanded(child: _list(context)),
+          ],
         ),
       ),
-    ),
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: BullSegmented(
-              items: {receiveLabel, changeLabel},
-              initialValue: selectedTab,
-              onSelected: onTabSelected,
-              height: kMinInteractiveDimension,
-            ),
-          ),
-          Expanded(child: _list(context)),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 
   Widget _list(BuildContext context) {
+    final colors = context.bull;
     final error = errorMessage;
     if (itemCount == 0) {
-      if (loading) return const SizedBox.shrink();
+      if (loading) return const _AddressesSkeleton();
       if (error != null) return _error(context, error);
       return Center(
-        child: Text(
-          emptyMessage,
-          style: context.bullType.body.copyWith(color: context.bull.onSurface),
-          textAlign: TextAlign.center,
+        child: Padding(
+          padding: const EdgeInsets.all(BullSpacing.page),
+          child: Text(
+            emptyMessage,
+            style: context.bullType.body.copyWith(color: colors.textMuted),
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
     return ListView.separated(
       controller: scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      separatorBuilder: (_, _) => const Gap(16),
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        0,
+        BullSpacing.page,
+        BullSpacing.xl,
+      ),
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, thickness: 1, color: colors.border),
       itemCount: itemCount + (error == null ? 0 : 1),
       itemBuilder: (context, index) => index == itemCount && error != null
           ? _error(context, error)
@@ -91,10 +115,46 @@ class AddressesPage extends StatelessWidget {
   }
 
   Widget _error(BuildContext context, String message) => Center(
-    child: Text(
-      message,
-      style: context.bullType.body.copyWith(color: context.bull.error),
-      textAlign: TextAlign.center,
+    child: Padding(
+      padding: const EdgeInsets.all(BullSpacing.page),
+      child: Text(
+        message,
+        style: context.bullType.body.copyWith(color: context.bull.error),
+        textAlign: TextAlign.center,
+      ),
     ),
   );
+}
+
+class _AddressesSkeleton extends StatelessWidget {
+  const _AddressesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+      itemCount: 6,
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, thickness: 1, color: colors.border),
+      itemBuilder: (_, _) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: BullSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                BullShimmerLine(width: 110, height: 12),
+                BullShimmerLine(width: 72, height: 14),
+              ],
+            ),
+            Gap(BullSpacing.xs),
+            BullShimmerLine(width: 240, height: 16),
+          ],
+        ),
+      ),
+    );
+  }
 }

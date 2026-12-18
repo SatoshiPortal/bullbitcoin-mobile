@@ -1,15 +1,24 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
-        BullCopyField,
+        BullDetailsSkeleton,
+        BullDetailsTable,
+        BullDetailsTableItem,
         BullFadingLinearProgress,
-        BullIcon,
         BullIcons,
+        BullIdentifierSheet,
+        BullListGroup,
+        BullListRow,
+        BullScaffold,
+        BullSpacing,
         BullText,
+        BullTextLink,
+        BullThemeX,
         BullTypographyX,
-        Gap;
+        Gap,
+        bullShortIdentifier;
 import 'package:material_ui/material_ui.dart';
+
+import '../settings/settings_list_page.dart' show SettingsPageBar;
 
 typedef WalletDetailsFieldData = ({String label, String value, bool copyable});
 
@@ -48,82 +57,121 @@ class WalletDetailsPage extends StatelessWidget {
   final bool deleting;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(title),
-      actions: [
-        if (showDelete)
-          IconButton(
-            tooltip: deleteLabel,
-            onPressed: onDelete,
-            icon: const BullIcon(BullIcons.deleteOutline),
-          ),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          height: 3,
-          trigger: deleting || loading,
-          backgroundColor: context.appColors.surface,
-          foregroundColor: context.appColors.primary,
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullScaffold(
+      appBar: SettingsPageBar(
+        title: title,
+        onBack: () => Navigator.maybePop(context),
+        onAction: showDelete ? onDelete : null,
+        actionIcon: showDelete ? BullIcons.deleteOutline : null,
+        actionTooltip: showDelete ? deleteLabel : null,
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (deleting)
+              BullFadingLinearProgress(
+                height: 3,
+                trigger: true,
+                backgroundColor: colors.surface,
+                foregroundColor: colors.primary,
+              ),
+            Expanded(child: _body(context)),
+          ],
         ),
       ),
-    ),
-    body: SafeArea(child: _body(context)),
-  );
+    );
+  }
 
   Widget _body(BuildContext context) {
+    final colors = context.bull;
     if (deleting) {
       return Center(
         child: BullText(
           deletingMessage,
-          style: context.bullType.body.copyWith(
-            color: context.appColors.textMuted,
+          style: context.bullType.body.copyWith(color: colors.textMuted),
+        ),
+      );
+    }
+    if (loading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: BullSpacing.page,
+          vertical: BullSpacing.md,
+        ),
+        child: BullDetailsSkeleton(
+          loadingLabel: MaterialLocalizations.of(context)
+              .refreshIndicatorSemanticLabel,
+        ),
+      );
+    }
+    if (errorMessage case final message?) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(BullSpacing.page),
+          child: BullText(
+            message,
+            style: context.bullType.body.copyWith(color: colors.error),
+            textAlign: TextAlign.center,
           ),
         ),
       );
     }
-    if (loading) return const SizedBox.shrink();
-    if (errorMessage case final message?) return Center(child: Text(message));
     final entries = fields;
     if (entries == null) return const SizedBox.shrink();
+
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.sm,
+        BullSpacing.page,
+        BullSpacing.xl,
+      ),
       children: [
-        for (var i = 0; i < entries.length; i++) ...[
-          if (i != 0) const SizedBox(height: 18),
-          _field(context, entries[i]),
+        BullDetailsTable(
+          framed: false,
+          items: [for (final field in entries) _row(context, field)],
+        ),
+        const Gap(BullSpacing.lg),
+        BullListGroup(
+          children: [
+            BullListRow(title: addressesLabel, onTap: onOpenAddresses),
+          ],
+        ),
+        if (discovery case final control?) ...[
+          const Gap(BullSpacing.lg),
+          control,
         ],
-        const Gap(32),
-        if (discovery case final button?) ...[button, const Gap(16)],
-        BullButton.secondary(label: addressesLabel, onPressed: onOpenAddresses),
       ],
     );
   }
 
-  Widget _field(BuildContext context, WalletDetailsFieldData field) => Column(
-    crossAxisAlignment: .start,
-    children: [
-      BullText(
-        field.label,
-        style: context.bullType.body
-            .copyWith(fontWeight: FontWeight.w500)
-            .copyWith(color: context.appColors.textMuted),
-      ),
-      const Gap(4),
-      if (field.copyable)
-        BullCopyField(
-          text: field.value,
-          copiedMessage: copiedMessage,
-          copyLabel: copyLabel,
-        )
-      else
-        BullText(
-          field.value,
-          style: context.bullType.body.copyWith(
-            color: context.appColors.onSurface,
+  Widget _row(BuildContext context, WalletDetailsFieldData field) {
+    if (field.copyable) {
+      return BullDetailsTableItem(
+        label: field.label,
+        mutedLabel: true,
+        displayWidget: BullTextLink(
+          text: bullShortIdentifier(field.value),
+          semanticsLabel: '${field.label}: ${field.value}',
+          textAlign: TextAlign.end,
+          onTap: () => BullIdentifierSheet.show(
+            context,
+            title: field.label,
+            value: field.value,
+            copyLabel: copyLabel,
+            copiedMessage: copiedMessage,
           ),
         ),
-    ],
-  );
+      );
+    }
+    return BullDetailsTableItem(
+      label: field.label,
+      displayValue: field.value,
+      mutedLabel: true,
+    );
+  }
 }

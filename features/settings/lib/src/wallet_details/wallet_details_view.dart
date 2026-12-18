@@ -101,7 +101,7 @@ class WalletDetailsView extends StatelessWidget {
     (
       label: loc.walletDetailsWalletFingerprintLabel,
       value: details.masterFingerprint,
-      copyable: false,
+      copyable: true,
     ),
     (label: loc.walletDetailsPubkeyLabel, value: details.xpub, copyable: true),
     (
