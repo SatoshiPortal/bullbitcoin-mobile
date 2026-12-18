@@ -169,18 +169,20 @@ runs:
       shell: bash
       run: make deps
 
-    # build_runner's incremental cache — RESTORE ONLY. PR jobs never save (a sha-keyed save per push would blow the 10GB repo cache quota and evict the FVM/pub/cargo caches); only the cache-warmer workflow saves, on develop pushes, so all PRs restore develop's latest warm snapshot.
+    # build_runner's incremental cache — RESTORE ONLY. PR jobs never save (per-PR saves would blow the 10GB repo cache quota and evict the FVM/pub/cargo caches); only the cache-warmer workflow saves, on develop pushes, so all PRs restore develop's latest warm snapshot.
     # ALL gitignored generated source files are cached alongside .dart_tool/build so the restored state is self-consistent (outputs present + asset graph present); build_runner hashes inputs itself and regenerates what changed.
     # The suffix list MUST cover every gitignored to-source output: build_runner trusts .dart_tool/build and will NOT regenerate an output whose file is missing from disk (it reports "N skipped"), so a suffix left out here is silently absent after restore and breaks the build — that is how the missing assets.gen.dart (flutter_gen, *.gen.dart ≠ *.g.dart) incident happened.
     # *.gr.dart / *.config.dart match nothing today but are pre-listed to mirror the format-filter regex (makefile format-check), so adding auto_route/injectable later cannot reproduce the incident; *.steps.dart is deliberately NOT cached — drift schema snapshots are git-tracked, and restoring a tracked file would overwrite the checkout (same reason main.directories.g.dart is excluded below).
     # Arch is in the key defensively: the build cache holds kernel/asset hashes we don't want shared across arches.
     # The key embeds hashFiles of this action and the warmer workflow, so any edit to either file self-busts the cache instead of restoring a stale pre-edit snapshot — no manual version token to bump (this replaced the short-lived -v2- token).
     # Keep path + key in sync with the save step in cache-warmer.yml.
-    - name: Compute daily build_runner cache bucket
+    - name: Compute cache date buckets
       id: cache-date
       if: ${{ inputs.codegen-artifact == '' }}
       shell: bash
-      run: echo "utc=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "utc=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+        echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
     - name: Restore build_runner cache
       id: buildrunner-cache
@@ -206,9 +208,9 @@ runs:
     # their recorded inputs, sources and environment (HOME, PATH, RUSTUP_*) are
     # unchanged and the built libraries exist, so only those records and the
     # final libraries are cached (~130 MB), not Cargo's multi-GB target dirs.
-    # Keyed by content hashes (without github.sha) so cache-warmer saves only
-    # when native hook inputs or toolchain pins actually change. Keep in sync with
-    # cache-warmer.yml.
+    # Keyed by content hashes, Rust compiler pins, and a weekly UTC bucket (so
+    # cache-warmer skips redundant uploads while compiler bumps or silent runner
+    # drift self-heal cleanly). Keep in sync with cache-warmer.yml.
     - name: Restore Native Assets hook outputs
       id: hooks-cache
       if: ${{ inputs.codegen-artifact == '' }}
@@ -220,8 +222,10 @@ runs:
           .dart_tool/hooks_runner/*/*/hook.dill.d
           .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
           .dart_tool/hooks_runner/shared/*/build/download-*/*.so
-        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
-        restore-keys: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-
+        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.BDK_RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.cache-date.outputs.week }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
+        restore-keys: |
+          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.BDK_RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-
+          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Generate code (build_runner)
       if: ${{ inputs.codegen-artifact == '' }}
