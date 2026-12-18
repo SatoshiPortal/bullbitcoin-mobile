@@ -26,6 +26,7 @@ class BullDropdown<T> extends StatelessWidget {
     this.validator,
     this.hint,
     this.trailing,
+    this.caption,
   });
 
   /// The choices, in menu order.
@@ -47,6 +48,11 @@ class BullDropdown<T> extends StatelessWidget {
   /// field only, such as the selected wallet's balance.
   final Widget? trailing;
 
+  /// Draws the field as a list row instead of a box (prototype "From" row on
+  /// the Send amount step): a hairline above, the selected item's leading
+  /// widget, this small caption over the label, and a chevron.
+  final String? caption;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -58,6 +64,87 @@ class BullDropdown<T> extends StatelessWidget {
         ? colors.textMuted
         : colors.text;
     final validate = validator;
+    if (caption case final rowCaption?) {
+      return FormField<T>(
+        initialValue: value,
+        validator: validate == null ? null : (_) => validate(value),
+        builder: (field) => Builder(
+          builder: (anchor) => Semantics(
+            button: true,
+            enabled: enabled,
+            label: rowCaption,
+            value: selected?.label ?? hint,
+            excludeSemantics: true,
+            onTap: enabled ? () => _open(anchor, field) : null,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.outlineVariant)),
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: enabled ? () => _open(anchor, field) : null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: BullSpacing.xs,
+                      ),
+                      child: Row(
+                        children: [
+                          if (selected?.leading case final leading?) ...[
+                            SizedBox.square(
+                              dimension: BullSpacing.xl,
+                              child: Center(child: leading),
+                            ),
+                            const Gap(BullSpacing.sm),
+                          ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  rowCaption,
+                                  style: text.caption.copyWith(
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                                Text(
+                                  selected?.label ?? hint ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.body.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: labelColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (trailing case final detail?) ...[
+                            const Gap(BullSpacing.xs),
+                            detail,
+                          ],
+                          if (enabled) ...[
+                            const Gap(BullSpacing.xs),
+                            Icon(
+                              Icons.expand_more,
+                              size: 20,
+                              color: colors.textMuted,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return FormField<T>(
       initialValue: value,
       validator: validate == null ? null : (_) => validate(value),
@@ -67,7 +154,8 @@ class BullDropdown<T> extends StatelessWidget {
         children: [
           Builder(
             builder: (anchor) => Material(
-              color: colors.surface,
+              // Fields share the card white (prototype `.field`).
+              color: colors.cardBackground,
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(shapes.input),

@@ -205,7 +205,6 @@
   "txDetailsFeeDetails": "Detalhes das taxas",
   "txDetailsTotalFees": "Taxas totais",
   "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
   "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
   "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
   "transactionDetailLabelTransferFee": "Taxa do swap",
@@ -221,5 +220,14 @@
   "sendReviewTotalOutputs": "Total das saídas",
   "sendReviewInput": "Entrada {number}",
   "sendReviewOutput": "Saída {number}",
-  "sendReviewChange": "Troco"
+  "sendReviewChange": "Troco",
+  "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
+  "sendAdvancedSettingsSummary": "Taxa de rede, Replace-by-fee, vários destinatários, moedas",
+  "sendAdvancedSettingsSummaryAmount": "Taxa de rede, Replace-by-fee, moedas",
+  "sendMultipleRecipientsCaption": "Pague a vários endereços numa transação",
+  "sendCoinsInsteadCaption": "Escolha as moedas a gastar",
+  "sendUseThisFee": "Usar esta taxa",
+  "sendAvailableAmount": "{amount} disponíveis",
+  "sendToRecipient": "Para {recipient}",
+  "sendNext": "Seguinte"
 }

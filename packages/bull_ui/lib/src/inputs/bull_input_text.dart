@@ -44,6 +44,8 @@ class BullInputText extends StatefulWidget {
     this.smartDashesType,
     this.style,
     this.hideBorder = false,
+    this.filled = true,
+    this.textAlign = TextAlign.left,
     this.maxLines,
     this.minLines,
     this.fixedPrefix,
@@ -147,6 +149,13 @@ class BullInputText extends StatefulWidget {
   /// Hides the border when true.
   final bool hideBorder;
 
+  /// False drops the card fill, for a value set directly on the page such as
+  /// a hero number.
+  final bool filled;
+
+  /// Alignment of the typed text.
+  final TextAlign textAlign;
+
   /// A fixed, non-editable prefix shown inside the field.
   final String? fixedPrefix;
 
@@ -244,7 +253,7 @@ class _BullInputTextState extends State<BullInputText> {
       onTap: () => widget.onEnter?.call(),
       onSubmitted: widget.onDone,
       onEditingComplete: widget.onEditingComplete,
-      textAlign: TextAlign.left,
+      textAlign: widget.textAlign,
       textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
         hintText: semanticLabel == null ? placeholder : null,
@@ -310,8 +319,9 @@ class _BullInputTextState extends State<BullInputText> {
         focusedBorder: _getBorder(context),
         disabledBorder: _getBorder(context),
         contentPadding: const EdgeInsets.all(16),
-        filled: true,
-        fillColor: colors.surface,
+        filled: widget.filled,
+        // Fields share the card white (prototype `.field`).
+        fillColor: colors.cardBackground,
       ),
     );
     return Semantics(

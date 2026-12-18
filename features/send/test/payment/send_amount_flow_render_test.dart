@@ -180,13 +180,13 @@ void main() {
           expect(
             tester
                 .widgetList<BullButton>(find.byType(BullButton))
-                .singleWhere((button) => button.label == 'Continue')
+                .singleWhere((button) => button.label == 'Next')
                 .disabled,
             isTrue,
           );
         }
         if (name == 'send-list') {
-          await tester.tap(find.byTooltip('Currency: Bitcoin'));
+          await tester.tap(find.bySemanticsLabel('Currency: Bitcoin'));
           await tester.pumpAndSettle();
         }
         if (name == 'multi-list') {

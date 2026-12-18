@@ -61,5 +61,19 @@
   "receiveErrorNoteNotSaved": "无法保存您的备注。请重试。",
   "receiveErrorAddressUnavailable": "无法准备接收地址。请重试。",
   "receiveErrorBroadcastOriginal": "我们无法广播该交易。请检查您的网络连接并重试。",
-  "copiedToClipboard": "已复制到剪贴板"
+  "copiedToClipboard": "已复制到剪贴板",
+  "receiveMoreOptions": "更多选项",
+  "detailsShare": "分享",
+  "detailsViewInExplorer": "在浏览器中查看",
+  "receiveCopyAddress": "复制地址",
+  "receiveCopyInvoice": "复制发票",
+  "receiveAmountPrompt": "您想收多少？",
+  "receiveAddressNumber": "地址 #{index}",
+  "receiveFewerOptions": "收起选项",
+  "receiveEdit": "编辑",
+  "receiveSwapId": "兑换 ID",
+  "receiveAddAmount": "添加金额",
+  "receiveRequestAmount": "请求金额",
+  "receiveDone": "完成",
+  "receiveQrCode": "二维码"
 }

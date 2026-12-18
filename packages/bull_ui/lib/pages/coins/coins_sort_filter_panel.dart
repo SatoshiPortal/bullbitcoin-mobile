@@ -9,6 +9,7 @@ typedef CoinsSortFilterChoice = ({
 
 typedef CoinsSortFilterCopy = ({
   String title,
+  String sort,
   List<String> sorts,
   String keychain,
   List<String> keychains,
@@ -62,32 +63,29 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colors.outlineVariant,
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+          // The sheet draws the grab handle.
+          // Prototype `wa-coin-filter .h2`: the display face at 30.
           Text(
             copy.title,
-            style: context.bullType.body.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.text,
-            ),
+            style: context.bullType.sheetTitle.copyWith(color: colors.text),
           ),
           const SizedBox(height: 16),
 
-          _sortGrid(context),
+          // Prototype `wa-coin-filter`: four short options in one segment.
+          _sectionLabel(context, copy.sort),
+          BullSegmented(
+            outlined: true,
+            items: copy.sorts.toSet(),
+            initialValue: copy.sorts[_sort],
+            onSelected: (value) =>
+                setState(() => _sort = copy.sorts.indexOf(value)),
+          ),
           const SizedBox(height: 20),
 
           if (widget.showKeychain) ...[
             _sectionLabel(context, copy.keychain),
             BullSegmented(
+              outlined: true,
               items: copy.keychains.toSet(),
               initialValue: copy.keychains[_keychain],
               onSelected: (value) =>
@@ -97,6 +95,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
           ],
           _sectionLabel(context, copy.frozen),
           BullSegmented(
+            outlined: true,
             items: copy.frozenStates.toSet(),
             initialValue: copy.frozenStates[_frozen],
             onSelected: (value) =>
@@ -127,6 +126,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
               Expanded(
                 child: BullButton.secondary(
                   label: copy.reset,
+                  uppercase: true,
                   onPressed: () {
                     widget.onReset();
                   },
@@ -136,6 +136,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
               Expanded(
                 child: BullButton.primary(
                   label: copy.apply,
+                  uppercase: true,
                   onPressed: () {
                     widget.onApply((
                       sort: _sort,
@@ -158,68 +159,11 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text.toUpperCase(),
+        // Prototype `.sec`.
         style: context.bullType.caption.copyWith(
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
           color: context.bull.textMuted,
-        ),
-      ),
-    );
-  }
-
-  Widget _sortGrid(BuildContext context) {
-    final options = widget.copy.sorts;
-    return Column(
-      children: [
-        for (var row = 0; row < 2; row++) ...[
-          if (row > 0) const SizedBox(height: 8),
-          Row(
-            children: [
-              for (var col = 0; col < 2; col++) ...[
-                if (col > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _sortButton(
-                    context,
-                    row * 2 + col,
-                    options[row * 2 + col],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _sortButton(BuildContext context, int sort, String label) {
-    final colors = context.bull;
-    final active = _sort == sort;
-    return GestureDetector(
-      onTap: () => setState(() => _sort = sort),
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: active
-              ? colors.primary.withValues(alpha: 0.08)
-              : colors.transparent,
-          borderRadius: BorderRadius.circular(context.bullShapes.button),
-          border: Border.all(
-            color: active ? colors.primary : colors.outlineVariant,
-            width: active ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: context.bullType.caption.copyWith(
-            color: active ? colors.primary : colors.text,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-          ),
         ),
       ),
     );

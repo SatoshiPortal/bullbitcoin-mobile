@@ -55,9 +55,11 @@ void main() {
       await tester.pumpWidget(app([first, invalid], multi: true));
       expect(find.text('Primary editor'), findsNothing);
       expect(find.byType(AddressViewer), findsOneWidget);
-      expect(find.text('Recipient 2 address'), findsOneWidget);
-      expect(find.text('Paste'), findsOneWidget);
-      expect(find.text('Scan'), findsOneWidget);
+      // Prototype `s-multi`: each recipient under its own section label.
+      expect(find.text('RECIPIENT 1'), findsOneWidget);
+      expect(find.text('RECIPIENT 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+      expect(find.bySemanticsLabel('Scan'), findsOneWidget);
       expect(find.byTooltip('Remove Recipient'), findsOneWidget);
     },
   );
@@ -75,10 +77,11 @@ void main() {
     await tester.pumpWidget(app([first, second], multi: true));
     final remove = find.byTooltip('Remove Recipient');
     expect(remove, findsOneWidget);
-    final button = find.byWidgetPredicate(
-      (widget) => widget is IconButton && widget.tooltip == 'Remove Recipient',
-    );
-    expect(tester.getSize(button), const Size(48, 48));
+    // Shows only "Remove"; the control is still named for its recipient.
+    expect(find.text('REMOVE'), findsOneWidget);
+    final size = tester.getSize(remove);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
   });
 
   testWidgets('single mode keeps the primary editor', (tester) async {

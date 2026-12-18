@@ -4316,5 +4316,8 @@
   "torSettingsDescUnknown": "Tor status determine karne mein asmarth. Ensure karo ki Orbot install hai aur chal raha hai.",
   "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
   "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
-  "walletTypeWatchOnly": "Sirf Dekhne Wala"
+  "walletTypeWatchOnly": "Sirf Dekhne Wala",
+  "walletDetailLiquidNote": "Kharch ke liye. Apni bachat bitcoin mein rakhein.",
+  "walletDetailLiquidWhy": "Kyon?",
+  "walletDetailConsolidationHint": "Bahut zyada outputs wallet ko asthir kar sakte hain."
 }

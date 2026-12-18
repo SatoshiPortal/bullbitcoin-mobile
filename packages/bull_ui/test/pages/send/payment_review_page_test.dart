@@ -20,8 +20,6 @@ void main() {
           ),
           home: PaymentReviewPage(
             title: 'Send',
-            stepLabels: const ['Recipient', 'Amount', 'Confirm'],
-            stepSemanticLabel: (i, text) => text,
             hero: const BullAmountHero(
               amount: '50,000',
               unit: 'SATS',

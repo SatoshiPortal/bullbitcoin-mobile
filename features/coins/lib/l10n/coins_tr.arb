@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Tutar: Yüksekten Düşüğe",
+  "coinsSort": "Sırala",
+  "coinsSortAmountDesc": "En büyük",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Tutar: Düşükten Yükseğe",
+  "coinsSortAmountAsc": "En küçük",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Tarih: En Yeni",
+  "coinsSortDateNew": "En yeni",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Tarih: En Eski",
+  "coinsSortDateOld": "En eski",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Dondurma durumu",
+  "coinsFrozenStatus": "Durum",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Dondurulan coin'ler cüzdanınızda kalır ancak siz çözene kadar harcamanın dışında tutulur.",
+  "coinsFreezeConfirmBody": "Dondurulan coinler gönderirken kullanılmaz. İstediğiniz zaman çözebilirsiniz.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Dondurmak için bir coin'i kaydırın · seçmek için uzun basın",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Seçmek için coinlere dokunun, ardından bir işlem seçin",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Coin'leriniz yüklenemedi. Yeniden denemek için aşağı çekip yenileyin.",
   "@coinsErrorLoadFailed": {

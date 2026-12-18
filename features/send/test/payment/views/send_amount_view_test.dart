@@ -22,7 +22,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountUnitToggle,
         BullAmountInput,
         BullButton,
-        BullFieldAction,
+        BullInlineTextButton,
         BullDropdown,
         BullSettingsEntryTile,
         BullSwitch,
@@ -81,7 +81,9 @@ void main() {
           ),
         ),
       );
-      final action = find.widgetWithText(BullButton, 'Continue');
+      final action = find.byWidgetPredicate(
+        (w) => w is BullButton && w.label == 'Next',
+      );
       expect(tester.widget<BullButton>(action).disabled, isTrue);
       await tester.tap(action, warnIfMissed: false);
       verifyNever(() => cubit.onAmountConfirmed());
@@ -252,10 +254,10 @@ void main() {
       expect(find.byType(BullAmountInput), findsNothing);
       expect(find.text('MAX'), findsNothing);
       final button = tester.widget<BullButton>(
-        find.widgetWithText(BullButton, 'Continue'),
+        find.byWidgetPredicate((w) => w is BullButton && w.label == 'Next'),
       );
       expect(button.disabled, isFalse);
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('NEXT'));
       verify(() => cubit.onAmountConfirmed()).called(1);
       verifyNever(
         () => cubit.amountChanged(
@@ -330,17 +332,16 @@ void main() {
     expect(find.text('MAX'), findsOneWidget);
     expect(find.text('Add Recipient'), findsNothing);
     expect(find.text('Send remaining balance'), findsNothing);
+    expect(find.textContaining('Selected coins'), findsOneWidget);
+    // Selected coins fix the wallet: From shows it but does not open.
     expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is RichText &&
-            widget.text.toPlainText().contains('Selected coins'),
-      ),
-      findsOneWidget,
+      tester
+          .widget<BullDropdown<String>>(find.byType(BullDropdown<String>))
+          .onChanged,
+      isNull,
     );
-    expect(find.byType(BullDropdown<String>), findsNothing);
 
-    await tester.tap(find.widgetWithText(BullFieldAction, 'MAX'));
+    await tester.tap(find.widgetWithText(BullInlineTextButton, 'MAX'));
     verify(() => cubit.amountChanged(amount: null, isMax: true)).called(1);
   });
 
@@ -450,7 +451,7 @@ void main() {
     ).called(1);
     final continueButton = tester
         .widgetList<BullButton>(find.byType(BullButton))
-        .singleWhere((button) => button.label == 'Continue');
+        .singleWhere((button) => button.label == 'Next');
     expect(continueButton.disabled, isFalse);
     await tester.tap(find.byWidget(continueButton));
     await tester.pump();
@@ -513,13 +514,7 @@ void main() {
           .value,
       selectedWallet.id,
     );
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is RichText && widget.text.toPlainText().contains('Balance'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('available'), findsOneWidget);
   });
 
   testWidgets('renders a single remainder recipient with the MAX UI', (
@@ -590,7 +585,7 @@ void main() {
     expect(find.text('Send remaining balance'), findsNothing);
 
     expect(
-      tester.getSemantics(find.widgetWithText(BullFieldAction, 'MAX')),
+      tester.getSemantics(find.widgetWithText(BullInlineTextButton, 'MAX')),
       matchesSemantics(
         label: 'MAX',
         isButton: true,
@@ -598,11 +593,12 @@ void main() {
         isEnabled: true,
         hasTapAction: true,
         isFocusable: true,
+        hasFocusAction: true,
         hasToggledState: true,
         isToggled: true,
       ),
     );
-    await tester.tap(find.widgetWithText(BullFieldAction, 'MAX'));
+    await tester.tap(find.widgetWithText(BullInlineTextButton, 'MAX'));
     verify(() => cubit.amountChanged(amount: '999000', isMax: false)).called(1);
   });
 
@@ -678,7 +674,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('≈ 20.00 USD'), findsOneWidget);
-    expect(find.text('Rest goes to'), findsOneWidget);
+    expect(find.text('REST GOES TO'), findsOneWidget);
     expect(find.byType(BullDropdown<int>), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
     expect(find.byType(Radio<int>), findsNothing);
@@ -841,7 +837,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Rest goes to'), findsOneWidget);
+      expect(find.text('REST GOES TO'), findsOneWidget);
       expect(find.byType(BullDropdown<int>), findsOneWidget);
       expect(find.byType(Radio<int>), findsNothing);
       expect(find.byType(Switch), findsNothing);

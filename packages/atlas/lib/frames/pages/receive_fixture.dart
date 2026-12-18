@@ -240,8 +240,11 @@ class ReceiveSettingsSheetFixture extends StatefulWidget {
     required this.onNewAddress,
     required this.showPayjoin,
     required this.onOpenPayjoinSettings,
+    this.inline = false,
   });
 
+  /// Drawn inside the QR page's "More options", as the app does.
+  final bool inline;
   final String note;
   final ValueChanged<String> onMessageChanged;
   final String? address;
@@ -286,6 +289,7 @@ class _ReceiveSettingsSheetFixtureState
   Widget build(BuildContext context) {
     final payjoin = widget.showPayjoin ? AtlasPayjoinScope.of(context) : null;
     return ReceiveAdvancedSettingsSheet(
+      inline: widget.inline,
       title: 'Advanced settings',
       onClose: () => Navigator.of(context).pop(),
       messageLabel: 'Message to the recipient',
@@ -312,6 +316,15 @@ class _ReceiveSettingsSheetFixtureState
               onLongPress: widget.onOpenPayjoinSettings,
             ),
       newAddress: switch (_address) {
+        final _? when widget.inline => ReceiveAddressNumberRow(
+          title: 'Address #1',
+          path: "m/84'/0'/0'/0/1",
+          newAddressLabel: 'New address',
+          onNewAddress: () {
+            setState(() => _address = widget.onNewAddress?.call());
+            showReceiveCopiedMessage(context, 'New address');
+          },
+        ),
         final address? => ReceiveNewAddressTile(
           title: 'New address',
           address: StringFormatting.truncateMiddle(address),
@@ -330,20 +343,6 @@ void copyReceiveFixture(BuildContext context, String value) {
   Clipboard.setData(ClipboardData(text: value));
   showReceiveCopiedMessage(context, _copied);
 }
-
-void showReceiveFixtureQr(
-  BuildContext context, {
-  required String data,
-  required String caption,
-}) => ReceiveEnlargedQrPage.show(
-  context,
-  builder: (dialogContext) => ReceiveEnlargedQrPage(
-    data: data,
-    caption: caption,
-    closeLabel: 'Close',
-    onClose: () => Navigator.of(dialogContext).pop(),
-  ),
-);
 
 class ReceiveOnchainFixture extends StatefulWidget {
   const ReceiveOnchainFixture({super.key, required this.liquid});
@@ -439,35 +438,22 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
         allowsPayjoin && AtlasPayjoinScope.of(context).receiveEnabled;
     final payload = _payload(address, payjoinEnabled: payjoin);
     void copyAddress() => copyReceiveFixture(context, payload);
-    void openAddress() => ReceiveAddressDetailDialog.show(
+    // As the app: a tap on the address opens it with its copy, link,
+    // explorer and share actions, like transaction details.
+    void openAddress() => ReceiveAddressSheet.show(
       context,
-      builder: (dialogContext) {
-        void copyAndClose(String value) {
-          Navigator.of(dialogContext).pop();
-          copyReceiveFixture(context, value);
-        }
-
-        return ReceiveAddressDetailDialog(
-          data: address,
-          clipboardText: payload,
-          copy: const (
-            title: 'Address',
-            addressTab: 'Address',
-            paymentUriTab: 'Payment URI',
-            copy: 'Tap to copy',
-            copyLink: 'Copy link',
-            viewInExplorer: 'View in explorer',
-          ),
-          getExplorerUrl: () async =>
-              'https://explorer.example.invalid/${liquid ? 'liquid/' : ''}address/$address',
-          onCopy: copyAndClose,
-          onCopyLink: copyAndClose,
-          onOpenLink: (_) {
-            // Simulate leaving the dialog without launching an external app.
-            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-          },
-        );
-      },
+      // Simulated: the atlas never launches an external app.
+      builder: (sheetContext) => ReceiveAddressSheet(
+        title: 'Address',
+        address: address,
+        copyLabel: 'Copy address',
+        copiedMessage: _copied,
+        request: payload,
+        shareLabel: 'Share',
+        onShare: () => Navigator.of(sheetContext).pop(),
+        explorerLabel: 'View in explorer',
+        onExplorer: () => Navigator.of(sheetContext).pop(),
+      ),
     );
 
     String displayQrData() => _amountValid && _amountConfirmed
@@ -482,7 +468,7 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
       child: ReceiveQrPage(
         isLightning: false,
         qrPayload: displayQrData(),
-        enlargeLabel: 'Enlarge the QR code',
+        qrLabel: 'QR code',
         addressLabel: 'Address',
         addressText: address,
         copyAddressLabel: 'Copy',
@@ -494,33 +480,43 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
         ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        onEnlarge: !_amountValid
-            ? null
-            : () => ReceiveEnlargedQrPage.show(
-                context,
-                builder: (dialogContext) => ListenableBuilder(
-                  listenable: _confirmedSats,
-                  builder: (_, _) => ReceiveEnlargedQrPage(
-                    data: displayQrData(),
-                    caption:
-                        '${demoWallet(wallet.walletId)?.title ?? (liquid ? 'Instant payments' : 'Secure Bitcoin')} · ${StringFormatting.truncateMiddle(address)}',
-                    closeLabel: 'Close',
-                    onClose: () => Navigator.of(dialogContext).pop(),
+        // As the app: the amount and the settings fold under "More
+        // options" (prototype `r-btc-more`).
+        openAddressLabel: 'Address',
+        moreOptionsLabel: 'More options',
+        fewerOptionsLabel: 'Fewer options',
+        amountInput: ListenableBuilder(
+          listenable: _confirmedSats,
+          builder: (context, _) => ReceiveAmountRequestRow(
+            sats: _confirmedSats.value,
+            addLabel: 'Add amount',
+            optionalLabel: 'Optional',
+            editLabel: 'Edit',
+            onTap: () => ReceiveAmountRequestSheet.show(
+              context,
+              child: Builder(
+                builder: (sheetContext) => ReceiveAmountRequestSheet(
+                  title: 'Request an amount',
+                  amountInput: ReceiveAmountField(
+                    controller: _amount,
+                    readOnly: false,
+                    isLiquid: liquid,
+                    framed: true,
+                    emptyEquivalent: 'Optional',
+                    defaultCurrencyCode: 'USD',
+                    currencies: receiveQuotes,
+                    onEntryChanged: _updateAmount,
+                    showCurrencyMenu: false,
                   ),
+                  doneLabel: 'Done',
+                  onDone: () => Navigator.of(sheetContext).pop(),
                 ),
               ),
-        amountLabel: 'Amount',
-        amountInput: ReceiveAmountField(
-          controller: _amount,
-          readOnly: false,
-          isLiquid: liquid,
-          framed: true,
-          emptyEquivalent: 'Optional',
-          defaultCurrencyCode: 'USD',
-          currencies: receiveQuotes,
-          onEntryChanged: _updateAmount,
+            ),
+          ),
         ),
-        advancedSettings: ReceiveSettingsFixture(
+        advancedSettings: ReceiveSettingsSheetFixture(
+          inline: true,
           note: _note,
           onMessageChanged: (message) => setState(() => _note = message),
           address: address,
@@ -529,6 +525,8 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
             return selectedAddress();
           },
           showPayjoin: allowsPayjoin,
+          onOpenPayjoinSettings: () =>
+              AtlasLink.open(context, 'settings-payjoin'),
         ),
       ),
     );

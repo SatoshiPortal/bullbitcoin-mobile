@@ -6,7 +6,6 @@ import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
 
 class ReceiveLightningQrFrame extends StatelessWidget {
   const ReceiveLightningQrFrame({required this.entry, super.key});
@@ -46,7 +45,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
       child: ReceiveQrPage(
         isLightning: true,
         qrPayload: payload,
-        enlargeLabel: 'Enlarge the QR code',
+        qrLabel: 'QR code',
         addressLabel: 'Invoice',
         addressText: payload,
         warningId: '$_reference:${draft.sats}:$totalFee',
@@ -82,12 +81,6 @@ class ReceiveLightningQrFrame extends StatelessWidget {
           clipboardText: payload,
         ),
         onCopyAddress: () => copyReceiveFixture(context, payload),
-        onEnlarge: () => showReceiveFixtureQr(
-          context,
-          data: payload,
-          caption: 'Lightning invoice · ${FormatAmount.sats(draft.sats)}',
-        ),
-        amountLabel: 'Amount',
         invoice: ReceiveInvoiceData(
           amount: receiveFixtureAmount(draft.sats),
           amountLabel: 'Amount',

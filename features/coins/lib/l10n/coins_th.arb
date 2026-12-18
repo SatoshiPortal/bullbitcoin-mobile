@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "จำนวน: มากไปน้อย",
+  "coinsSort": "เรียงลำดับ",
+  "coinsSortAmountDesc": "มากสุด",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "จำนวน: น้อยไปมาก",
+  "coinsSortAmountAsc": "น้อยสุด",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "วันที่: ใหม่สุด",
+  "coinsSortDateNew": "ใหม่สุด",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "วันที่: เก่าสุด",
+  "coinsSortDateOld": "เก่าสุด",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "สถานะการแช่แข็ง",
+  "coinsFrozenStatus": "สถานะ",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "เหรียญที่ถูกแช่แข็งจะยังอยู่ในกระเป๋าเงินของคุณ แต่จะถูกกันออกจากการใช้จ่ายจนกว่าคุณจะยกเลิกการแช่แข็ง",
+  "coinsFreezeConfirmBody": "เหรียญที่ถูกแช่แข็งจะไม่ถูกใช้เมื่อส่ง ยกเลิกการแช่แข็งได้ทุกเมื่อ",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "ปัดที่เหรียญเพื่อแช่แข็ง · กดค้างเพื่อเลือก",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "แตะเหรียญเพื่อเลือก แล้วเลือกการดำเนินการ",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "ไม่สามารถโหลดเหรียญของคุณได้ ดึงลงเพื่อรีเฟรชและลองอีกครั้ง",
   "@coinsErrorLoadFailed": {

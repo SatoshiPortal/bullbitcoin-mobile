@@ -197,10 +197,10 @@ class _BullSnackBarContent extends StatelessWidget {
             onTap: onAction,
             child: Text(
               actionLabel!,
-              // Error reads as a warm red on both the light and the dark toast.
+              // Ink, as the message: bold sets it apart, not colour.
               style: context.bullType.body
                   .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(color: colors.error, fontWeight: FontWeight.w700),
+                  .copyWith(color: colors.text, fontWeight: FontWeight.w700),
             ),
           ),
         ],

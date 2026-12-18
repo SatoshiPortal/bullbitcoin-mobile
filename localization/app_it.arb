@@ -1817,5 +1817,8 @@
   "receiveVerifyBitbox": "Verifica sul BitBox",
   "receiveFeeDetails": "Dettagli delle commissioni",
   "walletWarningSwapServerUnreachable": "Impossibile connettersi a Boltz",
-  "walletWarningSwapServerAction": "Tocca per configurare"
+  "walletWarningSwapServerAction": "Tocca per configurare",
+  "walletDetailLiquidNote": "Per le spese. Tieni i tuoi risparmi in bitcoin.",
+  "walletDetailLiquidWhy": "Perché?",
+  "walletDetailConsolidationHint": "Troppi output possono rendere instabile il portafoglio."
 }

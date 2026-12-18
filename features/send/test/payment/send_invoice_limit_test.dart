@@ -100,7 +100,9 @@ void main() {
         final loc = SendLocalizations.of(tester.element(find.byType(SendView)));
         final error = find.text(message(loc));
         final recipient = find.byType(BullPaymentDestinationInput);
-        final next = find.widgetWithText(BullButton, loc.sendContinue);
+        final next = find.byWidgetPredicate(
+          (w) => w is BullButton && w.label == loc.sendContinue,
+        );
         final initialFooter = tester.getRect(next);
         expect(error, findsNothing);
 

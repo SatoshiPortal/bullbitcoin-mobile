@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Сумма: по убыванию",
+  "coinsSort": "Сортировка",
+  "coinsSortAmountDesc": "Крупные",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Сумма: по возрастанию",
+  "coinsSortAmountAsc": "Мелкие",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Дата: сначала новые",
+  "coinsSortDateNew": "Новые",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Дата: сначала старые",
+  "coinsSortDateOld": "Старые",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -105,7 +106,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Статус заморозки",
+  "coinsFrozenStatus": "Статус",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Замороженные монеты остаются в кошельке, но исключаются из расходования, пока вы их не разморозите.",
+  "coinsFreezeConfirmBody": "Замороженные монеты не используются при отправке. Разморозить их можно в любой момент.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Проведите по монете, чтобы заморозить · удерживайте, чтобы выбрать",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Нажмите на монеты, чтобы выбрать их, затем выберите действие",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Не удалось загрузить ваши монеты. Потяните вниз для обновления, чтобы повторить попытку.",
   "@coinsErrorLoadFailed": {

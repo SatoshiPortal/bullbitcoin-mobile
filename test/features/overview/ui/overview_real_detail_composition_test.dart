@@ -317,17 +317,25 @@ void main() {
         return;
       }
       expect(route.name, WalletRoute.walletDetail.name);
-      expect(find.text('Savings'), findsOneWidget);
+      expect(find.text('SAVINGS'), findsOneWidget);
       expect(historyIds.toSet(), {key.id});
       expect(find.byType(WalletDetailBalanceCard), findsOneWidget);
-      expect(find.byType(EyeToggle), findsOneWidget);
-      expect(find.byType(TxsSyncingIndicator), findsOneWidget);
+      expect(find.byType(EyeToggle), findsNothing);
       final card = tester.widget<WalletDetailBalanceCard>(
         find.byType(WalletDetailBalanceCard),
       );
-      expect(card.isLiquid, scenario == 'liquid-watch');
-      expect(card.signsLocally, scenario == 'bitcoin-local');
-      expect(card.watchOnly, scenario.endsWith('watch'));
+      final detail = tester.widget<WalletDetailPage>(
+        find.byType(WalletDetailPage),
+      );
+      expect(detail.fieldManual, isTrue);
+      expect(detail.wallet.isLiquid, scenario == 'liquid-watch');
+      expect(detail.wallet.watchOnly, scenario.endsWith('watch'));
+      final context = tester.element(find.byType(BullReceiveSendButtons));
+      expect(card.identityLabel, switch (scenario) {
+        'bitcoin-remote' => context.loc.walletTypeWatchSigner,
+        'bitcoin-watch' || 'liquid-watch' => context.loc.walletTypeWatchOnly,
+        _ => null,
+      });
       expect(
         tester
             .widget<WalletDetailBalanceAmount>(
@@ -343,25 +351,42 @@ void main() {
       final body = tester.widget<BullPullableBody>(
         find.byType(BullPullableBody),
       );
-      expect(body.slowPlane, same(card));
+      final hero = body.slowPlane;
+      if (hero == null) fail('Expected the wallet hero in the refresh plane');
+      expect(
+        find.descendant(of: find.byWidget(hero), matching: find.byWidget(card)),
+        findsOneWidget,
+      );
       expect(body.pinSlowPlane, isFalse);
+      expect(
+        (body.slivers[scenario == 'liquid-watch' ? 0 : 1] as SliverToBoxAdapter)
+            .child,
+        isA<TxsSyncingIndicator>().having(
+          (indicator) => indicator.fieldManual,
+          'fieldManual',
+          isTrue,
+        ),
+      );
       expect(body.slivers.last, isA<WalletDetailTxsList>());
-      final context = tester.element(find.byType(BullReceiveSendButtons));
       expect(find.text(context.loc.walletButtonReceive), findsOneWidget);
       expect(find.text(context.loc.walletButtonSend), findsOneWidget);
       if (scenario == 'liquid-watch') {
-        expect(find.byType(BullDisclosureLink), findsOneWidget);
-        expect(body.slivers, hasLength(6));
+        final link = find.textContaining(
+          context.loc.walletDetailLiquidWhy,
+          findRichText: true,
+        );
+        expect(link, findsOneWidget);
+        expect(body.slivers, hasLength(5));
         expect(
-          (body.slivers.first as SliverToBoxAdapter).child,
+          (body.slivers[2] as SliverToBoxAdapter).child,
           isA<ValueListenableBuilder<OverviewHomeState>>(),
         );
         expect(summaryIds, isEmpty);
-        final disclosure = tester.widget<BullDisclosureLink>(
-          find.byType(BullDisclosureLink),
+        final disclosure = tester.widget<WalletLiquidDisclosure>(
+          find.byType(WalletLiquidDisclosure),
         );
-        await tester.ensureVisible(find.byType(BullDisclosureLink));
-        await tester.tap(find.byType(BullDisclosureLink));
+        await tester.ensureVisible(link);
+        await tester.tap(link);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text(disclosure.title), findsOneWidget);

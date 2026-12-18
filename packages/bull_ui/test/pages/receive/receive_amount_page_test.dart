@@ -15,7 +15,11 @@ void main() {
       isSemantics(label: 'Receive', isHeader: true),
     );
     expect(find.byTooltip('Back'), findsOneWidget);
-    expect(find.text('Amount'), findsOneWidget);
+    // The prompt is a section heading above the amount.
+    expect(
+      tester.getSemantics(find.text('AMOUNT')),
+      isSemantics(label: 'AMOUNT', isHeader: true),
+    );
     expect(find.text('Min 1,000 sats · Max 1,000,000 sats'), findsOneWidget);
     expect(find.text('Arrives as L-BTC on Liquid.'), findsOneWidget);
     expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
@@ -100,7 +104,7 @@ Future<void> _pumpAmount(
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: amount,
-            framed: true,
+            hero: true,
           ),
           limits: 'Min 1,000 sats · Max 1,000,000 sats',
           limitWarning: limitWarning,

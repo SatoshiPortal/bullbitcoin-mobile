@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WalletDetailTxsList extends StatelessWidget {
-  const WalletDetailTxsList({super.key});
+  const WalletDetailTxsList({super.key, this.flat = false});
+
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,7 @@ class WalletDetailTxsList extends StatelessWidget {
             tx,
             onDetailsClosed: refreshLabels,
             walletScoped: true,
+            flat: flat,
           ),
           loadingMessage: context.loc.transactionListLoadingTransactions,
           pendingLabel: context.loc.transactionListPending,
@@ -60,11 +63,13 @@ class WalletDetailTxsList extends StatelessWidget {
                         ongoingSwaps: ongoingSwaps,
                         onDetailsClosed: refreshLabels,
                         walletScoped: true,
+                        flat: flat,
                       ),
                   ],
                 )
               : null,
           errorMessage: selected.failure?.toTranslated(context),
+          flat: flat,
         );
       },
     );

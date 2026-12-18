@@ -526,7 +526,6 @@
   "txDetailsFeeDetails": "शुल्क का विवरण",
   "txDetailsTotalFees": "कुल शुल्क",
   "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
-  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
   "transactionLabelReceiveNetworkFee": "नेटवर्क प्राप्त करने का शुल्क",
   "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
   "transactionDetailLabelTransferFee": "स्वैप शुल्क",
@@ -542,5 +541,14 @@
   "sendReviewTotalOutputs": "कुल आउटपुट",
   "sendReviewInput": "इनपुट {number}",
   "sendReviewOutput": "आउटपुट {number}",
-  "sendReviewChange": "वापसी राशि"
+  "sendReviewChange": "वापसी राशि",
+  "sendToOneOfMyWallets": "मेरे किसी वॉलेट में भेजें",
+  "sendAdvancedSettingsSummary": "नेटवर्क शुल्क, Replace-by-fee, कई प्राप्तकर्ता, कॉइन",
+  "sendAdvancedSettingsSummaryAmount": "नेटवर्क शुल्क, Replace-by-fee, कॉइन",
+  "sendMultipleRecipientsCaption": "एक लेनदेन में कई पतों पर भुगतान करें",
+  "sendCoinsInsteadCaption": "खर्च करने के लिए कॉइन चुनें",
+  "sendUseThisFee": "यह शुल्क इस्तेमाल करें",
+  "sendAvailableAmount": "{amount} उपलब्ध",
+  "sendToRecipient": "{recipient} को",
+  "sendNext": "आगे"
 }

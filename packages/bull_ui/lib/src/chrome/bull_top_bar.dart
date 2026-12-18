@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
@@ -71,11 +74,11 @@ class BullTopBar extends StatelessWidget {
       minimumSize: const Size.square(48),
       padding: const EdgeInsets.all(12),
     );
-    return Container(
+    Widget bar(double bottomGap) => Container(
       color: color,
-      padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
+      padding: EdgeInsets.only(bottom: bottomGap, left: 8, right: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (onBack != null)
             IconButton(
@@ -89,29 +92,37 @@ class BullTopBar extends StatelessWidget {
           else if (onAction != null || trailing != null)
             const SizedBox(width: 48),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.only(bottom: 8),
-              alignment: Alignment.bottomCenter,
-              child:
-                  titleWidget ??
-                  // Field Manual bar title: small, bold, tracked uppercase;
-                  // screen readers keep the original casing.
-                  Semantics(
-                    header: true,
-                    label: title,
-                    child: ExcludeSemantics(
-                      child: Text(
-                        title.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.bullType.caption.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                          color: colors.text,
+            // A 48 dp minimum slot centers the title on the 48 dp icon buttons
+            // at any text scale. Aligning on the row's bottom edge instead puts
+            // the caption line half below the icons' center.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              // heightFactor keeps the slot shrink-wrapped to its title: a
+              // taller custom titleWidget grows the bar, and the centre still
+              // lines it up with the icons.
+              child: Center(
+                heightFactor: 1,
+                child:
+                    titleWidget ??
+                    // Field Manual bar title: small, bold, tracked uppercase;
+                    // screen readers keep the original casing.
+                    Semantics(
+                      header: true,
+                      label: title,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          title.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.bullType.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.4,
+                            color: colors.text,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+              ),
             ),
           ),
           if (trailing != null)
@@ -152,5 +163,31 @@ class BullTopBar extends StatelessWidget {
         ],
       ),
     );
+
+    // An AppBar's flexibleSpace spans the status-bar inset as well as the
+    // toolbar, so a bar anchored at its top draws the controls under the
+    // status bar. Keep the content in the toolbar band below the inset and
+    // stack it against the bottom, where the page content begins.
+    return SafeArea(
+      bottom: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Align(
+          alignment: Alignment.bottomCenter,
+          child: bar(_bottomGapWithin(constraints)),
+        ),
+      ),
+    );
   }
+
+  /// Gap kept under the controls: [BullSizes.touchTarget] of content plus an
+  /// 8 dp gap fills the standard 56 dp toolbar band. A shorter band (the
+  /// [BullSizes.topBar] shell bar is 52 dp) gives up the gap instead of
+  /// pushing the controls up under the status-bar inset.
+  double _bottomGapWithin(BoxConstraints constraints) {
+    if (!constraints.hasBoundedHeight) return _bottomGap;
+    final free = constraints.maxHeight - BullSizes.touchTarget;
+    return math.min(_bottomGap, math.max(0, free));
+  }
+
+  static const double _bottomGap = 8;
 }

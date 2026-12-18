@@ -1170,5 +1170,8 @@
   "networkFeatureUnavailable": "Kipengele hiki hakipatikani kwenye mtandao uliochaguliwa.",
   "sendPayjoinSpendPaused": "Malipo haya ya Payjoin yamesitishwa kwa sababu pochi haiwezi kuendelea kwa usalama. Ingizo zake zinabaki zimehifadhiwa. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu pendekezo hili tena likiwa bado halali. Ikiwa limeisha muda, angalia malipo kwenye Miamala kabla ya kuchukua hatua zaidi.",
   "walletSpendAwaitingObservation": "Matumizi hayapatikani hadi pochi hii isawazishwe na ione malipo yake ya awali kwenye mtandao. Sasisha pochi au tumia Changanua miamala inayokosekana, kisha ujaribu tena.",
-  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi."
+  "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
+  "walletDetailLiquidNote": "Kwa matumizi. Weka akiba yako katika bitcoin.",
+  "walletDetailLiquidWhy": "Kwa nini?",
+  "walletDetailConsolidationHint": "Matokeo mengi sana yanaweza kufanya pochi isifanye kazi kwa uthabiti."
 }

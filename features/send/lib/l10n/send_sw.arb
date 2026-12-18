@@ -177,7 +177,6 @@
   "txDetailsFeeDetails": "Maelezo ya ada",
   "txDetailsTotalFees": "Jumla ya ada",
   "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
-  "txDetailsLockupNetworkFee": "Ada ya mtandao ya kufunga fedha",
   "transactionLabelReceiveNetworkFee": "Ada ya Mtandao ya Kupokea",
   "transactionLabelServerNetworkFees": "Ada za Mtandao za Seva",
   "transactionDetailLabelTransferFee": "Ada ya Swap",
@@ -193,5 +192,14 @@
   "sendReviewTotalOutputs": "Jumla ya matokeo",
   "sendReviewInput": "Ingizo {number}",
   "sendReviewOutput": "Tokeo {number}",
-  "sendReviewChange": "Chenji"
+  "sendReviewChange": "Chenji",
+  "sendToOneOfMyWallets": "Tuma kwenye moja ya pochi zangu",
+  "sendAdvancedSettingsSummary": "Ada ya mtandao, Replace-by-fee, wapokeaji wengi, sarafu",
+  "sendAdvancedSettingsSummaryAmount": "Ada ya mtandao, Replace-by-fee, sarafu",
+  "sendMultipleRecipientsCaption": "Lipa anwani kadhaa kwa muamala mmoja",
+  "sendCoinsInsteadCaption": "Chagua sarafu za kutumia",
+  "sendUseThisFee": "Tumia ada hii",
+  "sendAvailableAmount": "{amount} zinapatikana",
+  "sendToRecipient": "Kwa {recipient}",
+  "sendNext": "Endelea"
 }

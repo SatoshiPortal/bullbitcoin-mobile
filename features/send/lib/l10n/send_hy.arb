@@ -177,7 +177,6 @@
   "txDetailsFeeDetails": "Միջնորդավճարների մանրամասներ",
   "txDetailsTotalFees": "Ընդհանուր վճարներ",
   "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
-  "txDetailsLockupNetworkFee": "Կողպման ցանցային վճար",
   "transactionLabelReceiveNetworkFee": "Ստացման ցանցի վճար",
   "transactionLabelServerNetworkFees": "Սերվերի ցանցի վճարներ",
   "transactionDetailLabelTransferFee": "Փոխանակման վճար",
@@ -193,5 +192,14 @@
   "sendReviewTotalOutputs": "Ելքերի ընդհանուր գումար",
   "sendReviewInput": "Մուտք {number}",
   "sendReviewOutput": "Ելք {number}",
-  "sendReviewChange": "Մանրադրամ"
+  "sendReviewChange": "Մանրադրամ",
+  "sendToOneOfMyWallets": "Ուղարկել իմ դրամապանակներից մեկին",
+  "sendAdvancedSettingsSummary": "Ցանցի վճար, Replace-by-fee, մի քանի ստացող, մետաղադրամներ",
+  "sendAdvancedSettingsSummaryAmount": "Ցանցի վճար, Replace-by-fee, մետաղադրամներ",
+  "sendMultipleRecipientsCaption": "Վճարել մի քանի հասցեի մեկ գործարքով",
+  "sendCoinsInsteadCaption": "Ընտրեք ծախսվող մետաղադրամները",
+  "sendUseThisFee": "Օգտագործել այս վճարը",
+  "sendAvailableAmount": "{amount} հասանելի",
+  "sendToRecipient": "{recipient}-ին",
+  "sendNext": "Հաջորդը"
 }

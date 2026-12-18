@@ -46,7 +46,7 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(BullQrCode), findsNothing);
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.bySemanticsLabel('Retry'));
       verify(() => bloc.add(const ReceiveAddressRetried())).called(1);
     });
   }

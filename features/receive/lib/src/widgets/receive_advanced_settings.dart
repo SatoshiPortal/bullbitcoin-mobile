@@ -8,11 +8,20 @@ import 'package:receive/src/widgets/receive_address_verification.dart';
 import 'package:receive/src/widgets/receive_payjoin_toggle_button.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sync/sync.dart' show Keychain;
 
 class ReceiveAdvancedSettingsLink extends StatelessWidget {
   final void Function(BuildContext)? openPayjoinSettings;
 
-  const ReceiveAdvancedSettingsLink({super.key, this.openPayjoinSettings});
+  /// A settings row inside an already opened "More options" section, instead
+  /// of the "More options" disclosure itself.
+  final bool tile;
+
+  const ReceiveAdvancedSettingsLink({
+    super.key,
+    this.openPayjoinSettings,
+    this.tile = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +38,11 @@ class ReceiveAdvancedSettingsLink extends StatelessWidget {
         .where((item) => item.isNotEmpty)
         .join(' · ');
     return ReceiveAdvancedSettingsTile(
-      label: context.loc.receiveAdvancedSettings,
+      label: tile
+          ? context.loc.receiveAdvancedSettings
+          : context.loc.receiveMoreOptions,
       summary: summary,
+      link: !tile,
       onPressed: () => ReceiveAdvancedSettings.show(
         context,
         openPayjoinSettings: openPayjoinSettings,
@@ -42,7 +54,16 @@ class ReceiveAdvancedSettingsLink extends StatelessWidget {
 class ReceiveAdvancedSettings extends StatefulWidget {
   final void Function(BuildContext)? openPayjoinSettings;
 
-  const ReceiveAdvancedSettings({super.key, this.openPayjoinSettings});
+  /// Drawn inside the QR page's "More options" (prototype `r-btc-more`):
+  /// no title, no wallet choice (it sits above the QR), and the address
+  /// shown by its number with a New address action.
+  final bool inline;
+
+  const ReceiveAdvancedSettings({
+    super.key,
+    this.openPayjoinSettings,
+    this.inline = false,
+  });
 
   static Future<void> show(
     BuildContext context, {
@@ -104,22 +125,27 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     }
   }
 
-  Future<void> _pickWallet(ReceiveState state) async {
-    final bloc = context.read<ReceiveBloc>();
-    await BullBottomSheet.show<void>(
-      context: context,
-      child: BullPickerSheet(
-        title: context.loc.receiveInto,
-        options: state.wallets,
-        isSelected: (wallet) => wallet.id == state.wallet?.id,
-        label: (wallet) => wallet.displayLabel(context),
-        onSelected: (sheetContext, wallet) {
-          Navigator.of(sheetContext).pop();
-          if (!bloc.isClosed && bloc.state.type == ReceiveType.bitcoin) {
-            bloc.add(ReceiveBitcoinStarted(wallet));
-          }
-        },
-      ),
+  Future<void> _pickWallet(ReceiveState state) =>
+      pickReceiveWallet(context, state);
+
+  void _newAddress() {
+    context.read<ReceiveBloc>().add(const ReceiveNewAddressGenerated());
+    BullSnackBar.show(context, message: context.loc.receiveNewAddress);
+  }
+
+  Widget _addressRow(ReceiveState state) {
+    final address = state.shownAddress;
+    final path = state.wallet?.derivationPath;
+    final chain = address?.keyChain == Keychain.internal ? '1' : '0';
+    return ReceiveAddressNumberRow(
+      title: address == null
+          ? null
+          : context.loc.receiveAddressNumber(address.index),
+      path: address == null || path == null
+          ? null
+          : '$path/$chain/${address.index}',
+      newAddressLabel: context.loc.receiveNewAddress,
+      onNewAddress: _newAddress,
     );
   }
 
@@ -127,7 +153,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
     final wallet = state.wallet;
-    final messageReadOnly = state.creatingSwap;
+    final inline = widget.inline;
     return BlocListener<ReceiveBloc, ReceiveState>(
       listenWhen: (previous, current) => previous.note != current.note,
       listener: (context, next) {
@@ -136,6 +162,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
         }
       },
       child: ReceiveAdvancedSettingsSheet(
+        inline: inline,
         title: context.loc.receiveAdvancedSettings,
         onClose: () => Navigator.of(context).pop(),
         wallet: state.advancedOptions.showWalletPicker
@@ -150,7 +177,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
         messageHint: context.loc.receiveRecipientMessageHint,
         message: _message,
         messageFocus: _messageFocus,
-        messageReadOnly: messageReadOnly,
+        messageReadOnly: state.creatingSwap,
         messageError: _messageError,
         onMessageChanged: _changeMessage,
         suggestions: _suggestions,
@@ -163,23 +190,17 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
                 },
               )
             : null,
-        newAddress: state.advancedOptions.showNewAddress
-            ? ReceiveNewAddressTile(
+        newAddress: !state.advancedOptions.showNewAddress
+            ? null
+            : inline
+            ? _addressRow(state)
+            : ReceiveNewAddressTile(
                 title: context.loc.receiveNewAddress,
                 address: StringFormatting.truncateMiddle(
                   state.addressOrInvoiceOnly,
                 ),
-                onTap: () {
-                  context.read<ReceiveBloc>().add(
-                    const ReceiveNewAddressGenerated(),
-                  );
-                  BullSnackBar.show(
-                    context,
-                    message: context.loc.receiveNewAddress,
-                  );
-                },
-              )
-            : null,
+                onTap: _newAddress,
+              ),
         verification:
             state.advancedOptions.showNewAddress &&
                 state.advancedOptions.showHardwareVerification
@@ -192,6 +213,46 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
               }
             : null,
       ),
+    );
+  }
+}
+
+/// Opens the choice of wallet that receives on Bitcoin.
+Future<void> pickReceiveWallet(BuildContext context, ReceiveState state) async {
+  final bloc = context.read<ReceiveBloc>();
+  await BullBottomSheet.show<void>(
+    context: context,
+    child: BullPickerSheet(
+      title: context.loc.receiveInto,
+      options: state.wallets,
+      isSelected: (wallet) => wallet.id == state.wallet?.id,
+      label: (wallet) => wallet.displayLabel(context),
+      onSelected: (sheetContext, wallet) {
+        Navigator.of(sheetContext).pop();
+        if (!bloc.isClosed && bloc.state.type == ReceiveType.bitcoin) {
+          bloc.add(ReceiveBitcoinStarted(wallet));
+        }
+      },
+    ),
+  );
+}
+
+/// The wallet that receives, above the QR when there is a choice (prototype
+/// `r-btc-multi`): a field that opens the wallet list.
+class ReceiveWalletPickerField extends StatelessWidget {
+  const ReceiveWalletPickerField({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<ReceiveBloc>().state;
+    final wallet = state.wallet;
+    if (!state.advancedOptions.showWalletPicker || wallet == null) {
+      return const SizedBox.shrink();
+    }
+    return ReceiveWalletField(
+      caption: context.loc.receiveInto,
+      label: wallet.displayLabel(context),
+      onPick: () => pickReceiveWallet(context, state),
     );
   }
 }

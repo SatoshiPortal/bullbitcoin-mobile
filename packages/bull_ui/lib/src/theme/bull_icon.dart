@@ -14,6 +14,7 @@ abstract final class BullIcons {
   static const IconData shoppingCart = Icons.shopping_cart;
   static const IconData payments = Icons.payments;
   static const IconData swapHoriz = Icons.swap_horiz;
+  static const IconData swapVert = Icons.swap_vert;
   static const IconData map = Icons.map;
   static const IconData settings = Icons.settings;
   static const IconData accountBalance = Icons.account_balance;
@@ -32,6 +33,7 @@ abstract final class BullIcons {
   static const IconData qrCodeScanner = Icons.qr_code_scanner;
   static const IconData sell = Icons.sell;
   static const IconData close = Icons.close;
+  static const IconData infoOutline = Icons.info_outline;
   static const IconData check = Icons.check;
   static const IconData swipe = Icons.swipe;
   static const IconData filterAltOff = Icons.filter_alt_off;
@@ -49,6 +51,7 @@ abstract final class BullIcons {
   static const IconData verified = Icons.verified;
   static const IconData warningAmber = Icons.warning_amber_rounded;
   static const IconData currencyBitcoin = Icons.currency_bitcoin;
+  static const IconData waterDrop = Icons.water_drop;
   static const IconData restaurant = Icons.restaurant;
   static const IconData storefront = Icons.storefront;
   static const IconData localGroceryStore = Icons.local_grocery_store;
