@@ -365,7 +365,12 @@ export 'pages/send/send_payment_page.dart'
 export 'pages/send/send_payment_issue.dart'
     show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'pages/send/send_address_page.dart'
-    show SendAddressPage, SendAddressInput, SendAddressContinue;
+    show
+        SendAddressPage,
+        SendAddressInput,
+        SendAddressContinue,
+        SendDestinationKind,
+        SendDestinationError;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;

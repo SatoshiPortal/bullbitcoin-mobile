@@ -734,7 +734,7 @@ class SendAddressView extends StatelessWidget {
         state.recipientDrafts.every((recipient) => recipient.isValid) &&
         !state.addingInternalRecipient;
     return SendAddressPage(
-      title: _sendFlowTitle(context),
+      isSweep: state.isSweep,
       loading: state.loadingBestWallet || state.creatingSwap,
       recipient: RecipientAddressFields(
         recipients: state.recipientDrafts,
@@ -767,8 +767,6 @@ class SendAddressView extends StatelessWidget {
         ],
       ),
       errors: const AddressErrorSection(),
-      settingsLabel: context.loc.sendAdvancedSettings,
-      settingsSummary: context.loc.sendAdvancedSettingsSummary,
       onSettings: advancedSettings,
       footer: const SendArkRoutingActions(
         fallback: SendContinueWithAddressButton(),
@@ -831,7 +829,6 @@ class SendContinueWithAddressButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
     return SendAddressContinue(
-      label: context.loc.sendContinue,
       onContinue:
           (state.copiedRawPaymentRequest.trim().isEmpty ||
               state.hasInvalidAdditionalRecipient ||
@@ -867,26 +864,21 @@ class AddressField extends StatelessWidget {
       _ => request?.isBitcoinAddress == true,
     };
     final kind = cubit.isSpMode
-        ? context.loc.sendSilentPaymentAddress
+        ? SendDestinationKind.silentPayment
         : request?.isPsbt == true
-        ? context.loc.sendPsbtRequest
+        ? SendDestinationKind.psbt
         : request?.isBolt11 == true
-        ? context.loc.sendLightningInvoice
+        ? SendDestinationKind.lightningInvoice
         : request?.isLnAddress == true
-        ? context.loc.exchangeDcaAddressLabelLightning
+        ? SendDestinationKind.lightningAddress
         : isBitcoinRequest
-        ? context.loc.exchangeDcaAddressLabelBitcoin
-        : context.loc.exchangeDcaAddressLabelLiquid;
-    final amount = request?.amountSat;
+        ? SendDestinationKind.bitcoin
+        : SendDestinationKind.liquid;
     return SendAddressInput(
-      label: showLabel ? context.loc.sendRecipientAddress : null,
+      showLabel: showLabel,
       value: state.copiedRawPaymentRequest,
       enabled: !state.selectedInputsUnavailable,
-      hint: context.loc.sendPasteAddressOrInvoice,
       onInput: onInput ?? cubit.onChangedText,
-      pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
-      scanLabel: context.silentLoc.silentScan,
-      clearLabel: context.silentLoc.silentClearButton,
       onPaste: () async {
         final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
         final text = clipboard?.text;
@@ -908,14 +900,14 @@ class AddressField extends StatelessWidget {
               clipboardText: state.copiedRawPaymentRequest,
               style: context.bullType.body,
             ),
-      error: state.failure is SendInvalidPaymentRequestFailure
-          ? state.failure?.toTranslated(context)
-          : null,
-      kind: amount != null && amount > 0
-          ? request?.isBolt11 == true
-                ? context.loc.sendLightningInvoiceAmount(amount)
-                : context.loc.destinationAmountFromQr(kind, amount)
-          : kind,
+      error: switch (state.failure) {
+        SendInvalidPaymentRequestFailure(isUnsupportedQr: true) =>
+          SendDestinationError.unsupportedQr,
+        SendInvalidPaymentRequestFailure() => SendDestinationError.invalid,
+        _ => null,
+      },
+      kind: kind,
+      amountSat: request?.amountSat,
     );
   }
 }

@@ -2,67 +2,11 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void _inert() {}
-
-SendAddressInput previewSendAddressInput(
-  BuildContext context,
-  SendRecipientFixture fixture, {
-  required Widget? validAddress,
-  required VoidCallback onScan,
-}) {
-  final copy = BullUiLocalizations.of(context);
-  return SendAddressInput(
-    label: fixture.standalone ? copy.sendRecipientAddress : null,
-    value: fixture.value,
-    enabled: true,
-    hint: copy.sendPasteAddressOrInvoice,
-    onInput: (_) {},
-    pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
-    scanLabel: copy.silentScan,
-    clearLabel: copy.silentClearButton,
-    onPaste: _inert,
-    onScan: onScan,
-    validAddress: validAddress,
-    error: fixture.error == null ? null : copy.sendErrorInvalidAddressOrInvoice,
-    kind: switch ((fixture.kind, fixture.amountSat)) {
-      (SendDestinationKind.bitcoin, _) => copy.exchangeDcaAddressLabelBitcoin,
-      (SendDestinationKind.liquid, _) => copy.exchangeDcaAddressLabelLiquid,
-      (SendDestinationKind.lightningInvoice, final amount?) =>
-        copy.sendLightningInvoiceAmount(amount),
-      (SendDestinationKind.lightningInvoice, null) => copy.sendLightningInvoice,
-      (SendDestinationKind.silentPayment, _) => copy.sendSilentPaymentAddress,
-    },
-  );
-}
-
-SendAddressPage previewSendAddressPage(
-  BuildContext context, {
-  required bool isSweep,
-  required Widget address,
-  required VoidCallback? onContinue,
-  required VoidCallback onBack,
-}) {
-  final copy = BullUiLocalizations.of(context);
-  return SendAddressPage(
-    title: isSweep ? copy.coinsSweepTitle : copy.sendTitle,
-    loading: false,
-    recipient: address,
-    additionalRecipients: const WalletEmptySlot(),
-    errors: const WalletEmptySlot(),
-    settingsLabel: copy.sendAdvancedSettings,
-    onSettings: null,
-    footer: SendAddressContinue(
-      label: copy.sendContinue,
-      onContinue: onContinue,
-    ),
-    onBack: onBack,
-  );
-}
 
 SendPaymentPage previewSendPaymentPage(
   BuildContext context, {

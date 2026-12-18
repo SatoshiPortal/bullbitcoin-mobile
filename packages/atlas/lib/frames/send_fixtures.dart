@@ -6,11 +6,9 @@ import 'package:bull_ui/pages.dart'
         PaymentReviewFeePriority,
         PaymentReviewPriority,
         PaymentReviewReferenceKind,
-        PaymentReviewWarnings;
-
-enum SendDestinationKind { bitcoin, liquid, lightningInvoice, silentPayment }
-
-enum SendDestinationError { invalid }
+        PaymentReviewWarnings,
+        SendDestinationError,
+        SendDestinationKind;
 
 // Intentionally invalid checksums. These values are display fixtures only.
 const sendDemoBitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tq';

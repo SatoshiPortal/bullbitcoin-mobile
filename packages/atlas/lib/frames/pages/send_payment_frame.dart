@@ -82,9 +82,12 @@ class SendPaymentFrame extends StatelessWidget {
   Widget _recipient(BuildContext context, SendRecipientFixture fixture) {
     final next = fixture.nextVariant;
     final onContinue = next == null ? null : () => _select(context, next);
-    final address = previewSendAddressInput(
-      context,
-      fixture,
+    final address = SendAddressInput(
+      showLabel: fixture.standalone,
+      value: fixture.value,
+      enabled: true,
+      onInput: (_) {},
+      onPaste: () {},
       onScan: () =>
           AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
       validAddress: next == null
@@ -94,14 +97,20 @@ class SendPaymentFrame extends StatelessWidget {
               fixture.value,
               explorerUrl: fixture.explorerUrl,
             ),
+      error: fixture.error,
+      kind: fixture.kind,
+      amountSat: fixture.amountSat,
     );
     void back() => AtlasLink.back(context, fallbackEntryId: 'home-wallet');
     if (fixture.standalone) {
-      return previewSendAddressPage(
-        context,
+      return SendAddressPage(
         isSweep: fixture.isSweep,
-        address: address,
-        onContinue: onContinue,
+        loading: false,
+        recipient: address,
+        additionalRecipients: const WalletEmptySlot(),
+        errors: const WalletEmptySlot(),
+        onSettings: null,
+        footer: SendAddressContinue(onContinue: onContinue),
         onBack: back,
       );
     }
