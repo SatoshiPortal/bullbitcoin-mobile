@@ -121,10 +121,12 @@ class BullTransactionDetailsPage extends StatelessWidget {
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        // A flexibleSpace spans the status-bar inset too, which would push the
-        // controls under it: keep the bar in the toolbar band, like Status.
-        flexibleSpace: SafeArea(
-          bottom: false,
+        // A flexibleSpace spans the whole app bar, its bottom strip included,
+        // so reserving that strip keeps the bar in the toolbar band.
+        flexibleSpace: Padding(
+          padding: EdgeInsets.only(
+            bottom: appBarBottom?.preferredSize.height ?? 0,
+          ),
           child: BullTopBar(title: title, onAction: onClose),
         ),
         bottom: appBarBottom,

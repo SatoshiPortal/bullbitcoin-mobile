@@ -457,30 +457,32 @@ class TransactionDetailsViewPage extends StatelessWidget {
       ),
       null => null,
     };
+    final progress = busy
+        ? const PreferredSize(
+            preferredSize: Size.fromHeight(4),
+            child: BullFadingLinearProgress(
+              trigger: true,
+              height: 4,
+              fadeIn: false,
+            ),
+          )
+        : null;
     final scaffold = Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,
-        // A flexibleSpace spans the status-bar inset too, which would push the
-        // controls under it: keep the bar in the toolbar band, like Status.
-        flexibleSpace: SafeArea(
-          bottom: false,
+        // A flexibleSpace spans the whole app bar, its bottom strip included,
+        // so reserving that strip keeps the bar in the toolbar band and the
+        // title on the same line as the Status chrome while a strip shows.
+        flexibleSpace: Padding(
+          padding: EdgeInsets.only(bottom: progress?.preferredSize.height ?? 0),
           child: TransactionDetailsTopBar(
             title: title,
             onClose: onClose,
             fromHistory: fromHistory,
           ),
         ),
-        bottom: busy
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(4),
-                child: BullFadingLinearProgress(
-                  trigger: true,
-                  height: 4,
-                  fadeIn: false,
-                ),
-              )
-            : null,
+        bottom: progress,
       ),
       body: SafeArea(
         bottom: actions.isEmpty,
