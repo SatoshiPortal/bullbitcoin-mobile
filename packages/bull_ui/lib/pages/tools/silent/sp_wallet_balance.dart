@@ -17,11 +17,8 @@ class SilentWalletBalance extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => WalletDetailBalanceCard.fieldManual(
-    balanceText: WalletDetailBalanceAmount(
-      balanceSat: balanceSat,
-      fieldManual: true,
-    ),
+  Widget build(BuildContext context) => WalletDetailBalanceCard(
+    balanceText: WalletDetailBalanceAmount(balanceSat: balanceSat),
     fiatBalance: fiatBalance,
   );
 }

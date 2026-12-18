@@ -58,12 +58,9 @@ void main() {
             onSettings: onSettings ?? () {},
             unavailableMessage: 'Balance unavailable',
             onRefresh: (_) async => await onRefresh?.call(),
-            balanceCard: (_) => WalletDetailBalanceCard.fieldManual(
+            balanceCard: (_) => WalletDetailBalanceCard(
               identityLabel: watchOnly ? 'Watch-Only' : null,
-              balanceText: const WalletDetailBalanceAmount(
-                balanceSat: 21000,
-                fieldManual: true,
-              ),
+              balanceText: const WalletDetailBalanceAmount(balanceSat: 21000),
               fiatBalance: WalletFiatBalance(
                 fieldManual: true,
                 formattedAmount: '21.00',

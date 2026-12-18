@@ -1,41 +1,26 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The wallet balance on the wallet detail screen: tap switches BTC/sats,
 /// long press changes the default unit, as everywhere else in the app.
 class WalletDetailBalanceAmount extends StatelessWidget {
-  const WalletDetailBalanceAmount({
-    super.key,
-    required this.balanceSat,
-    this.fieldManual = false,
-  });
+  const WalletDetailBalanceAmount({super.key, required this.balanceSat});
 
   final int balanceSat;
-  final bool fieldManual;
 
   @override
   Widget build(BuildContext context) {
     return BullAmount.signedSats(
       balanceSat,
-      style: context.bullType.headline.copyWith(
-        color: context.appColors.onPrimary,
-      ),
       interactive: true,
-      contentBuilder: fieldManual
-          ? (context, unit, hidden) => WalletDetailAmountText(
-              amount: hidden
-                  ? '**'
-                  : bullSatsMagnitude(
-                      balanceSat,
-                      unit,
-                      bullDateLocale(context),
-                    ),
-              unit: unit.code.toUpperCase(),
-              hidden: hidden,
-              underlineUnit: true,
-            )
-          : null,
+      contentBuilder: (context, unit, hidden) => WalletDetailAmountText(
+        amount: hidden
+            ? '**'
+            : bullSatsMagnitude(balanceSat, unit, bullDateLocale(context)),
+        unit: unit.code.toUpperCase(),
+        hidden: hidden,
+        underlineUnit: true,
+      ),
     );
   }
 }

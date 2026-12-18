@@ -95,11 +95,10 @@ void main() {
                           child: child,
                         ),
                     onRefresh: (_) async {},
-                    balanceCard: (_) =>
-                        const WalletDetailBalanceCard.fieldManual(
-                          balanceText: Text('0 SATS'),
-                          fiatBalance: SizedBox.shrink(),
-                        ),
+                    balanceCard: (_) => const WalletDetailBalanceCard(
+                      balanceText: Text('0 SATS'),
+                      fiatBalance: SizedBox.shrink(),
+                    ),
                     consolidation: (_) => const SizedBox.shrink(),
                     coinsEntry: (_) => const SizedBox.shrink(),
                     liquidDisclosure: (_) => const SizedBox.shrink(),
