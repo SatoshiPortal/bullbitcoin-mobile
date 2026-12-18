@@ -194,10 +194,12 @@ class SettingsSegmentedRow<T> extends StatelessWidget {
     final initialKey = selectedIndex >= 0 ? '$selectedIndex' : '0';
     final control = BullSegmented(
       compact: true,
+      controlled: true,
       items: keys,
       initialValue: initialKey,
       disabledItems: enabled ? const {} : keys,
       labelBuilder: (key) => options[int.parse(key)].label,
+      semanticLabelBuilder: (key) => '$title, ${options[int.parse(key)].label}',
       onSelected: (key) => onChanged(options[int.parse(key)].value),
     );
 

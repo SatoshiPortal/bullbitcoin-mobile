@@ -258,5 +258,111 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, isNull);
     });
+
+    for (final compact in [false, true]) {
+      testWidgets(
+        'controlled mode holds selection on initialValue until rebuilt (compact=$compact)',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            String? reported;
+            Widget build(String initialValue) => wrapWithTheme(
+              SizedBox(
+                width: 240,
+                child: BullSegmented(
+                  compact: compact,
+                  controlled: true,
+                  items: const {'All', 'Frozen'},
+                  initialValue: initialValue,
+                  onSelected: (value) => reported = value,
+                ),
+              ),
+            );
+
+            await tester.pumpWidget(build('All'));
+            await tester.pumpAndSettle();
+
+            await tester.tap(find.text('Frozen'));
+            await tester.pumpAndSettle();
+
+            expect(reported, 'Frozen');
+            expect(
+              tester.widget<Text>(find.text('All')).style?.color,
+              testBullTheme.primaryText,
+            );
+            expect(
+              tester.getSemantics(find.text('All')),
+              isSemantics(hasSelectedState: true, isSelected: true),
+            );
+            expect(
+              tester.getSemantics(find.text('Frozen')),
+              isSemantics(hasSelectedState: true, isSelected: false),
+            );
+
+            await tester.pumpWidget(build('Frozen'));
+            await tester.pumpAndSettle();
+
+            expect(
+              tester.widget<Text>(find.text('Frozen')).style?.color,
+              testBullTheme.primaryText,
+            );
+            expect(
+              tester.getSemantics(find.text('Frozen')),
+              isSemantics(hasSelectedState: true, isSelected: true),
+            );
+            expect(
+              tester.getSemantics(find.text('All')),
+              isSemantics(hasSelectedState: true, isSelected: false),
+            );
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+
+      testWidgets(
+        'semanticLabelBuilder sets accessible segment labels without altering text (compact=$compact)',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            await tester.pumpWidget(
+              wrapWithTheme(
+                SizedBox(
+                  width: 240,
+                  child: BullSegmented(
+                    compact: compact,
+                    items: const {'BTC', 'sats'},
+                    initialValue: 'BTC',
+                    semanticLabelBuilder: (value) => 'Unit, $value',
+                    onSelected: (_) {},
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(find.text('BTC'), findsOneWidget);
+            expect(find.bySemanticsLabel('Unit, BTC'), findsOneWidget);
+            expect(find.bySemanticsLabel('Unit, sats'), findsOneWidget);
+            expect(find.bySemanticsLabel('BTC'), findsNothing);
+            expect(
+              tester.getSemantics(find.bySemanticsLabel('Unit, BTC')),
+              isSemantics(
+                label: 'Unit, BTC',
+                isButton: true,
+                hasSelectedState: true,
+                isSelected: true,
+                isInMutuallyExclusiveGroup: true,
+                hasEnabledState: true,
+                isEnabled: true,
+                hasTapAction: true,
+              ),
+            );
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+    }
   });
 }
