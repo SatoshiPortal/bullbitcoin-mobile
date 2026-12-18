@@ -270,8 +270,10 @@
   "@receivePayjoinSettings": {},
   "receiveArrivesAsLiquid": "Arrives as L-BTC on Liquid.",
   "@receiveArrivesAsLiquid": {},
-  "receiveEnlargeQr": "Enlarge the QR code",
-  "@receiveEnlargeQr": {},
+  "receiveQrCode": "QR code",
+  "@receiveQrCode": {
+    "description": "Names the receive QR for screen readers"
+  },
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "@receiveLimits": {
     "placeholders": {
@@ -338,5 +340,62 @@
   "receiveShowInvoiceAnyway": "Show invoice anyway",
   "@receiveShowInvoiceAnyway": {
     "description": "Button that reveals the Lightning invoice after a high swap fee warning"
+  },
+  "receiveMoreOptions": "More options",
+  "@receiveMoreOptions": {
+    "description": "Opens the less used receive options: receiving wallet, message, payjoin and a new address"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Identifier sheet action: share the full value."
+  },
+  "detailsViewInExplorer": "View in explorer",
+  "@detailsViewInExplorer": {
+    "description": "Address identifier sheet action: view in a block explorer."
+  },
+  "receiveCopyAddress": "Copy address",
+  "@receiveCopyAddress": {
+    "description": "Copies the bare receive address"
+  },
+  "receiveCopyInvoice": "Copy invoice",
+  "@receiveCopyInvoice": {
+    "description": "Copies the Lightning invoice"
+  },
+  "receiveAmountPrompt": "How much do you want to receive?",
+  "@receiveAmountPrompt": {
+    "description": "Heading above the amount to receive"
+  },
+  "receiveAddressNumber": "Address #{index}",
+  "@receiveAddressNumber": {
+    "description": "Which receive address of the wallet is shown, by its index",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveFewerOptions": "Fewer options",
+  "@receiveFewerOptions": {
+    "description": "Folds the receive options back once they are open"
+  },
+  "receiveEdit": "Edit",
+  "@receiveEdit": {
+    "description": "Short visible label of the action that edits the requested amount"
+  },
+  "receiveSwapId": "Swap ID",
+  "@receiveSwapId": {
+    "description": "Label of the swap identifier in the fee details"
+  },
+  "receiveAddAmount": "Add an amount",
+  "@receiveAddAmount": {
+    "description": "Row in More options that opens the amount to request"
+  },
+  "receiveRequestAmount": "Request an amount",
+  "@receiveRequestAmount": {
+    "description": "Title of the sheet where the amount to request is entered"
+  },
+  "receiveDone": "Done",
+  "@receiveDone": {
+    "description": "Closes the amount sheet once the amount is entered"
   }
 }

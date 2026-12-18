@@ -6,7 +6,7 @@
   "@appUnlockButton": {
     "description": "Button label to unlock the app"
   },
-  "pinCodeSecurityPinTitle": "Güvenlik PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "@pinCodeSecurityPinTitle": {
     "description": "AppBar title for PIN settings screen"
   },

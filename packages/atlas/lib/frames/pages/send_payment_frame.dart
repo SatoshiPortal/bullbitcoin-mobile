@@ -19,8 +19,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, FormatAmount, SendRouteArgs;
 
-const _steps = ['Recipient', 'Amount', 'Confirm'];
-String _stepLabel(int index, String label) => '${index + 1}: $label';
 void _inert() {}
 
 class SendPaymentFrame extends StatefulWidget {
@@ -103,8 +101,6 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
         if (classic) {
           return SendAddressPage(
             title: args.isSweep ? 'Sweep coins' : 'Send',
-            stepLabels: _steps,
-            stepSemanticLabel: _stepLabel,
             loading: false,
             recipient: address,
             additionalRecipients: const WalletEmptySlot(),
@@ -194,8 +190,6 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
     );
     return SendPaymentPage(
       title: 'Send',
-      stepLabels: _steps,
-      stepSemanticLabel: _stepLabel,
       recipientLabel: 'To',
       recipient: recipient,
       amountLabel: 'Amount',
@@ -221,9 +215,12 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
       ),
       fromLabel: 'From',
       wallet: sendWalletPicker(
+        context,
+        caption: 'From',
         value: wallet?.id,
         wallets: [
-          for (final source in wallets) (id: source.id, label: source.title),
+          for (final source in wallets)
+            (id: source.id, label: source.title, liquid: source.liquid),
         ],
         onChanged: canChoose ? onWalletChanged : null,
       ),
@@ -279,8 +276,6 @@ class _SendPaymentFrameState extends State<SendPaymentFrame> {
     final shortened = bullShortIdentifier(sendDemoBitcoinAddress);
     return PaymentReviewPage(
       title: 'Send',
-      stepLabels: _steps,
-      stepSemanticLabel: _stepLabel,
       hero: sendReviewHero(
         amount: money.hero(sendDemoAmount),
         unit: money.unit.code.toUpperCase(),

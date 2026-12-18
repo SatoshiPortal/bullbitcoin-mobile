@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../buttons/bull_button.dart';
 import '../data_display/bull_details_table.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
@@ -23,6 +24,9 @@ final class BullFeeSheet extends StatelessWidget {
   final List<BullFeeLine> afterTotal;
   final String explanation;
 
+  /// Label of a Close button at the foot.
+  final String? closeLabel;
+
   const BullFeeSheet({
     super.key,
     required this.title,
@@ -30,6 +34,7 @@ final class BullFeeSheet extends StatelessWidget {
     required this.total,
     required this.explanation,
     this.afterTotal = const [],
+    this.closeLabel,
   });
 
   @override
@@ -83,6 +88,14 @@ final class BullFeeSheet extends StatelessWidget {
                 style: context.bullType.body.copyWith(color: colors.textMuted),
               ),
             ),
+          if (closeLabel case final label?) ...[
+            const SizedBox(height: BullSpacing.md),
+            BullButton.secondary(
+              label: label,
+              uppercase: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
         ],
       ),
     );

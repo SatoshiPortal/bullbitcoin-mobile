@@ -55,19 +55,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Số tiền: Cao đến Thấp",
+  "coinsSort": "Sắp xếp",
+  "coinsSortAmountDesc": "Lớn nhất",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Số tiền: Thấp đến Cao",
+  "coinsSortAmountAsc": "Nhỏ nhất",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Ngày: Mới nhất",
+  "coinsSortDateNew": "Mới nhất",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Ngày: Cũ nhất",
+  "coinsSortDateOld": "Cũ nhất",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -87,7 +88,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Trạng thái đóng băng",
+  "coinsFrozenStatus": "Trạng thái",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -149,7 +150,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Các đồng coin đã đóng băng vẫn nằm trong ví của bạn nhưng bị loại khỏi việc chi tiêu cho đến khi bạn gỡ đóng băng.",
+  "coinsFreezeConfirmBody": "Coin bị đóng băng không được dùng khi gửi. Bỏ đóng băng bất cứ lúc nào.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -208,9 +209,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Vuốt một đồng coin để đóng băng · nhấn giữ để chọn",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Chạm vào coin để chọn, sau đó chọn một thao tác",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Không thể tải các đồng coin của bạn. Kéo để làm mới và thử lại.",
   "@coinsErrorLoadFailed": {

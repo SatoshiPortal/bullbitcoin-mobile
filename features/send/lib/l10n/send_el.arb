@@ -518,7 +518,6 @@
   "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
   "txDetailsTotalFees": "Σύνολο τελών",
   "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
-  "txDetailsLockupNetworkFee": "Χρέωση δικτύου κλειδώματος",
   "transactionLabelReceiveNetworkFee": "Λήψη δικτύου Fee",
   "transactionLabelServerNetworkFees": "Δίκτυο server Fees",
   "transactionDetailLabelTransferFee": "Τέλος ανταλλαγής",
@@ -534,5 +533,14 @@
   "sendReviewTotalOutputs": "Σύνολο εξόδων",
   "sendReviewInput": "Είσοδος {number}",
   "sendReviewOutput": "Έξοδος {number}",
-  "sendReviewChange": "Ρέστα"
+  "sendReviewChange": "Ρέστα",
+  "sendToOneOfMyWallets": "Αποστολή σε ένα από τα πορτοφόλια μου",
+  "sendAdvancedSettingsSummary": "Τέλος δικτύου, Replace-by-fee, πολλοί παραλήπτες, νομίσματα",
+  "sendAdvancedSettingsSummaryAmount": "Τέλος δικτύου, Replace-by-fee, νομίσματα",
+  "sendMultipleRecipientsCaption": "Πλήρωσε πολλές διευθύνσεις σε μία συναλλαγή",
+  "sendCoinsInsteadCaption": "Διάλεξε τα νομίσματα που θα ξοδέψεις",
+  "sendUseThisFee": "Χρήση αυτής της χρέωσης",
+  "sendAvailableAmount": "{amount} διαθέσιμα",
+  "sendToRecipient": "Προς {recipient}",
+  "sendNext": "Επόμενο"
 }

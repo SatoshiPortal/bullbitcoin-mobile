@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Määrä: suurin ensin",
+  "coinsSort": "Lajittelu",
+  "coinsSortAmountDesc": "Suurimmat",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Määrä: pienin ensin",
+  "coinsSortAmountAsc": "Pienimmät",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Päivämäärä: uusin ensin",
+  "coinsSortDateNew": "Uusimmat",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Päivämäärä: vanhin ensin",
+  "coinsSortDateOld": "Vanhimmat",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -105,7 +106,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Jäädytystila",
+  "coinsFrozenStatus": "Tila",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Jäädytetyt kolikot pysyvät lompakossasi mutta jätetään käytön ulkopuolelle, kunnes vapautat ne.",
+  "coinsFreezeConfirmBody": "Jäädytettyjä kolikoita ei käytetä lähetettäessä. Vapauta ne milloin tahansa.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Pyyhkäise kolikkoa jäädyttääksesi · valitse pitkällä painalluksella",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Valitse kolikot napauttamalla ja valitse sitten toiminto",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Kolikoiden lataaminen epäonnistui. Päivitä vetämällä ja yritä uudelleen.",
   "@coinsErrorLoadFailed": {

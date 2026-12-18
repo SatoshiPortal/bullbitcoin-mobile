@@ -12,7 +12,7 @@
   "pinCodeCreateDescription": "Mã PIN bảo vệ quyền truy cập vào ví và cài đặt của bạn. Hãy chọn một mã dễ nhớ.",
   "pinCodeConfirmTitle": "Xác nhận PIN mới",
   "pinCodeMismatchError": "Các mã PIN không khớp",
-  "pinCodeSecurityPinTitle": "Mã PIN bảo mật",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "Quản lý mã PIN bảo mật của bạn",
   "pinCodeChangeButton": "Đổi PIN",
   "pinCodeCreateButton": "Tạo PIN",

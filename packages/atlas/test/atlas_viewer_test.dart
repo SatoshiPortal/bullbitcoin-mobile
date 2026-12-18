@@ -190,7 +190,7 @@ void main() {
     expect(find.text('App atlas'), findsOneWidget);
     expect(
       find.text(
-        '138 routing-table entries · 15 flows · '
+        '139 routing-table entries · 15 flows · '
         'generated from packages/atlas/manifest.yaml',
       ),
       findsOneWidget,

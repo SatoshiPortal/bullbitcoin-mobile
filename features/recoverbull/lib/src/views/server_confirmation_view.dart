@@ -3,14 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../domain/entities/recoverbull_flow.dart';
 import '../domain/recoverbull_server_url.dart';
 import '../domain/usecases/manage_backup_settings_usecase.dart';
 import '../l10n/context_localizations.dart';
 import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
+import '../recoverbull_flow_navigator.dart';
 import '../widgets/recoverbull_widgets.dart';
 import 'connecting_view.dart';
 import 'vault_key_instead.dart';
+import 'vault_provider_selection_view.dart';
 
 final recoverBullWebsite = Uri.parse('https://recoverbull.com/');
 
@@ -31,9 +34,12 @@ class ServerConfirmationView extends StatelessWidget {
     await cubit.settings(AcceptBackupServer(server));
     if (!context.mounted) return;
     if (cubit.state.settings?.permissionGranted != true) return;
-    await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const ConnectingView()),
-    );
+    final next =
+        RecoverBullFlowScope.of(context).flow == RecoverBullFlow.recoverVault
+        ? const VaultProviderSelectionView()
+        : const ConnectingView();
+    await Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => next));
   }
 
   @override

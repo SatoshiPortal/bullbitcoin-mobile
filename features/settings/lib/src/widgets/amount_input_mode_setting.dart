@@ -20,13 +20,16 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   Future<void> _select(bool fiat) async {
     if (_writing) return;
     setState(() => _writing = true);
-    final result = await context.read<SettingsCubit>().setStartAmountsInFiat(
-      fiat,
-    );
-    if (!mounted) return;
-    setState(() => _writing = false);
-    if (result case Err(:final failure)) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
+    try {
+      final result = await context.read<SettingsCubit>().setStartAmountsInFiat(
+        fiat,
+      );
+      if (!mounted) return;
+      if (result case Err(:final failure)) {
+        BullSnackBar.show(context, message: failure.toTranslated(context));
+      }
+    } finally {
+      if (mounted) setState(() => _writing = false);
     }
   }
 
@@ -34,25 +37,19 @@ class _AmountInputModeSettingState extends State<AmountInputModeSetting> {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsCubit>().state.storedSettings;
     if (settings == null) return const SizedBox.shrink();
-    return SettingsListRow(
+    return SettingsSegmentedRow<bool>(
       icon: Icons.calculate_outlined,
       title: context.loc.amountInputTitle,
-      density: BullListRowDensity.compact,
-      trailing: IgnorePointer(
-        ignoring: _writing,
-        child: SettingsPickerControl<bool>(
-          tooltip: context.loc.amountInputTitle,
-          value: settings.startAmountsInFiat,
-          items: [
-            (value: false, label: context.loc.amountInputBitcoin),
-            (value: true, label: settings.currencyCode),
-          ],
-          onChanged: (fiat) {
-            if (fiat == settings.startAmountsInFiat) return;
-            _select(fiat);
-          },
-        ),
-      ),
+      value: settings.startAmountsInFiat,
+      enabled: !_writing,
+      options: [
+        (value: false, label: BitcoinUnit.btc.code),
+        (value: true, label: settings.currencyCode),
+      ],
+      onChanged: (fiat) {
+        if (fiat == settings.startAmountsInFiat) return;
+        _select(fiat);
+      },
     );
   }
 }

@@ -101,7 +101,7 @@ void registerSendQrNetworkRegression({
     }
 
     Future<QrScannerWidget> openCamera(WidgetTester tester) async {
-      await tester.tap(find.text('Scan'));
+      await tester.tap(find.bySemanticsLabel('Scan'));
       // The viewfinder keeps scheduling frames after the route opens.
       await tester.pump();
       // A new route can be offstage on its first frame.

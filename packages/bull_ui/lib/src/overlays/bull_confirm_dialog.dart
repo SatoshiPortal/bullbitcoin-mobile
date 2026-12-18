@@ -70,37 +70,29 @@ class BullConfirmDialog extends StatelessWidget {
           Semantics(
             namesRoute: true,
             container: true,
+            // Prototype `.dialog .h2`: the display face at 30.
             child: Text(
               title,
-              style: type.subtitle.copyWith(
-                color: colors.text,
-                fontWeight: FontWeight.w700,
-              ),
+              style: type.sheetTitle.copyWith(color: colors.text),
             ),
           ),
           const Gap(BullSpacing.sm),
-          Text(
-            message,
-            style: type.label.copyWith(
-              color: colors.textMuted,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          const Gap(BullSpacing.lg),
+          Text(message, style: type.body.copyWith(color: colors.textSecondary)),
+          const Gap(20),
           Row(
             children: [
               Expanded(
                 child: BullButton.secondary(
-                  size: BullButtonSize.small,
                   label: cancelLabel,
+                  uppercase: true,
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               ),
-              const Gap(BullSpacing.sm),
+              const Gap(10),
               Expanded(
                 child: BullButton.primary(
-                  size: BullButtonSize.small,
                   label: confirmLabel,
+                  uppercase: true,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),
               ),

@@ -1,51 +1,76 @@
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/pages/coins/coins_selection_bar.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows Send and Sweep only for fully spendable coins', (
-    tester,
-  ) async {
-    var sends = 0;
-    var sweeps = 0;
-    Widget buildApp({required bool anyFrozen}) => MaterialApp(
-      theme: AppTheme.themeData(AppThemeType.light),
-      home: Scaffold(
-        bottomNavigationBar: CoinsSelectionBar(
-          data: (
-            summary: '2 selected · 75,000 sats',
-            send: 'Send',
-            sweep: 'Sweep',
-            freeze: 'Freeze',
-            unfreeze: 'Unfreeze',
-            canSpend: !anyFrozen,
-            canFreeze: true,
-            canUnfreeze: anyFrozen,
+  testWidgets(
+    'shows Freeze or Unfreeze, Sweep and Send, spending only spendable coins',
+    (tester) async {
+      var sends = 0;
+      var sweeps = 0;
+      var freezes = 0;
+      var unfreezes = 0;
+      Widget buildApp({
+        required bool anyFrozen,
+        bool canFreeze = true,
+        bool canUnfreeze = false,
+      }) => MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        home: Scaffold(
+          bottomNavigationBar: CoinsSelectionBar(
+            data: (
+              send: 'Send',
+              sweep: 'Sweep',
+              freeze: 'Freeze',
+              unfreeze: 'Unfreeze',
+              canSpend: !anyFrozen,
+              canFreeze: canFreeze,
+              canUnfreeze: canUnfreeze,
+            ),
+            onSend: () => sends++,
+            onSweep: () => sweeps++,
+            onFreeze: () => freezes++,
+            onUnfreeze: () => unfreezes++,
           ),
-          onSend: () => sends++,
-          onSweep: () => sweeps++,
-          onFreeze: () {},
-          onUnfreeze: () {},
         ),
-      ),
-    );
+      );
+      BullButton button(String label) =>
+          tester.widget<BullButton>(find.widgetWithText(BullButton, label));
 
-    await tester.pumpWidget(buildApp(anyFrozen: false));
+      await tester.pumpWidget(buildApp(anyFrozen: false));
 
-    expect(find.text('Send'), findsOneWidget);
-    expect(find.text('Sweep'), findsOneWidget);
-    expect(find.textContaining('75,000'), findsOneWidget);
+      // Prototype `wa-coins`: three uppercase actions, Send last.
+      expect(find.text('FREEZE'), findsOneWidget);
+      expect(find.text('SWEEP'), findsOneWidget);
+      expect(find.text('SEND'), findsOneWidget);
+      expect(find.text('UNFREEZE'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('SWEEP')).dx,
+        lessThan(tester.getTopLeft(find.text('SEND')).dx),
+      );
 
-    await tester.tap(find.text('Send'));
-    await tester.tap(find.text('Sweep'));
+      await tester.tap(find.text('FREEZE'));
+      await tester.tap(find.text('SWEEP'));
+      await tester.tap(find.text('SEND'));
+      expect((freezes, sweeps, sends), (1, 1, 1));
 
-    expect(sends, 1);
-    expect(sweeps, 1);
+      // A mixed selection keeps the buttons but disables spending.
+      await tester.pumpWidget(buildApp(anyFrozen: true, canFreeze: false));
+      expect(find.text('SEND'), findsOneWidget);
+      expect(button('SEND').disabled, isTrue);
+      expect(button('SWEEP').disabled, isTrue);
+      expect(button('FREEZE').disabled, isTrue);
 
-    await tester.pumpWidget(buildApp(anyFrozen: true));
-
-    expect(find.text('Send'), findsNothing);
-    expect(find.text('Sweep'), findsNothing);
-  });
+      // Only frozen coins selected: Freeze becomes Unfreeze.
+      await tester.pumpWidget(
+        buildApp(anyFrozen: true, canFreeze: false, canUnfreeze: true),
+      );
+      expect(find.text('FREEZE'), findsNothing);
+      await tester.tap(find.text('UNFREEZE'));
+      expect(unfreezes, 1);
+      expect(button('SEND').disabled, isTrue);
+    },
+  );
 }

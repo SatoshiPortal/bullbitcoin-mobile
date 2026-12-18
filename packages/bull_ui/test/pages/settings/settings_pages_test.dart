@@ -161,7 +161,7 @@ void main() {
     await tester.tap(switches.first);
     await tester.tap(switches.last);
     await tester.tap(find.bySemanticsLabel('Open system settings'));
-    expect((background, notification, opened), (false, true, true));
+    expect((notification, background, opened), (true, false, true));
     await _checkTargets(tester);
   });
 
@@ -617,4 +617,127 @@ void main() {
       ),
     );
   });
+
+  _settingsTest(
+    'settings segmented row aligns inline at 100% and stacks at 200%',
+    (tester) async {
+      String selected = 'sats';
+      Widget buildRow({required double textScale}) => MaterialApp(
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        theme: AppTheme.themeData(AppThemeType.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: SettingsListPage(
+          title: 'App',
+          rows: [
+            SettingsListSection(
+              title: 'General',
+              rows: [
+                SettingsSegmentedRow<String>(
+                  icon: Icons.currency_bitcoin,
+                  title: 'Bitcoin unit',
+                  value: selected,
+                  options: const [
+                    (value: 'BTC', label: 'BTC'),
+                    (value: 'sats', label: 'sats'),
+                  ],
+                  onChanged: (value) => selected = value,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(buildRow(textScale: 1.0));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(BullSegmented)), const Size(120, 48));
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
+      await _checkTargets(tester);
+
+      await tester.tap(find.text('BTC'));
+      await tester.pumpAndSettle();
+      expect(selected, 'BTC');
+      // Controlled selection remains on the bound value until the parent rebuilds.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, sats')),
+        isSemantics(hasSelectedState: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, BTC')),
+        isSemantics(hasSelectedState: true, isSelected: false),
+      );
+
+      await tester.pumpWidget(buildRow(textScale: 1.0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, BTC')),
+        isSemantics(hasSelectedState: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Bitcoin unit, sats')),
+        isSemantics(hasSelectedState: true, isSelected: false),
+      );
+
+      await tester.pumpWidget(buildRow(textScale: 2.0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(BullSegmented)).width,
+        greaterThan(300),
+      );
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
+      await _checkTargets(tester);
+    },
+  );
+
+  _settingsTest(
+    'showSettingsPickerSheet presents options and returns selection',
+    (tester) async {
+      String? picked;
+      await _pump(
+        tester,
+        BullScaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: BullButton.primary(
+                label: 'Pick currency',
+                onPressed: () async {
+                  picked = await showSettingsPickerSheet<String>(
+                    context: context,
+                    title: 'Default fiat currency',
+                    selected: 'CAD',
+                    options: const [
+                      (value: 'CAD', label: 'CAD'),
+                      (value: 'EUR', label: 'EUR'),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Pick currency'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(BullPickerSheet<PickerChoice<String>>),
+        findsOneWidget,
+      );
+      await _checkTargets(tester);
+      await tester.tap(find.text('EUR'));
+      await tester.pumpAndSettle();
+      expect(picked, 'EUR');
+    },
+  );
 }

@@ -167,11 +167,12 @@ class _SetupStepState extends State<SetupStep> {
           BullListGroup(
             children: [
               MergeSemantics(
-                child: BullSettingsEntryItem(
+                child: BullListRow(
                   icon: Icons.bar_chart,
                   title: loc.wizardUsageStatisticsTitle,
                   subtitle: loc.wizardUsageStatisticsSubtitle,
-                  contentPadding: EdgeInsets.zero,
+                  density: BullListRowDensity.tall,
+                  padding: EdgeInsets.zero,
                   trailing: BullSwitch(
                     value: widget.statistics,
                     onChanged: widget.onStatisticsChanged,

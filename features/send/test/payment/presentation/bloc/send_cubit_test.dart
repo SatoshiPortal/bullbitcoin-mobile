@@ -8317,6 +8317,103 @@ void main() {
     });
   });
 
+  group('send to one of my wallets', () {
+    late _MockPrepareInternalRecipient prepare;
+    late Completer<Result<String, SendFailure>> pending;
+
+    _TestableSendCubit start() {
+      prepare = _MockPrepareInternalRecipient();
+      pending = Completer<Result<String, SendFailure>>();
+      when(
+        () => prepare.nextAddress(
+          walletId: 'destination',
+          wallets: any(named: 'wallets'),
+        ),
+      ).thenAnswer((_) => pending.future);
+      final cubit = buildCubit(prepareInternalRecipientUsecase: prepare);
+      cubit.setStateForTest(SendState(wallets: [_bitcoinLocalWallet()]));
+      addTearDown(cubit.close);
+      return cubit;
+    }
+
+    test('a receive failure is shown and the recipient stays empty', () async {
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      expect(cubit.state.loadingBestWallet, isTrue);
+      pending.complete(const Err(SendInvalidPaymentRequestFailure()));
+      await sending;
+      expect(cubit.state.loadingBestWallet, isFalse);
+      expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
+      expect(cubit.state.copiedRawPaymentRequest, isNot('fresh'));
+    });
+
+    test('a late address cannot alter another step', () async {
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      cubit.setStateForTest(cubit.state.copyWith(step: SendStep.amount));
+      pending.complete(const Ok('fresh'));
+      await sending;
+      expect(cubit.state.step, SendStep.amount);
+      expect(cubit.state.copiedRawPaymentRequest, isNot('fresh'));
+      expect(cubit.state.loadingBestWallet, isFalse);
+    });
+
+    test(
+      'a late address cannot replace a recipient entered meanwhile',
+      () async {
+        final cubit = start();
+        final sending = cubit.sendToOwnWallet('destination');
+        when(() => detectBitcoinStringUsecase.execute(data: 'pasted'))
+            .thenThrow(Exception('not a payment request'));
+        await cubit.onChangedText('pasted');
+        pending.complete(const Ok('fresh'));
+        await sending;
+        expect(cubit.state.copiedRawPaymentRequest, 'pasted');
+        expect(cubit.state.loadingBestWallet, isFalse);
+      },
+    );
+
+    test('the source choice is told which wallet receives', () async {
+      when(() => detectBitcoinStringUsecase.execute(data: 'fresh')).thenAnswer(
+        (_) async =>
+            const PaymentRequest.bitcoin(address: 'fresh', isTestnet: false),
+      );
+      when(
+        () => bestWalletUsecase.execute(
+          wallets: any(named: 'wallets'),
+          request: any(named: 'request'),
+          amountSat: any(named: 'amountSat'),
+          recipientWalletId: any(named: 'recipientWalletId'),
+        ),
+      ).thenReturn(const Err(SendInsufficientBalanceFailure()));
+      final cubit = start();
+      final sending = cubit.sendToOwnWallet('destination');
+      pending.complete(const Ok('fresh'));
+      await sending;
+      await cubit.continueOnAddressConfirmed();
+      verify(
+        () => bestWalletUsecase.execute(
+          wallets: any(named: 'wallets'),
+          request: any(named: 'request'),
+          amountSat: any(named: 'amountSat'),
+          recipientWalletId: 'destination',
+        ),
+      ).called(1);
+    });
+
+    test('asks for no address outside the recipient step', () async {
+      final cubit = start();
+      cubit.setStateForTest(cubit.state.copyWith(step: SendStep.amount));
+      await cubit.sendToOwnWallet('destination');
+      verifyNever(
+        () => prepare.nextAddress(
+          walletId: any(named: 'walletId'),
+          wallets: any(named: 'wallets'),
+        ),
+      );
+    });
+  });
+
   group('SP build and broadcast', () {
     late _MockValidateSpRecipientForSendUsecase validateRecipient;
     late _MockPrepareSpPaymentForSendUsecase prepare;

@@ -44,5 +44,19 @@
   "receiveErrorNoteNotSaved": "Ձեր նշումը չհաջողվեց պահել։ Փորձեք կրկին։",
   "receiveErrorAddressUnavailable": "Չհաջողվեց պատրաստել ստացման հասցե։ Փորձեք կրկին։",
   "receiveErrorBroadcastOriginal": "Չհաջողվեց հեռարձակել գործարքը։ Ստուգեք ինտերնետ կապը և փորձեք կրկին։",
-  "copiedToClipboard": "Պատճենվեց սեղմատախտակին"
+  "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
+  "receiveMoreOptions": "Լրացուցիչ ընտրանքներ",
+  "detailsShare": "Կիսվել",
+  "detailsViewInExplorer": "Դիտել հետախույզում",
+  "receiveCopyAddress": "Պատճենել հասցեն",
+  "receiveCopyInvoice": "Պատճենել հաշիվը",
+  "receiveAmountPrompt": "Որքա՞ն եք ուզում ստանալ",
+  "receiveAddressNumber": "Հասցե #{index}",
+  "receiveFewerOptions": "Ավելի քիչ ընտրանքներ",
+  "receiveEdit": "Խմբագրել",
+  "receiveSwapId": "Swap-ի ID",
+  "receiveAddAmount": "Ավելացնել գումար",
+  "receiveRequestAmount": "Պահանջել գումար",
+  "receiveDone": "Պատրաստ է",
+  "receiveQrCode": "QR կոդ"
 }

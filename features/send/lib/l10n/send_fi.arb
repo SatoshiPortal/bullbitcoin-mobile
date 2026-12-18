@@ -208,7 +208,6 @@
   "txDetailsFeeDetails": "Kulujen erittely",
   "txDetailsTotalFees": "Kokonaiskulut",
   "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
-  "txDetailsLockupNetworkFee": "Lukituksen verkkomaksu",
   "transactionLabelReceiveNetworkFee": "Vastaanoton verkkokulu",
   "transactionLabelServerNetworkFees": "Palvelimen verkkokulut",
   "transactionDetailLabelTransferFee": "Swap-kulu",
@@ -224,5 +223,14 @@
   "sendReviewTotalOutputs": "Tulosteiden yhteissumma",
   "sendReviewInput": "Syöte {number}",
   "sendReviewOutput": "Tuloste {number}",
-  "sendReviewChange": "Vaihtoraha"
+  "sendReviewChange": "Vaihtoraha",
+  "sendToOneOfMyWallets": "Lähetä johonkin lompakkooni",
+  "sendAdvancedSettingsSummary": "Verkkomaksu, Replace-by-fee, useita vastaanottajia, kolikot",
+  "sendAdvancedSettingsSummaryAmount": "Verkkomaksu, Replace-by-fee, kolikot",
+  "sendMultipleRecipientsCaption": "Maksa useaan osoitteeseen yhdellä siirrolla",
+  "sendCoinsInsteadCaption": "Valitse käytettävät kolikot",
+  "sendUseThisFee": "Käytä tätä maksua",
+  "sendAvailableAmount": "{amount} käytettävissä",
+  "sendToRecipient": "Vastaanottaja {recipient}",
+  "sendNext": "Seuraava"
 }

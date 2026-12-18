@@ -153,12 +153,23 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   // ── Filtering ───────────────────────────────────────────────────────────────
 
-  void applyFilter(CoinsFilter filter) {
-    emit(state.copyWith(filter: filter));
-  }
+  void applyFilter(CoinsFilter filter) => _filter(filter);
 
-  void clearFilters() {
-    emit(state.copyWith(filter: CoinsFilter(sort: state.filter.sort)));
+  void clearFilters() => _filter(CoinsFilter(sort: state.filter.sort));
+
+  /// A coin the filter hides leaves the selection: Freeze, Sweep and Send
+  /// only ever act on coins the user can see.
+  void _filter(CoinsFilter filter) {
+    final visible = sortAndFilterUtxos(
+      state.utxos,
+      filter,
+    ).map(utxoOutpointKey).toSet();
+    emit(
+      state.copyWith(
+        filter: filter,
+        selectedOutpoints: state.selectedOutpoints.intersection(visible),
+      ),
+    );
   }
 
   // ── Freeze / Unfreeze ─────────────────────────────────────────────────────

@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "Montant : décroissant",
+  "coinsSort": "Trier",
+  "coinsSortAmountDesc": "Plus grand",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Montant : croissant",
+  "coinsSortAmountAsc": "Plus petit",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Date : plus récentes",
+  "coinsSortDateNew": "Plus récent",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Date : plus anciennes",
+  "coinsSortDateOld": "Plus ancien",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -105,7 +106,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Statut de gel",
+  "coinsFrozenStatus": "Statut",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Les pièces gelées restent dans votre portefeuille mais sont exclues des dépenses jusqu'à ce que vous les dégeliez.",
+  "coinsFreezeConfirmBody": "Les pièces gelées ne sont pas utilisées lors d'un envoi. Dégelez-les à tout moment.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "Balayez une pièce pour la geler · appuyez longuement pour sélectionner",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "Touchez des pièces pour les sélectionner, puis choisissez une action",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "Impossible de charger vos pièces. Tirez pour actualiser et réessayer.",
   "@coinsErrorLoadFailed": {

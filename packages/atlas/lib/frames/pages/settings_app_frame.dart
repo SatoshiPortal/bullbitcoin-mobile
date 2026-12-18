@@ -17,11 +17,19 @@ class SettingsAppFrame extends StatefulWidget {
 }
 
 class _SettingsAppFrameState extends State<SettingsAppFrame> {
+  String language = 'English';
   String currency = 'CAD';
   bool fiat = false;
   String unit = 'sats';
   bool screenPrivacy = true;
   bool paymentAnimations = true;
+
+  String _currencyLabel(String code) => switch (code) {
+    'CAD' => '🇨🇦 CAD',
+    'USD' => '🇺🇸 USD',
+    'EUR' => '🇪🇺 EUR',
+    _ => code,
+  };
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -37,84 +45,91 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               SettingsListRow(
                 icon: Icons.language,
                 title: 'Language',
+                status: language,
                 density: BullListRowDensity.compact,
-                trailing: SettingsLanguageControl<String>(
-                  value: 'English',
-                  languages: [
-                    for (final label in const [
-                      'English',
-                      'العربية',
-                      'Български',
-                      'বাংলা',
-                      'Čeština',
-                      'Deutsch',
-                      'Ελληνικά',
-                      'Español',
-                      'فارسی',
-                      'Suomi',
-                      'Français',
-                      'हिन्दी',
-                      'Hinglish',
-                      'Italiano',
-                      '한국어',
-                      'Português',
-                      'Português (Brasil)',
-                      'Русский',
-                      'ภาษาไทย',
-                      'Türkçe',
-                      'Українська',
-                      '简体中文',
-                      'অসমীয়া',
-                    ])
-                      (value: label, label: label),
-                  ],
-                  // Atlas fixtures supply their own English copy independently of
-                  // MaterialApp's locale. Picking a language must not imply otherwise.
-                  onChanged: (_) {},
-                ),
+                onTap: () async {
+                  final picked = await showSettingsPickerSheet<String>(
+                    context: context,
+                    title: 'Language',
+                    selected: language,
+                    options: [
+                      for (final label in const [
+                        'English',
+                        'العربية',
+                        'Български',
+                        'বাংলা',
+                        'Čeština',
+                        'Deutsch',
+                        'Ελληνικά',
+                        'Español',
+                        'فارسی',
+                        'Suomi',
+                        'Français',
+                        'हिन्दी',
+                        'Hinglish',
+                        'Italiano',
+                        '한국어',
+                        'Português',
+                        'Português (Brasil)',
+                        'Русский',
+                        'ภาษาไทย',
+                        'Türkçe',
+                        'Українська',
+                        '简体中文',
+                        'অসমীয়া',
+                      ])
+                        (value: label, label: label),
+                    ],
+                  );
+                  if (picked == null || !context.mounted) return;
+                  // Atlas fixtures supply their own English copy independently
+                  // of MaterialApp's locale.
+                  setPageState(() => language = picked);
+                },
               ),
               SettingsListRow(
                 icon: Icons.attach_money,
                 title: 'Currency',
+                status: _currencyLabel(currency),
                 density: BullListRowDensity.compact,
-                trailing: SettingsPickerControl<String>(
-                  value: currency,
-                  tooltip: 'Default fiat currency',
-                  items: const [
-                    (value: 'CAD', label: '🇨🇦 CAD'),
-                    (value: 'USD', label: '🇺🇸 USD'),
-                    (value: 'EUR', label: '🇪🇺 EUR'),
-                  ],
-                  onChanged: (value) => setPageState(() => currency = value),
-                ),
+                onTap: () async {
+                  final picked = await showSettingsPickerSheet<String>(
+                    context: context,
+                    title: 'Default fiat currency',
+                    selected: currency,
+                    options: const [
+                      (value: 'CAD', label: '🇨🇦 CAD'),
+                      (value: 'USD', label: '🇺🇸 USD'),
+                      (value: 'EUR', label: '🇪🇺 EUR'),
+                    ],
+                  );
+                  if (picked == null ||
+                      picked == currency ||
+                      !context.mounted) {
+                    return;
+                  }
+                  setPageState(() => currency = picked);
+                },
               ),
-              SettingsListRow(
+              SettingsSegmentedRow<String>(
                 icon: Icons.currency_bitcoin,
                 title: 'Bitcoin unit',
-                density: BullListRowDensity.compact,
-                trailing: SettingsPickerControl<String>(
-                  tooltip: 'Bitcoin unit',
-                  value: unit,
-                  items: const [
-                    (value: 'BTC', label: 'BTC'),
-                    (value: 'sats', label: 'sats'),
-                  ],
-                  onChanged: (value) => setPageState(() => unit = value),
-                ),
+                value: unit,
+                options: const [
+                  (value: 'BTC', label: 'BTC'),
+                  (value: 'sats', label: 'sats'),
+                ],
+                onChanged: (value) => setPageState(() => unit = value),
               ),
-              SettingsListRow(
+              SettingsSegmentedRow<bool>(
                 icon: Icons.calculate_outlined,
-                title: 'Default amount input',
-                density: BullListRowDensity.compact,
-                trailing: SettingsPickerControl<bool>(
-                  value: fiat,
-                  tooltip: 'Default amount input',
-                  items: [
-                    (value: false, label: 'Bitcoin'),
-                    (value: true, label: currency),
-                  ],
-                  onChanged: (value) => setPageState(() => fiat = value),
-                ),
+                title: 'Amount input',
+                value: fiat,
+                options: [
+                  (value: false, label: 'BTC'),
+                  (value: true, label: currency),
+                ],
+                onChanged: (value) => setPageState(() => fiat = value),
               ),
               SettingsListRow(
                 icon: Icons.tune,

@@ -37,9 +37,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ArkReceivePage), findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
-      expect(qr.size, 240);
+      // The QR spans the content width: the 390 screen less 16 each side.
+      expect(qr.size, 358);
       final square = find.byKey(const ValueKey('ark-receive-qr'));
-      expect(tester.getSize(square), const Size(240, 240));
+      expect(tester.getSize(square), const Size(358, 358));
       expect(tester.getCenter(square).dx, 195);
       expect(qr.data, 'public-layout-fixture-$kind');
       // The published kind names the value under the QR, in its tile.

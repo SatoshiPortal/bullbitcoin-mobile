@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull yedekleme dosyası geçerli değildir",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull yedekleme dosyası geçerli değildir",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Özel bir Recoverbull sunucusu kullanıyorsunuz. Bu sunucuya güvendiğinizden emin olun.",
+  "recoverbullServerCustomWarning": "Özel bir RecoverBull sunucusu kullanıyorsunuz. Bu sunucuya güvendiğinizden emin olun.",
   "recoverbullTestRecovery": "Test Kurtarma Test",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull Ayarları",
+  "recoverbullSettingsTitle": "RecoverBull Ayarları",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull hakkında daha fazla bilgi edinin",
+  "recoverbullLearnMore": "RecoverBull hakkında daha fazla bilgi edinin",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive'dan uzaklaşmak için başarısız oldu",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
@@ -454,7 +454,7 @@
   "@recoverbullRecoveryErrorWalletMismatch": {
     "description": "Error when different default wallet already exists"
   },
-  "recoverbullRecoveryTitle": "Recoverbullob kurtarma",
+  "recoverbullRecoveryTitle": "RecoverBullob kurtarma",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },
@@ -494,7 +494,7 @@
   "@recoverbullSelectNoBackupsFound": {
     "description": "Empty state message when no backup files found in Google Drive"
   },
-  "recoverbullVaultRecoveryTitle": "Recoverbullob kurtarma",
+  "recoverbullVaultRecoveryTitle": "RecoverBullob kurtarma",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },

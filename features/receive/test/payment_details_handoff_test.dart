@@ -12,6 +12,7 @@ import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/receive_router.dart';
+import 'package:receive/src/widgets/receive_request_amount.dart';
 import 'package:swaps/swaps.dart'
     show LnReceiveSwap, Swap, SwapStatus, SwapType;
 import 'package:transactions/routes.dart';
@@ -169,12 +170,12 @@ void main() {
     );
     expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
     expect(find.byType(ReceiveQrPage), findsOneWidget);
-    expect(find.byType(ReceiveAmountField), findsOneWidget);
+    // The amount to request opens from a shared row under "More options"
+    // (prototype `r-btc-more`), not a field on the QR screen.
+    expect(find.byType(BullMoreOptionsLink), findsOneWidget);
     expect(
-      tester
-          .widget<ReceiveAmountField>(find.byType(ReceiveAmountField))
-          .emptyEquivalent,
-      'Optional',
+      tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).amountInput,
+      isA<ReceiveRequestAmountField>(),
     );
   });
 
@@ -191,7 +192,12 @@ void main() {
     expect(find.byType(ReceiveAmountPage), findsOneWidget);
     expect(find.byType(ReceiveAmountField), findsOneWidget);
     expect(find.byType(ReceiveAdvancedSettingsTile), findsOneWidget);
-    expect(find.text('Create invoice'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is BullButton && w.label == 'Create invoice',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(ReceiveQrPage), findsNothing);
   });
 

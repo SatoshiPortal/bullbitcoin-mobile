@@ -5,7 +5,7 @@
   "pinCodeCreateDescription": "Ваш PIN захищає доступ до вашого гаманця та налаштувань. Збережіть його незабутнім.",
   "pinCodeConfirmTitle": "Підтвердити новий штифт",
   "pinCodeMismatchError": "ПІНС не відповідає",
-  "pinCodeSecurityPinTitle": "Безпека PIN",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "Управління безпекою PIN",
   "pinCodeChangeButton": "Зміна PIN",
   "pinCodeCreateButton": "Створення PIN",

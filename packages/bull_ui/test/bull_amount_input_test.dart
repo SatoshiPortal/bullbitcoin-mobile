@@ -117,7 +117,9 @@ void main() {
     );
   });
 
-  testWidgets('currency action uses the secondary field style', (tester) async {
+  testWidgets('currency action uses the plain muted field style', (
+    tester,
+  ) async {
     final canonical = TextEditingController(text: '25000');
     addTearDown(canonical.dispose);
     await tester.pumpWidget(
@@ -140,7 +142,7 @@ void main() {
     void expectIcons() {
       final context = tester.element(find.byType(BullAmountInput));
       final icon = tester.widget<Icon>(find.byIcon(Icons.expand_more));
-      expect(icon.color, context.bull.onSecondary);
+      expect(icon.color, context.bull.textMuted);
       expect(find.byIcon(Icons.swap_vert), findsNothing);
     }
 

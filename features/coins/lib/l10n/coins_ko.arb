@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "금액: 높은순",
+  "coinsSort": "정렬",
+  "coinsSortAmountDesc": "큰 금액순",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "금액: 낮은순",
+  "coinsSortAmountAsc": "작은 금액순",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "날짜: 최신순",
+  "coinsSortDateNew": "최신순",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "날짜: 오래된순",
+  "coinsSortDateOld": "오래된순",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "동결 상태",
+  "coinsFrozenStatus": "상태",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "동결된 코인은 지갑에 그대로 남아 있지만, 동결을 해제하기 전까지 사용에서 제외됩니다.",
+  "coinsFreezeConfirmBody": "동결된 코인은 보낼 때 사용되지 않습니다. 언제든 동결을 해제할 수 있습니다.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "코인을 밀어 동결 · 길게 눌러 선택",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "코인을 탭해 선택한 다음 작업을 고르세요",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "코인을 불러올 수 없습니다. 아래로 당겨 새로고침하여 다시 시도하세요.",
   "@coinsErrorLoadFailed": {

@@ -61,5 +61,6 @@
   "paymentTitleExit": "Sortie",
   "setupHeader": "Configurer",
   "setupStorageChip": "STOCKAGE",
-  "setupWalletChip": "PORTEFEUILLE"
+  "setupWalletChip": "PORTEFEUILLE",
+  "amountFlipTo": "Saisir le montant en {currency}"
 }

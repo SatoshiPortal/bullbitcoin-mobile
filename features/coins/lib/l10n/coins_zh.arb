@@ -73,19 +73,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "金额：从高到低",
+  "coinsSort": "排序",
+  "coinsSortAmountDesc": "最大",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "金额：从低到高",
+  "coinsSortAmountAsc": "最小",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "日期：最新",
+  "coinsSortDateNew": "最新",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "日期：最旧",
+  "coinsSortDateOld": "最早",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -105,7 +106,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "冻结状态",
+  "coinsFrozenStatus": "状态",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -167,7 +168,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "冻结的币仍保留在您的钱包中，但在解冻前将被排除在花费之外。",
+  "coinsFreezeConfirmBody": "冻结的币在发送时不会被使用。可随时解冻。",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -226,9 +227,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "滑动币以冻结 · 长按以选择",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "点按币以选择，然后选择一个操作",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "无法加载您的币。下拉刷新以重试。",
   "@coinsErrorLoadFailed": {

@@ -136,7 +136,7 @@
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
-  "settingsSecurityPinTitle": "PIN за сигурност",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
@@ -321,7 +321,7 @@
   "settingsSecretToolsSection": "Тайни инструменти",
   "settingsSecuritySection": "Сигурност",
   "settingsServersSection": "Сървъри",
-  "amountInputTitle": "Въвеждане на сума по подразбиране",
+  "amountInputTitle": "Въвеждане на сума",
   "settingsAppTitle": "Приложение",
   "settingsWalletTitle": "Портфейл",
   "bitcoinSettingsElectrumServerTitle": "Сървъри на Electrum",

@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'd299a12db1272912241a9c01437ec203a6208081415bc9a7bc3d7c08b999ef60';
+    '75897d380118a1618266c467f93f0844192ee20897ff8ff4c4af15d318714673';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -745,6 +745,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source: 'features/backups/lib/src/backups_feature.dart:91',
     status: 'covered',
     note: 'Mounted only when BackupMetadataFeature is registered. The frame shows the unconfigured entry; a configured backup opens management instead.',
+  ),
+  AtlasEntry(
+    id: 'backup-encrypted-vault',
+    flow: 'backup',
+    title: 'Encrypted vault',
+    kind: 'route',
+    name: 'encryptedVault',
+    path: '/settings/backup-settings/encrypted-vault',
+    source: 'features/backups/lib/src/backups_feature.dart:105',
+    status: 'covered',
   ),
   AtlasEntry(
     id: 'backup-seed-viewer',

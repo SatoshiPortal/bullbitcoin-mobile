@@ -1,6 +1,7 @@
 import 'package:access/src/access_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_ui/pages.dart' show PinSettingProgressPage;
+import 'package:bull_ui/pages.dart'
+    show PinEntryLoadingPage, PinSettingProgressPage;
 import 'package:access/src/views/pin_code_unlock_view.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
@@ -59,9 +60,9 @@ class PinCodeSettingFlow extends StatelessWidget {
               builder: (context, status) {
                 switch (status) {
                   case PinCodeSettingStatus.initializing:
-                    return PinSettingProgressPage(
-                      title: context.loc.pinCodeLoading,
-                      description: context.loc.pinCodeCheckingStatus,
+                    return PinEntryLoadingPage(
+                      title: context.loc.pinCodeSecurityPinTitle,
+                      onBack: () => context.pop(),
                     );
                   case PinCodeSettingStatus.unlock:
                     return PinCodeUnlockView(

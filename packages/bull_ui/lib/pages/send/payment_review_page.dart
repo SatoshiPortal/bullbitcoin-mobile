@@ -43,27 +43,46 @@ Future<void> showPaymentReviewIdentifier(
   onExplorer: onExplorer,
 );
 
-Widget sendReviewRow(String label, Widget value, {String? detail}) =>
-    BullDetailsTableItem(
-      label: label,
-      mutedLabel: true,
-      displayWidget: detail == null
-          ? value
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                value,
-                Text(detail, textAlign: .end),
-              ],
-            ),
-    );
+/// [emphasized] marks a total: bold label and bold value.
+Widget sendReviewRow(
+  String label,
+  Widget value, {
+  String? detail,
+  bool emphasized = false,
+}) => BullDetailsTableItem(
+  label: label,
+  mutedLabel: true,
+  emphasized: emphasized,
+  displayWidget: detail == null
+      ? value
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            value,
+            Text(detail, textAlign: .end),
+          ],
+        ),
+);
 
-Widget sendReviewText(String label, String? value, {String? detail}) =>
-    sendReviewRow(
-      label,
-      value == null ? const BullShimmerLine() : Text(value, textAlign: .end),
-      detail: value == null ? null : detail,
-    );
+Widget sendReviewText(
+  String label,
+  String? value, {
+  String? detail,
+  bool emphasized = false,
+}) => sendReviewRow(
+  label,
+  value == null
+      ? const BullShimmerLine()
+      : Text(
+          value,
+          textAlign: .end,
+          style: emphasized
+              ? const TextStyle(fontWeight: FontWeight.w700)
+              : null,
+        ),
+  detail: value == null ? null : detail,
+  emphasized: emphasized,
+);
 
 Widget sendReviewLink(String text, String semanticsLabel, VoidCallback onTap) =>
     BullTextLink(
@@ -78,6 +97,7 @@ BullFeeSheet sendReviewFeeSheet({
   required List<({String label, String value})> rows,
   required ({String label, String value}) total,
   required String explanation,
+  String? closeLabel,
 }) => BullFeeSheet(
   title: title,
   rows: [
@@ -85,6 +105,7 @@ BullFeeSheet sendReviewFeeSheet({
   ],
   total: BullFeeLine(label: total.label, value: total.value),
   explanation: explanation,
+  closeLabel: closeLabel,
 );
 
 Widget sendReviewFeeRow(
@@ -112,8 +133,6 @@ Widget sendReviewFeeRow(
 /// facts, current action (including external signing), and recovery messages.
 class PaymentReviewPage extends StatelessWidget {
   final String title;
-  final List<String> stepLabels;
-  final String Function(int, String) stepSemanticLabel;
   final BullAmountHero? hero;
   final String? enteredDetail;
   final List<Widget> facts;
@@ -127,8 +146,6 @@ class PaymentReviewPage extends StatelessWidget {
   const PaymentReviewPage({
     super.key,
     required this.title,
-    required this.stepLabels,
-    required this.stepSemanticLabel,
     required this.facts,
     required this.onBack,
     required this.footer,
@@ -167,12 +184,8 @@ class PaymentReviewPage extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BullStepBar(
-            labels: stepLabels,
-            currentStep: 2,
-            semanticLabel: stepSemanticLabel,
-          ),
-          const Gap(BullSpacing.lg),
+          // No step bar: the review follows the prototype (`#s-review`).
+          const Gap(BullSpacing.md),
           ?hero,
           if (enteredDetail case final detail?) ...[
             const Gap(BullSpacing.xs),
@@ -186,7 +199,8 @@ class PaymentReviewPage extends StatelessWidget {
           const Gap(BullSpacing.lg),
           BullDetailsTable(framed: false, items: facts),
           if (warning case final message?) ...[
-            const Gap(BullSpacing.md),
+            // Attached to the total it is about.
+            const Gap(BullSpacing.xs),
             message,
           ],
           if (error case final message?) ...[

@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../settings/settings_list_page.dart';
+
 final class RecoverBullSettingsData {
   const RecoverBullSettingsData({
     required this.url,
@@ -92,183 +94,190 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
   Widget build(BuildContext context) {
     final data = widget.data;
     final copy = widget.copy;
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: widget.onBack),
-        title: BullText(
-          copy.title,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
+    final colors = context.bull;
+    final listRows = <Widget>[
+      if (data.monitoringEnabled case final enabled?)
+        MergeSemantics(
+          child: BullListRow(
+            icon: Icons.visibility_outlined,
+            title: copy.monitoring,
+            trailing: BullSwitch(
+              value: enabled,
+              onChanged: widget.onMonitoringChanged,
+            ),
           ),
-          color: context.bull.onSurface,
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      if (widget.onOpenTorSettings case final openTor?)
+        SettingsListRow(icon: Icons.vpn_lock, title: copy.tor, onTap: openTor),
+    ];
+
+    return BullScaffold(
+      appBar: SettingsPageBar(title: copy.title, onBack: widget.onBack),
+      body: SafeArea(
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              ?widget.monitoringPanel,
-              const Gap(16),
-              if (widget.onOpenTorSettings case final openTor?) ...[
-                BullSettingsEntryItem(
-                  icon: Icons.vpn_lock,
-                  title: copy.tor,
-                  onTap: openTor,
-                ),
-                const Gap(24),
-              ],
-              Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Expanded(
-                    child: BullText(
-                      copy.serverUrl,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      color: context.bull.onSurface,
-                    ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.page,
+                    vertical: BullSpacing.md,
                   ),
-                  if (!_isEditing && data.canEdit)
-                    BullButton.secondary(
-                      label: copy.edit,
-                      onPressed: data.busy
-                          ? null
-                          : () {
-                              _urlController.text = data.url;
-                              setState(() => _isEditing = true);
-                            },
-                      size: BullButtonSize.small,
-                      compact: true,
-                    ),
-                ],
-              ),
-              const Gap(12),
-              if (_isEditing)
-                Semantics(
-                  label: copy.serverUrl,
-                  child: TextFormField(
-                    controller: _urlController,
-                    validator: widget.validateUrl,
-                    maxLines: null,
-                    autofocus: true,
-                    style: context.bullType.body,
-                    decoration: InputDecoration(
-                      hintText: copy.urlHint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          context.bullShapes.input,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.all(16),
-                    ),
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: context.bull.cardBackground,
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                    border: Border.all(color: context.bull.border),
-                  ),
-                  child: BullText(
-                    data.url,
-                    style: context.bullType.body,
-                    color: context.bull.onSurface,
-                  ),
-                ),
-              if (data.monitoringEnabled case final enabled?) ...[
-                const Gap(16),
-                Row(
-                  children: [
-                    BullCheckbox(
-                      checked: enabled,
-                      semanticLabel: copy.monitoring,
-                      onChanged: widget.onMonitoringChanged,
-                    ),
-                    Expanded(
-                      child: ExcludeSemantics(
-                        child: BullText(
-                          copy.monitoring,
-                          style: context.bullType.body,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-              if (data.failure case final failure?) ...[
-                const Gap(12),
-                BullText(
-                  failure,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.error,
-                  ),
-                  maxLines: 4,
-                ),
-              ],
-              const Spacer(),
-              if (_isEditing) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: BullButton.secondary(
-                        label: copy.cancel,
-                        onPressed: () => setState(() => _isEditing = false),
-                      ),
-                    ),
-                    const Gap(8),
-                    Expanded(
-                      child: BullButton.primary(
-                        label: copy.save,
-                        onPressed: data.busy ? null : _save,
-                      ),
-                    ),
-                  ],
-                ),
-                const Gap(16),
-              ],
-              Semantics(
-                button: true,
-                label: copy.learnMore,
-                onTap: widget.onLearnMore,
-                child: GestureDetector(
-                  excludeFromSemantics: true,
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onLearnMore,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: ExcludeSemantics(
-                      child: Column(
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      if (widget.monitoringPanel case final panel?) ...[
+                        panel,
+                        const Gap(BullSpacing.md),
+                      ],
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
                         children: [
-                          Row(
-                            mainAxisAlignment: .center,
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                size: 20,
-                                color: context.bull.primary,
-                              ),
-                              const Gap(8),
-                              BullText(
-                                copy.learnMore,
-                                style: context.bullType.body,
-                                color: context.bull.primary,
-                              ),
-                            ],
+                          Expanded(
+                            child: BullSectionHeader(title: copy.serverUrl),
                           ),
-                          // Include the existing bottom spacing in the target.
-                          const Gap(24),
+                          if (!_isEditing && data.canEdit) ...[
+                            const Gap(BullSpacing.xs),
+                            BullButton.secondary(
+                              label: copy.edit,
+                              onPressed: data.busy
+                                  ? null
+                                  : () {
+                                      _urlController.text = data.url;
+                                      setState(() => _isEditing = true);
+                                    },
+                              size: BullButtonSize.small,
+                              compact: true,
+                            ),
+                          ],
                         ],
                       ),
-                    ),
+                      const Gap(BullSpacing.xs),
+                      if (_isEditing)
+                        Semantics(
+                          label: copy.serverUrl,
+                          child: TextFormField(
+                            controller: _urlController,
+                            validator: widget.validateUrl,
+                            maxLines: null,
+                            autofocus: true,
+                            style: context.bullType.body,
+                            decoration: InputDecoration(
+                              hintText: copy.urlHint,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  context.bullShapes.input,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.all(
+                                BullSpacing.md,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(BullSpacing.md),
+                          decoration: BoxDecoration(
+                            color: colors.cardBackground,
+                            borderRadius: BorderRadius.circular(
+                              context.bullShapes.input,
+                            ),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: BullText(
+                            data.url,
+                            style: context.bullType.body,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                      if (data.failure case final failure?) ...[
+                        const Gap(BullSpacing.sm),
+                        BullText(
+                          failure,
+                          style: context.bullType.body.copyWith(
+                            color: colors.error,
+                          ),
+                          maxLines: 4,
+                        ),
+                      ],
+                      if (listRows.isNotEmpty) ...[
+                        const Gap(BullSpacing.md),
+                        BullListGroup(children: listRows),
+                      ],
+                    ],
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  BullSpacing.page,
+                  BullSpacing.xs,
+                  BullSpacing.page,
+                  BullSpacing.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    if (_isEditing) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: BullButton.secondary(
+                              label: copy.cancel,
+                              onPressed: () =>
+                                  setState(() => _isEditing = false),
+                            ),
+                          ),
+                          const Gap(BullSpacing.xs),
+                          Expanded(
+                            child: BullButton.primary(
+                              label: copy.save,
+                              onPressed: data.busy ? null : _save,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Gap(BullSpacing.md),
+                    ],
+                    Semantics(
+                      button: true,
+                      label: copy.learnMore,
+                      onTap: widget.onLearnMore,
+                      child: GestureDetector(
+                        excludeFromSemantics: true,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onLearnMore,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: BullSizes.touchTarget,
+                          ),
+                          child: ExcludeSemantics(
+                            child: Row(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                  color: colors.primaryText,
+                                ),
+                                const Gap(BullSpacing.xs),
+                                BullText(
+                                  copy.learnMore,
+                                  style: context.bullType.label.copyWith(
+                                    color: colors.primaryText,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

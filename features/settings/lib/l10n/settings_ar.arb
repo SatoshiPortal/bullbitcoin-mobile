@@ -135,7 +135,7 @@
   "@settingsServiceStatusTitle": {
     "description": "Title for the services status section in the settings menu"
   },
-  "settingsSecurityPinTitle": "الأمن",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "الأدوات السرية",
   "settingsSecuritySection": "الأمان",
   "settingsServersSection": "الخوادم",
-  "amountInputTitle": "إدخال المبلغ الافتراضي",
+  "amountInputTitle": "إدخال المبلغ",
   "settingsAppTitle": "التطبيق",
   "settingsWalletTitle": "المحفظة",
   "bitcoinSettingsElectrumServerTitle": "خوادم Electrum",

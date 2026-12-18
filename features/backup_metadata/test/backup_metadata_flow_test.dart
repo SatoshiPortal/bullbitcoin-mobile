@@ -2181,6 +2181,7 @@ void main() {
     on();
     await pump(tester, locale: const Locale('fr'));
     expect(label(french.statusUpToDate), findsOneWidget);
+    expect(french.metadataBackupBar, 'Sauvegarde des métadonnées');
     expect(barTitle(french.metadataBackupBar), findsOneWidget);
     expect(findHeader(french.metadataBackupBar), findsOneWidget);
     await accessible(tester);

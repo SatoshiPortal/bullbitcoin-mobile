@@ -3,7 +3,7 @@
   "appUnlockButton": "Desbloqueio",
   "appUnlockPinCheckError": "Não foi possível carregar as configurações de segurança. Reinicie o aplicativo.",
   "appUnlockPinVerifyError": "Não foi possível verificar o seu PIN. Tente novamente.",
-  "pinCodeSecurityPinTitle": "PIN de segurança",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeCreateButton": "Criar PIN",
   "pinCodeManageTitle": "Gerenciar seu PIN de segurança",
   "pinCodeProcessing": "Processamento",

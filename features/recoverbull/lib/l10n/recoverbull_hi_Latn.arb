@@ -151,7 +151,7 @@
   "@recoverbullErrorVaultCreationFailed": {
     "description": "Error message when overall vault creation fails"
   },
-  "recoverbullSelectBackupFileNotValidError": "Recoverbull backup file valid nahi hai",
+  "recoverbullSelectBackupFileNotValidError": "RecoverBull backup file valid nahi hai",
   "@recoverbullSelectBackupFileNotValidError": {
     "description": "Error when selected file is not a valid RecoverBull backup format"
   },
@@ -249,7 +249,7 @@
   "@recoverbullSeeMoreVaults": {
     "description": "Button text to view additional vault options"
   },
-  "recoverbullServerCustomWarning": "Aap ek custom Recoverbull server use kar rahe hain. Sunishchit karo ki aap is server par bharosa karte hain.",
+  "recoverbullServerCustomWarning": "Aap ek custom RecoverBull server use kar rahe hain. Sunishchit karo ki aap is server par bharosa karte hain.",
   "recoverbullTestRecovery": "Recovery Test Karo",
   "@recoverbullTestRecovery": {
     "description": "Button text to initiate recovery test"
@@ -259,7 +259,7 @@
   "@recoverbullTorNetwork": {
     "description": "Label for Tor network connection status"
   },
-  "recoverbullSettingsTitle": "Recoverbull Settings",
+  "recoverbullSettingsTitle": "RecoverBull Settings",
   "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
@@ -293,7 +293,7 @@
     "description": "Button text to switch to manual vault key entry"
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
-  "recoverbullLearnMore": "Recoverbull ke baare mein aur jaano",
+  "recoverbullLearnMore": "RecoverBull ke baare mein aur jaano",
   "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive se vault delete karne mein dikkat aayi",
   "@recoverbullGoogleDriveErrorDeleteFailed": {
     "description": "Error message when deleting a drive backup fails"
@@ -419,7 +419,7 @@
   "recoverbullConnectingTor": "Tor ke zariye Key Server se connect ho raha hai.\nIsmein ek minute lag sakta hai.",
   "recoverbullMonitoringServerUnsupported": "Yeh server prayason ki nigrani ka samarthan nahin karta. Aap ab bhi vault ka backup le sakte hain aur unhein punarsthapit kar sakte hain.",
   "recoverbullTemporaryStorageNotice": "Abhi settings aur backup satyapan saheje nahin ja sakte. Aap ab bhi server ko manzoori dekar vault ko punarsthapit kar sakte hain.",
-  "recoverbullVaultRecoveryTitle": "Recoverbull vault recovery",
+  "recoverbullVaultRecoveryTitle": "RecoverBull vault recovery",
   "@recoverbullVaultRecoveryTitle": {
     "description": "Title for recoverbull vault recovery screen"
   },
@@ -507,7 +507,7 @@
   "@recoverbullSelectCustomLocationError": {
     "description": "Error when file selection from custom location fails"
   },
-  "recoverbullRecoveryTitle": "Recoverbull vault recovery",
+  "recoverbullRecoveryTitle": "RecoverBull vault recovery",
   "@recoverbullRecoveryTitle": {
     "description": "AppBar title for vault recovery screen"
   },

@@ -76,7 +76,6 @@ class PinUnlockPage extends StatelessWidget {
     return PopScope(
       canPop: canPop,
       child: Scaffold(
-        backgroundColor: colors.surface,
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
           forceMaterialTransparency: true,
@@ -122,7 +121,20 @@ class PinUnlockPage extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.xs,
+                ),
+                child: BullButton.primary(
+                  label: submitLabel,
+                  textStyle: styles.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  onPressed: canSubmit ? onSubmit : null,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
                 child: BullPinPad(
                   scrambleHint: scrambleHint,
                   enabled: padEnabled,
@@ -130,24 +142,7 @@ class PinUnlockPage extends StatelessWidget {
                   onBackspace: onBackspace,
                 ),
               ),
-              const Gap(32),
             ],
-          ),
-        ),
-        bottomNavigationBar: SafeArea(
-          child: AnimatedPadding(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              bottom: MediaQuery.viewInsetsOf(context).bottom + 10,
-            ),
-            child: BullButton.primary(
-              label: submitLabel,
-              textStyle: styles.subtitle.copyWith(fontWeight: FontWeight.w700),
-              onPressed: canSubmit ? onSubmit : null,
-            ),
           ),
         ),
       ),

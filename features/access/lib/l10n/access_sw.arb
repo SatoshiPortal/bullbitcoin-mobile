@@ -12,7 +12,7 @@
   "pinCodeCreateDescription": "PIN yako inalinda ufikiaji wa pochi yako na mipangilio. Ihifadhi kwa namna utakayoikumbuka.",
   "pinCodeConfirmTitle": "Thibitisha PIN mpya",
   "pinCodeMismatchError": "PIN hazifanani",
-  "pinCodeSecurityPinTitle": "PIN ya Usalama",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "Simamia PIN yako ya usalama",
   "pinCodeChangeButton": "Badilisha PIN",
   "pinCodeCreateButton": "Unda PIN",
