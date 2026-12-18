@@ -366,5 +366,8 @@
   "sendAvailableAmount": "{amount} ที่ใช้ได้",
   "sendNext": "ถัดไป",
   "sendToOneOfMyWallets": "ส่งไปยังกระเป๋าเงินของฉัน",
-  "sendToRecipient": "ถึง {recipient}"
+  "sendToRecipient": "ถึง {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

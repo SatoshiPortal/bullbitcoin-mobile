@@ -844,19 +844,13 @@ final class _SendPaymentSession {
     cancelLabel: context.loc.cancel,
   );
 
-  String feeDescription(
-    BuildContext context,
-    SendState state, {
-    bool confirmed = false,
-  }) {
+  String feeDescription(BuildContext context, SendState state) {
     final slot = state.feePreviewCache.slotFor(state.selectedFeeOption);
     final fee = state.selectedFee;
-    final (feeSat, size) = confirmed
-        ? (state.absoluteFees, state.bitcoinTxSize)
-        : slot.feeSat != null && slot.txSize != null
+    final (feeSat, size) = slot.feeSat != null && slot.txSize != null
         ? (slot.feeSat, slot.txSize)
         : (state.absoluteFees, state.bitcoinTxSize);
-    final rate = !confirmed && fee is RelativeFee
+    final rate = fee is RelativeFee
         ? fee.satPerVbyte
         : feeSat != null && size != null && size > 0
         ? feeSat / size
@@ -877,63 +871,63 @@ final class _SendPaymentSession {
   }) {
     final sending = state.isSending || awaitingSwapFallback;
     final fee = state.absoluteFees;
-    final feeDetail = state.selectedWallet?.isLiquid == true
-        ? ''
-        : [
-            feeName(context, state.selectedFeeOption),
-            feeDescription(context, state, confirmed: true),
-          ].where((part) => part.isNotEmpty).join(' · ');
+    final size = state.bitcoinTxSize;
+    final priority = state.selectedWallet?.isLiquid == true
+        ? null
+        : (
+            priority: switch (state.selectedFeeOption) {
+              .fastest => PaymentReviewPriority.fastest,
+              .economic => PaymentReviewPriority.economic,
+              .slow => PaymentReviewPriority.slow,
+              .custom => PaymentReviewPriority.custom,
+            },
+            satPerVbyte: fee != null && size != null && size > 0
+                ? fee / size
+                : null,
+          );
     return ValueListenableBuilder<BitcoinUnit>(
       valueListenable: unit,
       builder: (context, selectedUnit, _) {
-        final review = SendReview(context, state, selectedUnit);
+        final review = SendReview(context, state);
         return PaymentReviewPage(
-          title: context.loc.sendTitle,
-          hero: review.hero(
-            onUnitTap: () {
-              unit.value = selectedUnit == BitcoinUnit.btc
-                  ? BitcoinUnit.sats
-                  : BitcoinUnit.btc;
-            },
-          ),
-          enteredDetail: review.enteredDetail,
-          facts: review.facts(
-            feeDetail: feeDetail.isEmpty ? null : feeDetail,
-            showNote: true,
-            onNote: state.step == SendStep.sending || awaitingSwapFallback
-                ? null
-                : () async {
-                    // The note belongs to the payment this send is broadcasting.
-                    if (cubit.state.step == SendStep.sending) return;
-                    final note = await LabelEditor.label(
-                      context,
-                      title: context.loc.transactionNoteAddTitle,
-                      initialValue: state.label.isEmpty ? null : state.label,
-                      hint: context.loc.transactionNoteHint,
-                      suggestionsFuture: cubit.fetchDistinctLabels(),
-                      allowEmpty: true,
-                    );
-                    if (!_disposed && note != null) cubit.noteChanged(note);
-                  },
-          ),
+          unit: selectedUnit,
+          onUnitTap: () {
+            unit.value = selectedUnit == BitcoinUnit.btc
+                ? BitcoinUnit.sats
+                : BitcoinUnit.btc;
+          },
+          data: review.data(feePriority: priority, showNote: true),
+          onNote: state.step == SendStep.sending || awaitingSwapFallback
+              ? null
+              : () async {
+                  // The note belongs to the payment this send is broadcasting.
+                  if (cubit.state.step == SendStep.sending) return;
+                  final note = await LabelEditor.label(
+                    context,
+                    title: context.loc.transactionNoteAddTitle,
+                    initialValue: state.label.isEmpty ? null : state.label,
+                    hint: context.loc.transactionNoteHint,
+                    suggestionsFuture: cubit.fetchDistinctLabels(),
+                    allowEmpty: true,
+                  );
+                  if (!_disposed && note != null) cubit.noteChanged(note);
+                },
           error: state.failure != null || state.hasUnknownPayjoinPublication
-              ? const _SendError(reviewNotice: true)
+              ? review.error
               : null,
-          warning: _ReviewWarnings(state: state),
-          loadingLabel:
+          warnings: review.warnings(),
+          loading:
               (state.buildingTransaction || state.signingTransaction) &&
-                  fee == null
-              ? context.loc.txDetailsLoading
-              : null,
-          workingLabel: state.buildingTransaction || state.signingTransaction
-              ? context.loc.txDetailsLoading
-              : null,
+              fee == null,
+          working: state.buildingTransaction || state.signingTransaction,
           onBack: () {
             if (!awaitingSwapFallback) _backWithinSend(context);
           },
-          footer: sendReviewAction(
-            sending ? context.loc.sendSending : context.loc.sendConfirm,
-            fee == null || sending || state.disableConfirmSend ? null : confirm,
+          footer: PaymentReviewAction(
+            kind: sending ? .sending : .confirm,
+            onPressed: fee == null || sending || state.disableConfirmSend
+                ? null
+                : confirm,
           ),
         );
       },

@@ -366,5 +366,8 @@
   "sendAvailableAmount": "{amount} k dispozici",
   "sendNext": "Další",
   "sendToOneOfMyWallets": "Poslat do jedné z mých peněženek",
-  "sendToRecipient": "Komu: {recipient}"
+  "sendToRecipient": "Komu: {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

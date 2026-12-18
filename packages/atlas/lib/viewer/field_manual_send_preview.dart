@@ -5,7 +5,7 @@ import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void _inert() {}
 
@@ -29,14 +29,13 @@ SendAddressInput previewSendAddressInput(
     onScan: onScan,
     validAddress: validAddress,
     error: fixture.error == null ? null : copy.sendErrorInvalidAddressOrInvoice,
-    kind: switch (fixture.kind) {
-      SendDestinationKind.bitcoin => copy.exchangeDcaAddressLabelBitcoin,
-      SendDestinationKind.liquid => copy.exchangeDcaAddressLabelLiquid,
-      SendDestinationKind.lightningInvoice =>
-        fixture.amountSat == null
-            ? copy.sendLightningInvoice
-            : copy.sendLightningInvoiceAmount(fixture.amountSat ?? 0),
-      SendDestinationKind.silentPayment => copy.sendSilentPaymentAddress,
+    kind: switch ((fixture.kind, fixture.amountSat)) {
+      (SendDestinationKind.bitcoin, _) => copy.exchangeDcaAddressLabelBitcoin,
+      (SendDestinationKind.liquid, _) => copy.exchangeDcaAddressLabelLiquid,
+      (SendDestinationKind.lightningInvoice, final amount?) =>
+        copy.sendLightningInvoiceAmount(amount),
+      (SendDestinationKind.lightningInvoice, null) => copy.sendLightningInvoice,
+      (SendDestinationKind.silentPayment, _) => copy.sendSilentPaymentAddress,
     },
   );
 }
@@ -123,131 +122,48 @@ PaymentReviewPage previewPaymentReview(
   required VoidCallback onBack,
 }) {
   final demo = AtlasWalletScope.of(context);
-  final copy = BullUiLocalizations.of(context);
-  final visible = !demo.hideAmounts;
-  String magnitude(int sats, BitcoinUnit unit) => FormatAmount.reviewMagnitude(
-    sats,
-    unit,
-    locale: bullDateLocale(context),
-    showAmount: visible,
-    hiddenAmount: copy.amountHidden,
-  );
-  String debit(int sats) =>
-      '${bullSignedAmount(magnitude(sats, BitcoinUnit.sats), visible ? BullAmountSign.debit : BullAmountSign.none)} sats';
-  String? fiat(int sats) {
-    final value = FormatAmount.reviewFiat(
-      sats,
-      demo.currency,
-      rate: demoWalletPrice(demo.currency),
-      showAmount: visible,
-    );
-    return value == null ? null : '≈ $value';
-  }
-
-  final recipientLabel = fixture.invoice
-      ? copy.sendLightningInvoice
-      : copy.sendTo;
-  final address = bullShortIdentifier(fixture.address);
-  final fee = fixture.feeSat;
-  final warnings = fixture.warnings;
   return PaymentReviewPage(
-    title: copy.sendTitle,
-    hero: sendReviewHero(
-      amount: magnitude(fixture.sats, demo.unit),
-      unit: demo.unit.code.toUpperCase(),
-      hidden: !visible,
-      fiat: fiat(fixture.sats),
-      unitTooltip: demo.unit == BitcoinUnit.btc
-          ? copy.amountSwitchToSats
-          : copy.amountSwitchToBtc,
-      onUnitTap: () => demo.unit = demo.unit == BitcoinUnit.btc
-          ? BitcoinUnit.sats
-          : BitcoinUnit.btc,
-    ),
-    facts: [
-      sendReviewText(copy.sendFrom, demoWallet(fixture.walletId)?.title),
-      sendReviewRow(
-        recipientLabel,
-        fixture.invoice
-            ? BullCopyValue(
-                value: fixture.address,
-                text: address,
-                copiedMessage: copy.copiedToClipboard,
-              )
-            : sendReviewLink(
-                address,
-                '$recipientLabel: $address',
-                () => showAtlasIdentifier(
+    unit: demo.unit,
+    loading: false,
+    working: false,
+    warnings: fixture.warnings,
+    onUnitTap: () => demo.unit = demo.unit == BitcoinUnit.btc
+        ? BitcoinUnit.sats
+        : BitcoinUnit.btc,
+    data: PaymentReviewData(
+      recipientSat: fixture.sats,
+      debitSat: fixture.debitSat,
+      feeSat: fixture.feeSat,
+      estimated: false,
+      awaitingAmounts: false,
+      lightning: fixture.invoice,
+      multipleRecipients: false,
+      isSelfTransfer: false,
+      recipients: [
+        (
+          value: fixture.address,
+          amountSat: null,
+          conversion: null,
+          onOpen: fixture.invoice
+              ? null
+              : (title) => showAtlasIdentifier(
                   context,
-                  title: recipientLabel,
+                  title: title,
                   value: fixture.address,
                 ),
-              ),
-      ),
-      if (fixture.reference case (
-        :final value,
-        kind: PaymentReviewReferenceKind.swap,
-      ))
-        sendReviewRow(
-          copy.sendSwapId,
-          BullCopyValue(
-            value: value,
-            text: bullShortIdentifier(value),
-            copiedMessage: copy.copiedToClipboard,
-          ),
         ),
-      sendReviewText(copy.transactionNoteHint, 'Coffee'),
-      sendReviewFeeRow(
-        context,
-        label: copy.sendReviewFees,
-        sheet: fee == null
-            ? null
-            : sendReviewFeeSheet(
-                title: copy.txDetailsFeeDetails,
-                rows: [
-                  for (final row in fixture.feeComponents)
-                    (
-                      label: switch (row.kind) {
-                        PaymentReviewFeeKind.network => copy.sendNetworkFees,
-                        PaymentReviewFeeKind.lockup =>
-                          copy.txDetailsLockupNetworkFee,
-                        PaymentReviewFeeKind.service =>
-                          copy.transactionDetailLabelTransferFee,
-                      },
-                      value: debit(row.sats),
-                    ),
-                ],
-                total: (label: copy.txDetailsTotalFees, value: debit(fee)),
-                explanation: copy.txDetailsFeeExplanation,
-              ),
-        detail: fixture.feePriority == null ? null : copy.sendFastFee,
-      ),
-      sendReviewText(copy.sendTotalDebited, switch (fixture.debitSat) {
-        final sats? => debit(sats),
-        null => null,
-      }, emphasized: true),
-    ],
-    warning: Column(
-      children: [
-        if (warnings.feePercent case final percent?)
-          BullNotice(
-            title: copy.sendHighFeeWarning,
-            body: copy.sendHighFeeWarningDescription(
-              percent.toStringAsFixed(2),
-            ),
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
-        if (warnings.slow)
-          BullNotice(
-            title: copy.sendSlowPaymentWarning,
-            body: copy.sendSlowPaymentWarningDescription,
-            tone: BullNoticeTone.warning,
-            tinted: true,
-          ),
       ],
+      walletLabel: demoWallet(fixture.walletId)?.title,
+      note: 'Coffee',
+      fiat: (currency: demo.currency, rate: demoWalletPrice(demo.currency)),
+      reference: fixture.reference,
+      feeComponents: fixture.feeComponents,
+      feePriority: fixture.feePriority,
+      swapFeeSheet: fixture.invoice,
+      lightningSwapExplanation: fixture.invoice,
     ),
+    onNote: _inert,
     onBack: onBack,
-    footer: sendReviewAction(copy.sendConfirm, null),
+    footer: const PaymentReviewAction(kind: .confirm, onPressed: null),
   );
 }

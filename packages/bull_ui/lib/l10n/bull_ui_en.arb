@@ -1122,5 +1122,33 @@
   "sendAvailableAmount": "{amount} available",
   "sendNext": "Next",
   "sendToOneOfMyWallets": "Send to one of my wallets",
-  "sendToRecipient": "To {recipient}"
+  "sendToRecipient": "To {recipient}",
+  "@sendClose": {},
+  "@sendReviewSendNetworkFee": {
+    "description": "Swap fee details: the network fee of the transaction that funds the swap"
+  },
+  "@sendReviewSwapFeeExplanation": {
+    "description": "Swap fee details for paying a Lightning invoice: what leaves the wallet and what the invoice receives",
+    "placeholders": {
+      "debit": {
+        "type": "String",
+        "example": "50,412 sats"
+      },
+      "wallet": {
+        "type": "String",
+        "example": "Bitcoin"
+      },
+      "amount": {
+        "type": "String",
+        "example": "50,000 sats"
+      }
+    }
+  },
+  "@sendReviewTotalFee": {
+    "description": "Swap fee details: the sum of the fees"
+  },
+  "sendClose": "Close",
+  "sendReviewSendNetworkFee": "Send network fee",
+  "sendReviewSwapFeeExplanation": "Taken from the amount sent: {debit} leave {wallet}, the invoice gets {amount}.",
+  "sendReviewTotalFee": "Total fee"
 }

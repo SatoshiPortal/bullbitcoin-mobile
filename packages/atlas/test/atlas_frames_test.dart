@@ -2369,7 +2369,7 @@ void main() {
     await tester.tap(fee);
     await tester.pumpAndSettle();
     for (final (label, value) in [
-      ('Lockup network fee', '−100 sats'),
+      ('Send network fee', '−100 sats'),
       ('Swap fee', '−140 sats'),
     ]) {
       expect(find.text(label), findsOneWidget);

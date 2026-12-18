@@ -366,5 +366,8 @@
   "sendAvailableAmount": "{amount} διαθέσιμα",
   "sendNext": "Επόμενο",
   "sendToOneOfMyWallets": "Αποστολή σε ένα από τα πορτοφόλια μου",
-  "sendToRecipient": "Προς {recipient}"
+  "sendToRecipient": "Προς {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

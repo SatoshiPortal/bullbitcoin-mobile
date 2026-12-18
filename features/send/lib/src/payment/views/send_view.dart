@@ -2118,7 +2118,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final cubit = context.watch<SendCubit>();
     final state = cubit.state;
     final unit = _unit ?? state.bitcoinUnit ?? BitcoinUnit.sats;
-    final review = SendReview(context, state, unit);
+    final review = SendReview(context, state);
     final loading = state.buildingTransaction || state.signingTransaction;
     final error = state.failure != null || state.hasUnknownPayjoinPublication;
     final awaitingSwapFallback = widget.awaitingSwapFallback;
@@ -2126,24 +2126,20 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final chain =
         state.chainSwap != null || (state.lightningOrder != null && !lightning);
     return PaymentReviewPage(
-      title: _sendFlowTitle(context),
-      hero: review.hero(
-        onUnitTap: () => setState(() {
-          _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
-        }),
+      isSweep: state.isSweep,
+      unit: unit,
+      onUnitTap: () => setState(() {
+        _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
+      }),
+      data: review.data(),
+      onPayjoin: cubit.togglePayjoin,
+      loading: loading && review.amounts.fee == null,
+      working: loading,
+      warnings: review.warnings(
+        showProviderFee: lightning || chain,
+        showSlowPayment: chain || (lightning && state.isSlowPayment),
       ),
-      enteredDetail: review.enteredDetail,
-      facts: review.facts(onPayjoin: cubit.togglePayjoin),
-      loadingLabel: loading && review.amounts.fee == null
-          ? context.loc.txDetailsLoading
-          : null,
-      workingLabel: loading ? context.loc.txDetailsLoading : null,
-      warning: _ReviewWarnings(
-        state: state,
-        showProviderFeeWarning: lightning || chain,
-        showSlowPaymentWarning: chain || (lightning && state.isSlowPayment),
-      ),
-      error: error ? const _SendError(reviewNotice: true) : null,
+      error: error ? review.error : null,
       onBack: () {
         if (!awaitingSwapFallback) _backWithinSend(context);
       },
@@ -2153,9 +2149,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
 }
 
 class _SendError extends StatelessWidget {
-  const _SendError({this.reviewNotice = false});
-
-  final bool reviewNotice;
+  const _SendError();
 
   @override
   Widget build(BuildContext context) {
@@ -2189,14 +2183,6 @@ class _SendError extends StatelessWidget {
       _ => (null, null),
     };
     if (body == null) return const SizedBox.shrink();
-    if (reviewNotice) {
-      return BullNotice(
-        title: title,
-        body: body,
-        tone: BullNoticeTone.error,
-        tinted: true,
-      );
-    }
     Widget line(String value, {required bool bold}) => BullText(
       value,
       style: context.bullType.body.copyWith(
@@ -2217,60 +2203,6 @@ class _SendError extends StatelessWidget {
                 line(body, bold: false),
               ],
             ),
-    );
-  }
-}
-
-class _ReviewWarnings extends StatelessWidget {
-  const _ReviewWarnings({
-    required this.state,
-    this.showProviderFeeWarning = true,
-    this.showSlowPaymentWarning = false,
-  });
-
-  final SendState state;
-  final bool showProviderFeeWarning;
-  final bool showSlowPaymentWarning;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = context.loc;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BullSpacing.sm,
-      children: [
-        if (state.showFeeWarning)
-          BullNotice(
-            title: loc.sendHighFeeWarning,
-            body: loc.sendHighFeeWarningDescription(
-              state.getFeeAsPercentOfAmount().toStringAsFixed(2),
-            ),
-            // Prototype `.note`: a red start bar, no fill, no icon.
-            tone: BullNoticeTone.error,
-          ),
-        if (showProviderFeeWarning && state.showProviderFeeWarning)
-          BullNotice(
-            title: loc.sendHighProviderFeeWarning,
-            body: loc.sendHighProviderFeeWarningDescription(
-              state.providerFeePercent.toStringAsFixed(2),
-            ),
-            tone: BullNoticeTone.error,
-          ),
-        if (showSlowPaymentWarning)
-          BullNotice(
-            title: loc.sendSlowPaymentWarning,
-            body: loc.sendSlowPaymentWarningDescription,
-            // Prototype `.note.amber`: an amber start bar, no fill.
-            tone: BullNoticeTone.warning,
-          ),
-        if (state.isUnconfidentialLiquidDestination)
-          BullNotice(
-            title: loc.sendUnconfidentialLiquidWarning,
-            body: loc.sendUnconfidentialLiquidWarningDescription,
-            // Prototype `.note.amber`: an amber start bar, no fill.
-            tone: BullNoticeTone.warning,
-          ),
-      ],
     );
   }
 }
@@ -2321,23 +2253,21 @@ class ConfirmSendButton extends StatelessWidget {
         context.select((SendCubit cubit) => cubit.state.isSending) ||
         awaitingSwapFallback;
     final owner = context.findAncestorStateOfType<_SendViewState>();
-    return BullActionStack(
-      primary: BullStackAction(
-        label: sending
-            ? context.loc.sendSending
-            : hasFinalizedTx
-            ? context.loc.sendBroadcastTransaction
-            : context.loc.sendConfirm,
-        onPressed: disableSendButton || sending
-            ? null
-            : () {
-                if (owner != null) {
-                  owner._confirm();
-                } else {
-                  context.read<SendCubit>().onConfirmTransactionClicked();
-                }
-              },
-      ),
+    return PaymentReviewAction(
+      kind: sending
+          ? .sending
+          : hasFinalizedTx
+          ? .broadcast
+          : .confirm,
+      onPressed: disableSendButton || sending
+          ? null
+          : () {
+              if (owner != null) {
+                owner._confirm();
+              } else {
+                context.read<SendCubit>().onConfirmTransactionClicked();
+              }
+            },
     );
   }
 }

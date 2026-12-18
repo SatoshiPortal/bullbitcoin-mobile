@@ -369,5 +369,8 @@
   "sendAvailableAmount": "{amount} متاح",
   "sendNext": "التالي",
   "sendToOneOfMyWallets": "أرسل إلى إحدى محافظي",
-  "sendToRecipient": "إلى {recipient}"
+  "sendToRecipient": "إلى {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

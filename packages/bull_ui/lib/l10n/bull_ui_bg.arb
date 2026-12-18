@@ -321,5 +321,8 @@
   "sendAvailableAmount": "{amount} налични",
   "sendNext": "Напред",
   "sendToOneOfMyWallets": "Изпрати към един от моите портфейли",
-  "sendToRecipient": "До {recipient}"
+  "sendToRecipient": "До {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

@@ -366,5 +366,8 @@
   "sendAvailableAmount": "{amount} 사용 가능",
   "sendNext": "다음",
   "sendToOneOfMyWallets": "내 지갑 중 하나로 보내기",
-  "sendToRecipient": "받는 사람 {recipient}"
+  "sendToRecipient": "받는 사람 {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

@@ -366,5 +366,8 @@
   "sendAvailableAmount": "{amount} kullanılabilir",
   "sendNext": "İleri",
   "sendToOneOfMyWallets": "Cüzdanlarımdan birine gönder",
-  "sendToRecipient": "Alıcı: {recipient}"
+  "sendToRecipient": "Alıcı: {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

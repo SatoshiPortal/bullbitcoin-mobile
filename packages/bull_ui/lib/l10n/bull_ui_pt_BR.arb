@@ -367,5 +367,8 @@
   "sendAvailableAmount": "{amount} disponíveis",
   "sendNext": "Próximo",
   "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
-  "sendToRecipient": "Para {recipient}"
+  "sendToRecipient": "Para {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }

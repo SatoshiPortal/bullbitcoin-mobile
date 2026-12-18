@@ -370,5 +370,8 @@
   "sendAvailableAmount": "{amount} उपलब्ध",
   "sendNext": "आगे",
   "sendToOneOfMyWallets": "मेरे किसी वॉलेट में भेजें",
-  "sendToRecipient": "{recipient} को"
+  "sendToRecipient": "{recipient} को",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
 }
