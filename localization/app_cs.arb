@@ -4381,5 +4381,8 @@
   "networkFeatureUnavailable": "Tato funkce není ve vybrané síti dostupná.",
   "sendPayjoinSpendPaused": "Tato platba Payjoin je pozastavena, protože peněženka nemůže bezpečně pokračovat. Její vstupy zůstávají rezervované. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a poté tento návrh zopakujte, dokud je platný. Pokud vypršel, zkontrolujte platbu v Transakcích, než uděláte cokoli dalšího.",
   "walletSpendAwaitingObservation": "Utrácení není dostupné, dokud tato peněženka není synchronizovaná a nevidí v síti své předchozí platby. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a zkuste to znovu.",
-  "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu."
+  "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
+  "walletDetailLiquidNote": "Na utrácení. Úspory mějte v bitcoinu.",
+  "walletDetailLiquidWhy": "Proč?",
+  "walletDetailConsolidationHint": "Příliš mnoho výstupů může způsobit nestabilitu peněženky."
 }

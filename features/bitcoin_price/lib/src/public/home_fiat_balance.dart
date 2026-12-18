@@ -15,6 +15,7 @@ class HomeFiatBalance extends StatelessWidget {
     this.showBalanceLoading = false,
     this.forceHideAmounts = false,
     this.frameBuilder,
+    this.fieldManual = false,
   });
 
   final int balanceSat;
@@ -26,6 +27,7 @@ class HomeFiatBalance extends StatelessWidget {
   /// When true (e.g. wallet list still loading), avoids showing fiat from 0 sats.
   final bool showBalanceLoading;
   final bool forceHideAmounts;
+  final bool fieldManual;
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +44,17 @@ class HomeFiatBalance extends StatelessWidget {
         ? blocCurrencies
         : SupportedCurrency.codes;
     final currentCurrency = priceState.amountDisplay?.currencyCode ?? 'CAD';
+    final formatted = showSkeleton
+        ? null
+        : priceState.calculateFiatPrice(
+            balanceSat,
+            currencySymbolLocale: fieldManual ? bullDateLocale(context) : null,
+          );
 
     return WalletFiatBalance(
-      formattedAmount: showSkeleton
-          ? null
-          : priceState.calculateFiatPrice(balanceSat),
+      formattedAmount: fieldManual && formatted != null
+          ? '$formatted ${priceState.currency ?? currentCurrency}'
+          : formatted,
       hideAmounts:
           forceHideAmounts || (priceState.amountDisplay?.hideAmounts ?? true),
       tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
@@ -61,6 +69,7 @@ class HomeFiatBalance extends StatelessWidget {
       onCurrencyChanged: (picked) => onCurrencyChanged(context, picked),
       loading: showSkeleton ? const _HomeFiatBalanceSkeleton() : null,
       frameBuilder: frameBuilder,
+      fieldManual: fieldManual,
     );
   }
 }

@@ -11,6 +11,8 @@ void main() {
     WidgetTester tester, {
     bool watchOnly = false,
     bool loading = false,
+    bool fieldManual = false,
+    bool hidden = false,
     VoidCallback? onSettings,
     VoidCallback? onReceive,
     VoidCallback? onSend,
@@ -32,13 +34,14 @@ void main() {
     navigator.currentState?.push(
       MaterialPageRoute<void>(
         builder: (_) => BullAmountScope(
-          snapshot: const BullAmountSnapshot(
+          snapshot: BullAmountSnapshot(
             unit: .sats,
-            hideAmounts: false,
+            hideAmounts: hidden,
             isReady: true,
           ),
           writeUnit: (_) async => true,
           child: WalletDetailPage(
+            fieldManual: fieldManual,
             wallet: (
               name: 'Savings',
               balanceSat: loading ? null : 21000,
@@ -50,18 +53,35 @@ void main() {
             onSettings: onSettings ?? () {},
             unavailableMessage: 'Balance unavailable',
             onRefresh: (_) async => await onRefresh?.call(),
-            balanceCard: (_) => Row(
-              mainAxisAlignment: .center,
-              children: [
-                const WalletDetailBalanceAmount(balanceSat: 21000),
-                EyeToggle(
-                  hideAmounts: false,
-                  showLabel: 'Show amounts',
-                  hideLabel: 'Hide amounts',
-                  onChanged: (_) {},
-                ),
-              ],
-            ),
+            balanceCard: (_) => fieldManual
+                ? WalletDetailBalanceCard.fieldManual(
+                    identityLabel: watchOnly ? 'Watch-Only' : null,
+                    balanceText: const WalletDetailBalanceAmount(
+                      balanceSat: 21000,
+                      fieldManual: true,
+                    ),
+                    fiatBalance: WalletFiatBalance(
+                      fieldManual: true,
+                      formattedAmount: r'$21.00 USD',
+                      hideAmounts: hidden,
+                      tooltip: 'Default currency',
+                      currency: 'USD',
+                      currencies: const [(code: 'USD', label: 'USD')],
+                      onCurrencyChanged: (_) {},
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: .center,
+                    children: [
+                      const WalletDetailBalanceAmount(balanceSat: 21000),
+                      EyeToggle(
+                        hideAmounts: false,
+                        showLabel: 'Show amounts',
+                        hideLabel: 'Hide amounts',
+                        onChanged: (_) {},
+                      ),
+                    ],
+                  ),
             consolidation: (_) => const SizedBox.shrink(),
             coinsEntry: (_) =>
                 const SizedBox(key: ValueKey('coins entry'), height: 32),
@@ -83,6 +103,98 @@ void main() {
       await tester.pumpAndSettle();
     }
   }
+
+  testWidgets(
+    'field manual keeps wallet-local controls accessible without the eye',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await mount(tester, fieldManual: true, watchOnly: true, hidden: true);
+
+        expect(find.text('SAVINGS'), findsOneWidget);
+        expect(find.text('Watch-Only'), findsOneWidget);
+        expect(find.text('**'), findsOneWidget);
+        expect(find.byTooltip('Hide amounts'), findsNothing);
+        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(find.byTooltip('Wallet settings'), findsOneWidget);
+        expect(find.byIcon(BullIcons.arrowUpward), findsOneWidget);
+        expect(find.byIcon(Icons.crop_free), findsNothing);
+        expect(
+          tester
+              .widget<BullButton>(
+                find.ancestor(
+                  of: find.text('Send'),
+                  matching: find.byType(BullButton),
+                ),
+              )
+              .disabled,
+          isTrue,
+        );
+        final balance = find.bySemanticsLabel('Show this amount in BTC');
+        expect(
+          tester
+              .getSemantics(balance)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.customAction),
+          isTrue,
+        );
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets('flat row keeps confirmation in semantics without a rail badge', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          home: Scaffold(
+            body: BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: .sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: Builder(
+                builder: (context) => TransactionHistoryRow(
+                  TransactionHistoryRowData(
+                    key: const ValueKey('test-transfer'),
+                    direction: TransactionHistoryDirection.incoming,
+                    networkColor: context.bull.tertiary,
+                    networkLabel: 'Bitcoin',
+                    signedSats: 75000,
+                    status: const TransactionHistoryStatusData(
+                      '2 hours ago',
+                      stateLabel: 'Confirmed',
+                    ),
+                    onTap: () {},
+                  ),
+                  flatTitle: 'Received',
+                  flatSubtitle: '7:08 PM',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('7:08 PM'), findsOneWidget);
+      expect(find.text('Bitcoin'), findsNothing);
+      expect(find.text('+75,000 sats'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Confirmed')), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    } finally {
+      semantics.dispose();
+    }
+  });
 
   for (final watchOnly in [false, true]) {
     testWidgets('detail names its controls and exposes watch-only send '

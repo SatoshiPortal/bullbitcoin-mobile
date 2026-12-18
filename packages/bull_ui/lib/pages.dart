@@ -271,6 +271,7 @@ export 'pages/overview/wallet_detail_history.dart'
 export 'pages/overview/wallet_detail_page.dart'
     show
         WalletDetailData,
+        WalletDetailConsolidationNotice,
         WalletDetailPage,
         WalletEmptySlot,
         WalletLiquidDisclosure,

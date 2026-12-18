@@ -11,6 +11,8 @@ import '../transactions_navigation.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show bullDateAndTime, bullDateLocale;
+import 'package:intl/intl.dart' show DateFormat;
 
 /// Feature-side entry point of the shared row.
 class TransactionHistoryEntry extends StatelessWidget {
@@ -19,6 +21,7 @@ class TransactionHistoryEntry extends StatelessWidget {
     super.key,
     required this.onDetailsClosed,
     this.walletScoped = false,
+    this.flat = false,
   });
 
   final Transaction _tx;
@@ -26,6 +29,7 @@ class TransactionHistoryEntry extends StatelessWidget {
   /// The row is in one wallet's list: a swap shows that wallet's own side,
   /// its direction and exactly what it sent or received.
   final bool walletScoped;
+  final bool flat;
 
   /// Called when the details screen this row opened is closed, so the list
   /// can pick up anything edited there, labels in particular.
@@ -33,13 +37,37 @@ class TransactionHistoryEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final row = data(
+      context,
+      _tx,
+      onDetailsClosed: onDetailsClosed,
+      walletScoped: walletScoped,
+    );
+    if (!flat) return TransactionHistoryRow(row);
+    final timestamp = _timestamp(_tx)?.toLocal();
+    final now = DateTime.now();
+    final date = timestamp == null
+        ? null
+        : DateTime(timestamp.year, timestamp.month, timestamp.day);
+    final recent =
+        date == DateTime(now.year, now.month, now.day) ||
+        date == DateTime(now.year, now.month, now.day - 1);
+    final subtitle =
+        timestamp == null || row.status.stateLabel == null || _tx.isOngoingSwap
+        ? null
+        : recent
+        ? DateFormat.jm(bullDateLocale(context)).format(timestamp)
+        : bullDateAndTime(context, timestamp);
     return TransactionHistoryRow(
-      data(
-        context,
-        _tx,
-        onDetailsClosed: onDetailsClosed,
-        walletScoped: walletScoped,
-      ),
+      row,
+      flatTitle: switch (row.direction) {
+        TransactionHistoryDirection.incoming => context.loc.txDetailsReceived,
+        TransactionHistoryDirection.outgoing => context.loc.txDetailsSent,
+        TransactionHistoryDirection.transfer =>
+          context.loc.transactionFilterTransfer,
+        TransactionHistoryDirection.exchange => row.networkLabel,
+      },
+      flatSubtitle: subtitle,
     );
   }
 
@@ -141,13 +169,7 @@ class TransactionHistoryEntry extends StatelessWidget {
     Transaction tx,
   ) {
     final order = tx.isOrder ? tx.order : null;
-    final timestamp = tx.isSwap
-        ? (tx.isOngoingSwap
-              ? null
-              : tx.swap?.completionTime ?? tx.orderSwap?.order?.completedAt)
-        : order != null
-        ? order.completedAt
-        : (tx.isBitcoin || tx.isLiquid ? tx.timestamp : null);
+    final timestamp = _timestamp(tx);
     final date = timestamp == null ? null : bullTimeAgo(context, timestamp);
 
     if (order != null && order.isCompleted() && date != null) {
@@ -197,5 +219,16 @@ class TransactionHistoryEntry extends StatelessWidget {
       icon: tx.isOngoingSwap ? Icons.sync : null,
       mutedIcon: true,
     );
+  }
+
+  static DateTime? _timestamp(Transaction tx) {
+    if (tx.isSwap) {
+      return tx.isOngoingSwap
+          ? null
+          : tx.swap?.completionTime ?? tx.orderSwap?.order?.completedAt;
+    }
+    final order = tx.isOrder ? tx.order : null;
+    if (order != null) return order.completedAt;
+    return tx.isBitcoin || tx.isLiquid ? tx.timestamp : null;
   }
 }

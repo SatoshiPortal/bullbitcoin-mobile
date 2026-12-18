@@ -1,5 +1,6 @@
 import 'package:bull_ui/src/data_display/bull_date_locale.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
+import 'package:bull_ui/src/data_display/bull_section_header.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
@@ -24,6 +25,7 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
     this.errorMessage,
     this.sliver = false,
     this.dayLabel,
+    this.flat = false,
   });
 
   /// Items keyed by the day's epoch milliseconds. Null means still loading.
@@ -43,6 +45,7 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
   /// When true, returns Sliver* widgets so the list can live inside a
   /// CustomScrollView and share the parent's scroll/refresh gesture.
   final bool sliver;
+  final bool flat;
 
   /// Label for a group key that is not a day; null falls back to
   /// [_transactionDayLabel].
@@ -121,17 +124,25 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
         return Column(
           crossAxisAlignment: .start,
           children: [
-            Semantics(
-              header: true,
-              child: BullText(
-                dayLabel?.call(context, entry.key) ??
+            if (flat)
+              BullSectionHeader(
+                title:
+                    dayLabel?.call(context, entry.key) ??
                     _transactionDayLabel(context, date),
-                style: context.bullType.label.copyWith(
-                  color: context.bull.onSurface,
+              )
+            else ...[
+              Semantics(
+                header: true,
+                child: BullText(
+                  dayLabel?.call(context, entry.key) ??
+                      _transactionDayLabel(context, date),
+                  style: context.bullType.label.copyWith(
+                    color: context.bull.onSurface,
+                  ),
                 ),
               ),
-            ),
-            const Gap(16),
+              const Gap(16),
+            ],
             ...entry.value.map((item) => itemBuilder(context, item)),
             const Gap(16),
           ],
@@ -140,7 +151,7 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
 
       if (sliver) {
         return SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: EdgeInsets.symmetric(horizontal: flat ? 20 : 16),
           sliver: SliverList.builder(
             itemCount: itemCount,
             itemBuilder: dayBuilder,

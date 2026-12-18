@@ -149,6 +149,16 @@ class BullTypography extends ThemeExtension<BullTypography> {
       display.copyWith(fontSize: 60, height: .95);
   TextStyle get transactionUnit => display.copyWith(fontSize: 30);
 
+  /// Wallet detail's monetary block, distinct from transaction details.
+  TextStyle get walletDetailAmount =>
+      display.copyWith(fontSize: 64, height: .95, letterSpacing: .5);
+  TextStyle get walletDetailUnit => display.copyWith(fontSize: 32);
+
+  /// Compact notice typography on the wallet detail.
+  TextStyle get walletDetailNote => body.copyWith(fontSize: 13.5, height: 1.45);
+  TextStyle get walletDetailNoticeTitle => body.copyWith(fontSize: 14);
+  TextStyle get walletDetailNoticeCaption => caption.copyWith(fontSize: 12.5);
+
   /// Compact magnitude and unit for a caption below the Status scene.
   TextStyle get transactionStatusAmount =>
       display.copyWith(fontSize: 44, height: .95);

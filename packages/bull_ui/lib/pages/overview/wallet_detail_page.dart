@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_detail_scaffold.dart';
@@ -32,6 +33,8 @@ class WalletDetailPage extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.fieldManual = false,
+    this.syncingIndicator,
   });
 
   final WalletDetailData wallet;
@@ -49,6 +52,8 @@ class WalletDetailPage extends StatelessWidget {
   final String sendLabel;
   final VoidCallback? onReceive;
   final VoidCallback? onSend;
+  final bool fieldManual;
+  final Widget? syncingIndicator;
 
   static Widget _unscoped(Widget child) => child;
 
@@ -59,23 +64,44 @@ class WalletDetailPage extends StatelessWidget {
     onSettings: onSettings,
     isLoading: wallet.isLoading,
     unavailableMessage: unavailableMessage,
+    fieldManual: fieldManual,
     body: wallet.balanceSat == null
         ? null
         : scopeHistory(
             Builder(
               builder: (context) => WalletRefreshBody.pullOnly(
                 onRefresh: () => onRefresh(context),
-                slowPlane: balanceCard(context),
-                slivers: [
-                  if (wallet.isLiquid)
-                    SliverToBoxAdapter(child: consolidation(context)),
-                  const SliverToBoxAdapter(child: Gap(8)),
-                  SliverToBoxAdapter(child: coinsEntry(context)),
-                  if (wallet.isLiquid)
-                    SliverToBoxAdapter(child: liquidDisclosure(context)),
-                  const SliverToBoxAdapter(child: Gap(16)),
-                  history(context),
-                ],
+                slowPlane: fieldManual
+                    ? _WalletDetailHero(
+                        wallet: wallet,
+                        settingsTooltip: settingsTooltip,
+                        onSettings: onSettings,
+                        child: balanceCard(context),
+                      )
+                    : balanceCard(context),
+                slivers: fieldManual
+                    ? [
+                        if (!wallet.isLiquid)
+                          SliverToBoxAdapter(child: coinsEntry(context)),
+                        if (syncingIndicator case final indicator?)
+                          SliverToBoxAdapter(child: indicator),
+                        if (wallet.isLiquid) ...[
+                          SliverToBoxAdapter(child: liquidDisclosure(context)),
+                          SliverToBoxAdapter(child: consolidation(context)),
+                        ],
+                        const SliverToBoxAdapter(child: Gap(16)),
+                        history(context),
+                      ]
+                    : [
+                        if (wallet.isLiquid)
+                          SliverToBoxAdapter(child: consolidation(context)),
+                        const SliverToBoxAdapter(child: Gap(8)),
+                        SliverToBoxAdapter(child: coinsEntry(context)),
+                        if (wallet.isLiquid)
+                          SliverToBoxAdapter(child: liquidDisclosure(context)),
+                        const SliverToBoxAdapter(child: Gap(16)),
+                        history(context),
+                      ],
               ),
             ),
           ),
@@ -85,10 +111,97 @@ class WalletDetailPage extends StatelessWidget {
         sendLabel: sendLabel,
         onReceive: receive,
         onSend: wallet.watchOnly ? null : onSend,
+        sendIcon: fieldManual ? BullIcons.arrowUpward : Icons.crop_free,
       ),
       null => const SizedBox.shrink(),
     },
   );
+}
+
+class _WalletDetailHero extends StatelessWidget {
+  final WalletDetailData wallet;
+  final String settingsTooltip;
+  final VoidCallback? onSettings;
+  final Widget child;
+
+  const _WalletDetailHero({
+    required this.wallet,
+    required this.settingsTooltip,
+    required this.onSettings,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final theme = Theme.of(context);
+    final foreground = colors.onPrimary;
+    final stops = wallet.watchOnly
+        ? [.85, .45, .10]
+        : [.92, .55, wallet.isLiquid ? .12 : .15];
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: BullPullableBody.stationaryBackdrop(
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, .6, 1],
+                    colors: [
+                      for (final alpha in stops)
+                        colors.onSurfaceFixed.withValues(alpha: alpha),
+                    ],
+                  ),
+                ),
+                child: BullPatternBackground(
+                  tone: wallet.watchOnly
+                      ? BullPatternTone.ark
+                      : wallet.isLiquid
+                      ? BullPatternTone.instant
+                      : BullPatternTone.bitcoin,
+                  scrim: BullPatternScrim.none,
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Theme(
+                  data: theme.copyWith(
+                    extensions: [
+                      ...theme.extensions.values.where(
+                        (extension) => extension is! BullTheme,
+                      ),
+                      colors.copyWith(text: foreground),
+                    ],
+                  ),
+                  child: BullTopBar(
+                    title: wallet.name,
+                    onBack: () => Navigator.maybePop(context),
+                    onAction: onSettings,
+                    actionIcon: Icons.settings_outlined,
+                    actionTooltip: settingsTooltip,
+                  ),
+                ),
+                child,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Zero-height content for a wallet slot that is not available.
@@ -107,12 +220,14 @@ class WalletPaymentActions extends StatelessWidget {
     required this.sendLabel,
     required this.onReceive,
     required this.onSend,
+    this.sendIcon = Icons.crop_free,
   });
 
   final String receiveLabel;
   final String sendLabel;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
+  final IconData sendIcon;
 
   @override
   Widget build(BuildContext context) => BullReceiveSendButtons(
@@ -120,6 +235,7 @@ class WalletPaymentActions extends StatelessWidget {
     sendLabel: sendLabel,
     onReceive: onReceive,
     onSend: onSend,
+    sendIcon: sendIcon,
   );
 }
 
@@ -132,6 +248,7 @@ class WalletLiquidDisclosure extends StatelessWidget {
     required this.title,
     required this.body,
     required this.closeLabel,
+    this.whyLabel,
   });
 
   final String label;
@@ -139,16 +256,147 @@ class WalletLiquidDisclosure extends StatelessWidget {
   final String title;
   final String body;
   final String closeLabel;
+  final String? whyLabel;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-    child: BullDisclosureLink(
-      label: label,
-      semanticLabel: semanticLabel,
-      title: title,
-      body: body,
-      closeLabel: closeLabel,
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (whyLabel case final why?) {
+      final colors = context.bull;
+      void open() => BullDisclosureSheet.show(
+        context,
+        title: title,
+        body: body,
+        closeLabel: closeLabel,
+      );
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          walletDetailInset,
+          16,
+          walletDetailInset,
+          0,
+        ),
+        child: Semantics(
+          button: true,
+          label: '$label $why',
+          hint: semanticLabel,
+          onTap: open,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: open,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(width: 3, color: colors.tertiary),
+                    ),
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 0, 4),
+                  child: Text.rich(
+                    TextSpan(
+                      text: '$label ',
+                      children: [
+                        TextSpan(
+                          text: why,
+                          style: TextStyle(
+                            color: colors.primaryText,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: context.bullType.walletDetailNote,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: BullDisclosureLink(
+        label: label,
+        semanticLabel: semanticLabel,
+        title: title,
+        body: body,
+        closeLabel: closeLabel,
+      ),
+    );
+  }
+}
+
+/// The wallet detail's compact consolidation prompt. The owning flow handles taps.
+class WalletDetailConsolidationNotice extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const WalletDetailConsolidationNotice({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? colors.onSurface : colors.surfaceFixed;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        walletDetailInset,
+        12,
+        walletDetailInset,
+        0,
+      ),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: dark ? colors.surfaceContainer : colors.onSurfaceFixed,
+              border: dark ? Border.all(color: colors.outlineVariant) : null,
+              borderRadius: BorderRadius.circular(context.bullShapes.card),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.bolt_outlined, size: 18, color: ink),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: context.bullType.walletDetailNoticeTitle
+                            .copyWith(fontWeight: FontWeight.w600, color: ink),
+                      ),
+                      const Gap(2),
+                      Text(
+                        subtitle,
+                        style: context.bullType.walletDetailNoticeCaption
+                            .copyWith(color: ink),
+                      ),
+                    ],
+                  ),
+                ),
+                const Gap(12),
+                Icon(Icons.chevron_right, size: 14, color: ink),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

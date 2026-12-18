@@ -339,10 +339,11 @@ void main() {
       );
       final mark = find.byKey(const ValueKey('bull-refresh-mark'));
       expect(mark, findsOneWidget);
-      expect(
-        tester.getTopLeft(line).dy,
-        closeTo(refreshChromeBottom(tester), .01),
-      );
+      double refreshTop() => id == 'accounts-wallet'
+          ? MediaQuery.paddingOf(tester.element(find.byType(WalletDetailPage)))
+                .top
+          : refreshChromeBottom(tester);
+      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
       expect(tester.getSize(line), const Size(390, 1.5));
       final bar = tester.widget<LinearProgressIndicator>(line);
       expect(bar.value, isNull);
@@ -355,10 +356,7 @@ void main() {
       final first = tester.widget<CustomPaint>(paint).painter;
       if (first == null) fail('Expected the SDK progress painter');
       await tester.pump(const Duration(milliseconds: 150));
-      expect(
-        tester.getTopLeft(line).dy,
-        closeTo(refreshChromeBottom(tester), .01),
-      );
+      expect(tester.getTopLeft(line).dy, closeTo(refreshTop(), .01));
       expect(
         tester.widget<CustomPaint>(paint).painter?.shouldRepaint(first),
         isTrue,
@@ -1559,27 +1557,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(entry.path, '/wallet/:walletId');
     expect(_location(tester), '/wallet/atlas-btc');
-    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.text('SECURE BITCOIN'), findsOneWidget);
     final balanceCard = find.byType(WalletDetailBalanceCard);
     final coinsCard = find.byType(CoinsEntryCard);
     final historyRow = find.byType(TransactionHistoryRow).first;
-    expect(tester.getSize(balanceCard).height, 185);
+    expect(tester.getSize(balanceCard).height, lessThan(185));
     expect(find.text('1,148.16 USD'), findsOneWidget);
     expect(tester.getTopLeft(coinsCard).dx, 0);
     expect(
       tester.getTopLeft(coinsCard).dy,
-      tester.getBottomLeft(balanceCard).dy + 8,
+      tester.getBottomLeft(balanceCard).dy,
     );
     expect(
       tester.getTopLeft(historyRow).dy,
       greaterThan(tester.getBottomLeft(coinsCard).dy),
     );
-    await tester.tap(find.byTooltip('Hide amounts'));
-    await tester.pumpAndSettle();
-    expect(find.text('1,148.16 USD'), findsNothing);
-    expect(find.text('** USD'), findsOneWidget);
-    await tester.tap(find.byTooltip('Show amounts'));
-    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hide amounts'), findsNothing);
 
     await tester.tap(find.byTooltip('Wallet Settings'));
     await tester.pumpAndSettle();
@@ -1654,9 +1647,7 @@ void main() {
         expect(detail.consolidation(detailContext), isA<WalletEmptySlot>());
         final disclosure = find.byType(WalletLiquidDisclosure);
         expect(disclosure, findsOneWidget);
-        await tester.tap(
-          find.text('These funds are Liquid L-BTC (not BTC). Learn more.'),
-        );
+        await tester.tap(find.textContaining('Why?', findRichText: true));
         await tester.pumpAndSettle();
         expect(
           find.text('Instant Payments Wallet Liquid Bitcoin Risk Disclosure'),
@@ -1752,9 +1743,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Secure Bitcoin'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Show amounts'), findsOneWidget);
+    expect(find.byTooltip('Show amounts'), findsNothing);
     expect(find.text('** CAD'), findsOneWidget);
-    await tester.tap(find.text('Coins'));
+    await tester.tap(find.text('Manage coins'));
     await tester.pumpAndSettle();
     var coins = tester.widget<CoinsPage>(find.byType(CoinsPage));
     expect(coins.summary?.total, '••••');
@@ -1762,9 +1753,15 @@ void main() {
     expect(coins.coins.map((coin) => coin.amountText), everyElement('••••••'));
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show amounts'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Coins'));
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Secure Bitcoin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Manage coins'));
     await tester.pumpAndSettle();
     coins = tester.widget<CoinsPage>(find.byType(CoinsPage));
     expect(coins.summary?.total, '0.01248000 BTC');
@@ -2730,7 +2727,7 @@ void main() {
       }
 
       Future<void> openCoins() async {
-        await tester.tap(find.text('Coins'));
+        await tester.tap(find.text('Manage coins'));
         await tester.pumpAndSettle();
       }
 

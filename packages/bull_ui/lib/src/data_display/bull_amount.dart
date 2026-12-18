@@ -27,7 +27,9 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
-  }) : _heroSign = null,
+  }) : showPositiveSign = false,
+       contentBuilder = null,
+       _heroSign = null,
        fiatEquivalent = null,
        qualifier = null;
 
@@ -41,6 +43,8 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.contentBuilder,
+    this.showPositiveSign = false,
   }) : magnitude = Sats(BigInt.from(sats).abs()),
        isNegative = sats.isNegative,
        _heroSign = null,
@@ -54,7 +58,9 @@ class BullAmount extends StatefulWidget {
     required BullAmountSign sign,
     this.fiatEquivalent,
     this.qualifier,
-  }) : _heroSign = sign,
+  }) : showPositiveSign = false,
+       contentBuilder = null,
+       _heroSign = sign,
        isNegative = false,
        interactive = true,
        overrideHideAmounts = false,
@@ -74,6 +80,8 @@ class BullAmount extends StatefulWidget {
   final BullAmountSign? _heroSign;
   final String? fiatEquivalent;
   final String? qualifier;
+  final Widget Function(BuildContext, BitcoinUnit, bool hidden)? contentBuilder;
+  final bool showPositiveSign;
 
   @override
   State<BullAmount> createState() => _BullAmountState();
@@ -161,9 +169,12 @@ class _BullAmountState extends State<BullAmount> {
         ],
       );
     }
-    final sign =
-        !hidden && widget.isNegative && widget.magnitude.value > BigInt.zero
-        ? format.symbols.MINUS_SIGN
+    final sign = hidden || widget.magnitude.value == BigInt.zero
+        ? ''
+        : widget.isNegative
+        ? (widget.showPositiveSign ? '−' : format.symbols.MINUS_SIGN)
+        : widget.showPositiveSign
+        ? format.symbols.PLUS_SIGN
         : '';
     final text = '$sign$magnitude ${unit.code}';
     if (!widget.interactive) {
@@ -180,6 +191,7 @@ class _BullAmountState extends State<BullAmount> {
       color: widget.color,
       textAlign: widget.textAlign,
       onPressed: onUnitTap,
+      child: widget.contentBuilder?.call(context, unit, hidden),
     );
   }
 }
@@ -195,6 +207,7 @@ class BullAmountUnitToggle extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.child,
   });
 
   final String text;
@@ -204,6 +217,7 @@ class BullAmountUnitToggle extends StatefulWidget {
   final TextStyle? style;
   final Color? color;
   final TextAlign? textAlign;
+  final Widget? child;
 
   @override
   State<BullAmountUnitToggle> createState() => _BullAmountUnitToggleState();
@@ -271,7 +285,9 @@ class _BullAmountUnitToggleState extends State<BullAmountUnitToggle> {
             tapTargetSize: MaterialTapTargetSize.padded,
             visualDensity: VisualDensity.standard,
           ),
-          child: Text(widget.text, style: style, textAlign: widget.textAlign),
+          child:
+              widget.child ??
+              Text(widget.text, style: style, textAlign: widget.textAlign),
         ),
       ),
     );
