@@ -98,10 +98,7 @@ class SpWalletDetailView extends StatelessWidget {
           ? _SpScanNudgeCard(height: scannedHeight, chainTip: tip)
           : null,
       scanWarning: lag != null && lag.isBehind
-          ? SpBlindbitBehindCard(
-              blocksBehind: lag.blocksBehind,
-              fieldManual: true,
-            )
+          ? SpBlindbitBehindCard(blocksBehind: lag.blocksBehind)
           : null,
       validation: switch (state.headerValidationStatus) {
         SpHeaderValidationStatus.validating ||
