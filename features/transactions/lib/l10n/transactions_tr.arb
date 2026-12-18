@@ -802,6 +802,6 @@
   "activityNoMatches": "Bu filtreye uyan işlem yok.",
   "activityReset": "Sıfırla",
   "activityApply": "Uygula",
-  "activityReceive": "Kabul Kabul Al",
-  "activityExchangeRail": "Exchange"
+  "activityReceive": "Al",
+  "activityExchangeRail": "Borsa"
 }

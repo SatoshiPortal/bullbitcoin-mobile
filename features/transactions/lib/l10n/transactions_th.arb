@@ -804,6 +804,6 @@
   "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
   "activityReset": "รีเซ็ต",
   "activityApply": "นำไปใช้",
-  "activityReceive": "ลงทะเบียน",
-  "activityExchangeRail": "อัตราแลกเปลี่ยน"
+  "activityReceive": "รับ",
+  "activityExchangeRail": "บริการซื้อขาย"
 }

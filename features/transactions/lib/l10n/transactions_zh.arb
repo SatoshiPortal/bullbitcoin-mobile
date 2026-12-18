@@ -298,6 +298,6 @@
   "activityNoMatches": "没有交易符合此筛选条件。",
   "activityReset": "重置",
   "activityApply": "应用",
-  "activityReceive": "收 款",
+  "activityReceive": "收款",
   "activityExchangeRail": "交换"
 }

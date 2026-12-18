@@ -823,11 +823,11 @@
   "activityTitle": "Gatividhi",
   "activityFilters": "Filter",
   "activityWallet": "Wallet ki gatividhi",
-  "activityOrders": "Exchange orders",
+  "activityOrders": "Exchange ke orders",
   "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
   "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
   "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
-  "activityReset": "Reset",
+  "activityReset": "Reset karo",
   "activityApply": "Apply karo",
   "activityReceive": "Prapt Karo",
   "activityExchangeRail": "Exchange"

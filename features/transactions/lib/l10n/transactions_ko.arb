@@ -803,6 +803,6 @@
   "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
   "activityReset": "초기화",
   "activityApply": "적용",
-  "activityReceive": "이름 *",
-  "activityExchangeRail": "계정 만들기"
+  "activityReceive": "받기",
+  "activityExchangeRail": "거래소"
 }

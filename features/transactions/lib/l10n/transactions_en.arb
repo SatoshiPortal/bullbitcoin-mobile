@@ -1394,25 +1394,47 @@
     "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
   },
   "activityTitle": "Activity",
-  "@activityTitle": {},
+  "@activityTitle": {
+    "description": "Title of the Activity screen, which lists wallet transactions and exchange orders."
+  },
   "activityFilters": "Filters",
-  "@activityFilters": {},
+  "@activityFilters": {
+    "description": "Accessible label of the filter button and title of the Activity filter sheet."
+  },
   "activityWallet": "Wallet activity",
-  "@activityWallet": {},
+  "@activityWallet": {
+    "description": "Heading for wallet transaction types in the Activity filter sheet."
+  },
   "activityOrders": "Exchange orders",
-  "@activityOrders": {},
+  "@activityOrders": {
+    "description": "Heading for exchange order types in the Activity filter sheet."
+  },
   "activityEmptyTitle": "No activity yet",
-  "@activityEmptyTitle": {},
+  "@activityEmptyTitle": {
+    "description": "Heading on the Activity screen when there are no transactions or orders yet."
+  },
   "activityEmptyBody": "Payments you send and receive, and your exchange orders, show here.",
-  "@activityEmptyBody": {},
+  "@activityEmptyBody": {
+    "description": "Explanation of what will appear on the Activity screen once the user makes a payment or places an exchange order."
+  },
   "activityNoMatches": "No transactions match this filter.",
-  "@activityNoMatches": {},
+  "@activityNoMatches": {
+    "description": "Message when Activity exists but no transaction or order matches the selected filter."
+  },
   "activityReset": "Reset",
-  "@activityReset": {},
+  "@activityReset": {
+    "description": "Button in the Activity filter sheet that selects All in the draft without applying it yet."
+  },
   "activityApply": "Apply",
-  "@activityApply": {},
+  "@activityApply": {
+    "description": "Button that applies the draft filter choice and closes the Activity filter sheet."
+  },
   "activityReceive": "Receive",
-  "@activityReceive": {},
+  "@activityReceive": {
+    "description": "Button that opens the Receive payment flow from the empty Activity screen. Use a verb, not a noun for the recipient."
+  },
   "activityExchangeRail": "Exchange",
-  "@activityExchangeRail": {}
+  "@activityExchangeRail": {
+    "description": "Short tag in an Activity row that identifies the Exchange service, not an exchange rate or a currency conversion."
+  }
 }

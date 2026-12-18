@@ -804,6 +804,6 @@
   "activityNoMatches": "هیچ تراکنشی با این فیلتر مطابقت ندارد.",
   "activityReset": "بازنشانی",
   "activityApply": "اعمال",
-  "activityReceive": "دریافت کننده",
-  "activityExchangeRail": "Exchange"
+  "activityReceive": "دریافت",
+  "activityExchangeRail": "صرافی"
 }
