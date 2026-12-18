@@ -2136,24 +2136,25 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('consolidation uses a wallet path without submitting', (
-    tester,
-  ) async {
-    final entry = entryOf('send-consolidation');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(entry.path, '/consolidate/:walletId');
-    expect(_location(tester), '/consolidate/demo-liquid');
-    expect(find.text('960 sats'), findsOneWidget);
-    final submit = find.widgetWithText(BullButton, 'Consolidate');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
-    expect(find.text('Consolidation started'), findsNothing);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(_location(tester), entryOf('home-wallet').path);
-    expect(find.byType(WalletHomePage), findsOneWidget);
-  });
+  testWidgets(
+    'direct consolidation neither submits nor pops without a caller',
+    (tester) async {
+      final entry = entryOf('send-consolidation');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      expect(entry.path, '/consolidate/:walletId');
+      expect(_location(tester), '/consolidate/demo-liquid');
+      expect(find.text('960 sats'), findsOneWidget);
+      final submit = find.widgetWithText(BullButton, 'Consolidate');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.text('Consolidation started'), findsNothing);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/consolidate/demo-liquid');
+      expect(find.byType(ConsolidationPage), findsOneWidget);
+    },
+  );
 
   testWidgets('fee replacement previews fixed custom and fastest states', (
     tester,
@@ -2170,7 +2171,7 @@ void main() {
       await pumpVariant(tester, entry.id, variant);
       expect(_location(tester), entry.path);
       expect(tester.widget<TextField>(field).controller?.text, rate);
-      expect(tester.widget<TextField>(field).readOnly, isTrue);
+      expect(tester.widget<TextField>(field).readOnly, isFalse);
       expect(tester.widget<ReplaceByFeePage>(page).error, issue);
       expect(
         tester.widget<ReplaceByFeePage>(page).options?.fastestSelected,
