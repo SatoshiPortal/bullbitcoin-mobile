@@ -1,0 +1,81 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullAmountSnapshot, bullUiLocalizationsDelegate;
+import 'package:bull_ui/pages.dart' show TransactionHistoryRow;
+import 'package:bull_ui/testing.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:primitives/primitives.dart';
+import 'package:silent/localizations.dart';
+import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/views/sp_wallet_detail_view.dart';
+
+import '../sp_cubit_harness.dart';
+import '../sp_test_streams.dart';
+
+void main() {
+  testWidgets('a self-send is shown as a neutral wallet movement', (
+    tester,
+  ) async {
+    final harness = SpCubitHarness();
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => openSpNotificationStream());
+    when(() => harness.loadUsecase.execute()).thenAnswer(
+      (_) async => Ok(
+        spWalletData(
+          history: [
+            SpPayment(
+              txid: 'ab' * 32,
+              direction: SpPaymentDirection.selfSend,
+              status: SpPaymentStatus.unconfirmed,
+              amountSat: Sats.fromInt(2000),
+            ),
+          ],
+        ),
+      ),
+    );
+    final cubit = harness.build();
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ...SilentLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: SilentLocalizations.supportedLocales,
+        home: BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: BlocProvider.value(
+            value: cubit,
+            child: SpWalletDetailView(
+              exitRedirectPath: '/',
+              balanceBuilder: (_, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final row = find.byType(TransactionHistoryRow);
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.text('2,000 sats')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Self-send')),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: row, matching: find.text('Sent')), findsNothing);
+  });
+}

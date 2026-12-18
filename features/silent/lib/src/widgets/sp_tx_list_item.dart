@@ -10,15 +10,28 @@ import 'package:silent/src/sp_router.dart';
 /// the transaction detail action.
 Widget spPaymentListItem(BuildContext context, SpPayment payment) {
   final loc = context.silentLoc;
-  final incoming = payment.direction == SpPaymentDirection.receive;
+  final (title, direction) = switch (payment.direction) {
+    SpPaymentDirection.receive => (
+      loc.silentReceived,
+      TransactionHistoryDirection.incoming,
+    ),
+    SpPaymentDirection.send => (
+      loc.silentSent,
+      TransactionHistoryDirection.outgoing,
+    ),
+    SpPaymentDirection.selfSend => (
+      loc.silentSelfSend,
+      TransactionHistoryDirection.transfer,
+    ),
+  };
   final failed = payment.status == SpPaymentStatus.verifyFailed;
   final canInspectValidation =
       failed || payment.status == SpPaymentStatus.confirmedUnverified;
   return spActivityItem(
     context,
     id: payment.txid,
-    title: incoming ? loc.silentReceived : loc.silentSent,
-    incoming: incoming,
+    title: title,
+    direction: direction,
     sats: payment.amountSat.value.toInt(),
     status: spPaymentRowStatus(context, payment),
     failed: failed,

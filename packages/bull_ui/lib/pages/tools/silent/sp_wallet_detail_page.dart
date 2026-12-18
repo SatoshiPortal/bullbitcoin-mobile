@@ -31,7 +31,7 @@ Widget spActivityItem(
   BuildContext context, {
   required String id,
   required String title,
-  required bool incoming,
+  required TransactionHistoryDirection direction,
   required int sats,
   required TransactionHistoryStatusData status,
   required bool failed,
@@ -40,9 +40,7 @@ Widget spActivityItem(
 }) => TransactionHistoryRow(
   TransactionHistoryRowData(
     key: ValueKey(id),
-    direction: incoming
-        ? TransactionHistoryDirection.incoming
-        : TransactionHistoryDirection.outgoing,
+    direction: direction,
     signedSats: sats,
     amount: failed
         ? BullAmount.signedSats(
