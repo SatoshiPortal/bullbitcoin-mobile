@@ -44,7 +44,6 @@ class WalletDetailTxsList extends StatelessWidget {
             tx,
             onDetailsClosed: refreshLabels,
             walletScoped: true,
-            flat: true,
           ),
           loadingMessage: context.loc.transactionListLoadingTransactions,
           pendingLabel: context.loc.transactionListPending,
@@ -57,9 +56,10 @@ class WalletDetailTxsList extends StatelessWidget {
                   children: [
                     if (showsNotice) const ExchangeOrdersNotice(),
                     if (hasOngoingSwaps)
-                      OngoingSwapsWidget.walletDetail(
+                      OngoingSwapsWidget(
                         ongoingSwaps: ongoingSwaps,
                         onDetailsClosed: refreshLabels,
+                        walletScoped: true,
                       ),
                   ],
                 )

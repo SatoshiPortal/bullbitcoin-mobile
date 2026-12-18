@@ -71,6 +71,7 @@ class BullAmount extends StatefulWidget {
 
   final Sats magnitude;
   final bool isNegative;
+  final bool showPositiveSign;
   final bool interactive;
   final bool overrideHideAmounts;
   final bool forceHideAmounts;
@@ -81,8 +82,6 @@ class BullAmount extends StatefulWidget {
   final String? fiatEquivalent;
   final String? qualifier;
   final Widget Function(BuildContext, BitcoinUnit, bool hidden)? contentBuilder;
-  final bool showPositiveSign;
-
   @override
   State<BullAmount> createState() => _BullAmountState();
 }

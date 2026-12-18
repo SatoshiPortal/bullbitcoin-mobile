@@ -294,10 +294,6 @@
   "@transactionSwapProgressConfirmed": {
     "description": "Swap progress step: confirmed"
   },
-  "transactionTitle": "계정 관리",
-  "@transactionTitle": {
-    "description": "Title for the transactions screen"
-  },
   "transactionSwapDescLnReceivePending": "스왑이 시작되었습니다. Lightning Network에서 결제를 기다리고 있습니다.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -793,5 +789,16 @@
   "txDetailsNetworkFee": "네트워크 수수료",
   "txDetailsLockupAmount": "잠긴 금액",
   "txDetailsUnconfidentialAddress": "비기밀 주소",
-  "txDetailsFeeAdjustment": "수수료 조정"
+  "txDetailsFeeAdjustment": "수수료 조정",
+  "activityTitle": "활동",
+  "activityFilters": "필터",
+  "activityWallet": "지갑 활동",
+  "activityOrders": "거래소 주문",
+  "activityEmptyTitle": "아직 활동이 없어요",
+  "activityEmptyBody": "보낸 결제와 받은 결제, 거래소 주문이 여기에 표시돼요.",
+  "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
+  "activityReset": "초기화",
+  "activityApply": "적용",
+  "activityReceive": "받기",
+  "activityExchangeRail": "거래소"
 }

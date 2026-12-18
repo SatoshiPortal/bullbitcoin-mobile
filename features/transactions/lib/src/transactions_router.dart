@@ -69,11 +69,7 @@ class TransactionsRouter {
           return scope(
             BlocProvider(
               create: (context) => locator<TransactionsCubit>(),
-              child: TransactionsView(
-                refreshWallets: actions.refreshWallets,
-                createExportCubit: () => locator<ExportTransactionsCubit>(),
-                loadOnReady: true,
-              ),
+              child: _history(),
             ),
           );
         },
@@ -84,12 +80,19 @@ class TransactionsRouter {
     path: TransactionsRoute.exchangeTransactions.path,
     builder: (context, state) => BlocProvider(
       create: (context) => locator<TransactionsCubit>(param2: true),
-      child: TransactionsView(
-        refreshWallets: actions.refreshWallets,
-        createExportCubit: () => locator<ExportTransactionsCubit>(),
-        loadOnReady: true,
-      ),
+      child: _history(),
     ),
+  );
+
+  TransactionsView _history({bool openExport = false}) => TransactionsView(
+    refreshWallets: actions.refreshWallets,
+    openReceive: actions.openReceive,
+    openBuy: actions.openBuy,
+    loadOnReady: true,
+    openExportOnMount: openExport,
+    createExportCubit: openExport
+        ? () => locator<ExportTransactionsCubit>()
+        : null,
   );
 
   GoRoute exportTransactionsRoute({required Widget Function(Widget) scope}) =>
@@ -99,12 +102,7 @@ class TransactionsRouter {
         builder: (context, state) => scope(
           BlocProvider(
             create: (context) => locator<TransactionsCubit>(),
-            child: TransactionsView(
-              refreshWallets: actions.refreshWallets,
-              createExportCubit: () => locator<ExportTransactionsCubit>(),
-              openExportOnMount: true,
-              loadOnReady: true,
-            ),
+            child: _history(openExport: true),
           ),
         ),
       );

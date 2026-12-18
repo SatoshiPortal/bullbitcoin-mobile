@@ -12,7 +12,10 @@ enum TransactionsFilter {
   pay,
   funding,
   reward,
-  refund,
+  refund;
+
+  static const walletTypes = [all, send, receive, swap, payjoin];
+  static const orderTypes = [sell, buy, withdraw, pay, funding, reward, refund];
 }
 
 @freezed
@@ -31,20 +34,12 @@ abstract class TransactionsState with _$TransactionsState {
   const TransactionsState._();
 
   List<TransactionsFilter> get availableFilters => exchangeOnly
-      ? [
-          TransactionsFilter.all,
-          TransactionsFilter.sell,
-          TransactionsFilter.buy,
-          TransactionsFilter.withdraw,
-          TransactionsFilter.pay,
-          TransactionsFilter.funding,
-          TransactionsFilter.reward,
-          TransactionsFilter.refund,
-        ]
+      ? [TransactionsFilter.all, ...TransactionsFilter.orderTypes]
       : TransactionsFilter.values;
 
   /// Extracts ongoing swaps from transactions
   List<Transaction>? get ongoingSwaps {
+    if (exchangeOnly) return const [];
     final txList = transactions;
     if (txList == null) return null;
 
@@ -72,16 +67,17 @@ abstract class TransactionsState with _$TransactionsState {
     final Map<int, List<Transaction>> grouped = {};
 
     for (final tx in txList) {
+      final timestamp = tx.timestamp?.toLocal();
       // Pending transactions can't be assigned to a specific day yet, since
       // they are in the future we assign them to a day that is always
       // greater than any other day. This way they will always be at the top
       // of the list when sorted by date.
-      final day = tx.timestamp == null
+      final day = timestamp == null
           ? 8640000000000000 // Max milliseconds value for DateTime
           : DateTime(
-              tx.timestamp!.year,
-              tx.timestamp!.month,
-              tx.timestamp!.day,
+              timestamp.year,
+              timestamp.month,
+              timestamp.day,
             ).millisecondsSinceEpoch;
       grouped.putIfAbsent(day, () => []).add(tx);
     }
@@ -104,7 +100,16 @@ abstract class TransactionsState with _$TransactionsState {
     return LinkedHashMap<int, List<Transaction>>.from(sorted);
   }
 
-  Map<int, List<Transaction>>? get filteredTransactionsByDay {
+  Map<int, List<Transaction>>? get filteredTransactionsByDay =>
+      _transactionsByFilter(filter);
+
+  bool get hasActivity =>
+      (_transactionsByFilter(TransactionsFilter.all)?.isNotEmpty ?? false) ||
+      (ongoingSwaps?.isNotEmpty ?? false);
+
+  Map<int, List<Transaction>>? _transactionsByFilter(
+    TransactionsFilter filter,
+  ) {
     final txByDay = transactionsByDay;
     if (txByDay == null) return null;
 
@@ -166,8 +171,10 @@ abstract class TransactionsState with _$TransactionsState {
 
         return switch (filter) {
           TransactionsFilter.all => exchangeOnly ? tx.isOrder : true,
-          TransactionsFilter.send => tx.isOutgoing && !isInternalChainSwap,
-          TransactionsFilter.receive => tx.isIncoming && !isInternalChainSwap,
+          TransactionsFilter.send =>
+            !tx.isOrder && tx.isOutgoing && !isInternalChainSwap,
+          TransactionsFilter.receive =>
+            !tx.isOrder && tx.isIncoming && !isInternalChainSwap,
           TransactionsFilter.swap => tx.isSwap && !tx.isPayjoin,
           TransactionsFilter.payjoin => tx.isPayjoin && !tx.isSwap,
           TransactionsFilter.sell => tx.isSellOrder,

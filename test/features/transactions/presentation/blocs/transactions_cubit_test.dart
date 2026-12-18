@@ -53,6 +53,38 @@ void main() {
 
   tearDown(() async => cubit.close());
 
+  test(
+    'exchange-only rejects wallet filters without emitting a change',
+    () async {
+      final exchange = TransactionsCubit(
+        exchangeOnly: true,
+        getTransactionsUsecase: getTransactionsUsecase,
+        refreshTransactionLabelsUsecase: refreshTransactionLabelsUsecase,
+        watchStartedWalletSyncsUsecase: const Stream.empty(),
+        watchFinishedWalletSyncsUsecase: const Stream.empty(),
+      );
+      addTearDown(exchange.close);
+      final changes = <TransactionsFilter>[];
+      exchange.stream.listen((state) => changes.add(state.filter));
+      exchange.setFilter(TransactionsFilter.receive);
+      exchange.setFilter(TransactionsFilter.buy);
+      exchange.setFilter(TransactionsFilter.buy);
+      exchange.setFilter(TransactionsFilter.send);
+      exchange.setFilter(TransactionsFilter.all);
+      await pumpEventQueue();
+      expect(changes, [TransactionsFilter.buy, TransactionsFilter.all]);
+    },
+  );
+
+  test('a filter with no matching rows still has activity', () {
+    final filtered = TransactionsState(
+      transactions: [_transaction()],
+      filter: TransactionsFilter.send,
+    );
+    expect(filtered.filteredTransactionsByDay, isEmpty);
+    expect(filtered.hasActivity, isTrue);
+  });
+
   test('shows local history while exchange orders are loading', () async {
     final orders = Completer<Result<TransactionHistory, TransactionFailure>>();
     when(

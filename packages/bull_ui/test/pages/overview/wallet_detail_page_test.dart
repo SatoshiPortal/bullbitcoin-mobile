@@ -226,7 +226,6 @@ void main() {
                   TransactionHistoryRowData(
                     key: const ValueKey('test-transfer'),
                     direction: TransactionHistoryDirection.incoming,
-                    networkColor: context.bull.tertiary,
                     networkLabel: 'Bitcoin',
                     signedSats: 75000,
                     status: const TransactionHistoryStatusData(
@@ -235,8 +234,8 @@ void main() {
                     ),
                     onTap: () {},
                   ),
-                  flatTitle: 'Received',
-                  flatSubtitle: '7:08 PM',
+                  title: 'Received',
+                  subtitle: '7:08 PM',
                 ),
               ),
             ),
@@ -247,18 +246,58 @@ void main() {
       expect(find.text('Bitcoin'), findsNothing);
       expect(find.text('+75,000 sats'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Confirmed')), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('+75,000 sats'),
-          matching: find.byType(FittedBox),
-        ),
-        findsNothing,
-      );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('history stacks a long amount at 320 dp and 200% text', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: .sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: TransactionHistoryRow(
+                TransactionHistoryRowData(
+                  key: const ValueKey('long-amount'),
+                  direction: .incoming,
+                  networkLabel: 'Bitcoin',
+                  signedSats: 2100000000000000,
+                  status: const TransactionHistoryStatusData('Confirmed'),
+                  onTap: () {},
+                ),
+                title: 'Received',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final amount = find.text('+2,100,000,000,000,000 sats');
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(amount).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Confirmed')).dy),
+    );
+    expect(tester.getTopRight(amount).dx, lessThanOrEqualTo(320));
   });
 
   for (final watchOnly in [false, true]) {

@@ -39,7 +39,6 @@
   "coreWalletTransactionStatusConfirmed": "Підтвердження",
   "buyTitle": "Bitcoin у USD",
   "sellTitle": "Bitcoin у USD",
-  "transactionTitle": "Твитнуть",
   "transactionDetailTitle": "Деталі транзакції",
   "transactionDetailTransferProgress": "Перебіг обміну",
   "transactionDetailSwapProgress": "Swap Прогрес",
@@ -290,5 +289,16 @@
   "txDetailsNetworkFee": "Мережеві збори",
   "txDetailsLockupAmount": "Заблокована сума",
   "txDetailsUnconfidentialAddress": "Неконфіденційна адреса",
-  "txDetailsFeeAdjustment": "Коригування комісій"
+  "txDetailsFeeAdjustment": "Коригування комісій",
+  "activityTitle": "Активність",
+  "activityFilters": "Фільтри",
+  "activityWallet": "Активність гаманця",
+  "activityOrders": "Біржові ордери",
+  "activityEmptyTitle": "Поки немає активності",
+  "activityEmptyBody": "Тут відображаються надіслані й отримані платежі, а також ваші біржові ордери.",
+  "activityNoMatches": "Немає транзакцій, що відповідають цьому фільтру.",
+  "activityReset": "Скинути",
+  "activityApply": "Застосувати",
+  "activityReceive": "Отримати",
+  "activityExchangeRail": "Обмін"
 }
