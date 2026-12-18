@@ -17,6 +17,60 @@ Network _routeNetwork(OrderSwapNetwork inNetwork, OrderSwapNetwork outNetwork) {
 }
 
 void main() {
+  final order = Order.buy(
+    orderId: 'buy',
+    orderType: OrderType.buy,
+    message: OrderMessage(code: '', message: ''),
+    orderNumber: 1,
+    payinAmount: 100,
+    payinCurrency: 'CAD',
+    payoutAmount: .001,
+    payoutCurrency: 'BTC',
+    payinMethod: OrderPaymentMethod.cadBalance,
+    payoutMethod: OrderPaymentMethod.bitcoin,
+    orderStatus: OrderStatus.completed,
+    payinStatus: OrderPayinStatus.completed,
+    payoutStatus: OrderPayoutStatus.completed,
+    createdAt: DateTime.utc(2026),
+    isTestnet: true,
+  );
+  for (final (filter, direction) in [
+    (TransactionsFilter.receive, WalletTransactionDirection.incoming),
+    (TransactionsFilter.send, WalletTransactionDirection.outgoing),
+  ]) {
+    test(
+      '${filter.name} keeps wallet payments but excludes exchange orders',
+      () {
+        final wallet = Transaction(
+          walletTransaction: WalletTransaction(
+            walletId: 'wallet-1',
+            network: BitcoinNetwork.mainnet,
+            direction: direction,
+            status: WalletTransactionStatus.confirmed,
+            txId: 'wallet-payment',
+            amountSat: 1000,
+            feeSat: 100,
+            vsize: 150,
+            inputs: const [],
+            outputs: const [],
+            isRbf: false,
+          ),
+        );
+        final exchange = Transaction(
+          order: order,
+          walletTransaction: direction == WalletTransactionDirection.outgoing
+              ? wallet.walletTransaction?.copyWith(txId: 'order-payment')
+              : null,
+        );
+        expect(
+          _filteredRows([wallet, exchange], filter: TransactionsFilter.all),
+          [wallet, exchange],
+        );
+        expect(_filteredRows([wallet, exchange], filter: filter), [wallet]);
+      },
+    );
+  }
+
   group('Swap filter', () {
     final timestamp = DateTime.utc(2026);
 
