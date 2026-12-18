@@ -159,9 +159,7 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         unavailable: l10n.unavailable,
         tryAgain: l10n.tryAgain,
       ),
-      fiat: spendable == null
-          ? null
-          : arkFiatText(context, spendable, price, withSymbol: true),
+      fiat: spendable == null ? null : arkFiatQuote(context, spendable, price),
       activity: snapshot == null
           ? null
           : ArkActivityList(movements: snapshot.movements),

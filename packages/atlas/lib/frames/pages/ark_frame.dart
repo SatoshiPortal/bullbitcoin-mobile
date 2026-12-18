@@ -192,7 +192,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         ),
       ),
     ),
-    fiat: r'$150.00 USD',
+    fiat: const (amount: '150.00', currencyCode: 'USD'),
     onBack: () => AtlasLink.back(context),
     onSend: () => AtlasLink.open(context, 'ark-pay'),
     onReceive: () => AtlasLink.open(context, 'ark-receive'),

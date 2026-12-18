@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show AlignmentDirectional, Builder, Icons, SliverToBoxAdapter;
+    show AlignmentDirectional, Builder, SliverToBoxAdapter;
 
 import '../overview/wallet_detail_balance_amount.dart';
 import '../overview/wallet_detail_balance_card.dart';
@@ -91,7 +91,7 @@ class ArkAccountPage extends StatelessWidget {
   final ArkAccountData data;
   final ArkAccountCopy copy;
   final Widget? activity;
-  final String? fiat;
+  final ({String amount, String currencyCode})? fiat;
   final VoidCallback onBack;
   final VoidCallback onSend;
   final VoidCallback onReceive;
@@ -178,7 +178,7 @@ class ArkAccountPage extends StatelessWidget {
                             body: attention,
                             tone: BullNoticeTone.warning,
                             tinted: true,
-                            icon: Icons.info_outline,
+                            icon: BullIcons.infoOutline,
                             actionHint: copy.vtxos,
                             onTap: onVtxos,
                           ),
@@ -214,20 +214,21 @@ class ArkAccountPage extends StatelessWidget {
           ),
         ),
       ),
-      fiatBalance: Builder(
-        builder: (context) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
+      fiatBalance: switch (fiat) {
+        final value? => Builder(
+          builder: (context) => Padding(
             padding: const EdgeInsets.only(top: 2),
             child: WalletFiatAmount(
-              formattedAmount: fiat,
+              formattedAmount: value.amount,
+              currencyCode: value.currencyCode,
               hideAmounts: false,
               style: context.bullType.body,
               color: context.bull.walletHeroMuted,
             ),
           ),
         ),
-      ),
+        null => const SizedBox.shrink(),
+      },
     ),
   );
 }
