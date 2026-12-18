@@ -21,6 +21,9 @@
   "exchangeAppSettingsValidationWarning": "Lütfen tasarruf etmeden önce hem dil hem de para tercihlerini belirleyin.",
   "exchangeAuthErrorMessage": "Bir hata oluştu, lütfen tekrar giriş yapmaya çalışın.",
   "exchangeBitcoinWalletsTitle": "Bitcoin Cüzdanları",
+  "exchangeDefaultWalletNotSet": "Ayarlanmadı",
+  "exchangeDefaultWalletAdd": "Ekle",
+  "exchangeDefaultWalletDelete": "Bu adresi sil",
   "exchangeErrorNetwork": "İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "exchangeErrorSavingPreferences": "Tercihleriniz kaydedilemedi. Lütfen tekrar deneyin.",
   "exchangeFileUploadButton": "Download",
@@ -53,29 +56,15 @@
   "exchangeSettingsSecuritySettingsTitle": "Güvenlik",
   "exchangeSettingsTransactionsTitle": "İşlemler",
   "exchangeStatisticsAsOf": "{date}",
-  "exchangeStatisticsAveragePrice": "Ortalama fiyat",
+  "exchangeStatisticsAverage": "ort. {price}",
   "exchangeStatisticsBillerStats": "Biller İstatistik",
-  "exchangeStatisticsBuyAvgPriceDesc": "Satın alırken bitcoin başına ödenen ortalama fiyat",
-  "exchangeStatisticsBuySellRatio": "Buy/Sell Oran",
   "exchangeStatisticsBuySellRatioDesc": "Alım ve satımdan gelen toplam hacim yüzdesi",
-  "exchangeStatisticsBuyStats": "İstatistikler satın alın",
-  "exchangeStatisticsBuyTradeCountDesc": "Bitcoin satın alma işlemi sayısı",
   "exchangeStatisticsBuyVolumeDesc": "Bitcoin satın almak için harcanan toplam miktar",
-  "exchangeStatisticsCurrency": "Para: {currency}",
   "exchangeStatisticsNoData": "Mevcut istatistikler mevcut değildir",
-  "exchangeStatisticsOrderStats": "Order Statistics",
-  "exchangeStatisticsSellAvgPriceDesc": "Satarken bitcoin başına alınan ortalama fiyat",
-  "exchangeStatisticsSellStats": "Satış İstatistikleri",
-  "exchangeStatisticsSellTradeCountDesc": "Bitcoin satış işlemi sayısı",
   "exchangeStatisticsSellVolumeDesc": "Bitcoin satışından elde edilen toplam miktar",
   "exchangeStatisticsTitle": "İstatistikler İstatistik",
-  "exchangeStatisticsTotalAmount": "Toplam Toplam Toplam Toplam",
   "exchangeStatisticsTotalVolume": "Total Trading Volume",
-  "exchangeStatisticsTotalVolumeDesc": "Fiat para birimlerinde birleştirilmiş alım ve satım hacimleri",
-  "exchangeStatisticsTradeCount": "Trade Count",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 işlem ({currency})} other{{count} işlem ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 işlem} other{{count} işlem}}",
-  "exchangeStatisticsVolume": "Cilt",
   "exchangeSupportChatAttachLogsFailed": "Günlükler eklenemedi. Lütfen tekrar deneyin.",
   "exchangeSupportChatAttachmentImage": "Görsel",
   "exchangeSupportChatAttachmentUnknownFile": "Bilinmeyen dosya",
@@ -100,6 +89,7 @@
   "fundExchangeSepaDescriptionExactly": "tam olarak.",
   "fundExchangeInstantSepaInfo": "Sadece 20.000 € altındaki işlemler için kullanın. Daha büyük işlemler için, Düzenli SEPA seçeneği kullanın.",
   "fundExchangeETransferLabelSecretAnswer": "Gizli Cevap",
+  "fundExchangeETransferNoCryptoNote": "Mesaja “bitcoin” veya “crypto” yazma, yoksa banka engelleyebilir.",
   "fundExchangeLabelBicCode": "BIC kodu",
   "fundExchangeCanadaPostStep6": "6. Nakit size bir makbuz verecek, ödeme kanıtı olarak tutacaktır",
   "fundExchangeMethodRegularSepa": "Düzenli SEPAPA",
@@ -121,7 +111,6 @@
   "fundExchangeWarningTactic5": "Bitcoin’i başka bir platformda göndermek istiyorlar",
   "fundExchangeETransferLabelEmail": "E-transferi bu e-postaya gönderin",
   "fundExchangeOnlineBillPaymentHelpBillerName": "Bu şirketi bir maaş olarak ekleyin - Bull Bitcoin'in ödeme işlemcisi",
-  "fundExchangeAccountTitle": "Hesabınızı finanse edin",
   "fundExchangeWarningTactic1": "Yatırım konusunda umut verici getiriler",
   "fundExchangeETransferTitle": "E-Transfer ayrıntıları",
   "fundExchangeMethodBankTransferWire": "Banka Transfer (Wire veya EFT)",
@@ -133,7 +122,6 @@
   "fundExchangeCrIbanUsdLabelIban": "IBAN Hesap Numarası (yalnızca ABD doları)",
   "fundExchangeInfoTransferCode": "Ödeme yaparken transfer kodunu \"message\" veya \"reason\" olarak eklemeniz gerekir.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "Ödeme Açıklama",
-  "fundExchangeTitle": "Fonlama Fonu",
   "fundExchangeCrIbanCrcDescriptionEnd": ". Fonlar hesap bakiyenize eklenecektir.",
   "fundExchangeETransferLabelSecretQuestion": "Gizli soru",
   "fundExchangeHelpBeneficiaryName": "Resmi şirket adını kullanın. \"Bull Bitcoin\" kullanmayın.",
@@ -211,7 +199,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "Resmi şirket adını kullanın. \"Bull Bitcoin\" kullanmayın.",
   "fundExchangeSinpeAddedToBalance": "Ödeme gönderildikten sonra, hesap bakiyenize eklenecektir.",
   "fundExchangeSpeiSubtitle": "CLABE kullanarak transfer fonları",
-  "fundExchangeAccountSubtitle": "Ülkenizi ve ödeme yöntemini seçin",
   "fundExchangeJurisdictionMexico": "Meksika",
   "fundExchangeLabelSwiftCode": "SWIFT kodu",
   "fundExchangeCrIbanCrcDescription": "Banka hesabınızdan aşağıdaki ayrıntıları kullanarak bir banka transfer gönderin ",
@@ -267,13 +254,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "Bu eşsiz hesap numarası sadece sizin için yaratıldı",
   "fundExchangeSinpeWarningNoBitcoinDescription": " ödeme açıklamasında \"Bitcoin\" veya \"Crypto\" kelimesi. Bu, ödemenizi engelleyecektir.",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Bunu hesap numarası olarak ekleyin",
-  "exchangeCurrencyDropdownTitle": "Para Seç",
   "exchangeAmountInputValidationInvalid": "Invalid miktarı",
-  "exchangeAmountInputValidationInsufficient": "Yeterli bakiye",
-  "exchangeAmountInputValidationEmpty": "Lütfen bir miktar girin",
-  "exchangeCurrencyDropdownValidation": "Lütfen bir para birimi seçin",
-  "exchangeAmountInputTitle": "Girin",
-  "exchangeAmountInputValidationZero": "Miktarı sıfırdan daha büyük olmalıdır",
+  "exchangeAmountOverBalance": "{amount} bakiyenden fazla",
   "save": "Kaydet",
   "exchangeBitcoinWalletsDescription": "Otomatik Bitcoin geri çekilmeleri için varsayılan cüzdan adreslerini ayarlayın.",
   "exchangeBitcoinWalletsEnterAddressHint": "Enter address address address",
@@ -286,53 +268,56 @@
   "exchangeBitcoinWalletsLiquidAddressLabel": "Sıvı Adres",
   "exchangeBitcoinWalletsLightningAddressLabel": "Yıldırım (LN adresi)",
   "exchangeDcaAddressLabelLightning": "Lightning address",
-  "settingsTermsOfServiceTitle": "Hizmet Şartları",
   "continueButton": "Devam etmeye devam et",
   "autoBuyTitle": "Otomatik Alım",
-  "autoBuyDescription": "Hesabınıza her para yatırdığınızda otomatik olarak Bitcoin satın alın",
-  "autoBuyActivate": "Otomatik alımı etkinleştir",
-  "autoBuyDeactivate": "Otomatik alımı devre dışı bırak",
-  "autoBuyCancelTitle": "Otomatik alım iptal edilsin mi?",
-  "autoBuyCancelMessage": "Hesabınıza bir sonraki para yüklemenizde otomatik olarak Bitcoin satın alınmayacak.",
-  "autoBuyDeactivateConfirm": "Evet, devre dışı bırak",
-  "autoBuyHowItWorks": "Nasıl çalışır",
-  "autoBuyConnectWallet": "Bitcoin, Lightning veya Liquid cüzdanınızı bağlayın",
-  "autoBuyPurchaseCreated": "Bull Bitcoin hesabınıza her para yüklediğinizde otomatik olarak bir Bitcoin alımı oluşturulur.",
-  "autoBuyBitcoinSent": "Bitcoin doğrudan kendi cüzdanınıza gönderilir.",
+  "autoBuyDescription": "Her para yatırışında bitcoin al",
+  "autoBuyStepDeposit": "Para yatır",
+  "autoBuyStepDepositCaption": "Zaten kullandığın herhangi bir yöntemle",
+  "autoBuyStepBuy": "Hemen bitcoin alırız",
+  "autoBuyStepBuyCaption": "Tüm tutarla",
+  "autoBuyStepSend": "Varsayılan cüzdanına gider",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning veya Liquid",
+  "autoBuyAcceptTerms": "Devam ederek {terms} kabul edersin.",
+  "exchangeTermsLink": "şartları",
+  "autoBuyReadyTitle": "Açılmaya hazır",
+  "autoBuyWhen": "Ne zaman",
+  "autoBuyEveryDeposit": "Her yatırımda",
+  "autoBuyRailDefault": "{rail} · varsayılan",
+  "autoBuyAddress": "Adres",
+  "autoBuyTurnOn": "Otomatik alımı aç",
+  "autoBuyKeepIt": "Kalsın",
+  "autoBuyCancelTitle": "Otomatik alım kapatılsın mı?",
+  "autoBuyCancelMessage": "Yeni yatırımlar bakiyende nakit olarak kalır.",
+  "autoBuyDeactivateConfirm": "Kapat",
   "autoBuyRiskDisclaimer": "Emrin gerçekleşeceği garanti edilemez. Para yatırma ile alım arasındaki gecikmeler veya fiyat değişimleri geçerli kuru değiştirebilir.",
-  "autoBuyGetStarted": "Otomatik alıma başlayın",
-  "autoBuyConfirmTitle": "Otomatik Alımı Onayla",
-  "autoBuyInfoMessage": "Hesabınıza eklenen her tutar güncel döviz kuruyla Bitcoin'e dönüştürülür ve cüzdanınıza gönderilir.",
+  "autoBuyGetStarted": "Başla",
   "autoBuyUpdateError": "Otomatik alım güncellenemedi. Daha sonra tekrar deneyin.",
   "exchangeAuthLoginFailedMessage": "Bir hata oluştu, lütfen tekrar giriş yapmaya çalışın.",
   "exchangeAuthLoginFailedOkButton": "TAMAM TAMAM",
   "exchangeAuthLoginFailedTitle": "Giriş Başarısız Oldu",
-  "exchangeDcaUnableToGetConfig": "DCA yapılandırması için kullanılamaz",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "Sıvı Ağ Ağı",
-  "exchangeDcaNetworkBitcoin": "Bitcoin Network",
   "exchangeDcaCancelDialogCancelButton": "Cancel",
-  "exchangeDcaActivateTitle": "Activate Recurring Buy",
   "exchangeDcaCancelDialogConfirmButton": "Evet, deactivate",
   "exchangeDcaCancelDialogMessage": "Tekrarlanan Bitcoin satın alma planı durdurulacak ve planlanan satınlar sona erecek. Yeniden başlamak için, yeni bir plan kurmak gerekir.",
-  "exchangeDcaFrequencyDay": "gün",
   "exchangeHomeDepositButton": "Deposit",
   "exchangeKycCardSubtitle": "İşlem sınırlarını kaldırmak",
-  "exchangeDcaFrequencyWeek": "hafta",
-  "exchangeDcaNetworkLightning": "Lightning Network",
   "exchangeHomeWithdrawButton": "Withdraw",
+  "exchangeHomeBalanceLabel": "Borsa bakiyesi",
+  "autoBuyHomeCaption": "Her yatırımda alır",
+  "limitOrdersNoneOpen": "Açık emir yok",
+  "limitOrdersOpenCount": "{count} açık",
+  "exchangeHomeOpen": "Aç",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountTitle": "Borsa hesabı",
+  "exchangeAccountUserNumber": "Kullanıcı {number}",
+  "exchangeAccountVerified": "Doğrulandı",
+  "exchangeLogOut": "Çıkış yap",
+  "exchangeLogOutTitle": "Borsadan çıkış yapılsın mı?",
   "exchangeKycLevelLimited": "Sınırlı",
   "exchangeKycLevelLight": "Işık Işığı",
-  "exchangeDcaFrequencyHour": "saat",
   "exchangeKycCardTitle": "Tamam your Complete your K",
   "exchangeDcaCancelDialogTitle": "Bitcoin Recurring Buy?",
   "transactionHistoryTitle": "İşlem geçmişi",
-  "exchangeDcaDeactivateTitle": "Deactivate Recurring Buy",
-  "exchangeDcaSummaryMessage": "Hesabınızda fon bulunduğu sürece, {network} üzerinden her {frequency} {amount} satın alıyorsunuz.",
-  "exchangeDcaFrequencyMonth": "ay",
   "settingsScreenTitle": "Ayarlar",
-  "exchangeDcaHideSettings": "Gizle ayarları",
-  "exchangeDcaViewSettings": "View settings",
   "homeActionBuy": "Satın Al",
   "homeActionSell": "Sat",
   "homeActionPay": "Öde",
@@ -351,14 +336,16 @@
   "recipientsFieldDocumentType": "Alıcı kimlik türü",
   "recipientsFieldDocumentNumberHint": "Alıcının kimlik numarasını girin",
   "recipientsScreenTitle": "Alıcı Seç",
-  "recipientsScreenSubtitle": "Kime ödeme yapıyorsunuz?",
+  "recipientsDetailTitle": "Alıcı",
+  "recipientsShowDetails": "Alıcı bilgileri",
   "recipientsTabNew": "Yeni Alıcı",
-  "recipientsTabList": "Fiat Alıcılarım",
   "recipientsPayoutMethod": "Ödeme yöntemi",
-  "recipientsFilterByJurisdiction": "Ülkeye Göre Filtrele:",
+  "recipientsMethod": "Yöntem",
+  "recipientsChooseMethod": "Bir yöntem seç",
   "recipientsListEmpty": "Alıcı bulunamadı.",
   "recipientsContinue": "Devam Et",
   "recipientsJurisdictionAll": "Tüm Ülkeler",
+  "recipientsFilterAll": "Tümü",
   "recipientsJurisdictionCanada": "🇨🇦 Kanada",
   "recipientsJurisdictionEurope": "🇪🇺 Avrupa (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Meksika",
@@ -394,9 +381,9 @@
   "recipientsFieldPhoneNumberHint": "Telefon numarasını girin",
   "recipientsFieldOwnerName": "Hesap Sahibinin Adı",
   "recipientsFieldOwnerNameHint": "Hesap sahibinin adını girin",
-  "recipientsAccountOwnerQuestion": "Bu hesap kime ait?",
-  "recipientsAccountOwnerMine": "Bu benim hesabım",
-  "recipientsAccountOwnerSomeoneElse": "Bu başka birinin hesabı",
+  "recipientsAccountOwnerQuestion": "Hesap kimin?",
+  "recipientsAccountOwnerMine": "Benim",
+  "recipientsAccountOwnerSomeoneElse": "Başkasının",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "IBAN girin",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +483,6 @@
   "recipientsFieldBankAccountIban": "Banka hesap numarası (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "Para çekme işlemleri, hesap adınızla kendinize yapılan bir transfer olarak görünür",
   "withdrawAmountContinue": "Devam etmeye devam et",
-  "withdrawConfirmTitle": "Onay",
-  "withdrawConfirmAmount": "$",
   "withdrawConfirmButton": "Onay",
   "withdrawAmountTitle": "Withdraw fiat",
   "withdrawConfirmRecipientName": "Recipient name",
@@ -510,27 +495,24 @@
   "withdrawInteracSecurityAnswerLengthError": "Güvenlik cevabı 3–40 karakter olmalıdır",
   "withdrawInteracSecurityAnswerFormatError": "Boşluk kullanmadan harf, rakam veya kısa çizgi kullanın",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "Yeni limit emri",
+  "limitOrdersMaximumActiveHint": "En fazla beş aktif emir. Yenisini oluşturmak için birini iptal et.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "Tüm aktif emirler iptal edilsin mi?",
+  "limitOrdersCancelAllMessage": "Kalıcıdır: hiçbiri gerçekleşmeyecek.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "Durum",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "Emri iptal et",
+  "limitOrderCancelTitle": "Bu emir iptal edilsin mi?",
+  "limitOrderCancelMessage": "Kalıcıdır: emir gerçekleşmeyecek.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -555,10 +537,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "dcaChooseWalletTitle": "Bitcoin Cüzdanı seçin",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyConfirmExternalWallet": "Dış Bitcoin cüzdanı",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -575,17 +553,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "You receive you receive you receive you receive you receive you receive",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "Ödeme cüzdanı",
   "buyPayoutMethodLiquid": "Liquid üzerinde L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin zincirinde BTC",
-  "buyConfirmPayoutMethod": "Payout yöntemi",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "Sıvı",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +563,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "Devam etmeye devam et",
+  "dcaWalletSelectionContinueButton": "İleri",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +571,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "Her saat {amount} satın alacaksınız",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "Ödeme yöntemi",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "Bitcoin Fiyatı",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "Tahmin edilen ücret değeri",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "Sayı girin",
   "@buyEnterAmount": {
@@ -631,11 +583,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "Devam etmeye devam et",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +601,10 @@
     }
   },
   "buyAccelerateTransaction": "Hız İşlemleri",
+  "buyAccelerateTitle": "Hızlandır",
+  "buyAccelerateHeadline": "Daha hızlı al",
+  "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
+  "buyAcceleratedMessage": "Bitcoin'in yolda. Genellikle yaklaşık 10 dakikada onaylanır.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -663,10 +615,6 @@
   "buyInputTitle": "Bitcoin satın alın",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "Cüzdan seçin Cüzdan",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "KİTAP ID Verification Pending",
   "@buyInputKycPending": {
@@ -684,22 +632,9 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "Her ay {amount} satın alacaksınız",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaConfirmNetworkLightning": "Lightning",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaSelectFrequencyLabel": "Frekans seçin",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
   },
   "dcaEnterLightningAddressLabel": "Lightning Address",
   "@dcaEnterLightningAddressLabel": {
@@ -708,39 +643,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "dcaConfirmPaymentBalance": "{currency} dengesi",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaWalletSelectionDescription": "Bitcoin alışverişleri bu program için otomatik olarak yerleştirilir.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
   "buyInputCompleteKyc": "Tamamlanan KC",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "Frekans",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "Sipariş türü",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaSuccessMessageDaily": "Her gün {amount} satın alacaksınız",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "Ücretsiz çekilmek için bekleyin",
   "@buyWaitForFreeWithdrawal": {
@@ -762,7 +667,10 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSuccessTitle": "Satın almak Aktif!",
+  "dcaSuccessTitle": "Düzenli alım açık",
+  "dcaSuccessSummary": "{frequency} {amount} tutarında bitcoin, {network} ağına.",
+  "dcaFromBalance": "{balance} üzerinden",
+  "dcaChooseCurrency": "Bir para birimi seç",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -778,7 +686,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "Her gün her gün",
+  "dcaConfirmFrequencyDaily": "Günlük",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -786,7 +694,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "Eve dön",
+  "dcaBackToHomeButton": "Borsaya dön",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -798,11 +706,7 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "Onay Satın Al Satın Al",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "Devam etmeye devam et",
+  "dcaSetupContinue": "İleri",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -810,32 +714,15 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "Bitcoin Wallet Type seçin",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
   "buyInputInsufficientBalance": "Yeterli bakiye",
   "@buyInputInsufficientBalance": {
     "description": "Insufficient balance info card title"
-  },
-  "dcaSuccessMessageWeekly": "Her hafta {amount} satın alacaksınız",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyInputInsufficientBalanceMessage": "Bu düzeni oluşturmak için yeterli bakiyeniz yok.",
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "$",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "Her hafta her hafta",
+  "dcaConfirmFrequencyWeekly": "Haftalık",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -854,11 +741,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "Satın alma emirleri bu ayarlarda otomatik olarak yerleştirilir. Onları her zaman devre dışı bırakabilirsin.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "Lightning Network (LN)",
+  "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -869,19 +752,11 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaSetupScheduleMessage": "Bitcoin alışverişleri bu program için otomatik olarak yerleştirilir.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "Devam etmeye devam et",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
-  },
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "dcaConfirmFrequencyHourly": "Her saat",
+  "dcaConfirmFrequencyHourly": "Saatlik",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
@@ -889,17 +764,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "Ödeme yöntemi",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "Her ay",
+  "dcaConfirmFrequencyMonthly": "Aylık",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin gönderdi!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "Varsayılan Lightning adresimi kullanın.",
   "@dcaUseDefaultLightningAddress": {
@@ -909,15 +776,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "Doğru ifade",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "Yeniden satın almak",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "Sıvı (LBTC)",
+  "dcaWalletTypeLiquid": "Sıvı",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -965,17 +824,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "Göster QR kodu",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "Güvenli Bitcoin cüzdanı",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "Göster QR kodu",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "Kökeni",
   "@paySinpeOrigen": {
@@ -988,10 +839,6 @@
   "sellCadBalance": "CAD CAD CAD Denge dengesi",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "Fiyat yenilenecek ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "ARS Balance",
   "@sellArsBalance": {
@@ -1029,26 +876,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "Başka bir Bitcoin cüzdanından satış",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "Ücret Önceliği",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "Pay",
-  "payPaymentDescription": "Ödeme açıklaması",
+  "payToRecipient": "{name} kişisine öde",
+  "payMessageOptional": "Alıcıya mesaj (isteğe bağlı)",
+  "payNext": "İleri",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "QR Kodu",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "Devam etmeye devam et",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "Değiştir-by-fee etkinleştirildi",
   "@payRbfActivated": {
@@ -1082,10 +923,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellPayoutAmount": "Payout amount",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "Hangi cüzdandan satmak istiyorsunuz?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1108,10 +945,6 @@
   "paySelectCoinsManually": "Paraları manuel olarak seçin",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "Fiyat yenilenecek ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "Değişim oranı",
   "@sellExchangeRate": {
@@ -1207,7 +1040,6 @@
   "sellErrorFeesUnavailable": "Ağ ücretleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "copiedToClipboard": "Panoya kopyalandı",
   "sellPayoutBalance": "Hesap bakiyeme ekle",
-  "sellPayoutTitle": "Alıcı Seç",
   "broadcastSignedTxErrorOutcomeUnknown": "İşleminizin yayınlandığını doğrulayamadık. Tekrar denemeden önce bir blok gezgininde kontrol edin.",
   "sendSelectedUtxosInsufficient": "Seçilmiş utxos gerekli miktarda kapsamaz",
   "@sendSelectedUtxosInsufficient": {
@@ -1247,38 +1079,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "Bitcoin şu fiyata düşünce al",
+  "limitOrdersDiscount": "bugünkü fiyatın altında",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "Limit emri",
+  "limitOrdersConfirm": "Emri ver",
+  "limitOrdersCreatedTitle": "Limit emri verildi",
+  "limitOrdersCreatedMessage": "Endeks fiyatı {price} olduğunda {amount} tutarında bitcoin alır.",
+  "limitOrdersBackToExchange": "Borsaya dön",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "Yeterli bakiye",
   "limitOrdersInsufficientBalanceMessage": "Bu düzeni oluşturmak için yeterli bakiyeniz yok.",
   "limitOrdersFundAccount": "Hesabınızı finanse edin",
-  "exchangeLandingRecommendedExchange": "Önerilen Bitcoin Exchange",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• • Müşteri desteği ile Sohbet",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "Cryptocurrency değişim hizmetleri, Bull Bitcoin mobil uygulamasında mevcut değildir.",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1287,41 +1104,9 @@
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
   },
-  "exchangeFeatureSelfCustody": "• Bitcoin'i doğrudan kendi kendine özgü olarak satın alın",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "Your Bull Bitcoin exchange account",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "• Bitcoin satmak, Bitcoin ile ödeme yapmak",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
   "exchangeLoginButton": "Giriş veya Kayıt",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeFeatureBankTransfers": "• • Banka transferlerini gönderin ve faturaları öder",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeGoToWebsiteButton": "Bull Bitcoin exchange web sitesine gidin",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, Limit emirleri ve Auto-buy",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureUnifiedHistory": "• Birleşik İşlem Tarihi",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
   },
   "exchangeErrorSigningOut": "Oturumunuz tamamen kapatılamadı. Lütfen tekrar deneyin.",
   "exchangeErrorLoadingAnnouncements": "Duyurular yüklenemedi.",
@@ -1372,7 +1157,7 @@
   "dcaUseDefaultLiquidWallet": "Varsayılan Liquid cüzdanımı kullan",
   "dcaNoDefaultBitcoinWallet": "Bull Bitcoin hesabınızda varsayılan Bitcoin cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Bitcoin adresi girin.",
   "dcaNoDefaultLiquidWallet": "Bull Bitcoin hesabınızda varsayılan Liquid cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Liquid adresi girin.",
-  "dcaManageDefaultWallets": "Varsayılan cüzdanları ayarla",
+  "dcaManageDefaultWallets": "Varsayılan cüzdanları değiştir",
   "dcaEnterBitcoinAddressLabel": "Bitcoin adresi girin",
   "dcaEnterLiquidAddressLabel": "Liquid adresi girin",
   "dcaConfirmPayoutAddress": "Alıcı adres",
@@ -1430,7 +1215,7 @@
   "buyPayoutFailed": "Borsa bu ödemeyi tamamlayamadı. Emir ayrıntılarını açın veya destekle iletişime geçin.",
   "buyPayoutStillPending": "Ödemeniz hâlâ yolda. Emir ayrıntılarından takip edebilirsiniz.",
   "limitOrdersOverBalanceWarning": "Bu, kullanılabilir bakiyenizden fazla. Emir gerçekleştiğinde, o anda bakiyenizde ne varsa onunla alım yapar.",
-  "autoBuyAlreadyActive": "Otomatik Alım hesabınızda zaten etkin.",
+  "autoBuyAlreadyActive": "Otomatik alım zaten açık.",
   "recipientsValidationEmailInvalid": "Geçerli bir e-posta adresi girin",
   "recipientsValidationClabeLength": "CLABE 18 haneden oluşur",
   "recipientsValidationClabeCheckDigit": "Bu CLABE geçerli değil. Numarayı kontrol edin",
@@ -1440,6 +1225,7 @@
   "recipientsErrorCheckFields": "Bazı bilgiler kabul edilmedi. Yukarıda işaretlenen alanları kontrol edin.",
   "recipientsErrorFieldsRefused": "Bazı bilgiler kabul edilmedi: {fields}",
   "exchangeAmountSwitchUnit": "Tutarı {unit} cinsinden girin",
+  "exchangeShowAmountIn": "{unit} cinsinden göster",
   "sellFromExternalWallet": "{network} (başka cüzdan)",
   "sellMaxUnavailable": "Bu cüzdanın maksimumu hesaplanamadı. Bunun yerine bir tutar girin.",
   "detailsDate": "Tarih",
@@ -1451,10 +1237,8 @@
   "detailsBillPayment": "Fatura ödemesi",
   "detailsWithdrawal": "Çekim",
   "detailsLimitOrder": "Limit emri",
-  "detailsRequestedAmount": "İstenen tutar",
   "detailsAskAboutOrder": "Bu emir hakkında soru sor",
   "detailsLoading": "Yükleniyor",
-  "detailsPayBill": "Faturayı öde",
   "detailsShare": "Paylaş",
   "detailsViewInExplorer": "Gezginde görüntüle",
   "sendReviewFees": "Ücretler",
@@ -1463,5 +1247,64 @@
   "exchangeSettingsPaymentsGroup": "Ödemeler",
   "exchangeSettingsSecuritySubtitle": "bullbitcoin.com’da şifre ve iki faktörlü kimlik doğrulama",
   "exchangeSettingsPreferencesSubtitle": "Dil, para birimi, e-posta",
-  "exchangeAccessCredentialUnreadable": "Borsa giriş bilgileriniz okunamadı. Tekrar deneyin veya borsa erişimini sıfırlayın."
+  "exchangeAccessCredentialUnreadable": "Borsa giriş bilgileriniz okunamadı. Tekrar deneyin veya borsa erişimini sıfırlayın.",
+  "exchangeLandingHeadline": "Al\nSat\nFatura öde",
+  "exchangeLandingSubline": "Bitcoin doğrudan cüzdanına gelir.",
+  "exchangeLandingSignIn": "Giriş yap",
+  "exchangeLandingCreateAccount": "Hesap oluştur",
+  "exchangeWebsiteOnlyHeadline": "Bull\nborsa",
+  "exchangeWebsiteOnlyCaption": "Bull Bitcoin web sitesinde al, sat ve öde. Cüzdanın burada kalır.",
+  "exchangeWebsiteOnlyButton": "Borsa web sitesine git",
+  "exchangeBuyTitle": "Satın Al",
+  "exchangeSellTitle": "Sat",
+  "exchangePayWith": "Ödeme kaynağı",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} artı ağ ücreti",
+  "exchangeSendTo": "Gönderilecek yer",
+  "exchangeSellFrom": "Kaynak",
+  "exchangeGetPaidIn": "Ödemeyi al",
+  "exchangeReviewButton": "İncele",
+  "exchangeBalanceOf": "{currency} bakiyesi",
+  "exchangeReviewFor": "{amount} karşılığında",
+  "exchangePriceHeldFor": "Fiyatın geçerlilik süresi: ",
+  "exchangeYouSend": "Gönderdiğin",
+  "exchangeSendAndSell": "Gönder ve sat",
+  "exchangePayAmount": "{amount} öde",
+  "exchangeWithdrawTitle": "Para çek",
+  "exchangeAmountOf": "{balance} bakiyeden",
+  "exchangeWithdrawToBank": "banka hesabına",
+  "exchangeWithdrawAmount": "{amount} çek",
+  "exchangeRecurringBuyTitle": "Düzenli alım",
+  "exchangeRecurringBuyCaption": "Alımlar otomatik olarak yapılır. İstediğin zaman devre dışı bırakabilirsin.",
+  "exchangeRecurringBuyStart": "Düzenli alımı başlat",
+  "exchangeHowOften": "Sıklık",
+  "exchangeEveryHour": "her saat",
+  "exchangeEveryDay": "her gün",
+  "exchangeEveryWeek": "her hafta",
+  "exchangeEveryMonth": "her ay",
+  "exchangeYourWallets": "Cüzdanların",
+  "exchangeAnotherWallet": "Başka bir cüzdan",
+  "exchangeYourBalance": "Bakiyen",
+  "exchangeSomeoneElse": "Başka biri",
+  "exchangeSendBitcoinTo": "Bitcoin gönderilecek yer",
+  "exchangeYourDefault": "Varsayılan · {address}",
+  "limitOrdersDiscountLess": "Güncel fiyata daha yakın",
+  "limitOrdersDiscountMore": "Güncel fiyatın daha altında",
+  "limitOrdersTargetCaption": "Hedef ne kadar düşükse gerçekleşme şansı o kadar az. Emrin fiyat oraya ulaşana kadar bekler.",
+  "limitOrdersReviewFor": "Endeks {price} olduğunda {amount} karşılığında",
+  "limitOrdersViewOrder": "Emir ayrıntıları",
+  "limitOrdersYourPrice": "Senin fiyatın",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "Açık kalma süresi",
+  "limitOrdersOpenUntilValue": "Gerçekleşene, iptal edilene veya süresi dolana kadar",
+  "limitOrdersYourPriceCaption": "Senin fiyatın, endeks fiyatı artı hesabının spread'idir.",
+  "limitOrdersAcceptTerms": "Emri vererek {terms} kabul edersin.",
+  "limitOrdersWaiting": "Fiyat bekleniyor",
+  "limitOrderTechnicalDetails": "Teknik ayrıntılar",
+  "limitOrderKeepIt": "Kalsın",
+  "limitOrdersKeepThem": "Kalsınlar",
+  "limitOrdersNow": "Şimdi {price}",
+  "exchangeDepositTitle": "Para yatır",
+  "exchangeDepositHow": "Nasıl ödemek istersin?",
+  "exchangeSupportLoginHeadline": "Bir insanla konuş",
+  "recipientsCountry": "Ülke"
 }

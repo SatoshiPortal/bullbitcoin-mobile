@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/steps.dart';
+import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
 
 import '../../exchange_l10n.dart';
 
@@ -19,6 +20,13 @@ class QuoteReviewView extends StatelessWidget {
   final String? orderReference;
   final String? notice;
 
+  /// The last row, in bold: what the order costs in all (prototype
+  /// `ex-buy-review` "You pay").
+  final (String, String)? total;
+
+  /// The confirm button; Confirm payment by default.
+  final String? confirmLabel;
+
   const QuoteReviewView({
     super.key,
     required this.title,
@@ -34,6 +42,8 @@ class QuoteReviewView extends StatelessWidget {
     this.hero,
     this.orderReference,
     this.notice,
+    this.total,
+    this.confirmLabel,
   });
 
   @override
@@ -42,78 +52,75 @@ class QuoteReviewView extends StatelessWidget {
     final busy = status is QuoteRefreshing || status is QuoteRetrying;
     final unavailable = status is QuoteUnavailable;
     final confirm = BullStackAction(
-      label: loc.sellConfirmPayment,
+      label: confirmLabel ?? loc.sellConfirmPayment,
       onPressed: status is QuoteLive && canConfirm ? onConfirm : null,
     );
-    return BullPageShell(
+    return ExchangeReviewPage(
       title: title,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: busy,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (hero case final headline?) ...[
-            headline,
-            const Gap(BullSpacing.lg),
-          ],
-          BullDetailsTable(
-            framed: false,
-            items: [
-              if (orderReference case final number?)
-                BullDetailsTableItem(
-                  label: loc.sellOrderNumber,
-                  mutedLabel: true,
-                  singleLineLabel: true,
-                  displayWidget: BullCopyValue(
-                    value: number,
-                    text: bullShortIdentifier(number),
-                    textAlign: TextAlign.end,
-                    semanticsLabel:
-                        '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
-                    copiedMessage: loc.copiedToClipboard,
-                  ),
-                ),
-              for (final (label, value) in rows)
-                BullDetailsTableItem(
-                  label: label,
-                  displayValue: value,
-                  mutedLabel: true,
-                  singleLineLabel: true,
-                ),
-              ...details,
-              if ((deadline, refreshLabel) case (final due?, final label?))
-                BullDetailsTableItem(
-                  label: label,
-                  mutedLabel: true,
-                  displayWidget: BullCountdown(until: due),
-                ),
-            ],
+      busy: busy,
+      hero: hero,
+      rows: [
+        for (final (label, value) in rows)
+          BullDetailsTableItem(
+            label: label,
+            displayValue: value,
+            mutedLabel: true,
+            singleLineLabel: true,
           ),
-          if (notice case final message?)
-            BullNotice(
-              body: message,
-              tone: BullNoticeTone.warning,
-              tinted: true,
+        ...details,
+        if (orderReference case final number?)
+          BullDetailsTableItem(
+            label: loc.sellOrderNumber,
+            mutedLabel: true,
+            singleLineLabel: true,
+            displayWidget: BullCopyValue(
+              value: number,
+              text: bullShortIdentifier(number),
+              textAlign: TextAlign.end,
+              semanticsLabel:
+                  '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
+              copiedMessage: loc.copiedToClipboard,
             ),
-          if (unavailable)
-            BullNotice(
-              body: loc.exchangeQuoteUnavailableError,
-              tone: BullNoticeTone.error,
-              tinted: true,
+          ),
+        if (total case (final label, final value))
+          BullDetailsTableItem(
+            label: label,
+            displayValue: value,
+            emphasized: true,
+            singleLineLabel: true,
+          ),
+      ],
+      // Prototype `ex-buy-review`: how long the price holds, under the rows.
+      caption: switch ((deadline, refreshLabel)) {
+        (final due?, final label?) => Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(label),
+            BullCountdown(
+              until: due,
+              textStyle: context.bullType.caption.copyWith(
+                color: context.bull.text,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-        ],
-      ),
-      footer: BullActionStack(
-        primary: unavailable
-            ? BullStackAction(label: loc.retry, onPressed: onRetry)
-            : confirm,
-        secondary: [if (unavailable) confirm],
-      ),
+          ],
+        ),
+        _ => null,
+      },
+      below: [
+        if (notice case final message?)
+          BullNotice(body: message, tone: BullNoticeTone.error),
+        if (unavailable)
+          BullNotice(
+            body: loc.exchangeQuoteUnavailableError,
+            tone: BullNoticeTone.error,
+          ),
+      ],
+      action: unavailable
+          ? BullStackAction(label: loc.retry, onPressed: onRetry)
+          : confirm,
+      secondary: [if (unavailable) confirm],
     );
   }
 }

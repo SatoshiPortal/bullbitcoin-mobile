@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// The curated icon set `bull_ui` exposes. Feature code references these
 /// instead of Material `Icons` directly, e.g. `BullIcon(BullIcons.acUnit)`.
 abstract final class BullIcons {
+  static const IconData add = Icons.add;
   static const IconData addCircleOutline = Icons.add_circle_outline;
   static const IconData removeCircleOutline = Icons.remove_circle_outline;
   static const IconData dragHandle = Icons.drag_handle;

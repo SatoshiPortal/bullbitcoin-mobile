@@ -1,8 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+
+import 'exchange_failure_panel.dart';
 
 typedef _KycFailure = ({
   String message,
+  String retryLabel,
   VoidCallback onClose,
   VoidCallback onRetry,
 });
@@ -20,12 +22,18 @@ final class ExchangeKycPage extends StatelessWidget {
 
   const ExchangeKycPage.failure({
     required String message,
+    required String retryLabel,
     required VoidCallback onClose,
     required VoidCallback onRetry,
     super.key,
   }) : _loading = false,
        _body = null,
-       _failure = (message: message, onClose: onClose, onRetry: onRetry);
+       _failure = (
+         message: message,
+         retryLabel: retryLabel,
+         onClose: onClose,
+         onRetry: onRetry,
+       );
 
   const ExchangeKycPage.ready({required Widget this._body, super.key})
     : _loading = false,
@@ -40,22 +48,11 @@ final class ExchangeKycPage extends StatelessWidget {
           BullFadingLinearProgress(trigger: _loading),
           Expanded(
             child: switch (_failure) {
-              final failure? => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CloseButton(
-                    onPressed: failure.onClose,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size.square(48),
-                    ),
-                  ),
-                  BullInfoCard(
-                    description: failure.message,
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
-                    onTap: failure.onRetry,
-                  ),
-                ],
+              final failure? => ExchangeFailurePanel(
+                message: failure.message,
+                retryLabel: failure.retryLabel,
+                onClose: failure.onClose,
+                onRetry: failure.onRetry,
               ),
               null => _body ?? const SizedBox.shrink(),
             },

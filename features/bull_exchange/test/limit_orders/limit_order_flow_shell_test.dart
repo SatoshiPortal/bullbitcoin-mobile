@@ -7,6 +7,9 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'limit_order_fixtures.dart';
@@ -79,13 +82,10 @@ Future<ExchangeLocalizations> _pump(
   return ExchangeLocalizations.of(tester.element(find.byType(Scaffold).last));
 }
 
-Finder _button(String label) =>
-    find.descendant(of: find.byType(BullButton), matching: find.text(label));
+Finder _button(String label) => buttonLabeled(label);
 
 BullButton _buttonWidget(WidgetTester tester, String label) =>
-    tester.widget<BullButton>(
-      find.ancestor(of: find.text(label), matching: find.byType(BullButton)),
-    );
+    tester.widget<BullButton>(buttonLabeled(label));
 
 void main() {
   testWidgets('the intro continues as an event', (tester) async {
@@ -100,9 +100,11 @@ void main() {
       'pick', (tester) async {
     final events = <LimitFlowEvent>[];
     final labels = await _pump(tester, _destination, events);
-    expect(find.text(limitBitcoinAddress), findsOneWidget);
+    // The default wallet's row names its address.
+    final address = find.textContaining(limitBitcoinAddress);
+    expect(address, findsOneWidget);
     expect(_buttonWidget(tester, labels.continueButton).disabled, isTrue);
-    await tester.tap(find.text(limitBitcoinAddress));
+    await tester.tap(address);
     expect(
       events.single,
       isA<LimitDestinationChanged>().having(
@@ -118,7 +120,18 @@ void main() {
     var labels = await _pump(tester, _review, events);
     expect(_buttonWidget(tester, labels.limitOrdersConfirm).disabled, isTrue);
     labels = await _pump(tester, _live, events);
-    expect(find.text(limitBitcoinAddress), findsOneWidget);
+    expect(find.textContaining(limitBitcoinAddress), findsOneWidget);
+    // Prototype `ex-limit-review`: your price, until when, and the terms
+    // under the action.
+    expect(find.text(labels.limitOrdersYourPrice), findsOneWidget);
+    expect(find.text(labels.limitOrdersOpenUntilValue), findsOneWidget);
+    expect(find.text(labels.limitOrdersYourPriceCaption), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        labels.limitOrdersAcceptTerms(labels.exchangeTermsLink),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(_button(labels.limitOrdersConfirm));
     expect(events.single, isA<LimitConfirmPressed>());
   });
@@ -143,7 +156,7 @@ void main() {
     ]);
     final labels = await _pump(tester, verifying, []);
     expect(find.text(labels.exchangeStepVerifying), findsOneWidget);
-    expect(_button(labels.limitOrdersConfirm), findsNothing);
+    expect(_buttonWidget(tester, labels.limitOrdersConfirm).disabled, isTrue);
   });
 
   testWidgets('a refused create names the reason', (tester) async {
@@ -171,8 +184,34 @@ void main() {
       ),
     ]);
     final labels = await _pump(tester, done, events);
-    await tester.tap(_button(labels.limitOrdersViewOrder));
+    expect(find.text(labels.limitOrdersWaiting), findsOneWidget);
+    await tester.tap(find.text(labels.limitOrdersViewOrder.toUpperCase()));
     await tester.tap(_button(labels.limitOrdersBackToExchange));
     expect(events, [isA<LimitViewOrderPressed>(), isA<LimitDonePressed>()]);
+  });
+
+  testWidgets('the target page steps the discount by half a percent', (
+    tester,
+  ) async {
+    final events = <LimitFlowEvent>[];
+    final target = _apply(_intro, [
+      const LimitContinuePressed(),
+      LimitTargetRateArrived(ExchangeCatalog.cad, 1, ReadGot(limitOrderRate())),
+    ]);
+    final labels = await _pump(tester, target, events);
+    expect(
+      find.text(labels.limitOrdersTargetTitle.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(find.text(labels.limitOrdersDiscount), findsOneWidget);
+    await tester.tap(find.byTooltip(labels.limitOrdersDiscountMore));
+    final discount = switch (target) {
+      LimitTarget(step: TargetReady(:final target)) => target.discount,
+      _ => fail('expected a ready target'),
+    };
+    expect(
+      events.whereType<LimitDiscountChanged>().single.discount,
+      discount + 0.5,
+    );
   });
 }

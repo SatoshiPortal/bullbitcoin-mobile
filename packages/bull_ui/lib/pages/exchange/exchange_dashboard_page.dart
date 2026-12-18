@@ -3,13 +3,21 @@ import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
     show BullRefreshLineAnchor;
 import 'package:material_ui/material_ui.dart';
 
+import '../overview/home_hero_backdrop.dart';
+import '../overview/wallet_detail_balance_amount.dart';
+
 class ExchangeDashboardPage extends StatelessWidget {
   final String depositButton;
   final String withdrawButton;
-  final String settingsScreenTitle;
+  final String accountLabel;
   final Widget top;
   final Widget announcements;
-  final List<Widget> cards;
+
+  /// Notices above the rows: failures and verification.
+  final List<Widget> notices;
+
+  /// The rows of one hairline list: Recurring buy, Auto-buy, Limit orders.
+  final List<Widget> rows;
   final Future<void> Function() onRefresh;
   final bool Function(BuildContext) chartVisible;
   final void Function(BuildContext) onHideChart;
@@ -21,10 +29,11 @@ class ExchangeDashboardPage extends StatelessWidget {
   const ExchangeDashboardPage({
     required this.depositButton,
     required this.withdrawButton,
-    required this.settingsScreenTitle,
+    required this.accountLabel,
     required this.top,
     required this.announcements,
-    required this.cards,
+    this.notices = const [],
+    required this.rows,
     required this.onRefresh,
     required this.chartVisible,
     required this.onHideChart,
@@ -49,39 +58,41 @@ class ExchangeDashboardPage extends StatelessWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Gap(12),
-                    for (final card in cards) ...[card, const Gap(12)],
+                    // The wallet home's gap under its shortcuts card.
+                    const Gap(13),
                     announcements,
+                    for (final notice in notices) ...[
+                      notice,
+                      const Gap(BullSpacing.sm),
+                    ],
+                    BullListGroup(children: rows),
+                    const Gap(BullSpacing.sm),
                   ],
                 ),
               ),
             ),
           ],
-          bottomChild: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    iconData: Icons.arrow_downward,
-                    label: depositButton,
-                    iconFirst: true,
-                    onPressed: onDeposit,
-                  ),
-                ),
-                const Gap(4),
-                Expanded(
-                  child: BullButton.secondary(
-                    iconData: Icons.arrow_upward,
-                    label: withdrawButton,
-                    iconFirst: true,
-                    onPressed: onWithdraw,
-                  ),
-                ),
-              ],
+          // The wallet home's Receive/Send bar: same buttons, size and inset.
+          bottomChild: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 13.0,
+                vertical: 16.0,
+              ),
+              child: BullReceiveSendButtons(
+                receiveLabel: depositButton,
+                sendLabel: withdrawButton,
+                onReceive: onDeposit,
+                onSend: onWithdraw,
+                sendIcon: Icons.arrow_upward,
+              ),
             ),
           ),
         ),
@@ -97,13 +108,6 @@ class ExchangeDashboardPage extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
-                title: showChart
-                    ? null
-                    : const Image(
-                        image: BullBrandAssets.mark,
-                        width: 40,
-                        height: 40,
-                      ),
                 leading: Padding(
                   // 48 dp targets keep the back arrow where it was at 16.
                   padding: EdgeInsets.only(left: showChart ? 16.0 : 4.0),
@@ -139,7 +143,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                     ? null
                     : [
                         IconButton(
-                          tooltip: settingsScreenTitle,
+                          tooltip: accountLabel,
                           onPressed: onOpenSettings,
                           iconSize: 24,
                           color: context.bull.onPrimary,
@@ -149,7 +153,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.all(12),
                           ),
-                          icon: const BullIcon(BullIcons.settings),
+                          icon: const Icon(Icons.person_outline),
                         ),
                       ],
               );
@@ -162,137 +166,156 @@ class ExchangeDashboardPage extends StatelessWidget {
   }
 }
 
+/// Prototype `ex-dash` hero, laid out as the wallet home's: the account
+/// balance over the patterned backdrop, the other currencies under it, and
+/// the shortcuts straddling the bottom edge.
 class ExchangeDashboardTop extends StatelessWidget {
-  final List<String> balances;
+  /// The tracked label above the balance ("Exchange balance").
+  final String label;
+
+  /// The main balance's magnitude, already formatted.
+  final String amount;
+
+  /// The main balance's currency code, drawn as its unit.
+  final String currencyCode;
+
+  /// The other balances ("EUR 317"), and a "+N" for those left out.
+  final List<String> others;
   final Widget actions;
   final Widget chart;
   final bool showChart;
 
   const ExchangeDashboardTop({
-    required this.balances,
+    required this.label,
+    required this.amount,
+    required this.currencyCode,
+    this.others = const [],
     required this.actions,
     required this.chart,
     required this.showChart,
     super.key,
   });
 
-  static const double _balanceAreaHeight = 264 + 78;
+  /// Minimum height of the dark area behind the balance: the height of the
+  /// wallet home's, whose balance carries a fiat line this one lacks, so the
+  /// backdrop ends and the shortcuts sit at the same place on both homes.
+  static const double _balanceAreaHeight = 227;
+
+  /// Height of the price chart when it replaces the balance.
+  static const double _chartHeight = 264;
+
+  /// Distance from the top of the dark area down to the label.
+  static const double _labelTopSpacing = 92;
+
+  /// Backdrop kept visible between the balance and the shortcuts card.
+  static const double _actionsTopSpacing = 25;
 
   static double _actionsOverhang(BuildContext context) =>
       BullShortcutBar.heightOf(context) / 2;
 
   @override
   Widget build(BuildContext context) {
-    final balanceTextStyle = switch (balances.length) {
-      0 => context.bullType.display,
-      1 => context.bullType.display,
-      2 => context.bullType.headline,
-      _ => context.bullType.subtitle.copyWith(fontWeight: FontWeight.w700),
-    };
-
-    final topGap = balances.length > 3 ? 32.0 : 46.0;
-
-    return SizedBox(
-      height: _balanceAreaHeight + _actionsOverhang(context),
-      child: Stack(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: _balanceAreaHeight,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    BullPullableBody.stationaryBackdrop(
-                      child: ColoredBox(color: context.bull.secondaryFixed),
-                    ),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      transitionBuilder: (child, animation) {
-                        return SlideTransition(
-                          position:
-                              Tween<Offset>(
-                                begin: const Offset(1.0, 0.0),
-                                end: Offset.zero,
-                              ).animate(
-                                CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeInOut,
-                                ),
-                              ),
-                          child: child,
-                        );
-                      },
-                      child: showChart
-                          ? KeyedSubtree(
-                              key: const ValueKey('chart'),
-                              child: chart,
-                            )
-                          : _BalancesView(
-                              key: const ValueKey('balances'),
-                              balances: balances,
-                              balanceTextStyle: balanceTextStyle,
-                              topGap: topGap,
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: _actionsOverhang(context),
+          child: BullPullableBody.stationaryBackdrop(
+            child: const HomeHeroBackdrop(),
           ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Padding(
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _balanceAreaHeight),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) => SlideTransition(
+                  position:
+                      Tween<Offset>(
+                        begin: const Offset(1.0, 0.0),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeInOut,
+                        ),
+                      ),
+                  child: child,
+                ),
+                child: showChart
+                    ? SizedBox(
+                        key: const ValueKey('chart'),
+                        height: _chartHeight,
+                        child: chart,
+                      )
+                    : _balance(context),
+              ),
+            ),
+            const SizedBox(height: _actionsTopSpacing),
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 13.0),
               child: actions,
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
-}
 
-class _BalancesView extends StatelessWidget {
-  const _BalancesView({
-    super.key,
-    required this.balances,
-    required this.balanceTextStyle,
-    required this.topGap,
-  });
-
-  final List<String> balances;
-  final TextStyle? balanceTextStyle;
-  final double topGap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Gap(topGap),
-        if (balances.isEmpty)
-          BullText(
-            '0.00',
-            style: balanceTextStyle?.copyWith(
-              color: context.bull.onSecondaryFixed,
-              fontWeight: FontWeight.w500,
+  Widget _balance(BuildContext context) {
+    final muted = context.bull.walletHeroMuted;
+    return SizedBox(
+      key: const ValueKey('balances'),
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Gap(_labelTopSpacing),
+            Text(
+              label.toUpperCase(),
+              style: context.bullType.sectionLabel.copyWith(color: muted),
             ),
-          )
-        else
-          ...balances.map(
-            (b) => BullText(
-              b,
-              style: balanceTextStyle?.copyWith(
-                color: context.bull.onSecondaryFixed,
-                fontWeight: FontWeight.w500,
+            const Gap(6),
+            MergeSemantics(
+              child: WalletDetailAmountText(amount: amount, unit: currencyCode),
+            ),
+            if (others.isNotEmpty) ...[
+              const Gap(BullSpacing.sm),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final other in others)
+                    BullBadge(
+                      label: other,
+                      background: Colors.transparent,
+                      foreground: muted,
+                      radius: 0,
+                      border: Border.all(
+                        color: context.bull.onPrimary.withValues(alpha: .2),
+                      ),
+                      textStyle: context.bullType.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: BullSpacing.xs,
+                        vertical: 4,
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ),
-      ],
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

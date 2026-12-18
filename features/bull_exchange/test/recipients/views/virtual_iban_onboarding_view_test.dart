@@ -14,6 +14,9 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/button_finder.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _MockWatchVirtualIbanUsecase extends Mock
@@ -101,8 +104,7 @@ void main() {
                 )
                 .decoration
             as BoxDecoration;
-    Finder buttonWithLabel(String label) =>
-        find.ancestor(of: find.text(label), matching: buttons);
+    Finder buttonWithLabel(String label) => buttonLabeled(label);
 
     final primaryButtons = buttons.evaluate().where(
       (element) =>
@@ -122,7 +124,7 @@ void main() {
     await emit(tester, const Ok(null));
     expect(find.text('Satoshi Nakamoto'), findsOne);
 
-    await tester.tap(find.text(loc.recipientsVirtualIbanActivate));
+    await tester.tap(buttonLabeled(loc.recipientsVirtualIbanActivate));
     await tester.pump();
     verifyNever(() => watch.execute(createIfAbsent: true));
 
@@ -130,7 +132,7 @@ void main() {
     await tester.ensureVisible(confirmation);
     await tester.tap(confirmation);
     await tester.pump();
-    await tester.tap(find.text(loc.recipientsVirtualIbanActivate));
+    await tester.tap(buttonLabeled(loc.recipientsVirtualIbanActivate));
     // Cancelling the previous watch completes on the real event loop.
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
@@ -184,7 +186,7 @@ void main() {
     );
     expect(find.text(loc.recipientsVirtualIbanActivatedTitle), findsOne);
 
-    await tester.tap(find.text(loc.recipientsContinue));
+    await tester.tap(buttonLabeled(loc.recipientsContinue));
     expect(activated, 1);
   });
 

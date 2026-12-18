@@ -12,8 +12,7 @@ import 'package:bull_exchange/src/recipients/presentation/models/cop_document_ty
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullDropdown, BullPickerItem, Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullPickerItem, Gap;
 
 class BankAccountCopForm extends StatefulWidget {
   const BankAccountCopForm({super.key, this.hookError});
@@ -81,18 +80,9 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
         mainAxisSize: .min,
         children: [
           // Institution Number Dropdown
-          Text(
-            context.loc.recipientsFieldBankInstitution,
-            style: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(
-                  color: context.appColors.secondary,
-                  fontWeight: .w500,
-                ),
-            textAlign: .left,
-          ),
-          const Gap(8.0),
           BullDropdown<CopBankInstitution?>(
+            caption: context.loc.recipientsFieldBankInstitution,
+            sheetTitle: context.loc.recipientsFieldBankInstitution,
             value: _institutionNumber,
             onChanged: (value) {
               setState(() {
@@ -119,18 +109,9 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
           ),
           const Gap(12.0),
           // Account Type Dropdown
-          Text(
-            context.loc.recipientsFieldAccountType,
-            style: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(
-                  color: context.appColors.secondary,
-                  fontWeight: .w500,
-                ),
-            textAlign: .left,
-          ),
-          const Gap(8.0),
           BullDropdown<CopBankAccountType>(
+            caption: context.loc.recipientsFieldAccountType,
+            sheetTitle: context.loc.recipientsFieldAccountType,
             value: _accountType,
             onChanged: (value) {
               setState(() {
@@ -171,18 +152,9 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
             },
           ),
           const Gap(12.0), // Account Type Dropdown
-          Text(
-            context.loc.recipientsFieldDocumentType,
-            style: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(
-                  color: context.appColors.secondary,
-                  fontWeight: .w500,
-                ),
-            textAlign: .left,
-          ),
-          const Gap(8.0),
           BullDropdown<CopDocumentType>(
+            caption: context.loc.recipientsFieldDocumentType,
+            sheetTitle: context.loc.recipientsFieldDocumentType,
             value: _documentType,
             onChanged: (value) {
               setState(() {

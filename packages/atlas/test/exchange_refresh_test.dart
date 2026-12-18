@@ -1,4 +1,5 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:bull_ui/bull_ui.dart' show BullPatternBackground;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,15 +17,17 @@ void main() {
           body: ExchangeDashboardPage(
             depositButton: 'Deposit',
             withdrawButton: 'Withdraw',
-            settingsScreenTitle: 'Settings',
+            accountLabel: 'Settings',
             top: const ExchangeDashboardTop(
-              balances: [],
+              label: 'Exchange balance',
+              amount: '0.00',
+              currencyCode: 'CAD',
               actions: SizedBox.shrink(),
               chart: Center(child: Text('Chart')),
               showChart: true,
             ),
             announcements: const SizedBox.shrink(),
-            cards: const [Text('First card')],
+            rows: const [Text('First card')],
             onRefresh: simulateAtlasRefresh,
             chartVisible: (_) => true,
             onHideChart: (_) {},
@@ -51,15 +54,15 @@ void main() {
     await mountRefreshFrame(tester, 'exchange-dashboard');
     await expectFrameRefresh(
       tester,
-      first: find.text('Activate Recurring Buy'),
+      first: find.text('Recurring buy'),
       slow: find.byType(ExchangeDashboardTop),
       stationary: find
           .descendant(
             of: find.byType(ExchangeDashboardTop),
-            matching: find.byType(ColoredBox),
+            matching: find.byType(BullPatternBackground),
           )
           .first,
-      start: find.text('250.00 CAD'),
+      start: find.text('120,504.84'),
     );
   });
 }

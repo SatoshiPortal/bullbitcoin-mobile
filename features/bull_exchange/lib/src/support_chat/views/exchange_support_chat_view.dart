@@ -1,6 +1,5 @@
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -13,6 +12,10 @@ import 'package:bull_ui/bull_ui.dart'
         Gap,
         BullSnackBar,
         bullDateLocale,
+        BullScaffold,
+        BullSpacing,
+        BullTextLink,
+        BullTopBar,
         BullTypographyX;
 import 'package:intl/intl.dart';
 
@@ -32,13 +35,13 @@ class ExchangeSupportChatView extends StatelessWidget {
   const ExchangeSupportChatView({
     super.key,
     required this.exchange,
-    required this.onExit,
+    required this.onBack,
     required this.onMessagesRead,
     this.initialMessage,
   });
 
   final Exchange exchange;
-  final VoidCallback onExit;
+  final VoidCallback onBack;
 
   /// Called each time the newest messages have been shown to the user.
   final VoidCallback onMessagesRead;
@@ -76,32 +79,20 @@ class ExchangeSupportChatView extends StatelessWidget {
           draft: initialMessage,
         );
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(
-            color: context.appColors.onSurface,
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                onExit();
-              }
-            },
-          ),
-          title: BullText(
-            context.loc.exchangeSupportChatTitle,
-            style: context.bullType.subtitle.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          backgroundColor: context.appColors.background,
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(3),
-            child: _ChatProgress(),
+      child: BullScaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              BullTopBar(
+                title: context.loc.exchangeSupportChatTitle,
+                onBack: onBack,
+              ),
+              const _ChatProgress(),
+              const Expanded(child: _ChatBody()),
+            ],
           ),
         ),
-        backgroundColor: context.appColors.background,
-        body: const _ChatBody(),
       ),
     );
   }
@@ -247,16 +238,16 @@ class _ChatBodyState extends State<_ChatBody> {
         }
         return Center(
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: BullButton.secondary(
-              label: context.loc.exchangeSupportChatLoadOlder,
-              onPressed: switch (thread.older) {
-                ChatOlderLoading() => null,
-                ChatOlderIdle() => () => context.read<SupportChatBloc>().add(
+            padding: const EdgeInsets.all(BullSpacing.xs),
+            child: switch (thread.older) {
+              ChatOlderLoading() => const SizedBox.shrink(),
+              ChatOlderIdle() => BullTextLink(
+                text: context.loc.exchangeSupportChatLoadOlder,
+                onTap: () => context.read<SupportChatBloc>().add(
                   const ChatOlderRequested(),
                 ),
-              },
-            ),
+              ),
+            },
           ),
         );
       },
@@ -296,13 +287,11 @@ class _MessageBubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: isUserMessage
                   ? context.appColors.secondary
-                  : Color.lerp(
-                          context.appColors.primary,
-                          context.appColors.secondaryFixed,
-                          0.2,
-                        ) ??
-                        context.appColors.primary,
+                  : context.appColors.surface,
               borderRadius: BorderRadius.circular(context.bullShapes.card),
+              border: isUserMessage
+                  ? null
+                  : Border.all(color: context.appColors.border),
             ),
             child: Column(
               crossAxisAlignment: isUserMessage
@@ -315,7 +304,7 @@ class _MessageBubble extends StatelessWidget {
                     style: context.bullType.body.copyWith(
                       color: isUserMessage
                           ? context.appColors.onSecondary
-                          : context.appColors.onPrimary,
+                          : context.appColors.onSurface,
                     ),
                   ),
                 if (message.attachments case final attachments?
@@ -344,7 +333,7 @@ class _MessageBubble extends StatelessWidget {
                     style: context.bullType.caption.copyWith(
                       color: isUserMessage
                           ? context.appColors.textMuted
-                          : context.appColors.onPrimary.withValues(alpha: 0.7),
+                          : context.appColors.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -584,7 +573,7 @@ class _AttachmentWidget extends StatelessWidget {
                   Icon(
                     Icons.download,
                     size: 20,
-                    color: context.appColors.onPrimary,
+                    color: context.appColors.onSurface,
                   ),
                 ],
               ],
@@ -665,7 +654,7 @@ class _AttachmentWidget extends StatelessWidget {
                 Icon(
                   Icons.download,
                   size: 20,
-                  color: context.appColors.onPrimary,
+                  color: context.appColors.onSurface,
                 ),
               ],
             ],

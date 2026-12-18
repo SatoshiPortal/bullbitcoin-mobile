@@ -16,7 +16,13 @@ class FundExchangeJurisdictionDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Prototype `ex-deposit`: "From Canada" as a row that opens the
+    // countries.
     return BullDropdown<Jurisdiction>(
+      caption: context.loc.exchangeSellFrom,
+      sheetTitle: context.loc.exchangeSellFrom,
+      // The first row: no hairline above (prototype `.list`).
+      topDivider: false,
       value: value,
       hint: context.loc.fundExchangeJurisdictionHint,
       items: [

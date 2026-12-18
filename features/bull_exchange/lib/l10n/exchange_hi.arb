@@ -21,6 +21,9 @@
   "exchangeAppSettingsValidationWarning": "सहेजने से पहले कृपया भाषा और मुद्रा दोनों प्राथमिकताएं सेट करें।",
   "exchangeAuthErrorMessage": "एक त्रुटि हुई, कृपया फिर से लॉग इन करने की कोशिश करें।।",
   "exchangeBitcoinWalletsTitle": "डिफ़ॉल्ट Bitcoin वॉलेट",
+  "exchangeDefaultWalletNotSet": "सेट नहीं",
+  "exchangeDefaultWalletAdd": "जोड़ें",
+  "exchangeDefaultWalletDelete": "यह पता हटाएं",
   "exchangeErrorNetwork": "अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।",
   "exchangeErrorSavingPreferences": "आपकी प्राथमिकताएँ सहेजी नहीं जा सकीं। कृपया पुनः प्रयास करें।",
   "exchangeFileUploadButton": "अपलोड करें",
@@ -53,29 +56,15 @@
   "exchangeSettingsSecuritySettingsTitle": "सुरक्षा",
   "exchangeSettingsTransactionsTitle": "लेनदेन",
   "exchangeStatisticsAsOf": "{date} तक",
-  "exchangeStatisticsAveragePrice": "औसत मूल्य",
+  "exchangeStatisticsAverage": "औसत {price}",
   "exchangeStatisticsBillerStats": "बिलर आँकड़े",
-  "exchangeStatisticsBuyAvgPriceDesc": "खरीदते समय प्रति Bitcoin भुगतान किया गया औसत मूल्य",
-  "exchangeStatisticsBuySellRatio": "खरीद/बिक्री अनुपात",
   "exchangeStatisticsBuySellRatioDesc": "खरीदने बनाम बेचने से कुल वॉल्यूम का प्रतिशत",
-  "exchangeStatisticsBuyStats": "खरीद आँकड़े",
-  "exchangeStatisticsBuyTradeCountDesc": "Bitcoin खरीद लेनदेन की संख्या",
   "exchangeStatisticsBuyVolumeDesc": "Bitcoin खरीदने में खर्च की गई कुल राशि",
-  "exchangeStatisticsCurrency": "मुद्रा: {currency}",
   "exchangeStatisticsNoData": "कोई आँकड़े उपलब्ध नहीं",
-  "exchangeStatisticsOrderStats": "आदेश सांख्यिकी",
-  "exchangeStatisticsSellAvgPriceDesc": "बेचते समय प्रति Bitcoin प्राप्त औसत मूल्य",
-  "exchangeStatisticsSellStats": "बिक्री आँकड़े",
-  "exchangeStatisticsSellTradeCountDesc": "Bitcoin बिक्री लेनदेन की संख्या",
   "exchangeStatisticsSellVolumeDesc": "Bitcoin बेचने से प्राप्त कुल राशि",
   "exchangeStatisticsTitle": "आँकड़े",
-  "exchangeStatisticsTotalAmount": "कुल राशि",
   "exchangeStatisticsTotalVolume": "कुल व्यापार वॉल्यूम",
-  "exchangeStatisticsTotalVolumeDesc": "फ़िएट मुद्राओं में संयुक्त खरीद और बिक्री वॉल्यूम",
-  "exchangeStatisticsTradeCount": "व्यापार संख्या",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 ट्रेड ({currency})} other{{count} ट्रेड ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 ट्रेड} other{{count} ट्रेड}}",
-  "exchangeStatisticsVolume": "वॉल्यूम",
   "exchangeSupportChatAttachLogsFailed": "लॉग संलग्न करने में विफल। कृपया फिर से प्रयास करें।",
   "exchangeSupportChatAttachmentImage": "छवि",
   "exchangeSupportChatAttachmentUnknownFile": "अज्ञात फ़ाइल",
@@ -100,6 +89,7 @@
   "fundExchangeSepaDescriptionExactly": "बिल्कुल।।",
   "fundExchangeInstantSepaInfo": "केवल €20,000 से नीचे लेनदेन के लिए उपयोग करें। बड़े लेनदेन के लिए नियमित SEPA विकल्प का उपयोग करें।।",
   "fundExchangeETransferLabelSecretAnswer": "गुप्त उत्तर",
+  "fundExchangeETransferNoCryptoNote": "संदेश में “bitcoin” या “crypto” न लिखें, वरना बैंक इसे रोक सकता है।",
   "fundExchangeLabelBicCode": "BIC कोड",
   "fundExchangeCanadaPostStep6": "6. कैशियर आपको एक रसीद सौंप देगा, इसे भुगतान के अपने प्रमाण के रूप में रखें",
   "fundExchangeMethodRegularSepa": "नियमित SEPA",
@@ -121,7 +111,6 @@
   "fundExchangeWarningTactic5": "वे किसी अन्य प्लेटफॉर्म पर Bitcoin भेजने के लिए कह रहे हैं",
   "fundExchangeETransferLabelEmail": "इस ईमेल को ई-ट्रांसफर भेजें",
   "fundExchangeOnlineBillPaymentHelpBillerName": "इस कंपनी को भुगतानकर्ता के रूप में जोड़ें - यह बुल बिटकॉइन का भुगतान प्रोसेसर है",
-  "fundExchangeAccountTitle": "अपना खाता फंड करें",
   "fundExchangeWarningTactic1": "वे निवेश पर रिटर्न का वादा कर रहे हैं",
   "fundExchangeETransferTitle": "E-Transfer विवरण",
   "fundExchangeMethodBankTransferWire": "बैंक ट्रांसफर (Wire या EFT)",
@@ -133,7 +122,6 @@
   "fundExchangeCrIbanUsdLabelIban": "IBAN खाता संख्या (केवल US डॉलर)",
   "fundExchangeInfoTransferCode": "भुगतान करते समय आपको ट्रांसफर कोड को \"मेसेज\" या \"रेसन\" के रूप में जोड़ना होगा।।",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "भुगतान विवरण",
-  "fundExchangeTitle": "फंडिंग",
   "fundExchangeCrIbanCrcDescriptionEnd": "। आपके खाते की शेष राशि में फंड जोड़े जाएंगे।।",
   "fundExchangeETransferLabelSecretQuestion": "गुप्त प्रश्न",
   "fundExchangeHelpBeneficiaryName": "हमारे आधिकारिक कॉर्पोरेट नाम का उपयोग करें। \"Bull बिटकॉइन\" का उपयोग न करें।।",
@@ -211,7 +199,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "हमारे आधिकारिक कॉर्पोरेट नाम का उपयोग करें। \"Bull बिटकॉइन\" का उपयोग न करें।।",
   "fundExchangeSinpeAddedToBalance": "जब भुगतान भेजा जाता है, तो इसे आपके खाते में शेष राशि में जोड़ा जाएगा।।",
   "fundExchangeSpeiSubtitle": "अपने CLABE का उपयोग करके फंड ट्रांसफर करें",
-  "fundExchangeAccountSubtitle": "अपना देश और भुगतान विधि चुनें",
   "fundExchangeJurisdictionMexico": "🇲🇽 Mexico",
   "fundExchangeLabelSwiftCode": "SWIFT कोड",
   "fundExchangeCrIbanCrcDescription": "नीचे दिए गए विवरण का उपयोग करके अपने बैंक खाते से बैंक ट्रांसफर करें ",
@@ -267,13 +254,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "यह अद्वितीय खाता संख्या आपके लिए बनाई गई है",
   "fundExchangeSinpeWarningNoBitcoinDescription": " भुगतान विवरण में \"बिटकॉइन\" या \"क्रिप्टो\" शब्द। यह आपके भुगतान को अवरुद्ध करेगा।।",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "इसे खाता संख्या के रूप में जोड़ें",
-  "exchangeCurrencyDropdownTitle": "मुद्रा",
   "exchangeAmountInputValidationInvalid": "अमान्य राशि",
-  "exchangeAmountInputValidationInsufficient": "अपर्याप्त संतुलन",
-  "exchangeAmountInputValidationEmpty": "कृपया राशि दर्ज करें",
-  "exchangeCurrencyDropdownValidation": "कृपया एक मुद्रा चुनें",
-  "exchangeAmountInputTitle": "राशि दर्ज करें",
-  "exchangeAmountInputValidationZero": "राशि शून्य से अधिक होना चाहिए",
+  "exchangeAmountOverBalance": "आपके {amount} बैलेंस से ज़्यादा",
   "save": "सहेजें",
   "exchangeBitcoinWalletsDescription": "स्वचालित Bitcoin निकासी के लिए डिफ़ॉल्ट वॉलेट पते सेट करें।",
   "exchangeBitcoinWalletsEnterAddressHint": "पता दर्ज करें",
@@ -286,53 +268,56 @@
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid पता",
   "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN पता)",
   "exchangeDcaAddressLabelLightning": "बिजली का पता",
-  "settingsTermsOfServiceTitle": "सेवा की शर्तें",
   "continueButton": "जारी",
   "autoBuyTitle": "स्वचालित खरीद",
-  "autoBuyDescription": "हर बार जब आप अपने खाते में धनराशि जमा करें, स्वचालित रूप से Bitcoin खरीदें",
-  "autoBuyActivate": "स्वचालित खरीद सक्रिय करें",
-  "autoBuyDeactivate": "स्वचालित खरीद निष्क्रिय करें",
-  "autoBuyCancelTitle": "स्वचालित खरीद रद्द करें?",
-  "autoBuyCancelMessage": "अगली बार जब आप अपने खाते में धनराशि जोड़ेंगे, तो Bitcoin स्वचालित रूप से नहीं खरीदा जाएगा।",
-  "autoBuyDeactivateConfirm": "हाँ, निष्क्रिय करें",
-  "autoBuyHowItWorks": "यह कैसे काम करता है",
-  "autoBuyConnectWallet": "अपना Bitcoin, Lightning या Liquid वॉलेट कनेक्ट करें",
-  "autoBuyPurchaseCreated": "हर बार जब आप अपने Bull Bitcoin खाते में धनराशि जोड़ते हैं, एक Bitcoin खरीद स्वचालित रूप से बन जाती है।",
-  "autoBuyBitcoinSent": "Bitcoin सीधे आपके अपने वॉलेट में भेजा जाता है।",
+  "autoBuyDescription": "हर बार जमा करने पर बिटकॉइन खरीदें",
+  "autoBuyStepDeposit": "पैसे जमा करें",
+  "autoBuyStepDepositCaption": "किसी भी तरीके से जो आप पहले से इस्तेमाल करते हैं",
+  "autoBuyStepBuy": "हम तुरंत बिटकॉइन खरीदते हैं",
+  "autoBuyStepBuyCaption": "पूरी राशि से",
+  "autoBuyStepSend": "यह आपके डिफ़ॉल्ट वॉलेट में जाता है",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning या Liquid",
+  "autoBuyAcceptTerms": "जारी रखकर आप {terms} स्वीकार करते हैं।",
+  "exchangeTermsLink": "शर्तें",
+  "autoBuyReadyTitle": "चालू करने के लिए तैयार",
+  "autoBuyWhen": "कब",
+  "autoBuyEveryDeposit": "हर जमा पर",
+  "autoBuyRailDefault": "{rail} · डिफ़ॉल्ट",
+  "autoBuyAddress": "पता",
+  "autoBuyTurnOn": "स्वचालित खरीद चालू करें",
+  "autoBuyKeepIt": "रहने दें",
+  "autoBuyCancelTitle": "स्वचालित खरीद बंद करें?",
+  "autoBuyCancelMessage": "नई जमा राशि आपके बैलेंस में नकद के रूप में रहेगी।",
+  "autoBuyDeactivateConfirm": "बंद करें",
   "autoBuyRiskDisclaimer": "ऑर्डर के निष्पादन की गारंटी नहीं दी जा सकती। जमा और खरीद के बीच देरी या कीमत में बदलाव प्रभावी दर को बदल सकता है।",
-  "autoBuyGetStarted": "स्वचालित खरीद शुरू करें",
-  "autoBuyConfirmTitle": "स्वचालित खरीद की पुष्टि करें",
-  "autoBuyInfoMessage": "आपके खाते में जोड़ी गई कोई भी राशि मौजूदा विनिमय दर पर Bitcoin में बदल दी जाएगी और आपके वॉलेट में भेज दी जाएगी।",
+  "autoBuyGetStarted": "शुरू करें",
   "autoBuyUpdateError": "स्वचालित खरीद अपडेट नहीं की जा सकी। बाद में फिर कोशिश करें।",
   "exchangeAuthLoginFailedMessage": "एक त्रुटि हुई, कृपया फिर से लॉग इन करने की कोशिश करें।।",
   "exchangeAuthLoginFailedOkButton": "ठीक",
   "exchangeAuthLoginFailedTitle": "लॉग इन करें",
-  "exchangeDcaUnableToGetConfig": "डीसीए विन्यास प्राप्त करने में असमर्थ",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "तरल नेटवर्क",
-  "exchangeDcaNetworkBitcoin": "बिटकॉइन नेटवर्क",
   "exchangeDcaCancelDialogCancelButton": "रद्द करना",
-  "exchangeDcaActivateTitle": "Recurring Buy",
   "exchangeDcaCancelDialogConfirmButton": "हाँ, निष्क्रिय",
   "exchangeDcaCancelDialogMessage": "आपकी आवर्ती बिटकॉइन खरीद योजना रुक जाएगी और निर्धारित खरीद समाप्त हो जाएगी। फिर से शुरू करने के लिए, आपको एक नई योजना स्थापित करने की आवश्यकता होगी।।",
-  "exchangeDcaFrequencyDay": "दिन",
   "exchangeHomeDepositButton": "जमा",
   "exchangeKycCardSubtitle": "लेनदेन की सीमा को दूर करने के लिए",
-  "exchangeDcaFrequencyWeek": "सप्ताह",
-  "exchangeDcaNetworkLightning": "लाइटनिंग नेटवर्क",
   "exchangeHomeWithdrawButton": "निकासी",
+  "exchangeHomeBalanceLabel": "एक्सचेंज बैलेंस",
+  "autoBuyHomeCaption": "हर जमा पर खरीदता है",
+  "limitOrdersNoneOpen": "कोई खुला नहीं",
+  "limitOrdersOpenCount": "{count} खुले",
+  "exchangeHomeOpen": "खोलें",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountTitle": "एक्सचेंज खाता",
+  "exchangeAccountUserNumber": "उपयोगकर्ता {number}",
+  "exchangeAccountVerified": "सत्यापित",
+  "exchangeLogOut": "लॉग आउट",
+  "exchangeLogOutTitle": "एक्सचेंज से लॉग आउट करें?",
   "exchangeKycLevelLimited": "लिमिटेड",
   "exchangeKycLevelLight": "प्रकाश",
-  "exchangeDcaFrequencyHour": "घंटे",
   "exchangeKycCardTitle": "पूरा करें केवाईसी",
   "exchangeDcaCancelDialogTitle": "बिटकॉइन रीकरिंग खरीद रद्द करें?",
   "transactionHistoryTitle": "लेनदेन इतिहास",
-  "exchangeDcaDeactivateTitle": "Recurring Buy",
-  "exchangeDcaSummaryMessage": "आप {amount} हर {frequency} को {network} के माध्यम से खरीद रहे हैं, जब तक आपके खाते में धन हो।।",
-  "exchangeDcaFrequencyMonth": "महीना",
   "settingsScreenTitle": "सेटिंग्स",
-  "exchangeDcaHideSettings": "सेटिंग छुपाएं",
-  "exchangeDcaViewSettings": "सेटिंग्स देखें",
   "homeActionBuy": "खरीदें",
   "homeActionSell": "बेचें",
   "homeActionPay": "भुगतान करें",
@@ -351,14 +336,16 @@
   "recipientsFieldDocumentType": "प्राप्तकर्ता का आईडी प्रकार",
   "recipientsFieldDocumentNumberHint": "प्राप्तकर्ता का आईडी नंबर दर्ज करें",
   "recipientsScreenTitle": "प्राप्तकर्ता चुनें",
-  "recipientsScreenSubtitle": "आप किसे भुगतान कर रहे हैं?",
+  "recipientsDetailTitle": "प्राप्तकर्ता",
+  "recipientsShowDetails": "प्राप्तकर्ता का विवरण",
   "recipientsTabNew": "नया प्राप्तकर्ता",
-  "recipientsTabList": "मेरे फ़िएट प्राप्तकर्ता",
   "recipientsPayoutMethod": "भुगतान विधि",
-  "recipientsFilterByJurisdiction": "क्षेत्राधिकार के अनुसार फ़िल्टर करें:",
+  "recipientsMethod": "तरीका",
+  "recipientsChooseMethod": "एक तरीका चुनें",
   "recipientsListEmpty": "कोई प्राप्तकर्ता नहीं मिला।",
   "recipientsContinue": "जारी रखें",
   "recipientsJurisdictionAll": "सभी क्षेत्राधिकार",
+  "recipientsFilterAll": "सभी",
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "recipientsJurisdictionEurope": "🇪🇺 Europe (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Mexico",
@@ -395,8 +382,8 @@
   "recipientsFieldOwnerName": "स्वामी का नाम",
   "recipientsFieldOwnerNameHint": "स्वामी का नाम दर्ज करें",
   "recipientsAccountOwnerQuestion": "यह खाता किसका है?",
-  "recipientsAccountOwnerMine": "यह मेरा खाता है",
-  "recipientsAccountOwnerSomeoneElse": "यह किसी और का खाता है",
+  "recipientsAccountOwnerMine": "मेरा",
+  "recipientsAccountOwnerSomeoneElse": "किसी और का",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "IBAN दर्ज करें",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +483,6 @@
   "recipientsFieldBankAccountIban": "बैंक खाता संख्या (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "निकासी आपके खाते के नाम से खुद को किए गए ट्रांसफ़र के रूप में दिखाई देती है",
   "withdrawAmountContinue": "जारी",
-  "withdrawConfirmTitle": "वापसी की पुष्टि करें",
-  "withdrawConfirmAmount": "राशि",
   "withdrawConfirmButton": "वापसी की पुष्टि करें",
   "withdrawAmountTitle": "वापसी",
   "withdrawConfirmRecipientName": "Recipient name",
@@ -510,27 +495,24 @@
   "withdrawInteracSecurityAnswerLengthError": "सुरक्षा उत्तर 3–40 अक्षरों का होना चाहिए",
   "withdrawInteracSecurityAnswerFormatError": "बिना स्पेस के अक्षर, अंक या हाइफ़न का उपयोग करें",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "नया लिमिट ऑर्डर",
+  "limitOrdersMaximumActiveHint": "अधिकतम पाँच सक्रिय ऑर्डर। दूसरा बनाने के लिए एक रद्द करें।",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "सभी सक्रिय ऑर्डर रद्द करें?",
+  "limitOrdersCancelAllMessage": "यह स्थायी है: इनमें से कोई भी पूरा नहीं होगा।",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "स्थिति",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "ऑर्डर रद्द करें",
+  "limitOrderCancelTitle": "यह ऑर्डर रद्द करें?",
+  "limitOrderCancelMessage": "यह स्थायी है: ऑर्डर पूरा नहीं होगा।",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -555,10 +537,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "dcaChooseWalletTitle": "बिटकॉइन वॉलेट चुनें",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyConfirmExternalWallet": "बाहरी बिटकॉइन वॉलेट",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -575,17 +553,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "प्राप्त करना",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "भुगतान वॉलेट",
   "buyPayoutMethodLiquid": "Liquid पर L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin चेन पर BTC",
-  "buyConfirmPayoutMethod": "भुगतान विधि",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "तरल",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +563,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "जारी",
+  "dcaWalletSelectionContinueButton": "आगे",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +571,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "आप हर घंटे {amount} खरीद सकते हैं",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "भुगतान विधि",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "बिटकॉइन मूल्य",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "अनुमानित शुल्क मूल्य",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "राशि दर्ज करें",
   "@buyEnterAmount": {
@@ -631,11 +583,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "जारी",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "बिटकॉइन (BTC)",
+  "dcaWalletTypeBitcoin": "बिटकॉइन",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +601,10 @@
     }
   },
   "buyAccelerateTransaction": "लेनदेन तेज़ करें",
+  "buyAccelerateTitle": "तेज़ करें",
+  "buyAccelerateHeadline": "जल्दी पाएँ",
+  "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
+  "buyAcceleratedMessage": "आपका बिटकॉइन रास्ते में है। आमतौर पर लगभग 10 मिनट में पुष्टि हो जाती है।",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -663,10 +615,6 @@
   "buyInputTitle": "बिटकॉइन खरीदें",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "वॉलेट चुनें",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "KYC ID सत्यापन लंबित",
   "@buyInputKycPending": {
@@ -684,22 +632,9 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "आप हर महीने {amount} खरीद सकते हैं",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaConfirmNetworkLightning": "बिजली",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaSelectFrequencyLabel": "आवृत्ति चुनें",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
   },
   "dcaEnterLightningAddressLabel": "लाइटनिंग एड्रेस",
   "@dcaEnterLightningAddressLabel": {
@@ -708,39 +643,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "dcaConfirmPaymentBalance": "{currency} संतुलन",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaWalletSelectionDescription": "इस कार्यक्रम के अनुसार बिटकॉइन की खरीद स्वचालित रूप से रखी जाएगी।।",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
   "buyInputCompleteKyc": "पूरा KYC",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "आवृत्ति",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "आदेश प्रकार",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaSuccessMessageDaily": "आप हर दिन {amount} खरीद सकते हैं",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "मुफ़्त निकासी की प्रतीक्षा करें",
   "@buyWaitForFreeWithdrawal": {
@@ -762,7 +667,10 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSuccessTitle": "Recurring Buy सक्रिय है!",
+  "dcaSuccessTitle": "आवर्ती खरीद चालू है",
+  "dcaSuccessSummary": "{amount} का बिटकॉइन {frequency}, {network} पर।",
+  "dcaFromBalance": "{balance} से",
+  "dcaChooseCurrency": "मुद्रा चुनें",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -778,7 +686,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "हर दिन",
+  "dcaConfirmFrequencyDaily": "रोज़",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -786,7 +694,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "घर वापस",
+  "dcaBackToHomeButton": "एक्सचेंज पर वापस जाएँ",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -798,11 +706,7 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "आवर्ती की पुष्टि करें खरीदें",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "जारी",
+  "dcaSetupContinue": "आगे",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -810,32 +714,15 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "बिटकॉइन वॉलेट प्रकार चुनें",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
   "buyInputInsufficientBalance": "अपर्याप्त संतुलन",
   "@buyInputInsufficientBalance": {
     "description": "Insufficient balance info card title"
-  },
-  "dcaSuccessMessageWeekly": "आप हर सप्ताह {amount} खरीद सकते हैं",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyInputInsufficientBalanceMessage": "इस आदेश को बनाने के लिए आपके पास पर्याप्त संतुलन नहीं है।।",
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "राशि",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "हर सप्ताह",
+  "dcaConfirmFrequencyWeekly": "साप्ताहिक",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -854,11 +741,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "इन सेटिंग्स के अनुसार ऑर्डर स्वचालित रूप से रखा जाएगा। आप उन्हें कभी भी अक्षम कर सकते हैं।।",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "बिजली नेटवर्क (LN)",
+  "dcaWalletTypeLightning": "बिजली",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -868,14 +751,6 @@
   },
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "dcaSetupScheduleMessage": "इस कार्यक्रम के अनुसार बिटकॉइन की खरीद स्वचालित रूप से रखी जाएगी।।",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "जारी",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
   },
   "dcaConfirmNetworkBitcoin": "बिटकॉइन",
   "@dcaConfirmNetworkBitcoin": {
@@ -889,17 +764,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "भुगतान विधि",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "हर माह",
+  "dcaConfirmFrequencyMonthly": "मासिक",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin भेज दिया गया!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "मेरे डिफ़ॉल्ट लाइटनिंग पते का उपयोग करें।।",
   "@dcaUseDefaultLightningAddress": {
@@ -909,15 +776,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "एक्सप्रेस पुष्टि करें",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "खरीददारी",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "तरल (LBTC)",
+  "dcaWalletTypeLiquid": "तरल",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -965,17 +824,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "QR code दिखाएं",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "सुरक्षित Bitcoin वॉलेट",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "QR code दिखाएं",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "उद्गम",
   "@paySinpeOrigen": {
@@ -988,10 +839,6 @@
   "sellCadBalance": "CAD शेष",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "मूल्य रिफ्रेश होगा ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "ARS शेष",
   "@sellArsBalance": {
@@ -1029,26 +876,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "किसी अन्य Bitcoin वॉलेट से बेचें",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "शुल्क प्राथमिकता",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "भुगतान करें",
-  "payPaymentDescription": "भुगतान विवरण",
+  "payToRecipient": "{name} को भुगतान करें",
+  "payMessageOptional": "उनके लिए संदेश (वैकल्पिक)",
+  "payNext": "आगे",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "QR Code",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "जारी रखें",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "Replace-by-fee सक्रिय",
   "@payRbfActivated": {
@@ -1082,10 +923,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellPayoutAmount": "प्राप्ति राशि",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "आप किस वॉलेट से बेचना चाहते हैं?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1108,10 +945,6 @@
   "paySelectCoinsManually": "सिक्के मैन्युअल रूप से चुनें",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "कीमत इस समय में ताज़ा होगी ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "विनिमय दर",
   "@sellExchangeRate": {
@@ -1210,7 +1043,6 @@
   "sellErrorFeesUnavailable": "नेटवर्क शुल्क लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
   "sellPayoutBalance": "मेरे खाते की शेष राशि में जोड़ें",
-  "sellPayoutTitle": "प्राप्तकर्ता चुनें",
   "broadcastSignedTxErrorOutcomeUnknown": "हम पुष्टि नहीं कर सके कि आपका लेनदेन प्रसारित हुआ। दोबारा कोशिश करने से पहले किसी ब्लॉक एक्सप्लोरर में जाँच करें।",
   "sendSelectedUtxosInsufficient": "चुने गए UTXO आवश्यक राशि को कवर नहीं करते",
   "@sendSelectedUtxosInsufficient": {
@@ -1250,38 +1082,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "जब बिटकॉइन गिरकर पहुँचे तब खरीदें",
+  "limitOrdersDiscount": "आज की कीमत से नीचे",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "लिमिट ऑर्डर",
+  "limitOrdersConfirm": "ऑर्डर दें",
+  "limitOrdersCreatedTitle": "लिमिट ऑर्डर दिया गया",
+  "limitOrdersCreatedMessage": "इंडेक्स कीमत {price} पर पहुँचने पर यह {amount} का बिटकॉइन खरीदता है।",
+  "limitOrdersBackToExchange": "एक्सचेंज पर वापस जाएँ",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "अपर्याप्त संतुलन",
   "limitOrdersInsufficientBalanceMessage": "इस आदेश को बनाने के लिए आपके पास पर्याप्त संतुलन नहीं है।।",
   "limitOrdersFundAccount": "अपने खाते को फंड करें",
-  "exchangeLandingRecommendedExchange": "बिटकॉइन एक्सचेंज",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• ग्राहक सहायता के साथ चैट करें",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "बिटकॉइन मोबाइल एप्लिकेशन में क्रिप्टोक्यूरेंसी एक्सचेंज सेवाएं उपलब्ध नहीं हैं।।",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1290,41 +1107,9 @@
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
   },
-  "exchangeFeatureSelfCustody": "• बिटकॉइन को सीधे स्वयं-कटोडी में खरीदें",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "अपने बुल बिटकॉइन एक्सचेंज अकाउंट को कनेक्ट करें",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "• बिटकॉइन बेचें, बिटकॉइन के साथ भुगतान करें",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
   "exchangeLoginButton": "लॉग इन करें",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeFeatureBankTransfers": "• बैंक ट्रांसफर और पे बिल भेजें",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeGoToWebsiteButton": "Go to Bull Bitcoin विनिमय वेबसाइट",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
-  "exchangeFeatureDcaOrders": "• डीसीए, लिमिट ऑर्डर और ऑटो-बॉय",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureUnifiedHistory": "• एकीकृत लेनदेन इतिहास",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
   },
   "exchangeErrorSigningOut": "आपको पूरी तरह साइन आउट नहीं किया जा सका। कृपया पुनः प्रयास करें।",
   "exchangeErrorLoadingAnnouncements": "घोषणाएँ लोड नहीं हो सकीं।",
@@ -1375,7 +1160,7 @@
   "dcaUseDefaultLiquidWallet": "मेरा डिफ़ॉल्ट Liquid वॉलेट इस्तेमाल करें",
   "dcaNoDefaultBitcoinWallet": "आपके Bull Bitcoin खाते में कोई डिफ़ॉल्ट Bitcoin वॉलेट नहीं है। एक सेट करें, या नीचे Bitcoin पता दर्ज करें।",
   "dcaNoDefaultLiquidWallet": "आपके Bull Bitcoin खाते में कोई डिफ़ॉल्ट Liquid वॉलेट नहीं है। एक सेट करें, या नीचे Liquid पता दर्ज करें।",
-  "dcaManageDefaultWallets": "डिफ़ॉल्ट वॉलेट सेट करें",
+  "dcaManageDefaultWallets": "डिफ़ॉल्ट वॉलेट बदलें",
   "dcaEnterBitcoinAddressLabel": "Bitcoin पता दर्ज करें",
   "dcaEnterLiquidAddressLabel": "Liquid पता दर्ज करें",
   "dcaConfirmPayoutAddress": "प्राप्त करने का पता",
@@ -1433,7 +1218,7 @@
   "buyPayoutFailed": "एक्सचेंज यह भुगतान पूरा नहीं कर सका। ऑर्डर विवरण खोलें या सहायता से संपर्क करें।",
   "buyPayoutStillPending": "आपका भुगतान अभी रास्ते में है। आप इसे ऑर्डर विवरण में देख सकते हैं।",
   "limitOrdersOverBalanceWarning": "यह आपके उपलब्ध बैलेंस से अधिक है। ऑर्डर पूरा होने पर उस समय बैलेंस में जितना होगा, उतने से खरीदा जाएगा।",
-  "autoBuyAlreadyActive": "आपके खाते पर स्वचालित खरीद पहले से सक्रिय है।",
+  "autoBuyAlreadyActive": "स्वचालित खरीद पहले से चालू है।",
   "recipientsValidationEmailInvalid": "एक मान्य ईमेल पता दर्ज करें",
   "recipientsValidationClabeLength": "CLABE में 18 अंक होते हैं",
   "recipientsValidationClabeCheckDigit": "यह CLABE मान्य नहीं है। नंबर जाँचें",
@@ -1443,6 +1228,7 @@
   "recipientsErrorCheckFields": "कुछ जानकारी स्वीकार नहीं की गई। ऊपर चिह्नित फ़ील्ड जाँचें।",
   "recipientsErrorFieldsRefused": "कुछ जानकारी स्वीकार नहीं की गई: {fields}",
   "exchangeAmountSwitchUnit": "राशि {unit} में दर्ज करें",
+  "exchangeShowAmountIn": "{unit} में दिखाएँ",
   "sellFromExternalWallet": "{network} (दूसरा वॉलेट)",
   "sellMaxUnavailable": "इस वॉलेट की अधिकतम राशि का पता नहीं चल सका। इसके बजाय राशि दर्ज करें।",
   "detailsDate": "दिनांक",
@@ -1454,10 +1240,8 @@
   "detailsBillPayment": "बिल भुगतान",
   "detailsWithdrawal": "निकासी",
   "detailsLimitOrder": "लिमिट ऑर्डर",
-  "detailsRequestedAmount": "अनुरोधित राशि",
   "detailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
   "detailsLoading": "लोड हो रहा है",
-  "detailsPayBill": "बिल का भुगतान करें",
   "detailsShare": "शेयर करें",
   "detailsViewInExplorer": "एक्सप्लोरर में देखें",
   "sendReviewFees": "शुल्क",
@@ -1466,5 +1250,64 @@
   "exchangeSettingsPaymentsGroup": "भुगतान",
   "exchangeSettingsSecuritySubtitle": "bullbitcoin.com पर पासवर्ड और 2FA",
   "exchangeSettingsPreferencesSubtitle": "भाषा, मुद्रा, ईमेल",
-  "exchangeAccessCredentialUnreadable": "आपके एक्सचेंज की लॉगिन जानकारी पढ़ी नहीं जा सकी। फिर से प्रयास करें या एक्सचेंज की पहुँच रीसेट करें।"
+  "exchangeAccessCredentialUnreadable": "आपके एक्सचेंज की लॉगिन जानकारी पढ़ी नहीं जा सकी। फिर से प्रयास करें या एक्सचेंज की पहुँच रीसेट करें।",
+  "exchangeLandingHeadline": "खरीदें\nबेचें\nबिल भरें",
+  "exchangeLandingSubline": "बिटकॉइन सीधे आपके वॉलेट में जाता है।",
+  "exchangeLandingSignIn": "साइन इन करें",
+  "exchangeLandingCreateAccount": "खाता बनाएँ",
+  "exchangeWebsiteOnlyHeadline": "Bull\nएक्सचेंज",
+  "exchangeWebsiteOnlyCaption": "Bull Bitcoin वेबसाइट पर खरीदें, बेचें और भुगतान करें। आपका वॉलेट यहीं रहता है।",
+  "exchangeWebsiteOnlyButton": "एक्सचेंज वेबसाइट पर जाएँ",
+  "exchangeBuyTitle": "खरीदें",
+  "exchangeSellTitle": "बेचें",
+  "exchangePayWith": "इससे भुगतान करें",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} और नेटवर्क शुल्क",
+  "exchangeSendTo": "यहाँ भेजें",
+  "exchangeSellFrom": "से",
+  "exchangeGetPaidIn": "इसमें भुगतान पाएँ",
+  "exchangeReviewButton": "समीक्षा करें",
+  "exchangeBalanceOf": "{currency} बैलेंस",
+  "exchangeReviewFor": "{amount} में",
+  "exchangePriceHeldFor": "कीमत तय है ",
+  "exchangeYouSend": "आप भेजते हैं",
+  "exchangeSendAndSell": "भेजें और बेचें",
+  "exchangePayAmount": "{amount} का भुगतान करें",
+  "exchangeWithdrawTitle": "निकालें",
+  "exchangeAmountOf": "{balance} में से",
+  "exchangeWithdrawToBank": "आपके बैंक में",
+  "exchangeWithdrawAmount": "{amount} निकालें",
+  "exchangeRecurringBuyTitle": "आवर्ती खरीद",
+  "exchangeRecurringBuyCaption": "खरीद अपने आप होती है। आप इसे कभी भी बंद कर सकते हैं।",
+  "exchangeRecurringBuyStart": "आवर्ती खरीद शुरू करें",
+  "exchangeHowOften": "कितनी बार",
+  "exchangeEveryHour": "हर घंटे",
+  "exchangeEveryDay": "हर दिन",
+  "exchangeEveryWeek": "हर हफ़्ते",
+  "exchangeEveryMonth": "हर महीने",
+  "exchangeYourWallets": "आपके वॉलेट",
+  "exchangeAnotherWallet": "दूसरा वॉलेट",
+  "exchangeYourBalance": "आपका बैलेंस",
+  "exchangeSomeoneElse": "कोई और",
+  "exchangeSendBitcoinTo": "बिटकॉइन यहाँ भेजें",
+  "exchangeYourDefault": "डिफ़ॉल्ट · {address}",
+  "limitOrdersDiscountLess": "आज की कीमत के करीब",
+  "limitOrdersDiscountMore": "आज की कीमत से और नीचे",
+  "limitOrdersTargetCaption": "कम लक्ष्य, पूरा होने की कम संभावना। आपका ऑर्डर तब तक इंतज़ार करता है जब तक कीमत वहाँ नहीं पहुँचती।",
+  "limitOrdersReviewFor": "{amount} में जब इंडेक्स {price} पर पहुँचे",
+  "limitOrdersViewOrder": "ऑर्डर विवरण",
+  "limitOrdersYourPrice": "आपकी कीमत",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "तब तक खुला",
+  "limitOrdersOpenUntilValue": "पूरा, रद्द या समाप्त होने तक",
+  "limitOrdersYourPriceCaption": "आपकी कीमत इंडेक्स कीमत और आपके खाते का स्प्रेड है।",
+  "limitOrdersAcceptTerms": "ऑर्डर देकर आप {terms} स्वीकार करते हैं।",
+  "limitOrdersWaiting": "कीमत का इंतज़ार",
+  "limitOrderTechnicalDetails": "तकनीकी विवरण",
+  "limitOrderKeepIt": "रहने दें",
+  "limitOrdersKeepThem": "उन्हें रहने दें",
+  "limitOrdersNow": "अभी {price}",
+  "exchangeDepositTitle": "जमा करें",
+  "exchangeDepositHow": "आप कैसे भुगतान करना चाहते हैं?",
+  "exchangeSupportLoginHeadline": "किसी इंसान से बात करें",
+  "recipientsCountry": "देश"
 }

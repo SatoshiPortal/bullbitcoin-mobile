@@ -97,9 +97,14 @@ void main() {
       const message = 'Could not load sign-in. Tap to retry.';
       await pump(
         tester,
-        ExchangeAuthPage.failure(error: message, onExit: () {}, onRetry: () {}),
+        ExchangeAuthPage.failure(
+          error: message,
+          retryLabel: 'Retry',
+          onExit: () {},
+          onRetry: () {},
+        ),
       );
-      _expectFailureChrome(tester, message, closeExtent: 40);
+      _expectFailureChrome(tester, message, closeExtent: 48);
       expect(tester.takeException(), isNull);
     });
 
@@ -116,25 +121,15 @@ void main() {
             extendBodyBehindAppBar: true,
             body: ExchangeKycPage.failure(
               message: 'Verification failed',
+              retryLabel: 'Retry',
               onClose: () => exits++,
               onRetry: () => retries++,
             ),
           ),
         );
         final close = find.byTooltip('Close');
-        final retry = find.bySemanticsLabel('Verification failed');
+        final retry = find.widgetWithText(BullButton, 'Retry');
         _expectFailureChrome(tester, 'Verification failed', closeExtent: 48);
-        expect(
-          tester.getBottomLeft(close).dy,
-          lessThanOrEqualTo(tester.getTopLeft(find.byType(BullInfoCard)).dy),
-        );
-        expect(
-          tester
-              .getSemantics(retry)
-              .getSemanticsData()
-              .hasAction(SemanticsAction.tap),
-          isTrue,
-        );
         await tester.tap(close);
         await tester.tap(retry);
         expect((exits, retries), (1, 1));
@@ -188,35 +183,16 @@ void main() {
           final account = find.bySemanticsLabel('Account information');
           final security = find.bySemanticsLabel('Security');
           final deletion = find.bySemanticsLabel('Delete Account');
-          final rows = find.byType(BullSettingsEntryItem);
-          expect(
-            tester
-                .widgetList<BullSettingsEntryItem>(rows)
-                .map((row) => row.title),
-            ['Account information', 'Security', 'Delete Account'],
-          );
-          for (var index = 0; index < 3; index++) {
-            final row = rows.at(index);
-            final context = tester.element(row);
-            final bounds = tester.getRect(row);
-            expect(bounds.left, 16);
-            expect(bounds.width, 358);
+          final rows = find.byType(BullListRow);
+          expect(tester.widgetList<BullListRow>(rows).map((row) => row.title), [
+            'Exchange features',
+            'Account information',
+            'Security',
+            'Delete Account',
+          ]);
+          for (var index = 1; index < 4; index++) {
+            final bounds = tester.getRect(rows.at(index));
             expect(bounds.height, greaterThanOrEqualTo(48));
-            final label = tester.widget<Text>(
-              find.descendant(
-                of: row,
-                matching: find.text(
-                  tester.widget<BullSettingsEntryItem>(row).title,
-                ),
-              ),
-            );
-            expect(
-              label.style,
-              context.bullType.body.copyWith(
-                color: context.bull.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            );
           }
           expect(tester.getSemantics(title).flagsCollection.isHeader, isTrue);
           expect(
@@ -286,44 +262,35 @@ void main() {
   }
 }
 
-({List<Type> types, Rect close, Rect retry, TextStyle? style}) _failureChrome(
-  WidgetTester tester,
-  String message,
-) => (
-  types: tester
-      .widgetList(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is BullFadingLinearProgress ||
-              widget is CloseButton ||
-              widget is BullInfoCard,
-        ),
-      )
-      .map((widget) => widget.runtimeType)
-      .toList(),
-  close: tester.getRect(find.byTooltip('Close')),
-  retry: tester.getRect(find.byType(BullInfoCard)),
-  style: tester.widget<Text>(find.text(message)).style,
-);
-
+/// Close, then the failure in red, then a retry button the width of the
+/// page: the shared exchange failure panel.
 void _expectFailureChrome(
   WidgetTester tester,
   String message, {
   required double closeExtent,
 }) {
-  final chrome = _failureChrome(tester, message);
-  final context = tester.element(find.byType(BullInfoCard));
-  expect(chrome.types, [BullFadingLinearProgress, CloseButton, BullInfoCard]);
-  expect(chrome.close.size, Size.square(closeExtent));
-  expect(chrome.retry.width, 390);
-  expect(chrome.retry.height, greaterThanOrEqualTo(48));
-  expect(chrome.retry.top - chrome.close.bottom, (48 - closeExtent) / 2);
-  final style = context.bullType.body.copyWith(
-    color: context.bull.onSurfaceVariant,
-    fontWeight: FontWeight.normal,
+  final types = tester
+      .widgetList(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullFadingLinearProgress ||
+              widget is CloseButton ||
+              widget is BullButton,
+        ),
+      )
+      .map((widget) => widget.runtimeType)
+      .toList();
+  expect(types, [BullFadingLinearProgress, CloseButton, BullButton]);
+  final close = tester.getRect(find.byTooltip('Close'));
+  final text = tester.getRect(find.text(message));
+  final retry = tester.getRect(find.byType(BullButton));
+  expect(close.size, Size.square(closeExtent));
+  expect(text.top, greaterThan(close.bottom));
+  expect(retry.top, greaterThan(text.bottom));
+  expect(retry.height, greaterThanOrEqualTo(48));
+  final context = tester.element(find.text(message));
+  expect(
+    tester.widget<Text>(find.text(message)).style?.color,
+    context.bull.error,
   );
-  expect(chrome.style?.fontSize, style.fontSize);
-  expect(chrome.style?.fontFamily, style.fontFamily);
-  expect(chrome.style?.color, style.color);
-  expect(chrome.style?.fontWeight, style.fontWeight);
 }

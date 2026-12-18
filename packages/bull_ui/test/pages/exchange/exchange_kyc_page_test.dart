@@ -18,6 +18,7 @@ void main() {
           home: Scaffold(
             body: ExchangeKycPage.failure(
               message: message,
+              retryLabel: 'Retry',
               onClose: () => closed = true,
               onRetry: () => retried = true,
             ),
@@ -28,7 +29,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Close'));
-      await tester.tap(find.bySemanticsLabel(message));
+      await tester.tap(find.text('Retry'));
       expect(closed, isTrue);
       expect(retried, isTrue);
     } finally {

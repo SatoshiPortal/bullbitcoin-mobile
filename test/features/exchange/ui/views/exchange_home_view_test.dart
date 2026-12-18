@@ -240,7 +240,7 @@ void main() {
     ]) {
       expect(find.byTooltip(moved), findsNothing, reason: moved);
     }
-    for (final tooltip in ['Back', 'Settings']) {
+    for (final tooltip in ['Back', 'Exchange account']) {
       expect(find.byTooltip(tooltip), findsOneWidget, reason: tooltip);
       final button = find
           .ancestor(

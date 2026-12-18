@@ -1,16 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullPatternBackground,
-        BullPatternScrim,
-        BullPatternTone,
-        BullShortcutBar,
-        BullShimmerBox,
-        BullSpacing,
-        BullThemeX,
-        Gap;
+    show BullShortcutBar, BullShimmerBox, BullSpacing, Gap;
 import 'package:material_ui/material_ui.dart';
 
+import 'home_hero_backdrop.dart';
 import 'wallet_detail_balance_amount.dart';
 
 class WalletHomeTopSection extends StatelessWidget {
@@ -61,7 +54,6 @@ class WalletHomeTopSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = context.bull.onSurfaceFixed;
     return Stack(
       children: [
         Positioned(
@@ -69,25 +61,7 @@ class WalletHomeTopSection extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: _actionsOverhang(context),
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, .6, 1],
-                colors: [
-                  ink.withValues(alpha: .92),
-                  ink.withValues(alpha: .55),
-                  ink.withValues(alpha: .15),
-                ],
-              ),
-            ),
-            child: const BullPatternBackground(
-              tone: BullPatternTone.bitcoin,
-              scrim: BullPatternScrim.none,
-            ),
-          ),
+          child: const HomeHeroBackdrop(),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

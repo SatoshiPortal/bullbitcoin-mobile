@@ -21,6 +21,9 @@
   "exchangeAppSettingsValidationWarning": "Моля, задайте езика и валутата като предпочитания преди запазване.",
   "exchangeAuthErrorMessage": "Възникна грешка, моля, опитайте да влезете отново.",
   "exchangeBitcoinWalletsTitle": "Портфейли по подразбиране за Bitcoin",
+  "exchangeDefaultWalletNotSet": "Не е зададен",
+  "exchangeDefaultWalletAdd": "Добави",
+  "exchangeDefaultWalletDelete": "Изтрий този адрес",
   "exchangeErrorNetwork": "Проверете интернет връзката си и опитайте отново.",
   "exchangeErrorSavingPreferences": "Вашите предпочитания не можаха да бъдат запазени. Моля, опитайте отново.",
   "exchangeFileUploadButton": "Качване",
@@ -53,29 +56,15 @@
   "exchangeSettingsSecuritySettingsTitle": "Сигурност",
   "exchangeSettingsTransactionsTitle": "Транзакции",
   "exchangeStatisticsAsOf": "Към {date}",
-  "exchangeStatisticsAveragePrice": "Средна цена",
+  "exchangeStatisticsAverage": "ср. {price}",
   "exchangeStatisticsBillerStats": "Статистика за издателите на фактури",
-  "exchangeStatisticsBuyAvgPriceDesc": "Средна цена, платена за биткойн при покупки",
-  "exchangeStatisticsBuySellRatio": "Съотношение Купуване/Продажба",
   "exchangeStatisticsBuySellRatioDesc": "Процент от общия обем между покупки и продажби",
-  "exchangeStatisticsBuyStats": "Статистика за покупки",
-  "exchangeStatisticsBuyTradeCountDesc": "Брой транзакции за покупка на биткойн",
   "exchangeStatisticsBuyVolumeDesc": "Обща сума, изразходвана за покупка на биткойн",
-  "exchangeStatisticsCurrency": "Валута: {currency}",
   "exchangeStatisticsNoData": "Няма налична статистика",
-  "exchangeStatisticsOrderStats": "Статистика за поръчки",
-  "exchangeStatisticsSellAvgPriceDesc": "Средна цена, получена за биткойн при продажби",
-  "exchangeStatisticsSellStats": "Статистика за продажби",
-  "exchangeStatisticsSellTradeCountDesc": "Брой транзакции за продажба на биткойн",
   "exchangeStatisticsSellVolumeDesc": "Обща сума, получена от продажба на биткойн",
   "exchangeStatisticsTitle": "Статистика",
-  "exchangeStatisticsTotalAmount": "Обща сума",
   "exchangeStatisticsTotalVolume": "Общ обем на търговията",
-  "exchangeStatisticsTotalVolumeDesc": "Комбинирани обеми за покупка и продажба в фиатни валути",
-  "exchangeStatisticsTradeCount": "Брой сделки",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 сделка ({currency})} other{{count} сделки ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 сделка} other{{count} сделки}}",
-  "exchangeStatisticsVolume": "Обем",
   "exchangeSupportChatAttachLogsFailed": "Прикачването на регистри не успя. Моля, опитайте отново.",
   "exchangeSupportChatAttachmentImage": "Изображение",
   "exchangeSupportChatAttachmentUnknownFile": "Неизвестен файл",
@@ -100,6 +89,7 @@
   "fundExchangeSepaDescriptionExactly": "точно.",
   "fundExchangeInstantSepaInfo": "Използвайте само за транзакции под €20 000. За по-големи транзакции използвайте опцията Стандартен SEPA.",
   "fundExchangeETransferLabelSecretAnswer": "Секретен отговор",
+  "fundExchangeETransferNoCryptoNote": "Не пиши „bitcoin“ или „crypto“ в съобщението, иначе банката може да го блокира.",
   "fundExchangeLabelBicCode": "BIC код",
   "fundExchangeCanadaPostStep6": "6. Касиерът ще ви даде разписка; пазете я като доказателство за плащането",
   "fundExchangeMethodRegularSepa": "Стандартен SEPA",
@@ -121,7 +111,6 @@
   "fundExchangeWarningTactic5": "Те искат да изпратите Bitcoin на друга платформа",
   "fundExchangeETransferLabelEmail": "Изпратете E-трансфер към този имейл адрес",
   "fundExchangeOnlineBillPaymentHelpBillerName": "Добавете тази компания като получател на плащане - това е платежният процесор на Bull Bitcoin",
-  "fundExchangeAccountTitle": "Заредете акаунта си",
   "fundExchangeWarningTactic1": "Те обещават възвръщане на инвестицията",
   "fundExchangeETransferTitle": "Детайли за E-трансфер",
   "fundExchangeMethodBankTransferWire": "Банков превод (Wire или EFT)",
@@ -133,7 +122,6 @@
   "fundExchangeCrIbanUsdLabelIban": "IBAN номер на сметка (само щатски долари)",
   "fundExchangeInfoTransferCode": "Трябва да добавите кода за превод като \"съобщение\" или \"основание\" при извършване на плащането.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "Описание на плащането",
-  "fundExchangeTitle": "Финансиране",
   "fundExchangeCrIbanCrcDescriptionEnd": ". Средствата ще бъдат добавени към баланса ви в акаунта.",
   "fundExchangeETransferLabelSecretQuestion": "Секретен въпрос",
   "fundExchangeHelpBeneficiaryName": "Използвайте нашето официално корпоративно име. Не използвайте \"Bull Bitcoin\".",
@@ -208,7 +196,6 @@
   "fundExchangeErrorFetchingBankCodes": "Грешка при извличане на банкови кодове. Моля, опитайте отново по-късно.",
   "fundExchangeCrIbanCrcRecipientNameHelp": "Използвайте нашето официално корпоративно име. Не използвайте \"Bull Bitcoin\".",
   "fundExchangeSinpeAddedToBalance": "След като плащането бъде изпратено, то ще бъде добавено към баланса ви в акаунта.",
-  "fundExchangeAccountSubtitle": "Изберете вашата държава и начин на плащане",
   "fundExchangeJurisdictionMexico": "🇲🇽 Мексико",
   "fundExchangeLabelSwiftCode": "SWIFT код",
   "fundExchangeCrIbanCrcDescription": "Изпратете банков превод от вашата банкова сметка, използвайки посочените по-долу данни ",
@@ -267,13 +254,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "Този уникален номер на сметката е създаден специално за вас",
   "fundExchangeSinpeWarningNoBitcoinDescription": " думата \"Bitcoin\" или \"Crypto\" в описанието на плащането. Това ще блокира вашето плащане.",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Добавете това като номер на сметката",
-  "exchangeCurrencyDropdownTitle": "Избери валута",
-  "exchangeCurrencyDropdownValidation": "Моля, изберете валута",
-  "exchangeAmountInputTitle": "Въведи сума",
-  "exchangeAmountInputValidationEmpty": "Моля, въведете сума",
   "exchangeAmountInputValidationInvalid": "Невалидна сума",
-  "exchangeAmountInputValidationZero": "Сумата трябва да бъде по-голяма от нула",
-  "exchangeAmountInputValidationInsufficient": "Недостатъчен баланс",
+  "exchangeAmountOverBalance": "Повече от наличността ти от {amount}",
   "exchangeBitcoinWalletsDescription": "Задайте адресите на портфейла по подразбиране за автоматично теглене на биткойни",
   "exchangeBitcoinWalletsEnterAddressHint": "Въведете адрес",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Адрес на Bitcoin",
@@ -286,23 +268,29 @@
   "cancel": "Отказ",
   "delete": "Изтрий",
   "save": "Запази",
-  "settingsTermsOfServiceTitle": "Условия за ползване",
   "continueButton": "Продължи",
   "autoBuyTitle": "Автоматична покупка",
-  "autoBuyDescription": "Купувайте Bitcoin автоматично всеки път, когато захранвате сметката си",
-  "autoBuyActivate": "Активиране на автоматичната покупка",
-  "autoBuyDeactivate": "Деактивиране на автоматичната покупка",
-  "autoBuyCancelTitle": "Отмяна на автоматичната покупка?",
-  "autoBuyCancelMessage": "Следващия път, когато захраните сметката си, няма да купите Bitcoin автоматично.",
-  "autoBuyDeactivateConfirm": "Да, деактивирай",
-  "autoBuyHowItWorks": "Как работи",
-  "autoBuyConnectWallet": "Свържете своя Bitcoin, Lightning или Liquid портфейл",
-  "autoBuyPurchaseCreated": "Всеки път, когато захраните своята Bull Bitcoin сметка, автоматично се създава покупка на Bitcoin.",
-  "autoBuyBitcoinSent": "Bitcoin се изпраща директно към вашия собствен портфейл.",
+  "autoBuyDescription": "Купувай биткойн при всеки депозит",
+  "autoBuyStepDeposit": "Внеси пари",
+  "autoBuyStepDepositCaption": "С всеки метод, който вече използваш",
+  "autoBuyStepBuy": "Купуваме биткойн веднага",
+  "autoBuyStepBuyCaption": "С цялата сума",
+  "autoBuyStepSend": "Отива в портфейла ти по подразбиране",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning или Liquid",
+  "autoBuyAcceptTerms": "Продължавайки, приемаш {terms}.",
+  "exchangeTermsLink": "условията",
+  "autoBuyReadyTitle": "Готово за включване",
+  "autoBuyWhen": "Кога",
+  "autoBuyEveryDeposit": "При всеки депозит",
+  "autoBuyRailDefault": "{rail} · по подразбиране",
+  "autoBuyAddress": "Адрес",
+  "autoBuyTurnOn": "Включи автоматичната покупка",
+  "autoBuyKeepIt": "Запази",
+  "autoBuyCancelTitle": "Да изключа ли автоматичната покупка?",
+  "autoBuyCancelMessage": "Новите депозити ще остават в баланса ти като пари.",
+  "autoBuyDeactivateConfirm": "Изключи",
   "autoBuyRiskDisclaimer": "Изпълнението на поръчката не може да бъде гарантирано. Забавяния или промени в цената между депозита и покупката могат да променят реалния курс.",
-  "autoBuyGetStarted": "Започнете с автоматичната покупка",
-  "autoBuyConfirmTitle": "Потвърдете автоматичната покупка",
-  "autoBuyInfoMessage": "Всяка сума, добавена към сметката ви, ще бъде конвертирана в Bitcoin по текущия обменен курс и изпратена към портфейла ви.",
+  "autoBuyGetStarted": "Започни",
   "autoBuyUpdateError": "Автоматичната покупка не можа да бъде актуализирана. Опитайте отново по-късно.",
   "exchangeAuthLoginFailedTitle": "Неуспешен вход",
   "exchangeAuthLoginFailedMessage": "Възникна грешка, моля, опитайте да влезете отново.",
@@ -315,37 +303,36 @@
   "homeActionTransfer": "Обмени",
   "exchangeHomeDepositButton": "Депозит",
   "exchangeHomeWithdrawButton": "Тегли",
-  "exchangeDcaUnableToGetConfig": "Конфигурацията за DCA не можа да бъде получена",
-  "exchangeDcaDeactivateTitle": "Деактивирай периодична покупка",
-  "exchangeDcaActivateTitle": "Активирай периодична покупка",
-  "exchangeDcaHideSettings": "Скрий настройките",
-  "exchangeDcaViewSettings": "Виж настройките",
+  "exchangeHomeBalanceLabel": "Баланс в борсата",
+  "autoBuyHomeCaption": "Купува при всеки депозит",
+  "limitOrdersNoneOpen": "Няма отворени",
+  "limitOrdersOpenCount": "{count} отворени",
+  "exchangeHomeOpen": "Отвори",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountTitle": "Профил в борсата",
+  "exchangeAccountUserNumber": "Потребител {number}",
+  "exchangeAccountVerified": "Потвърден",
+  "exchangeLogOut": "Изход",
+  "exchangeLogOutTitle": "Изход от борсата?",
   "exchangeDcaCancelDialogTitle": "Отмяна на периодична покупка на Bitcoin?",
   "exchangeDcaCancelDialogMessage": "Планът ви за периодична покупка на Bitcoin ще бъде спрян и планираните покупки ще приключат. За да рестартирате, ще трябва да настроите нов план.",
   "exchangeDcaCancelDialogCancelButton": "Отмени",
   "exchangeDcaCancelDialogConfirmButton": "Да, деактивирай",
-  "exchangeDcaFrequencyHour": "час",
-  "exchangeDcaFrequencyDay": "ден",
-  "exchangeDcaFrequencyWeek": "седмица",
-  "exchangeDcaFrequencyMonth": "месец",
-  "exchangeDcaNetworkBitcoin": "Bitcoin мрежа",
-  "exchangeDcaNetworkLightning": "Lightning мрежа",
-  "exchangeDcaNetworkLiquid": "Liquid мрежа",
-  "exchangeDcaSummaryMessage": "Купувате {amount} на всеки {frequency} през {network}, докато има средства в сметката ви.",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
   "exchangeKycLevelLight": "Лек",
   "exchangeKycLevelLimited": "Ограничен",
   "exchangeKycCardTitle": "Завършете своя KYC",
   "exchangeKycCardSubtitle": "За премахване на лимитите за транзакции",
   "recipientsScreenTitle": "Избор на получател",
-  "recipientsScreenSubtitle": "На кого плащаш?",
+  "recipientsDetailTitle": "Получател",
+  "recipientsShowDetails": "Данни за получателя",
   "recipientsTabNew": "Нов получател",
-  "recipientsTabList": "Моите фиатни получатели",
   "recipientsPayoutMethod": "Метод на плащане",
-  "recipientsFilterByJurisdiction": "Филтър по юрисдикция:",
+  "recipientsMethod": "Метод",
+  "recipientsChooseMethod": "Избери метод",
   "recipientsListEmpty": "Не са намерени получатели.",
   "recipientsContinue": "Продължи",
   "recipientsJurisdictionAll": "Всички юрисдикции",
+  "recipientsFilterAll": "Всички",
   "recipientsJurisdictionCanada": "🇨🇦 Канада",
   "recipientsJurisdictionEurope": "🇪🇺 Европа (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Мексико",
@@ -383,9 +370,9 @@
   "recipientsFieldDocumentNumberHint": "Въведете ID номер на получателя",
   "recipientsFieldOwnerName": "Име на собственика",
   "recipientsFieldOwnerNameHint": "Въведете името на собственика",
-  "recipientsAccountOwnerQuestion": "На кого принадлежи тази сметка?",
-  "recipientsAccountOwnerMine": "Това е моята сметка",
-  "recipientsAccountOwnerSomeoneElse": "Това е сметка на друг човек",
+  "recipientsAccountOwnerQuestion": "Чия е сметката?",
+  "recipientsAccountOwnerMine": "Моя",
+  "recipientsAccountOwnerSomeoneElse": "На друг",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "Въведете IBAN",
   "recipientsFieldClabe": "CLABE",
@@ -497,9 +484,7 @@
   "recipientsTypeConfidentialSepaDescription": "Тегленията се показват като превод към вас самите с името на вашата сметка",
   "withdrawAmountTitle": "Тегли фиат",
   "withdrawAmountContinue": "Продължи",
-  "withdrawConfirmTitle": "Потвърди тегленето",
   "withdrawConfirmRecipientName": "Име на получателя",
-  "withdrawConfirmAmount": "Сума",
   "withdrawConfirmButton": "Потвърди тегленето",
   "withdrawSuccessTitle": "Тегленето е инициирано",
   "withdrawSuccessOrderDetails": "Детайли за поръчката",
@@ -510,27 +495,24 @@
   "withdrawInteracSecurityAnswerLengthError": "Контролният отговор трябва да е между 3 и 40 знака",
   "withdrawInteracSecurityAnswerFormatError": "Използвайте букви, цифри или тирета без интервали",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "Нова лимитна поръчка",
+  "limitOrdersMaximumActiveHint": "До пет активни поръчки. Отмени една, за да създадеш друга.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "Да отменя ли всички активни поръчки?",
+  "limitOrdersCancelAllMessage": "Това е окончателно: никоя от тях няма да се изпълни.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "Статус",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "Отмени поръчката",
+  "limitOrderCancelTitle": "Да отменя ли тази поръчка?",
+  "limitOrderCancelMessage": "Това е окончателно: поръчката няма да се изпълни.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -551,16 +533,11 @@
   "deleteAccountSuccessTitle": "Заявката за изтриване на акаунта е подадена",
   "deleteAccountSuccessDescription": "Заявката ви за изтриване на акаунта беше подадена. Тя ще бъде обработена в рамките на 5 работни дни.",
   "deleteAccountSuccessClose": "Close",
-  "buyConfirmPayoutWallet": "Портфейл за изплащане",
   "buyPayoutMethodLiquid": "L-BTC в Liquid",
   "buyPayoutMethodBitcoin": "BTC в блокчейна на Bitcoin",
   "buyPayoutWillBeSentIn": "Вашето изплащане ще бъде изпратено в ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
-  },
-  "dcaChooseWalletTitle": "Изберете портфейл за Биткойн",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
   },
   "buyConfirmExpressWithdrawal": "Потвърдете експресното теглене",
   "@buyConfirmExpressWithdrawal": {
@@ -578,22 +555,9 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "Продължи",
+  "dcaWalletSelectionContinueButton": "Напред",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
-  },
-  "dcaSuccessMessageHourly": "Ще купите {amount} на всеки час",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "buyEstimatedFeeValue": "Очаквана такса",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "Въведете сума",
   "@buyEnterAmount": {
@@ -603,7 +567,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "dcaWalletTypeBitcoin": "Биткойн (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -621,16 +585,16 @@
     }
   },
   "buyAccelerateTransaction": "Ускорете транзакцията",
+  "buyAccelerateTitle": "Ускоряване",
+  "buyAccelerateHeadline": "Получи го по-бързо",
+  "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
+  "buyAcceleratedMessage": "Биткойнът ти е на път. Обикновено се потвърждава за около 10 минути.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
   "buyMax": "Макс.",
   "@buyMax": {
     "description": "Button to fill maximum amount"
-  },
-  "buySelectWallet": "Изберете портфейл",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "@buyBitcoinAddressHint": {
@@ -640,38 +604,12 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "Ще купите {amount} всеки месец",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSelectFrequencyLabel": "Изберете честота",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
-  },
   "dcaEnterLightningAddressLabel": "Въведете Lightning адрес",
   "@dcaEnterLightningAddressLabel": {
     "description": "Label for Lightning address text input field"
   },
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "dcaWalletSelectionDescription": "Покупките на Биткойн ще се извършват автоматично според този график.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
-  "dcaSuccessMessageDaily": "Ще купите {amount} всеки ден",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "Изчакайте безплатното теглене",
   "@buyWaitForFreeWithdrawal": {
@@ -685,7 +623,10 @@
   "@buyConfirmationTimeValue": {
     "description": "Value for estimated confirmation time"
   },
-  "dcaSuccessTitle": "Повтаряща се покупка е активна!",
+  "dcaSuccessTitle": "Периодичната покупка е включена",
+  "dcaSuccessSummary": "{amount} биткойн {frequency}, към {network}.",
+  "dcaFromBalance": "от {balance}",
+  "dcaChooseCurrency": "Избери валута",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -697,7 +638,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "Назад към началната страница",
+  "dcaBackToHomeButton": "Обратно към борсата",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -705,24 +646,11 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "dcaSelectWalletTypeLabel": "Изберете тип портфейл за Bitcoin.",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
-  "dcaSuccessMessageWeekly": "Ще купите {amount} всяка седмица",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyEnterBitcoinAddress": "Въведете адрес на биткойн",
   "@buyEnterBitcoinAddress": {
     "description": "Label for bitcoin address input field"
   },
-  "dcaWalletTypeLightning": "Лайтнинг мрежа (LN)",
+  "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -733,14 +661,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "buyPaymentMethod": "Начин на плащане",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "buyBitcoinSent": "биткойн изпратен!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
-  },
   "dcaUseDefaultLightningAddress": "Използвайте моя по подразбиране Lightning адрес.",
   "@dcaUseDefaultLightningAddress": {
     "description": "Checkbox label to use default Lightning address"
@@ -749,11 +669,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "Потвърдете експресното теглене",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaWalletTypeLiquid": "Liquid (LBTC)",
+  "dcaWalletTypeLiquid": "Liquid",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -761,27 +677,17 @@
   "dcaSetupInsufficientBalance": "Недостатъчен баланс",
   "dcaSetupInsufficientBalanceMessage": "Нямате достатъчен баланс, за да създадете тази поръчка.",
   "dcaSetupFundAccount": "Захрани сметката си",
-  "dcaSetupScheduleMessage": "Покупките на Bitcoin ще се извършват автоматично според този график.",
   "dcaSetupFrequencyError": "Моля, изберете честота",
-  "dcaSetupContinue": "Продължи",
-  "dcaConfirmTitle": "Потвърди периодичната покупка",
-  "dcaConfirmAutoMessage": "Поръчките за покупка ще се извършват автоматично според тези настройки. Можете да ги деактивирате по всяко време.",
-  "dcaConfirmFrequency": "Честота",
+  "dcaSetupContinue": "Напред",
   "dcaConfirmFrequencyHourly": "Всеки час",
-  "dcaConfirmFrequencyDaily": "Всеки ден",
-  "dcaConfirmFrequencyWeekly": "Всяка седмица",
-  "dcaConfirmFrequencyMonthly": "Всеки месец",
-  "dcaConfirmAmount": "Сума",
-  "dcaConfirmPaymentMethod": "Метод на плащане",
-  "dcaConfirmPaymentBalance": "Баланс в {currency}",
-  "dcaConfirmOrderType": "Тип поръчка",
-  "dcaConfirmOrderTypeValue": "Периодична покупка",
+  "dcaConfirmFrequencyDaily": "Ежедневно",
+  "dcaConfirmFrequencyWeekly": "Седмично",
+  "dcaConfirmFrequencyMonthly": "Месечно",
   "dcaConfirmNetwork": "Мрежа",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "dcaConfirmNetworkLightning": "Lightning",
   "dcaConfirmNetworkLiquid": "Liquid",
   "dcaConfirmLightningAddress": "Lightning адрес",
-  "dcaConfirmContinue": "Продължи",
   "buyInputTitle": "Купи Bitcoin",
   "buyInputKycPending": "Изчаква се проверка на самоличността (KYC)",
   "buyInputKycMessage": "Първо трябва да завършите проверка на самоличността",
@@ -789,12 +695,9 @@
   "buyInputInsufficientBalance": "Недостатъчен баланс",
   "buyInputInsufficientBalanceMessage": "Нямате достатъчен баланс, за да създадете тази поръчка.",
   "buyInputFundAccount": "Захрани сметката си",
-  "buyInputContinue": "Продължи",
   "buyConfirmTitle": "Купи Bitcoin",
   "buyConfirmYouPay": "Вие плащате",
-  "buyConfirmYouReceive": "Вие получавате",
   "buyConfirmBitcoinPrice": "Цена на Bitcoin",
-  "buyConfirmPayoutMethod": "Метод на изплащане",
   "buyConfirmExternalWallet": "Външен биткойн портфейл",
   "buyConfirmAwaitingConfirmation": "Изчаква потвърждение ",
   "closeDialogButton": "Затвори",
@@ -841,17 +744,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "Покажете QR кода",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "Сигурен портфейл за Биткойн",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "Покажете QR кода",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "Произход",
   "@paySinpeOrigen": {
@@ -864,10 +759,6 @@
   "sellCadBalance": "Баланс CAD",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "Цената ще се обнови след ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "Баланс ARS",
   "@sellArsBalance": {
@@ -905,26 +796,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "Продайте от друг биткойн портфейл",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "Приоритет на таксата",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "Плати",
-  "payPaymentDescription": "Описание на плащането",
+  "payToRecipient": "Плати на {name}",
+  "payMessageOptional": "Съобщение за получателя (по избор)",
+  "payNext": "Напред",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "QR код",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "Продължи",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "Replace-by-fee е активирана",
   "@payRbfActivated": {
@@ -950,10 +835,6 @@
   "@sellCopBalance": {
     "description": "Display text for COP balance payout method"
   },
-  "sellPayoutAmount": "Сума за изплащане",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "От кой портфейл искате да продавате?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -976,10 +857,6 @@
   "paySelectCoinsManually": "Изберете монетите ръчно",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "Цената ще се обнови след ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "Курс на обмен",
   "@sellExchangeRate": {
@@ -1070,7 +947,6 @@
   "sellErrorFeesUnavailable": "Мрежовите такси не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
   "copiedToClipboard": "Копирано в клипборда",
   "sellPayoutBalance": "Добавяне към баланса по моята сметка",
-  "sellPayoutTitle": "Избор на получател",
   "broadcastSignedTxErrorOutcomeUnknown": "Не успяхме да потвърдим, че транзакцията ви е излъчена. Проверете в блок експлорър, преди да опитате отново.",
   "sendSelectedUtxosInsufficient": "Избраните UTXO не покриват необходимата сума",
   "@sendSelectedUtxosInsufficient": {
@@ -1110,43 +986,26 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "Купи, когато биткойн падне до",
+  "limitOrdersDiscount": "под днешната цена",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "Лимитна поръчка",
+  "limitOrdersConfirm": "Направи поръчка",
+  "limitOrdersCreatedTitle": "Лимитната поръчка е направена",
+  "limitOrdersCreatedMessage": "Тя купува биткойн за {amount}, когато индексната цена достигне {price}.",
+  "limitOrdersBackToExchange": "Обратно към борсата",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "Недостатъчен баланс",
   "limitOrdersInsufficientBalanceMessage": "Нямате достатъчен баланс, за да създадете тази поръчка.",
   "limitOrdersFundAccount": "Захрани сметката си",
-  "exchangeBrandName": "BULL BITCOIN",
-  "exchangeLandingConnectAccount": "Свържете сметката си в борсата Bull Bitcoin",
-  "exchangeLandingRecommendedExchange": "Препоръчана борса за Bitcoin",
-  "exchangeFeatureSelfCustody": "• Купувайте Bitcoin директно в самостоятелно попечителство",
-  "exchangeFeatureDcaOrders": "• DCA, лимитни поръчки и автопокупка",
-  "exchangeFeatureSellBitcoin": "• Продавайте Bitcoin, получавайте плащане в Bitcoin",
-  "exchangeFeatureBankTransfers": "• Изпращайте банкови преводи и плащайте сметки",
-  "exchangeFeatureCustomerSupport": "• Разговаряйте с клиентска поддръжка",
-  "exchangeFeatureUnifiedHistory": "• Обединена история на транзакциите",
   "exchangeLandingDisclaimerLegal": "Достъпът до услугите на борсата ще бъде ограничен само до държави, в които Bull Bitcoin може законно да оперира, и може да изисква KYC.",
   "exchangeLandingDisclaimerNotAvailable": "Услугите за обмен на криптовалута не са налични в мобилното приложение Bull Bitcoin.",
   "exchangeLoginButton": "Вход или регистрация",
-  "exchangeGoToWebsiteButton": "Отиди на уебсайта на борсата Bull Bitcoin",
   "exchangeErrorSigningOut": "Не можахте да излезете напълно от профила си. Моля, опитайте отново.",
   "exchangeErrorLoadingAnnouncements": "Съобщенията не можаха да бъдат заредени.",
   "exchangeErrorRequestingAccountDeletion": "Заявката ви за изтриване на акаунта не можа да бъде изпратена. Моля, опитайте отново.",
@@ -1196,7 +1055,7 @@
   "dcaUseDefaultLiquidWallet": "Използвай моя Liquid портфейл по подразбиране",
   "dcaNoDefaultBitcoinWallet": "Нямате Bitcoin портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Bitcoin адрес по-долу.",
   "dcaNoDefaultLiquidWallet": "Нямате Liquid портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Liquid адрес по-долу.",
-  "dcaManageDefaultWallets": "Задаване на портфейли по подразбиране",
+  "dcaManageDefaultWallets": "Промени портфейлите по подразбиране",
   "dcaEnterBitcoinAddressLabel": "Въведете Bitcoin адрес",
   "dcaEnterLiquidAddressLabel": "Въведете Liquid адрес",
   "dcaConfirmPayoutAddress": "Адрес за получаване",
@@ -1254,7 +1113,7 @@
   "buyPayoutFailed": "Борсата не успя да завърши това плащане. Отворете детайлите на поръчката или се свържете с поддръжката.",
   "buyPayoutStillPending": "Плащането ви все още е на път. Можете да го следите в детайлите на поръчката.",
   "limitOrdersOverBalanceWarning": "Това е повече от наличния ви баланс. Когато поръчката се изпълни, тя купува с наличното тогава в баланса ви.",
-  "autoBuyAlreadyActive": "Автоматичната покупка вече е активна за профила ви.",
+  "autoBuyAlreadyActive": "Автоматичната покупка вече е включена.",
   "recipientsValidationEmailInvalid": "Въведете валиден имейл адрес",
   "recipientsValidationClabeLength": "CLABE се състои от 18 цифри",
   "recipientsValidationClabeCheckDigit": "Тази CLABE не е валидна. Проверете номера",
@@ -1264,6 +1123,7 @@
   "recipientsErrorCheckFields": "Някои данни не бяха приети. Проверете отбелязаните по-горе полета.",
   "recipientsErrorFieldsRefused": "Някои данни не бяха приети: {fields}",
   "exchangeAmountSwitchUnit": "Въведи сумата в {unit}",
+  "exchangeShowAmountIn": "Покажи в {unit}",
   "sellFromExternalWallet": "{network} (друг портфейл)",
   "sellMaxUnavailable": "Не успяхме да изчислим максимума на този портфейл. Въведи сума.",
   "detailsDate": "Дата",
@@ -1275,10 +1135,8 @@
   "detailsBillPayment": "Плащане на сметка",
   "detailsWithdrawal": "Теглене",
   "detailsLimitOrder": "Лимитирана поръчка",
-  "detailsRequestedAmount": "Заявена сума",
   "detailsAskAboutOrder": "Попитайте за тази поръчка",
   "detailsLoading": "Зарежда се",
-  "detailsPayBill": "Платете сметката",
   "detailsShare": "Споделяне",
   "detailsViewInExplorer": "Виж в експлорър",
   "sendReviewFees": "Такси",
@@ -1287,5 +1145,64 @@
   "exchangeSettingsPaymentsGroup": "Плащания",
   "exchangeSettingsSecuritySubtitle": "Парола и двуфакторно удостоверяване на bullbitcoin.com",
   "exchangeSettingsPreferencesSubtitle": "Език, валута, имейл",
-  "exchangeAccessCredentialUnreadable": "Данните ти за вход в борсата не могат да бъдат прочетени. Опитай отново или нулирай достъпа."
+  "exchangeAccessCredentialUnreadable": "Данните ти за вход в борсата не могат да бъдат прочетени. Опитай отново или нулирай достъпа.",
+  "exchangeLandingHeadline": "Купувай\nПродавай\nПлащай сметки",
+  "exchangeLandingSubline": "Биткойнът отива направо в портфейла ти.",
+  "exchangeLandingSignIn": "Вход",
+  "exchangeLandingCreateAccount": "Създай акаунт",
+  "exchangeWebsiteOnlyHeadline": "Bull\nборса",
+  "exchangeWebsiteOnlyCaption": "Купувай, продавай и плащай в уебсайта на Bull Bitcoin. Портфейлът ти остава тук.",
+  "exchangeWebsiteOnlyButton": "Към уебсайта на борсата",
+  "exchangeBuyTitle": "Купи",
+  "exchangeSellTitle": "Продай",
+  "exchangePayWith": "Плати с",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} плюс мрежова такса",
+  "exchangeSendTo": "Изпрати до",
+  "exchangeSellFrom": "От",
+  "exchangeGetPaidIn": "Получи в",
+  "exchangeReviewButton": "Прегледай",
+  "exchangeBalanceOf": "Салдо в {currency}",
+  "exchangeReviewFor": "за {amount}",
+  "exchangePriceHeldFor": "Цената е валидна още ",
+  "exchangeYouSend": "Изпращаш",
+  "exchangeSendAndSell": "Изпрати и продай",
+  "exchangePayAmount": "Плати {amount}",
+  "exchangeWithdrawTitle": "Изтегли",
+  "exchangeAmountOf": "от {balance}",
+  "exchangeWithdrawToBank": "към банката ти",
+  "exchangeWithdrawAmount": "Изтегли {amount}",
+  "exchangeRecurringBuyTitle": "Периодична покупка",
+  "exchangeRecurringBuyCaption": "Покупките се правят автоматично. Можеш да я спреш по всяко време.",
+  "exchangeRecurringBuyStart": "Започни периодична покупка",
+  "exchangeHowOften": "Колко често",
+  "exchangeEveryHour": "всеки час",
+  "exchangeEveryDay": "всеки ден",
+  "exchangeEveryWeek": "всяка седмица",
+  "exchangeEveryMonth": "всеки месец",
+  "exchangeYourWallets": "Твоите портфейли",
+  "exchangeAnotherWallet": "Друг портфейл",
+  "exchangeYourBalance": "Твоето салдо",
+  "exchangeSomeoneElse": "Някой друг",
+  "exchangeSendBitcoinTo": "Изпрати биткойн до",
+  "exchangeYourDefault": "По подразбиране · {address}",
+  "limitOrdersDiscountLess": "По-близо до днешната цена",
+  "limitOrdersDiscountMore": "По-далеч под днешната цена",
+  "limitOrdersTargetCaption": "По-ниска цел, по-малък шанс да се изпълни. Поръчката ти чака, докато цената стигне дотам.",
+  "limitOrdersReviewFor": "за {amount}, когато индексът достигне {price}",
+  "limitOrdersViewOrder": "Детайли на поръчката",
+  "limitOrdersYourPrice": "Твоята цена",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "Отворена до",
+  "limitOrdersOpenUntilValue": "Изпълнена, отменена или изтекла",
+  "limitOrdersYourPriceCaption": "Твоята цена е индексната цена плюс спреда на сметката ти.",
+  "limitOrdersAcceptTerms": "Като я направиш, приемаш {terms}.",
+  "limitOrdersWaiting": "Чака цената",
+  "limitOrderTechnicalDetails": "Технически детайли",
+  "limitOrderKeepIt": "Запази я",
+  "limitOrdersKeepThem": "Запази ги",
+  "limitOrdersNow": "Сега {price}",
+  "exchangeDepositTitle": "Депозирай",
+  "exchangeDepositHow": "Как искаш да платиш?",
+  "exchangeSupportLoginHeadline": "Говори с човек",
+  "recipientsCountry": "Държава"
 }

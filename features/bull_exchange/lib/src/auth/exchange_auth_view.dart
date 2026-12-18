@@ -279,6 +279,7 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
     AuthDone() => const ExchangeAuthPage.loading(),
     AuthConfigFailed(:final failure) => ExchangeAuthPage.failure(
       error: widget.host.failureMessage(context, failure),
+      retryLabel: context.loc.retry,
       onExit: () => _add(const AuthCloseRequested()),
       onRetry: () => _add(const AuthRetryRequested()),
     ),

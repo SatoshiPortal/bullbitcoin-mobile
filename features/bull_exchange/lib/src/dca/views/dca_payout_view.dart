@@ -1,18 +1,24 @@
 import 'dart:async';
 
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
-import 'package:bull_exchange/src/dca/widgets/dca_wallet_radio_list.dart';
 import 'package:bull_exchange/src/default_wallets/default_wallets_router.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
+import 'package:bull_exchange/src/widgets/flow_option.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullButtonSize,
-        BullScrollableColumn,
-        BullShapesX,
-        BullTypographyX,
-        Gap;
+        BullListGroup,
+        BullListRow,
+        BullListRowDensity,
+        BullNotice,
+        BullPageShell,
+        BullSpacing,
+        BullSwitch,
+        BullTextLink,
+        Gap,
+        bullShortIdentifier;
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,168 +74,182 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
       BtcNetwork.liquid => usesDefaultWallet ? defaultAddress : _validatedTyped,
     };
     final defaultLightning = dca.defaultLightningAddress;
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(context.loc.dcaChooseWalletTitle),
-          leading: BackButton(
-            onPressed: () => widget.onEvent(const DcaBackPressed()),
+    void next() {
+      if (network == null || address == null) {
+        setState(() => _networkMissing = true);
+        return;
+      }
+      widget.onEvent(
+        DcaPayoutChosen(
+          DcaPayout(
+            network,
+            address,
+            isDefault: switch (network) {
+              BtcNetwork.lightning => _useDefaultLightning,
+              BtcNetwork.bitcoin || BtcNetwork.liquid => usesDefaultWallet,
+            },
           ),
         ),
-        body: SafeArea(
-          child: BullScrollableColumn(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap(24),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 48),
-                child: Text(
-                  context.loc.dcaWalletSelectionDescription,
-                  style: context.bullType.body,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const Gap(24),
-              DcaWalletRadioList(
-                selectedWallet: network,
-                onChanged: _selectNetwork,
-                errorText: _networkMissing
-                    ? context.loc.dcaNetworkValidationError
-                    : null,
-              ),
-              if (network == BtcNetwork.lightning) ...[
-                const Gap(16),
-                widget.payoutField(
-                  value: _lightningInput,
-                  label: context.loc.dcaEnterLightningAddressLabel,
-                  hint: context.loc.limitOrdersLightningAddressHint,
-                  type: BtcNetwork.lightning,
-                  enabled: !_useDefaultLightning,
-                  onChanged: (value) => setState(() {
-                    _lightningInput = value;
-                    _validatedLightning = null;
-                  }),
-                  onValidated: (value) =>
-                      setState(() => _validatedLightning = value),
-                ),
-                const Gap(8),
-                if (defaultLightning != null)
-                  CheckboxListTile(
-                    title: Text(context.loc.dcaUseDefaultLightningAddress),
+      );
+    }
+
+    String subtitle(BtcNetwork rail) => switch (rail) {
+      BtcNetwork.lightning => switch (defaultLightning) {
+        final saved? => context.loc.exchangeYourDefault(saved),
+        null => context.loc.dcaWalletLightningSubtitle,
+      },
+      BtcNetwork.bitcoin || BtcNetwork.liquid => switch (dca.defaultAddressOf(
+        rail,
+      )) {
+        final saved? => context.loc.exchangeYourDefault(
+          bullShortIdentifier(saved),
+        ),
+        null => switch (rail) {
+          BtcNetwork.liquid => context.loc.dcaWalletLiquidSubtitle,
+          _ => context.loc.dcaWalletBitcoinSubtitle,
+        },
+      },
+    };
+
+    // Prototype `ex-dca-wallet`: the networks with the default wallet of
+    // each, then the address of the one picked.
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: BullPageShell(
+        collapsingTitle: context.loc.exchangeSendBitcoinTo,
+        onBack: () => widget.onEvent(const DcaBackPressed()),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullListGroup(
+              children: [
+                for (final rail in const [
+                  BtcNetwork.bitcoin,
+                  BtcNetwork.lightning,
+                  BtcNetwork.liquid,
+                ])
+                  flowOption(
+                    context,
+                    title: switch (rail) {
+                      BtcNetwork.bitcoin => context.loc.dcaWalletTypeBitcoin,
+                      BtcNetwork.lightning =>
+                        context.loc.dcaWalletTypeLightning,
+                      BtcNetwork.liquid => context.loc.dcaWalletTypeLiquid,
+                    },
+                    description: subtitle(rail),
+                    leading: ExchangeRailIcon(rail),
+                    selected: network == rail,
+                    onTap: () => _selectNetwork(rail),
+                  ),
+              ],
+            ),
+            if (network == BtcNetwork.lightning) ...[
+              if (defaultLightning != null)
+                BullListRow(
+                  title: context.loc.dcaUseDefaultLightningAddress,
+                  density: BullListRowDensity.compact,
+                  trailing: BullSwitch(
                     value: _useDefaultLightning,
+                    semanticLabel: context.loc.dcaUseDefaultLightningAddress,
                     onChanged: (value) => setState(() {
-                      _useDefaultLightning = value ?? false;
-                      if (value == true) {
+                      _useDefaultLightning = value;
+                      if (value) {
                         if (_lightningInput != defaultLightning) {
                           _validatedLightning = null;
                         }
                         _lightningInput = defaultLightning;
                       }
                     }),
-                    tileColor: context.appColors.overlay.withValues(
-                      alpha: 0.04,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.card,
-                      ),
-                    ),
                   ),
-              ],
-              if (network case final rail?
-                  when rail != BtcNetwork.lightning) ...[
-                const Gap(16),
-                if (defaultAddress != null)
-                  CheckboxListTile(
-                    title: Text(switch (rail) {
-                      BtcNetwork.liquid =>
-                        context.loc.dcaUseDefaultLiquidWallet,
-                      BtcNetwork.bitcoin || BtcNetwork.lightning =>
-                        context.loc.dcaUseDefaultBitcoinWallet,
-                    }),
-                    subtitle: Text(defaultAddress, maxLines: 2),
+                ),
+              const Gap(BullSpacing.sm),
+              widget.payoutField(
+                value: _lightningInput,
+                label: context.loc.dcaEnterLightningAddressLabel,
+                hint: context.loc.limitOrdersLightningAddressHint,
+                type: BtcNetwork.lightning,
+                enabled: !_useDefaultLightning,
+                onChanged: (value) => setState(() {
+                  _lightningInput = value;
+                  _validatedLightning = null;
+                }),
+                onValidated: (value) =>
+                    setState(() => _validatedLightning = value),
+              ),
+            ],
+            if (network case final rail? when rail != BtcNetwork.lightning) ...[
+              if (defaultAddress != null)
+                BullListRow(
+                  title: switch (rail) {
+                    BtcNetwork.liquid => context.loc.dcaUseDefaultLiquidWallet,
+                    BtcNetwork.bitcoin || BtcNetwork.lightning =>
+                      context.loc.dcaUseDefaultBitcoinWallet,
+                  },
+                  density: BullListRowDensity.compact,
+                  trailing: BullSwitch(
                     value: _useDefaultWallet,
                     onChanged: (value) =>
-                        setState(() => _useDefaultWallet = value ?? false),
-                    tileColor: context.appColors.overlay.withValues(
-                      alpha: 0.04,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.card,
-                      ),
-                    ),
-                  )
-                else ...[
-                  Text(switch (rail) {
+                        setState(() => _useDefaultWallet = value),
+                  ),
+                )
+              else
+                BullNotice(
+                  body: switch (rail) {
                     BtcNetwork.liquid => context.loc.dcaNoDefaultLiquidWallet,
                     BtcNetwork.bitcoin || BtcNetwork.lightning =>
                       context.loc.dcaNoDefaultBitcoinWallet,
-                  }, style: context.bullType.body),
-                  const Gap(8),
-                  BullButton.secondary(
-                    label: context.loc.dcaManageDefaultWallets,
-                    size: BullButtonSize.small,
-                    compact: true,
-                    onPressed: () => unawaited(
-                      DefaultWalletsNavigation.open(context).then(
-                        (_) =>
-                            widget.onEvent(const DcaDefaultWalletsReturned()),
-                      ),
-                    ),
-                  ),
-                ],
-                if (!usesDefaultWallet) ...[
-                  const Gap(16),
-                  widget.payoutField(
-                    value: _typedInput,
-                    label: switch (rail) {
-                      BtcNetwork.liquid =>
-                        context.loc.dcaEnterLiquidAddressLabel,
-                      BtcNetwork.bitcoin || BtcNetwork.lightning =>
-                        context.loc.dcaEnterBitcoinAddressLabel,
-                    },
-                    hint: context.loc.exchangeBitcoinWalletsEnterAddressHint,
-                    type: rail,
-                    enabled: true,
-                    onChanged: (value) => setState(() {
-                      _typedInput = value;
-                      _validatedTyped = null;
-                    }),
-                    onValidated: (value) =>
-                        setState(() => _validatedTyped = value),
-                  ),
-                ],
+                  },
+                ),
+              if (!usesDefaultWallet) ...[
+                const Gap(BullSpacing.sm),
+                widget.payoutField(
+                  value: _typedInput,
+                  label: switch (rail) {
+                    BtcNetwork.liquid => context.loc.dcaEnterLiquidAddressLabel,
+                    BtcNetwork.bitcoin || BtcNetwork.lightning =>
+                      context.loc.dcaEnterBitcoinAddressLabel,
+                  },
+                  hint: context.loc.exchangeBitcoinWalletsEnterAddressHint,
+                  type: rail,
+                  enabled: true,
+                  onChanged: (value) => setState(() {
+                    _typedInput = value;
+                    _validatedTyped = null;
+                  }),
+                  onValidated: (value) =>
+                      setState(() => _validatedTyped = value),
+                ),
               ],
-              const Gap(32),
-              BullButton.primary(
-                label: context.loc.dcaWalletSelectionContinueButton,
-                onPressed: network != null && address == null
-                    ? null
-                    : () {
-                        if (network == null || address == null) {
-                          setState(() => _networkMissing = true);
-                          return;
-                        }
-                        widget.onEvent(
-                          DcaPayoutChosen(
-                            DcaPayout(
-                              network,
-                              address,
-                              isDefault: switch (network) {
-                                BtcNetwork.lightning => _useDefaultLightning,
-                                BtcNetwork.bitcoin ||
-                                BtcNetwork.liquid => usesDefaultWallet,
-                              },
-                            ),
-                          ),
-                        );
-                      },
-              ),
-              const Gap(16),
             ],
-          ),
+            const Gap(BullSpacing.md),
+            Center(
+              child: BullTextLink(
+                text: context.loc.dcaManageDefaultWallets,
+                bold: true,
+                uppercase: true,
+                onTap: () => unawaited(
+                  DefaultWalletsNavigation.open(context).then(
+                    (_) => widget.onEvent(const DcaDefaultWalletsReturned()),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_networkMissing) ...[
+              ExchangeAmountProblem(context.loc.dcaNetworkValidationError),
+              const Gap(BullSpacing.xs),
+            ],
+            BullButton.primary(
+              label: context.loc.dcaWalletSelectionContinueButton,
+              uppercase: true,
+              onPressed: network != null && address == null ? null : next,
+            ),
+          ],
         ),
       ),
     );

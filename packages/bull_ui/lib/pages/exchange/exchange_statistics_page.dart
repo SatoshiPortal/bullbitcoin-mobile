@@ -1,45 +1,26 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
-typedef ExchangeBillerStat = ({
-  String displayName,
-  String formattedAmount,
-  int tradeCount,
-});
+/// A named figure with an optional caption, such as one currency's volume
+/// with its trade count, or one biller's total.
+typedef ExchangeStatRow = ({String label, String? caption, String value});
 
 typedef ExchangeStatisticsData = ({
   String? asOf,
   String buySellRatio,
-  List<String> formattedBuyVolume,
-  List<String> buyTradeCounts,
-  List<String> formattedAvgBuyPrice,
-  List<String> formattedSellVolume,
-  List<String> sellTradeCounts,
-  List<String> formattedAvgSellPrice,
-  List<String> formattedTotalVolume,
-  String? billerCurrency,
-  List<ExchangeBillerStat> billerStats,
+  List<ExchangeStatRow> buy,
+  List<ExchangeStatRow> sell,
+  List<ExchangeStatRow> total,
+  List<ExchangeStatRow> billers,
 });
 
 typedef ExchangeStatisticsCopy = ({
-  String orderStats,
-  String buySellRatio,
   String buySellRatioDesc,
-  String buyStats,
-  String volume,
+  String buy,
+  String sell,
   String buyVolumeDesc,
-  String tradeCount,
-  String buyTradeCountDesc,
-  String averagePrice,
-  String buyAvgPriceDesc,
-  String sellStats,
   String sellVolumeDesc,
-  String sellTradeCountDesc,
-  String sellAvgPriceDesc,
   String totalVolume,
-  String totalVolumeDesc,
   String billerStats,
-  String totalAmount,
 });
 
 class ExchangeStatisticsPage extends StatelessWidget {
@@ -67,454 +48,122 @@ class ExchangeStatisticsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return BullScaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(title: title, onBack: onBack),
-      ),
-      body: _buildBody(context),
-    );
-  }
+  Widget build(BuildContext context) => BullPageShell(
+    title: title,
+    onBack: onBack,
+    progress: BullFadingLinearProgress(
+      trigger: loading,
+      backgroundColor: context.bull.surface,
+      foregroundColor: context.bull.primary,
+    ),
+    body: _content(context),
+  );
 
-  Widget _buildBody(BuildContext context) {
-    return Column(
-      children: [
-        BullFadingLinearProgress(
-          trigger: loading,
-          backgroundColor: context.bull.surface,
-          foregroundColor: context.bull.primary,
-        ),
-        Expanded(child: _buildContent(context)),
-      ],
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    if (loading && data == null) {
-      return const SizedBox.shrink();
-    }
-
+  Widget _content(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+    if (loading && data == null) return const SizedBox.shrink();
     if (error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            BullText(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.lg),
+          Semantics(
+            liveRegion: true,
+            child: Text(
               error,
-              style: context.bullType.body.copyWith(color: context.bull.error),
+              textAlign: TextAlign.center,
+              style: type.body.copyWith(color: colors.error),
             ),
-            const Gap(BullSpacing.md),
-            BullButton.secondary(label: retry, onPressed: onRetry),
-          ],
-        ),
+          ),
+          const Gap(BullSpacing.md),
+          BullButton.secondary(label: retry, onPressed: onRetry),
+        ],
       );
     }
-
     final state = data;
     if (state == null) {
-      return Center(
-        child: BullText(
+      return Padding(
+        padding: const EdgeInsets.only(top: BullSpacing.lg),
+        child: Text(
           noData,
-          style: context.bullType.body.copyWith(color: context.bull.outline),
+          textAlign: TextAlign.center,
+          style: type.body.copyWith(color: colors.textMuted),
         ),
       );
     }
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.asOf case final asOf?)
+          Text(asOf, style: type.caption.copyWith(color: colors.textMuted)),
+        const Gap(BullSpacing.sm),
+        MergeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (state.asOf case final asOf?) ...[
-                BullText(
-                  asOf,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.bull.outline),
-                ),
-                const Gap(BullSpacing.md),
-              ],
-              _OrderStatsSection(state: state, copy: copy),
-              const Gap(BullSpacing.lg),
-              if (state.billerStats.isNotEmpty)
-                _BillerStatsSection(state: state, copy: copy),
+              Text(
+                state.buySellRatio,
+                style: type.bigAmount.copyWith(color: colors.text),
+              ),
+              Text(
+                copy.buySellRatioDesc,
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
             ],
           ),
         ),
-      ),
+        const Gap(BullSpacing.md),
+        _OrderStats(state: state, copy: copy),
+        if (state.total.isNotEmpty) ...[
+          const Gap(BullSpacing.lg),
+          BullSectionHeader(title: copy.totalVolume),
+          _StatList(rows: state.total),
+        ],
+        if (state.billers.isNotEmpty) ...[
+          const Gap(BullSpacing.lg),
+          BullSectionHeader(title: copy.billerStats),
+          _StatList(rows: state.billers),
+        ],
+        const Gap(BullSpacing.lg),
+      ],
     );
   }
 }
 
-class _OrderStatsSection extends StatelessWidget {
-  const _OrderStatsSection({required this.state, required this.copy});
-
+/// Buy and sell figures behind one switch, as the prototype's tabs.
+final class _OrderStats extends StatefulWidget {
   final ExchangeStatisticsData state;
   final ExchangeStatisticsCopy copy;
 
+  const _OrderStats({required this.state, required this.copy});
+
+  @override
+  State<_OrderStats> createState() => _OrderStatsState();
+}
+
+final class _OrderStatsState extends State<_OrderStats> {
+  bool _sell = false;
+
   @override
   Widget build(BuildContext context) {
+    final copy = widget.copy;
+    final rows = _sell ? widget.state.sell : widget.state.buy;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionHeading(copy.orderStats),
-        const Gap(BullSpacing.md),
-        _MultiValueStatCard(
-          title: copy.buySellRatio,
-          description: copy.buySellRatioDesc,
-          values: [state.buySellRatio],
-          icon: Icons.compare_arrows,
+        BullTabs(
+          items: [copy.buy, copy.sell],
+          selected: _sell ? copy.sell : copy.buy,
+          onSelected: (value) => setState(() => _sell = value == copy.sell),
         ),
         const Gap(BullSpacing.sm),
-        _StatSectionCard(
-          title: copy.buyStats,
-          icon: Icons.arrow_downward,
-          iconColor: context.bull.success,
-          stats: [
-            _StatRow(
-              label: copy.volume,
-              values: state.formattedBuyVolume,
-              description: copy.buyVolumeDesc,
-            ),
-            _StatRow(
-              label: copy.tradeCount,
-              values: state.buyTradeCounts,
-              description: copy.buyTradeCountDesc,
-            ),
-            _StatRow(
-              label: copy.averagePrice,
-              values: state.formattedAvgBuyPrice,
-              description: copy.buyAvgPriceDesc,
-            ),
-          ],
-        ),
-        const Gap(BullSpacing.sm),
-        _StatSectionCard(
-          title: copy.sellStats,
-          icon: Icons.arrow_upward,
-          iconColor: context.bull.error,
-          stats: [
-            _StatRow(
-              label: copy.volume,
-              values: state.formattedSellVolume,
-              description: copy.sellVolumeDesc,
-            ),
-            _StatRow(
-              label: copy.tradeCount,
-              values: state.sellTradeCounts,
-              description: copy.sellTradeCountDesc,
-            ),
-            _StatRow(
-              label: copy.averagePrice,
-              values: state.formattedAvgSellPrice,
-              description: copy.sellAvgPriceDesc,
-            ),
-          ],
-        ),
-        const Gap(BullSpacing.sm),
-        _MultiValueStatCard(
-          title: copy.totalVolume,
-          description: copy.totalVolumeDesc,
-          values: state.formattedTotalVolume,
-          icon: Icons.trending_up,
-        ),
-      ],
-    );
-  }
-}
-
-class _StatisticsCard extends StatelessWidget {
-  const _StatisticsCard({required this.child, this.margin});
-
-  final Widget child;
-  final EdgeInsetsGeometry? margin;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: margin,
-      padding: const EdgeInsets.all(BullSpacing.md),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        boxShadow: [
-          BoxShadow(
-            color: context.bull.overlay.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _StatRow extends StatelessWidget {
-  const _StatRow({required this.label, required this.values, this.description});
-
-  final String label;
-  final List<String> values;
-  final String? description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BullText(
-                  label,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                if (description case final description?) ...[
-                  const Gap(2),
-                  BullText(
-                    description,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.textMuted,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const Gap(BullSpacing.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: values
-                .map(
-                  (value) => BullText(
-                    value,
-                    style: context.bullType.body.copyWith(
-                      color: context.bull.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MultiValueStatCard extends StatelessWidget {
-  const _MultiValueStatCard({
-    required this.title,
-    required this.values,
-    required this.icon,
-    this.description,
-  });
-
-  final String title;
-  final List<String> values;
-  final IconData icon;
-  final String? description;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatisticsCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: context.bull.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-            ),
-            child: Icon(icon, color: context.bull.primary, size: 24),
-          ),
-          const Gap(BullSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BullText(
-                  title,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.bull.textMuted),
-                ),
-                const Gap(BullSpacing.xxs),
-                ...values.map(
-                  (value) => BullText(
-                    value,
-                    style: context.bullType.subtitle
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(
-                          color: context.bull.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-                if (description case final description?) ...[
-                  const Gap(6),
-                  BullText(
-                    description,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.textMuted,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatSectionCard extends StatelessWidget {
-  const _StatSectionCard({
-    required this.title,
-    required this.icon,
-    required this.iconColor,
-    required this.stats,
-  });
-
-  final String title;
-  final IconData icon;
-  final Color iconColor;
-  final List<Widget> stats;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatisticsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: iconColor, size: 20),
-              const Gap(BullSpacing.xs),
-              Semantics(
-                header: true,
-                child: BullText(
-                  title,
-                  style: context.bullType.label.copyWith(
-                    color: context.bull.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Gap(BullSpacing.sm),
-          const Divider(height: 1),
-          const Gap(BullSpacing.sm),
-          ...stats,
-        ],
-      ),
-    );
-  }
-}
-
-class _BillerStatsSection extends StatelessWidget {
-  const _BillerStatsSection({required this.state, required this.copy});
-
-  final ExchangeStatisticsData state;
-  final ExchangeStatisticsCopy copy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionHeading(copy.billerStats),
-        if (state.billerCurrency case final currency?)
-          BullText(
-            currency,
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.bull.textMuted),
-          ),
-        const Gap(BullSpacing.md),
-        ...state.billerStats.map(
-          (stat) => _BillerStatCard(stat: stat, copy: copy),
-        ),
-      ],
-    );
-  }
-}
-
-class _BillerStatCard extends StatelessWidget {
-  const _BillerStatCard({required this.stat, required this.copy});
-
-  final ExchangeBillerStat stat;
-  final ExchangeStatisticsCopy copy;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatisticsCard(
-      margin: const EdgeInsets.only(bottom: BullSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BullText(
-            stat.displayName,
-            style: context.bullType.label.copyWith(
-              color: context.bull.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(BullSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatItem(
-                  context,
-                  copy.totalAmount,
-                  stat.formattedAmount,
-                ),
-              ),
-              Expanded(
-                child: _buildStatItem(
-                  context,
-                  copy.tradeCount,
-                  stat.tradeCount.toString(),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem(BuildContext context, String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BullText(
-          label,
-          style: context.bullType.label
-              .copyWith(fontWeight: FontWeight.w400)
-              .copyWith(color: context.bull.textMuted),
-        ),
-        const Gap(BullSpacing.xxs),
-        BullText(
-          value,
-          style: context.bullType.body.copyWith(
-            color: context.bull.onSurface,
-            fontWeight: FontWeight.w500,
+        if (rows.isNotEmpty) _StatList(rows: rows),
+        const Gap(BullSpacing.xs),
+        Text(
+          _sell ? copy.sellVolumeDesc : copy.buyVolumeDesc,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
           ),
         ),
       ],
@@ -522,20 +171,23 @@ class _BillerStatCard extends StatelessWidget {
   }
 }
 
-class _SectionHeading extends StatelessWidget {
-  final String text;
+/// The prototype's compact list: label and caption on the left, the figure
+/// on the right.
+final class _StatList extends StatelessWidget {
+  final List<ExchangeStatRow> rows;
 
-  const _SectionHeading(this.text);
+  const _StatList({required this.rows});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: BullText(
-      text,
-      style: context.bullType.subtitle.copyWith(
-        color: context.bull.onSurface,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
+  Widget build(BuildContext context) => BullListGroup(
+    children: [
+      for (final row in rows)
+        BullListRow(
+          title: row.label,
+          subtitle: row.caption,
+          value: row.value,
+          density: BullListRowDensity.compact,
+        ),
+    ],
   );
 }

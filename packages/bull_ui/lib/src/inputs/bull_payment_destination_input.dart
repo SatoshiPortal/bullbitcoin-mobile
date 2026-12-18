@@ -39,7 +39,8 @@ class BullPaymentDestinationInput extends StatefulWidget {
 
   /// When set, typing stays in the field and the text is reported here once
   /// the user leaves the field or submits it, instead of to [onChanged] on
-  /// every keystroke. Paste, scan and clear still report at once.
+  /// every keystroke. Paste (the button or the keyboard), scan and clear
+  /// still report at once.
   final ValueChanged<String>? onCommitted;
   final String? label;
   final String hint;
@@ -79,11 +80,43 @@ class _BullPaymentDestinationInputState
   }
 
   bool _hadText = false;
+  late String _lastText = widget.value;
+  int _lastInserted = 0;
 
   // The clear button shows while the field holds any text, valid or not.
   void _onTextChanged() {
-    final hasText = _controller.text.isNotEmpty;
+    final text = _controller.text;
+    _lastInserted = _insertedLength(_lastText, text);
+    _lastText = text;
+    final hasText = text.isNotEmpty;
     if (hasText != _hadText && mounted) setState(() => _hadText = hasText);
+  }
+
+  /// How many characters the edit from [before] to [after] put in, whatever
+  /// it replaced: one for a keystroke, more for a paste or an autofill.
+  static int _insertedLength(String before, String after) {
+    var prefix = 0;
+    while (prefix < before.length &&
+        prefix < after.length &&
+        before.codeUnitAt(prefix) == after.codeUnitAt(prefix)) {
+      prefix++;
+    }
+    var suffix = 0;
+    while (suffix < before.length - prefix &&
+        suffix < after.length - prefix &&
+        before.codeUnitAt(before.length - 1 - suffix) ==
+            after.codeUnitAt(after.length - 1 - suffix)) {
+      suffix++;
+    }
+    return after.length - prefix - suffix;
+  }
+
+  /// Typing waits for the user to leave the field, but a paste from the
+  /// keyboard or the system menu is reported at once, like the Paste button.
+  void _onTyped(String text) {
+    final onCommitted = widget.onCommitted;
+    if (onCommitted == null || _lastInserted <= 1) return;
+    _replacing(() => onCommitted(text))();
   }
 
   /// Empties the field, typed text included, then reports the clear.
@@ -247,7 +280,7 @@ class _BullPaymentDestinationInputState
                     enabled: widget.enabled,
                     onChanged: widget.onCommitted == null
                         ? widget.onChanged
-                        : null,
+                        : _onTyped,
                     onSubmitted: widget.onCommitted == null
                         ? null
                         : (_) => _focus.unfocus(),

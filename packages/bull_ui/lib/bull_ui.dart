@@ -5,6 +5,7 @@
 /// Internals live under `lib/src/`.
 library;
 
+export 'src/buttons/bull_copy_action.dart';
 export 'src/buttons/bull_field_action.dart';
 export 'src/inputs/bull_qr_viewfinder.dart'
     show
@@ -186,10 +187,12 @@ export 'src/inputs/bull_amount_request_field.dart';
 export 'src/inputs/bull_suggestion_chip.dart';
 export 'src/inputs/bull_amount_input_value.dart';
 export 'src/inputs/bull_amount_input_formatter.dart';
+export 'src/inputs/bull_hero_amount_field.dart';
 export 'src/inputs/bull_checkbox.dart';
 export 'src/inputs/bull_copy_field.dart';
 export 'src/inputs/bull_dropdown.dart';
 export 'src/inputs/bull_dropdown_menu.dart' show showBullDropdownMenu;
+export 'src/inputs/bull_choice_chip.dart';
 export 'src/inputs/bull_filter_chip.dart';
 export 'src/inputs/bull_input_text.dart';
 export 'src/inputs/bull_payment_destination_input.dart';
@@ -268,6 +271,8 @@ export 'src/data_display/bull_note_row.dart';
 export 'src/data_display/bull_icon_box.dart';
 export 'src/feedback/bull_guidance_block.dart';
 export 'src/data_display/bull_list_group.dart';
+export 'src/data_display/bull_status_dot.dart';
+export 'src/data_display/bull_steps.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_price_card.dart';
 export 'src/data_display/bull_qr_code.dart';

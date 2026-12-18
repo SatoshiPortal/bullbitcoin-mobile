@@ -1,108 +1,127 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _landing = ExchangeLandingData(
+  headline: 'Buy\nSell\nPay bills',
+  subline: 'Bitcoin goes straight to your wallet.',
+  disclaimer: 'Availability depends on your country.',
+  signInLabel: 'Sign in',
+  createAccountLabel: 'Create account',
+);
+
+const _websiteOnly = ExchangeWebsiteOnlyData(
+  headline: 'Bull\nexchange',
+  body: 'Exchange services are not available in the app.',
+  caption: 'Buy, sell and pay on the website.',
+  openWebsiteLabel: 'Go to the exchange website',
+);
+
+Widget _app(Widget home, {ThemeData? theme}) => MaterialApp(
+  theme: theme ?? ThemeData(extensions: testBullExtensions),
+  home: home,
+);
+
 void main() {
-  for (final theme in AppThemeType.values) {
-    testWidgets('the native wordmark retains the original style in $theme', (
-      tester,
-    ) async {
+  testWidgets('the landing keeps its own line breaks in the wordmark', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.themeData(theme),
-          home: ExchangeLandingPage(
-            data: const ExchangeLandingData(
-              brandName: 'BULL BITCOIN',
-              heading: 'Connect your exchange account',
-              benefits: [],
-              disclaimer: 'Terms apply.',
-              signInLabel: 'Sign in',
-            ),
+        _app(
+          ExchangeLandingPage(
+            data: _landing,
             onSignIn: () {},
+            onCreateAccount: () {},
             onExit: () {},
           ),
         ),
       );
-      final wordmark = find.text('BULL BITCOIN');
-      final context = tester.element(wordmark);
-      final expected = TextStyle(
-        inherit: false,
-        fontFamily: 'Bebas Neue',
-        fontSize: 64,
-        color: context.bull.primary,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-        textBaseline: TextBaseline.alphabetic,
-        height: 1.4,
-        leadingDistribution: TextLeadingDistribution.even,
+      expect(find.text('BUY\nSELL\nPAY BILLS'), findsOneWidget);
+      expect(find.bySemanticsLabel('Buy Sell Pay bills'), findsOneWidget);
+      expect(
+        find.text('Bitcoin goes straight to your wallet.'),
+        findsOneWidget,
       );
       expect(
-        tester.renderObject<RenderParagraph>(wordmark).text.style,
-        expected,
+        find.text('Availability depends on your country.'),
+        findsOneWidget,
       );
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  for (final theme in AppThemeType.values) {
+    testWidgets('the landing names its controls in $theme', (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 844);
+        addTearDown(tester.view.reset);
+        var signIns = 0;
+        var creates = 0;
+        var exits = 0;
+        await tester.pumpWidget(
+          _app(
+            ExchangeLandingPage(
+              data: _landing,
+              onSignIn: () => signIns++,
+              onCreateAccount: () => creates++,
+              onExit: () => exits++,
+            ),
+            theme: AppTheme.themeData(theme),
+          ),
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+        await tester.tap(find.text('SIGN IN'));
+        await tester.tap(find.text('CREATE ACCOUNT'));
+        await tester.tap(find.byTooltip('Back'));
+        expect((signIns, creates, exits), (1, 1, 1));
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
     });
   }
 
-  testWidgets('native landing names its controls and keeps sign-in fixed', (
+  testWidgets('website-only offers the website and the way back', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     try {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 460);
+      tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.reset);
-      var signIns = 0;
+      var opens = 0;
       var exits = 0;
-
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(extensions: testBullExtensions),
-          home: ExchangeLandingPage(
-            data: const ExchangeLandingData(
-              brandName: 'BULL BITCOIN',
-              heading: 'Connect your exchange account',
-              benefits: ['Buy bitcoin', 'Set up recurring orders'],
-              disclaimer: 'Availability depends on your country.',
-              signInLabel: 'Sign in',
-            ),
-            onSignIn: () => signIns++,
+        _app(
+          ExchangeWebsiteOnlyPage(
+            data: _websiteOnly,
+            onOpenWebsite: () => opens++,
             onExit: () => exits++,
           ),
         ),
       );
-
+      expect(find.text('BULL\nEXCHANGE'), findsOneWidget);
       expect(
-        tester.getSemantics(find.text('Connect your exchange account')),
-        isSemantics(label: 'Connect your exchange account', isHeader: true),
+        find.text('Exchange services are not available in the app.'),
+        findsOneWidget,
       );
-      expect(find.text('Buy bitcoin'), findsOneWidget);
-      final wordmark = tester.widget<Text>(find.text('BULL BITCOIN'));
-      expect(wordmark.style?.fontSize, 64);
-      expect(find.text('Set up recurring orders'), findsOneWidget);
-      final signIn = find.bySemanticsLabel('Sign in');
-      final back = find.byTooltip('Back');
+      expect(find.text('Buy, sell and pay on the website.'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
-      final signInPosition = tester.getTopLeft(signIn);
-      await tester.ensureVisible(
-        find.text('Availability depends on your country.'),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
-        greaterThan(0),
-      );
-      expect(tester.getTopLeft(signIn), signInPosition);
-
-      await tester.tap(signIn);
-      await tester.tap(back);
-      expect(signIns, 1);
-      expect(exits, 1);
+      await tester.tap(find.text('GO TO THE EXCHANGE WEBSITE'));
+      await tester.tap(find.byTooltip('Back'));
+      expect((opens, exits), (1, 1));
+      expect(tester.takeException(), isNull);
     } finally {
       semantics.dispose();
     }

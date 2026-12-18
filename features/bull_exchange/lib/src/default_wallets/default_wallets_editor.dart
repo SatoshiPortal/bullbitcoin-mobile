@@ -1,3 +1,7 @@
+import 'package:bull_exchange/src/btc_network_l10n.dart';
+
+import 'dart:async';
+
 import 'package:bull_ui/pages.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
@@ -5,6 +9,8 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../widgets/exchange_amount_field.dart'
+    show ExchangeRailColor, exchangeRailIconData;
 import 'default_wallets_payout_fields.dart';
 import 'domain/validate_default_wallet_destination_usecase.dart';
 import 'presentation/default_wallets_bloc.dart';
@@ -151,24 +157,25 @@ class _EditorContent extends StatelessWidget {
       description: (showDescription ?? true)
           ? context.loc.exchangeBitcoinWalletsDescription
           : null,
-      bitcoin: _WalletAddressField(
-        payoutFields: payoutFields,
-        ready: ready,
-        type: BtcNetwork.bitcoin,
-        label: context.loc.exchangeBitcoinWalletsBitcoinAddressLabel,
-      ),
-      lightning: _WalletAddressField(
-        payoutFields: payoutFields,
-        ready: ready,
-        type: BtcNetwork.lightning,
-        label: context.loc.exchangeBitcoinWalletsLightningAddressLabel,
-      ),
-      liquid: _WalletAddressField(
-        payoutFields: payoutFields,
-        ready: ready,
-        type: BtcNetwork.liquid,
-        label: context.loc.exchangeBitcoinWalletsLiquidAddressLabel,
-      ),
+      notSetLabel: context.loc.exchangeDefaultWalletNotSet,
+      addLabel: context.loc.exchangeDefaultWalletAdd,
+      rows: [
+        for (final type in const [
+          BtcNetwork.bitcoin,
+          BtcNetwork.lightning,
+          BtcNetwork.liquid,
+        ])
+          (
+            icon: exchangeRailIconData(type),
+            iconColor: type.color(context),
+            title: exchangeNetworkName(context, type),
+            address: switch (ready.saved.getWallet(type)?.address) {
+              final address? when address.isNotEmpty => address,
+              _ => null,
+            },
+            onTap: () => _open(context, type),
+          ),
+      ],
       footer: builder?.call(context, ready.saved, (
         isLoading: false,
         isSaving: ready.slots.mutating,
@@ -178,7 +185,28 @@ class _EditorContent extends StatelessWidget {
       )),
     );
   }
+
+  void _open(BuildContext context, BtcNetwork type) {
+    final bloc = context.read<DefaultWalletsBloc>();
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: bloc,
+            child: _WalletEditView(type: type, payoutFields: payoutFields),
+          ),
+        ),
+      ),
+    );
+  }
 }
+
+String _addressTitle(BuildContext context, BtcNetwork type) => switch (type) {
+  BtcNetwork.bitcoin => context.loc.exchangeBitcoinWalletsBitcoinAddressLabel,
+  BtcNetwork.lightning =>
+    context.loc.exchangeBitcoinWalletsLightningAddressLabel,
+  BtcNetwork.liquid => context.loc.exchangeBitcoinWalletsLiquidAddressLabel,
+};
 
 class _Message extends StatelessWidget {
   final String text;
@@ -212,161 +240,128 @@ class _Message extends StatelessWidget {
   );
 }
 
-class _WalletAddressField extends StatefulWidget {
+/// Prototype `ex-payout-edit`: one rail's address, closed once the exchange
+/// confirms the save or the delete.
+class _WalletEditView extends StatefulWidget {
   final BtcNetwork type;
-  final String label;
-  final WalletsReady ready;
   final DefaultWalletsPayoutFields payoutFields;
 
-  const _WalletAddressField({
-    required this.type,
-    required this.label,
-    required this.ready,
-    required this.payoutFields,
-  });
+  const _WalletEditView({required this.type, required this.payoutFields});
 
   @override
-  State<_WalletAddressField> createState() => _WalletAddressFieldState();
+  State<_WalletEditView> createState() => _WalletEditViewState();
 }
 
-class _WalletAddressFieldState extends State<_WalletAddressField> {
+class _WalletEditViewState extends State<_WalletEditView> {
   bool _isValid = false;
+
+  void _leave(WalletSlot? slot) {
+    if (slot is SlotEditing) {
+      context.read<DefaultWalletsBloc>().add(SlotCancelPressed(widget.type));
+    }
+    Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final type = widget.type;
-    final ready = widget.ready;
-    final slot = ready.slots.of(type);
     final bloc = context.read<DefaultWalletsBloc>();
-    final savedAddress = ready.saved.getWallet(type)?.address ?? '';
-    final value = switch (slot) {
-      SlotShowing() || SlotUnsetting() => savedAddress,
-      SlotEditing(:final draft) ||
-      SlotChecking(:final draft) ||
-      SlotSaving(:final draft) => draft,
-      SlotVerifying(:final intent) ||
-      SlotUnverified(:final intent) => switch (intent) {
-        SlotSaveIntent(:final draft) => draft,
-        SlotUnsetIntent() => savedAddress,
+    return BlocConsumer<DefaultWalletsBloc, DefaultWalletsState>(
+      listenWhen: (previous, current) => _slotOf(previous) != _slotOf(current),
+      listener: (context, state) {
+        if (_slotOf(state) case SlotShowing(
+          notice: SlotNoticeSaved() || SlotNoticeUnset(),
+        )) {
+          Navigator.of(context).pop();
+        }
       },
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: BullText(
-                widget.label,
-                style: context.bullType.body.copyWith(
-                  color: context.appColors.onSurface,
-                ),
-              ),
-            ),
-            if (savedAddress.isNotEmpty && slot is SlotShowing)
-              BullButton.secondary(
-                label: context.loc.delete,
-                onPressed: ready.slots.mutating
-                    ? null
-                    : () => bloc.add(SlotUnsetPressed(type)),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        widget.payoutFields.buildField(
-          type: type,
-          value: value,
-          hint: context.loc.exchangeBitcoinWalletsEnterAddressHint,
-          enabled: !slotMutating(slot),
-          onChanged: (text) {
-            setState(() => _isValid = false);
-            bloc.add(SlotTyped(type, text));
+      builder: (context, state) {
+        final slot = _slotOf(state);
+        final ready = state is WalletsReady ? state : null;
+        final savedAddress = ready?.saved.getWallet(type)?.address ?? '';
+        final mutating = slot != null && slotMutating(slot);
+        final value = switch (slot) {
+          null || SlotShowing() || SlotUnsetting() => savedAddress,
+          SlotEditing(:final draft) ||
+          SlotChecking(:final draft) ||
+          SlotSaving(:final draft) => draft,
+          SlotVerifying(:final intent) ||
+          SlotUnverified(:final intent) => switch (intent) {
+            SlotSaveIntent(:final draft) => draft,
+            SlotUnsetIntent() => savedAddress,
           },
-          onValidationChanged: (isValid) {
-            if (_isValid != isValid) setState(() => _isValid = isValid);
+        };
+        final anyMutating = ready?.slots.mutating ?? true;
+        return PopScope(
+          canPop: !mutating,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop && slot is SlotEditing) {
+              bloc.add(SlotCancelPressed(type));
+            }
           },
-        ),
-        ...switch (slot) {
-          SlotShowing() => const [],
-          SlotEditing(:final problem) => [
-            if (problem != null) ...[
-              const SizedBox(height: 8),
-              BullText(
-                problem.toTranslated(context),
-                style: context.bullType.caption.copyWith(
-                  color: context.appColors.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            _editButtons(
-              context,
-              onCancel: () => bloc.add(SlotCancelPressed(type)),
-              onSave: _isValid && !ready.slots.mutating
-                  ? () => bloc.add(SlotSavePressed(type))
-                  : null,
+          child: ExchangeDefaultWalletEditPage(
+            title: _addressTitle(context, type),
+            busy: slot is SlotUnsetting || slot is SlotVerifying,
+            onBack: () {
+              if (!mutating) _leave(slot);
+            },
+            field: widget.payoutFields.buildField(
+              type: type,
+              value: value,
+              hint: context.loc.exchangeBitcoinWalletsEnterAddressHint,
+              enabled: !mutating && ready != null,
+              onChanged: (text) {
+                setState(() => _isValid = false);
+                bloc.add(SlotTyped(type, text));
+              },
+              onValidationChanged: (isValid) {
+                if (_isValid != isValid) setState(() => _isValid = isValid);
+              },
             ),
-          ],
-          SlotChecking() || SlotSaving() => [
-            const SizedBox(height: 12),
-            _editButtons(context, onCancel: null, onSave: null, busy: true),
-          ],
-          SlotUnsetting() || SlotVerifying() => [
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              backgroundColor: context.appColors.surface,
-              color: context.appColors.primary,
-            ),
-          ],
-          SlotUnverified(:final intent) => [
-            const SizedBox(height: 8),
-            BullText(
-              switch (intent) {
+            problem: switch (slot) {
+              SlotEditing(:final problem?) => problem.toTranslated(context),
+              SlotUnverified(:final intent) => switch (intent) {
                 SlotSaveIntent() =>
                   context.loc.exchangeBitcoinWalletsSaveOutcomeUnknown,
                 SlotUnsetIntent() =>
                   context.loc.exchangeBitcoinWalletsUnsetOutcomeUnknown,
               },
-              style: context.bullType.caption.copyWith(
-                color: context.appColors.error,
+              _ => null,
+            },
+            delete: savedAddress.isEmpty
+                ? null
+                : (
+                    label: context.loc.exchangeDefaultWalletDelete,
+                    onPressed: slot is SlotShowing && !anyMutating
+                        ? () => bloc.add(SlotUnsetPressed(type))
+                        : null,
+                  ),
+            cancelLabel: context.loc.cancel,
+            onCancel: mutating ? null : () => _leave(slot),
+            primary: switch (slot) {
+              SlotUnverified() => (
+                label: context.loc.exchangeBitcoinWalletsCheckAgain,
+                onPressed: () => bloc.add(SlotVerifyRetryPressed(type)),
+                loading: false,
               ),
-            ),
-            const SizedBox(height: 12),
-            BullButton.secondary(
-              label: context.loc.exchangeBitcoinWalletsCheckAgain,
-              onPressed: () => bloc.add(SlotVerifyRetryPressed(type)),
-            ),
-          ],
-        },
-      ],
+              SlotChecking() || SlotSaving() => (
+                label: context.loc.save,
+                onPressed: null,
+                loading: true,
+              ),
+              SlotEditing() when _isValid && !anyMutating => (
+                label: context.loc.save,
+                onPressed: () => bloc.add(SlotSavePressed(type)),
+                loading: false,
+              ),
+              _ => (label: context.loc.save, onPressed: null, loading: false),
+            },
+          ),
+        );
+      },
     );
   }
 
-  Widget _editButtons(
-    BuildContext context, {
-    required VoidCallback? onCancel,
-    required VoidCallback? onSave,
-    bool busy = false,
-  }) => Row(
-    children: [
-      Expanded(
-        child: BullButton.secondary(
-          label: context.loc.cancel,
-          onPressed: onCancel,
-        ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: BullButton.primary(
-          label: context.loc.save,
-          onPressed: onSave,
-          loading: busy,
-        ),
-      ),
-    ],
-  );
+  WalletSlot? _slotOf(DefaultWalletsState state) =>
+      state is WalletsReady ? state.slots.of(widget.type) : null;
 }

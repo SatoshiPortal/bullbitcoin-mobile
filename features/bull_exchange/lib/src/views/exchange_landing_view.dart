@@ -3,6 +3,8 @@ import 'package:bull_ui/pages.dart';
 
 import '../exchange_landing_copy.dart';
 
+/// The signed-out exchange (`x-landing`). Both ways in open the account
+/// website, which offers sign-up next to login.
 class ExchangeLandingView extends StatelessWidget {
   final ExchangeLandingCopy copy;
   final VoidCallback onSignIn;
@@ -23,20 +25,14 @@ class ExchangeLandingView extends StatelessWidget {
     },
     child: ExchangeLandingPage(
       data: ExchangeLandingData(
-        brandName: copy.brandName,
-        heading: copy.connectAccount,
-        benefits: [
-          copy.selfCustody,
-          copy.recurringOrders,
-          copy.sellBitcoin,
-          copy.bankTransfers,
-          copy.customerSupport,
-          copy.unifiedHistory,
-        ],
+        headline: copy.headline,
+        subline: copy.subline,
         disclaimer: copy.legalDisclaimer,
         signInLabel: copy.signIn,
+        createAccountLabel: copy.createAccount,
       ),
       onSignIn: onSignIn,
+      onCreateAccount: onSignIn,
       onExit: onExit,
     ),
   );

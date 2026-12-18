@@ -13,7 +13,11 @@ import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullDetailsTableItem, bullUiLocalizationsDelegate;
+    show
+        BullActionStack,
+        BullButton,
+        BullDetailsTableItem,
+        bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -21,7 +25,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, FormatAmount;
+
+import '../support/button_finder.dart';
+
 import 'package:sync/sync.dart' show WalletKey;
 
 import 'pay_fixtures.dart';
@@ -113,7 +120,7 @@ void main() {
   ) async {
     final events = <PayFlowEvent>[];
     await _pump(tester, paySourceState, events: events);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byTooltip('Back').last);
     expect(events.single, isA<PayBackPressed>());
   });
 
@@ -126,6 +133,29 @@ void main() {
     expect(find.byType(QuoteReviewView), findsOneWidget);
     await _pump(tester, payPayingState);
     expect(find.byType(PayinView), findsOneWidget);
+  });
+
+  testWidgets('the amount and source steps name who is paid', (tester) async {
+    final name =
+        payBankRecipient.onRail.displayName ?? fail('the fixture has a name');
+    var loc = await _pump(tester, payAmountState);
+    expect(find.text(loc.payToRecipient(name).toUpperCase()), findsOneWidget);
+    expect(find.text(loc.payMessageOptional), findsOneWidget);
+    expect(buttonLabeled(loc.payNext), findsOneWidget);
+
+    loc = await _pump(tester, paySourceState);
+    // The amount step stays under the source step, with the same title.
+    expect(find.text(loc.payToRecipient(name).toUpperCase()), findsWidgets);
+    expect(find.text(loc.exchangePayWith), findsOneWidget);
+    expect(
+      find.text(
+        loc.exchangePayWithSummary(
+          FormatAmount.fiat(10, 'CAD', simpleFormat: true),
+          FormatAmount.sats(20000),
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the recipient comes first', (tester) async {
@@ -150,7 +180,12 @@ void main() {
       labelsInReview.map((row) => row.label),
       contains(labels.payRecipientName),
     );
-    expect(labelsInReview.every((row) => row.mutedLabel), isTrue);
+    expect(
+      labelsInReview
+          .where((row) => !row.emphasized)
+          .every((row) => row.mutedLabel),
+      isTrue,
+    );
   });
 
   testWidgets('the description is sent to the amount step', (tester) async {
@@ -168,12 +203,20 @@ void main() {
   ) async {
     final events = <PayFlowEvent>[];
     final labels = await _pump(tester, payReviewState, events: events);
-    expect(find.text(labels.payPriceRefreshIn), findsOneWidget);
+    expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
     expect(find.text(labels.payDepositAddress), findsOneWidget);
     expect(find.text(labels.payRecipientType), findsOneWidget);
     expect(find.text(labels.payFeePriority), findsOneWidget);
     expect(find.text(labels.payAdvancedSettings), findsOneWidget);
-    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
+    // The primary action is named after the amount it pays.
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BullActionStack),
+            matching: find.byType(BullButton),
+          )
+          .first,
+    );
     expect(
       events.single,
       isA<PayConfirmPressed>().having((e) => e.at, 'at', payNow),

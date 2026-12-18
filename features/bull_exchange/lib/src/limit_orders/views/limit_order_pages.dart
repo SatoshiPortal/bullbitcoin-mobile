@@ -1,13 +1,17 @@
+import 'package:bull_exchange/src/btc_network_l10n.dart';
+import 'package:bull_exchange/src/widgets/exchange_no_balance.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/limit_orders/domain/entities/limit_order_amount_limits.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
-import 'package:bull_exchange/src/limit_orders/widgets/limit_order_detail_row.dart';
 import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_loading_bar.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
-import 'package:bull_exchange/src/widgets/exchange_amount_input_field.dart';
+import 'package:bull_exchange/src/widgets/exchange_accept_terms.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
+import 'package:bull_exchange/src/widgets/flow_option.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show ExchangeAmountPage, ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,8 +30,11 @@ class LimitPageFrame extends StatelessWidget {
     this.bottom = const [],
     this.busy = false,
     this.canGoBack = true,
+    this.title,
   });
 
+  /// The top bar title; "Limit orders" unless the page names itself.
+  final String? title;
   final LimitEvents onEvent;
   final Widget body;
   final List<Widget> bottom;
@@ -41,7 +48,7 @@ class LimitPageFrame extends StatelessWidget {
       child: Column(
         children: [
           BullTopBar(
-            title: context.loc.limitOrdersTitle,
+            title: title ?? context.loc.limitOrdersTitle,
             onBack: canGoBack ? () => onEvent(const LimitBackPressed()) : null,
           ),
           SizedBox(
@@ -79,8 +86,11 @@ class LimitPageFrame extends StatelessWidget {
   );
 }
 
+BullStackAction _act(String label, VoidCallback? onPressed) =>
+    BullStackAction(label: label, onPressed: onPressed);
+
 Widget _primary(String label, VoidCallback? onPressed) =>
-    BullButton.primary(label: label, onPressed: onPressed);
+    BullButton.primary(label: label, uppercase: true, onPressed: onPressed);
 
 class LimitIntroView extends StatelessWidget {
   const LimitIntroView({super.key, required this.onEvent});
@@ -96,30 +106,34 @@ class LimitIntroView extends StatelessWidget {
         () => onEvent(const LimitContinuePressed()),
       ),
     ],
+    // What a limit order does, as steps (the app's intro style).
     body: BullScrollableColumn(
-      padding: const EdgeInsets.all(24),
-      crossAxisAlignment: CrossAxisAlignment.center,
+      padding: const EdgeInsets.symmetric(
+        horizontal: BullSpacing.page,
+        vertical: BullSpacing.md,
+      ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Spacer(),
-        Icon(Icons.multiline_chart, size: 64, color: context.bull.primary),
-        const Gap(24),
-        Text(
-          context.loc.limitOrdersIntroTitle,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
+        Semantics(
+          header: true,
+          child: Text(
+            context.loc.limitOrdersIntroTitle,
+            style: context.bullType.pageTitle,
           ),
-          textAlign: TextAlign.center,
         ),
-        const Gap(12),
+        const Gap(BullSpacing.sm),
         Text(
           context.loc.limitOrdersIntroDescription,
-          textAlign: TextAlign.center,
+          style: context.bullType.body.copyWith(color: context.bull.textMuted),
         ),
-        const Gap(24),
-        _Bullet(context.loc.limitOrdersIntroBulletPrice),
-        _Bullet(context.loc.limitOrdersIntroBulletBalance),
-        _Bullet(context.loc.limitOrdersIntroBulletExecution),
-        const Spacer(),
+        const Gap(BullSpacing.xl),
+        BullSteps(
+          steps: [
+            BullStep(context.loc.limitOrdersIntroBulletPrice),
+            BullStep(context.loc.limitOrdersIntroBulletBalance),
+            BullStep(context.loc.limitOrdersIntroBulletExecution),
+          ],
+        ),
       ],
     ),
   );
@@ -140,21 +154,16 @@ class LimitNoBalanceView extends StatelessWidget {
   Widget build(BuildContext context) => LimitPageFrame(
     onEvent: onEvent,
     body: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(BullSpacing.page),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Spacer(),
-          BullInfoCard(
+          ExchangeNoBalance(
             title: context.loc.limitOrdersInsufficientBalance,
-            description: context.loc.limitOrdersInsufficientBalanceMessage,
-            bgColor: context.bull.tertiary.withValues(alpha: 0.1),
-            tagColor: context.bull.onTertiary,
-          ),
-          const Gap(16),
-          BullButton.primary(
-            label: context.loc.limitOrdersFundAccount,
-            onPressed: onFund,
+            message: context.loc.limitOrdersInsufficientBalanceMessage,
+            fundLabel: context.loc.limitOrdersFundAccount,
+            onFund: onFund,
           ),
         ],
       ),
@@ -187,17 +196,28 @@ class LimitTargetView extends StatefulWidget {
 
 class _LimitTargetViewState extends State<LimitTargetView> {
   final _price = TextEditingController();
-  final _discount = TextEditingController();
   final _priceFocus = FocusNode();
-  final _discountFocus = FocusNode();
 
   @override
   void dispose() {
+    _price.removeListener(_typedPrice);
     _price.dispose();
-    _discount.dispose();
     _priceFocus.dispose();
-    _discountFocus.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _price.addListener(_typedPrice);
+  }
+
+  void _typedPrice() {
+    if (!_priceFocus.hasFocus) return;
+    final price = double.tryParse(_price.text);
+    if (price != null && price != widget.target.limitPrice) {
+      widget.onEvent(LimitPriceTyped(price));
+    }
   }
 
   void _sync(PricedTarget target) {
@@ -206,10 +226,6 @@ class _LimitTargetViewState extends State<LimitTargetView> {
     if (!_priceFocus.hasFocus) {
       final text = target.limitPrice.toStringAsFixed(2);
       if (_price.text != text) _price.text = text;
-    }
-    if (!_discountFocus.hasFocus) {
-      final text = target.discount.toStringAsFixed(0);
-      if (_discount.text != text) _discount.text = text;
     }
   }
 
@@ -223,6 +239,7 @@ class _LimitTargetViewState extends State<LimitTargetView> {
     final switchProblem = widget.switchProblem;
     return LimitPageFrame(
       onEvent: onEvent,
+      title: context.loc.limitOrdersTargetPrice,
       busy: widget.loading,
       bottom: [
         _primary(
@@ -230,87 +247,67 @@ class _LimitTargetViewState extends State<LimitTargetView> {
           enabled ? () => onEvent(const LimitContinuePressed()) : null,
         ),
       ],
+      // Prototype `ex-limit-price`: the target price as the hero, today's
+      // price under it, then how far below it, and the balance that pays.
       body: BullScrollableColumn(
-        padding: const EdgeInsets.all(24),
-        crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(
+          horizontal: BullSpacing.page,
+          vertical: BullSpacing.md,
+        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            context.loc.limitOrdersTargetTitle,
-            style: context.bullType.subtitle.copyWith(
-              fontWeight: FontWeight.w400,
+          BullSectionHeader(title: context.loc.limitOrdersTargetTitle),
+          const Gap(BullSpacing.sm),
+          BullHeroAmountField(
+            controller: _price,
+            focusNode: _priceFocus,
+            code: code,
+            decimals: 2,
+            readOnly: !enabled,
+            semanticsLabel: context.loc.limitOrdersTargetPrice,
+            equivalent: context.loc.limitOrdersNow(
+              FormatAmount.fiat(target.rate.indexPrice, code),
             ),
+            onFlip: null,
           ),
-          const Gap(24),
-          Text(
-            context.loc.limitOrdersPaymentMethod,
-            style: context.bullType.body,
+          const Gap(BullSpacing.xl),
+          // Prototype `ex-limit-price`: minus, how far below today's price,
+          // plus; then the slider with its scale.
+          _DiscountControl(
+            discount: target.discount,
+            enabled: enabled,
+            onChanged: (value) => onEvent(LimitDiscountChanged(value)),
           ),
-          const Gap(4),
+          const Gap(BullSpacing.md),
           BullDropdown<Market>(
+            caption: context.loc.exchangePayWith,
+            sheetTitle: context.loc.exchangePayWith,
+            // The first row: no hairline above (prototype `.list`).
+            topDivider: false,
             value: target.market,
             items: [
               for (final market in widget.open.context.fundedMarkets)
                 BullPickerItem(
                   value: market,
-                  label:
-                      '${market.currency.code} — '
-                      '${FormatAmount.fiat(widget.open.context.balanceOf(market), market.currency.code)}',
+                  label: exchangeBalanceLabel(
+                    context,
+                    market.currency.code,
+                    widget.open.context.balanceOf(market),
+                  ),
                 ),
             ],
             onChanged: enabled
                 ? (market) => onEvent(LimitCurrencyChosen(market))
                 : null,
           ),
-          if (switchProblem != null) ...[
-            const Gap(8),
-            Text(
-              switchProblem.toTranslated(context),
-              style: TextStyle(color: context.bull.error),
+          if (switchProblem != null)
+            ExchangeAmountProblem(switchProblem.toTranslated(context)),
+          const Gap(BullSpacing.sm),
+          Text(
+            context.loc.limitOrdersTargetCaption,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
             ),
-          ],
-          const Gap(24),
-          LimitOrderDetailRow(
-            label: context.loc.limitOrdersCurrentPrice,
-            value: FormatAmount.fiat(target.rate.indexPrice, code),
-          ),
-          const Gap(16),
-          TextFormField(
-            controller: _price,
-            focusNode: _priceFocus,
-            enabled: enabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: context.loc.limitOrdersTargetPrice,
-              suffixText: code,
-            ),
-            onChanged: (value) {
-              final price = double.tryParse(value);
-              if (price != null) onEvent(LimitPriceTyped(price));
-            },
-          ),
-          const Gap(16),
-          TextFormField(
-            controller: _discount,
-            focusNode: _discountFocus,
-            enabled: enabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: context.loc.limitOrdersDiscount,
-              suffixText: '%',
-            ),
-            onChanged: (value) {
-              final discount = double.tryParse(value);
-              if (discount != null) onEvent(LimitDiscountChanged(discount));
-            },
-          ),
-          Slider(
-            min: 1,
-            max: 99,
-            divisions: 98,
-            value: target.discount.clamp(1, 99).toDouble(),
-            onChanged: enabled
-                ? (value) => onEvent(LimitDiscountChanged(value))
-                : null,
           ),
         ],
       ),
@@ -381,10 +378,6 @@ class LimitDestinationView extends StatelessWidget {
       PickValidating() ||
       PickChosen() => null,
     };
-    Widget radio(bool selected) => Icon(
-      selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-      color: context.bull.primary,
-    );
     return LimitPageFrame(
       onEvent: onEvent,
       busy: resolving || pick is PickValidating<DestinationOption, Destination>,
@@ -396,53 +389,66 @@ class LimitDestinationView extends StatelessWidget {
               : null,
         ),
       ],
+      // Prototype `ex-buy-sendto`: the default wallets and the user's
+      // wallets as rows, then a Lightning address.
       body: BullScrollableColumn(
-        padding: const EdgeInsets.all(24),
-        crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(
+          horizontal: BullSpacing.page,
+          vertical: BullSpacing.md,
+        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.loc.limitOrdersWalletTitle,
-            style: context.bullType.subtitle.copyWith(
-              fontWeight: FontWeight.w400,
+            context.loc.exchangeSendBitcoinTo,
+            style: context.bullType.pageTitle,
+          ),
+          const Gap(BullSpacing.xs),
+          Text(
+            context.loc.limitOrdersWalletDescription,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
             ),
           ),
-          const Gap(12),
-          Text(context.loc.limitOrdersWalletDescription),
-          const Gap(24),
-          for (final option in defaults) ...[
-            ListTile(
-              onTap: () => _choose(option),
-              leading: radio(_selected(option)),
-              title: Text(limitRailName(context, option.rail)),
-              subtitle: Text(option.address, maxLines: 2),
-            ),
-            const Gap(8),
-          ],
-          if (apps.isNotEmpty) ...[
-            const Gap(8),
-            Text(
-              context.loc.limitOrdersYourWalletsTitle,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Gap(8),
-            for (final option in apps) ...[
-              ListTile(
-                onTap: resolving ? null : () => _choose(option),
-                leading: radio(_selected(option)),
-                title: Text(switch (open.context
-                    .appWallet(option.walletId)
-                    ?.label) {
-                  final label? when label.isNotEmpty => label,
-                  _ => limitRailName(context, option.rail),
-                }),
-                subtitle: Text(limitRailName(context, option.rail)),
-              ),
-              const Gap(8),
+          const Gap(BullSpacing.md),
+          BullListGroup(
+            children: [
+              for (final option in defaults)
+                flowOption(
+                  context,
+                  title: limitRailName(context, option.rail),
+                  description: context.loc.exchangeYourDefault(
+                    bullShortIdentifier(option.address),
+                  ),
+                  leading: ExchangeRailIcon(option.rail),
+                  selected: _selected(option),
+                  onTap: () => _choose(option),
+                ),
             ],
+          ),
+          if (apps.isNotEmpty) ...[
+            const Gap(BullSpacing.md),
+            BullSectionHeader(title: context.loc.limitOrdersYourWalletsTitle),
+            BullListGroup(
+              children: [
+                for (final option in apps)
+                  flowOption(
+                    context,
+                    title: switch (open.context
+                        .appWallet(option.walletId)
+                        ?.label) {
+                      final label? when label.isNotEmpty => label,
+                      _ => limitRailName(context, option.rail),
+                    },
+                    description: limitRailName(context, option.rail),
+                    leading: ExchangeRailIcon(option.rail),
+                    selected: _selected(option),
+                    enabled: !resolving,
+                    onTap: () => _choose(option),
+                  ),
+              ],
+            ),
           ],
-          const Gap(8),
+          const Gap(BullSpacing.md),
           payoutField(
             type: BtcNetwork.lightning,
             value: _typed,
@@ -453,20 +459,14 @@ class LimitDestinationView extends StatelessWidget {
                 onEvent(LimitDestinationChanged(PickTyped(text))),
             onValidated: (_) {},
           ),
-          if (problem != null)
-            BullText(
-              problem,
-              style: context.bullType.caption.copyWith(
-                color: context.bull.error,
-              ),
-            ),
+          if (problem != null) ExchangeAmountProblem(problem),
           if (defaults.isEmpty && apps.isEmpty) ...[
-            const Gap(16),
-            BullButton.secondary(
-              label: context.loc.limitOrdersManageDefaultWallets,
-              onPressed: onManageDefaultWallets,
-              size: BullButtonSize.small,
-              compact: true,
+            const Gap(BullSpacing.md),
+            Center(
+              child: BullTextLink(
+                text: context.loc.limitOrdersManageDefaultWallets,
+                onTap: onManageDefaultWallets,
+              ),
             ),
           ],
         ],
@@ -532,61 +532,44 @@ class _LimitAmountViewState extends State<LimitAmountView> {
     final currency = market.currency;
     final fiat = parseAmountText(widget.editing.draft.text, currency.decimals);
     final problem = widget.editing.problem;
-    return LimitPageFrame(
-      onEvent: widget.onEvent,
-      bottom: [
-        _primary(
-          context.loc.continueButton,
-          fiat == null
-              ? null
-              : () => widget.onEvent(const LimitContinuePressed()),
+    // Prototype `ex-limit-amount`: what is available on top, the amount
+    // and the bitcoin it buys at the target price.
+    return ExchangeAmountPage(
+      title: context.loc.limitOrdersFiatAmount,
+      onBack: () => widget.onEvent(const LimitBackPressed()),
+      header: Text(
+        context.loc.limitOrdersAvailableBalance(
+          FormatAmount.fiat(
+            state.open.context.balanceOf(market),
+            currency.code,
+          ),
         ),
-      ],
-      body: BullScrollableColumn(
-        padding: const EdgeInsets.all(24),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.loc.limitOrdersAmountTitle,
-            style: context.bullType.subtitle.copyWith(
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          const Gap(12),
-          Text(
-            context.loc.limitOrdersAvailableBalance(
-              FormatAmount.fiat(
-                state.open.context.balanceOf(market),
-                currency.code,
-              ),
-            ),
-          ),
-          const Gap(24),
-          ExchangeAmountInputField(
-            amountController: _amount,
-            focusNode: _focus,
-            fiatCurrency: currency,
-          ),
-          const Gap(16),
-          Text(
-            context.loc.limitOrdersEstimatedBitcoin(
-              FormatAmount.btc((fiat ?? 0) / state.target.limitPrice),
-            ),
-          ),
-          if (problem != null) ...[
-            const Gap(12),
-            Text(
-              limitAmountProblemText(
-                context,
-                problem,
-                state.destination.rail,
-                currency.code,
-              ),
-              style: TextStyle(color: context.bull.error),
-            ),
-          ],
-        ],
+        textAlign: TextAlign.center,
       ),
+      amount: BullHeroAmountField(
+        controller: _amount,
+        focusNode: _focus,
+        code: currency.code,
+        decimals: currency.decimals,
+        semanticsLabel: context.loc.limitOrdersFiatAmount,
+        equivalent:
+            '≈ ${FormatAmount.btc((fiat ?? 0) / state.target.limitPrice)}',
+      ),
+      notices: [
+        if (problem != null)
+          ExchangeAmountProblem(
+            limitAmountProblemText(
+              context,
+              problem,
+              state.destination.rail,
+              currency.code,
+            ),
+          ),
+      ],
+      actionLabel: context.loc.continueButton,
+      onAction: fiat == null
+          ? null
+          : () => widget.onEvent(const LimitContinuePressed()),
     );
   }
 }
@@ -675,72 +658,62 @@ class LimitReviewView extends StatelessWidget {
     };
     final confirm = this.confirm;
     void send(LimitFlowEvent event) => onEvent(event);
-    final (busy, message, actions) = switch (confirm) {
+    final (busy, message, action) = switch (confirm) {
       null => switch (check) {
         ReviewChecking() => (
           true,
           null,
-          <Widget>[_primary(context.loc.limitOrdersConfirm, null)],
+          _act(context.loc.limitOrdersConfirm, null),
         ),
         ReviewLive() => (
           false,
           null,
-          [
-            _primary(
-              context.loc.limitOrdersConfirm,
-              () => send(const LimitConfirmPressed()),
-            ),
-          ],
+          _act(
+            context.loc.limitOrdersConfirm,
+            () => send(const LimitConfirmPressed()),
+          ),
         ),
         ReviewTargetAbove() => (
           false,
           context.loc.limitOrderInvalidTargetError,
-          <Widget>[_primary(context.loc.limitOrdersConfirm, null)],
+          _act(context.loc.limitOrdersConfirm, null),
         ),
         ReviewCheckFailed(:final problem) => (
           false,
           problem.toTranslated(context),
-          [_primary(context.loc.retry, () => send(const LimitRetryPressed()))],
+          _act(context.loc.retry, () => send(const LimitRetryPressed())),
         ),
       },
       ConfirmConfirming() => (
         true,
         null,
-        <Widget>[_primary(context.loc.limitOrdersConfirm, null)],
+        _act(context.loc.limitOrdersConfirm, null),
       ),
-      ConfirmVerifying() => (
-        true,
-        context.loc.exchangeStepVerifying,
-        <Widget>[],
-      ),
+      ConfirmVerifying() => (true, context.loc.exchangeStepVerifying, null),
       ConfirmWriteRefused(:final refusal) => (
         false,
         refusal.toTranslated(context),
-        [_primary(context.loc.retry, () => send(const LimitRetryPressed()))],
+        _act(context.loc.retry, () => send(const LimitRetryPressed())),
       ),
       ConfirmFailed(:final problem) => (
         false,
         limitCreateProblemText(context, problem),
-        [
-          _primary(
-            context.loc.limitOrdersConfirm,
-            () => send(const LimitConfirmPressed()),
-          ),
-        ],
+        _act(
+          context.loc.limitOrdersConfirm,
+          () => send(const LimitConfirmPressed()),
+        ),
       ),
       ConfirmUnverified(:final problem) => (
         false,
         '${context.loc.exchangeStepUnverified}\n${problem.toTranslated(context)}',
-        [
-          _primary(
-            context.loc.exchangeStepCheckAgain,
-            () => send(const LimitRetryPressed()),
-          ),
-        ],
+        _act(
+          context.loc.exchangeStepCheckAgain,
+          () => send(const LimitRetryPressed()),
+        ),
       ),
       ConfirmConfirmed() ||
       ConfirmSessionEnded() ||
-      ConfirmLeft() => (true, null, <Widget>[]),
+      ConfirmLeft() => (true, null, null),
     };
     final canGoBack = switch (confirm) {
       null ||
@@ -753,80 +726,78 @@ class LimitReviewView extends StatelessWidget {
       ConfirmSessionEnded() ||
       ConfirmLeft() => false,
     };
-    return LimitPageFrame(
-      onEvent: onEvent,
-      busy: busy,
-      canGoBack: canGoBack,
-      bottom: actions,
-      body: BullScrollableColumn(
-        padding: const EdgeInsets.all(24),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.loc.limitOrdersConfirmationTitle,
-            style: context.bullType.subtitle.copyWith(
-              fontWeight: FontWeight.w400,
-            ),
+    final bitcoin = FormatAmount.btc(
+      request.amount.fiat / request.target.limitPrice,
+    );
+    // Prototype `ex-limit-review`: the bitcoin it buys, for what and when,
+    // then the order's rows and the terms.
+    return PopScope(
+      canPop: false,
+      child: ExchangeReviewPage(
+        title: context.loc.limitOrdersConfirmationTitle,
+        onBack: () {
+          if (canGoBack) onEvent(const LimitBackPressed());
+        },
+        busy: busy,
+        hero: BullAmountHero(
+          amount: '≈ $bitcoin',
+          unit: null,
+          fiat: context.loc.limitOrdersReviewFor(
+            FormatAmount.fiat(request.amount.fiat, code),
+            FormatAmount.fiat(request.target.limitPrice, code),
           ),
-          const Gap(24),
-          LimitOrderDetailRow(
-            label: context.loc.limitOrdersFiatAmount,
-            value: FormatAmount.fiat(request.amount.fiat, code),
-          ),
-          const Divider(),
-          LimitOrderDetailRow(
-            label: context.loc.limitOrdersTargetPrice,
-            value: FormatAmount.fiat(request.target.limitPrice, code),
-          ),
-          const Divider(),
-          LimitOrderDetailRow(
-            label: context.loc.limitOrdersEstimatedBuyPrice,
-            value: FormatAmount.fiat(
-              rate.estimatedBuyPrice(request.target.limitPrice),
-              code,
-            ),
-          ),
-          const Divider(),
-          LimitOrderDetailRow(
-            label: context.loc.limitOrdersPaymentMethod,
-            value: context.loc.limitOrdersBalancePayment(code),
-          ),
-          const Divider(),
-          LimitOrderDetailRow(
-            label: limitRailName(context, request.destination.rail),
-            value: request.destination.address,
-          ),
-          if (request.amount.overBalance) ...[
-            const Gap(12),
-            Text(
-              context.loc.limitOrdersOverBalanceWarning,
-              style: TextStyle(color: context.bull.onTertiary),
-            ),
-          ],
-          const Gap(16),
-          Semantics(
-            link: true,
-            child: GestureDetector(
-              onTap: () => launchUrl(
-                Uri.parse(ExchangeDefaults.exchangeTermsAndConditionsLink),
-                mode: LaunchMode.inAppBrowserView,
-              ),
-              child: Text(
-                context.loc.limitOrdersTermsNotice,
-                style: context.bullType.label
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .copyWith(
-                      color: context.bull.primary,
-                      decoration: TextDecoration.underline,
-                    ),
+        ),
+        rows: [
+          for (final (label, value) in [
+            (
+              context.loc.limitOrdersYourPrice,
+              context.loc.limitOrdersPricePerBtc(
+                FormatAmount.fiat(
+                  rate.estimatedBuyPrice(request.target.limitPrice),
+                  code,
+                ),
               ),
             ),
+            (context.loc.exchangePayWith, context.loc.exchangeBalanceOf(code)),
+          ])
+            BullDetailsTableItem(
+              label: label,
+              displayValue: value,
+              mutedLabel: true,
+            ),
+          BullDetailsTableItem(
+            label: context.loc.exchangeSendTo,
+            displayValue:
+                '${exchangeNetworkName(context, request.destination.rail)} · '
+                '${bullShortIdentifier(request.destination.address)}',
+            copyValue: request.destination.address,
+            copiedMessage: context.loc.copiedToClipboard,
+            mutedLabel: true,
           ),
-          if (message != null) ...[
-            const Gap(12),
-            Text(message, style: TextStyle(color: context.bull.error)),
-          ],
+          BullDetailsTableItem(
+            label: context.loc.limitOrdersOpenUntil,
+            displayValue: context.loc.limitOrdersOpenUntilValue,
+            mutedLabel: true,
+          ),
         ],
+        caption: Text(context.loc.limitOrdersYourPriceCaption),
+        footerNote: ExchangeAcceptTerms(
+          sentence: context.loc.limitOrdersAcceptTerms,
+          onTap: () => launchUrl(
+            Uri.parse(ExchangeDefaults.exchangeTermsAndConditionsLink),
+            mode: LaunchMode.inAppBrowserView,
+          ),
+        ),
+        below: [
+          // Prototype `.note`: a red line on the left, no fill.
+          if (request.amount.overBalance)
+            BullNotice(
+              body: context.loc.limitOrdersOverBalanceWarning,
+              tone: BullNoticeTone.error,
+            ),
+          if (message != null) ExchangeAmountProblem(message),
+        ],
+        action: action ?? _act(context.loc.limitOrdersConfirm, null),
       ),
     );
   }
@@ -839,62 +810,144 @@ class LimitDoneView extends StatelessWidget {
   final LimitEvents onEvent;
 
   @override
-  Widget build(BuildContext context) => LimitPageFrame(
-    onEvent: onEvent,
-    canGoBack: false,
-    bottom: [
-      BullButton.secondary(
-        label: context.loc.limitOrdersViewOrder,
-        onPressed: () => onEvent(const LimitViewOrderPressed()),
-      ),
-      _primary(
-        context.loc.limitOrdersBackToExchange,
-        () => onEvent(const LimitDonePressed()),
-      ),
-    ],
-    body: BullScrollableColumn(
-      padding: const EdgeInsets.all(24),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const Spacer(),
-        Icon(Icons.check_circle, size: 72, color: context.bull.primary),
-        const Gap(24),
-        Text(
-          context.loc.limitOrdersCreatedTitle,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-          textAlign: TextAlign.center,
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    // Prototype `ex-limit-done`: the order waits for the price.
+    child: BullSuccessScreen(
+      title: context.loc.limitOrdersTitle,
+      headline: context.loc.limitOrdersCreatedTitle,
+      icon: const LimitWaitingStatus(),
+      onClose: () => onEvent(const LimitDonePressed()),
+      message: Text(
+        context.loc.limitOrdersCreatedMessage(
+          FormatAmount.fiat(order.fiatAmount, order.currencyCode),
+          FormatAmount.fiat(order.limitPrice, order.currencyCode),
         ),
-        const Gap(12),
-        Text(
-          context.loc.limitOrdersCreatedMessage(
-            FormatAmount.fiat(order.fiatAmount, order.currencyCode),
-            FormatAmount.fiat(order.limitPrice, order.currencyCode),
-          ),
-          textAlign: TextAlign.center,
+        textAlign: TextAlign.center,
+      ),
+      actions: [
+        BullButton.primary(
+          label: context.loc.limitOrdersBackToExchange,
+          uppercase: true,
+          onPressed: () => onEvent(const LimitDonePressed()),
         ),
-        const Spacer(),
+        BullTextLink(
+          text: context.loc.limitOrdersViewOrder,
+          bold: true,
+          uppercase: true,
+          textAlign: TextAlign.center,
+          onTap: () => onEvent(const LimitViewOrderPressed()),
+        ),
       ],
     ),
   );
 }
 
-final class _Bullet extends StatelessWidget {
-  final String text;
-
-  const _Bullet(this.text);
+/// Prototype `.status`: an amber dot and "Waiting for the price", for an
+/// order that waits for its target.
+class LimitWaitingStatus extends StatelessWidget {
+  const LimitWaitingStatus({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('•'),
-        const Gap(8),
-        Expanded(child: Text(text)),
-      ],
-    ),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const BullStatusDot(tone: BullStatusTone.warning),
+      const Gap(BullSpacing.xs),
+      Flexible(
+        child: Text(
+          context.loc.limitOrdersWaiting,
+          style: context.bullType.label.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+    ],
   );
+}
+
+/// How far below today's price: minus and plus around the percentage, then a
+/// slider from 1% to 30% in half steps with its scale.
+class _DiscountControl extends StatelessWidget {
+  const _DiscountControl({
+    required this.discount,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  static const _min = 1.0;
+  static const _max = 30.0;
+  static const _step = 0.5;
+
+  final double discount;
+  final bool enabled;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = '${discount.toStringAsFixed(1)}%';
+    final shown = discount.clamp(_min, _max).toDouble();
+    final muted = context.bullType.caption.copyWith(
+      color: context.bull.textMuted,
+    );
+    Widget step(String tooltip, IconData icon, double? next) =>
+        IconButton.outlined(
+          tooltip: tooltip,
+          onPressed: enabled && next != null ? () => onChanged(next) : null,
+          icon: BullIcon(icon, size: 20),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            step(
+              context.loc.limitOrdersDiscountLess,
+              Icons.remove,
+              discount - _step >= _min ? discount - _step : null,
+            ),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Column(
+                  children: [
+                    Text(percent, style: context.bullType.compactHeading),
+                    Text(
+                      context.loc.limitOrdersDiscount,
+                      textAlign: TextAlign.center,
+                      style: muted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            step(
+              context.loc.limitOrdersDiscountMore,
+              BullIcons.add,
+              discount + _step <= _max ? discount + _step : null,
+            ),
+          ],
+        ),
+        const Gap(BullSpacing.md),
+        Slider(
+          min: _min,
+          max: _max,
+          divisions: ((_max - _min) / _step).round(),
+          label: percent,
+          value: shown,
+          onChanged: enabled ? onChanged : null,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final mark in ['1%', '10%', '20%', '30%'])
+                  Text(mark, style: muted),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

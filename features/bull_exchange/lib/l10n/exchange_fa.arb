@@ -21,6 +21,9 @@
   "exchangeAppSettingsValidationWarning": "لطفا هر دو زبان و ترجیحات ارز را قبل از پس انداز تنظیم کنید.",
   "exchangeAuthErrorMessage": "یک خطا رخ داد، لطفا دوباره وارد شوید.",
   "exchangeBitcoinWalletsTitle": "Bitcoin Wallets",
+  "exchangeDefaultWalletNotSet": "تنظیم نشده",
+  "exchangeDefaultWalletAdd": "افزودن",
+  "exchangeDefaultWalletDelete": "حذف این آدرس",
   "exchangeErrorNetwork": "اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.",
   "exchangeErrorSavingPreferences": "تنظیمات شما ذخیره نشد. لطفاً دوباره تلاش کنید.",
   "exchangeFileUploadButton": "آپلود",
@@ -53,29 +56,15 @@
   "exchangeSettingsSecuritySettingsTitle": "امنیت",
   "exchangeSettingsTransactionsTitle": "معاملات",
   "exchangeStatisticsAsOf": "{date}",
-  "exchangeStatisticsAveragePrice": "متوسط قیمت",
+  "exchangeStatisticsAverage": "میانگین {price}",
   "exchangeStatisticsBillerStats": "آمار بیلر",
-  "exchangeStatisticsBuyAvgPriceDesc": "میانگین قیمت پرداختی به ازای هر Bitcoin هنگام خرید",
-  "exchangeStatisticsBuySellRatio": "خرید/Sell Ratio",
   "exchangeStatisticsBuySellRatioDesc": "درصد حجم کل از خرید در مقابل فروش",
-  "exchangeStatisticsBuyStats": "خرید آمار",
-  "exchangeStatisticsBuyTradeCountDesc": "تعداد تراکنش‌های خرید Bitcoin",
   "exchangeStatisticsBuyVolumeDesc": "مبلغ کل صرف‌شده برای خرید Bitcoin",
-  "exchangeStatisticsCurrency": "ارز: {currency}",
   "exchangeStatisticsNoData": "هیچ آماری در دسترس نیست",
-  "exchangeStatisticsOrderStats": "آمار سفارش",
-  "exchangeStatisticsSellAvgPriceDesc": "میانگین قیمت دریافتی به ازای هر Bitcoin هنگام فروش",
-  "exchangeStatisticsSellStats": "فروش آمار",
-  "exchangeStatisticsSellTradeCountDesc": "تعداد تراکنش‌های فروش Bitcoin",
   "exchangeStatisticsSellVolumeDesc": "مبلغ کل دریافت‌شده از فروش Bitcoin",
   "exchangeStatisticsTitle": "آمار",
-  "exchangeStatisticsTotalAmount": "مجموع مبلغ",
   "exchangeStatisticsTotalVolume": "مجموع حجم معاملات",
-  "exchangeStatisticsTotalVolumeDesc": "مجموع حجم خرید و فروش به ارزهای فیات",
-  "exchangeStatisticsTradeCount": "تجارت شمارش",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 معامله ({currency})} other{{count} معامله ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 معامله} other{{count} معامله}}",
-  "exchangeStatisticsVolume": "Volume",
   "exchangeSupportChatAttachLogsFailed": "پیوست کردن گزارش‌ها ممکن نشد. لطفاً دوباره امتحان کنید.",
   "exchangeSupportChatAttachmentImage": "تصویر",
   "exchangeSupportChatAttachmentUnknownFile": "فایل نامشخص",
@@ -116,7 +105,6 @@
   "fundExchangeLabelMemo": "Memo",
   "fundExchangeBankTransferWireTitle": "انتقال بانک (wire)",
   "fundExchangeWarningTactic5": "آنها می خواهند بیت کوین را در پلتفرم دیگری ارسال کنند",
-  "fundExchangeAccountTitle": "بودجه حساب شما",
   "fundExchangeWarningTactic1": "بازگشت امیدوار کننده به سرمایه گذاری",
   "fundExchangeMethodBankTransferWire": "انتقال بانک (Wire or EFT)",
   "fundExchangeJurisdictionCostaRica": "🇨🇷 🇨🇷 کاستاریکا کاستاریکا",
@@ -127,7 +115,6 @@
   "fundExchangeCrIbanUsdLabelIban": "شماره حساب IBAN (فقط دلار آمریکا)",
   "fundExchangeInfoTransferCode": "شما باید کد انتقال را به عنوان \"پیام\" یا \"منطق\" در هنگام پرداخت اضافه کنید.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "توضیحات پرداخت",
-  "fundExchangeTitle": "بودجه",
   "fundExchangeCrIbanCrcDescriptionEnd": "... وجوه به حساب شما اضافه خواهد شد.",
   "fundExchangeHelpBeneficiaryName": "از نام رسمی شرکت ما استفاده کنید. از “Bull Bitcoin” استفاده نکنید.",
   "fundExchangeWarningTactic7": "به شما می گویند نگران این هشدار نباشید",
@@ -197,7 +184,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "از نام رسمی شرکت ما استفاده کنید. از “Bull Bitcoin” استفاده نکنید.",
   "fundExchangeSinpeAddedToBalance": "هنگامی که پرداخت ارسال شود، به حساب شما اضافه خواهد شد.",
   "fundExchangeSpeiSubtitle": "انتقال وجوه با استفاده از CLABE",
-  "fundExchangeAccountSubtitle": "کشور و روش پرداخت خود را انتخاب کنید",
   "fundExchangeJurisdictionMexico": "مکزیک",
   "fundExchangeLabelSwiftCode": "کد SWIFT",
   "fundExchangeCrIbanCrcDescription": "ارسال یک انتقال بانکی از حساب بانکی خود با استفاده از جزئیات زیر ",
@@ -243,6 +229,7 @@
   "fundExchangeCanadaPostStep4": "4. پول نقد از شما خواهد خواست تا یک قطعه از شناسه دولتی را ببینید و تأیید کنید که نام موجود در ID شما با حساب Bitcoin Bull شما مطابقت دارد",
   "fundExchangeOnlineBillPaymentDescription": "هر مبلغی که شما از طریق ویژگی پرداخت صورتحساب آنلاین بانک خود با استفاده از اطلاعات زیر ارسال می کنید به تعادل حساب بول بیت کوین در عرض 3-4 روز کسب و کار اعتبار خواهد داشت.",
   "fundExchangeETransferLabelSecretAnswer": "پاسخ مخفی",
+  "fundExchangeETransferNoCryptoNote": "در پیام «bitcoin» یا «crypto» ننویسید، وگرنه ممکن است بانک آن را مسدود کند.",
   "fundExchangeETransferDescription": "هر مبلغی که از بانک خود از طریق ایمیل E-Transfer ارسال می کنید با استفاده از اطلاعات زیر به تعادل حساب Bitcoin Bull شما در عرض چند دقیقه اعتبار خواهد داد.",
   "fundExchangeOnlineBillPaymentTitle": "پرداخت آنلاین",
   "fundExchangeCanadaPostStep3": "3. به پول نقد، مبلغی که می خواهید بارگیری کنید",
@@ -267,13 +254,8 @@
   "fundExchangeSinpeWarningNoBitcoinDescription": " کلمه “Bitcoin” یا “Crypto” در شرح پرداخت. این کار پرداخت شما را مسدود خواهد کرد.",
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "این شماره حساب منحصر به فرد فقط برای شما ایجاد شده است",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "اضافه کردن این به عنوان شماره حساب",
-  "exchangeCurrencyDropdownTitle": "انتخاب سکه",
-  "exchangeCurrencyDropdownValidation": "لطفا یک ارز را انتخاب کنید",
-  "exchangeAmountInputTitle": "ورودی",
-  "exchangeAmountInputValidationEmpty": "لطفا یک مقدار را وارد کنید",
   "exchangeAmountInputValidationInvalid": "مقدار Invalid",
-  "exchangeAmountInputValidationZero": "مقدار باید بیشتر از صفر باشد",
-  "exchangeAmountInputValidationInsufficient": "عدم تعادل",
+  "exchangeAmountOverBalance": "بیشتر از موجودی شما ({amount})",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin Address",
   "exchangeDcaAddressLabelLightning": "آدرس Lightning",
   "exchangeDcaAddressLabelLiquid": "آدرس مایع",
@@ -286,47 +268,50 @@
   "exchangeBitcoinWalletsSaveSuccess": "آدرس کیف پول با موفقیت نجات یافت",
   "exchangeBitcoinWalletsLiquidAddressLabel": "آدرس مایع",
   "exchangeBitcoinWalletsLightningAddressLabel": "رعد و برق (LN Address)",
-  "settingsTermsOfServiceTitle": "شرایط خدمات",
   "continueButton": "ادامه",
   "autoBuyTitle": "خرید خودکار",
-  "autoBuyDescription": "هر بار که به حساب خود وجه واریز می‌کنید، به‌طور خودکار Bitcoin بخرید",
-  "autoBuyActivate": "فعال‌سازی خرید خودکار",
-  "autoBuyDeactivate": "غیرفعال‌سازی خرید خودکار",
-  "autoBuyCancelTitle": "خرید خودکار لغو شود؟",
-  "autoBuyCancelMessage": "دفعه بعد که حساب خود را شارژ کنید، Bitcoin به‌طور خودکار خریداری نمی‌شود.",
-  "autoBuyDeactivateConfirm": "بله، غیرفعال کردن",
-  "autoBuyHowItWorks": "چگونه کار می‌کند",
-  "autoBuyConnectWallet": "کیف پول Bitcoin، Lightning یا Liquid خود را متصل کنید",
-  "autoBuyPurchaseCreated": "هر بار که حساب Bull Bitcoin خود را شارژ کنید، یک خرید Bitcoin به‌طور خودکار ایجاد می‌شود.",
-  "autoBuyBitcoinSent": "Bitcoin مستقیماً به کیف پول خودتان ارسال می‌شود.",
+  "autoBuyDescription": "با هر واریز بیت‌کوین بخر",
+  "autoBuyStepDeposit": "پول واریز کن",
+  "autoBuyStepDepositCaption": "با هر روشی که از قبل استفاده می‌کنی",
+  "autoBuyStepBuy": "فوراً بیت‌کوین می‌خریم",
+  "autoBuyStepBuyCaption": "با کل مبلغ",
+  "autoBuyStepSend": "به کیف‌پول پیش‌فرض تو می‌رود",
+  "autoBuyStepSendCaption": "Bitcoin، Lightning یا Liquid",
+  "autoBuyAcceptTerms": "با ادامه، {terms} را می‌پذیری.",
+  "exchangeTermsLink": "شرایط",
+  "autoBuyReadyTitle": "آماده روشن شدن",
+  "autoBuyWhen": "کی",
+  "autoBuyEveryDeposit": "هر واریز",
+  "autoBuyRailDefault": "{rail} · پیش‌فرض",
+  "autoBuyAddress": "آدرس",
+  "autoBuyTurnOn": "روشن کردن خرید خودکار",
+  "autoBuyKeepIt": "نگه دار",
+  "autoBuyCancelTitle": "خرید خودکار خاموش شود؟",
+  "autoBuyCancelMessage": "واریزهای جدید به‌صورت نقد در موجودی تو می‌مانند.",
+  "autoBuyDeactivateConfirm": "خاموش کن",
   "autoBuyRiskDisclaimer": "اجرای سفارش تضمین نمی‌شود. تأخیر یا تغییر قیمت بین واریز و خرید می‌تواند نرخ مؤثر را تغییر دهد.",
-  "autoBuyGetStarted": "خرید خودکار را شروع کنید",
-  "autoBuyConfirmTitle": "تأیید خرید خودکار",
-  "autoBuyInfoMessage": "هر مبلغی که به حساب شما اضافه شود با نرخ ارز فعلی به Bitcoin تبدیل و به کیف پول شما ارسال می‌شود.",
+  "autoBuyGetStarted": "شروع",
   "autoBuyUpdateError": "به‌روزرسانی خرید خودکار امکان‌پذیر نبود. بعداً دوباره تلاش کنید.",
   "exchangeAuthLoginFailedTitle": "ورود شکست خورده",
   "exchangeAuthLoginFailedMessage": "یک خطا رخ داد، لطفا دوباره وارد شوید.",
   "exchangeAuthLoginFailedOkButton": "OK",
   "exchangeHomeDepositButton": "سپرده گذاری سپرده گذاری",
   "exchangeHomeWithdrawButton": "برگرفته از:",
-  "exchangeDcaUnableToGetConfig": "عدم توانایی برای پیکربندی DCA",
-  "exchangeDcaDeactivateTitle": "Recurring Buy",
-  "exchangeDcaActivateTitle": "گزینه Recurring Buy",
-  "exchangeDcaHideSettings": "تنظیمات Hide",
-  "exchangeDcaViewSettings": "تنظیمات View",
+  "exchangeHomeBalanceLabel": "موجودی صرافی",
+  "autoBuyHomeCaption": "با هر واریز می‌خرد",
+  "limitOrdersNoneOpen": "هیچ سفارش بازی نیست",
+  "limitOrdersOpenCount": "{count} باز",
+  "exchangeHomeOpen": "باز کردن",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountTitle": "حساب صرافی",
+  "exchangeAccountUserNumber": "کاربر {number}",
+  "exchangeAccountVerified": "تأییدشده",
+  "exchangeLogOut": "خروج",
+  "exchangeLogOutTitle": "از صرافی خارج می‌شوید؟",
   "exchangeDcaCancelDialogTitle": "خرید Bitcoin Recurring?",
   "exchangeDcaCancelDialogMessage": "برنامه خرید مکرر Bitcoin شما متوقف خواهد شد و خرید برنامه ریزی شده پایان خواهد یافت. برای شروع مجدد، شما باید یک برنامه جدید ایجاد کنید.",
   "exchangeDcaCancelDialogCancelButton": "لغو",
   "exchangeDcaCancelDialogConfirmButton": "بله، غیرفعال کردن",
-  "exchangeDcaFrequencyHour": "ساعت",
-  "exchangeDcaFrequencyDay": "روز",
-  "exchangeDcaFrequencyWeek": "هفته",
-  "exchangeDcaFrequencyMonth": "ماه",
-  "exchangeDcaNetworkBitcoin": "شبکه Bitcoin Network",
-  "exchangeDcaNetworkLightning": "شبکه Lightning Network",
-  "exchangeDcaNetworkLiquid": "شبکه نقدینگی",
-  "exchangeDcaSummaryMessage": "شما {amount} را هر {frequency} از طریق {network} خریداری می‌کنید، تا زمانی که در حساب شما پول وجود داشته باشد.",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
   "exchangeKycLevelLight": "نور",
   "exchangeKycLevelLimited": "محدود",
   "exchangeKycCardTitle": "تکمیل خود را KYC",
@@ -351,14 +336,16 @@
   "recipientsFieldDocumentType": "نوع شناسه گیرنده",
   "recipientsFieldDocumentNumberHint": "شماره شناسه گیرنده را وارد کنید",
   "recipientsScreenTitle": "انتخاب گیرنده",
-  "recipientsScreenSubtitle": "به چه کسی پرداخت می‌کنید؟",
+  "recipientsDetailTitle": "گیرنده",
+  "recipientsShowDetails": "جزئیات گیرنده",
   "recipientsTabNew": "گیرنده جدید",
-  "recipientsTabList": "گیرندگان فیات من",
   "recipientsPayoutMethod": "روش پرداخت",
-  "recipientsFilterByJurisdiction": "فیلتر بر اساس حوزه‌ی قضایی:",
+  "recipientsMethod": "روش",
+  "recipientsChooseMethod": "یک روش انتخاب کن",
   "recipientsListEmpty": "هیچ گیرنده‌ای پیدا نشد.",
   "recipientsContinue": "ادامه",
   "recipientsJurisdictionAll": "همه‌ی حوزه‌های قضایی",
+  "recipientsFilterAll": "همه",
   "recipientsJurisdictionCanada": "🇨🇦 کانادا",
   "recipientsJurisdictionEurope": "🇪🇺 اروپا (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 مکزیک",
@@ -394,9 +381,9 @@
   "recipientsFieldPhoneNumberHint": "شماره تلفن را وارد کنید",
   "recipientsFieldOwnerName": "نام مالک حساب",
   "recipientsFieldOwnerNameHint": "نام مالک حساب را وارد کنید",
-  "recipientsAccountOwnerQuestion": "این حساب متعلق به چه کسی است؟",
-  "recipientsAccountOwnerMine": "این حساب من است",
-  "recipientsAccountOwnerSomeoneElse": "این حساب متعلق به شخص دیگری است",
+  "recipientsAccountOwnerQuestion": "این حساب متعلق به کیست؟",
+  "recipientsAccountOwnerMine": "مال من",
+  "recipientsAccountOwnerSomeoneElse": "شخص دیگر",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "IBAN را وارد کنید",
   "recipientsFieldClabe": "CLABE",
@@ -499,8 +486,6 @@
   "withdrawSuccessOrderDetails": "جزئیات سفارش",
   "withdrawConfirmBankAccount": "حساب بانکی",
   "withdrawAmountContinue": "ادامه",
-  "withdrawConfirmTitle": "تایید خروج",
-  "withdrawConfirmAmount": "مبلغ",
   "withdrawConfirmButton": "تایید خروج",
   "withdrawAmountTitle": "با استفاده از فیات",
   "withdrawConfirmRecipientName": "نام اضطراری",
@@ -510,27 +495,24 @@
   "withdrawInteracSecurityAnswerLengthError": "پاسخ امنیتی باید ۳ تا ۴۰ نویسه باشد",
   "withdrawInteracSecurityAnswerFormatError": "از حروف، اعداد یا خط تیره بدون فاصله استفاده کنید",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "سفارش محدود جدید",
+  "limitOrdersMaximumActiveHint": "حداکثر پنج سفارش فعال. برای ساختن سفارش دیگر، یکی را لغو کن.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "همه سفارش‌های فعال لغو شوند؟",
+  "limitOrdersCancelAllMessage": "دائمی است: هیچ‌کدام اجرا نمی‌شوند.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "وضعیت",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "لغو سفارش",
+  "limitOrderCancelTitle": "این سفارش لغو شود؟",
+  "limitOrderCancelMessage": "دائمی است: سفارش اجرا نمی‌شود.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -555,10 +537,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "dcaChooseWalletTitle": "Bitcoin Wallet را انتخاب کنید",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyConfirmExternalWallet": "کیف پول خارجی Bitcoin",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -575,17 +553,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "دریافت می کنید",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "کیف پول پرداخت",
   "buyPayoutMethodLiquid": "L-BTC در Liquid",
   "buyPayoutMethodBitcoin": "BTC در زنجیره بیت‌کوین",
-  "buyConfirmPayoutMethod": "روش پرداخت",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "مایع",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +563,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "ادامه",
+  "dcaWalletSelectionContinueButton": "بعدی",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +571,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "شما هر ساعت {amount} خریداری خواهید کرد",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "روش پرداخت",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "Bitcoin Price",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "هزینه برآورد شده",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "مقدار ورودی",
   "@buyEnterAmount": {
@@ -631,11 +583,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "ادامه",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +601,10 @@
     }
   },
   "buyAccelerateTransaction": "سرعت معاملات",
+  "buyAccelerateTitle": "تسریع",
+  "buyAccelerateHeadline": "سریع‌تر دریافت کنید",
+  "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
+  "buyAcceleratedMessage": "بیت‌کوین شما در راه است. معمولاً حدود ۱۰ دقیقه بعد تأیید می‌شود.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -663,10 +615,6 @@
   "buyInputTitle": "خرید Bitcoin",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "انتخاب کیف پول",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "KYC ID Verification",
   "@buyInputKycPending": {
@@ -684,22 +632,9 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "شما هر ماه {amount} خریداری خواهید کرد",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaConfirmNetworkLightning": "رعد و برق",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaSelectFrequencyLabel": "انتخاب فرکانس",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
   },
   "dcaEnterLightningAddressLabel": "ورود به آدرس Lightning",
   "@dcaEnterLightningAddressLabel": {
@@ -708,39 +643,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "dcaConfirmPaymentBalance": "{currency} تعادل",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaWalletSelectionDescription": "خرید بیت کوین به طور خودکار در این برنامه قرار می گیرد.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
   "buyInputCompleteKyc": "کامل KYC",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "فرکانس",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "نوع سفارش",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaSuccessMessageDaily": "شما هر روز {amount} خریداری خواهید کرد",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "منتظر خروج آزاد",
   "@buyWaitForFreeWithdrawal": {
@@ -762,7 +667,10 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSuccessTitle": "خرید مجدد فعال است!",
+  "dcaSuccessTitle": "خرید دوره‌ای فعال است",
+  "dcaSuccessSummary": "{amount} بیت‌کوین {frequency}، به {network}.",
+  "dcaFromBalance": "از {balance}",
+  "dcaChooseCurrency": "یک ارز انتخاب کنید",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -778,7 +686,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "هر روز",
+  "dcaConfirmFrequencyDaily": "روزانه",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -786,7 +694,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "بازگشت به خانه",
+  "dcaBackToHomeButton": "بازگشت به صرافی",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -798,11 +706,7 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "تایید مجدد خرید",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "ادامه",
+  "dcaSetupContinue": "بعدی",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -810,32 +714,15 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "گزینه Bitcoin Wallet Type",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
   "buyInputInsufficientBalance": "عدم تعادل",
   "@buyInputInsufficientBalance": {
     "description": "Insufficient balance info card title"
-  },
-  "dcaSuccessMessageWeekly": "شما هر هفته {amount} خریداری خواهید کرد",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyInputInsufficientBalanceMessage": "شما تعادل کافی برای ایجاد این دستور ندارید.",
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "مبلغ",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "هر هفته",
+  "dcaConfirmFrequencyWeekly": "هفتگی",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -854,11 +741,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "سفارش خرید به طور خودکار در هر این تنظیمات قرار می گیرد. شما می توانید آنها را در هر زمان غیرفعال کنید.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "شبکه لایتنینگ (LN)",
+  "dcaWalletTypeLightning": "رعد و برق",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -869,19 +752,11 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaSetupScheduleMessage": "خرید بیت کوین به طور خودکار در این برنامه قرار می گیرد.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "ادامه",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
-  },
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "dcaConfirmFrequencyHourly": "هر ساعت",
+  "dcaConfirmFrequencyHourly": "ساعتی",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
@@ -889,17 +764,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "روش پرداخت",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "هر ماه",
+  "dcaConfirmFrequencyMonthly": "ماهانه",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin فرستاده!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "از آدرس پیش فرض رعد و برق استفاده کنید.",
   "@dcaUseDefaultLightningAddress": {
@@ -909,15 +776,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "تایید بیان",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "خرید مجدد",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "مایع (LBTC)",
+  "dcaWalletTypeLiquid": "مایع",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -973,17 +832,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "کد QR",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "کیف پول Bitcoin امن",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "کد QR",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "منشأ",
   "@paySinpeOrigen": {
@@ -996,10 +847,6 @@
   "sellCadBalance": "CAD تعادل تعادل تعادل",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "قیمت در ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "تعادل ARS",
   "@sellArsBalance": {
@@ -1037,26 +884,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "فروش از کیف پول Bitcoin",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "اولویت هزینه",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "پرداخت دستمزد",
-  "payPaymentDescription": "توضیحات پرداخت",
+  "payToRecipient": "پرداخت به {name}",
+  "payMessageOptional": "پیام برای گیرنده (اختیاری)",
+  "payNext": "بعدی",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "کد QR",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "ادامه",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "فعال شده توسط-fee فعال",
   "@payRbfActivated": {
@@ -1086,10 +927,6 @@
   "@sellCopBalance": {
     "description": "Display text for COP balance payout method"
   },
-  "sellPayoutAmount": "پرداخت مبلغ",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "از کدام کیف پول می خواهید بفروشید؟?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1112,10 +949,6 @@
   "paySelectCoinsManually": "انتخاب سکه های دستی",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "قیمت در ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "نرخ تبادل",
   "@sellExchangeRate": {
@@ -1207,7 +1040,6 @@
   "sellErrorFeesUnavailable": "کارمزدهای شبکه بارگیری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "sellPayoutBalance": "افزودن به موجودی حساب من",
-  "sellPayoutTitle": "انتخاب گیرنده",
   "broadcastSignedTxErrorOutcomeUnknown": "نتوانستیم تأیید کنیم که تراکنش شما منتشر شده است. پیش از تلاش دوباره، آن را در یک کاوشگر بلاک بررسی کنید.",
   "sendSelectedUtxosInsufficient": "نسخه های انتخاب شده حاوی مقدار مورد نیاز نیستند",
   "@sendSelectedUtxosInsufficient": {
@@ -1247,66 +1079,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "بخر وقتی بیت‌کوین پایین بیاید تا",
+  "limitOrdersDiscount": "پایین‌تر از قیمت امروز",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "سفارش محدود",
+  "limitOrdersConfirm": "ثبت سفارش",
+  "limitOrdersCreatedTitle": "سفارش محدود ثبت شد",
+  "limitOrdersCreatedMessage": "وقتی قیمت شاخص به {price} برسد، به اندازه {amount} بیت‌کوین می‌خرد.",
+  "limitOrdersBackToExchange": "بازگشت به صرافی",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "عدم تعادل",
   "limitOrdersInsufficientBalanceMessage": "شما تعادل کافی برای ایجاد این دستور ندارید.",
   "limitOrdersFundAccount": "بودجه حساب شما",
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
-  "exchangeLandingConnectAccount": "حساب تبادل Bitcoin Bull خود را به هم متصل کنید",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeLandingRecommendedExchange": "Bitcoin Exchange",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureSelfCustody": "خرید Bitcoin مستقیم به Self-custody",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeFeatureDcaOrders": "DCA، سفارشات محدود و خرید خودکار",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureSellBitcoin": "• فروش Bitcoin، پرداخت با Bitcoin",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeFeatureBankTransfers": "• ارسال انتقال بانکی و پرداخت صورتحساب",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeFeatureCustomerSupport": "• چت با پشتیبانی مشتری",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
-  "exchangeFeatureUnifiedHistory": "• سابقه معامله یکپارچه",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
-  },
   "exchangeLandingDisclaimerLegal": "دسترسی به خدمات تبادل به کشورهایی که بیت کوین بول می تواند به صورت قانونی کار کند محدود خواهد شد و ممکن است نیاز به KYC داشته باشد.",
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
@@ -1318,10 +1107,6 @@
   "exchangeLoginButton": "ثبت نام یا ثبت نام",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeGoToWebsiteButton": "به سایت تبادل Bitcoin Bull بروید",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
   },
   "exchangeErrorSigningOut": "خروج کامل از حساب انجام نشد. لطفاً دوباره تلاش کنید.",
   "exchangeErrorLoadingAnnouncements": "اطلاعیه‌ها بارگذاری نشد.",
@@ -1372,7 +1157,7 @@
   "dcaUseDefaultLiquidWallet": "استفاده از کیف پول Liquid پیش‌فرض من",
   "dcaNoDefaultBitcoinWallet": "در حساب Bull Bitcoin خود کیف پول Bitcoin پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Bitcoin در پایین وارد کنید.",
   "dcaNoDefaultLiquidWallet": "در حساب Bull Bitcoin خود کیف پول Liquid پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Liquid در پایین وارد کنید.",
-  "dcaManageDefaultWallets": "تنظیم کیف پول‌های پیش‌فرض",
+  "dcaManageDefaultWallets": "تغییر کیف‌پول‌های پیش‌فرض",
   "dcaEnterBitcoinAddressLabel": "آدرس Bitcoin را وارد کنید",
   "dcaEnterLiquidAddressLabel": "آدرس Liquid را وارد کنید",
   "dcaConfirmPayoutAddress": "آدرس دریافت",
@@ -1430,7 +1215,7 @@
   "buyPayoutFailed": "صرافی نتوانست این پرداخت را کامل کند. جزئیات سفارش را باز کنید یا با پشتیبانی تماس بگیرید.",
   "buyPayoutStillPending": "پرداخت شما هنوز در راه است. می‌توانید آن را در جزئیات سفارش دنبال کنید.",
   "limitOrdersOverBalanceWarning": "این مبلغ بیشتر از موجودی در دسترس شماست. وقتی سفارش اجرا شود، با موجودی همان لحظه خرید می‌کند.",
-  "autoBuyAlreadyActive": "خرید خودکار از قبل در حساب شما فعال است.",
+  "autoBuyAlreadyActive": "خرید خودکار از قبل روشن است.",
   "recipientsValidationEmailInvalid": "یک آدرس ایمیل معتبر وارد کنید",
   "recipientsValidationClabeLength": "شماره CLABE از ۱۸ رقم تشکیل شده است",
   "recipientsValidationClabeCheckDigit": "این CLABE معتبر نیست. شماره را بررسی کنید",
@@ -1440,6 +1225,7 @@
   "recipientsErrorCheckFields": "برخی اطلاعات پذیرفته نشد. فیلدهای مشخص‌شده در بالا را بررسی کنید.",
   "recipientsErrorFieldsRefused": "برخی اطلاعات پذیرفته نشد: {fields}",
   "exchangeAmountSwitchUnit": "مبلغ را به {unit} وارد کنید",
+  "exchangeShowAmountIn": "نمایش به {unit}",
   "sellFromExternalWallet": "{network} (کیف پول دیگر)",
   "sellMaxUnavailable": "محاسبه حداکثر این کیف پول ممکن نشد. به‌جای آن مبلغی وارد کنید.",
   "detailsDate": "تاریخ",
@@ -1451,10 +1237,8 @@
   "detailsBillPayment": "پرداخت قبض",
   "detailsWithdrawal": "برداشت",
   "detailsLimitOrder": "سفارش محدود",
-  "detailsRequestedAmount": "مبلغ درخواستی",
   "detailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
   "detailsLoading": "در حال بارگیری",
-  "detailsPayBill": "قبض را بپردازید",
   "detailsShare": "اشتراک‌گذاری",
   "detailsViewInExplorer": "مشاهده در اکسپلورر",
   "sendReviewFees": "کارمزدها",
@@ -1463,5 +1247,64 @@
   "exchangeSettingsPaymentsGroup": "پرداخت‌ها",
   "exchangeSettingsSecuritySubtitle": "گذرواژه و احراز هویت دومرحله‌ای در bullbitcoin.com",
   "exchangeSettingsPreferencesSubtitle": "زبان، ارز، ایمیل",
-  "exchangeAccessCredentialUnreadable": "اطلاعات ورود شما به صرافی خوانده نشد. دوباره تلاش کنید یا دسترسی به صرافی را بازنشانی کنید."
+  "exchangeAccessCredentialUnreadable": "اطلاعات ورود شما به صرافی خوانده نشد. دوباره تلاش کنید یا دسترسی به صرافی را بازنشانی کنید.",
+  "exchangeLandingHeadline": "بخرید\nبفروشید\nقبض‌ها را بپردازید",
+  "exchangeLandingSubline": "بیت‌کوین مستقیم به کیف پول شما می‌رود.",
+  "exchangeLandingSignIn": "ورود",
+  "exchangeLandingCreateAccount": "ایجاد حساب",
+  "exchangeWebsiteOnlyHeadline": "صرافی\nBull",
+  "exchangeWebsiteOnlyCaption": "در وب‌سایت Bull Bitcoin بخرید، بفروشید و پرداخت کنید. کیف پول شما همین‌جا می‌ماند.",
+  "exchangeWebsiteOnlyButton": "رفتن به وب‌سایت صرافی",
+  "exchangeBuyTitle": "خرید",
+  "exchangeSellTitle": "فروش",
+  "exchangePayWith": "پرداخت با",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} به‌علاوه کارمزد شبکه",
+  "exchangeSendTo": "ارسال به",
+  "exchangeSellFrom": "از",
+  "exchangeGetPaidIn": "دریافت به",
+  "exchangeReviewButton": "بررسی",
+  "exchangeBalanceOf": "موجودی {currency}",
+  "exchangeReviewFor": "به ازای {amount}",
+  "exchangePriceHeldFor": "قیمت ثابت برای ",
+  "exchangeYouSend": "ارسال می‌کنید",
+  "exchangeSendAndSell": "ارسال و فروش",
+  "exchangePayAmount": "پرداخت {amount}",
+  "exchangeWithdrawTitle": "برداشت",
+  "exchangeAmountOf": "از {balance}",
+  "exchangeWithdrawToBank": "به حساب بانکی شما",
+  "exchangeWithdrawAmount": "برداشت {amount}",
+  "exchangeRecurringBuyTitle": "خرید دوره‌ای",
+  "exchangeRecurringBuyCaption": "خریدها به‌طور خودکار انجام می‌شوند. هر زمان می‌توانید آن را غیرفعال کنید.",
+  "exchangeRecurringBuyStart": "شروع خرید دوره‌ای",
+  "exchangeHowOften": "هر چند وقت",
+  "exchangeEveryHour": "هر ساعت",
+  "exchangeEveryDay": "هر روز",
+  "exchangeEveryWeek": "هر هفته",
+  "exchangeEveryMonth": "هر ماه",
+  "exchangeYourWallets": "کیف پول‌های شما",
+  "exchangeAnotherWallet": "کیف پول دیگر",
+  "exchangeYourBalance": "موجودی شما",
+  "exchangeSomeoneElse": "شخص دیگر",
+  "exchangeSendBitcoinTo": "ارسال بیت‌کوین به",
+  "exchangeYourDefault": "پیش‌فرض · {address}",
+  "limitOrdersDiscountLess": "نزدیک‌تر به قیمت امروز",
+  "limitOrdersDiscountMore": "پایین‌تر از قیمت امروز",
+  "limitOrdersTargetCaption": "هدف پایین‌تر، احتمال اجرای کمتر. سفارش شما منتظر می‌ماند تا قیمت به آنجا برسد.",
+  "limitOrdersReviewFor": "به ازای {amount} وقتی شاخص به {price} برسد",
+  "limitOrdersViewOrder": "جزئیات سفارش",
+  "limitOrdersYourPrice": "قیمت تو",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "باز تا",
+  "limitOrdersOpenUntilValue": "اجرا، لغو یا انقضا",
+  "limitOrdersYourPriceCaption": "قیمت تو قیمت شاخص به‌علاوه اسپرد حساب توست.",
+  "limitOrdersAcceptTerms": "با ثبت آن، {terms} را می‌پذیری.",
+  "limitOrdersWaiting": "در انتظار قیمت",
+  "limitOrderTechnicalDetails": "جزئیات فنی",
+  "limitOrderKeepIt": "نگه دار",
+  "limitOrdersKeepThem": "نگهشان دار",
+  "limitOrdersNow": "اکنون {price}",
+  "exchangeDepositTitle": "واریز",
+  "exchangeDepositHow": "چگونه می‌خواهید پرداخت کنید؟",
+  "exchangeSupportLoginHeadline": "با یک انسان صحبت کنید",
+  "recipientsCountry": "کشور"
 }

@@ -14,7 +14,6 @@ typedef AutoBuyHost = ({
   Exchange Function() exchange,
   Preferences Function() preferences,
   DefaultWalletsPayoutFields payoutFields,
-  Widget Function(BuildContext, String) addressViewer,
   Uri terms,
 });
 
@@ -42,7 +41,6 @@ GoRoute autoBuyRoute(AutoBuyHost host) => GoRoute(
         host: (
           exchange: exchange,
           payoutFields: host.payoutFields,
-          addressViewer: host.addressViewer,
           terms: host.terms,
         ),
       ),

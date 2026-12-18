@@ -58,7 +58,6 @@ BullExchangeFeature _mount({
   isSuperuser: (_) => false,
   homePath: '/home',
   onExit: onExit ?? (_) {},
-  onOpenSettings: (_) {},
   shortcuts: (_) => const SizedBox.shrink(),
 );
 
@@ -80,14 +79,12 @@ void main() {
       NovlangPolicy.none,
     ).load(const Locale('en'));
 
+    expect(apple.exchangeWebsiteOnlyButton, 'Go to the Bull Bitcoin website');
     expect(
-      apple.exchangeLandingConnectAccount,
-      'Connect your Bull Bitcoin account',
+      unrestricted.exchangeWebsiteOnlyButton,
+      'Go to the exchange website',
     );
-    expect(
-      unrestricted.exchangeLandingConnectAccount,
-      'Connect your Bull Bitcoin exchange account',
-    );
+    expect(apple.exchangeWebsiteOnlyHeadline, 'Bull\nBitcoin');
     expect(
       apple.exchangeLandingDisclaimerLegal,
       unrestricted.exchangeLandingDisclaimerLegal,
@@ -139,7 +136,7 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Scaffold).last);
     await tester.tap(
-      find.text(AppLocalizations.of(context).exchangeLoginButton),
+      find.text(AppLocalizations.of(context).exchangeLoginButton.toUpperCase()),
     );
     await tester.pumpAndSettle();
 

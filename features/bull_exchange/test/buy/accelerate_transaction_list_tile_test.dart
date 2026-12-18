@@ -3,7 +3,7 @@ import 'package:bull_exchange/bull_exchange.dart'
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bull_ui/bull_ui.dart' show BullLoader;
+import 'package:bull_ui/bull_ui.dart' show BullListRow, BullLoader;
 import 'package:gif/gif.dart';
 
 void main() {
@@ -41,11 +41,11 @@ void main() {
           find.byIcon(Icons.schedule),
           reducedMotion ? findsOneWidget : findsNothing,
         );
-        final tile = tester.widget<ListTile>(find.byType(ListTile));
-        expect((tile.title as Text).data, isNotEmpty);
-        expect((tile.subtitle as Text).data, isNotEmpty);
+        final row = tester.widget<BullListRow>(find.byType(BullListRow));
+        expect(row.title, isNotEmpty);
+        expect(row.subtitle, isNotEmpty);
         expect(find.byIcon(Icons.fast_forward_outlined), findsOneWidget);
-        await tester.tap(find.byType(ListTile));
+        await tester.tap(find.byType(BullListRow));
         expect(taps, 1);
         await tester.pumpWidget(const SizedBox.shrink());
       });

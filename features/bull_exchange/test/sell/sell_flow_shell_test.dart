@@ -26,6 +26,9 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, LiquidNetwork;
 import 'package:sync/sync.dart' show WalletKey;
@@ -101,14 +104,16 @@ void main() {
     final handle = tester.ensureSemantics();
     final events = <SellFlowEvent>[];
     final labels = await _pump(tester, sellPayoutState, events: events);
+    final balance = find.bySemanticsLabel(
+      RegExp('^${RegExp.escape(labels.sellPayoutBalance)}'),
+    );
     expect(
-      tester.getSemantics(find.bySemanticsLabel(labels.sellPayoutBalance)),
-      matchesSemantics(
-        label: labels.sellPayoutBalance,
-        value: labels.sellBalanceWillBeCredited,
-        isButton: true,
-        hasTapAction: true,
-      ),
+      tester.getSemantics(balance),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(balance).label,
+      contains(labels.sellBalanceWillBeCredited),
     );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -147,7 +152,7 @@ void main() {
     );
   });
 
-  testWidgets('the whole unit row switches the amount unit', (tester) async {
+  testWidgets('the flip button switches the amount unit', (tester) async {
     final handle = tester.ensureSemantics();
     final events = <SellFlowEvent>[];
     final labels = await _pump(tester, sellAmountState, events: events);
@@ -169,7 +174,7 @@ void main() {
   testWidgets('Max reads the picked app wallet', (tester) async {
     final events = <SellFlowEvent>[];
     final labels = await _pump(tester, sellAmountState, events: events);
-    await tester.tap(find.text(labels.buyMax));
+    await tester.tap(find.text(labels.buyMax.toUpperCase()));
     expect(events.single, isA<SellMaxPressed>());
   });
 
@@ -200,14 +205,14 @@ void main() {
       _reviewWith(const QuoteLive()),
       events: events,
     );
-    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
+    await tester.tap(find.text(labels.exchangeSendAndSell.toUpperCase()));
     expect(
       events.single,
       isA<SellConfirmPressed>().having((e) => e.at, 'at', sellNow),
     );
     events.clear();
     await _pump(tester, _reviewWith(const QuoteRefreshing(0)), events: events);
-    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
+    await tester.tap(find.text(labels.exchangeSendAndSell.toUpperCase()));
     expect(events, isEmpty);
     await _pump(tester, _reviewWith(const QuoteUnavailable()), events: events);
     await tester.tap(find.text(labels.retry.toUpperCase()));
@@ -218,7 +223,7 @@ void main() {
     tester,
   ) async {
     final labels = await _pump(tester, sellReviewState);
-    expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
+    expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
     expect(find.text(labels.sellDepositAddress), findsOneWidget);
     final deposit = find.ancestor(
       of: find.text('bc1qdeposit'),
@@ -271,7 +276,12 @@ void main() {
       labelsInReview.map((row) => row.label),
       contains(labels.sellPayoutRecipient),
     );
-    expect(labelsInReview.every((row) => row.mutedLabel), isTrue);
+    expect(
+      labelsInReview
+          .where((row) => !row.emphasized)
+          .every((row) => row.mutedLabel),
+      isTrue,
+    );
   });
 
   testWidgets('Confirm waits for the fee estimates; a failure offers Retry', (
@@ -290,10 +300,10 @@ void main() {
       events: events,
     );
     expect(find.text(labels.sellErrorFeesUnavailable), findsOneWidget);
-    await tester.tap(find.text(labels.sellConfirmPayment.toUpperCase()));
+    await tester.tap(find.text(labels.exchangeSendAndSell.toUpperCase()));
     expect(events, isEmpty);
-    await tester.ensureVisible(find.text(labels.retry));
-    await tester.tap(find.text(labels.retry));
+    await tester.ensureVisible(buttonLabeled(labels.retry));
+    await tester.tap(buttonLabeled(labels.retry));
     expect(
       events.single,
       isA<SellSpendChanged>().having(
@@ -322,15 +332,13 @@ void main() {
         paying.spend,
       ),
     );
-    expect(find.text(labels.sellPriceWillRefreshIn), findsOneWidget);
-    expect(find.text(labels.sellCopyInvoice), findsOneWidget);
+    expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
+    expect(buttonLabeled(labels.sellCopyInvoice), findsOneWidget);
     expect(
       tester.widget<AddressViewer>(find.byType(AddressViewer)).data,
       'bc1qdeposit',
     );
-    await tester.ensureVisible(find.text(labels.sellShowQrCode));
-    await tester.tap(find.text(labels.sellShowQrCode));
-    await tester.pumpAndSettle();
+    // The QR code is on the page, no longer behind a button.
     expect(find.byType(BullQrCode), findsOneWidget);
   });
 
@@ -349,8 +357,8 @@ void main() {
       events: events,
     );
     expect(find.text(labels.exchangePayinRefusedByExchange), findsOneWidget);
-    expect(find.text(labels.sellConfirmPayment), findsNothing);
-    await tester.tap(find.text(labels.exchangePaymentSentLeave));
+    expect(buttonLabeled(labels.exchangeSendAndSell), findsNothing);
+    await tester.tap(buttonLabeled(labels.exchangePaymentSentLeave));
     expect(events.single, isA<SellDonePressed>());
   });
 

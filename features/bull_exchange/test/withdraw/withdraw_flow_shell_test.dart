@@ -5,7 +5,7 @@ import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_amount_view.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
 import 'package:bull_exchange/src/withdraw/withdraw_flow_shell.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/bull_ui.dart' show BullActionStack, BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
@@ -13,6 +13,9 @@ import 'package:exchange/steps.dart';
 import 'package:flutter/services.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'withdraw_fixtures.dart';
@@ -60,9 +63,13 @@ Future<ExchangeLocalizations> _pump(
   return ExchangeLocalizations.of(tester.element(find.byType(Navigator).last));
 }
 
-/// The button, not the page title of the same text ("Confirm withdrawal").
-Finder _button(String label) =>
-    find.descendant(of: find.byType(BullButton), matching: find.text(label));
+/// The review's primary action, named after the amount it withdraws.
+Finder _confirm() => find
+    .descendant(
+      of: find.byType(BullActionStack),
+      matching: find.byType(BullButton),
+    )
+    .first;
 
 WithdrawConfirming _confirming(WithdrawConfirmState confirm) {
   final review = withdrawReviewState as WithdrawReview;
@@ -100,20 +107,42 @@ void main() {
     final labels = await _pump(tester, withdrawAmountState, events: events);
     expect(find.byType(WithdrawAmountView), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '12');
-    await tester.tap(find.text(labels.withdrawAmountContinue));
+    await tester.tap(buttonLabeled(labels.withdrawAmountContinue));
     expect(events.map((e) => (e as WithdrawAmountChanged).event), [
       isA<AmountTyped>().having((e) => e.text, 'text', '12'),
       isA<AmountContinuePressed>(),
     ]);
   });
 
+  testWidgets('over the balance says so in red under Max and holds Continue', (
+    tester,
+  ) async {
+    final events = <WithdrawFlowEvent>[];
+    final over = applyWithdraw(withdrawAmountState, [
+      const WithdrawAmountChanged(AmountTyped('150')),
+    ]);
+    final labels = await _pump(tester, over, events: events);
+    final message = find.textContaining(
+      labels.exchangeAmountOverBalance('').trim(),
+    );
+    final max = find.text(labels.buyMax.toUpperCase());
+    expect(message, findsOneWidget);
+    expect(max, findsOneWidget);
+    expect(
+      tester.getTopLeft(message).dy,
+      greaterThan(tester.getTopLeft(max).dy),
+    );
+    await tester.tap(buttonLabeled(labels.withdrawAmountContinue));
+    expect(events, isEmpty);
+  });
+
   testWidgets('review offers Confirm; confirming shows no live Confirm', (
     tester,
   ) async {
     final events = <WithdrawFlowEvent>[];
-    final labels = await _pump(tester, withdrawReviewState, events: events);
+    await _pump(tester, withdrawReviewState, events: events);
     expect(find.byType(WithdrawReviewView), findsOneWidget);
-    await tester.tap(_button(labels.withdrawConfirmButton));
+    await tester.tap(_confirm());
     expect(events.single, isA<WithdrawConfirmPressed>());
 
     events.clear();
@@ -123,7 +152,7 @@ void main() {
       _confirming(ConfirmConfirming(review.target, 1)),
       events: events,
     );
-    await tester.tap(_button(labels.withdrawConfirmButton));
+    await tester.tap(_confirm());
     expect(events, isEmpty);
   });
 
@@ -141,8 +170,13 @@ void main() {
         ),
       ),
     );
-    expect(find.text(labels.withdrawConfirmCheckAgainButton), findsOneWidget);
-    expect(_button(labels.withdrawConfirmButton), findsNothing);
+    expect(
+      tester
+          .widget<BullActionStack>(find.byType(BullActionStack))
+          .primary
+          .label,
+      labels.withdrawConfirmCheckAgainButton,
+    );
   });
 
   testWidgets('done opens the order', (tester) async {
@@ -170,7 +204,7 @@ void main() {
       events: events,
     );
     expect(find.text(labels.exchangeErrorNetwork), findsOneWidget);
-    await tester.tap(find.text(labels.retry));
+    await tester.tap(buttonLabeled(labels.retry));
     expect(events.single, isA<WithdrawRetryPressed>());
   });
 

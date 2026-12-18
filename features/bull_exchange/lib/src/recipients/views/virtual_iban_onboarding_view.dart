@@ -198,12 +198,10 @@ class _IntroStepState extends State<_IntroStep> {
               _Bullet(context.loc.recipientsVirtualIbanIntroSelfTransfer),
               _Bullet(context.loc.recipientsVirtualIbanIntroNoTransferCode),
               const Gap(16),
-              BullInfoCard(
+              BullNotice(
                 title: context.loc.recipientsVirtualIbanNameWarningTitle,
-                description:
-                    context.loc.recipientsVirtualIbanNameWarningDescription,
-                bgColor: colors.warningContainer,
-                tagColor: colors.warning,
+                body: context.loc.recipientsVirtualIbanNameWarningDescription,
+                tone: BullNoticeTone.warning,
               ),
               const Gap(20),
               BullText(
@@ -268,6 +266,7 @@ class _IntroStepState extends State<_IntroStep> {
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: BullButton.primary(
+            uppercase: true,
             label: context.loc.recipientsVirtualIbanActivate,
             onPressed: (!_nameConfirmed || state.isCreating)
                 ? null
@@ -338,6 +337,7 @@ class _ActiveStep extends StatelessWidget {
       },
       buttons: [
         BullButton.primary(
+          uppercase: true,
           label: switch (purpose) {
             VirtualIbanOnboardingPurpose.withdraw =>
               context.loc.recipientsContinue,
@@ -420,6 +420,7 @@ class _RetryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BullButton.primary(
+      uppercase: true,
       label: context.loc.retry,
       onPressed: () => context.read<VirtualIbanOnboardingCubit>().start(),
     );

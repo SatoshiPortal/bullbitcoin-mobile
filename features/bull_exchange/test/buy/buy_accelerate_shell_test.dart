@@ -54,4 +54,20 @@ void main() {
       expect(events.single, isA<AccelerateBackPressed>());
     });
   }
+
+  testWidgets('the fee page asks to get it faster with the fee in fiat', (
+    tester,
+  ) async {
+    final events = <AccelerateFlowEvent>[];
+    await _pump(tester, ready, events);
+    final labels = ExchangeLocalizations.of(
+      tester.element(find.text('350 sats')),
+    );
+    expect(find.text(labels.buyAccelerateHeadline), findsOneWidget);
+    expect(find.text(labels.buyAccelerateMessage), findsOneWidget);
+    expect(find.text('2.5 sat/vB'), findsOneWidget);
+    expect(find.textContaining('≈'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(labels.buyConfirmExpressWithdrawal));
+    expect(events.single, isA<AccelerateConfirmPressed>());
+  });
 }

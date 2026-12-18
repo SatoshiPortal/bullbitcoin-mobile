@@ -13,7 +13,7 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullErrorState, BullFadingLinearProgress, BullInfoCard;
+    show BullErrorState, BullFadingLinearProgress, BullNotice, BullNoticeTone;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,7 +106,7 @@ class ExchangeHomeView extends StatelessWidget {
     return ExchangeDashboardPage(
       depositButton: context.loc.exchangeHomeDepositButton,
       withdrawButton: context.loc.exchangeHomeWithdrawButton,
-      settingsScreenTitle: context.loc.settingsScreenTitle,
+      accountLabel: context.loc.exchangeAccountTitle,
       onRefresh: () async {
         onHomeRefresh();
         await refreshAccount();
@@ -118,29 +118,34 @@ class ExchangeHomeView extends StatelessWidget {
       top: ExchangeHomeTopSection(
         actions: shortcuts(context),
         balances: state.displayBalances,
+        currency: summary.currency,
       ),
       chartVisible: BitcoinPriceFeature.watchChartVisible,
       onHideChart: BitcoinPriceFeature.hideChart,
-      cards: [
+      notices: [
         if (getUserSummaryFailure != null)
-          BullInfoCard(
-            description: failureMessage(context, getUserSummaryFailure),
-            tagColor: context.appColors.error,
-            bgColor: context.appColors.errorContainer,
+          BullNotice(
+            tone: BullNoticeTone.error,
+            icon: Icons.error_outline,
+            body: failureMessage(context, getUserSummaryFailure),
             onTap: refreshAccount,
+            actionHint: context.loc.retry,
           ),
         if (stopDcaFailure != null)
-          BullInfoCard(
-            description: failureMessage(context, stopDcaFailure),
-            tagColor: context.appColors.error,
-            bgColor: context.appColors.errorContainer,
+          BullNotice(
+            tone: BullNoticeTone.error,
+            icon: Icons.error_outline,
+            body: failureMessage(context, stopDcaFailure),
             onTap: stopDca,
+            actionHint: context.loc.retry,
           ),
         if (!isFullyVerified)
           ExchangeHomeKycCard(
             isKycLight: summary.isLightKycLevel,
             isKycLimited: summary.isLimitedKycLevel,
           ),
+      ],
+      rows: [
         DcaListTile(
           hasDcaActive: dca.isActive,
           dca: dca,

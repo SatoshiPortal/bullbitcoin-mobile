@@ -18,10 +18,13 @@ class ExchangeDashboardFrame extends StatelessWidget {
       body: ExchangeDashboardPage(
         depositButton: 'Deposit',
         withdrawButton: 'Withdraw',
-        settingsScreenTitle: 'Settings',
+        accountLabel: 'Exchange account',
 
         top: ExchangeDashboardTop(
-          balances: const ['250.00 CAD', '0.00125000 BTC'],
+          label: 'Exchange balance',
+          amount: '120,504.84',
+          currencyCode: 'CAD',
+          others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
           chart: const SizedBox.shrink(),
           showChart: false,
           actions: WalletShortcutsCard(
@@ -48,20 +51,24 @@ class ExchangeDashboardFrame extends StatelessWidget {
             onCustomize: () {},
           ),
         ),
-        cards: [
+        rows: [
           ExchangeDashboardToggleTile(
-            label: 'Activate Recurring Buy',
+            label: 'Recurring buy',
+            icon: Icons.repeat,
             value: false,
             onChanged: (_) => AtlasLink.open(context, 'exchange-dca'),
           ),
           ExchangeDashboardToggleTile(
-            label: 'Activate Auto-Buy',
+            label: 'Auto-buy',
+            icon: Icons.bolt,
+            caption: 'Buys each time you deposit',
             value: false,
             onChanged: (_) => AtlasLink.open(context, 'exchange-auto-buy'),
           ),
-          ExchangeLimitOrdersCard.empty(
+          ExchangeLimitOrdersRow(
             title: 'Limit orders',
-            onCreate: () => AtlasLink.open(context, 'exchange-limit-create'),
+            caption: 'None open',
+            onTap: () => AtlasLink.open(context, 'exchange-limit-create'),
           ),
         ],
         announcements: const SizedBox.shrink(),

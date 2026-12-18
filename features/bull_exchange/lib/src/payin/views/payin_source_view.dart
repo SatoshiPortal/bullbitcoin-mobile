@@ -1,8 +1,17 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/widgets/flow_option.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
+    show ExchangeRailIcon;
 import 'package:bull_ui/bull_ui.dart'
-    show BullScrollableColumn, BullSpacing, BullTypographyX, Gap;
+    show
+        BullListGroup,
+        BullPageShell,
+        BullSectionHeader,
+        BullSpacing,
+        BullThemeX,
+        BullTypographyX,
+        Gap;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,63 +24,83 @@ class PayinSourceView extends StatelessWidget {
   const PayinSourceView({
     super.key,
     required this.title,
+    required this.headline,
     required this.ui,
+    this.summary,
     required this.onPicked,
     required this.onBack,
   });
 
+  /// The bar's title, naming the flow.
   final String title;
+
+  /// The question the screen asks, as a big headline.
+  final String headline;
+
+  /// What will be paid, under the headline.
+  final String? summary;
   final ExchangePayinUi ui;
   final void Function(PayinSource source) onPicked;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: BackButton(onPressed: onBack),
-      ),
-      body: SafeArea(
-        child: BullScrollableColumn(
-          padding: const EdgeInsets.all(16),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.loc.sellWhichWalletQuestion,
-              style: context.bullType.subtitle,
+    final externals = [
+      for (final rail in BitcoinRails.all)
+        if (rail.canBeExternalPayin) rail.network,
+    ];
+    // Prototype `ex-sell-from`, `ex-pay-from`: the user's wallets, then
+    // another wallet that pays the order's address.
+    return BullPageShell(
+      title: title,
+      onBack: onBack,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            headline,
+            style: context.bullType.pageTitle.copyWith(
+              color: context.bull.text,
             ),
-            const Gap(16),
-            ui.walletCards(
-              context,
-              (wallet) => onPicked(
-                PayinFromAppWallet(
-                  wallet.key.id,
-                  wallet.key.network is LiquidNetwork
-                      ? BtcNetwork.liquid
-                      : BtcNetwork.bitcoin,
-                  label: wallet.label,
-                  isDefault: wallet.isDefault,
-                ),
+          ),
+          if (summary case final summary?) ...[
+            const Gap(BullSpacing.xs),
+            Text(
+              summary,
+              style: context.bullType.body.copyWith(
+                color: context.bull.textMuted,
               ),
             ),
-            const Gap(24),
-            Text(
-              context.loc.sellFromAnotherWallet,
-              style: context.bullType.subtitle,
+          ],
+          const Gap(BullSpacing.md),
+          BullSectionHeader(title: context.loc.exchangeYourWallets),
+          ui.walletCards(
+            context,
+            (wallet) => onPicked(
+              PayinFromAppWallet(
+                wallet.key.id,
+                wallet.key.network is LiquidNetwork
+                    ? BtcNetwork.liquid
+                    : BtcNetwork.bitcoin,
+                label: wallet.label,
+                isDefault: wallet.isDefault,
+              ),
             ),
-            const Gap(8),
-            for (final rail in BitcoinRails.all)
-              if (rail.canBeExternalPayin) ...[
+          ),
+          const Gap(BullSpacing.md),
+          BullSectionHeader(title: context.loc.exchangeAnotherWallet),
+          BullListGroup(
+            children: [
+              for (final network in externals)
                 flowOption(
                   context,
-                  title: _railName(context, rail.network),
-                  onTap: () => onPicked(PayinFromExternal(rail.network)),
+                  title: _railName(context, network),
+                  leading: ExchangeRailIcon(network),
+                  onTap: () => onPicked(PayinFromExternal(network)),
                 ),
-                const Gap(BullSpacing.xs),
-              ],
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
