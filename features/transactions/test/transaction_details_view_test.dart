@@ -71,6 +71,9 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   }
 
   @override
+  Future<Set<String>> fetchDistinctLabels() async => const {};
+
+  @override
   Future<Result<Null, TransactionFailure>> saveTransactionLabel(
     String note,
   ) async {

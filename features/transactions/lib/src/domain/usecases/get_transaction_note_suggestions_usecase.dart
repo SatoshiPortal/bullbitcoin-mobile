@@ -12,7 +12,10 @@ class GetTransactionNoteSuggestionsUsecase {
   Future<Set<String>> execute() async {
     try {
       return (await _labelsFacade.suggestions()).fold<Set<String>>(
-        (suggestions) => suggestions,
+        (suggestions) => {
+          for (final label in suggestions)
+            if (!LabelSystem.isSystemLabel(label)) label,
+        },
         (_) => const <String>{},
       );
     } catch (e, st) {

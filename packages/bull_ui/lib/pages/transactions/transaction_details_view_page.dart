@@ -428,6 +428,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
     required String title,
     required String inputLabel,
     required String saveLabel,
+    Future<Set<String>>? suggestionsFuture,
   }) => BullBottomSheet.show<String>(
     context: context,
     avoidKeyboard: true,
@@ -436,6 +437,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
         title: title,
         inputLabel: inputLabel,
         saveLabel: saveLabel,
+        suggestionsFuture: suggestionsFuture,
         onSave: (note) => Navigator.of(sheetContext).pop(note),
       ),
     ),
@@ -468,6 +470,7 @@ class TransactionDetailsViewPage extends StatelessWidget {
           )
         : null;
     final scaffold = Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         forceMaterialTransparency: true,

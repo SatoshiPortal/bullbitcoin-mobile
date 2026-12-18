@@ -284,6 +284,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       title: loc.transactionNoteAddTitle,
       inputLabel: loc.transactionNoteHint,
       saveLabel: loc.txDetailsSave,
+      suggestionsFuture: cubit.fetchDistinctLabels(),
     );
     if (note == null || !context.mounted) return;
     final result = await cubit.saveTransactionLabel(note);

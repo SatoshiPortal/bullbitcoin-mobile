@@ -78,6 +78,22 @@ void main() {
     expect((suggestions as Ok<Set<String>, LabelFailure>).value, {'lunch'});
   });
 
+  test('suggestions rank labels by descending usage frequency', () async {
+    await labels.store(NewLabel.tx(transactionId: '1' * 64, label: 'once'));
+    await labels.store(NewLabel.tx(transactionId: '2' * 64, label: 'frequent'));
+    await labels.store(NewLabel.tx(transactionId: '3' * 64, label: 'twice'));
+    await labels.store(NewLabel.tx(transactionId: '4' * 64, label: 'frequent'));
+    await labels.store(NewLabel.tx(transactionId: '5' * 64, label: 'twice'));
+    await labels.store(NewLabel.tx(transactionId: '6' * 64, label: 'frequent'));
+
+    final result = await labels.suggestions();
+    expect((result as Ok<Set<String>, LabelFailure>).value.toList(), [
+      'frequent',
+      'twice',
+      'once',
+    ]);
+  });
+
   test('distinguishes empty reads from storage failure', () async {
     final empty = await labels.fetch(reference: 'bc1qmissing');
     expect((empty as Ok<List<Label>, LabelFailure>).value, isEmpty);
