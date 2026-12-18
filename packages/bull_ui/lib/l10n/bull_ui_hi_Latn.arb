@@ -247,7 +247,7 @@
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "coinsSelectedCount": "{count, plural, =0{0 chune gaye} one{{count} chuna gaya} other{{count} chune gaye}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
