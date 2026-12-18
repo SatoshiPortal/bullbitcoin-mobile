@@ -1,7 +1,6 @@
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullListRow, BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListTile;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/wizard_view.dart';
 
@@ -9,7 +8,7 @@ import 'test_branding.dart';
 import 'wizard_test_support.dart';
 
 Finder _switchFor(String title) => find.descendant(
-  of: find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+  of: find.ancestor(of: find.text(title), matching: find.byType(BullListRow)),
   matching: find.byType(BullSwitch),
 );
 

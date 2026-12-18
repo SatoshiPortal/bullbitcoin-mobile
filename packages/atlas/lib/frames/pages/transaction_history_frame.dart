@@ -13,7 +13,8 @@ import 'package:material_ui/material_ui.dart'
         StatefulBuilder,
         StatefulWidget,
         TimeOfDay,
-        Widget;
+        Widget,
+        WidgetsBinding;
 
 const atlasActivityFilterCopy = (
   title: 'Filters',
@@ -35,8 +36,13 @@ TransactionHistoryEmptyData atlasEmptyActivity(BuildContext context) => (
 
 class TransactionHistoryFrame extends StatefulWidget {
   final AtlasEntry entry;
+  final Future<void> Function(BuildContext)? openExportOnMount;
 
-  const TransactionHistoryFrame({required this.entry, super.key});
+  const TransactionHistoryFrame({
+    required this.entry,
+    super.key,
+    this.openExportOnMount,
+  });
 
   @override
   State<TransactionHistoryFrame> createState() =>
@@ -59,12 +65,20 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     'Refund',
   ];
   int _filter = 0;
+  bool _openedExport = false;
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) {
+        final openExport = widget.openExportOnMount;
+        if (openExport != null && !_openedExport) {
+          _openedExport = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) openExport(context);
+          });
+        }
         final session = AtlasWalletScope.of(context);
         final byDay = groupDemoTransactions(
           session.transactions.where(
@@ -106,7 +120,10 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
                   },
               ],
           },
-          onBack: () => context.go('/wallet'),
+          onBack: openExport == null
+              ? () => context.go('/wallet')
+              : () =>
+                    AtlasLink.back(context, fallbackEntryId: 'backup-settings'),
           onFilter: () async {
             final selected = await TransactionHistoryFilterSheet.show<int>(
               context: context,

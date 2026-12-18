@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
+import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/views/transactions_view.dart';
@@ -188,25 +189,252 @@ void main() {
     expect(find.text('Buy destination'), findsOneWidget);
   });
 
-  testWidgets('export View mounts the shared page and dispatches CSV export', (
+  testWidgets('ongoing swaps share the 16 dp activity row rail', (
     tester,
   ) async {
+    final cubit = _HistoryCubit();
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => cubit.state).thenReturn(
+      TransactionsState(
+        transactions: [
+          Transaction(
+            swap: Swap.lnSend(
+              id: 'ongoing-swap',
+              keyIndex: 0,
+              type: SwapType.liquidToLightning,
+              status: SwapStatus.pending,
+              network: LiquidNetwork.mainnet,
+              creationTime: DateTime(2026),
+              sendWalletId: 'liquid-wallet',
+              invoice: 'fixture',
+              paymentAddress: 'fixture',
+              paymentAmount: 10000,
+              sendTxid: 'broadcast-lockup',
+            ),
+          ),
+          const Transaction(
+            walletTransaction: WalletTransaction(
+              walletId: 'bitcoin-wallet',
+              network: BitcoinNetwork.mainnet,
+              direction: WalletTransactionDirection.outgoing,
+              status: WalletTransactionStatus.pending,
+              txId: 'send',
+              amountSat: 1000,
+              feeSat: 1,
+              vsize: 1,
+              inputs: [],
+              outputs: [],
+              isRbf: false,
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      app(
+        BlocProvider<TransactionsCubit>.value(
+          value: cubit,
+          child: TransactionsView(
+            refreshWallets: (_) async {},
+            openReceive: (_) {},
+            openBuy: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rail = tester.getTopLeft(find.text('Sent')).dx;
+    expect(rail, 16);
+    expect(tester.getTopLeft(find.byIcon(Icons.swap_horiz)).dx, rail);
+    expect(
+      tester.getTopLeft(find.textContaining('These swaps are currently')).dx,
+      rail,
+    );
+    expect(tester.getTopLeft(find.text('Lightning payment')).dx, rail);
+  });
+
+  testWidgets('export sheet mounts and dispatches CSV export', (tester) async {
     final cubit = _ExportCubit();
     when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => cubit.state).thenReturn(const ExportTransactionsState.initial());
+    when(() => cubit.close()).thenAnswer((_) async {});
     when(() => cubit.exportCsv(start: null, end: null))
         .thenAnswer((_) async {});
     await tester.pumpWidget(
       app(
-        BlocProvider<ExportTransactionsCubit>.value(
-          value: cubit,
-          child: const ExportTransactionsView(),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                showExportTransactionsSheet(context, createCubit: () => cubit),
+            child: const Text('Open export'),
+          ),
         ),
       ),
     );
 
-    expect(find.byType(ExportTransactionsPage), findsOneWidget);
+    await tester.tap(find.text('Open export'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExportTransactionsSheet), findsOneWidget);
     await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
     verify(() => cubit.exportCsv(start: null, end: null)).called(1);
   });
+
+  testWidgets(
+    'export date picker stays open when selecting a year and applies date on confirm',
+    (tester) async {
+      final historyCubit = _HistoryCubit();
+      final exportCubit = _ExportCubit();
+      when(() => historyCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => historyCubit.state)
+          .thenReturn(const TransactionsState(transactions: []));
+      when(() => exportCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => exportCubit.state)
+          .thenReturn(const ExportTransactionsState.initial());
+      when(() => exportCubit.close()).thenAnswer((_) async {});
+      when(
+        () => exportCubit.exportCsv(
+          start: any(named: 'start'),
+          end: any(named: 'end'),
+        ),
+      ).thenAnswer((_) async {});
+      await tester.pumpWidget(
+        app(
+          BlocProvider<TransactionsCubit>.value(
+            value: historyCubit,
+            child: TransactionsView(
+              refreshWallets: (_) async {},
+              openReceive: (_) {},
+              openBuy: (_) {},
+              createExportCubit: () => exportCubit,
+              openExportOnMount: true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start date'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+
+      // Open the year selector via the header button and pick an earlier year.
+      final now = DateTime.now();
+      final targetYear = now.year - 2;
+      await tester.tap(find.textContaining('${now.year}'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('$targetYear'));
+      await tester.pumpAndSettle();
+
+      // Sheet must remain open after choosing a year so the user can pick month/day.
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      await tester.tap(find.text('15'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CalendarDatePicker), findsNothing);
+      await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+      final captured =
+          verify(
+                () => exportCubit.exportCsv(
+                  start: captureAny(named: 'start'),
+                  end: null,
+                ),
+              ).captured.single
+              as DateTime?;
+      expect(captured?.year, targetYear);
+      expect(captured?.day, 15);
+    },
+  );
+
+  testWidgets('loadOnReady triggers loadTxs after route transition settles', (
+    tester,
+  ) async {
+    final cubit = _HistoryCubit();
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => cubit.state)
+        .thenReturn(const TransactionsState(transactions: []));
+    when(() => cubit.loadTxs()).thenAnswer((_) async {});
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              PageRouteBuilder<void>(
+                transitionDuration: const Duration(milliseconds: 300),
+                pageBuilder: (_, _, _) => BlocProvider<TransactionsCubit>.value(
+                  value: cubit,
+                  child: TransactionsView(
+                    refreshWallets: (_) async {},
+                    openReceive: (_) {},
+                    openBuy: (_) {},
+                    loadOnReady: true,
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('Open history'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open history'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    verifyNever(() => cubit.loadTxs());
+
+    await tester.pumpAndSettle();
+    verify(() => cubit.loadTxs()).called(1);
+  });
+
+  testWidgets(
+    'openExportOnMount opens ExportTransactionsSheet and loads history',
+    (tester) async {
+      final historyCubit = _HistoryCubit();
+      final exportCubit = _ExportCubit();
+      when(() => historyCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => historyCubit.state)
+          .thenReturn(const TransactionsState(transactions: []));
+      when(() => historyCubit.loadTxs()).thenAnswer((_) async {});
+      when(() => exportCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => exportCubit.state)
+          .thenReturn(const ExportTransactionsState.initial());
+      when(() => exportCubit.close()).thenAnswer((_) async {});
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => BlocProvider<TransactionsCubit>.value(
+                    value: historyCubit,
+                    child: TransactionsView(
+                      refreshWallets: (_) async {},
+                      openReceive: (_) {},
+                      openBuy: (_) {},
+                      createExportCubit: () => exportCubit,
+                      loadOnReady: true,
+                      openExportOnMount: true,
+                    ),
+                  ),
+                ),
+              ),
+              child: const Text('Open export history'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open export history'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExportTransactionsSheet), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 450));
+      verify(() => historyCubit.loadTxs()).called(1);
+    },
+  );
 }

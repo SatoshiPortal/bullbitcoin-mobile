@@ -87,12 +87,7 @@ class BackupSettingsView extends StatelessWidget {
                       (true, false, false) => copy.backupSettingsNotTested,
                     },
                     onOpen: () async {
-                      await RecoverBullFeature.open(
-                        context,
-                        hasStatus && state.lastEncryptedBackup == null
-                            ? RecoverBullFlow.secureVault
-                            : RecoverBullFlow.settings,
-                      );
+                      await BackupsNavigation.openEncryptedVault(context);
                       if (context.mounted) {
                         await context
                             .read<BackupSettingsCubit>()
@@ -108,17 +103,6 @@ class BackupSettingsView extends StatelessWidget {
                   labelsLabel: copy.backupSettingsLabelsButton,
                   transactionsLabel: copy.backupSettingsTransactionsTitle,
                   onBack: () => context.pop(),
-                  onTest:
-                      state.lastEncryptedBackup != null ||
-                          state.lastPhysicalBackup != null
-                      ? () => BackupsNavigation.verify(context)
-                      : null,
-                  onViewVaultKey: state.lastEncryptedBackup != null
-                      ? () => RecoverBullFeature.open(
-                          context,
-                          RecoverBullFlow.viewVaultKey,
-                        )
-                      : null,
                   onLabels: () => LabelEditor.open(context),
                   onTransactions: onExportTransactions,
                   metadata: openAutomatic == null

@@ -1,9 +1,9 @@
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullListRow, BullSwitch;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListTile;
 import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/wizard.dart';
 
 import 'test_branding.dart';
@@ -32,7 +32,7 @@ void main() {
       final toggle = find.descendant(
         of: find.ancestor(
           of: find.text(title),
-          matching: find.byType(ListTile),
+          matching: find.byType(BullListRow),
         ),
         matching: find.byType(BullSwitch),
       );
@@ -49,5 +49,12 @@ void main() {
         isNull,
       ),
     );
+  });
+
+  test('fresh Android seed_store_type bootstrap claim is not treated as prior preferences', () async {
+    SharedPreferences.setMockInitialValues({
+      'seed_store_type': '{"storageLibrary":"fss10"}',
+    });
+    expect(await WizardLocalDatasourceImpl().hasStoredPreferences(), isFalse);
   });
 }

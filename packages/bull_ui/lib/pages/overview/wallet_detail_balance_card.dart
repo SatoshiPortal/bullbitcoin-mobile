@@ -1,6 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show BullShapesX, Gap;
+import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
+
+import 'wallet_detail_scaffold.dart';
 
 class WalletDetailBalanceCard extends StatelessWidget {
   const WalletDetailBalanceCard({
@@ -13,7 +16,8 @@ class WalletDetailBalanceCard extends StatelessWidget {
     required this.fiatBalance,
     this.eyeToggle,
     this.syncingIndicator,
-  });
+  }) : _fieldManual = false,
+       identityLabel = null;
 
   const WalletDetailBalanceCard.localBitcoin({
     super.key,
@@ -24,9 +28,24 @@ class WalletDetailBalanceCard extends StatelessWidget {
     this.syncingIndicator,
   }) : isLiquid = false,
        signsLocally = true,
-       watchOnly = false;
+       watchOnly = false,
+       _fieldManual = false,
+       identityLabel = null;
 
-  final ImageProvider<Object> background;
+  const WalletDetailBalanceCard.fieldManual({
+    super.key,
+    required this.balanceText,
+    required this.fiatBalance,
+    this.identityLabel,
+  }) : _fieldManual = true,
+       background = null,
+       isLiquid = false,
+       signsLocally = false,
+       watchOnly = false,
+       eyeToggle = null,
+       syncingIndicator = null;
+
+  final ImageProvider<Object>? background;
   final bool isLiquid;
   final bool signsLocally;
   final bool watchOnly;
@@ -34,19 +53,56 @@ class WalletDetailBalanceCard extends StatelessWidget {
   final Widget fiatBalance;
   final Widget? eyeToggle;
   final Widget? syncingIndicator;
+  final bool _fieldManual;
+  final String? identityLabel;
 
   @override
   Widget build(BuildContext context) {
+    if (_fieldManual) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          walletDetailInset,
+          0,
+          walletDetailInset,
+          10,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (identityLabel case final identity?)
+              Text(
+                identity,
+                style: context.bullType.caption.copyWith(
+                  color: Color.lerp(
+                    context.bull.onSurfaceInkMuted,
+                    context.bull.onPrimary,
+                    .58,
+                  ),
+                ),
+              ),
+            const Gap(6),
+            balanceText,
+            fiatBalance,
+          ],
+        ),
+      );
+    }
+    final artwork = background;
     return Container(
       height: 185,
       decoration: BoxDecoration(
-        image: DecorationImage(
-          image: background,
-          fit: .cover,
-          colorFilter: watchOnly
-              ? ColorFilter.mode(context.theme.secondaryHeaderColor, .color)
-              : null,
-        ),
+        image: artwork == null
+            ? null
+            : DecorationImage(
+                image: artwork,
+                fit: .cover,
+                colorFilter: watchOnly
+                    ? ColorFilter.mode(
+                        context.theme.secondaryHeaderColor,
+                        .color,
+                      )
+                    : null,
+              ),
         border: Border(
           bottom: BorderSide(
             color: isLiquid && signsLocally

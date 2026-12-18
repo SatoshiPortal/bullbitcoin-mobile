@@ -27,8 +27,7 @@ import 'package:receive/testing.dart';
 import 'package:primitives/primitives.dart'
     show Network, BitcoinNetwork, LiquidNetwork;
 import 'package:bb_mobile/localizations.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullSegmented, BullReceiveSendButtons;
+import 'package:bull_ui/bull_ui.dart' show BullTabs, BullReceiveSendButtons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,10 +98,11 @@ void main() {
     final loc = AppLocalizations.of(
       tester.element(find.byType(ReceiveNetworkSelection)),
     );
-    final selector = tester.widget<BullSegmented>(find.byType(BullSegmented));
-    expect(selector.items, {loc.receiveLightning, loc.receiveLiquid});
-    expect(selector.initialValue, loc.receiveLightning);
-    expect(find.text(loc.receiveLightning), findsOneWidget);
+    final selector = tester.widget<BullTabs>(find.byType(BullTabs));
+    expect(selector.items, [loc.receiveLightning, loc.receiveLiquid]);
+    expect(selector.selected, loc.receiveLightning);
+    // Tabs draw their labels in caps.
+    expect(find.text(loc.receiveLightning.toUpperCase()), findsOneWidget);
     expect(
       primitives.NetworkCapabilities.supports(
         primitives.LiquidNetwork.regtest,
@@ -318,10 +318,8 @@ void main() {
       await tester.pumpAndSettle();
       final element = tester.element(find.byType(ReceiveNetworkSelection));
       final loc = AppLocalizations.of(element);
-      final selection = tester.widget<BullSegmented>(
-        find.byType(BullSegmented),
-      );
-      expect(selection.items, {loc.receiveBitcoin, loc.receiveLightning});
+      final selection = tester.widget<BullTabs>(find.byType(BullTabs));
+      expect(selection.items, [loc.receiveBitcoin, loc.receiveLightning]);
     });
   }
   for (final network in [
@@ -366,24 +364,22 @@ void main() {
         await tester.pumpAndSettle();
         // Inspect both the loading state and the prepared Home entry.
         final loadingModes = tester
-            .widgetList<BullSegmented>(find.byType(BullSegmented))
+            .widgetList<BullTabs>(find.byType(BullTabs))
             .map((w) => w.items)
             .toList();
         states.add(
           ReceiveState(type: ReceiveType.bitcoin, wallet: wallet(network)),
         );
         await tester.pumpAndSettle();
-        final selection = tester.widget<BullSegmented>(
-          find.byType(BullSegmented),
-        );
+        final selection = tester.widget<BullTabs>(find.byType(BullTabs));
         final loc = AppLocalizations.of(
           tester.element(find.byType(ReceiveScaffold)),
         );
-        expect(selection.items, {
+        expect(selection.items, [
           loc.receiveBitcoin,
           loc.receiveLightning,
           if (fromHome) loc.receiveLiquid,
-        });
+        ]);
         if (fromHome) expect(loadingModes, isEmpty);
         {
           // Lightning's settlement wallet must not change the entry's modes.
@@ -395,7 +391,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(
-            tester.widget<BullSegmented>(find.byType(BullSegmented)).items,
+            tester.widget<BullTabs>(find.byType(BullTabs)).items,
             selection.items,
           );
           states.add(
@@ -406,8 +402,8 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(
-            tester.widget<BullSegmented>(find.byType(BullSegmented)).items,
-            fromHome ? selection.items : {loc.receiveBitcoin},
+            tester.widget<BullTabs>(find.byType(BullTabs)).items,
+            fromHome ? selection.items : [loc.receiveBitcoin],
           );
         }
         await tester.pumpWidget(const SizedBox());

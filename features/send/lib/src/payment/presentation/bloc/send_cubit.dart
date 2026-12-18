@@ -197,6 +197,21 @@ class SendCubit extends Cubit<SendState>
   final PrepareInternalRecipientUsecase? _prepareInternalRecipientUsecase;
   final ReadSendPaymentAnimationsUsecase? _readPaymentAnimationsUsecase;
   int _internalRecipientGeneration = 0;
+
+  /// The own wallet chosen as the single recipient, and its address.
+  ({String walletId, String address})? _ownRecipient;
+
+  /// The own wallet the single recipient belongs to, while its address is
+  /// still the recipient; the source choice prefers another wallet.
+  String? get _recipientWalletId {
+    final own = _ownRecipient;
+    return own != null &&
+            !state.hasMultipleRecipients &&
+            own.address == state.copiedRawPaymentRequest
+        ? own.walletId
+        : null;
+  }
+
   final SendMode mode;
   bool get isSpMode => mode is SendModeSp;
   int? get preparedMaxAmountSat {
@@ -883,6 +898,39 @@ class SendCubit extends Cubit<SendState>
           loadingBestWallet: false,
         ),
       );
+    }
+  }
+
+  /// "Send to one of my wallets": a new address of [walletId] becomes the
+  /// recipient. Any wallet may pay it; another one is preferred by default.
+  Future<void> sendToOwnWallet(String walletId) async {
+    final prepare = _prepareInternalRecipientUsecase;
+    if (prepare == null ||
+        state.step != SendStep.address ||
+        isSpMode ||
+        state.loadingBestWallet) {
+      return;
+    }
+    final inputGeneration = _paymentRequestInputGeneration;
+    emit(state.copyWith(loadingBestWallet: true, failure: null));
+    final result = await prepare.nextAddress(
+      walletId: walletId,
+      wallets: state.wallets,
+    );
+    // A recipient typed, pasted or scanned meanwhile wins: it started a new
+    // input, which already owns the loading state.
+    if (isClosed || inputGeneration != _paymentRequestInputGeneration) return;
+    if (state.step != SendStep.address) {
+      emit(state.copyWith(loadingBestWallet: false));
+      return;
+    }
+    switch (result) {
+      case Err(:final failure):
+        emit(state.copyWith(loadingBestWallet: false, failure: failure));
+      case Ok(:final value):
+        _ownRecipient = (walletId: walletId, address: value);
+        emit(state.copyWith(loadingBestWallet: false));
+        await onChangedText(value);
     }
   }
 
@@ -1606,6 +1654,7 @@ class SendCubit extends Cubit<SendState>
               ? state.totalFixedRecipientAmountSat
               : state.lnurlPayLimits?.fixedAmountSat ??
                     paymentRequest.amountSat,
+          recipientWalletId: _recipientWalletId,
         );
         switch (selection) {
           case Ok(:final value):
@@ -2382,6 +2431,7 @@ class SendCubit extends Cubit<SendState>
           amountSat: state.usesRecipientList
               ? state.totalFixedRecipientAmountSat
               : state.inputAmountSat,
+          recipientWalletId: _recipientWalletId,
         );
         if (selection case Ok(:final value)) {
           await _setSelectedWallet(value, manual: false);

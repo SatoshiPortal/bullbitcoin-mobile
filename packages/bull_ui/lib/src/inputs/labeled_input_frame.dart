@@ -47,7 +47,7 @@ class LabeledInputFrame extends StatelessWidget {
         const Gap(8),
         Container(
           decoration: BoxDecoration(
-            color: colors.surface,
+            color: colors.cardBackground,
             borderRadius: BorderRadius.circular(context.bullShapes.card),
             border: Border.all(color: colors.border, width: 0.69),
             boxShadow: [

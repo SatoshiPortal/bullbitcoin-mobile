@@ -124,7 +124,7 @@
   "@settingsExchangeSettingsTitle": {
     "description": "Title for the exchange settings section in the settings menu"
   },
-  "settingsSecurityPinTitle": "Security PIN",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
@@ -367,7 +367,7 @@
   "settingsSecretToolsSection": "Gupt upkaran",
   "settingsSecuritySection": "Suraksha",
   "settingsServersSection": "Server",
-  "amountInputTitle": "Rakam darj karne ka default tareeqa",
+  "amountInputTitle": "Rakam entry",
   "settingsAppTitle": "App",
   "settingsWalletTitle": "Wallet",
   "bitcoinSettingsElectrumServerTitle": "Electrum servers",

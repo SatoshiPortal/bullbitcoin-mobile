@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,13 +48,13 @@ void main() {
         ),
       );
 
-      final checkbox = find.bySemanticsLabel('Backup monitoring');
+      final toggle = find.bySemanticsLabel('Backup monitoring');
       expect(
-        tester.getSemantics(checkbox),
+        tester.getSemantics(toggle),
         matchesSemantics(
           label: 'Backup monitoring',
-          hasCheckedState: true,
-          isChecked: true,
+          hasToggledState: true,
+          isToggled: true,
           hasEnabledState: true,
           isEnabled: true,
           isFocusable: true,
@@ -61,7 +62,7 @@ void main() {
           hasFocusAction: true,
         ),
       );
-      await tester.tap(checkbox);
+      await tester.tap(find.byType(BullSwitch));
       expect(monitoring, isFalse);
       await tester.tap(find.bySemanticsLabel('Learn more'));
       expect(openedHelp, isTrue);

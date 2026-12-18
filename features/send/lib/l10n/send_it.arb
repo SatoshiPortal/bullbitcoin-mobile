@@ -218,7 +218,6 @@
   "txDetailsFeeDetails": "Dettaglio delle commissioni",
   "txDetailsTotalFees": "Commissioni totali",
   "txDetailsFeeExplanation": "Le commissioni indicate si riferiscono a questo pagamento.",
-  "txDetailsLockupNetworkFee": "Commissione di rete del blocco",
   "transactionLabelReceiveNetworkFee": "Commissione di rete per la ricezione",
   "transactionLabelServerNetworkFees": "Commissioni di rete del server",
   "transactionDetailLabelTransferFee": "Commissione di swap",
@@ -234,5 +233,14 @@
   "sendReviewTotalOutputs": "Totale delle uscite",
   "sendReviewInput": "Input {number}",
   "sendReviewOutput": "Output {number}",
-  "sendReviewChange": "Resto"
+  "sendReviewChange": "Resto",
+  "sendToOneOfMyWallets": "Invia a uno dei miei wallet",
+  "sendAdvancedSettingsSummary": "Commissione di rete, Replace-by-fee, più destinatari, monete",
+  "sendAdvancedSettingsSummaryAmount": "Commissione di rete, Replace-by-fee, monete",
+  "sendMultipleRecipientsCaption": "Paga più indirizzi in una sola transazione",
+  "sendCoinsInsteadCaption": "Scegli le monete da spendere",
+  "sendUseThisFee": "Usa questa commissione",
+  "sendAvailableAmount": "{amount} disponibili",
+  "sendToRecipient": "A {recipient}",
+  "sendNext": "Avanti"
 }

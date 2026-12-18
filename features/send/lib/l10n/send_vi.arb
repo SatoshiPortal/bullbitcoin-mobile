@@ -177,7 +177,6 @@
   "txDetailsFeeDetails": "Chi tiết phí",
   "txDetailsTotalFees": "Tổng phí",
   "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
-  "txDetailsLockupNetworkFee": "Phí mạng khóa tiền",
   "transactionLabelReceiveNetworkFee": "Phí mạng nhận",
   "transactionLabelServerNetworkFees": "Phí mạng của máy chủ",
   "transactionDetailLabelTransferFee": "Phí swap",
@@ -193,5 +192,14 @@
   "sendReviewTotalOutputs": "Tổng đầu ra",
   "sendReviewInput": "Đầu vào {number}",
   "sendReviewOutput": "Đầu ra {number}",
-  "sendReviewChange": "Tiền thừa"
+  "sendReviewChange": "Tiền thừa",
+  "sendToOneOfMyWallets": "Gửi đến một ví của tôi",
+  "sendAdvancedSettingsSummary": "Phí mạng, Replace-by-fee, nhiều người nhận, coin",
+  "sendAdvancedSettingsSummaryAmount": "Phí mạng, Replace-by-fee, coin",
+  "sendMultipleRecipientsCaption": "Thanh toán cho nhiều địa chỉ trong một giao dịch",
+  "sendCoinsInsteadCaption": "Chọn coin để chi",
+  "sendUseThisFee": "Dùng mức phí này",
+  "sendAvailableAmount": "{amount} khả dụng",
+  "sendToRecipient": "Đến {recipient}",
+  "sendNext": "Tiếp"
 }

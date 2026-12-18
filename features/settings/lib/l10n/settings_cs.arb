@@ -119,7 +119,7 @@
   "@settingsScreenTitle": {
     "description": "The title of the settings screen"
   },
-  "settingsSecurityPinTitle": "Bezpečnostní Pin",
+  "settingsSecurityPinTitle": "PIN",
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
@@ -336,7 +336,7 @@
   "settingsSecretToolsSection": "Tajné nástroje",
   "settingsSecuritySection": "Zabezpečení",
   "settingsServersSection": "Servery",
-  "amountInputTitle": "Výchozí zadávání částek",
+  "amountInputTitle": "Zadávání částek",
   "settingsAppTitle": "Aplikace",
   "settingsWalletTitle": "Peněženka",
   "bitcoinSettingsElectrumServerTitle": "Servery Electrum",

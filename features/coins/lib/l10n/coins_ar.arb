@@ -107,19 +107,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "المبلغ: من الأعلى إلى الأدنى",
+  "coinsSort": "الترتيب",
+  "coinsSortAmountDesc": "الأكبر",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "المبلغ: من الأدنى إلى الأعلى",
+  "coinsSortAmountAsc": "الأصغر",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "التاريخ: الأحدث",
+  "coinsSortDateNew": "الأحدث",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "التاريخ: الأقدم",
+  "coinsSortDateOld": "الأقدم",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -139,7 +140,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "حالة التجميد",
+  "coinsFrozenStatus": "الحالة",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -201,7 +202,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "تبقى العملات المجمّدة في محفظتك لكنها مستبعدة من الإنفاق حتى تلغي تجميدها.",
+  "coinsFreezeConfirmBody": "لا تُستخدم العملات المجمّدة عند الإرسال. يمكنك إلغاء التجميد في أي وقت.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -260,9 +261,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "اسحب عملة للتجميد · اضغط مطولًا للتحديد",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "اضغط على العملات لتحديدها، ثم اختر إجراءً",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "تعذّر تحميل عملاتك. اسحب للأسفل للتحديث والمحاولة مرة أخرى.",
   "@coinsErrorLoadFailed": {

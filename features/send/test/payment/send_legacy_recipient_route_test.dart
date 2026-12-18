@@ -107,7 +107,7 @@ void main() {
   /// Multiple recipients lives in Advanced settings: open it and return the
   /// switch that is off and enabled, or nothing when it is unavailable.
   Future<Finder> openMultipleSwitch(WidgetTester tester) async {
-    await tester.tap(find.byType(BullSettingsEntryTile));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
     await tester.pumpAndSettle();
     return find.byWidgetPredicate(
       (widget) =>
@@ -134,15 +134,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(BullButton, 'Recipient'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is BullButton && w.label == 'Recipient',
+        ),
+      );
       await tester.pumpAndSettle();
       verify(() => cubit.addRecipient()).called(1);
 
-      await tester.tap(find.widgetWithText(BullButton, 'My wallet'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is BullButton && w.label == 'My wallet',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Send to my wallet'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.widgetWithText(ListTile, 'Fixture wallet'));
+      // The shared `s-mywallet` picker, as in Send and Sweep.
+      await tester.tap(find.widgetWithText(BullListRow, 'Fixture wallet'));
       await tester.pumpAndSettle();
       verify(() => cubit.addInternalRecipient(wallet.id)).called(1);
       expect(tester.takeException(), isNull);
@@ -154,7 +163,7 @@ void main() {
     (tester) async {
       final cubit = await pump(tester, request: raw);
       expect(find.byType(SendAddressView), findsNothing);
-      await tester.tap(find.byType(BullSettingsEntryTile));
+      await tester.tap(find.bySemanticsLabel('Advanced settings'));
       await tester.pumpAndSettle();
       final toggle = find.byWidgetPredicate(
         (widget) =>
@@ -188,7 +197,9 @@ void main() {
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Clear this payment request?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(BullButton, 'Clear'));
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is BullButton && w.label == 'Clear'),
+      );
       await tester.pumpAndSettle();
 
       verify(() => cubit.onChangedText('')).called(1);
@@ -201,7 +212,9 @@ void main() {
 
       await tester.tap(await openMultipleSwitch(tester));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(BullButton, 'Cancel'));
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is BullButton && w.label == 'Cancel'),
+      );
       await tester.pumpAndSettle();
 
       verifyNever(() => cubit.onChangedText(any()));

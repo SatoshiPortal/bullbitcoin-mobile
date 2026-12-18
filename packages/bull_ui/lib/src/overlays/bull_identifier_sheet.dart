@@ -20,6 +20,9 @@ final class BullIdentifierSheet extends StatelessWidget {
   final VoidCallback? onShare;
   final bool splitTransactionId;
 
+  /// Closes the sheet once Copy has put the value on the clipboard.
+  final bool closeOnCopy;
+
   const BullIdentifierSheet({
     super.key,
     required this.title,
@@ -31,6 +34,7 @@ final class BullIdentifierSheet extends StatelessWidget {
     this.shareLabel,
     this.onShare,
     this.splitTransactionId = false,
+    this.closeOnCopy = false,
   }) : assert((explorerLabel == null) == (onExplorer == null)),
        assert((shareLabel == null) == (onShare == null));
 
@@ -92,7 +96,12 @@ final class BullIdentifierSheet extends StatelessWidget {
       footer: BullActionStack(
         primary: BullStackAction(
           label: copyLabel,
-          onPressed: () => copyWithFeedback(context, value, copiedMessage),
+          onPressed: () {
+            // The copied message lives on the root overlay, so it outlasts
+            // the sheet.
+            copyWithFeedback(context, value, copiedMessage);
+            if (closeOnCopy) Navigator.of(context).pop();
+          },
           icon: Icons.copy_outlined,
         ),
         secondary: [

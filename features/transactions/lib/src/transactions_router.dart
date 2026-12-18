@@ -6,7 +6,6 @@ import 'package:transactions/src/presentation/blocs/transaction_status/transacti
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transaction_payment_status_data.dart';
 import 'package:transactions/src/widgets/settlement_sync_poller.dart';
-import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/views/transaction_details_view.dart';
 import 'package:transactions/src/views/transactions_view.dart';
 import 'package:get_it/get_it.dart';
@@ -69,7 +68,7 @@ class TransactionsRouter {
           // final filterParam = state.uri.queryParameters['filter'];
           return scope(
             BlocProvider(
-              create: (context) => locator<TransactionsCubit>()..loadTxs(),
+              create: (context) => locator<TransactionsCubit>(),
               child: _history(),
             ),
           );
@@ -80,27 +79,33 @@ class TransactionsRouter {
     name: TransactionsRoute.exchangeTransactions.name,
     path: TransactionsRoute.exchangeTransactions.path,
     builder: (context, state) => BlocProvider(
-      create: (context) => locator<TransactionsCubit>(param2: true)..loadTxs(),
+      create: (context) => locator<TransactionsCubit>(param2: true),
       child: _history(),
     ),
   );
 
-  TransactionsView _history() => TransactionsView(
+  TransactionsView _history({bool openExport = false}) => TransactionsView(
     refreshWallets: actions.refreshWallets,
     openReceive: actions.openReceive,
     openBuy: actions.openBuy,
+    loadOnReady: true,
+    openExportOnMount: openExport,
+    createExportCubit: openExport
+        ? () => locator<ExportTransactionsCubit>()
+        : null,
   );
 
-  GoRoute get exportTransactionsRoute => GoRoute(
-    name: TransactionsRoute.exportTransactions.name,
-    path: TransactionsRoute.exportTransactions.path,
-    builder: (context, state) {
-      return BlocProvider(
-        create: (context) => locator<ExportTransactionsCubit>(),
-        child: const ExportTransactionsView(),
+  GoRoute exportTransactionsRoute({required Widget Function(Widget) scope}) =>
+      GoRoute(
+        name: TransactionsRoute.exportTransactions.name,
+        path: TransactionsRoute.exportTransactions.path,
+        builder: (context, state) => scope(
+          BlocProvider(
+            create: (context) => locator<TransactionsCubit>(),
+            child: _history(openExport: true),
+          ),
+        ),
       );
-    },
-  );
 
   List<GoRoute> get transactionDetailsRoutes => [
     GoRoute(

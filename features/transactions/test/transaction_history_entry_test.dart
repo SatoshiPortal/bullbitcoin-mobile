@@ -9,6 +9,7 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart' show TransactionsRoute;
+import 'package:transactions/src/data/mappers/wallet_transaction_mapper.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
 import 'package:transactions/testing.dart';
 
@@ -36,6 +37,7 @@ Future<void> _pump(
   WidgetTester tester,
   Transaction transaction, {
   bool flat = false,
+  bool walletScoped = true,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
@@ -55,7 +57,7 @@ Future<void> _pump(
         body: TransactionHistoryEntry(
           transaction,
           onDetailsClosed: () {},
-          walletScoped: true,
+          walletScoped: walletScoped,
           flat: flat,
         ),
       ),
@@ -81,11 +83,77 @@ void main() {
           ),
         ),
         flat: true,
+        walletScoped: false,
       );
       await tester.pumpAndSettle();
       expect(find.text(visible), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
     }
+  });
+
+  Transaction mappedPayment(
+    Network network, {
+    required bool incoming,
+    bool toSelf = false,
+  }) => Transaction(
+    walletTransaction: WalletTransactionMapper.toEntity(
+      WalletTransactionModel(
+        txId: 'payment',
+        isIncoming: incoming,
+        isToSelf: toSelf,
+        amountSat: 75000,
+        feeSat: 100,
+        vsize: 150,
+        inputs: const [],
+        outputs: const [],
+        network: network,
+        isRbf: false,
+      ),
+      walletId: 'w1',
+      inputs: const [],
+      outputs: const [],
+      isRbf: false,
+    ),
+  );
+
+  for (final network in <Network>[
+    BitcoinNetwork.mainnet,
+    LiquidNetwork.mainnet,
+  ]) {
+    for (final (label, incoming, toSelf) in [
+      ('incoming', true, false),
+      ('outgoing', false, false),
+      ('self-send', false, true),
+    ]) {
+      testWidgets('flat $network $label uses direction for sign and color', (
+        tester,
+      ) async {
+        final tx = mappedPayment(network, incoming: incoming, toSelf: toSelf);
+        expect(tx.walletListAmountSat, 75000);
+        await _pump(tester, tx, flat: true);
+
+        final amount = find.textContaining('75,000 sats');
+        expect(amount, findsOneWidget);
+        final text = tester.widget<Text>(amount);
+        expect(text.data, incoming ? '+75,000 sats' : '−75,000 sats');
+        final colors = tester.element(amount).bull;
+        expect(text.style?.color, incoming ? colors.success : colors.text);
+      });
+    }
+  }
+
+  testWidgets('unscoped History keeps its original row and magnitude', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      mappedPayment(BitcoinNetwork.mainnet, incoming: false),
+      walletScoped: false,
+    );
+    expect(find.byType(BullTransactionListItem), findsOneWidget);
+    expect(find.text('75,000 sats'), findsOneWidget);
+    expect(find.text('−75,000 sats'), findsNothing);
+    expect(find.text('+75,000 sats'), findsNothing);
   });
 
   final swap = Swap.chain(

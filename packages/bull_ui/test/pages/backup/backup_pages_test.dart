@@ -147,4 +147,41 @@ void main() {
       await checkTargets(tester);
     },
   );
+
+  _semanticsTest('encrypted vault hub exposes all four vault actions', (
+    tester,
+  ) async {
+    final actions = <String>[];
+    await pump(
+      tester,
+      EncryptedVaultPage(
+        title: 'Encrypted vault',
+        description: 'Anonymous backup with strong encryption.',
+        status: 'Not tested',
+        startBackupLabel: 'Create Vault',
+        testLabel: 'Test Vault',
+        vaultKeyLabel: 'Show Vault Key',
+        settingsLabel: 'Key Server',
+        onBack: () => actions.add('back'),
+        onStartBackup: () => actions.add('create'),
+        onTest: () => actions.add('test'),
+        onViewVaultKey: () => actions.add('key'),
+        onOpenSettings: () => actions.add('server'),
+      ),
+    );
+    final rowYs = [
+      tester.getCenter(find.text('Create Vault')).dy,
+      tester.getCenter(find.text('Test Vault')).dy,
+      tester.getCenter(find.text('Show Vault Key')).dy,
+      tester.getCenter(find.text('Key Server')).dy,
+    ];
+    expect(rowYs, orderedEquals([...rowYs]..sort()));
+    await tester.tap(find.bySemanticsLabel('Create Vault'));
+    await tester.tap(find.bySemanticsLabel('Test Vault'));
+    await tester.tap(find.bySemanticsLabel('Show Vault Key'));
+    await tester.tap(find.bySemanticsLabel('Key Server'));
+    await tester.tap(find.byTooltip('Back'));
+    expect(actions, ['create', 'test', 'key', 'server', 'back']);
+    await checkTargets(tester);
+  });
 }

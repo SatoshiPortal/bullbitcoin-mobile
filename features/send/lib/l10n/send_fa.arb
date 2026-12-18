@@ -518,7 +518,6 @@
   "txDetailsFeeDetails": "جزئیات کارمزد",
   "txDetailsTotalFees": "مجموع هزینه ها",
   "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
-  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
   "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
   "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
   "transactionDetailLabelTransferFee": "هزینه مبادله",
@@ -534,5 +533,14 @@
   "sendReviewTotalOutputs": "مجموع خروجی‌ها",
   "sendReviewInput": "ورودی {number}",
   "sendReviewOutput": "خروجی {number}",
-  "sendReviewChange": "باقی‌مانده"
+  "sendReviewChange": "باقی‌مانده",
+  "sendToOneOfMyWallets": "ارسال به یکی از کیف‌پول‌های من",
+  "sendAdvancedSettingsSummary": "کارمزد شبکه، Replace-by-fee، چند گیرنده، کوین‌ها",
+  "sendAdvancedSettingsSummaryAmount": "کارمزد شبکه، Replace-by-fee، کوین‌ها",
+  "sendMultipleRecipientsCaption": "پرداخت به چند آدرس در یک تراکنش",
+  "sendCoinsInsteadCaption": "کوین‌های خرج‌شدنی را انتخاب کنید",
+  "sendUseThisFee": "استفاده از این کارمزد",
+  "sendAvailableAmount": "{amount} موجود",
+  "sendToRecipient": "به {recipient}",
+  "sendNext": "بعدی"
 }

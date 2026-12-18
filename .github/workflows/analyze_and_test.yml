@@ -28,8 +28,8 @@ permissions:
 # crates + Flutter SDK + Linux GTK app + integration tests), so don't run stale
 # commits to completion when newer ones are pushed.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('{0}-dispatch-{1}', github.workflow, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.event_name, github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # After the prechecks, x64 code generation and arm64 integration run in
 # parallel. All x64 test jobs consume the generated output of their own run.
@@ -186,6 +186,8 @@ jobs:
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
+        with:
+          cargo-cache: 'true'
 
       - name: Select impacted unit test packages
         id: unit-tests
@@ -221,14 +223,19 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          # Match the build_runner cache's source suffixes, and let Git
-          # exclude tracked files. Dart and Cargo intermediates stay here.
+          # Match build_runner outputs plus gen-l10n and novlang_bridge outputs
+          # so artifact consumers skip both build_runner and make translations.
           git ls-files --others --ignored --exclude-standard -z -- \
             '*.g.dart' '*.freezed.dart' '*.drift.dart' '*.mocks.dart' \
             '*.gen.dart' '*.gr.dart' '*.config.dart' \
+            'lib/generated/l10n/**' 'lib/generated/novlang/**' \
+            'features/*/lib/generated/l10n/**' 'features/*/lib/generated/novlang/**' \
+            'packages/*/lib/generated/l10n/**' 'packages/*/lib/generated/novlang/**' \
             ':(exclude,glob)**/.dart_tool/**' ':(exclude,glob)**/build/**' \
             > "$RUNNER_TEMP/flutter-codegen-files"
           test -s "$RUNNER_TEMP/flutter-codegen-files"
+          test -f lib/generated/l10n/localization.dart
+          compgen -G 'lib/generated/novlang/*.dart' >/dev/null
           # Preserve the hook records and libraries at their original paths.
           native_files=(
             .dart_tool/hooks_runner/*/*/*.json
@@ -239,6 +246,7 @@ jobs:
           )
           test "${#native_files[@]}" -gt 0
           printf '%s\0' "${native_files[@]}" >> "$RUNNER_TEMP/flutter-codegen-files"
+          python3 tools/verify_packed_native_assets.py --manifest "$RUNNER_TEMP/flutter-codegen-files"
           tar --format=pax -czf "$RUNNER_TEMP/flutter-codegen.tar.gz" \
             --null -T "$RUNNER_TEMP/flutter-codegen-files"
 
@@ -395,9 +403,9 @@ jobs:
           TRACE_ACCESS_SHARD: ${{ matrix.package == 'access' && '1' || '0' }}
           TRACE_ACCESS_HOOKS: '1'
           TEST_PACKAGES: ${{ matrix.package }}
-        # FVM adds its SDK directory to PATH for each nested invocation.
-        # Keep Access aligned with the single FVM invocation in prepare-x64.
-        run: ACCESS_UNIT_TEST_PATH="$PATH" make unit-test TEST_RUN_MULTIVIEW=0 TEST_TOTAL_SHARDS=${{ matrix.shards }} TEST_SHARD_INDEX=${{ matrix.shard }}
+        # Make captures UNIT_TEST_HOST_PATH before launching the outer FVM/Melos runner.
+        # Keep every unit-test member aligned with the single FVM invocation in prepare-x64.
+        run: make unit-test TEST_RUN_MULTIVIEW=0 TEST_TOTAL_SHARDS=${{ matrix.shards }} TEST_SHARD_INDEX=${{ matrix.shard }}
 
   unit-multiview:
     needs: prepare-x64
@@ -479,15 +487,43 @@ jobs:
       - name: Coins and prices on isolated local regtest
         run: bash tools/local_regtest_integration.sh
 
+      - name: Restore Payjoin fixture binaries
+        id: payjoin-fixtures-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/payjoin-mailrooms-bin
+            ${{ runner.temp }}/payjoin-peer
+          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
+
+      - name: Build missing Payjoin fixture binaries
+        run: |
+          set -euo pipefail
+          mailrooms_bin="$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms"
+          if [[ ! -x "$mailrooms_bin" ]]; then
+            mkdir -p "$RUNNER_TEMP/payjoin-mailrooms-bin"
+            CARGO_TARGET_DIR="$RUNNER_TEMP/payjoin-mailrooms" \
+              cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml
+            cp "$RUNNER_TEMP/payjoin-mailrooms/debug/bull-regtest-mailrooms" "$mailrooms_bin"
+          fi
+          if [[ ! -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]; then
+            tools/local_payjoin_mailrooms/build-peer.sh "$RUNNER_TEMP/payjoin-peer"
+          fi
+
+      - name: Save Payjoin fixture binaries on develop
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && steps.payjoin-fixtures-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/payjoin-mailrooms-bin
+            ${{ runner.temp }}/payjoin-peer
+          key: ${{ steps.payjoin-fixtures-cache.outputs.cache-primary-key }}
+
       - name: Payjoin on isolated local regtest
         run: |
-          export CARGO_TARGET_DIR="$RUNNER_TEMP/payjoin-mailrooms"
-          cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml
-          tools/local_payjoin_mailrooms/build-peer.sh "$RUNNER_TEMP/payjoin-peer"
           tools/local_payjoin_integration.sh --pull-images
-          export BULL_PAYJOIN_MAILROOMS="$CARGO_TARGET_DIR/debug/bull-regtest-mailrooms"
+          export BULL_PAYJOIN_MAILROOMS="$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms"
           export BULL_PAYJOIN_TEST_PEER="$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli"
-          unset CARGO_TARGET_DIR
           tools/local_payjoin_integration.sh
 
   ci:

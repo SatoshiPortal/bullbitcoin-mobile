@@ -33,7 +33,10 @@ class OngoingSwapsWidget extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: flat ? 0 : 16,
+            vertical: 10,
+          ),
 
           child: Row(
             children: [
@@ -65,7 +68,7 @@ class OngoingSwapsWidget extends StatelessWidget {
         ),
 
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: flat ? 0 : 16, vertical: 8),
           child: BullText(
             context.loc.transactionListOngoingTransfersDescription,
             style: context.bullType.label

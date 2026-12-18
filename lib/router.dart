@@ -110,6 +110,8 @@ class AppRouter {
           label: SettingsLocalizations.of(context).onboardingBullBitcoin,
           onActivated: () => Settings.toggleSuperuserFromLogo(context),
         ),
+        onLogoRemainingTaps: (remaining) =>
+            Settings.notifySuperuserCountdown(context, remaining),
       ),
     ),
   );

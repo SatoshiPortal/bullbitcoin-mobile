@@ -88,7 +88,7 @@
   "receivePayjoinOn": "Payjoin activado",
   "receivePayjoinSettings": "Ajustes de Payjoin",
   "receiveArrivesAsLiquid": "Se recibe en L-BTC en la red Liquid.",
-  "receiveEnlargeQr": "Ampliar el código QR",
+  "receiveQrCode": "Código QR",
   "receiveLimits": "Mín. {min} sats · Máx. {max} sats",
   "receiveBelowMinimum": "Introduce al menos {min} sats",
   "receiveAboveMaximum": "Introduce como máximo {max} sats",
@@ -100,5 +100,18 @@
   "receiveHighProviderFeeWarningDescription": "El proveedor de intercambio cobra el {feePercent}% del monto, más de lo habitual.",
   "receiveHighFeeWarning": "Advertencia de comisión alta",
   "receiveHighFeeWarningDescription": "La comisión total es el {feePercent}% del monto que recibes",
-  "receiveShowInvoiceAnyway": "Mostrar la factura de todos modos"
+  "receiveShowInvoiceAnyway": "Mostrar la factura de todos modos",
+  "receiveMoreOptions": "Más opciones",
+  "detailsShare": "Compartir",
+  "detailsViewInExplorer": "Ver en explorador",
+  "receiveCopyAddress": "Copiar dirección",
+  "receiveCopyInvoice": "Copiar factura",
+  "receiveAmountPrompt": "¿Cuánto quieres recibir?",
+  "receiveAddressNumber": "Dirección n.º {index}",
+  "receiveFewerOptions": "Menos opciones",
+  "receiveEdit": "Editar",
+  "receiveSwapId": "ID del swap",
+  "receiveAddAmount": "Añadir un monto",
+  "receiveRequestAmount": "Solicitar un monto",
+  "receiveDone": "Listo"
 }

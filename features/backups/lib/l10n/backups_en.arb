@@ -335,5 +335,21 @@
   "backupSettingsTransactionsTitle": "Transactions",
   "@backupSettingsTransactionsTitle": {
     "description": "Title of the CSV transaction export row"
+  },
+  "encryptedVaultCreateButton": "Create Vault",
+  "@encryptedVaultCreateButton": {
+    "description": "Primary action button to create an encrypted vault backup"
+  },
+  "encryptedVaultTestButton": "Test Vault",
+  "@encryptedVaultTestButton": {
+    "description": "Action row to test an existing encrypted vault backup"
+  },
+  "encryptedVaultShowKeyButton": "Show Vault Key",
+  "@encryptedVaultShowKeyButton": {
+    "description": "Action row to view the decryption key of an encrypted vault"
+  },
+  "encryptedVaultKeyServerButton": "Key Server",
+  "@encryptedVaultKeyServerButton": {
+    "description": "Action row to open RecoverBull key server settings"
   }
 }

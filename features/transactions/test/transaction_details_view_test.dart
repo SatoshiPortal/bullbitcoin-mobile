@@ -2174,6 +2174,56 @@ void main() {
     }
   }
 
+  testWidgets('a busy Details chrome keeps the Status title line', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      size: const Size(336, 696),
+      safeInsets: const EdgeInsets.only(top: 28, bottom: 16),
+      detailsState: TransactionDetailsState(
+        transaction: Transaction(
+          walletTransaction: walletTx('tx', confirmed: true),
+        ),
+        retryingSwap: true,
+      ),
+    );
+    final bar = find.byType(BullTopBar);
+    final statusHeader = tester.getRect(bar);
+    final statusTitleCenter = tester.getCenter(
+      find.descendant(of: bar, matching: _barTitle('Send')),
+    );
+    final statusClose = tester.getRect(find.byTooltip('Close'));
+
+    await tester.tap(button('Details'));
+    await tester.pump();
+    final strip = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(BullFadingLinearProgress),
+    );
+    expect(strip, findsOneWidget);
+    final back = tester.getRect(find.byTooltip('Back'));
+    expect(back.size, statusClose.size);
+    expect(
+      back.center.dy,
+      closeTo(statusClose.center.dy, 0.5),
+      reason: 'the busy strip must not push the bar controls down',
+    );
+    expect(
+      tester
+          .getCenter(find.descendant(of: bar, matching: _barTitle('Sent')))
+          .dy,
+      closeTo(statusTitleCenter.dy, 0.5),
+      reason: 'the busy strip must not move the title off the Status line',
+    );
+    expect(
+      tester.getRect(strip).top,
+      greaterThanOrEqualTo(statusHeader.bottom),
+      reason: 'the strip paints under the toolbar band, not inside it',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the initial Status loader keeps the resolved Close geometry', (
     tester,
   ) async {

@@ -1,6 +1,7 @@
 import 'package:bull_ui/src/data_display/bull_date_locale.dart';
-import 'package:bull_ui/src/data_display/bull_text.dart';
 import 'package:bull_ui/src/data_display/bull_section_header.dart';
+import 'package:bull_ui/src/data_display/bull_text.dart';
+import 'package:bull_ui/src/feedback/bull_shimmer.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
@@ -80,20 +81,11 @@ class BullTransactionsByDayList<T> extends StatelessWidget {
       );
     } else if (itemsByDay == null) {
       return _wrapPlaceholder(
-        Center(
-          child: Column(
-            children: [
-              const Gap(16),
-              BullText(
-                loadingMessage,
-                maxLines: 2,
-                textAlign: .center,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.onSurface,
-                ),
-              ),
-            ],
-          ),
+        Semantics(
+          container: true,
+          liveRegion: true,
+          label: loadingMessage,
+          child: const ExcludeSemantics(child: BullTransactionListShimmer()),
         ),
       );
     } else if (itemsByDay!.isEmpty && header == null) {

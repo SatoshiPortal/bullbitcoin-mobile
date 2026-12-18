@@ -1,89 +1,102 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../settings/settings_list_page.dart';
+
 class LabelsPage extends StatelessWidget {
   const LabelsPage({
     super.key,
     required this.title,
-    required this.heading,
+    this.heading,
     required this.description,
     required this.importLabel,
     required this.exportLabel,
     required this.onBack,
+    this.importSubtitle,
+    this.exportSubtitle,
     this.onImport,
     this.onExport,
     this.loading = false,
   });
 
   final String title;
-  final String heading;
+  final String? heading;
   final String description;
   final String importLabel;
   final String exportLabel;
+  final String? importSubtitle;
+  final String? exportSubtitle;
   final VoidCallback onBack;
   final VoidCallback? onImport;
   final VoidCallback? onExport;
   final bool loading;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      forceMaterialTransparency: true,
-      automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(onBack: onBack, title: title),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          height: 3,
-          trigger: loading,
-          backgroundColor: context.bull.onPrimary,
-          foregroundColor: context.bull.primary,
-        ),
-      ),
-    ),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullScaffold(
+      appBar: SettingsPageBar(title: title, onBack: onBack),
+      body: SafeArea(
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            const Gap(20),
-            Semantics(
-              header: true,
-              child: BullText(
-                heading,
-                style: context.bullType.subtitle.copyWith(
-                  fontWeight: FontWeight.w700,
+            BullFadingLinearProgress(
+              height: 3,
+              trigger: loading,
+              backgroundColor: colors.transparent,
+              foregroundColor: colors.primary,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.md,
                 ),
-                textAlign: .center,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    if (heading case final text? when text.isNotEmpty) ...[
+                      Semantics(
+                        header: true,
+                        child: BullText(
+                          text,
+                          style: context.bullType.subtitle.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const Gap(BullSpacing.sm),
+                    ],
+                    BullText(
+                      description,
+                      style: context.bullType.body.copyWith(
+                        color: colors.textMuted,
+                      ),
+                    ),
+                    const Gap(BullSpacing.lg),
+                    BullListGroup(
+                      children: [
+                        SettingsListRow(
+                          icon: Icons.file_upload_outlined,
+                          title: importLabel,
+                          subtitle: importSubtitle,
+                          onTap: loading ? null : onImport,
+                        ),
+                        SettingsListRow(
+                          icon: Icons.file_download_outlined,
+                          title: exportLabel,
+                          subtitle: exportSubtitle,
+                          onTap: loading ? null : onExport,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const Gap(16),
-            BullText(
-              description,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: .center,
-            ),
-            const Spacer(),
-            BullButton.secondary(
-              label: importLabel,
-              onPressed: loading ? null : onImport,
-              iconData: Icons.file_upload,
-              iconFirst: true,
-            ),
-            const Gap(12),
-            BullButton.secondary(
-              label: exportLabel,
-              onPressed: loading ? null : onExport,
-              iconData: Icons.file_download,
-              iconFirst: true,
-            ),
-            const Gap(20),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

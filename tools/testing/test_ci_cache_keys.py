@@ -1,0 +1,242 @@
+from __future__ import annotations
+
+import importlib.util
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ACTION_YML = ROOT / ".github" / "actions" / "flutter-setup" / "action.yml"
+WARMER_YML = ROOT / ".github" / "workflows" / "cache-warmer.yml"
+ANALYZE_YML = ROOT / ".github" / "workflows" / "analyze_and_test.yml"
+READINESS_YML = ROOT / ".github" / "workflows" / "pr-readiness.yml"
+READINESS_FEEDBACK_YML = ROOT / ".github" / "workflows" / "pr-readiness-feedback.yml"
+CUSTODY_REVIEW_YML = ROOT / ".github" / "workflows" / "pr-custody-review.yml"
+ISSUE_LABEL_YML = ROOT / ".github" / "workflows" / "pr-readiness-issue-label.yml"
+DOCS_SITE_YML = ROOT / ".github" / "workflows" / "docs-site.yml"
+BUILD_ANDROID_YML = ROOT / ".github" / "workflows" / "build-android.yml"
+
+
+def _extract_block(text: str, header: str) -> str:
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        if line.strip() == header:
+            indent = len(line) - len(line.lstrip())
+            collected = [line]
+            for nxt in lines[idx + 1 :]:
+                stripped = nxt.strip()
+                if stripped and not stripped.startswith("#"):
+                    nxt_indent = len(nxt) - len(nxt.lstrip())
+                    if nxt_indent <= indent and not nxt.lstrip().startswith("- "):
+                        break
+                    if nxt_indent == indent and nxt.lstrip().startswith("- "):
+                        break
+                collected.append(nxt)
+            return "\n".join(collected)
+    raise AssertionError(f"Missing block header: {header!r}")
+
+
+def _extract_top_job(text: str, job_id: str) -> str:
+    pattern = re.compile(rf"^  {re.escape(job_id)}:\n((?:    .*\n|\s*\n)*)", re.MULTILINE)
+    match = pattern.search(text)
+    if not match:
+        raise AssertionError(f"Missing job {job_id!r}")
+    return match.group(0)
+
+
+class CiCacheKeysTest(unittest.TestCase):
+    def test_all_modified_yaml_files_parse_when_pyyaml_present(self):
+        if not importlib.util.find_spec("yaml"):
+            self.skipTest("PyYAML is not installed")
+        import yaml
+
+        for path in (
+            ACTION_YML,
+            WARMER_YML,
+            ANALYZE_YML,
+            READINESS_YML,
+            READINESS_FEEDBACK_YML,
+            CUSTODY_REVIEW_YML,
+            ISSUE_LABEL_YML,
+            DOCS_SITE_YML,
+            BUILD_ANDROID_YML,
+        ):
+            parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
+            self.assertIsInstance(parsed, dict)
+
+    def test_flutter_setup_exposes_content_addressed_and_daily_keys(self):
+        text = ACTION_YML.read_text(encoding="utf-8")
+        outputs_block = _extract_block(text, "outputs:")
+        for expected in (
+            "pub-cache-key:",
+            "pub-cache-hit:",
+            "cargo-cache-key:",
+            "cargo-cache-hit:",
+            "buildrunner-cache-key:",
+            "buildrunner-cache-hit:",
+            "hooks-cache-key:",
+            "hooks-cache-hit:",
+        ):
+            self.assertIn(expected, outputs_block)
+
+        rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
+        self.assertNotIn("clippy", rust_step)
+        self.assertNotIn("rustfmt", rust_step)
+
+        cargo_step = _extract_block(text, "- name: Restore Cargo cache (FRB native crates)")
+        self.assertIn("id: cargo-cache", cargo_step)
+        self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
+
+        buildrunner_step = _extract_block(text, "- name: Restore build_runner cache")
+        self.assertIn("id: buildrunner-cache", buildrunner_step)
+        key_line = next(line for line in buildrunner_step.splitlines() if line.strip().startswith("key:"))
+        self.assertIn("steps.cache-date.outputs.utc", key_line)
+        self.assertIn("runner.os", key_line)
+        self.assertIn("runner.arch", key_line)
+        self.assertNotIn("github.sha", key_line)
+
+        hooks_step = _extract_block(text, "- name: Restore Native Assets hook outputs")
+        self.assertIn("id: hooks-cache", hooks_step)
+        hooks_key = next(line for line in hooks_step.splitlines() if line.strip().startswith("key:"))
+        for token in (
+            ".fvmrc",
+            "runner.os",
+            "runner.arch",
+            "env.RUST_VERSION",
+            "env.BDK_RUST_VERSION",
+            "env.PAYJOIN_RUST_VERSION",
+            "steps.cache-date.outputs.week",
+            "pubspec.lock",
+            "packages/rust_bindings/rust/Cargo.lock",
+            "packages/onion/rust/Cargo.lock",
+            "packages/ark/rust/Cargo.lock",
+        ):
+            self.assertIn(token, hooks_key)
+        self.assertNotIn("github.sha", hooks_key)
+        self.assertIn("date -u +%G-%V", text)
+
+        translations_step = _extract_block(text, "- name: Generate translations")
+        self.assertIn("inputs.codegen-artifact == ''", translations_step)
+
+    def test_cache_warmer_reuses_setup_keys_and_guards_saves_on_hit(self):
+        text = WARMER_YML.read_text(encoding="utf-8")
+        setup_step = _extract_block(text, "- name: Flutter setup")
+        self.assertIn("id: setup", setup_step)
+        self.assertIn("cargo-cache: 'true'", setup_step)
+
+        for step_header, prefix in (
+            ("- name: Save pub cache", "pub-cache"),
+            ("- name: Save Cargo cache", "cargo-cache"),
+            ("- name: Save build_runner cache", "buildrunner-cache"),
+            ("- name: Save Native Assets hook outputs", "hooks-cache"),
+        ):
+            step = _extract_block(text, step_header)
+            self.assertIn(f"steps.setup.outputs.{prefix}-key", step)
+            self.assertIn(f"steps.setup.outputs.{prefix}-hit != 'true'", step)
+
+    def test_analyze_and_test_enables_prepare_cargo_cache_and_packs_l10n(self):
+        text = ANALYZE_YML.read_text(encoding="utf-8")
+        prepare_job = _extract_top_job(text, "prepare-x64")
+        prepare_setup = _extract_block(prepare_job, "- name: Flutter setup")
+        self.assertIn("cargo-cache: 'true'", prepare_setup)
+
+        pack_step = _extract_block(prepare_job, "- name: Pack generated code and Native Assets")
+        for pattern in (
+            "'lib/generated/l10n/**'",
+            "'lib/generated/novlang/**'",
+            "'features/*/lib/generated/l10n/**'",
+            "'features/*/lib/generated/novlang/**'",
+            "'packages/*/lib/generated/l10n/**'",
+            "'packages/*/lib/generated/novlang/**'",
+        ):
+            self.assertIn(pattern, pack_step)
+        self.assertIn("compgen -G 'lib/generated/novlang/*.dart' >/dev/null", pack_step)
+
+        for job_id in ("checks", "unit-tests", "unit-multiview"):
+            job = _extract_top_job(text, job_id)
+            setup = _extract_block(job, "- name: Flutter setup")
+            self.assertIn("codegen-artifact:", setup)
+            self.assertNotIn("cargo-cache:", setup)
+
+    def test_native_assets_hook_globs_match_across_workflows(self):
+        expected = [
+            ".dart_tool/hooks_runner/*/*/*.json",
+            ".dart_tool/hooks_runner/*/*/hook.dill",
+            ".dart_tool/hooks_runner/*/*/hook.dill.d",
+            ".dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so",
+            ".dart_tool/hooks_runner/shared/*/build/download-*/*.so",
+        ]
+        blocks = [
+            _extract_block(ACTION_YML.read_text(encoding="utf-8"), "- name: Restore Native Assets hook outputs"),
+            _extract_block(WARMER_YML.read_text(encoding="utf-8"), "- name: Save Native Assets hook outputs"),
+            _extract_block(
+                _extract_top_job(ANALYZE_YML.read_text(encoding="utf-8"), "prepare-x64"),
+                "- name: Pack generated code and Native Assets",
+            ),
+        ]
+        for block in blocks:
+            globs = [line.strip() for line in block.splitlines() if line.strip().startswith(".dart_tool/hooks_runner/")]
+            self.assertEqual(globs, expected)
+
+    def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
+        text = ANALYZE_YML.read_text(encoding="utf-8")
+        integration_job = _extract_top_job(text, "integration")
+
+        restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
+        self.assertIn("id: payjoin-fixtures-cache", restore)
+        self.assertIn("payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
+        self.assertIn("tools/local_payjoin_mailrooms/Cargo.lock", restore)
+        self.assertIn("tools/local_payjoin_mailrooms/build-peer.sh", restore)
+
+        build = _extract_block(integration_job, "- name: Build missing Payjoin fixture binaries")
+        self.assertIn("cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml", build)
+        self.assertIn('[[ ! -x "$mailrooms_bin" ]]', build)
+        self.assertIn('[[ ! -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]', build)
+
+        save = _extract_block(integration_job, "- name: Save Payjoin fixture binaries on develop")
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/develop'", save)
+        self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-hit != 'true'", save)
+        self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-primary-key", save)
+
+    def test_governance_docs_and_android_workflow_invariants(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        concurrency = _extract_block(analyze_text, "concurrency:")
+        self.assertIn("github.event.pull_request.number", concurrency)
+        self.assertIn("github.event_name == 'workflow_dispatch'", concurrency)
+        self.assertIn("github.run_id", concurrency)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", concurrency)
+
+        readiness_text = READINESS_YML.read_text(encoding="utf-8")
+        self.assertIn("name: PR readiness check", readiness_text)
+        self.assertIn("group: pr-readiness-${{ github.event.pull_request.number }}", readiness_text)
+        self.assertIn("if (!pr) {", readiness_text)
+        self.assertIn("return;", readiness_text)
+        self.assertIn("require('./tools/pr_governance/policy')", readiness_text)
+        self.assertIn("github.event.repository.default_branch", readiness_text)
+        self.assertIn("github.event.pull_request.draft == false", readiness_text)
+
+        feedback_text = READINESS_FEEDBACK_YML.read_text(encoding="utf-8")
+        custody_text = CUSTODY_REVIEW_YML.read_text(encoding="utf-8")
+        self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", feedback_text)
+        self.assertIn("pr-readiness-feedback-skip-{0}", _extract_block(feedback_text, "concurrency:"))
+        self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", custody_text)
+        self.assertIn("pr-custody-review-skip-{0}", _extract_block(custody_text, "concurrency:"))
+
+        issue_label_text = ISSUE_LABEL_YML.read_text(encoding="utf-8")
+        self.assertIn("workflowId: 'pr-readiness.yml'", issue_label_text)
+        self.assertIn("workflowId: 'analyze_and_test.yml'", issue_label_text)
+
+        docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
+        flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")
+        self.assertNotIn("docs-flutter-pub", flutter_surfaces)
+        self.assertIn("key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}", flutter_surfaces)
+        self.assertIn("tools/docs_site/flutter_sdk.sha256", flutter_surfaces)
+
+        android_text = BUILD_ANDROID_YML.read_text(encoding="utf-8")
+        self.assertNotIn("jlumbroso/free-disk-space", android_text)
+        self.assertIn("/usr/local/lib/android", android_text)
+
+
+if __name__ == "__main__":
+    unittest.main()

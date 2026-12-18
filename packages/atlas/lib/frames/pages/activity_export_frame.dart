@@ -1,6 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/transaction_history_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +18,7 @@ class _ActivityExportFrameState extends State<ActivityExportFrame> {
 
   Future<void> _pickDate(
     BuildContext context,
-    StateSetter setFixtureState, {
+    StateSetter setSheetState, {
     required bool start,
   }) async {
     final today = DateTime.now();
@@ -30,7 +29,7 @@ class _ActivityExportFrameState extends State<ActivityExportFrame> {
       lastDate: today,
     );
     if (!context.mounted || date == null) return;
-    setFixtureState(() {
+    setSheetState(() {
       if (start) {
         _start = date;
       } else {
@@ -39,38 +38,48 @@ class _ActivityExportFrameState extends State<ActivityExportFrame> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (_) => StatefulBuilder(builder: _buildFixture),
-  );
+  Future<void> _openExportSheet(BuildContext context) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final format = MaterialLocalizations.of(sheetContext)
+                .formatShortDate;
+            final start = _start;
+            final end = _end;
+            return ExportTransactionsSheet(
+              title: 'Transaction History',
+              anyDateLabel: 'Any',
+              exportLabel: 'Export CSV',
+              loading: false,
+              start: (
+                label: 'Start date',
+                value: start == null ? null : format(start),
+                onTap: () =>
+                    _pickDate(sheetContext, setSheetState, start: true),
+                onClear: start == null
+                    ? null
+                    : () => setSheetState(() => _start = null),
+              ),
+              end: (
+                label: 'End date',
+                value: end == null ? null : format(end),
+                onTap: () =>
+                    _pickDate(sheetContext, setSheetState, start: false),
+                onClear: end == null
+                    ? null
+                    : () => setSheetState(() => _end = null),
+              ),
+              onExport: () => Navigator.of(sheetContext).pop(),
+            );
+          },
+        ),
+      );
 
-  Widget _buildFixture(BuildContext context, StateSetter setFixtureState) {
-    final format = MaterialLocalizations.of(context).formatShortDate;
-    final start = _start;
-    final end = _end;
-    return ExportTransactionsPage(
-      title: 'Transaction History',
-      description: 'Export all your wallet transactions (Bitcoin, Liquid, Lightning and swaps) as a CSV file. Optionally filter by date range.',
-      anyDateLabel: 'Any',
-      exportLabel: 'Export CSV',
-      loading: false,
-      start: (
-        label: 'Start date',
-        value: start == null ? null : format(start),
-        onTap: () => _pickDate(context, setFixtureState, start: true),
-        onClear: start == null
-            ? null
-            : () => setFixtureState(() => _start = null),
-      ),
-      end: (
-        label: 'End date',
-        value: end == null ? null : format(end),
-        onTap: () => _pickDate(context, setFixtureState, start: false),
-        onClear: end == null ? null : () => setFixtureState(() => _end = null),
-      ),
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'activity-list'),
-      onExport: () {},
-    );
-  }
+  @override
+  Widget build(BuildContext context) => TransactionHistoryFrame(
+    entry: widget.entry,
+    openExportOnMount: _openExportSheet,
+  );
 }

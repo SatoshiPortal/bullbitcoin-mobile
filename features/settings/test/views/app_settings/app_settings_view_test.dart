@@ -1,12 +1,23 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:bitcoin_price/testing.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullGlyph, BullGlyphShape, BullListRow, BullPickerChip;
+    show
+        BullGlyph,
+        BullGlyphShape,
+        BullListRow,
+        BullPickerSheet,
+        BullSegmented,
+        bullUiLocalizationsDelegate;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:settings/settings.dart' show TranslationWarningBottomSheet;
 import 'package:settings/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,7 +46,10 @@ Widget _buildPage({
   bool dangerZone = false,
 }) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
-  localizationsDelegates: settingsTestLocalizationsDelegates,
+  localizationsDelegates: const [
+    bullUiLocalizationsDelegate,
+    ...settingsTestLocalizationsDelegates,
+  ],
   supportedLocales: SettingsLocalizations.supportedLocales,
   // The translation warning sizes itself off Device.screen, which main() seeds at
   // startup; do the same here rather than stubbing the picker out.
@@ -60,7 +74,17 @@ Widget _buildPage({
 void main() {
   late _MockSettingsCubit settingsCubit;
 
-  setUpAll(() => registerFallbackValue(AppThemeMode.system));
+  setUpAll(() async {
+    registerFallbackValue(AppThemeMode.system);
+    registerFallbackValue(Language.unitedStatesEnglish);
+    final font = [
+      File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
+    ].firstWhere((file) => file.existsSync());
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+  });
 
   // The revoke leaves the wallet unloadable but still on disk, and only the
   // user can retry it, so the failure has to reach the screen.
@@ -215,9 +239,9 @@ void main() {
         'Language',
         'Currency',
         'Bitcoin unit',
-        'Default amount input',
+        'Amount input',
         'Shortcuts',
-        'Security PIN',
+        'PIN',
         'Screen Privacy',
         'Tor',
         'Permissions',
@@ -230,16 +254,62 @@ void main() {
     expect(find.text('Error Reporting'), findsNothing);
   });
 
-  // The fiat currency is picked in place, like the language; there is no
-  // separate currency screen any more.
-  testWidgets('the default currency is picked inline', (tester) async {
+  testWidgets(
+    'language opens a picker sheet and warns on machine translation',
+    (tester) async {
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => settingsCubit.changeLanguage(any())).thenAnswer((_) async {});
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Language'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(BullPickerSheet<PickerChoice<Language>>),
+        findsOneWidget,
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('Français'),
+        120,
+        scrollable: find.descendant(
+          of: find.byType(BullPickerSheet<PickerChoice<Language>>),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(find.text('Français'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Français'));
+      await tester.pumpAndSettle();
+
+      verify(() => settingsCubit.changeLanguage(Language.franceFrench))
+          .called(1);
+      expect(find.byType(TranslationWarningBottomSheet), findsOneWidget);
+    },
+  );
+
+  testWidgets('the default currency is picked in a bottom sheet', (
+    tester,
+  ) async {
     when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => settingsCubit.changeCurrency(any())).thenAnswer((_) async {});
     await pumpScreen(tester);
 
-    final chip = tester.widget<BullPickerChip<String>>(
-      find.byType(BullPickerChip<String>),
+    final currencyRow = find.ancestor(
+      of: find.text('Currency'),
+      matching: find.byType(SettingsListRow),
     );
-    expect(chip.value, 'USD');
+    expect(
+      find.descendant(of: currencyRow, matching: find.textContaining('USD')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullPickerSheet<PickerChoice<String>>), findsOneWidget);
+
+    await tester.tap(find.textContaining('CAD').last);
+    await tester.pumpAndSettle();
+    verify(() => settingsCubit.changeCurrency('CAD')).called(1);
   });
 
   testWidgets('Bitcoin unit selection uses the failure-reporting command', (
@@ -251,12 +321,121 @@ void main() {
     when(() => settingsCubit.toggleSatsUnit(false)).thenAnswer((_) async {});
     await pumpScreen(tester);
 
-    await tester.tap(find.byTooltip('Bitcoin unit'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('BTC'));
+    final unitRow = find.ancestor(
+      of: find.text('Bitcoin unit'),
+      matching: find.byType(SettingsSegmentedRow<BitcoinUnit>),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.descendant(of: unitRow, matching: find.byType(BullSegmented)),
+        matching: find.text('BTC'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+  });
+
+  testWidgets(
+    'Bitcoin unit rolls back on failed write and ignores in-flight taps',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        final pendingWrite = Completer<void>();
+        when(() => settingsCubit.stream)
+            .thenAnswer((_) => const Stream.empty());
+        when(() => settingsCubit.toggleSatsUnit(false))
+            .thenAnswer((_) => pendingWrite.future);
+        when(() => settingsCubit.toggleSatsUnit(true)).thenAnswer((_) async {});
+        await pumpScreen(tester);
+        await tester.pump();
+
+        final unitRow = find.ancestor(
+          of: find.text('Bitcoin unit'),
+          matching: find.byType(SettingsSegmentedRow<BitcoinUnit>),
+        );
+        final unitSegmented = find.descendant(
+          of: unitRow,
+          matching: find.byType(BullSegmented),
+        );
+        final btcLabel = find.descendant(
+          of: unitSegmented,
+          matching: find.text('BTC'),
+        );
+        final satsLabel = find.descendant(
+          of: unitSegmented,
+          matching: find.text('sats'),
+        );
+
+        await tester.tap(btcLabel);
+        await tester.pump();
+
+        verify(() => settingsCubit.toggleSatsUnit(false)).called(1);
+        expect(
+          tester.getSemantics(btcLabel),
+          isSemantics(hasEnabledState: true, isEnabled: false),
+        );
+        expect(
+          tester.getSemantics(satsLabel),
+          isSemantics(hasEnabledState: true, isEnabled: false),
+        );
+
+        await tester.tap(btcLabel);
+        await tester.tap(satsLabel);
+        await tester.pump();
+        verifyNever(() => settingsCubit.toggleSatsUnit(any()));
+
+        pendingWrite.complete();
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<Text>(satsLabel).style?.color,
+          AppColors.light.primaryText,
+        );
+        expect(
+          tester.getSemantics(satsLabel),
+          isSemantics(
+            hasSelectedState: true,
+            isSelected: true,
+            hasEnabledState: true,
+            isEnabled: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(btcLabel),
+          isSemantics(
+            hasSelectedState: true,
+            isSelected: false,
+            hasEnabledState: true,
+            isEnabled: true,
+          ),
+        );
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets('segmented controls expose unique translated setting semantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      when(() => settingsCubit.stream).thenAnswer((_) => const Stream.empty());
+      await pumpScreen(tester);
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Bitcoin unit, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bitcoin unit, sats'), findsOneWidget);
+      expect(find.bySemanticsLabel('Amount input, BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('Amount input, USD'), findsOneWidget);
+      expect(find.bySemanticsLabel('BTC'), findsNothing);
+
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    } finally {
+      semantics.dispose();
+    }
   });
 
   for (final environment in [Environment.testnet, Environment.regtest]) {

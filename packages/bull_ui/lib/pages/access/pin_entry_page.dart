@@ -7,7 +7,7 @@ enum PinEntryStep { choose, confirm }
 class PinEntryPage extends StatelessWidget {
   final PinEntryStep step;
   final String title;
-  final String prompt;
+  final String? prompt;
   final String? description;
   final String? errorMessage;
   final String submitLabel;
@@ -25,7 +25,7 @@ class PinEntryPage extends StatelessWidget {
     super.key,
     required this.step,
     required this.title,
-    required this.prompt,
+    this.prompt,
     this.description,
     this.errorMessage,
     required this.submitLabel,
@@ -39,10 +39,10 @@ class PinEntryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final prompt = this.prompt;
     final description = this.description;
     final error = errorMessage;
     return Scaffold(
-      backgroundColor: context.bull.surface,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         forceMaterialTransparency: true,
@@ -60,27 +60,28 @@ class PinEntryPage extends StatelessWidget {
                     crossAxisAlignment: .stretch,
                     children: [
                       const Gap(30),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          prompt,
-                          textAlign: .center,
-                          style: context.bullType.subtitle
-                              .copyWith(fontWeight: FontWeight.w500)
-                              .copyWith(color: context.bull.onSurface),
-                          maxLines: 3,
+                      if (prompt != null) ...[
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            prompt,
+                            textAlign: .center,
+                            style: context.bullType.subtitle
+                                .copyWith(fontWeight: FontWeight.w500)
+                                .copyWith(color: context.bull.onSurface),
+                            maxLines: 3,
+                          ),
                         ),
-                      ),
-                      if (description != null) ...[
-                        const Gap(16),
+                        if (description != null) const Gap(16),
+                      ],
+                      if (description != null)
                         Text(
                           description,
                           textAlign: .center,
                           style: context.bullType.body.copyWith(
-                            color: context.bull.onSurface,
+                            color: context.bull.textMuted,
                           ),
                         ),
-                      ],
                       const Gap(30),
                       pinField,
                       if (step == PinEntryStep.confirm) ...[
@@ -102,36 +103,27 @@ class PinEntryPage extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: const EdgeInsets.symmetric(
+                horizontal: BullSpacing.page,
+                vertical: BullSpacing.xs,
+              ),
+              child: BullButton.primary(
+                label: submitLabel,
+                textStyle: context.bullType.subtitle.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                onPressed: onSubmit,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
               child: BullPinPad(
                 scrambleHint: scrambleHint,
                 onDigit: onDigit,
                 onBackspace: onBackspace,
               ),
             ),
-            const Gap(32),
           ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: AnimatedPadding(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 10,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: BullButton.primary(
-              label: submitLabel,
-              textStyle: context.bullType.subtitle.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-              onPressed: onSubmit,
-            ),
-          ),
         ),
       ),
     );

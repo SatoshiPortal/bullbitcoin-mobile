@@ -26,7 +26,6 @@ class _CoinsFrameState extends State<CoinsFrame> {
   static const _frozenStates = ['All', 'Unfrozen', 'Frozen'];
   final _changes = ValueNotifier(0);
   final _selected = <String>{};
-  bool _selecting = false;
   CoinsSortFilterChoice _filter = (sort: 0, keychain: 0, frozen: 0, labels: {});
 
   @override
@@ -71,10 +70,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
     return amount == 0 ? a.id.compareTo(b.id) : amount;
   }
 
-  void _leaveSelection() => _update(() {
-    _selecting = false;
-    _selected.clear();
-  });
+  void _leaveSelection() => _update(_selected.clear);
 
   void _setFrozen(
     BuildContext context,
@@ -137,7 +133,6 @@ class _CoinsFrameState extends State<CoinsFrame> {
     final outpoints = selected.map(demoSendOutpoint).toSet();
     final wallet = demoWallet(walletId);
     final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
-    final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);
     final selectedCount = '${_selected.length} selected';
     final canFreeze = selectedUnfrozen.isNotEmpty;
     final canUnfreeze = selectedFrozen.isNotEmpty;
@@ -197,9 +192,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
         clearFilters: 'Clear filters',
         error: 'Something went wrong. Please try again.',
         retry: 'Retry',
-        swipeHint: 'Swipe a coin to freeze · long-press to select',
-        freeze: 'Freeze',
-        unfreeze: 'Unfreeze',
+        selectHint: 'Tap coins to select them, then choose an action',
         frozen: 'Frozen',
       ),
       summary: (
@@ -219,17 +212,17 @@ class _CoinsFrameState extends State<CoinsFrame> {
             : '${format(total - frozen)} spendable',
         hasFrozen: frozen > 0,
       ),
-      selection: !_selecting || _selected.isEmpty
+      // As the app: the actions stay under the list.
+      selection: visible.isEmpty
           ? null
           : (
-              summary: '$selectedCount · ${format(selectedSat)}',
               send: 'Send',
               sweep: 'Sweep',
               freeze: 'Freeze',
               unfreeze: 'Unfreeze',
               canSpend: canSpend,
               canFreeze: canFreeze,
-              canUnfreeze: canUnfreeze,
+              canUnfreeze: canUnfreeze && !canFreeze,
             ),
       coins: [
         for (final coin in visible)
@@ -258,7 +251,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
           (filter.frozen != 0 ? 1 : 0) +
           (filter.labels.isEmpty ? 0 : 1),
       activeFilters: chips,
-      selecting: _selecting,
+      selecting: _selected.isNotEmpty,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
       onSortFilter: () => _showSortFilter(context, coins),
       onClearFilters: _clearFilters,
@@ -286,24 +279,17 @@ class _CoinsFrameState extends State<CoinsFrame> {
       },
       onFreeze: () =>
           _confirmFreeze(context, selectedUnfrozen.toList(), total - frozen),
+      onSelect: (id) => _update(() {
+        if (!_selected.remove(id)) _selected.add(id);
+      }),
+      onToggle: (id) => _update(() {
+        if (!_selected.remove(id)) _selected.add(id);
+      }),
       onUnfreeze: () => _setFrozen(
         context,
         selectedFrozen.map((coin) => coin.id).toSet(),
         freeze: false,
         exitSelection: true,
-      ),
-      onSelect: (id) => _update(() {
-        _selecting = true;
-        _selected.add(id);
-      }),
-      onToggle: (id) => _update(() {
-        if (!_selected.remove(id)) _selected.add(id);
-      }),
-      onCoinFreezeToggle: (context, id) => _setFrozen(
-        context,
-        {id},
-        freeze: !isFrozen(id),
-        exitSelection: false,
       ),
       onAddressCopied: (context) => CoinsPage.showAddressCopied(
         context,
@@ -325,7 +311,7 @@ class _CoinsFrameState extends State<CoinsFrame> {
       context,
       builder: (dialogContext) => FreezeConfirmDialog(
         title: count == 1 ? 'Freeze 1 coin?' : 'Freeze $count coins?',
-        body: 'Frozen coins stay in your wallet but are excluded from spending until you unfreeze them.',
+        body: "Frozen coins aren't used when you send. Unfreeze any time.",
         warning: selectedSat >= spendable
             ? 'Freezing these coins will leave you with no spendable balance.'
             : null,
@@ -353,15 +339,11 @@ class _CoinsFrameState extends State<CoinsFrame> {
         child: CoinsSortFilterPanel(
           copy: const (
             title: 'Sort & Filter',
-            sorts: [
-              'Amount: High to Low',
-              'Amount: Low to High',
-              'Date: Newest',
-              'Date: Oldest',
-            ],
+            sort: 'Sort',
+            sorts: ['Largest', 'Smallest', 'Newest', 'Oldest'],
             keychain: 'Keychain',
             keychains: _keychains,
-            frozen: 'Frozen status',
+            frozen: 'Status',
             frozenStates: _frozenStates,
             labels: 'Labels',
             reset: 'Reset',

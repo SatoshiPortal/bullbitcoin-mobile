@@ -95,19 +95,20 @@
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSortAmountDesc": "পৰিমাণ: ওপৰৰ পৰা তললৈ",
+  "coinsSort": "সজাওক",
+  "coinsSortAmountDesc": "সৰ্ববৃহৎ",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "পৰিমাণ: তলৰ পৰা ওপৰলৈ",
+  "coinsSortAmountAsc": "সৰ্বক্ষুদ্ৰ",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "তাৰিখ: নতুন",
+  "coinsSortDateNew": "নতুন",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "তাৰিখ: পুৰণি",
+  "coinsSortDateOld": "পুৰণি",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
@@ -127,7 +128,7 @@
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "ফ্ৰীজ স্থিতি",
+  "coinsFrozenStatus": "স্থিতি",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
@@ -189,7 +190,7 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "ফ্ৰীজ কৰা কইনবোৰ আপোনাৰ ৱালেটত থাকে কিন্তু আপুনি আনফ্ৰীজ নকৰালৈকে খৰচৰ পৰা বাদ দিয়া হয়।",
+  "coinsFreezeConfirmBody": "পঠিওৱাৰ সময়ত ফ্ৰীজ কৰা কইন ব্যৱহাৰ নহয়। যিকোনো সময়ত আনফ্ৰীজ কৰক।",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
@@ -248,9 +249,9 @@
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSwipeHint": "ফ্ৰীজ কৰিবলৈ কইন শ্বাইপ কৰক · বাছনি কৰিবলৈ দীঘলীয়াকৈ টিপক",
-  "@coinsSwipeHint": {
-    "description": "Footer hint shown when not selecting"
+  "coinsSelectHint": "বাছনি কৰিবলৈ কইনত টিপক, তাৰ পিছত এটা কাৰ্য বাছক",
+  "@coinsSelectHint": {
+    "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
   "coinsErrorLoadFailed": "আপোনাৰ কইন লোড কৰিব নোৱাৰিলে। পুনৰ চেষ্টা কৰিবলৈ টানি ৰিফ্ৰেছ কৰক।",
   "@coinsErrorLoadFailed": {

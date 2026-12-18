@@ -37,7 +37,6 @@ class CoinsView extends StatelessWidget {
         final cubit = context.read<CoinsCubit>();
         final visible = state.visible;
         final filter = state.filter;
-        final selected = state.selectedUtxos;
         final selectedCount = loc.coinsSelectedCount(
           state.selectedOutpoints.length,
         );
@@ -79,9 +78,7 @@ class CoinsView extends StatelessWidget {
                 state.failure?.toTranslated(context) ??
                 loc.coinsErrorUnexpected,
             retry: loc.coinsErrorRetry,
-            swipeHint: loc.coinsSwipeHint,
-            freeze: loc.coinsFreeze,
-            unfreeze: loc.coinsUnfreeze,
+            selectHint: loc.coinsSelectHint,
             frozen: loc.coinsFrozen,
           ),
           summary: state.status == CoinsStatus.loading
@@ -99,10 +96,9 @@ class CoinsView extends StatelessWidget {
                       : loc.coinsNoneFrozen,
                   hasFrozen: hasFrozen,
                 ),
-          selection: state.selecting && state.selectedOutpoints.isNotEmpty
+          // The actions stay under the list; they wait for a ticked coin.
+          selection: visible.isNotEmpty
               ? (
-                  summary:
-                      '$selectedCount · ${format(selected.fold(BigInt.zero, (sum, coin) => sum + coin.amountSat))}',
                   send: loc.sendTitle,
                   sweep: loc.coinsSweep,
                   freeze: loc.coinsFreeze,
@@ -110,7 +106,8 @@ class CoinsView extends StatelessWidget {
                   canSpend:
                       state.anySelectedUnfrozen && !state.anySelectedFrozen,
                   canFreeze: state.anySelectedUnfrozen,
-                  canUnfreeze: state.anySelectedFrozen,
+                  canUnfreeze:
+                      state.anySelectedFrozen && !state.anySelectedUnfrozen,
                 )
               : null,
           coins: [
@@ -173,7 +170,7 @@ class CoinsView extends StatelessWidget {
                 ),
               ),
           ],
-          selecting: state.selecting,
+          selecting: state.selectedOutpoints.isNotEmpty,
           onBack: context.pop,
           onSortFilter: () => _openSortFilterSheet(context, state),
           onClearFilters: cubit.clearFilters,
@@ -182,20 +179,9 @@ class CoinsView extends StatelessWidget {
           onSend: () => _openTransaction(context, state, open: onSend),
           onSweep: () => _openTransaction(context, state, open: onSweep),
           onFreeze: () => _confirmFreeze(context, state),
-          onUnfreeze: () => _unfreeze(
-            context,
-            selected
-                .where((coin) => coin.isFrozen)
-                .map(utxoOutpointKey)
-                .toList(),
-          ),
-          onSelect: (id) => cubit.enterSelect(seedOutpoint: id),
+          onSelect: cubit.toggle,
           onToggle: cubit.toggle,
-          onCoinFreezeToggle: (context, id) => _onSwipe(
-            context,
-            visible.firstWhere((coin) => utxoOutpointKey(coin) == id).isFrozen,
-            id,
-          ),
+          onUnfreeze: () => _unfreeze(context, state),
           onAddressCopied: (context) => CoinsPage.showAddressCopied(
             context,
             message: loc.addressCardCopiedMessage,
@@ -261,34 +247,21 @@ class CoinsView extends StatelessWidget {
     );
   }
 
-  Future<void> _unfreeze(BuildContext context, List<String> outpoints) async {
+  Future<void> _unfreeze(BuildContext context, CoinsState state) async {
+    final keys = state.selectedUtxos
+        .where((u) => u.isFrozen)
+        .map(utxoOutpointKey)
+        .toList();
+    if (keys.isEmpty) return;
     final cubit = context.read<CoinsCubit>();
-    if (outpoints.isEmpty) return;
-    final ok = await cubit.unfreeze(outpoints);
+    final ok = await cubit.unfreeze(keys);
     if (!context.mounted || !ok) return;
     CoinsPage.showFreezeResult(
       context,
-      message: context.loc.coinsUnfrozenToast(outpoints.length),
+      message: context.loc.coinsUnfrozenToast(keys.length),
       frozen: false,
       actionLabel: context.loc.coinsUndo,
-      onAction: () => cubit.freeze(outpoints),
-    );
-  }
-
-  Future<void> _onSwipe(BuildContext context, bool isFrozen, String key) async {
-    final cubit = context.read<CoinsCubit>();
-    final ok = isFrozen
-        ? await cubit.unfreeze([key])
-        : await cubit.freeze([key]);
-    if (!context.mounted || !ok) return;
-    CoinsPage.showFreezeResult(
-      context,
-      message: isFrozen
-          ? context.loc.coinsUnfrozenToast(1)
-          : context.loc.coinsFrozenToast(1),
-      frozen: !isFrozen,
-      actionLabel: context.loc.coinsUndo,
-      onAction: () => isFrozen ? cubit.freeze([key]) : cubit.unfreeze([key]),
+      onAction: () => cubit.freeze(keys),
     );
   }
 

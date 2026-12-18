@@ -5,7 +5,7 @@
   "pinCodeCreateDescription": "Su PIN protege el acceso a su billetera y ajustes. Manténgalo memorable.",
   "pinCodeConfirmTitle": "Confirmar nuevo PIN",
   "pinCodeMismatchError": "Los PIN no coinciden",
-  "pinCodeSecurityPinTitle": "PIN de Seguridad",
+  "pinCodeSecurityPinTitle": "PIN",
   "pinCodeManageTitle": "Administrar su PIN de seguridad",
   "pinCodeChangeButton": "Cambiar PIN",
   "pinCodeCreateButton": "Crear PIN",

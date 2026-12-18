@@ -68,10 +68,10 @@ void main() {
       );
       expect(
         messages.first,
-        contains(locale == 'fr' ? 'Libérez' : 'Free up space'),
+        contains(locale == 'fr' ? 'Libère' : 'Free up space'),
       );
       expect(messages[1], contains(locale == 'fr' ? 'endommagées' : 'damaged'));
-      expect(messages[2], contains(locale == 'fr' ? 'Réessayez' : 'retry'));
+      expect(messages[2], contains(locale == 'fr' ? 'Réessaie' : 'retry'));
       expect(messages.join(), isNot(contains('SQLite')));
     });
   }

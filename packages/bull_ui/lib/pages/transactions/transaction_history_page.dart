@@ -69,6 +69,7 @@ class TransactionHistoryRow extends StatelessWidget {
   final String? flatTitle;
   final String? flatSubtitle;
   final TransactionHistoryDirection? flatAmountDirection;
+  final bool highlightPendingIncoming;
   final bool showDivider;
 
   const TransactionHistoryRow(
@@ -77,6 +78,7 @@ class TransactionHistoryRow extends StatelessWidget {
     this.flatTitle,
     this.flatSubtitle,
     this.flatAmountDirection,
+    this.highlightPendingIncoming = false,
     this.showDivider = true,
   });
 
@@ -154,7 +156,9 @@ class TransactionHistoryRow extends StatelessWidget {
     final style = context.bullType.body.copyWith(fontWeight: FontWeight.w700);
     final amountColor = failed
         ? colors.textMuted
-        : incoming && !hidden && data.status.stateLabel != null
+        : incoming &&
+              !hidden &&
+              (highlightPendingIncoming || data.status.stateLabel != null)
         ? colors.success
         : colors.text;
     final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {

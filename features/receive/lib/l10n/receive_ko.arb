@@ -153,5 +153,19 @@
   "receiveErrorNoteNotSaved": "메모를 저장할 수 없습니다. 다시 시도해 주세요.",
   "receiveErrorAddressUnavailable": "수신 주소를 준비할 수 없습니다. 다시 시도해 주세요.",
   "receiveErrorBroadcastOriginal": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
-  "copiedToClipboard": "클립보드에 복사되었습니다"
+  "copiedToClipboard": "클립보드에 복사되었습니다",
+  "receiveMoreOptions": "더 많은 옵션",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "receiveCopyAddress": "주소 복사",
+  "receiveCopyInvoice": "인보이스 복사",
+  "receiveAmountPrompt": "얼마를 받으시겠어요?",
+  "receiveAddressNumber": "주소 #{index}",
+  "receiveFewerOptions": "옵션 접기",
+  "receiveEdit": "편집",
+  "receiveSwapId": "스왑 ID",
+  "receiveAddAmount": "금액 추가",
+  "receiveRequestAmount": "금액 요청",
+  "receiveDone": "완료",
+  "receiveQrCode": "QR 코드"
 }

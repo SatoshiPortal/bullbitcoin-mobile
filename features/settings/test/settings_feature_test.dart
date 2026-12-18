@@ -42,7 +42,7 @@ void main() {
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
     expect(find.text('SETTINGS'), findsOneWidget);
-    expect(find.text('Version 1.2.3'), findsOneWidget);
+    expect(find.text('1.2.3'), findsOneWidget);
     expect(find.text('Services'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Services')).dy,

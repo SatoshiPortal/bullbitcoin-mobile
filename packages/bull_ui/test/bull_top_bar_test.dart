@@ -175,6 +175,102 @@ void main() {
       semantics.dispose();
     });
 
+    group('below the status-bar inset', () {
+      const inset = 24.0;
+
+      void useInset(WidgetTester tester) {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(400, 800);
+        const padding = FakeViewPadding(top: inset);
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        addTearDown(tester.view.reset);
+      }
+
+      /// The controls and the title must sit under the inset, on one line.
+      void expectBelowInset(WidgetTester tester) {
+        final back = tester.getRect(find.byTooltip('Back'));
+        final title = tester.getRect(find.text('IMPORT'));
+        expect(
+          back.top,
+          greaterThanOrEqualTo(inset),
+          reason: 'the back button must not paint under the status bar',
+        );
+        expect(
+          title.top,
+          greaterThanOrEqualTo(inset),
+          reason: 'the title must not paint under the status bar',
+        );
+        expect(
+          (title.center.dy - back.center.dy).abs(),
+          lessThanOrEqualTo(0.5),
+          reason: 'the title and the back button must share a center',
+        );
+        expect(tester.takeException(), isNull);
+      }
+
+      testWidgets('in the BullPageShell toolbar', (tester) async {
+        useInset(tester);
+        await tester.pumpWidget(
+          wrapWithTheme(
+            BullPageShell(
+              title: 'Import',
+              onBack: () {},
+              onAction: () {},
+              body: const SizedBox(height: 200),
+            ),
+          ),
+        );
+
+        expectBelowInset(tester);
+      });
+
+      testWidgets('in an AppBar flexibleSpace', (tester) async {
+        useInset(tester);
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              appBar: AppBar(
+                forceMaterialTransparency: true,
+                automaticallyImplyLeading: false,
+                toolbarHeight: 56,
+                flexibleSpace: BullTopBar(
+                  title: 'Import',
+                  onBack: () {},
+                  onAction: () {},
+                ),
+              ),
+              body: const SizedBox.expand(),
+            ),
+          ),
+        );
+
+        final bar = tester.getRect(find.byType(BullTopBar));
+        expect(
+          tester.getRect(find.byType(AppBar)).bottom,
+          bar.bottom,
+          reason: 'the bar keeps the bottom edge of the app bar',
+        );
+        expectBelowInset(tester);
+      });
+
+      testWidgets('in an unbounded Column', (tester) async {
+        useInset(tester);
+        await tester.pumpWidget(
+          wrapWithTheme(
+            Column(
+              children: [
+                BullTopBar(title: 'Import', onBack: () {}, onAction: () {}),
+                const Expanded(child: SizedBox.expand()),
+              ],
+            ),
+          ),
+        );
+
+        expectBelowInset(tester);
+      });
+    });
+
     test('refuses a custom action icon without a name', () {
       expect(
         () => BullTopBar(
@@ -187,6 +283,14 @@ void main() {
     });
   });
 }
+
+Widget _app(Widget home) => MaterialApp(
+  theme: ThemeData(
+    extensions: testBullExtensions,
+    textTheme: testBullTypography.toTextTheme(),
+  ),
+  home: home,
+);
 
 Widget _withTextScale(double scale, Widget child) => wrapWithTheme(
   Builder(

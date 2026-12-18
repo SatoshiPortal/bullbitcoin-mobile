@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 class SendAddressPage extends StatelessWidget {
   final String title;
-  final List<String> stepLabels;
-  final String Function(int, String) stepSemanticLabel;
   final bool loading;
   final Widget recipient;
   final Widget additionalRecipients;
   final Widget errors;
   final String settingsLabel;
+  final String? settingsSummary;
   final VoidCallback? onSettings;
   final Widget footer;
   final VoidCallback onBack;
@@ -18,14 +17,13 @@ class SendAddressPage extends StatelessWidget {
   const SendAddressPage({
     super.key,
     required this.title,
-    required this.stepLabels,
-    required this.stepSemanticLabel,
     required this.loading,
     required this.recipient,
     required this.additionalRecipients,
     required this.errors,
     required this.settingsLabel,
     required this.onSettings,
+    this.settingsSummary,
     required this.footer,
     required this.onBack,
   });
@@ -51,14 +49,14 @@ class SendAddressPage extends StatelessWidget {
             backgroundColor: context.appColors.onSecondary,
             foregroundColor: context.appColors.primary,
           ),
-          BullStepBar(
-            labels: stepLabels,
-            currentStep: 0,
-            semanticLabel: stepSemanticLabel,
-          ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                32,
+                BullSpacing.page,
+                16,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [recipient, additionalRecipients, errors],
@@ -66,16 +64,25 @@ class SendAddressPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            // As the redesigned Send page's footer, so Advanced settings
+            // sits identically on every Send screen.
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              0,
+              BullSpacing.page,
+              BullSpacing.md,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (onSettings case final settings?
                     when MediaQuery.viewInsetsOf(context).bottom == 0) ...[
                   BullSettingsEntryTile(
                     label: settingsLabel,
+                    summary: settingsSummary,
                     onPressed: settings,
                   ),
-                  const Gap(16),
+                  const Gap(BullSpacing.xs),
                 ],
                 footer,
               ],
@@ -151,5 +158,5 @@ class SendAddressContinue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BullButton.primary(label: label, onPressed: onContinue);
+      BullButton.primary(label: label, uppercase: true, onPressed: onContinue);
 }

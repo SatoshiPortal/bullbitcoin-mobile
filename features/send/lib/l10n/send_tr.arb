@@ -518,7 +518,6 @@
   "txDetailsFeeDetails": "Ücret ayrıntıları",
   "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
   "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
-  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
   "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
   "transactionLabelServerNetworkFees": "Server Network Fees",
   "transactionDetailLabelTransferFee": "Takas Ücreti",
@@ -534,5 +533,14 @@
   "sendReviewTotalOutputs": "Toplam çıktı tutarı",
   "sendReviewInput": "Girdi {number}",
   "sendReviewOutput": "Çıktı {number}",
-  "sendReviewChange": "Para üstü"
+  "sendReviewChange": "Para üstü",
+  "sendToOneOfMyWallets": "Cüzdanlarımdan birine gönder",
+  "sendAdvancedSettingsSummary": "Ağ ücreti, Replace-by-fee, birden fazla alıcı, coinler",
+  "sendAdvancedSettingsSummaryAmount": "Ağ ücreti, Replace-by-fee, coinler",
+  "sendMultipleRecipientsCaption": "Tek işlemde birden fazla adrese öde",
+  "sendCoinsInsteadCaption": "Harcanacak coinleri seç",
+  "sendUseThisFee": "Bu ücreti kullan",
+  "sendAvailableAmount": "{amount} kullanılabilir",
+  "sendToRecipient": "Alıcı: {recipient}",
+  "sendNext": "İleri"
 }

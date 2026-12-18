@@ -113,16 +113,16 @@ void main() {
   test('it shows the approved French copy', () async {
     await attention(locale: const Locale('fr')).announce(session);
 
-    expect(channels.single.channelName, 'Métadonnées');
+    expect(channels.single.channelName, 'Sauvegarde des métadonnées');
     final (notification, _) = gateway.shown.single;
     expect(
       notification.title,
-      'La sauvegarde des métadonnées demande votre attention',
+      'La sauvegarde des métadonnées demande ton attention',
     );
     expect(
       notification.body,
-      'BULL n’a pas pu enregistrer les dernières données de votre portefeuille. '
-      'Ouvrez BULL pour vérifier votre sauvegarde.',
+      'BULL n’a pas pu enregistrer les dernières données de ton portefeuille. '
+      'Ouvre BULL pour vérifier ta sauvegarde.',
     );
   });
 
