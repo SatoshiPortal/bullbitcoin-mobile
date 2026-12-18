@@ -15,6 +15,7 @@ class EncryptedVaultView extends StatelessWidget {
       builder: (context, state) {
         final copy = context.loc;
         final hasStatus = state.status == BackupSettingsStatus.success;
+        final hasVault = hasStatus && state.lastEncryptedBackup != null;
         final tested = state.isDefaultEncryptedBackupTested;
         final historical = state.isDefaultEncryptedBackupHistorical;
 
@@ -44,8 +45,10 @@ class EncryptedVaultView extends StatelessWidget {
               : null,
           onBack: () => context.pop(),
           onStartBackup: () => openFlow(RecoverBullFlow.secureVault),
-          onTest: () => openFlow(RecoverBullFlow.testVault),
-          onViewVaultKey: () => openFlow(RecoverBullFlow.viewVaultKey),
+          onTest: hasVault ? () => openFlow(RecoverBullFlow.testVault) : null,
+          onViewVaultKey: hasVault
+              ? () => openFlow(RecoverBullFlow.viewVaultKey)
+              : null,
           onOpenSettings: () => openFlow(RecoverBullFlow.settings),
         );
       },
