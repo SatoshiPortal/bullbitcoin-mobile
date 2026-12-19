@@ -1,14 +1,15 @@
-import 'package:bull_ui/src/theme/bull_typography.dart';
-import 'package:bull_ui/src/data_display/bull_text.dart';
-import 'package:bull_ui/src/overlays/bull_bottom_sheet.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/overlays/bull_bottom_sheet.dart';
+import 'package:bull_ui/src/theme/bull_glyph.dart';
+import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
+import 'package:bull_ui/src/theme/bull_typography.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A bottom sheet that lists numbered instruction steps.
 ///
-/// Shows a centered [title], an optional [subtitle] and a scrollable list of
-/// auto-numbered [instructions]. Use [BullInstructionsSheet.show] to present it
+/// Shows a sheet [title], an optional muted [subtitle] and a scrollable list
+/// of auto-numbered [instructions]. Use [BullInstructionsSheet.show] to present it
 /// through [BullBottomSheet].
 class BullInstructionsSheet extends StatelessWidget {
   const BullInstructionsSheet({
@@ -32,7 +33,7 @@ class BullInstructionsSheet extends StatelessWidget {
   /// Invoked by the close icon; defaults to popping the sheet.
   final VoidCallback? onClose;
 
-  /// Use a labeled 48 dp close control when supplied by the caller.
+  /// Name of the close control; the Material close label when omitted.
   final String? closeTooltip;
 
   /// Present the instructions sheet via [BullBottomSheet].
@@ -59,102 +60,122 @@ class BullInstructionsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final closeTooltip = this.closeTooltip;
-    final close = onClose ?? () => Navigator.of(context).pop();
-    final subtitle = this.subtitle;
-    final heading = BullText(
-      title,
-      style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
-      textAlign: TextAlign.center,
-    );
-    return Container(
+    final type = context.bullType;
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.8,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-            child: Column(
+            padding: const EdgeInsetsDirectional.only(
+              start: BullSpacing.page,
+              end: BullSpacing.xs,
+            ),
+            child: Row(
               children: [
-                const Gap(20),
-                // Title row with close button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Gap(closeTooltip == null ? 24 : 48),
-                    Expanded(
-                      child: closeTooltip == null
-                          ? heading
-                          : Semantics(
-                              header: true,
-                              namesRoute: true,
-                              child: heading,
-                            ),
-                    ),
-                    if (closeTooltip == null)
-                      GestureDetector(
-                        onTap: close,
-                        child: const Icon(Icons.close),
-                      )
-                    else
-                      IconButton(
-                        tooltip: closeTooltip,
-                        onPressed: close,
-                        icon: const Icon(Icons.close),
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size.square(48),
-                          padding: const EdgeInsets.all(12),
-                        ),
-                      ),
-                  ],
-                ),
-                if (subtitle != null) ...[
-                  const Gap(16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: BullText(
-                      subtitle,
-                      style: context.bullType.body,
-                      color: colors.text,
-                      textAlign: TextAlign.left,
-                    ),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    namesRoute: true,
+                    child: Text(title, style: type.sheetTitle),
                   ),
-                ],
+                ),
+                IconButton(
+                  tooltip:
+                      closeTooltip ??
+                      MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: onClose ?? () => Navigator.of(context).pop(),
+                  icon: const BullGlyph(BullGlyphShape.close),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size.square(BullSizes.touchTarget),
+                  ),
+                ),
               ],
             ),
           ),
           Flexible(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: instructions
-                      .asMap()
-                      .entries
-                      .map(
-                        (entry) => _buildInstructionStep(
-                          context,
-                          '${entry.key + 1}. ${entry.value}',
-                        ),
-                      )
-                      .toList(),
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (subtitle case final text?) ...[
+                    Text(
+                      text,
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const Gap(BullSpacing.sm),
+                  ],
+                  for (final (index, text) in instructions.indexed)
+                    _InstructionStep(number: index + 1, text: text),
+                ],
               ),
             ),
           ),
+          const Gap(BullSpacing.lg),
         ],
       ),
     );
   }
+}
 
-  Widget _buildInstructionStep(BuildContext context, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: BullText(text, style: context.bullType.body, maxLines: 3),
+/// One numbered step (prototype `i-hw-help`): an ink disc carrying the
+/// number, then the instruction in medium weight over a hairline.
+class _InstructionStep extends StatelessWidget {
+  const _InstructionStep({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+    return Semantics(
+      container: true,
+      label: '$number. $text',
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
+          child: Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.text,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$number',
+                  style: type.caption.copyWith(
+                    color: colors.background,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Gap(BullSpacing.sm),
+              Expanded(
+                child: Text(
+                  text,
+                  style: type.body.copyWith(
+                    color: colors.text,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
