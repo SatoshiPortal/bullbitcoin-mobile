@@ -85,25 +85,13 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
     if (_accountRouteOpen) return;
     _accountRouteOpen = true;
     try {
-      await switch (item) {
-        ExchangeSettingsItem.information =>
-          ExchangeSettingsRoute.accountInfo.open(context),
-        ExchangeSettingsItem.security => ExchangeSettingsRoute.security.open(
-          context,
-        ),
-        ExchangeSettingsItem.statistics =>
-          ExchangeSettingsRoute.statistics.open(context),
-        ExchangeSettingsItem.referrals => ExchangeSettingsRoute.referrals.open(
-          context,
-        ),
-        ExchangeSettingsItem.preferences =>
-          ExchangeSettingsRoute.preferences.open(context),
-        ExchangeSettingsItem.secureUpload =>
-          ExchangeSettingsRoute.secureFileUpload.open(context),
-        ExchangeSettingsItem.recipients => widget.onOpenRecipients(),
-        ExchangeSettingsItem.defaultWallets => widget.onOpenDefaultWallets(),
-        ExchangeSettingsItem.transactions => widget.onOpenTransactions(),
-      };
+      await openExchangeSettingsItem(
+        context,
+        item,
+        recipients: widget.onOpenRecipients,
+        transactions: widget.onOpenTransactions,
+        defaultWallets: widget.onOpenDefaultWallets,
+      );
     } finally {
       _accountRouteOpen = false;
     }
@@ -268,7 +256,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                       (item) => item.group == group,
                     ))
                       (
-                        icon: _iconOf(item),
+                        icon: exchangeSettingsIconOf(item),
                         label: item.title(loc),
                         subtitle: item.subtitle(loc),
                         onTap: busy ? null : () => unawaited(_open(item)),
@@ -295,7 +283,35 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
   }
 }
 
-IconData _iconOf(ExchangeSettingsItem item) => switch (item) {
+/// Opens [item]'s screen; shared by the settings and account screens.
+Future<void> openExchangeSettingsItem(
+  BuildContext context,
+  ExchangeSettingsItem item, {
+  required Future<void> Function() recipients,
+  required Future<void> Function() transactions,
+  required Future<void> Function() defaultWallets,
+}) => switch (item) {
+  ExchangeSettingsItem.information => ExchangeSettingsRoute.accountInfo.open(
+    context,
+  ),
+  ExchangeSettingsItem.security => ExchangeSettingsRoute.security.open(context),
+  ExchangeSettingsItem.statistics => ExchangeSettingsRoute.statistics.open(
+    context,
+  ),
+  ExchangeSettingsItem.referrals => ExchangeSettingsRoute.referrals.open(
+    context,
+  ),
+  ExchangeSettingsItem.preferences => ExchangeSettingsRoute.preferences.open(
+    context,
+  ),
+  ExchangeSettingsItem.secureUpload =>
+    ExchangeSettingsRoute.secureFileUpload.open(context),
+  ExchangeSettingsItem.recipients => recipients(),
+  ExchangeSettingsItem.defaultWallets => defaultWallets(),
+  ExchangeSettingsItem.transactions => transactions(),
+};
+
+IconData exchangeSettingsIconOf(ExchangeSettingsItem item) => switch (item) {
   ExchangeSettingsItem.information => Icons.account_circle_outlined,
   ExchangeSettingsItem.security => Icons.security,
   ExchangeSettingsItem.statistics => Icons.bar_chart,

@@ -227,8 +227,12 @@ void main() {
       final en = _loc(tester);
       await tester.tap(find.text('ENGLISH'));
       await tester.pumpAndSettle();
-      final french = find.text('Français').last;
-      await tester.ensureVisible(french);
+      final french = find.text('Français');
+      await tester.scrollUntilVisible(
+        french,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(french);
       await tester.pumpAndSettle();

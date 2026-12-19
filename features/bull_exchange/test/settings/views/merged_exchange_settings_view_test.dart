@@ -10,6 +10,9 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
@@ -103,7 +106,7 @@ final class _AccessFixture {
 
 void main() {
   final toggle = find.byType(Switch);
-  final signIn = find.text('Sign in or create an account');
+  final signIn = buttonLabeled('Sign in or create an account');
 
   testWidgets('cancel preserves the account; turn off disables it once', (
     tester,
@@ -213,10 +216,10 @@ void main() {
   ) async {
     final fixture = _AccessFixture(const ExchangeAccessUnreadable());
     await fixture.mount(tester);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(buttonLabeled('Retry'));
     await tester.pumpAndSettle();
     expect(fixture.retries, 1);
-    await tester.tap(find.text('Reset exchange access'));
+    await tester.tap(buttonLabeled('Reset exchange access'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Turn off'));
     await tester.pumpAndSettle();
@@ -229,7 +232,7 @@ void main() {
     const unreadable = ExchangeAccessCredentialUnreadable(_environment);
     final fixture = _AccessFixture(unreadable);
     await fixture.mount(tester);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(buttonLabeled('Retry'));
     await tester.pumpAndSettle();
 
     expect(fixture.retries, 1);
@@ -245,19 +248,12 @@ void main() {
     final fixture = _AccessFixture(const ExchangeAccessSignOutIncomplete())
       ..signOut = () => pending.future;
     await fixture.mount(tester);
-    final finish = find.text('Finish signing out');
+    final finish = buttonLabeled('Finish signing out');
     await tester.tap(finish);
     await tester.pumpAndSettle();
     expect(find.text('Loading'), findsOneWidget);
     expect(tester.widget<Switch>(toggle).onChanged, isNull);
-    expect(
-      tester
-          .widget<BullButton>(
-            find.ancestor(of: finish, matching: find.byType(BullButton)),
-          )
-          .disabled,
-      isTrue,
-    );
+    expect(tester.widget<BullButton>(finish).disabled, isTrue);
     expect(fixture.disables, 1);
     fixture.emit(const ExchangeAccessDisabled());
     pending.complete(const Ok(null));
@@ -278,7 +274,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Turn off'));
     await tester.pumpAndSettle();
-    expect(find.text('Finish signing out'), findsOneWidget);
+    expect(buttonLabeled('Finish signing out'), findsOneWidget);
     expect(
       find.text('That setting could not be saved. Please try again.'),
       findsOneWidget,
@@ -294,7 +290,7 @@ void main() {
     await fixture.mount(tester, websiteOnly: true);
     expect(find.text('Delete account'), findsOneWidget);
     expect(find.text('Account information'), findsNothing);
-    expect(find.byType(BullInfoBar), findsOneWidget);
+    expect(find.byType(BullNotice), findsOneWidget);
     fixture.emit(const ExchangeAccessSignedOut(_environment));
     await tester.pumpAndSettle();
     expect(find.text('Delete account'), findsNothing);

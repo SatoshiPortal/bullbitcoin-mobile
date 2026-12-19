@@ -1,3 +1,8 @@
 {
-  "title": "Atalhos"
+  "title": "Atalhos",
+  "payCaption": "Contas, contas bancárias, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin por dinheiro",
+  "transferCaption": "Entre as tuas carteiras",
+  "exchangeCaption": "Saldo, ordens, compra recorrente",
+  "newCount": "{count} novas"
 }

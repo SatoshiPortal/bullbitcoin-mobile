@@ -369,5 +369,12 @@
   "sendToRecipient": "Alıcı: {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "buyAccelerateTitle": "Hızlandır",
+  "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
+  "exchangeAccountTitle": "Borsa hesabı",
+  "exchangeDefaultWalletNotSet": "Ayarlanmadı",
+  "exchangeDefaultWalletAdd": "Ekle",
+  "exchangeLandingCreateAccount": "Hesap oluştur",
+  "exchangeKycRetry": "Retry"
 }

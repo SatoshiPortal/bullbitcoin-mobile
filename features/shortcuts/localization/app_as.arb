@@ -1,3 +1,8 @@
 {
-  "title": "শ্বৰ্টকাট"
+  "title": "শ্বৰ্টকাট",
+  "payCaption": "বিল, বেংক একাউণ্ট, SINPE, e-Transfer",
+  "sellCaption": "নগদৰ বিনিময়ত বিটকইন",
+  "transferCaption": "আপোনাৰ ৱালেটসমূহৰ মাজত",
+  "exchangeCaption": "বেলেন্স, অৰ্ডাৰ, পুনৰাবৃত্ত ক্ৰয়",
+  "newCount": "{count}টা নতুন"
 }

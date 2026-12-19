@@ -4,6 +4,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _sampleBiller = (name: 'Demo biller', trades: 3, volume: '45.00 CAD');
+
 class ExchangeStatisticsFrame extends StatelessWidget {
   final AtlasEntry entry;
 
@@ -19,44 +21,45 @@ class ExchangeStatisticsFrame extends StatelessWidget {
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       onRetry: () {},
-      data: const (
+      data: (
         asOf: 'As of Dec 1, 2026 14:20',
-        buySellRatio: '3:1',
-        formattedBuyVolume: ['450.00 CAD'],
-        buyTradeCounts: ['6 trades (CAD)'],
-        formattedAvgBuyPrice: ['125,000.00 CAD'],
-        formattedSellVolume: ['150.00 CAD'],
-        sellTradeCounts: ['2 trades (CAD)'],
-        formattedAvgSellPrice: ['129,000.00 CAD'],
-        formattedTotalVolume: ['600.00 CAD'],
-        billerCurrency: 'Currency: CAD',
-        billerStats: [
+        buySellRatio: '66.4%',
+        buy: [
+          for (final (currencyCode, tradeSummary, volume) in const [
+            ('CAD', '108 trades · avg 134,067.00 CAD', '8,479.42'),
+            ('EUR', '43 trades · avg 70,765.00 EUR', '2,831.85'),
+          ])
+            (label: currencyCode, caption: tradeSummary, value: volume),
+        ],
+        sell: [
+          for (final (currencyCode, tradeSummary, volume) in const [
+            ('CAD', '2 trades · avg 129,000.00 CAD', '150.00'),
+          ])
+            (label: currencyCode, caption: tradeSummary, value: volume),
+        ],
+        total: [
+          for (final (currencyCode, volume) in const [
+            ('CAD', '12,903.10'),
+            ('EUR', '3,112.40'),
+          ])
+            (label: currencyCode, caption: null, value: volume),
+        ],
+        billers: [
           (
-            displayName: 'Demo biller',
-            formattedAmount: '75.00 CAD',
-            tradeCount: 2,
+            label: _sampleBiller.name,
+            caption: '${_sampleBiller.trades} trades',
+            value: _sampleBiller.volume,
           ),
         ],
       ),
       copy: (
-        orderStats: 'Order Statistics',
-        buySellRatio: 'Buy/Sell Ratio',
         buySellRatioDesc: 'Percentage of total volume from buying vs selling',
-        buyStats: 'Buy Statistics',
-        volume: 'Volume',
+        buy: 'Buy',
+        sell: 'Sell',
         buyVolumeDesc: 'Total amount spent buying bitcoin',
-        tradeCount: 'Trade Count',
-        buyTradeCountDesc: 'Number of bitcoin purchase transactions',
-        averagePrice: 'Average Price',
-        buyAvgPriceDesc: 'Average price paid per bitcoin when buying',
-        sellStats: 'Sell Statistics',
         sellVolumeDesc: 'Total amount received from selling bitcoin',
-        sellTradeCountDesc: 'Number of bitcoin sell transactions',
-        sellAvgPriceDesc: 'Average price received per bitcoin when selling',
         totalVolume: 'Total Trading Volume',
-        totalVolumeDesc: 'Combined buy and sell volumes in fiat currencies',
         billerStats: 'Biller Statistics',
-        totalAmount: 'Total Amount',
       ),
     ),
   );

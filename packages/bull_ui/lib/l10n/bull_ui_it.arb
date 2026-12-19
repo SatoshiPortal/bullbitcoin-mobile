@@ -197,5 +197,12 @@
   "sendAvailableAmount": "{amount} disponibili",
   "sendNext": "Avanti",
   "sendToOneOfMyWallets": "Invia a uno dei miei wallet",
-  "sendToRecipient": "A {recipient}"
+  "sendToRecipient": "A {recipient}",
+  "buyAccelerateTitle": "Accelera",
+  "buyAccelerateMessage": "Il tuo pagamento attende il prossimo lotto gratuito. Paga la commissione di rete per inviarlo ora.",
+  "exchangeAccountTitle": "Account dell'exchange",
+  "exchangeDefaultWalletNotSet": "Non impostato",
+  "exchangeDefaultWalletAdd": "Aggiungi",
+  "exchangeLandingCreateAccount": "Crea un account",
+  "exchangeKycRetry": "Riprova"
 }

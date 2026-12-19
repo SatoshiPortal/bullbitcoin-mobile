@@ -1,5 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/settings/exchange_settings_router.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart'
     show
@@ -96,7 +97,10 @@ void main() {
         MaterialApp.router(
           routerConfig: router,
           theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+          localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
+            ...ExchangeLocalizations.localizationsDelegates,
+          ],
           supportedLocales: ExchangeLocalizations.supportedLocales,
         ),
       );

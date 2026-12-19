@@ -48,5 +48,6 @@
   "appInitErrorLogsSheetTitle": "Մատյաններ",
   "appInitErrorExportLogsButton": "Արտահանել մատյանները",
   "inventoryUnreadableExplanation": "Այս սարքում հնարավոր չէ կարդալ ձեր դրամապանակները պարունակող պահոցը։ Ոչինչ չի ջնջվել կամ փոխարինվել։",
-  "inventoryUnreadableNextSteps": "Նորից փորձեք կամ դիմեք աջակցման ծառայությանը՝ նախքան հավելվածը հեռացնելը կամ այս հեռախոսում որևէ բան փոխելը։"
+  "inventoryUnreadableNextSteps": "Նորից փորձեք կամ դիմեք աջակցման ծառայությանը՝ նախքան հավելվածը հեռացնելը կամ այս հեռախոսում որևէ բան փոխելը։",
+  "startupLanguageTitle": "Լեզու"
 }

@@ -16,68 +16,33 @@ class ExchangeDefaultWalletsFrame extends StatelessWidget {
       title: 'Default Bitcoin Wallets',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
-      editor: const ExchangeDefaultWalletsEditor(
+      editor: ExchangeDefaultWalletsEditor(
         description:
             'Set default wallet addresses for automatic Bitcoin withdrawals.',
-        bitcoin: _DemoWalletField(
-          label: 'Bitcoin Address',
-          value: 'Demo cold wallet',
-        ),
-        lightning: _DemoWalletField(
-          label: 'Lightning (LN address)',
-          value: 'Demo spending wallet',
-        ),
-        liquid: _DemoWalletField(
-          label: 'Liquid address',
-          value: 'Demo Liquid wallet',
-        ),
-      ),
-    ),
-  );
-}
-
-class _DemoWalletField extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _DemoWalletField({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: BullText(
-              label,
-              style: context.bullType.body.copyWith(
-                color: context.bull.onSurface,
-              ),
-            ),
+        rows: [
+          (
+            icon: BullIcons.currencyBitcoin,
+            iconColor: null,
+            title: 'Bitcoin',
+            address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
+            onTap: () {},
           ),
-          BullButton.secondary(
-            label: 'Delete',
-            onPressed: () {},
-            size: BullButtonSize.small,
-            compact: true,
+          (
+            icon: BullIcons.waterDrop,
+            iconColor: null,
+            title: 'Lightning',
+            address: 'demo@testnet.example',
+            onTap: () {},
+          ),
+          (
+            icon: BullIcons.waterDrop,
+            iconColor: null,
+            title: 'Liquid',
+            address: null,
+            onTap: () {},
           ),
         ],
       ),
-      const SizedBox(height: 8),
-      BullPaymentDestinationInput(
-        value: value,
-        hint: 'Enter address',
-        pasteLabel: 'Paste',
-        scanLabel: 'Scan',
-        clearLabel: 'Clear',
-        onChanged: (_) {},
-        onPaste: () {},
-        onScan: () {},
-        onClear: () {},
-        validAddress: BullText(value),
-      ),
-    ],
+    ),
   );
 }

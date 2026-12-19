@@ -1,3 +1,8 @@
 {
-  "title": "शॉर्टकट"
+  "title": "शॉर्टकट",
+  "payCaption": "बिल, बैंक खाते, SINPE, e-Transfer",
+  "sellCaption": "नकद के बदले बिटकॉइन",
+  "transferCaption": "आपके वॉलेट के बीच",
+  "exchangeCaption": "बैलेंस, ऑर्डर, नियमित खरीद",
+  "newCount": "{count} नए"
 }

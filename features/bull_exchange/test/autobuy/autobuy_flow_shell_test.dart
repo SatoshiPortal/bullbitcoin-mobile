@@ -6,6 +6,9 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:exchange/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'autobuy_fixtures.dart';
@@ -49,7 +52,6 @@ Future<ExchangeLocalizations> _pump(
         host: (
           exchange: exchangeForTesting(),
           payoutFields: (validate: (_, _) async => null, buildField: _field),
-          addressViewer: (_, address) => Text(address),
           terms: Uri.parse('https://example.com/terms'),
         ),
         onEvent: events.add,
@@ -67,8 +69,18 @@ void main() {
   ) async {
     final events = <AutoBuyFlowEvent>[];
     final labels = await _pump(tester, _review(), events);
+    expect(find.text(labels.autoBuyReadyTitle), findsOneWidget);
+    expect(find.text(labels.autoBuyEveryDeposit), findsOneWidget);
+    expect(find.text(labels.exchangeSendTo), findsOneWidget);
+    expect(
+      find.text(labels.autoBuyRailDefault(labels.dcaConfirmNetworkBitcoin)),
+      findsOneWidget,
+    );
     expect(find.text('bc1qauto'), findsOneWidget);
-    await tester.tap(find.text(labels.autoBuyActivate));
+    await tester.tap(find.text(labels.dcaManageDefaultWallets.toUpperCase()));
+    expect(events.single, isA<AutoBuyBackPressed>());
+    events.clear();
+    await tester.tap(buttonLabeled(labels.autoBuyTurnOn));
     expect(events.single, isA<AutoBuyActivatePressed>());
   });
 
@@ -78,8 +90,8 @@ void main() {
     final events = <AutoBuyFlowEvent>[];
     final labels = await _pump(tester, _review(active: true), events);
     expect(find.text(labels.autoBuyAlreadyActive), findsOneWidget);
-    expect(find.text(labels.autoBuyActivate), findsNothing);
-    await tester.tap(find.text(labels.doneButton));
+    expect(buttonLabeled(labels.autoBuyTurnOn), findsNothing);
+    await tester.tap(buttonLabeled(labels.doneButton));
     expect(events.single, isA<AutoBuyDonePressed>());
   });
 
@@ -90,9 +102,11 @@ void main() {
         ConfirmAnswered(1, GateAdmitted(WriteOutcomeUnknown('lost'))),
       ),
     ]);
-    final labels = await _pump(tester, verifying, []);
+    final events = <AutoBuyFlowEvent>[];
+    final labels = await _pump(tester, verifying, events);
     expect(find.text(labels.exchangeStepVerifying), findsOneWidget);
-    expect(find.text(labels.autoBuyActivate), findsNothing);
+    await tester.tap(buttonLabeled(labels.autoBuyTurnOn), warnIfMissed: false);
+    expect(events, isEmpty);
   });
 
   testWidgets('a restricted intro offers no Get started', (tester) async {
@@ -108,6 +122,34 @@ void main() {
     ]);
     final labels = await _pump(tester, restricted, []);
     expect(find.text(labels.fundExchangeRestrictedTitle), findsOneWidget);
-    expect(find.text(labels.autoBuyGetStarted), findsNothing);
+    expect(buttonLabeled(labels.autoBuyGetStarted), findsNothing);
+  });
+
+  testWidgets('the intro shows the three steps and the terms line', (
+    tester,
+  ) async {
+    final intro = _apply(autoBuyFlowStart(autoBuySession).state, [
+      AutoBuyContextLoaded(
+        1,
+        ReadGot(autoBuyContext(groups: const ['KYC_IDENTITY_VERIFIED'])),
+      ),
+    ]);
+    final labels = await _pump(tester, intro, []);
+    for (final text in [
+      labels.autoBuyDescription,
+      labels.autoBuyStepDeposit,
+      labels.autoBuyStepBuyCaption,
+      labels.autoBuyStepSend,
+      labels.autoBuyRiskDisclaimer,
+    ]) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(
+      find.bySemanticsLabel(
+        labels.autoBuyAcceptTerms(labels.exchangeTermsLink),
+      ),
+      findsOneWidget,
+    );
+    expect(buttonLabeled(labels.autoBuyGetStarted), findsOneWidget);
   });
 }

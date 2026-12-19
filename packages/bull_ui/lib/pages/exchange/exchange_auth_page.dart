@@ -1,10 +1,13 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'exchange_failure_panel.dart';
+
 class ExchangeAuthPage extends StatelessWidget {
   final bool busy;
   final Widget? content;
   final String? error;
+  final String? retryLabel;
   final VoidCallback? onExit;
   final VoidCallback? onRetry;
   final ({String title, String message, String retryLabel})? _unavailable;
@@ -13,12 +16,14 @@ class ExchangeAuthPage extends StatelessWidget {
     : busy = true,
       content = null,
       error = null,
+      retryLabel = null,
       onExit = null,
       onRetry = null,
       _unavailable = null;
 
   const ExchangeAuthPage.failure({
     required String this.error,
+    required String this.retryLabel,
     required this.onExit,
     required this.onRetry,
     super.key,
@@ -29,6 +34,7 @@ class ExchangeAuthPage extends StatelessWidget {
   const ExchangeAuthPage.browsing({required this.content, super.key})
     : busy = false,
       error = null,
+      retryLabel = null,
       onExit = null,
       onRetry = null,
       _unavailable = null;
@@ -43,7 +49,8 @@ class ExchangeAuthPage extends StatelessWidget {
   }) : _unavailable = (title: title, message: message, retryLabel: retryLabel),
        busy = false,
        content = null,
-       error = null;
+       error = null,
+       retryLabel = null;
 
   @override
   Widget build(BuildContext context) {
@@ -53,39 +60,46 @@ class ExchangeAuthPage extends StatelessWidget {
           child: Column(
             children: [
               BullTopBar(title: unavailable.title, onBack: onExit),
-              const Gap(24),
-              BullText(unavailable.message, style: context.bullType.body),
-              const Gap(16),
-              BullButton.primary(
-                label: unavailable.retryLabel,
-                onPressed: onRetry,
+              Padding(
+                padding: const EdgeInsets.all(BullSpacing.page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      unavailable.message,
+                      style: context.bullType.body.copyWith(
+                        color: context.bull.textMuted,
+                      ),
+                    ),
+                    const Gap(BullSpacing.md),
+                    BullButton.primary(
+                      label: unavailable.retryLabel,
+                      uppercase: true,
+                      onPressed: onRetry,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
       );
     }
-    return Scaffold(
+    return BullScaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BullFadingLinearProgress(trigger: busy),
             Expanded(
-              child: switch (error) {
-                final message? => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CloseButton(onPressed: onExit),
-                    BullInfoCard(
-                      description: message,
-                      tagColor: context.bull.error,
-                      bgColor: context.bull.errorContainer,
-                      onTap: onRetry,
-                    ),
-                  ],
+              child: switch ((error, retryLabel)) {
+                (final message?, final retry?) => ExchangeFailurePanel(
+                  message: message,
+                  retryLabel: retry,
+                  onClose: onExit,
+                  onRetry: onRetry,
                 ),
-                null => content ?? const SizedBox.shrink(),
+                _ => content ?? const SizedBox.shrink(),
               },
             ),
           ],

@@ -169,5 +169,12 @@
   "sendAvailableAmount": "{amount} ხელმისაწვდომია",
   "sendNext": "შემდეგი",
   "sendToOneOfMyWallets": "გაგზავნა ჩემს ერთ-ერთ საფულეში",
-  "sendToRecipient": "ადრესატი: {recipient}"
+  "sendToRecipient": "ადრესატი: {recipient}",
+  "buyAccelerateTitle": "დაჩქარება",
+  "buyAccelerateMessage": "შენი გადახდა ელოდება შემდეგ უფასო პაკეტს. გადაიხადე ქსელის საკომისიო, რომ ახლავე გაიგზავნოს.",
+  "exchangeAccountTitle": "ბირჟის ანგარიში",
+  "exchangeDefaultWalletNotSet": "არ არის მითითებული",
+  "exchangeDefaultWalletAdd": "დამატება",
+  "exchangeLandingCreateAccount": "ანგარიშის შექმნა",
+  "exchangeKycRetry": "ხელახლა ცდა"
 }

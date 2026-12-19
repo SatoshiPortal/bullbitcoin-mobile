@@ -137,7 +137,8 @@ void main() {
     await _pump(
       tester,
       (context) => PayinSourceView(
-        title: 'Pay or Sell source',
+        title: 'Pay Sam Lee',
+        headline: 'Pay with',
         ui: (
           walletCards: (context, onSelected) => WalletPicker.localSigners(
             rows: [remote, btc, watch, savings],
@@ -270,7 +271,8 @@ void main() {
     await _pump(
       tester,
       (context) => PayinSourceView(
-        title: 'Pay or Sell source',
+        title: 'Pay Sam Lee',
+        headline: 'Pay with',
         ui: (
           walletCards: (context, onSelected) => WalletPicker.localSigners(
             rows: rows,

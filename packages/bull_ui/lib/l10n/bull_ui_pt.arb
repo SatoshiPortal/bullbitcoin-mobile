@@ -186,5 +186,12 @@
   "sendAvailableAmount": "{amount} disponíveis",
   "sendNext": "Seguinte",
   "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
-  "sendToRecipient": "Para {recipient}"
+  "sendToRecipient": "Para {recipient}",
+  "buyAccelerateTitle": "Acelerar",
+  "buyAccelerateMessage": "O teu pagamento aguarda o próximo lote gratuito. Paga a taxa de rede para o enviar já.",
+  "exchangeAccountTitle": "Conta da exchange",
+  "exchangeDefaultWalletNotSet": "Não definido",
+  "exchangeDefaultWalletAdd": "Adicionar",
+  "exchangeLandingCreateAccount": "Criar conta",
+  "exchangeKycRetry": "Repito"
 }

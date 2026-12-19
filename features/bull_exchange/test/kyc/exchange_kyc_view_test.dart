@@ -1,8 +1,9 @@
 import 'package:bull_exchange/src/kyc/exchange_kyc_host.dart';
 import 'package:bull_exchange/src/kyc/exchange_kyc_view.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_exchange/generated/l10n/exchange_localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullInfoCard, BullThemeX, BullTypographyX;
+    show BullButton, BullThemeX, bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ...ExchangeLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
           extendBodyBehindAppBar: true,
           body: ExchangeKycView(
@@ -34,17 +40,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     final close = tester.getRect(find.byTooltip('Close'));
-    final card = find.byType(BullInfoCard);
-    final bounds = tester.getRect(card);
+    final message = tester.getRect(find.text(copy));
+    final retry = tester.getRect(find.byType(BullButton));
     expect(close.size, const Size.square(48));
-    expect(bounds.top, close.bottom);
-    expect(bounds.width, 390);
-    expect(bounds.height, greaterThanOrEqualTo(48));
-    final context = tester.element(card);
+    expect(message.top, greaterThan(close.bottom));
+    expect(retry.top, greaterThan(message.bottom));
+    expect(retry.height, greaterThanOrEqualTo(48));
+    final context = tester.element(find.text(copy));
     final style = tester.widget<Text>(find.text(copy)).style;
-    expect(style?.fontSize, context.bullType.body.fontSize);
-    expect(style?.fontFamily, context.bullType.body.fontFamily);
-    expect(style?.color, context.bull.onSurfaceVariant);
-    expect(style?.fontWeight, FontWeight.normal);
+    expect(style?.color, context.bull.error);
   });
 }

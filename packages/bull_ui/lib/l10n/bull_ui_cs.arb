@@ -369,5 +369,12 @@
   "sendToRecipient": "Komu: {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "buyAccelerateTitle": "Zrychlit",
+  "buyAccelerateMessage": "Tvoje výplata čeká na další bezplatnou dávku. Zaplať síťový poplatek a odešli ji hned.",
+  "exchangeAccountTitle": "Účet na burze",
+  "exchangeDefaultWalletNotSet": "Nenastaveno",
+  "exchangeDefaultWalletAdd": "Přidat",
+  "exchangeLandingCreateAccount": "Vytvořit účet",
+  "exchangeKycRetry": "Hledat"
 }

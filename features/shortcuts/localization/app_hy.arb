@@ -1,3 +1,8 @@
 {
-  "title": "Դյուրանցումներ"
+  "title": "Դյուրանցումներ",
+  "payCaption": "Հաշիվներ, բանկային հաշիվներ, SINPE, e-Transfer",
+  "sellCaption": "Բիթքոյն կանխիկի դիմաց",
+  "transferCaption": "Քո դրամապանակների միջև",
+  "exchangeCaption": "Հաշվեկշիռ, պատվերներ, կրկնվող գնում",
+  "newCount": "{count} նոր"
 }

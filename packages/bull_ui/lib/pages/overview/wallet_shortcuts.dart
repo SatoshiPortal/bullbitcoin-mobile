@@ -48,7 +48,8 @@ class WalletShortcutsCard extends StatelessWidget {
   );
 }
 
-/// Presents the shortcuts that are not pinned to the home card.
+/// Presents the shortcuts that are not pinned to the home card (prototype
+/// `h-more`, `ex-more`): one row per shortcut, with what it does.
 class WalletShortcutsMoreSheet extends StatelessWidget {
   const WalletShortcutsMoreSheet({
     super.key,
@@ -56,6 +57,8 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
     required this.editLabel,
     required this.closeLabel,
     required this.actions,
+    this.captions = const [],
+    this.badgeLabel,
     required this.onEdit,
     required this.onClose,
     required this.footer,
@@ -65,6 +68,14 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
   final String editLabel;
   final String closeLabel;
   final List<WalletShortcut> actions;
+
+  /// What each action does: `captions[i]` describes `actions[i]`; null or
+  /// missing shows the name alone.
+  final List<String?> captions;
+
+  /// The pill for an action's unread count ("2 new"); without it the count
+  /// alone is shown.
+  final String Function(int count)? badgeLabel;
   final VoidCallback onEdit;
   final VoidCallback onClose;
   final Widget? footer;
@@ -75,51 +86,51 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
   }) => BullBottomSheet.show<T>(context: context, child: child);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => BullSheetContent(
+    title: title,
+    close: BullSheetCloseAction(tooltip: closeLabel, onPressed: onClose),
+    headerAction: BullTextLink(text: editLabel, bold: true, onTap: onEdit),
+    body: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BullListGroup(
           children: [
-            Center(
-              child: Container(
-                width: 32,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.bull.border,
-                  borderRadius: BorderRadius.circular(context.bullShapes.badge),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: BullText(title, style: context.bullType.title)),
-                BullInlineTextButton(
-                  onPressed: onEdit,
-                  child: BullText(editLabel, style: context.bullType.label),
-                ),
-                BullInlineIconButton(
-                  tooltip: closeLabel,
-                  onPressed: onClose,
-                  icon: const BullIcon(BullIcons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            BullShortcutGrid(
-              children: [
-                for (final action in actions) _actionButton(action, onEdit),
-              ],
-            ),
-            ?footer,
+            for (final (i, action) in actions.indexed)
+              _row(context, action, i < captions.length ? captions[i] : null),
           ],
         ),
-      ),
+        ?footer,
+      ],
     ),
   );
+
+  Widget _row(BuildContext context, WalletShortcut action, String? caption) {
+    final count = action.badgeCount;
+    // A row has room for the full name ("Hide amounts", not "Hide").
+    final row = BullListRow(
+      title: action.semanticLabel,
+      subtitle: caption,
+      icon: action.icon,
+      density: BullListRowDensity.compact,
+      enabled: !action.disabled,
+      showChevron: false,
+      trailing: count > 0
+          ? BullBadge(
+              label: badgeLabel?.call(count) ?? '$count',
+              uppercase: true,
+              background: context.bull.primary,
+              foreground: context.bull.onPrimary,
+            )
+          : null,
+      onTap: action.onPressed,
+    );
+    if (count == 0) return row;
+    // The badge belongs to the row: one button announces both.
+    return MergeSemantics(
+      child: Semantics(button: true, enabled: !action.disabled, child: row),
+    );
+  }
 }
 
 Widget _actionButton(WalletShortcut action, VoidCallback onLongPress) =>

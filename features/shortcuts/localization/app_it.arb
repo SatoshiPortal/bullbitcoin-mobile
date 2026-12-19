@@ -1,3 +1,8 @@
 {
-  "title": "Scorciatoie"
+  "title": "Scorciatoie",
+  "payCaption": "Bollette, conti bancari, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin in cambio di contanti",
+  "transferCaption": "Tra i tuoi wallet",
+  "exchangeCaption": "Saldo, ordini, acquisto ricorrente",
+  "newCount": "{count} nuovi"
 }

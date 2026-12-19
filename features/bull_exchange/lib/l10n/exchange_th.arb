@@ -21,6 +21,7 @@
   "exchangeAppSettingsValidationWarning": "กรุณาเลือกภาษาและสกุลเงินก่อนประหยัด.",
   "exchangeAuthErrorMessage": "ข้อผิดพลาดเกิดขึ้นโปรดลองบล็อกในอีกครั้ง.",
   "exchangeBitcoinWalletsTitle": "ค่าเริ่มต้น Bitcoin Wallets",
+  "exchangeDefaultWalletDelete": "ลบที่อยู่นี้",
   "exchangeErrorNetwork": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
   "exchangeErrorSavingPreferences": "ไม่สามารถบันทึกการตั้งค่าของคุณได้ โปรดลองอีกครั้ง",
   "exchangeFileUploadButton": "อัพโหลด",
@@ -53,29 +54,15 @@
   "exchangeSettingsSecuritySettingsTitle": "ความปลอดภัย",
   "exchangeSettingsTransactionsTitle": "การทําธุรกรรม",
   "exchangeStatisticsAsOf": "ในฐานะที่เป็น {date}",
-  "exchangeStatisticsAveragePrice": "ราคาเฉลี่ย",
+  "exchangeStatisticsAverage": "เฉลี่ย {price}",
   "exchangeStatisticsBillerStats": "สถิติ",
-  "exchangeStatisticsBuyAvgPriceDesc": "ราคาเฉลี่ยที่จ่ายต่อ Bitcoin เมื่อซื้อ",
-  "exchangeStatisticsBuySellRatio": "ซื้อ / อัตราส่วน",
   "exchangeStatisticsBuySellRatioDesc": "เปอร์เซ็นต์ของปริมาณรวมจากการซื้อเทียบกับการขาย",
-  "exchangeStatisticsBuyStats": "ซื้อสถิติ",
-  "exchangeStatisticsBuyTradeCountDesc": "จำนวนธุรกรรมการซื้อ Bitcoin",
   "exchangeStatisticsBuyVolumeDesc": "จำนวนเงินรวมที่ใช้ซื้อ Bitcoin",
-  "exchangeStatisticsCurrency": "สกุลเงิน: {currency}",
   "exchangeStatisticsNoData": "ไม่มีสถิติที่มีอยู่",
-  "exchangeStatisticsOrderStats": "ข้อมูล",
-  "exchangeStatisticsSellAvgPriceDesc": "ราคาเฉลี่ยที่ได้รับต่อ Bitcoin เมื่อขาย",
-  "exchangeStatisticsSellStats": "รายการ",
-  "exchangeStatisticsSellTradeCountDesc": "จำนวนธุรกรรมการขาย Bitcoin",
   "exchangeStatisticsSellVolumeDesc": "จำนวนเงินรวมที่ได้รับจากการขาย Bitcoin",
   "exchangeStatisticsTitle": "สถิติ",
-  "exchangeStatisticsTotalAmount": "จํานวนจํานวน",
   "exchangeStatisticsTotalVolume": "ปริมาณการซื้อขาย",
-  "exchangeStatisticsTotalVolumeDesc": "ปริมาณรวมของการซื้อและขายในสกุลเงิน fiat",
-  "exchangeStatisticsTradeCount": "ราคา",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 รายการซื้อขาย ({currency})} other{{count} รายการซื้อขาย ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 รายการซื้อขาย} other{{count} รายการซื้อขาย}}",
-  "exchangeStatisticsVolume": "ปริมาณปริมาณ",
   "exchangeSupportChatAttachLogsFailed": "แนบบันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
   "exchangeSupportChatAttachmentImage": "รูปภาพ",
   "exchangeSupportChatAttachmentUnknownFile": "ไฟล์ที่ไม่ทราบชนิด",
@@ -100,6 +87,7 @@
   "fundExchangeSepaDescriptionExactly": "ทั้งหมด.",
   "fundExchangeInstantSepaInfo": "การใช้การทําธุรกรรมด้านล่าง€ 20,000 สําหรับการทําธุรกรรมขนาดใหญ่, การใช้งานปกติ SEPA.",
   "fundExchangeETransferLabelSecretAnswer": "คําตอบ",
+  "fundExchangeETransferNoCryptoNote": "อย่าเขียน “bitcoin” หรือ “crypto” ในข้อความ ไม่เช่นนั้นธนาคารอาจบล็อก",
   "fundExchangeLabelBicCode": "รหัส BIC",
   "fundExchangeCanadaPostStep6": "6. 6. บัตรเงินสดจะชําระเงินได้",
   "fundExchangeMethodRegularSepa": "ราคาปกติ",
@@ -121,7 +109,6 @@
   "fundExchangeWarningTactic5": "พวกเขาขอให้ส่ง Bitcoin บนแพลตฟอร์มอื่น ๆ",
   "fundExchangeETransferLabelEmail": "ส่งอีเมล E-ส่งอีเมลนี้",
   "fundExchangeOnlineBillPaymentHelpBillerName": "เพิ่ม บริษัท นี้เป็นการชําระเงิน - มันเป็นหน่วยประมวลผล Bitcoin",
-  "fundExchangeAccountTitle": "บัญชีบัญชีของคุณ",
   "fundExchangeWarningTactic1": "พวกเขามีผลตอบแทนในการลงทุน",
   "fundExchangeETransferTitle": "รายละเอียดรายละเอียด",
   "fundExchangeMethodBankTransferWire": "โอนธนาคาร (สายไฟหรือ EFT)",
@@ -133,7 +120,6 @@
   "fundExchangeCrIbanUsdLabelIban": "จํานวนบัญชี (ดอลลาร์เท่านั้น)",
   "fundExchangeInfoTransferCode": "คุณต้องเพิ่มรหัสเป็น \"ข้อมูล\" หรือ \"ต้อง\" เมื่อชําระเงิน.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "รายละเอียดการชําระเงิน",
-  "fundExchangeTitle": "กองทุน",
   "fundExchangeCrIbanCrcDescriptionEnd": ". เงินทุนจะเพิ่มยอดเงินในบัญชีของคุณ.",
   "fundExchangeETransferLabelSecretQuestion": "คําถาม",
   "fundExchangeHelpBeneficiaryName": "ใช้ชื่อบริษัทอย่างเป็นทางการ อย่าใช้ \"Bull Bitcoin\".",
@@ -211,7 +197,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "ใช้ชื่อบริษัทอย่างเป็นทางการ อย่าใช้ \"Bull Bitcoin\".",
   "fundExchangeSinpeAddedToBalance": "เมื่อการชําระเงินจะถูกเพิ่มให้เพิ่มบัญชีของคุณ.",
   "fundExchangeSpeiSubtitle": "การโอนเงินโดยใช้เคาน์เตอร์ของคุณ",
-  "fundExchangeAccountSubtitle": "เลือกประเทศและการชําระเงิน",
   "fundExchangeJurisdictionMexico": "🇲🇽",
   "fundExchangeLabelSwiftCode": "รหัส",
   "fundExchangeCrIbanCrcDescription": "ส่งธนาคารจากบัญชีธนาคารของคุณโดยใช้รายละเอียดด้านล่าง ",
@@ -267,13 +252,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "จํานวนบัญชีที่ไม่ซ้ํากันนี้ถูกสร้างขึ้นสําหรับคุณ",
   "fundExchangeSinpeWarningNoBitcoinDescription": " คําว่า \"Bitcoin\" หรือ \"Crypto\" ในคําอธิบายการชําระเงิน นี่คือบล็อกการชําระเงินของคุณ.",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "เพิ่มจํานวนบัญชี",
-  "exchangeCurrencyDropdownTitle": "เลือกสกุลเงิน",
   "exchangeAmountInputValidationInvalid": "ปริมาณ",
-  "exchangeAmountInputValidationInsufficient": "สมดุล",
-  "exchangeAmountInputValidationEmpty": "กรุณาใส่จํานวนเงิน",
-  "exchangeCurrencyDropdownValidation": "เลือกสกุลเงิน",
-  "exchangeAmountInputTitle": "กรอก",
-  "exchangeAmountInputValidationZero": "จํานวนเงินที่ต้องการมากกว่าศูนย์",
+  "exchangeAmountOverBalance": "มากกว่ายอดคงเหลือของคุณ {amount}",
   "save": "บันทึก",
   "exchangeBitcoinWalletsDescription": "ตั้งค่าข้อความเริ่มต้นสําหรับการถอนเงินอัตโนมัติ.",
   "exchangeBitcoinWalletsEnterAddressHint": "ใส่ที่อยู่",
@@ -286,53 +266,55 @@
   "exchangeBitcoinWalletsLiquidAddressLabel": "กล่องไม้",
   "exchangeBitcoinWalletsLightningAddressLabel": "ฟ้าผ่า (LN)",
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
-  "settingsTermsOfServiceTitle": "ข้อกําหนดในการให้บริการ",
   "continueButton": "อ่านต่อ",
   "autoBuyTitle": "ซื้ออัตโนมัติ",
-  "autoBuyDescription": "ซื้อ Bitcoin โดยอัตโนมัติทุกครั้งที่คุณฝากเงินเข้าบัญชี",
-  "autoBuyActivate": "เปิดใช้งานการซื้ออัตโนมัติ",
-  "autoBuyDeactivate": "ปิดการซื้ออัตโนมัติ",
-  "autoBuyCancelTitle": "ยกเลิกการซื้ออัตโนมัติหรือไม่",
-  "autoBuyCancelMessage": "ครั้งต่อไปที่คุณเติมเงินเข้าบัญชี ระบบจะไม่ซื้อ Bitcoin ให้โดยอัตโนมัติ",
-  "autoBuyDeactivateConfirm": "ใช่ ปิดการใช้งาน",
-  "autoBuyHowItWorks": "วิธีการทำงาน",
-  "autoBuyConnectWallet": "เชื่อมต่อกระเป๋าเงิน Bitcoin, Lightning หรือ Liquid ของคุณ",
-  "autoBuyPurchaseCreated": "ระบบจะสร้างคำสั่งซื้อ Bitcoin โดยอัตโนมัติทุกครั้งที่คุณเติมเงินเข้าบัญชี Bull Bitcoin ของคุณ",
-  "autoBuyBitcoinSent": "Bitcoin จะถูกส่งตรงไปยังกระเป๋าเงินของคุณเอง",
+  "autoBuyDescription": "ซื้อบิตคอยน์ทุกครั้งที่ฝากเงิน",
+  "autoBuyStepDeposit": "ฝากเงิน",
+  "autoBuyStepDepositCaption": "ด้วยวิธีใดก็ได้ที่คุณใช้อยู่แล้ว",
+  "autoBuyStepBuy": "เราซื้อบิตคอยน์ทันที",
+  "autoBuyStepBuyCaption": "ด้วยจำนวนเต็ม",
+  "autoBuyStepSend": "ส่งไปยังกระเป๋าเริ่มต้นของคุณ",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning หรือ Liquid",
+  "autoBuyAcceptTerms": "เมื่อดำเนินการต่อ คุณยอมรับ{terms}",
+  "exchangeTermsLink": "ข้อกำหนด",
+  "autoBuyReadyTitle": "พร้อมเปิดใช้",
+  "autoBuyWhen": "เมื่อไร",
+  "autoBuyEveryDeposit": "ทุกการฝาก",
+  "autoBuyRailDefault": "{rail} · ค่าเริ่มต้น",
+  "autoBuyAddress": "ที่อยู่",
+  "autoBuyTurnOn": "เปิดการซื้ออัตโนมัติ",
+  "autoBuyKeepIt": "เก็บไว้",
+  "autoBuyCancelTitle": "ปิดการซื้ออัตโนมัติไหม?",
+  "autoBuyCancelMessage": "เงินฝากใหม่จะอยู่ในยอดคงเหลือของคุณเป็นเงินสด",
+  "autoBuyDeactivateConfirm": "ปิด",
   "autoBuyRiskDisclaimer": "ไม่สามารถรับประกันการดำเนินการตามคำสั่งซื้อได้ ความล่าช้าหรือการเปลี่ยนแปลงราคาระหว่างการฝากเงินกับการซื้ออาจทำให้อัตราที่ได้รับจริงเปลี่ยนไป",
-  "autoBuyGetStarted": "เริ่มต้นใช้การซื้ออัตโนมัติ",
-  "autoBuyConfirmTitle": "ยืนยันการซื้ออัตโนมัติ",
-  "autoBuyInfoMessage": "จำนวนเงินใดก็ตามที่เพิ่มเข้าบัญชีของคุณจะถูกแปลงเป็น Bitcoin ตามอัตราแลกเปลี่ยนปัจจุบันและส่งไปยังกระเป๋าเงินของคุณ",
+  "autoBuyGetStarted": "เริ่มต้น",
   "autoBuyUpdateError": "ไม่สามารถอัปเดตการซื้ออัตโนมัติได้ โปรดลองอีกครั้งในภายหลัง",
   "exchangeAuthLoginFailedMessage": "ข้อผิดพลาดเกิดขึ้นโปรดลองบล็อกในอีกครั้ง.",
   "exchangeAuthLoginFailedOkButton": "ตกลง",
   "exchangeAuthLoginFailedTitle": "เข้าสู่ระบบ",
-  "exchangeDcaUnableToGetConfig": "สามารถใช้งานได้ DCA",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "เครือข่ายของเหลว",
-  "exchangeDcaNetworkBitcoin": "เครือข่าย Bitcoin",
   "exchangeDcaCancelDialogCancelButton": "ยกเลิก",
-  "exchangeDcaActivateTitle": "การเปิดใช้งานซ้ํา",
   "exchangeDcaCancelDialogConfirmButton": "ใช่",
   "exchangeDcaCancelDialogMessage": "แผนของคุณสั่งซื้อ Bitcoin จะหยุด, และราคาที่กําหนด. เพื่อเริ่มต้น, คุณจะต้องตั้งค่าแผนใหม่.",
-  "exchangeDcaFrequencyDay": "วัน",
   "exchangeHomeDepositButton": "ฝากเงิน",
   "exchangeKycCardSubtitle": "เพื่อป้องกันการทําธุรกรรม",
-  "exchangeDcaFrequencyWeek": "สัปดาห์",
-  "exchangeDcaNetworkLightning": "เครือข่ายไร้สาย",
   "exchangeHomeWithdrawButton": "ถอน",
+  "exchangeHomeBalanceLabel": "ยอดคงเหลือใน exchange",
+  "autoBuyHomeCaption": "ซื้อทุกครั้งที่ฝาก",
+  "limitOrdersNoneOpen": "ไม่มีคำสั่งที่เปิดอยู่",
+  "limitOrdersOpenCount": "เปิดอยู่ {count}",
+  "exchangeHomeOpen": "เปิด",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountUserNumber": "ผู้ใช้ {number}",
+  "exchangeAccountVerified": "ยืนยันแล้ว",
+  "exchangeLogOut": "ออกจากระบบ",
+  "exchangeLogOutTitle": "ออกจากระบบ exchange หรือไม่?",
   "exchangeKycLevelLimited": "Limited",
   "exchangeKycLevelLight": "แสง",
-  "exchangeDcaFrequencyHour": "ชั่วโมง",
   "exchangeKycCardTitle": "สมบูรณ์แบบของคุณ © 2019",
   "exchangeDcaCancelDialogTitle": "ยกเลิก Bitcoin ซ้ํา?",
   "transactionHistoryTitle": "ประวัติธุรกรรม",
-  "exchangeDcaDeactivateTitle": "การลบซ้ําซื้อ",
-  "exchangeDcaSummaryMessage": "คุณกำลังซื้อ {amount} ทุก {frequency} ผ่าน {network} ตราบใดที่ยังมีเงินในบัญชีของคุณ",
-  "exchangeDcaFrequencyMonth": "เดือน",
   "settingsScreenTitle": "การตั้งค่า",
-  "exchangeDcaHideSettings": "การตั้งค่า",
-  "exchangeDcaViewSettings": "ดูการตั้งค่า",
   "homeActionBuy": "ซื้อ",
   "homeActionSell": "ขาย",
   "homeActionPay": "จ่าย",
@@ -351,14 +333,16 @@
   "recipientsFieldDocumentType": "ประเภทบัตรของผู้รับ",
   "recipientsFieldDocumentNumberHint": "ป้อนหมายเลขบัตรของผู้รับ",
   "recipientsScreenTitle": "เลือกผู้รับเงิน",
-  "recipientsScreenSubtitle": "คุณกำลังจ่ายเงินให้ใคร?",
+  "recipientsDetailTitle": "ผู้รับ",
+  "recipientsShowDetails": "รายละเอียดผู้รับ",
   "recipientsTabNew": "ผู้รับเงินใหม่",
-  "recipientsTabList": "ผู้รับเงินสกุลเงิน Fiat ของฉัน",
   "recipientsPayoutMethod": "วิธีการจ่ายเงิน",
-  "recipientsFilterByJurisdiction": "กรองตามเขตอำนาจศาล:",
+  "recipientsMethod": "วิธี",
+  "recipientsChooseMethod": "เลือกวิธี",
   "recipientsListEmpty": "ไม่พบผู้รับเงิน",
   "recipientsContinue": "อ่านต่อ",
   "recipientsJurisdictionAll": "ทุกเขตอำนาจศาล",
+  "recipientsFilterAll": "ทั้งหมด",
   "recipientsJurisdictionCanada": "🇨🇦 แคนาดา",
   "recipientsJurisdictionEurope": "🇪🇺 ยุโรป (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 เม็กซิโก",
@@ -394,9 +378,9 @@
   "recipientsFieldPhoneNumberHint": "กรอกหมายเลขโทรศัพท์",
   "recipientsFieldOwnerName": "ชื่อเจ้าของบัญชี",
   "recipientsFieldOwnerNameHint": "กรอกชื่อเจ้าของบัญชี",
-  "recipientsAccountOwnerQuestion": "บัญชีนี้เป็นของใคร?",
-  "recipientsAccountOwnerMine": "นี่คือบัญชีของฉัน",
-  "recipientsAccountOwnerSomeoneElse": "นี่คือบัญชีของบุคคลอื่น",
+  "recipientsAccountOwnerQuestion": "บัญชีนี้เป็นของใคร",
+  "recipientsAccountOwnerMine": "ของฉัน",
+  "recipientsAccountOwnerSomeoneElse": "ของคนอื่น",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "กรอก IBAN",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +480,6 @@
   "recipientsFieldBankAccountIban": "หมายเลขบัญชีธนาคาร (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "รายการถอนเงินจะแสดงเป็นการโอนให้ตัวเองโดยใช้ชื่อบัญชีของคุณ",
   "withdrawAmountContinue": "อ่านต่อ",
-  "withdrawConfirmTitle": "การถอนเงิน",
-  "withdrawConfirmAmount": "จํานวน",
   "withdrawConfirmButton": "การถอนเงิน",
   "withdrawAmountTitle": "ถอน",
   "withdrawConfirmRecipientName": "ชื่อ",
@@ -510,27 +492,24 @@
   "withdrawInteracSecurityAnswerLengthError": "คำตอบความปลอดภัยต้องมี 3–40 อักขระ",
   "withdrawInteracSecurityAnswerFormatError": "ใช้ตัวอักษร ตัวเลข หรือยัติภังค์โดยไม่เว้นวรรค",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "คำสั่งลิมิตใหม่",
+  "limitOrdersMaximumActiveHint": "คำสั่งที่ใช้งานได้สูงสุดห้ารายการ ยกเลิกหนึ่งรายการเพื่อสร้างใหม่",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "ยกเลิกคำสั่งที่ใช้งานอยู่ทั้งหมดไหม?",
+  "limitOrdersCancelAllMessage": "เป็นการถาวร: จะไม่มีคำสั่งใดถูกดำเนินการ",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "สถานะ",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "ยกเลิกคำสั่ง",
+  "limitOrderCancelTitle": "ยกเลิกคำสั่งนี้ไหม?",
+  "limitOrderCancelMessage": "เป็นการถาวร: คำสั่งจะไม่ถูกดำเนินการ",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -555,10 +534,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "dcaChooseWalletTitle": "เลือก Bitcoin Wallet",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyConfirmExternalWallet": "แท็บเล็ต",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -575,17 +550,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "คุณจะได้รับ",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "กระเป๋าเงินรับการจ่าย",
   "buyPayoutMethodLiquid": "L-BTC บน Liquid",
   "buyPayoutMethodBitcoin": "BTC บนเชน Bitcoin",
-  "buyConfirmPayoutMethod": "วิธีการชําระเงิน",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "ของเหลว",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +560,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "อ่านต่อ",
+  "dcaWalletSelectionContinueButton": "ถัดไป",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +568,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "คุณจะซื้อ {amount} ทุกชั่วโมง",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "วิธีการชําระเงิน",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "ราคา",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "ค่าธรรมเนียมโดยประมาณ",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "ใส่จํานวน",
   "@buyEnterAmount": {
@@ -631,11 +580,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "อ่านต่อ",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +598,8 @@
     }
   },
   "buyAccelerateTransaction": "คํานวณการทําธุรกรรม",
+  "buyAccelerateHeadline": "รับเร็วขึ้น",
+  "buyAcceleratedMessage": "บิตคอยน์ของคุณกำลังมา ปกติจะยืนยันในราว 10 นาที",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -663,10 +610,6 @@
   "buyInputTitle": "ซื้อ Bitcoin",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "เลือกกระเป๋า",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "สําเนารหัส",
   "@buyInputKycPending": {
@@ -684,22 +627,9 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "คุณจะซื้อ {amount} ทุกเดือน",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaConfirmNetworkLightning": "ฟ้าผ่า",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaSelectFrequencyLabel": "เลือกความถี่",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
   },
   "dcaEnterLightningAddressLabel": "กด",
   "@dcaEnterLightningAddressLabel": {
@@ -708,39 +638,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "dcaConfirmPaymentBalance": "{currency} สมดุล",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaWalletSelectionDescription": "การซื้อ Bitcoin จะวางไว้โดยอัตโนมัติ.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
   "buyInputCompleteKyc": "สมบูรณ์แบบ",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "ความถี่",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "รายการ",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaSuccessMessageDaily": "คุณจะซื้อ {amount} ทุกวัน",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "ถอนฟรี",
   "@buyWaitForFreeWithdrawal": {
@@ -762,7 +662,10 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSuccessTitle": "ซื้อซ้ํา!",
+  "dcaSuccessTitle": "การซื้อแบบประจำเปิดอยู่",
+  "dcaSuccessSummary": "บิตคอยน์มูลค่า {amount} {frequency} ไปยัง {network}",
+  "dcaFromBalance": "จาก {balance}",
+  "dcaChooseCurrency": "เลือกสกุลเงิน",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -778,7 +681,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "ทุกวัน",
+  "dcaConfirmFrequencyDaily": "รายวัน",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -786,7 +689,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "กลับไปบ้าน",
+  "dcaBackToHomeButton": "กลับไปที่กระดานเทรด",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -798,11 +701,7 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "ยืนยัน ซื้อ",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "อ่านต่อ",
+  "dcaSetupContinue": "ถัดไป",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -810,32 +709,15 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "เลือกรหัส Bitcoin",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
   "buyInputInsufficientBalance": "สมดุล",
   "@buyInputInsufficientBalance": {
     "description": "Insufficient balance info card title"
-  },
-  "dcaSuccessMessageWeekly": "คุณซื้อ {amount} ทุกวัน",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyInputInsufficientBalanceMessage": "คุณไม่ได้มีความสมดุลเพียงพอเพื่อสร้างคําสั่งซื้อนี้.",
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "จํานวน",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "สัปดาห์",
+  "dcaConfirmFrequencyWeekly": "รายสัปดาห์",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -854,11 +736,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "ซื้อคําสั่งซื้อจะวางการตั้งค่าโดยอัตโนมัติ คุณสามารถปิดเวลาได้ตลอดเวลา.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "เครือข่ายไร้สาย (LN)",
+  "dcaWalletTypeLightning": "ฟ้าผ่า",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -869,19 +747,11 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaSetupScheduleMessage": "การซื้อ Bitcoin จะวางไว้โดยอัตโนมัติ.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "อ่านต่อ",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
-  },
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "dcaConfirmFrequencyHourly": "ทุกวัน",
+  "dcaConfirmFrequencyHourly": "รายชั่วโมง",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
@@ -889,17 +759,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "วิธีการชําระเงิน",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "เดือน",
+  "dcaConfirmFrequencyMonthly": "รายเดือน",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "ใช้ช่องหมุนของฉัน.",
   "@dcaUseDefaultLightningAddress": {
@@ -909,15 +771,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "ยืนยัน",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "ซื้อ",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "ของเหลว (LBTC)",
+  "dcaWalletTypeLiquid": "ของเหลว",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -965,17 +819,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "แสดงรหัส QR",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "ลายนิ้วมือ Bitcoin",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "แสดงรหัส QR",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "สถานที่กําเนิด",
   "@paySinpeOrigen": {
@@ -988,10 +834,6 @@
   "sellCadBalance": "CAD สมดุล",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "ราคาจะผ่อนคลาย ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "แกรม",
   "@sellArsBalance": {
@@ -1029,26 +871,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "ขายจากกระเป๋าสตางค์ Bitcoin",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "ค่าธรรมเนียม",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "ชําระเงิน",
-  "payPaymentDescription": "รายละเอียดการชำระเงิน",
+  "payToRecipient": "ชำระเงินให้ {name}",
+  "payMessageOptional": "ข้อความถึงผู้รับ (ไม่บังคับ)",
+  "payNext": "ถัดไป",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "รหัส QR",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "อ่านต่อ",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "แทนที่การเปิดใช้งาน",
   "@payRbfActivated": {
@@ -1082,10 +918,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellPayoutAmount": "จํานวนเงิน",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "กระเป๋าเงินที่คุณต้องการขายจาก?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1108,10 +940,6 @@
   "paySelectCoinsManually": "เลือกเหรียญด้วยตนเอง",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "ราคาจะผ่อนคลาย ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "อัตราแลกเปลี่ยน",
   "@sellExchangeRate": {
@@ -1207,7 +1035,6 @@
   "sellErrorFeesUnavailable": "ไม่สามารถโหลดค่าธรรมเนียมเครือข่ายได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "sellPayoutBalance": "เพิ่มไปยังยอดคงเหลือในบัญชีของฉัน",
-  "sellPayoutTitle": "เลือกผู้รับเงิน",
   "broadcastSignedTxErrorOutcomeUnknown": "ไม่สามารถยืนยันได้ว่าธุรกรรมของคุณถูกเผยแพร่แล้ว โปรดตรวจสอบใน Block Explorer ก่อนลองอีกครั้ง",
   "sendSelectedUtxosInsufficient": "เลือก utxos ไม่ได้ครอบคลุมจํานวน",
   "@sendSelectedUtxosInsufficient": {
@@ -1247,38 +1074,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "ซื้อเมื่อบิตคอยน์ลดลงถึง",
+  "limitOrdersDiscount": "ต่ำกว่าราคาวันนี้",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "คำสั่งลิมิต",
+  "limitOrdersConfirm": "ส่งคำสั่ง",
+  "limitOrdersCreatedTitle": "ส่งคำสั่งลิมิตแล้ว",
+  "limitOrdersCreatedMessage": "จะซื้อบิตคอยน์มูลค่า {amount} เมื่อราคาดัชนีถึง {price}",
+  "limitOrdersBackToExchange": "กลับไปที่ exchange",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "สมดุล",
   "limitOrdersInsufficientBalanceMessage": "คุณไม่ได้มีความสมดุลเพียงพอเพื่อสร้างคําสั่งซื้อนี้.",
   "limitOrdersFundAccount": "บัญชีบัญชีของคุณ",
-  "exchangeLandingRecommendedExchange": "อัตราแลกเปลี่ยน Bitcoin",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• • • แชทกับลูกค้า",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "บริการแลกเปลี่ยนสกุลเงิน cryptocurrency ไม่สามารถใช้ได้ในโปรแกรมโทรศัพท์มือถือ.",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1287,41 +1099,9 @@
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
   },
-  "exchangeFeatureSelfCustody": "• ซื้อ Bitcoin ตรงกับตนเอง",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "เชื่อมต่อบัญชี Bitcoin",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "•ขาย Bitcoin ได้ชําระเงินกับ Bitcoin",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "สหรัฐ",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
   "exchangeLoginButton": "เข้าสู่ระบบ",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeFeatureBankTransfers": "• • • การโอนเงินและชําระเงิน",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeGoToWebsiteButton": "ไปที่ Google Bitcoin แลกเปลี่ยนเว็บไซต์",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, การสั่งซื้อและอัตโนมัติ",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureUnifiedHistory": "•ประวัติการทําธุรกรรม",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
   },
   "exchangeErrorSigningOut": "ไม่สามารถออกจากระบบได้อย่างสมบูรณ์ โปรดลองอีกครั้ง",
   "exchangeErrorLoadingAnnouncements": "ไม่สามารถโหลดประกาศได้",
@@ -1372,7 +1152,7 @@
   "dcaUseDefaultLiquidWallet": "ใช้กระเป๋าเงิน Liquid เริ่มต้นของฉัน",
   "dcaNoDefaultBitcoinWallet": "บัญชี Bull Bitcoin ของคุณไม่มีกระเป๋าเงิน Bitcoin เริ่มต้น โปรดตั้งค่า หรือป้อนที่อยู่ Bitcoin ด้านล่าง",
   "dcaNoDefaultLiquidWallet": "บัญชี Bull Bitcoin ของคุณไม่มีกระเป๋าเงิน Liquid เริ่มต้น โปรดตั้งค่า หรือป้อนที่อยู่ Liquid ด้านล่าง",
-  "dcaManageDefaultWallets": "ตั้งค่ากระเป๋าเงินเริ่มต้น",
+  "dcaManageDefaultWallets": "เปลี่ยนกระเป๋าเริ่มต้น",
   "dcaEnterBitcoinAddressLabel": "ป้อนที่อยู่ Bitcoin",
   "dcaEnterLiquidAddressLabel": "ป้อนที่อยู่ Liquid",
   "dcaConfirmPayoutAddress": "ที่อยู่รับเงิน",
@@ -1430,7 +1210,7 @@
   "buyPayoutFailed": "ตลาดแลกเปลี่ยนไม่สามารถดำเนินการจ่ายเงินนี้ให้เสร็จได้ เปิดรายละเอียดคำสั่งหรือติดต่อฝ่ายสนับสนุน",
   "buyPayoutStillPending": "การจ่ายเงินของคุณยังอยู่ระหว่างทาง คุณติดตามได้ในรายละเอียดคำสั่ง",
   "limitOrdersOverBalanceWarning": "จำนวนนี้มากกว่ายอดคงเหลือที่ใช้ได้ของคุณ เมื่อคำสั่งทำงาน จะซื้อด้วยยอดที่มีในขณะนั้น",
-  "autoBuyAlreadyActive": "ซื้ออัตโนมัติเปิดใช้งานในบัญชีของคุณอยู่แล้ว",
+  "autoBuyAlreadyActive": "การซื้ออัตโนมัติเปิดอยู่แล้ว",
   "recipientsValidationEmailInvalid": "กรอกที่อยู่อีเมลที่ถูกต้อง",
   "recipientsValidationClabeLength": "CLABE มี 18 หลัก",
   "recipientsValidationClabeCheckDigit": "CLABE นี้ไม่ถูกต้อง โปรดตรวจสอบหมายเลข",
@@ -1440,6 +1220,7 @@
   "recipientsErrorCheckFields": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ โปรดตรวจสอบช่องที่ทำเครื่องหมายไว้ด้านบน",
   "recipientsErrorFieldsRefused": "ข้อมูลบางส่วนไม่ได้รับการยอมรับ: {fields}",
   "exchangeAmountSwitchUnit": "ป้อนจำนวนเป็น {unit}",
+  "exchangeShowAmountIn": "แสดงเป็น {unit}",
   "sellFromExternalWallet": "{network} (กระเป๋าอื่น)",
   "sellMaxUnavailable": "ไม่สามารถคำนวณจำนวนสูงสุดของกระเป๋านี้ได้ โปรดป้อนจำนวนแทน",
   "detailsDate": "วันที่",
@@ -1451,10 +1232,8 @@
   "detailsBillPayment": "ชำระบิล",
   "detailsWithdrawal": "ถอนเงิน",
   "detailsLimitOrder": "คำสั่งจำกัดราคา",
-  "detailsRequestedAmount": "ยอดที่ขอ",
   "detailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
   "detailsLoading": "กำลังโหลด",
-  "detailsPayBill": "ชำระบิล",
   "detailsShare": "แชร์",
   "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
   "sendReviewFees": "ค่าธรรมเนียม",
@@ -1463,5 +1242,63 @@
   "exchangeSettingsPaymentsGroup": "การชำระเงิน",
   "exchangeSettingsSecuritySubtitle": "รหัสผ่านและการยืนยันสองขั้นตอนบน bullbitcoin.com",
   "exchangeSettingsPreferencesSubtitle": "ภาษา สกุลเงิน อีเมล",
-  "exchangeAccessCredentialUnreadable": "ไม่สามารถอ่านข้อมูลเข้าสู่ระบบบริการซื้อขายของคุณได้ ลองอีกครั้งหรือรีเซ็ตการเข้าถึงบริการซื้อขาย"
+  "exchangeAccessCredentialUnreadable": "ไม่สามารถอ่านข้อมูลเข้าสู่ระบบบริการซื้อขายของคุณได้ ลองอีกครั้งหรือรีเซ็ตการเข้าถึงบริการซื้อขาย",
+  "exchangeLandingHeadline": "ซื้อ\nขาย\nจ่ายบิล",
+  "exchangeLandingSubline": "บิตคอยน์เข้ากระเป๋าของคุณโดยตรง",
+  "exchangeLandingSignIn": "เข้าสู่ระบบ",
+  "exchangeWebsiteOnlyHeadline": "Bull\nเอ็กซ์เชนจ์",
+  "exchangeWebsiteOnlyCaption": "ซื้อ ขาย และชำระเงินบนเว็บไซต์ Bull Bitcoin กระเป๋าของคุณยังอยู่ที่นี่",
+  "exchangeWebsiteOnlyButton": "ไปที่เว็บไซต์เอ็กซ์เชนจ์",
+  "exchangeBuyTitle": "ซื้อ",
+  "exchangeSellTitle": "ขาย",
+  "exchangePayWith": "ชำระด้วย",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} บวกค่าธรรมเนียมเครือข่าย",
+  "exchangeSendTo": "ส่งไปยัง",
+  "exchangeSellFrom": "จาก",
+  "exchangeGetPaidIn": "รับเงินเป็น",
+  "exchangeReviewButton": "ตรวจสอบ",
+  "exchangeBalanceOf": "ยอดคงเหลือ {currency}",
+  "exchangeReviewFor": "ในราคา {amount}",
+  "exchangePriceHeldFor": "ล็อกราคาไว้อีก ",
+  "exchangeYouSend": "คุณส่ง",
+  "exchangeSendAndSell": "ส่งและขาย",
+  "exchangePayAmount": "ชำระ {amount}",
+  "exchangeWithdrawTitle": "ถอนเงิน",
+  "exchangeAmountOf": "จาก {balance}",
+  "exchangeWithdrawToBank": "ไปยังบัญชีธนาคารของคุณ",
+  "exchangeWithdrawAmount": "ถอน {amount}",
+  "exchangeRecurringBuyTitle": "ซื้อแบบประจำ",
+  "exchangeRecurringBuyCaption": "ระบบจะสั่งซื้อให้อัตโนมัติ คุณปิดได้ทุกเมื่อ",
+  "exchangeRecurringBuyStart": "เริ่มซื้อแบบประจำ",
+  "exchangeHowOften": "ความถี่",
+  "exchangeEveryHour": "ทุกชั่วโมง",
+  "exchangeEveryDay": "ทุกวัน",
+  "exchangeEveryWeek": "ทุกสัปดาห์",
+  "exchangeEveryMonth": "ทุกเดือน",
+  "exchangeYourWallets": "กระเป๋าเงินของคุณ",
+  "exchangeAnotherWallet": "กระเป๋าเงินอื่น",
+  "exchangeYourBalance": "ยอดคงเหลือของคุณ",
+  "exchangeSomeoneElse": "บุคคลอื่น",
+  "exchangeSendBitcoinTo": "ส่งบิทคอยน์ไปยัง",
+  "exchangeYourDefault": "ค่าเริ่มต้น · {address}",
+  "limitOrdersDiscountLess": "ใกล้ราคาปัจจุบันมากขึ้น",
+  "limitOrdersDiscountMore": "ต่ำกว่าราคาปัจจุบันมากขึ้น",
+  "limitOrdersTargetCaption": "เป้าหมายยิ่งต่ำ โอกาสจับคู่ยิ่งน้อย คำสั่งของคุณจะรอจนกว่าราคาจะถึง",
+  "limitOrdersReviewFor": "ในราคา {amount} เมื่อดัชนีถึง {price}",
+  "limitOrdersViewOrder": "รายละเอียดคำสั่ง",
+  "limitOrdersYourPrice": "ราคาของคุณ",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "เปิดจนกว่า",
+  "limitOrdersOpenUntilValue": "ดำเนินการ ยกเลิก หรือหมดอายุ",
+  "limitOrdersYourPriceCaption": "ราคาของคุณคือราคาดัชนีบวกสเปรดของบัญชีคุณ",
+  "limitOrdersAcceptTerms": "เมื่อส่งคำสั่ง คุณยอมรับ{terms}",
+  "limitOrdersWaiting": "รอราคา",
+  "limitOrderTechnicalDetails": "รายละเอียดทางเทคนิค",
+  "limitOrderKeepIt": "เก็บไว้",
+  "limitOrdersKeepThem": "เก็บไว้",
+  "limitOrdersNow": "ตอนนี้ {price}",
+  "exchangeDepositTitle": "ฝากเงิน",
+  "exchangeDepositHow": "คุณต้องการชำระเงินอย่างไร?",
+  "exchangeSupportLoginHeadline": "คุยกับเจ้าหน้าที่",
+  "recipientsCountry": "ประเทศ"
 }

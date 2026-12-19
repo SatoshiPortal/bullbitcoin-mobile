@@ -1,4 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
           home: Scaffold(
             body: ExchangeKycPage.failure(
               message: message,
@@ -28,7 +30,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Close'));
-      await tester.tap(find.bySemanticsLabel(message));
+      await tester.tap(find.text('Retry'));
       expect(closed, isTrue);
       expect(retried, isTrue);
     } finally {

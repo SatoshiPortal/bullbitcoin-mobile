@@ -1,13 +1,15 @@
+import '../dca/views/dca_review_view.dart' show dcaEveryLabel;
 import '../exchange_l10n.dart';
 
 import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullConfirmDialog, BullTypographyX, Gap;
+import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog;
 import 'package:bull_ui/pages.dart' show ExchangeDashboardToggleTile;
 
-class DcaListTile extends StatefulWidget {
+/// Prototype `ex-dash`: the Recurring buy row, with its amount and
+/// frequency while it runs.
+class DcaListTile extends StatelessWidget {
   const DcaListTile({
     super.key,
     required this.hasDcaActive,
@@ -22,82 +24,30 @@ class DcaListTile extends StatefulWidget {
   final Future<void> Function() onDeactivate;
 
   @override
-  State<DcaListTile> createState() => _DcaListTileState();
-}
-
-class _DcaListTileState extends State<DcaListTile> {
-  bool _showSettings = false;
-
-  Widget? _buildDcaContent(UserDca dca, BuildContext context) {
-    final amount = dca.amount;
-    final currency = dca.currency;
-    final frequency = dca.frequency;
-    final network = dca.network;
-    final address = dca.address;
-    if (amount == null ||
-        currency == null ||
-        frequency == null ||
-        network == null ||
-        address == null) {
-      return Text(
-        context.loc.exchangeDcaUnableToGetConfig,
-        style: TextStyle(
-          color: context.appColors.onSurface.withValues(alpha: 0.6),
-        ),
-      );
-    }
-
-    return DcaSettingsContent(
-      amount: amount,
-      currency: currency,
-      frequency: frequency,
-      network: network,
-      address: address,
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final dca = widget.dca;
-    final label = widget.hasDcaActive
-        ? context.loc.exchangeDcaDeactivateTitle
-        : context.loc.exchangeDcaActivateTitle;
     return ExchangeDashboardToggleTile(
-      label: label,
-      value: widget.hasDcaActive,
+      label: context.loc.exchangeRecurringBuyTitle,
+      icon: Icons.repeat,
+      caption: hasDcaActive ? _caption(context) : null,
+      value: hasDcaActive,
       onChanged: (value) {
         if (value) {
-          widget.onActivate();
+          onActivate();
         } else {
           _confirmStopDca(context);
         }
       },
-      titleDetails: widget.hasDcaActive
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: TextButton(
-                onPressed: () => setState(() => _showSettings = !_showSettings),
-                child: Text(
-                  _showSettings
-                      ? context.loc.exchangeDcaHideSettings
-                      : context.loc.exchangeDcaViewSettings,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: context.appColors.primary,
-                    decoration: TextDecoration.underline,
-                    decorationColor: context.appColors.primary,
-                  ),
-                ),
-              ),
-            )
-          : null,
-      subtitle: widget.hasDcaActive && _showSettings && dca != null
-          ? Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: _buildDcaContent(dca, context),
-            )
-          : null,
     );
+  }
+
+  String? _caption(BuildContext context) {
+    if (dca case UserDca(:final amount?, :final currency?, :final frequency?)) {
+      return context.loc.exchangeDcaHomeCaption(
+        FormatAmount.fiat(amount, currency.code, simpleFormat: true),
+        dcaEveryLabel(context, frequency),
+      );
+    }
+    return null;
   }
 
   Future<void> _confirmStopDca(BuildContext context) async {
@@ -110,63 +60,7 @@ class _DcaListTileState extends State<DcaListTile> {
       destructive: true,
     );
     if (confirmed && context.mounted) {
-      await widget.onDeactivate();
+      await onDeactivate();
     }
-  }
-}
-
-class DcaSettingsContent extends StatelessWidget {
-  const DcaSettingsContent({
-    super.key,
-    required this.amount,
-    required this.currency,
-    required this.frequency,
-    required this.network,
-    required this.address,
-  });
-
-  final double amount;
-  final FiatCurrency currency;
-  final DcaBuyFrequency frequency;
-  final BtcNetwork network;
-  final String address;
-
-  @override
-  Widget build(BuildContext context) {
-    final frequency = switch (this.frequency) {
-      DcaBuyFrequency.hourly => context.loc.exchangeDcaFrequencyHour,
-      DcaBuyFrequency.daily => context.loc.exchangeDcaFrequencyDay,
-      DcaBuyFrequency.weekly => context.loc.exchangeDcaFrequencyWeek,
-      DcaBuyFrequency.monthly => context.loc.exchangeDcaFrequencyMonth,
-    };
-    final network = switch (this.network) {
-      BtcNetwork.bitcoin => context.loc.exchangeDcaNetworkBitcoin,
-      BtcNetwork.lightning => context.loc.exchangeDcaNetworkLightning,
-      BtcNetwork.liquid => context.loc.exchangeDcaNetworkLiquid,
-    };
-    final addressLabel = switch (this.network) {
-      BtcNetwork.bitcoin => context.loc.exchangeDcaAddressLabelBitcoin,
-      BtcNetwork.lightning => context.loc.exchangeDcaAddressLabelLightning,
-      BtcNetwork.liquid => context.loc.exchangeDcaAddressLabelLiquid,
-    };
-
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Text(
-          context.loc.exchangeDcaSummaryMessage(
-            FormatAmount.fiat(amount, currency.code),
-            frequency,
-            network,
-          ),
-          style: context.bullType.body,
-        ),
-        const Gap(8),
-        Text(
-          context.loc.exchangeDcaAddressDisplay(addressLabel, address),
-          style: context.bullType.body,
-        ),
-      ],
-    );
   }
 }

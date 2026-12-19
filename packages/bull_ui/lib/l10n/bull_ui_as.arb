@@ -304,5 +304,12 @@
   "sendAvailableAmount": "{amount} উপলব্ধ",
   "sendNext": "পৰৱৰ্তী",
   "sendToOneOfMyWallets": "মোৰ এটা ৱালেটলৈ পঠিয়াওক",
-  "sendToRecipient": "{recipient} লৈ"
+  "sendToRecipient": "{recipient} লৈ",
+  "buyAccelerateTitle": "দ্ৰুত কৰক",
+  "buyAccelerateMessage": "আপোনাৰ পেআউটে পৰৱৰ্তী বিনামূলীয়া বেচৰ বাবে অপেক্ষা কৰি আছে। এতিয়াই পঠিয়াবলৈ নেটৱৰ্ক মাচুল দিয়ক।",
+  "exchangeAccountTitle": "এক্সচেঞ্জ একাউণ্ট",
+  "exchangeDefaultWalletNotSet": "ছেট কৰা নাই",
+  "exchangeDefaultWalletAdd": "যোগ কৰক",
+  "exchangeLandingCreateAccount": "একাউণ্ট সৃষ্টি কৰক",
+  "exchangeKycRetry": "পুনৰ চেষ্টা কৰক"
 }

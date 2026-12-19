@@ -161,5 +161,12 @@
   "sendAvailableAmount": "{amount} հասանելի",
   "sendNext": "Հաջորդը",
   "sendToOneOfMyWallets": "Ուղարկել իմ դրամապանակներից մեկին",
-  "sendToRecipient": "{recipient}-ին"
+  "sendToRecipient": "{recipient}-ին",
+  "buyAccelerateTitle": "Արագացնել",
+  "buyAccelerateMessage": "Քո վճարումը սպասում է հաջորդ անվճար խմբաքանակին։ Վճարիր ցանցի վճարը՝ այն հիմա ուղարկելու համար։",
+  "exchangeAccountTitle": "Բորսայի հաշիվ",
+  "exchangeDefaultWalletNotSet": "Սահմանված չէ",
+  "exchangeDefaultWalletAdd": "Ավելացնել",
+  "exchangeLandingCreateAccount": "Ստեղծել հաշիվ",
+  "exchangeKycRetry": "Կրկին փորձել"
 }

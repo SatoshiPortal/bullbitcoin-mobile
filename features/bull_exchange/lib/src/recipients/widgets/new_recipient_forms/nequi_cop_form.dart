@@ -10,8 +10,7 @@ import 'package:bull_exchange/src/recipients/presentation/models/cop_document_ty
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullDropdown, BullPickerItem, Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullPickerItem, Gap;
 
 class NequiCopForm extends StatefulWidget {
   const NequiCopForm({super.key, this.hookError});
@@ -90,18 +89,9 @@ class NequiCopFormState extends State<NequiCopForm> {
             },
           ),
           const Gap(12.0), // Account Type Dropdown
-          Text(
-            context.loc.recipientsFieldDocumentType,
-            style: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(
-                  color: context.appColors.secondary,
-                  fontWeight: .w500,
-                ),
-            textAlign: .left,
-          ),
-          const Gap(8.0),
           BullDropdown<CopDocumentType>(
+            caption: context.loc.recipientsFieldDocumentType,
+            sheetTitle: context.loc.recipientsFieldDocumentType,
             value: _documentType,
             onChanged: (value) {
               setState(() {

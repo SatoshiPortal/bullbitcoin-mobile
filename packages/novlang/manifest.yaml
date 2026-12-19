@@ -266,9 +266,8 @@ entries:
   - {catalogue: app, key: autoswapMaxFeeInfo, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: autoswapAlwaysBlockEnabledInfo, store: apple, word: swap, euphemism: transfer}
   - {catalogue: app, key: autoswapAlwaysBlockDisabledInfo, store: apple, word: swap, euphemism: transfer}
-  - {catalogue: bull_exchange, key: exchangeLandingConnectAccount, store: apple, word: exchange, euphemism: account}
-  - {catalogue: bull_exchange, key: exchangeLandingRecommendedExchange, store: apple, word: exchange, euphemism: account}
-  - {catalogue: bull_exchange, key: exchangeGoToWebsiteButton, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeWebsiteOnlyHeadline, store: apple, word: exchange, euphemism: account}
+  - {catalogue: bull_exchange, key: exchangeWebsiteOnlyButton, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeSettingsTitle, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeAccessSettingsLabel, store: apple, word: exchange, euphemism: account}
   - {catalogue: bull_exchange, key: exchangeAccessDisableTitle, store: apple, word: exchange, euphemism: account}

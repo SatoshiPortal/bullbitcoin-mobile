@@ -3,7 +3,6 @@ import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tile.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
-import 'package:bull_ui/bull_ui.dart' show BullIcon, BullIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,13 +25,14 @@ final _recipient = RecipientViewModel(
 );
 
 void main() {
-  testWidgets('announces the recipient and its single-choice selection state', (
+  testWidgets('names the pick action and the details button apart', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    var selections = 0;
+    var picks = 0;
+    var details = 0;
 
-    Future<void> pumpTile({required bool selected, bool enabled = true}) async {
+    Future<ExchangeLocalizations> pumpTile({bool enabled = true}) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: testBullExtensions),
@@ -41,49 +41,38 @@ void main() {
           home: Scaffold(
             body: RecipientsListTile(
               recipient: _recipient,
-              selected: selected,
-              onTap: enabled ? () => selections++ : null,
+              onTap: enabled ? () => picks++ : null,
+              onDetails: () => details++,
             ),
           ),
         ),
       );
+      return ExchangeLocalizations.of(
+        tester.element(find.byType(RecipientsListTile)),
+      );
     }
 
-    await pumpTile(selected: false);
-    final unselected = tester.getSemantics(find.byType(RecipientsListTile));
+    final loc = await pumpTile();
+    final pick = find.bySemanticsLabel(RegExp('^Satoshi Nakamoto'));
+    expect(tester.getSemantics(pick).getSemanticsData().label, contains(_iban));
     expect(
-      unselected,
-      isSemantics(
-        hasCheckedState: true,
-        isChecked: false,
-        isInMutuallyExclusiveGroup: true,
-        isEnabled: true,
-        hasTapAction: true,
-      ),
+      tester.getSemantics(pick),
+      isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
     );
-    expect(
-      unselected.getSemanticsData().label,
-      allOf(contains('Satoshi Nakamoto'), contains(_iban)),
-    );
-    expect(find.byType(BullIcon), findsNothing);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
     await tester.tap(find.text('Satoshi Nakamoto'));
-    expect(selections, 1);
+    expect(picks, 1);
+    await tester.tap(find.byTooltip(loc.recipientsShowDetails));
+    expect(details, 1);
+    expect(picks, 1);
 
-    await pumpTile(selected: true);
-    expect(
-      tester.getSemantics(find.byType(RecipientsListTile)),
-      isSemantics(isChecked: true, hasTapAction: true),
-    );
-    expect(
-      tester.widget<BullIcon>(find.byType(BullIcon)).icon,
-      BullIcons.checkCircle,
-    );
-
-    await pumpTile(selected: true, enabled: false);
-    expect(
-      tester.getSemantics(find.byType(RecipientsListTile)),
-      isSemantics(isChecked: true, isEnabled: false, hasTapAction: false),
-    );
+    await pumpTile(enabled: false);
+    await tester.tap(find.text('Satoshi Nakamoto'), warnIfMissed: false);
+    expect(picks, 1);
+    await tester.tap(find.byTooltip(loc.recipientsShowDetails));
+    expect(details, 2);
     semantics.dispose();
   });
 }

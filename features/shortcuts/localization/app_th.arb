@@ -1,3 +1,8 @@
 {
-  "title": "ทางลัด"
+  "title": "ทางลัด",
+  "payCaption": "บิล บัญชีธนาคาร SINPE e-Transfer",
+  "sellCaption": "บิตคอยน์เป็นเงินสด",
+  "transferCaption": "ระหว่างวอลเล็ตของคุณ",
+  "exchangeCaption": "ยอดคงเหลือ คำสั่ง การซื้อประจำ",
+  "newCount": "ใหม่ {count}"
 }

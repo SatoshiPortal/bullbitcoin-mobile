@@ -369,5 +369,12 @@
   "sendToRecipient": "ถึง {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "buyAccelerateTitle": "เร่งความเร็ว",
+  "buyAccelerateMessage": "การจ่ายของคุณกำลังรอรอบฟรีถัดไป จ่ายค่าธรรมเนียมเครือข่ายเพื่อส่งตอนนี้",
+  "exchangeAccountTitle": "บัญชี exchange",
+  "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
+  "exchangeDefaultWalletAdd": "เพิ่ม",
+  "exchangeLandingCreateAccount": "สร้างบัญชี",
+  "exchangeKycRetry": "ปรึกษา"
 }

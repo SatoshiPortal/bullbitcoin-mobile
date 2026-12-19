@@ -5,9 +5,10 @@ import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullListRow,
+        BullSheetContent,
         BullShortcut,
-        BullText,
-        BullTypographyX,
+        BullTextLink,
         BullAmountScope,
         BullAmountSnapshot,
         BullIcons;
@@ -62,7 +63,8 @@ void main() {
         } else {
           await tester.tap(find.text('More'));
           await tester.pumpAndSettle();
-          expect(badge('Support'), 3);
+          // Prototype `ex-more`: the row carries a "3 new" pill.
+          expect(find.text('3 NEW'), findsOneWidget);
         }
       },
     );
@@ -116,17 +118,30 @@ void main() {
           await tester.tap(find.text('More'));
           await tester.pumpAndSettle();
         }
-        final control = find.byWidgetPredicate(
-          (widget) => widget is BullShortcut && widget.label == label,
-        );
-        expect(
-          tester.widget<BullShortcut>(control).semanticLabel,
-          '$label amounts',
-        );
-        expect(
-          tester.widget<BullShortcut>(control).icon,
-          BullIcons.currencyBitcoin,
-        );
+        final Finder control;
+        if (pinned) {
+          control = find.byWidgetPredicate(
+            (widget) => widget is BullShortcut && widget.label == label,
+          );
+          expect(
+            tester.widget<BullShortcut>(control).semanticLabel,
+            '$label amounts',
+          );
+          expect(
+            tester.widget<BullShortcut>(control).icon,
+            BullIcons.currencyBitcoin,
+          );
+        } else {
+          // A More row has room for the full name.
+          control = find.byWidgetPredicate(
+            (widget) =>
+                widget is BullListRow && widget.title == '$label amounts',
+          );
+          expect(
+            tester.widget<BullListRow>(control).icon,
+            BullIcons.currencyBitcoin,
+          );
+        }
         await tester.tap(control);
         await tester.pumpAndSettle();
       }
@@ -162,22 +177,12 @@ void main() {
     expect(find.text('More'), findsOneWidget);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    final title = find
-        .byWidgetPredicate(
-          (widget) => widget is BullText && widget.text == 'More',
-        )
-        .last;
-    final edit = find.byWidgetPredicate(
-      (widget) => widget is BullText && widget.text == 'Edit',
-    );
-    expect(
-      tester.widget<BullText>(title).style,
-      tester.element(title).bullType.title,
-    );
-    expect(
-      tester.widget<BullText>(edit).style,
-      tester.element(edit).bullType.label,
-    );
+    // Prototype `ex-more`: the standard sheet heading, a bold Edit link.
+    final sheet = find.byType(BullSheetContent);
+    expect(tester.widget<BullSheetContent>(sheet).title, 'More');
+    final edit = find.byType(BullTextLink);
+    expect(tester.widget<BullTextLink>(edit).text, 'Edit');
+    expect(tester.widget<BullTextLink>(edit).bold, isTrue);
     expect(find.text('Exchange'), findsOneWidget);
     await tester.tap(find.text('Pay'));
     await tester.pumpAndSettle();

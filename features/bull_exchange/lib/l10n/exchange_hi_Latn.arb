@@ -21,6 +21,7 @@
   "exchangeAppSettingsValidationWarning": "Save karne se pehle bhaasha aur currency dono set karo.",
   "exchangeAuthErrorMessage": "Koi error aaya, please dobara login karne ki koshish karo.",
   "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
+  "exchangeDefaultWalletDelete": "Yah pata hatayein",
   "exchangeErrorNetwork": "Apna internet connection janchein aur phir se prayas karein.",
   "exchangeErrorSavingPreferences": "Aapki preferences save nahin ho sakin. Kripya dobara koshish karein.",
   "exchangeFileUploadButton": "Upload Karo",
@@ -53,29 +54,15 @@
   "exchangeSettingsSecuritySettingsTitle": "Suraksha",
   "exchangeSettingsTransactionsTitle": "Len-den",
   "exchangeStatisticsAsOf": "{date} tak",
-  "exchangeStatisticsAveragePrice": "Average Price",
+  "exchangeStatisticsAverage": "ausat {price}",
   "exchangeStatisticsBillerStats": "Biller Statistics",
-  "exchangeStatisticsBuyAvgPriceDesc": "Kharidne par pratyek Bitcoin ka average price",
-  "exchangeStatisticsBuySellRatio": "Buy/Sell Ratio",
   "exchangeStatisticsBuySellRatioDesc": "Kharidne aur bechne se kul volume ka percentage",
-  "exchangeStatisticsBuyStats": "Buy Statistics",
-  "exchangeStatisticsBuyTradeCountDesc": "Bitcoin kharid transactions ki sankhya",
   "exchangeStatisticsBuyVolumeDesc": "Bitcoin kharidne par kharch ki gayi kul rashi",
-  "exchangeStatisticsCurrency": "Currency: {currency}",
   "exchangeStatisticsNoData": "Koi statistics available nahi",
-  "exchangeStatisticsOrderStats": "Order Statistics",
-  "exchangeStatisticsSellAvgPriceDesc": "Bechne par pratyek Bitcoin ka average price",
-  "exchangeStatisticsSellStats": "Sell Statistics",
-  "exchangeStatisticsSellTradeCountDesc": "Bitcoin bikri transactions ki sankhya",
   "exchangeStatisticsSellVolumeDesc": "Bitcoin bechne se prapt hui kul rashi",
   "exchangeStatisticsTitle": "Aankde",
-  "exchangeStatisticsTotalAmount": "Kul Rashi",
   "exchangeStatisticsTotalVolume": "Kul Trading Volume",
-  "exchangeStatisticsTotalVolumeDesc": "Fiat currencies mein kul kharid aur bikri volume",
-  "exchangeStatisticsTradeCount": "Trade Count",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 trade ({currency})} other{{count} trades ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 trade} other{{count} trades}}",
-  "exchangeStatisticsVolume": "Volume",
   "exchangeSupportChatAttachLogsFailed": "Logs attach nahi ho sake. Kripya dobara try karein.",
   "exchangeSupportChatAttachmentImage": "Image",
   "exchangeSupportChatAttachmentUnknownFile": "Anjaan file",
@@ -97,9 +84,6 @@
   "settingsAppSettingsTitle": "Pasandida settings",
   "settingsAccountSettingsTitle": "Khate ki settings",
   "settingsErrorSavingSetting": "Woh setting save nahin ho saki. Kripya dobara koshish karein.",
-  "fundExchangeTitle": "Funding",
-  "fundExchangeAccountTitle": "Account mein paise daalo",
-  "fundExchangeAccountSubtitle": "Apna desh aur payment tarika chuniye",
   "fundExchangeRestrictedTitle": "Funding uplabdh nahi hai",
   "fundExchangeRestrictedMessage": "Aapke account par funding uplabdh nahi hai. Adhik jaankari ke liye kripya support se sampark karein.",
   "fundExchangeWarningTitle": "Thagoon se bachke raho",
@@ -243,6 +227,7 @@
   "fundExchangeETransferLabelEmail": "Is email par E-transfer bhejein",
   "fundExchangeETransferLabelSecretQuestion": "Secret question",
   "fundExchangeETransferLabelSecretAnswer": "Secret answer",
+  "fundExchangeETransferNoCryptoNote": "Message mein “bitcoin” ya “crypto” na likhein, warna bank ise rok sakta hai.",
   "fundExchangeOnlineBillPaymentTitle": "Online Bill Payment",
   "fundExchangeOnlineBillPaymentDescription": "Neeche di gayi information ka use karke aap apne bank ki online bill payment feature ke through jo bhi amount bhejenge, woh 3-4 business days ke andar aapke Bull Bitcoin account balance mein credit ho jaayegi.",
   "fundExchangeOnlineBillPaymentLabelBillerName": "Apne bank ki billers list mein is naam ko search karein",
@@ -267,13 +252,8 @@
   "fundExchangeSinpeWarningNoBitcoinDescription": " payment description mein \"Bitcoin\" ya \"Crypto\" shabd. Isse aapki payment block ho jayegi.",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Ise account number ke roop mein jodein",
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "Yeh unique account number sirf aapke liye banaya gaya hai",
-  "exchangeCurrencyDropdownTitle": "Currency Select Karo",
-  "exchangeCurrencyDropdownValidation": "Kripya ek currency select karo",
-  "exchangeAmountInputTitle": "Amount Enter Karo",
-  "exchangeAmountInputValidationEmpty": "Kripya ek amount enter karo",
   "exchangeAmountInputValidationInvalid": "Invalid amount",
-  "exchangeAmountInputValidationZero": "Amount zero se zyada hona chahiye",
-  "exchangeAmountInputValidationInsufficient": "Insufficient balance",
+  "exchangeAmountOverBalance": "Aapke {amount} balance se zyada",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
   "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN address)",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid address",
@@ -286,23 +266,29 @@
   "cancel": "Radd karein",
   "delete": "Delete",
   "save": "Save",
-  "settingsTermsOfServiceTitle": "Terms of Service",
   "continueButton": "Aage Badho",
   "autoBuyTitle": "Auto Buy",
-  "autoBuyDescription": "Jab bhi aap apne account mein funds deposit karein, automatically Bitcoin khareedein",
-  "autoBuyActivate": "Auto-buy activate karein",
-  "autoBuyDeactivate": "Auto-buy deactivate karein",
-  "autoBuyCancelTitle": "Auto Buy Cancel Karein?",
-  "autoBuyCancelMessage": "Agli baar jab aap apne account mein funds daalenge, Bitcoin automatically nahi khareeda jayega.",
-  "autoBuyDeactivateConfirm": "Haan, deactivate karein",
-  "autoBuyHowItWorks": "Yah kaise kaam karta hai",
-  "autoBuyConnectWallet": "Apna Bitcoin, Lightning ya Liquid wallet connect karein",
-  "autoBuyPurchaseCreated": "Jab bhi aap apne Bull Bitcoin account mein funds daalte hain, ek Bitcoin purchase automatically ban jaati hai.",
-  "autoBuyBitcoinSent": "Bitcoin seedha aapke apne wallet mein bheja jata hai.",
+  "autoBuyDescription": "Har deposit par bitcoin kharidein",
+  "autoBuyStepDeposit": "Paise jama karein",
+  "autoBuyStepDepositCaption": "Kisi bhi tareeke se jo aap pehle se use karte hain",
+  "autoBuyStepBuy": "Hum turant bitcoin kharidte hain",
+  "autoBuyStepBuyCaption": "Poori raashi se",
+  "autoBuyStepSend": "Yeh aapke default wallet mein jaata hai",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning ya Liquid",
+  "autoBuyAcceptTerms": "Aage badhkar aap {terms} sweekar karte hain.",
+  "exchangeTermsLink": "sharten",
+  "autoBuyReadyTitle": "Chalu karne ke liye taiyaar",
+  "autoBuyWhen": "Kab",
+  "autoBuyEveryDeposit": "Har deposit par",
+  "autoBuyRailDefault": "{rail} · default",
+  "autoBuyAddress": "Address",
+  "autoBuyTurnOn": "Auto-buy chalu karein",
+  "autoBuyKeepIt": "Rehne dein",
+  "autoBuyCancelTitle": "Auto-buy band karein?",
+  "autoBuyCancelMessage": "Naye deposit aapke balance mein cash ke roop mein rahenge.",
+  "autoBuyDeactivateConfirm": "Band karein",
   "autoBuyRiskDisclaimer": "Order execution ki guarantee nahi di ja sakti. Deposit aur purchase ke beech delay ya price change effective rate ko badal sakta hai.",
-  "autoBuyGetStarted": "Auto-buy ke saath shuru karein",
-  "autoBuyConfirmTitle": "Auto-Buy Confirm Karein",
-  "autoBuyInfoMessage": "Aapke account mein jodi gayi koi bhi raashi maujooda exchange rate par Bitcoin mein badal kar aapke wallet mein bhej di jayegi.",
+  "autoBuyGetStarted": "Shuru karein",
   "autoBuyUpdateError": "Auto-buy update nahi ho saki. Baad mein phir koshish karein.",
   "exchangeAuthLoginFailedTitle": "Login Fail Hua",
   "exchangeAuthLoginFailedMessage": "Koi error aaya, please dobara login karne ki koshish karo.",
@@ -311,24 +297,20 @@
   "transactionHistoryTitle": "Lenden Itihaas",
   "exchangeHomeDepositButton": "Deposit",
   "exchangeHomeWithdrawButton": "Withdraw",
-  "exchangeDcaUnableToGetConfig": "DCA configuration nahi mil raha",
-  "exchangeDcaDeactivateTitle": "Recurring Buy Deactivate Karo",
-  "exchangeDcaActivateTitle": "Recurring Buy Activate Karo",
-  "exchangeDcaHideSettings": "Settings chhupao",
-  "exchangeDcaViewSettings": "Settings dekho",
+  "exchangeHomeBalanceLabel": "Exchange balance",
+  "autoBuyHomeCaption": "Har deposit par kharidta hai",
+  "limitOrdersNoneOpen": "Koi khula nahi",
+  "limitOrdersOpenCount": "{count} khule",
+  "exchangeHomeOpen": "Kholen",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountUserNumber": "User {number}",
+  "exchangeAccountVerified": "Verified",
+  "exchangeLogOut": "Log out",
+  "exchangeLogOutTitle": "Exchange se log out karein?",
   "exchangeDcaCancelDialogTitle": "Bitcoin Recurring Buy Cancel Karein?",
   "exchangeDcaCancelDialogMessage": "Aapka recurring Bitcoin purchase plan band ho jayega, aur scheduled buys khatam ho jayengi. Restart karne ke liye, aapko naya plan setup karna hoga.",
   "exchangeDcaCancelDialogCancelButton": "Cancel",
   "exchangeDcaCancelDialogConfirmButton": "Haan, deactivate karo",
-  "exchangeDcaFrequencyHour": "ghanta",
-  "exchangeDcaFrequencyDay": "din",
-  "exchangeDcaFrequencyWeek": "hafta",
-  "exchangeDcaFrequencyMonth": "mahina",
-  "exchangeDcaNetworkBitcoin": "Bitcoin Network",
-  "exchangeDcaNetworkLightning": "Lightning Network",
-  "exchangeDcaNetworkLiquid": "Liquid Network",
-  "exchangeDcaSummaryMessage": "Aap jab tak account mein funds hain, har {frequency} mein {amount} {network} ke zariye kharid rahe hain.",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
   "exchangeKycLevelLight": "Light",
   "exchangeKycLevelLimited": "Limited",
   "exchangeKycCardTitle": "Apna KYC complete karo",
@@ -351,14 +333,16 @@
   "recipientsFieldDocumentType": "Recipient ka ID type",
   "recipientsFieldDocumentNumberHint": "Recipient ka ID number daalein",
   "recipientsScreenTitle": "Recipient Select Karo",
-  "recipientsScreenSubtitle": "Aap kise pay kar rahe ho?",
+  "recipientsDetailTitle": "Praaptakarta",
+  "recipientsShowDetails": "Praaptakarta ka vivaran",
   "recipientsTabNew": "Naya recipient",
-  "recipientsTabList": "Mere fiat recipients",
   "recipientsPayoutMethod": "Payout ka tarika",
-  "recipientsFilterByJurisdiction": "Jurisdiction ke hisab se filter karo:",
+  "recipientsMethod": "Tarika",
+  "recipientsChooseMethod": "Ek tarika chunein",
   "recipientsListEmpty": "Koi recipient nahi mila.",
   "recipientsContinue": "Continue",
   "recipientsJurisdictionAll": "Sabhi Jurisdictions",
+  "recipientsFilterAll": "Sabhi",
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "recipientsJurisdictionEurope": "🇪🇺 Europe (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Mexico",
@@ -394,9 +378,9 @@
   "recipientsFieldPhoneNumberHint": "Phone number enter karein",
   "recipientsFieldOwnerName": "Owner Name",
   "recipientsFieldOwnerNameHint": "Owner name enter karein",
-  "recipientsAccountOwnerQuestion": "Ye account kiska hai?",
-  "recipientsAccountOwnerMine": "Ye mera account hai",
-  "recipientsAccountOwnerSomeoneElse": "Ye kisi aur ka account hai",
+  "recipientsAccountOwnerQuestion": "Yeh account kiska hai?",
+  "recipientsAccountOwnerMine": "Mera",
+  "recipientsAccountOwnerSomeoneElse": "Kisi aur ka",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "IBAN enter karein",
   "recipientsFieldClabe": "CLABE",
@@ -497,9 +481,7 @@
   "recipientsTypeConfidentialSepaDescription": "Withdrawals aapke account ke naam se khud ko kiye gaye transfer ke roop mein dikhte hain",
   "withdrawAmountTitle": "Fiat Withdraw Karo",
   "withdrawAmountContinue": "Continue",
-  "withdrawConfirmTitle": "Withdrawal Confirm Karo",
   "withdrawConfirmRecipientName": "Recipient ka naam",
-  "withdrawConfirmAmount": "Amount",
   "withdrawConfirmButton": "Withdrawal confirm karo",
   "withdrawSuccessTitle": "Withdrawal Shuru Hua",
   "withdrawSuccessOrderDetails": "Order details",
@@ -510,27 +492,24 @@
   "withdrawInteracSecurityAnswerLengthError": "Security answer 3-40 characters ka hona chahiye",
   "withdrawInteracSecurityAnswerFormatError": "Spaces ke bina letters, numbers ya hyphens use karein",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "Naya limit order",
+  "limitOrdersMaximumActiveHint": "Zyada se zyada paanch active orders. Naya banane ke liye ek cancel karein.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "Saare active orders cancel karein?",
+  "limitOrdersCancelAllMessage": "Yeh permanent hai: inmein se koi execute nahi hoga.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "Sthiti",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "Order cancel karein",
+  "limitOrderCancelTitle": "Yeh order cancel karein?",
+  "limitOrderCancelMessage": "Yeh permanent hai: order execute nahi hoga.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -558,17 +537,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "buyPaymentMethod": "Payment ka tarika",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
   "buyMax": "Max",
   "@buyMax": {
     "description": "Button to fill maximum amount"
-  },
-  "buySelectWallet": "Wallet chuniye",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyEnterBitcoinAddress": "Bitcoin pata daalo",
   "@buyEnterBitcoinAddress": {
@@ -592,6 +563,8 @@
     "description": "Text before countdown timer for payout"
   },
   "buyAccelerateTransaction": "Transaction Tez Karo",
+  "buyAccelerateHeadline": "Jaldi paayen",
+  "buyAcceleratedMessage": "Aapka bitcoin raaste mein hai. Aam taur par lagbhag 10 minute mein confirm ho jaata hai.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -611,10 +584,6 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "buyEstimatedFeeValue": "Anumaan fee kimat",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
-  },
   "buyNetworkFeeRate": "Network fee rate",
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
@@ -631,14 +600,6 @@
   "@buyWaitForFreeWithdrawal": {
     "description": "Button to wait for free (slower) withdrawal"
   },
-  "buyConfirmExpress": "Express confirm karo",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "buyBitcoinSent": "Bitcoin bheja gaya!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
-  },
   "buyThatWasFast": "Kitni jaldi, hai na?",
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
@@ -654,57 +615,16 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "dcaSuccessTitle": "Recurring Buy Chalu Ho Gaya!",
+  "dcaSuccessTitle": "Recurring buy chalu hai",
+  "dcaSuccessSummary": "{amount} ka bitcoin {frequency}, {network} par.",
+  "dcaFromBalance": "{balance} se",
+  "dcaChooseCurrency": "Currency chunein",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSuccessMessageHourly": "Aap har ghante {amount} kharidoge",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSuccessMessageDaily": "Aap har din {amount} kharidoge",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSuccessMessageWeekly": "Aap har hafte {amount} kharidoge",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSuccessMessageMonthly": "Aap har mahine {amount} kharidoge",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaBackToHomeButton": "Home wapas jao",
+  "dcaBackToHomeButton": "Exchange par wapas jaayen",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
-  },
-  "dcaChooseWalletTitle": "Bitcoin Wallet Chuniye",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
-  "dcaWalletSelectionDescription": "Bitcoin khareedari is schedule ke anusar apne aap hogi.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
   },
   "dcaNetworkValidationError": "Kripya ek network chuniye",
   "@dcaNetworkValidationError": {
@@ -718,27 +638,19 @@
   "@dcaUseDefaultLightningAddress": {
     "description": "Checkbox label to use default Lightning address"
   },
-  "dcaWalletSelectionContinueButton": "Aage Badho",
+  "dcaWalletSelectionContinueButton": "Aage",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaSelectFrequencyLabel": "Frequency Chuniye",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
-  },
-  "dcaSelectWalletTypeLabel": "Bitcoin Wallet Prakar Chuniye",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
-  "dcaWalletTypeLightning": "Lightning Network (LN)",
+  "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
-  "dcaWalletTypeLiquid": "Liquid (LBTC)",
+  "dcaWalletTypeLiquid": "Liquid",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -773,70 +685,29 @@
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
   },
-  "dcaSetupScheduleMessage": "Bitcoin purchases is schedule ke hisaab se automatically place hongi.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
   "dcaSetupFrequencyError": "Kripya ek frequency select karo",
   "@dcaSetupFrequencyError": {
     "description": "Frequency validation error"
   },
-  "dcaSetupContinue": "Continue",
+  "dcaSetupContinue": "Aage",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
-  },
-  "dcaConfirmTitle": "Recurring Buy Confirm Karo",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaConfirmAutoMessage": "Buy orders in settings ke hisaab se automatically place honge. Aap inhe kisi bhi waqt disable kar sakte hain.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaConfirmFrequency": "Frequency",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
   },
   "dcaConfirmFrequencyHourly": "Har ghante",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
-  "dcaConfirmFrequencyDaily": "Har din",
+  "dcaConfirmFrequencyDaily": "Roz",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
-  "dcaConfirmFrequencyWeekly": "Har hafte",
+  "dcaConfirmFrequencyWeekly": "Saptahik",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
-  "dcaConfirmFrequencyMonthly": "Har mahine",
+  "dcaConfirmFrequencyMonthly": "Masik",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "dcaConfirmAmount": "Amount",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmPaymentMethod": "Payment method",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
-  "dcaConfirmPaymentBalance": "{currency} balance",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmOrderType": "Order type",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaConfirmOrderTypeValue": "Recurring buy",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
   },
   "dcaConfirmNetwork": "Network",
   "@dcaConfirmNetwork": {
@@ -857,10 +728,6 @@
   "dcaConfirmLightningAddress": "Lightning address",
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
-  },
-  "dcaConfirmContinue": "Continue",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
   },
   "buyInputTitle": "Bitcoin Kharido",
   "@buyInputTitle": {
@@ -890,10 +757,6 @@
   "@buyInputFundAccount": {
     "description": "Button to fund account"
   },
-  "buyInputContinue": "Continue",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
   "buyConfirmTitle": "Bitcoin Kharido",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -902,21 +765,12 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "buyConfirmYouReceive": "Aap paate hain",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
   "buyConfirmBitcoinPrice": "Bitcoin Price",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
   },
-  "buyConfirmPayoutWallet": "Bhugtaan wallet",
   "buyPayoutMethodLiquid": "Liquid par L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin chain par BTC",
-  "buyConfirmPayoutMethod": "Payout method",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "buyConfirmExternalWallet": "External Bitcoin wallet",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -933,10 +787,6 @@
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
   },
-  "sellFromAnotherWallet": "Doosre Bitcoin wallet se becho",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
@@ -952,10 +802,6 @@
   "sellConfirmPayment": "Payment confirm karo",
   "@sellConfirmPayment": {
     "description": "Screen title for payment confirmation"
-  },
-  "sellPriceWillRefreshIn": "Kimat refresh hogi ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellOrderNumber": "Order number",
   "@sellOrderNumber": {
@@ -996,10 +842,6 @@
   "sellPayinAmount": "Payin raashi",
   "@sellPayinAmount": {
     "description": "Label for amount user pays in"
-  },
-  "sellPayoutAmount": "Payout raashi",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
   },
   "sellExchangeRate": "Vinimay dar",
   "@sellExchangeRate": {
@@ -1049,10 +891,6 @@
   "@sellCopyInvoice": {
     "description": "Button to copy invoice"
   },
-  "sellShowQrCode": "QR code dikhaao",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellQrCode": "QR Code",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
@@ -1062,13 +900,11 @@
     "description": "Information about balance crediting"
   },
   "payTitle": "Pay Karo",
-  "payPaymentDescription": "Bhugtan vivaran",
+  "payToRecipient": "{name} ko bhugtaan karein",
+  "payMessageOptional": "Unke liye sandesh (vaikalpik)",
+  "payNext": "Aage",
   "@payTitle": {
     "description": "Screen title for pay feature"
-  },
-  "payPriceRefreshIn": "Kimat refresh hogi ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "payRbfActivated": "Replace-by-fee chalu hai",
   "@payRbfActivated": {
@@ -1150,17 +986,9 @@
   "@payDone": {
     "description": "Button to close bottom sheet"
   },
-  "payContinue": "Aage badhein",
-  "@payContinue": {
-    "description": "Button to continue to next step"
-  },
   "payCopyInvoice": "Invoice Copy karein",
   "@payCopyInvoice": {
     "description": "Button text to copy invoice to clipboard"
-  },
-  "payShowQrCode": "QR code dikhayein",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "payQrCode": "QR Code",
   "@payQrCode": {
@@ -1210,7 +1038,6 @@
   "sellErrorFeesUnavailable": "Network fees load nahi ho sake. Apna connection check karein aur phir koshish karein.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "sellPayoutBalance": "Mere account balance mein jodein",
-  "sellPayoutTitle": "Recipient Select Karo",
   "broadcastSignedTxErrorOutcomeUnknown": "Hum confirm nahin kar sake ki aapka transaction broadcast hua. Dobara try karne se pehle kisi block explorer mein check karein.",
   "sendSelectedUtxosInsufficient": "Chunne hue UTXOs zaruri rashi ke liye kaafi nahi hain",
   "@sendSelectedUtxosInsufficient": {
@@ -1250,66 +1077,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "Jab bitcoin girkar pahunche tab kharidein",
+  "limitOrdersDiscount": "aaj ki keemat se neeche",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "Limit order",
+  "limitOrdersConfirm": "Order dein",
+  "limitOrdersCreatedTitle": "Limit order de diya gaya",
+  "limitOrdersCreatedMessage": "Index price {price} pahunchne par yeh {amount} ka bitcoin kharidta hai.",
+  "limitOrdersBackToExchange": "Exchange par wapas jaayein",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "Insufficient balance",
   "limitOrdersInsufficientBalanceMessage": "Ye order banane ke liye aapke paas itna balance nahi hai.",
   "limitOrdersFundAccount": "Apna account fund karo",
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
-  "exchangeLandingConnectAccount": "Apna Bull Bitcoin exchange account connect karo",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeLandingRecommendedExchange": "Sujhaya Gaya Bitcoin Exchange",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureSelfCustody": "• Bitcoin seedha self-custody mein kharido",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, Limit orders aur Auto-buy",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureSellBitcoin": "• Bitcoin becho, Bitcoin mein payment lo",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeFeatureBankTransfers": "• Bank transfers bhejo aur bills pay karo",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeFeatureCustomerSupport": "• Customer support se chat karo",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
-  "exchangeFeatureUnifiedHistory": "• Sabhi transactions ek hi jagah dekho",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
-  },
   "exchangeLandingDisclaimerLegal": "Exchange services sirf unhi deshon mein milegi jahan Bull Bitcoin legally operate kar sakta hai aur KYC zaruri ho sakti hai.",
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
@@ -1321,10 +1105,6 @@
   "exchangeLoginButton": "Login Karo Ya Sign up Karo",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeGoToWebsiteButton": "Bull Bitcoin exchange website par jao",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
   },
   "exchangeErrorSigningOut": "Aap poori tarah sign out nahin ho sake. Kripya dobara koshish karein.",
   "exchangeErrorLoadingAnnouncements": "Announcements load nahin ho sake.",
@@ -1375,7 +1155,7 @@
   "dcaUseDefaultLiquidWallet": "Mera default Liquid wallet use karein",
   "dcaNoDefaultBitcoinWallet": "Aapke Bull Bitcoin account mein koi default Bitcoin wallet nahi hai. Ek set karein, ya neeche Bitcoin address enter karein.",
   "dcaNoDefaultLiquidWallet": "Aapke Bull Bitcoin account mein koi default Liquid wallet nahi hai. Ek set karein, ya neeche Liquid address enter karein.",
-  "dcaManageDefaultWallets": "Default wallets set karein",
+  "dcaManageDefaultWallets": "Default wallets badlein",
   "dcaEnterBitcoinAddressLabel": "Bitcoin address enter karein",
   "dcaEnterLiquidAddressLabel": "Liquid address enter karein",
   "dcaConfirmPayoutAddress": "Receive karne ka address",
@@ -1433,7 +1213,7 @@
   "buyPayoutFailed": "Exchange yeh payout poora nahi kar saka. Order details kholein ya support se sampark karein.",
   "buyPayoutStillPending": "Aapka payout abhi raaste mein hai. Aap ise order details mein dekh sakte hain.",
   "limitOrdersOverBalanceWarning": "Yeh aapke available balance se zyada hai. Order execute hone par us waqt balance mein jitna hoga, utne se kharida jayega.",
-  "autoBuyAlreadyActive": "Aapke account par Auto Buy pehle se active hai.",
+  "autoBuyAlreadyActive": "Auto-buy pehle se chalu hai.",
   "recipientsValidationEmailInvalid": "Ek valid email address daalein",
   "recipientsValidationClabeLength": "CLABE mein 18 digits hote hain",
   "recipientsValidationClabeCheckDigit": "Yah CLABE valid nahin hai. Number check karein",
@@ -1443,6 +1223,7 @@
   "recipientsErrorCheckFields": "Kuch details accept nahi hui. Upar mark kiye gaye fields check karein.",
   "recipientsErrorFieldsRefused": "Kuch details accept nahi hui: {fields}",
   "exchangeAmountSwitchUnit": "Rashi {unit} mein darj karein",
+  "exchangeShowAmountIn": "{unit} mein dikhayen",
   "sellFromExternalWallet": "{network} (doosra wallet)",
   "sellMaxUnavailable": "Is wallet ki adhiktam rashi ka pata nahi chal saka. Iske bajaye rashi darj karein.",
   "detailsDate": "Tareekh",
@@ -1454,10 +1235,8 @@
   "detailsBillPayment": "Bill bhugtan",
   "detailsWithdrawal": "Nikaasi",
   "detailsLimitOrder": "Seema wala order",
-  "detailsRequestedAmount": "Maangi gayi raqam",
   "detailsAskAboutOrder": "Is order ke baare mein poochhein",
   "detailsLoading": "Load ho raha hai",
-  "detailsPayBill": "Bill ka bhugtan karein",
   "detailsShare": "Share karein",
   "detailsViewInExplorer": "Explorer mein dekho",
   "sendReviewFees": "Fees",
@@ -1466,5 +1245,63 @@
   "exchangeSettingsPaymentsGroup": "Bhugtan",
   "exchangeSettingsSecuritySubtitle": "bullbitcoin.com par password aur 2FA",
   "exchangeSettingsPreferencesSubtitle": "Bhasha, mudra, email",
-  "exchangeAccessCredentialUnreadable": "Aapki Exchange login jaankari padhi nahi ja saki. Phir koshish karein ya Exchange access reset karein."
+  "exchangeAccessCredentialUnreadable": "Aapki Exchange login jaankari padhi nahi ja saki. Phir koshish karein ya Exchange access reset karein.",
+  "exchangeLandingHeadline": "Kharidein\nBechein\nBill bharein",
+  "exchangeLandingSubline": "Bitcoin seedhe aapke wallet mein jaata hai.",
+  "exchangeLandingSignIn": "Sign in karein",
+  "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
+  "exchangeWebsiteOnlyCaption": "Bull Bitcoin website par kharidein, bechein aur pay karein. Aapka wallet yahin rehta hai.",
+  "exchangeWebsiteOnlyButton": "Exchange website par jayein",
+  "exchangeBuyTitle": "Khareedo",
+  "exchangeSellTitle": "Becho",
+  "exchangePayWith": "Isse bhugtaan karo",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} aur network shulk",
+  "exchangeSendTo": "Yahan bhejo",
+  "exchangeSellFrom": "Se",
+  "exchangeGetPaidIn": "Isme payment pao",
+  "exchangeReviewButton": "Review karo",
+  "exchangeBalanceOf": "{currency} balance",
+  "exchangeReviewFor": "{amount} mein",
+  "exchangePriceHeldFor": "Keemat fixed hai ",
+  "exchangeYouSend": "Aap bhejte ho",
+  "exchangeSendAndSell": "Bhejo aur becho",
+  "exchangePayAmount": "{amount} pay karo",
+  "exchangeWithdrawTitle": "Nikalo",
+  "exchangeAmountOf": "{balance} mein se",
+  "exchangeWithdrawToBank": "aapke bank mein",
+  "exchangeWithdrawAmount": "{amount} nikalo",
+  "exchangeRecurringBuyTitle": "Recurring kharid",
+  "exchangeRecurringBuyCaption": "Kharid apne aap hoti hai. Aap ise kabhi bhi band kar sakte ho.",
+  "exchangeRecurringBuyStart": "Recurring kharid shuru karo",
+  "exchangeHowOften": "Kitni baar",
+  "exchangeEveryHour": "har ghante",
+  "exchangeEveryDay": "har din",
+  "exchangeEveryWeek": "har hafte",
+  "exchangeEveryMonth": "har mahine",
+  "exchangeYourWallets": "Aapke wallet",
+  "exchangeAnotherWallet": "Doosra wallet",
+  "exchangeYourBalance": "Aapka balance",
+  "exchangeSomeoneElse": "Koi aur",
+  "exchangeSendBitcoinTo": "Bitcoin yahan bhejo",
+  "exchangeYourDefault": "Default · {address}",
+  "limitOrdersDiscountLess": "Aaj ki keemat ke kareeb",
+  "limitOrdersDiscountMore": "Aaj ki keemat se aur neeche",
+  "limitOrdersTargetCaption": "Kam target, poora hone ke kam chances. Aapka order tab tak intezaar karta hai jab tak keemat wahan nahi pahunchti.",
+  "limitOrdersReviewFor": "{amount} mein jab index {price} par pahunche",
+  "limitOrdersViewOrder": "Order details",
+  "limitOrdersYourPrice": "Aapki keemat",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "Tab tak khula",
+  "limitOrdersOpenUntilValue": "Poora, cancel ya expire hone tak",
+  "limitOrdersYourPriceCaption": "Aapki keemat index price plus aapke account ka spread hai.",
+  "limitOrdersAcceptTerms": "Order dekar aap {terms} sweekar karte hain.",
+  "limitOrdersWaiting": "Keemat ka intezaar",
+  "limitOrderTechnicalDetails": "Technical details",
+  "limitOrderKeepIt": "Rehne dein",
+  "limitOrdersKeepThem": "Unhe rehne dein",
+  "limitOrdersNow": "Abhi {price}",
+  "exchangeDepositTitle": "Jama karo",
+  "exchangeDepositHow": "Aap kaise pay karna chahte ho?",
+  "exchangeSupportLoginHeadline": "Kisi insaan se baat karo",
+  "recipientsCountry": "Desh"
 }

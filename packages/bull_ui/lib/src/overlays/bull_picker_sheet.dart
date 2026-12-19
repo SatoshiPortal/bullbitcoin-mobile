@@ -1,11 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
+import '../inputs/bull_picker_item.dart';
 import '../layout/gap.dart';
 import '../theme/bull_glyph.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
+import 'bull_bottom_sheet.dart';
+
+/// Opens [items] as a [BullPickerSheet] titled [title] and returns the index
+/// of the picked one: the one picker of the app, for a language, a currency
+/// or any other short list. A disabled item shows why under its label.
+Future<int?> showBullPickerItemsSheet<T>({
+  required BuildContext context,
+  required String title,
+  required List<BullPickerItem<T>> items,
+  required T? value,
+}) => BullBottomSheet.show<int>(
+  context: context,
+  child: BullPickerSheet<int>(
+    title: title,
+    options: [for (var i = 0; i < items.length; i++) i],
+    isSelected: (i) => items[i].checked ?? items[i].value == value,
+    label: (i) => items[i].label,
+    subtitle: (i) => items[i].enabled
+        ? items[i].subtitle
+        : items[i].disabledReason ?? items[i].subtitle,
+    leading: (i) => items[i].leading,
+    isEnabled: (i) => items[i].enabled,
+  ),
+);
 
 /// Generic single-selection sheet (prototype `w-lang`): a Bebas sheet title,
 /// then hairline-separated rows with a red check on the selected one.
@@ -18,6 +43,7 @@ class BullPickerSheet<T> extends StatelessWidget {
     required this.isSelected,
     required this.label,
     this.subtitle,
+    this.leading,
     this.isEnabled,
     this.onSelected,
     this.onClose,
@@ -28,6 +54,9 @@ class BullPickerSheet<T> extends StatelessWidget {
   final bool Function(T) isSelected;
   final String Function(T) label;
   final String? Function(T)? subtitle;
+
+  /// An icon before the label, such as a wallet's coin.
+  final Widget? Function(T)? leading;
   final bool Function(T)? isEnabled;
   final void Function(BuildContext, T)? onSelected;
   final VoidCallback? onClose;
@@ -71,6 +100,7 @@ class BullPickerSheet<T> extends StatelessWidget {
               return BullPickerRow(
                 label: label(option),
                 subtitle: subtitle?.call(option),
+                leading: leading?.call(option),
                 selected: isSelected(option),
                 onPressed: isEnabled?.call(option) == false
                     ? null

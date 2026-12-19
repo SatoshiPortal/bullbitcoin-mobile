@@ -1,8 +1,8 @@
 import 'package:bull_ui/pages.dart';
-import 'package:exchange/exchange.dart';
 
 import '../../exchange_l10n.dart';
 import '../presentation/statistics_cubit.dart';
+import '../presentation/statistics_state.dart';
 import '../presentation/exchange_settings_failure_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -29,19 +29,23 @@ class _StatisticsViewState extends State<StatisticsView> {
     final cubit = context.watch<StatisticsCubit>();
     final state = cubit.state;
     final loc = context.loc;
-    final biller = state.billerStats;
     final asOf = state.asOf;
-    List<String> tradeCounts(List<AmountByCurrencyCode> counts) =>
-        counts.isEmpty
-        ? [loc.exchangeStatisticsTradeCountValue(0)]
-        : counts
-              .map(
-                (c) => loc.exchangeStatisticsTradeCountByCurrency(
-                  c.value.toInt(),
-                  c.currency,
-                ),
-              )
-              .toList();
+    List<ExchangeStatRow> rows(List<CurrencyTradeStat> stats) => [
+      for (final stat in stats)
+        (
+          label: stat.currency,
+          caption: switch ([
+            if (stat.tradeCount case final count?)
+              loc.exchangeStatisticsTradeCountValue(count),
+            if (stat.averagePrice case final price?)
+              loc.exchangeStatisticsAverage(price),
+          ]) {
+            [] => null,
+            final parts => parts.join(' · '),
+          },
+          value: stat.volume,
+        ),
+    ];
     return ExchangeStatisticsPage(
       title: context.loc.exchangeStatisticsTitle,
       retry: context.loc.retry,
@@ -59,45 +63,28 @@ class _StatisticsViewState extends State<StatisticsView> {
                       DateFormat('MMM d, yyyy HH:mm').format(asOf),
                     ),
               buySellRatio: state.orderStats?.buySellRatio ?? '',
-              formattedBuyVolume: state.formattedBuyVolume,
-              buyTradeCounts: tradeCounts(state.buyTradeCounts),
-              formattedAvgBuyPrice: state.formattedAvgBuyPrice,
-              formattedSellVolume: state.formattedSellVolume,
-              sellTradeCounts: tradeCounts(state.sellTradeCounts),
-              formattedAvgSellPrice: state.formattedAvgSellPrice,
-              formattedTotalVolume: state.formattedTotalVolume,
-              billerCurrency: biller == null || biller.currency.isEmpty
-                  ? null
-                  : loc.exchangeStatisticsCurrency(biller.currency),
-              billerStats: [
-                if (biller != null && biller.hasStats)
-                  for (final stat in state.formattedBillerStats)
-                    (
-                      displayName: stat.displayName,
-                      formattedAmount: stat.formattedAmount,
-                      tradeCount: stat.tradeCount,
+              buy: rows(state.buyByCurrency),
+              sell: rows(state.sellByCurrency),
+              total: rows(state.totalByCurrency),
+              billers: [
+                for (final stat in state.formattedBillerStats)
+                  (
+                    label: stat.displayName,
+                    caption: loc.exchangeStatisticsTradeCountValue(
+                      stat.tradeCount,
                     ),
+                    value: stat.formattedAmount,
+                  ),
               ],
             ),
       copy: (
-        orderStats: context.loc.exchangeStatisticsOrderStats,
-        buySellRatio: context.loc.exchangeStatisticsBuySellRatio,
-        buySellRatioDesc: context.loc.exchangeStatisticsBuySellRatioDesc,
-        buyStats: context.loc.exchangeStatisticsBuyStats,
-        volume: context.loc.exchangeStatisticsVolume,
-        buyVolumeDesc: context.loc.exchangeStatisticsBuyVolumeDesc,
-        tradeCount: context.loc.exchangeStatisticsTradeCount,
-        buyTradeCountDesc: context.loc.exchangeStatisticsBuyTradeCountDesc,
-        averagePrice: context.loc.exchangeStatisticsAveragePrice,
-        buyAvgPriceDesc: context.loc.exchangeStatisticsBuyAvgPriceDesc,
-        sellStats: context.loc.exchangeStatisticsSellStats,
-        sellVolumeDesc: context.loc.exchangeStatisticsSellVolumeDesc,
-        sellTradeCountDesc: context.loc.exchangeStatisticsSellTradeCountDesc,
-        sellAvgPriceDesc: context.loc.exchangeStatisticsSellAvgPriceDesc,
-        totalVolume: context.loc.exchangeStatisticsTotalVolume,
-        totalVolumeDesc: context.loc.exchangeStatisticsTotalVolumeDesc,
-        billerStats: context.loc.exchangeStatisticsBillerStats,
-        totalAmount: context.loc.exchangeStatisticsTotalAmount,
+        buySellRatioDesc: loc.exchangeStatisticsBuySellRatioDesc,
+        buy: loc.exchangeBuyTitle,
+        sell: loc.exchangeSellTitle,
+        buyVolumeDesc: loc.exchangeStatisticsBuyVolumeDesc,
+        sellVolumeDesc: loc.exchangeStatisticsSellVolumeDesc,
+        totalVolume: loc.exchangeStatisticsTotalVolume,
+        billerStats: loc.exchangeStatisticsBillerStats,
       ),
     );
   }
