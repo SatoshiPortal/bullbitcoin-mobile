@@ -178,8 +178,18 @@ impl BtcLnSwap {
             compressed: true,
             inner: refund_kps.public_key(),
         };
+        let pair = boltz_client
+            .get_submarine_pairs()
+            .await?
+            .get_btc_to_btc_pair()
+            .ok_or_else(|| {
+                BoltzError::new(
+                    "Protocol".to_string(),
+                    "Missing BTC/BTC submarine pair".to_string(),
+                )
+            })?;
         let create_swap_response = boltz_client.post_swap_req(&create_swap_req).await?;
-        create_swap_response.validate(&invoice, &refund_pubkey, network.into())?;
+        create_swap_response.validate(&invoice, &refund_pubkey, network.into(), &pair.fees)?;
         let swap_script = BtcSwapScript::submarine_from_swap_resp(
             &create_swap_response,
             refund_kps.public_key().into(),
@@ -330,9 +340,27 @@ impl BtcLnSwap {
                 ))
             }
         };
-        let create_swap_response = boltz_client.post_reverse_req(create_reverse_req).await?;
+        let pair = boltz_client
+            .get_reverse_pairs()
+            .await?
+            .get_btc_to_btc_pair()
+            .ok_or_else(|| {
+                BoltzError::new(
+                    "Protocol".to_string(),
+                    "Missing BTC/BTC reverse pair".to_string(),
+                )
+            })?;
+        let create_swap_response = boltz_client
+            .post_reverse_req(create_reverse_req.clone())
+            .await?;
         let preimage_boltz: Preimage = preimage.clone().into();
-        create_swap_response.validate(&preimage_boltz, &claim_public_key, all_chains.into())?;
+        create_swap_response.validate(
+            &preimage_boltz,
+            &claim_public_key,
+            all_chains.into(),
+            &create_reverse_req,
+            &pair.fees,
+        )?;
         if requested_magic_routing_hint {
             create_swap_response.validate_magic_routing_hint(&claim_public_key)?;
         }
@@ -445,6 +473,7 @@ impl BtcLnSwap {
                 .sign_claim(
                     &ckp,
                     &preimage,
+                    expected_amount,
                     miner_fee.into(),
                     if try_cooperate {
                         Some(Cooperative {

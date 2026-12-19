@@ -249,13 +249,25 @@ impl ChainSwap {
                     pair_hash: None,
                     webhook: None, // Add address signature here.
                 };
-                let create_chain_response = boltz_client.post_chain_req(create_swap_req).await?;
+                let pair = boltz_client
+                    .get_chain_pairs()
+                    .await?
+                    .get_btc_to_lbtc_pair()
+                    .ok_or_else(|| {
+                        BoltzError::new(
+                            "Protocol".to_string(),
+                            "Missing BTC/L-BTC chain pair".to_string(),
+                        )
+                    })?;
+                let create_chain_response =
+                    boltz_client.post_chain_req(create_swap_req.clone()).await?;
                 create_chain_response.validate(
                     &claim_public_key,
                     &refund_public_key,
                     refund_network,
                     claim_network,
-                    &preimage.sha256,
+                    &create_swap_req,
+                    &pair.fees,
                 )?;
                 let tip_of = |chain| {
                     chain_tip_height(
@@ -336,13 +348,25 @@ impl ChainSwap {
                     pair_hash: None, // Add address signature here.
                     webhook: None,
                 };
-                let create_chain_response = boltz_client.post_chain_req(create_swap_req).await?;
+                let pair = boltz_client
+                    .get_chain_pairs()
+                    .await?
+                    .get_lbtc_to_btc_pair()
+                    .ok_or_else(|| {
+                        BoltzError::new(
+                            "Protocol".to_string(),
+                            "Missing L-BTC/BTC chain pair".to_string(),
+                        )
+                    })?;
+                let create_chain_response =
+                    boltz_client.post_chain_req(create_swap_req.clone()).await?;
                 create_chain_response.validate(
                     &claim_public_key,
                     &refund_public_key,
                     refund_network,
                     claim_network,
-                    &preimage.sha256,
+                    &create_swap_req,
+                    &pair.fees,
                 )?;
                 let tip_of = |chain| {
                     chain_tip_height(
@@ -573,6 +597,7 @@ impl ChainSwap {
                         .sign_claim(
                             &ckp,
                             &preimage,
+                            expected_amount,
                             miner_fee.into(),
                             Some(Cooperative {
                                 boltz_api: &boltz_client,
@@ -589,7 +614,7 @@ impl ChainSwap {
                     Ok(signed.serialize().to_lower_hex_string())
                 } else {
                     let signed = match claim_tx
-                        .sign_claim(&ckp, &preimage, miner_fee.into(), None, true)
+                        .sign_claim(&ckp, &preimage, expected_amount, miner_fee.into(), None, true)
                         .await
                     {
                         Ok(result) => result,
@@ -634,6 +659,7 @@ impl ChainSwap {
                         .sign_claim(
                             &ckp,
                             &preimage,
+                            expected_amount,
                             miner_fee.into(),
                             Some(Cooperative {
                                 boltz_api: &boltz_client,
@@ -650,7 +676,7 @@ impl ChainSwap {
                     Ok(serialized_tx.to_lower_hex_string())
                 } else {
                     let signed = match claim_tx
-                        .sign_claim(&ckp, &preimage, miner_fee.into(), None)
+                        .sign_claim(&ckp, &preimage, expected_amount, miner_fee.into(), None)
                         .await
                     {
                         Ok(result) => result,
