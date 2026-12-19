@@ -21,6 +21,7 @@
   "exchangeAppSettingsValidationWarning": "সংরক্ষণের আগে অনুগ্রহ করে ভাষা এবং মুদ্রা উভয় পছন্দ নির্ধারণ করুন।",
   "exchangeAuthErrorMessage": "একটি ত্রুটি ঘটেছে, অনুগ্রহ করে পুনরায় লগইন করার চেষ্টা করুন",
   "exchangeBitcoinWalletsTitle": "ডিফল্ট Bitcoin ওয়ালেটসমূহ",
+  "exchangeDefaultWalletDelete": "এই ঠিকানা মুছুন",
   "exchangeErrorNetwork": "আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "exchangeErrorSavingPreferences": "আপনার পছন্দসমূহ সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "exchangeFileUploadButton": "আপলোড",
@@ -53,29 +54,15 @@
   "exchangeSettingsSecuritySettingsTitle": "নিরাপত্তা",
   "exchangeSettingsTransactionsTitle": "লেনদেনসমূহ",
   "exchangeStatisticsAsOf": "{date} পর্যন্ত",
-  "exchangeStatisticsAveragePrice": "গড় মূল্য",
+  "exchangeStatisticsAverage": "গড় {price}",
   "exchangeStatisticsBillerStats": "বিলার পরিসংখ্যান",
-  "exchangeStatisticsBuyAvgPriceDesc": "কেনার সময় প্রতি Bitcoin-এ গড় পরিশোধিত মূল্য",
-  "exchangeStatisticsBuySellRatio": "ক্রয়/বিক্রয় অনুপাত",
   "exchangeStatisticsBuySellRatioDesc": "ক্রয় বনাম বিক্রয় থেকে মোট ভলিউমের শতাংশ",
-  "exchangeStatisticsBuyStats": "ক্রয় পরিসংখ্যান",
-  "exchangeStatisticsBuyTradeCountDesc": "Bitcoin কেনার লেনদেনের সংখ্যা",
   "exchangeStatisticsBuyVolumeDesc": "Bitcoin কেনায় মোট ব্যয়িত পরিমাণ",
-  "exchangeStatisticsCurrency": "মুদ্রা: {currency}",
   "exchangeStatisticsNoData": "কোনো পরিসংখ্যান নেই",
-  "exchangeStatisticsOrderStats": "অর্ডার পরিসংখ্যান",
-  "exchangeStatisticsSellAvgPriceDesc": "বিক্রির সময় প্রতি Bitcoin-এ গড় প্রাপ্ত মূল্য",
-  "exchangeStatisticsSellStats": "বিক্রয় পরিসংখ্যান",
-  "exchangeStatisticsSellTradeCountDesc": "Bitcoin বিক্রির লেনদেনের সংখ্যা",
   "exchangeStatisticsSellVolumeDesc": "Bitcoin বিক্রয় থেকে মোট প্রাপ্ত পরিমাণ",
   "exchangeStatisticsTitle": "পরিসংখ্যান",
-  "exchangeStatisticsTotalAmount": "মোট পরিমাণ",
   "exchangeStatisticsTotalVolume": "মোট ট্রেডিং ভলিউম",
-  "exchangeStatisticsTotalVolumeDesc": "ফিয়াট মুদ্রায় মোট ক্রয় ও বিক্রয় ভলিউম",
-  "exchangeStatisticsTradeCount": "ট্রেডের সংখ্যা",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1টি লেনদেন ({currency})} other{{count}টি লেনদেন ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1টি লেনদেন} other{{count}টি লেনদেন}}",
-  "exchangeStatisticsVolume": "ভলিউম",
   "exchangeSupportChatAttachLogsFailed": "লগ সংযুক্ত করতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "exchangeSupportChatAttachmentImage": "ছবি",
   "exchangeSupportChatAttachmentUnknownFile": "অজানা ফাইল",
@@ -100,6 +87,7 @@
   "fundExchangeSepaDescriptionExactly": "একদম ঠিক।",
   "fundExchangeInstantSepaInfo": "€20,000-এর নিচে লেনদেনের জন্য কেবল ব্যবহার করুন। বড় লেনদেনের জন্য Regular SEPA বিকল্প ব্যবহার করুন।",
   "fundExchangeETransferLabelSecretAnswer": "গোপন উত্তর",
+  "fundExchangeETransferNoCryptoNote": "বার্তায় “bitcoin” বা “crypto” লিখবেন না, নইলে ব্যাংক এটি আটকে দিতে পারে।",
   "fundExchangeLabelBicCode": "BIC কোড",
   "fundExchangeCanadaPostStep6": "৬. ক্যাশিয়ার আপনাকে রসিদটি দেবেন, এটি আপনার পেমেন্ট প্রমাণ হিসেবে রাখুন",
   "fundExchangeMethodRegularSepa": "নিয়মিত SEPA",
@@ -121,7 +109,6 @@
   "fundExchangeWarningTactic5": "তারা অন্য প্ল্যাটফর্মে বিটকয়েন পাঠাতে বলছে",
   "fundExchangeETransferLabelEmail": "এই ইমেইলে ই-ট্রান্সফার পাঠান",
   "fundExchangeOnlineBillPaymentHelpBillerName": "এই কোম্পানিকে পে-ই হিসেবে যোগ করুন - এটি Bull Bitcoin-এর পেমেন্ট প্রসেসর",
-  "fundExchangeAccountTitle": "আপনার অ্যাকাউন্টে তহবিল যোগ করুন",
   "fundExchangeWarningTactic1": "তারা বিনিয়োগে লাভের প্রতিশ্রুতি দিচ্ছে",
   "fundExchangeETransferTitle": "ই-ট্রান্সফার বিবরণ",
   "fundExchangeMethodBankTransferWire": "ব্যাংক ট্রান্সফার (ওয়্যার বা ইএফটি)",
@@ -133,7 +120,6 @@
   "fundExchangeCrIbanUsdLabelIban": "IBAN অ্যাকাউন্ট নম্বর (শুধুমাত্র মার্কিন ডলার)\n==WEBLATE_PART==",
   "fundExchangeInfoTransferCode": "You must add the transfer code as the \"message\" or \"reason\" when making the payment।",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "পেমেন্ট বিবরণ",
-  "fundExchangeTitle": "আর্থায়ন",
   "fundExchangeCrIbanCrcDescriptionEnd": "ফান্ডগুলি আপনার অ্যাকাউন্ট ব্যালান্সে যোগ হবে।",
   "fundExchangeETransferLabelSecretQuestion": "গোপন প্রশ্ন",
   "fundExchangeHelpBeneficiaryName": "আমাদের অফিসিয়াল কর্পোরেট নাম ব্যবহার করুন। \"Bull Bitcoin\" ব্যবহার করবেন না।",
@@ -211,7 +197,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "আমাদের অফিসিয়াল কর্পোরেট নাম ব্যবহার করুন। \"Bull Bitcoin\" ব্যবহার করবেন না।",
   "fundExchangeSinpeAddedToBalance": "==WEBLATE_PART==\nপেমেন্ট পাঠালে এটি আপনার অ্যাকাউন্টে ব্যালান্সে যোগ হবে।",
   "fundExchangeSpeiSubtitle": "আপনার CLABE ব্যবহার করে তহবিল স্থানান্তর",
-  "fundExchangeAccountSubtitle": "আপনার দেশ এবং পেমেন্ট পদ্ধতি নির্বাচন করুন",
   "fundExchangeJurisdictionMexico": "🇲🇽 মেক্সিকো",
   "fundExchangeLabelSwiftCode": "SWIFT code",
   "fundExchangeCrIbanCrcDescription": "নীচে দেওয়া বিবরণ ব্যবহার করে আপনার ব্যাংক অ্যাকাউন্ট থেকে একটি ব্যাংক ট্রান্সফার পাঠান ",
@@ -267,13 +252,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "এই বিশেষ অ্যাকাউন্ট নম্বরটি আপনার জন্যই তৈরি করা হয়েছে",
   "fundExchangeSinpeWarningNoBitcoinDescription": " পেমেন্ট বিবরণে \"Bitcoin\" বা \"Crypto\" শব্দটি রাখবেন না। এতে আপনার পেমেন্ট ব্লক হতে পারে।",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "এই নম্বরটি অ্যাকাউন্ট নম্বর হিসেবে যোগ করুন",
-  "exchangeCurrencyDropdownTitle": "মুদ্রা নির্বাচন করুন",
   "exchangeAmountInputValidationInvalid": "অবৈধ পরিমাণ",
-  "exchangeAmountInputValidationInsufficient": "পর্যাপ্ত ব্যালেন্স নেই",
-  "exchangeAmountInputValidationEmpty": "অনুগ্রহ করে একটি পরিমাণ লিখুন",
-  "exchangeCurrencyDropdownValidation": "অনুগ্রহ করে একটি মুদ্রা নির্বাচন করুন",
-  "exchangeAmountInputTitle": "পরিমাণ লিখুন",
-  "exchangeAmountInputValidationZero": "পরিমাণ শূন্যের বেশি হতে হবে",
+  "exchangeAmountOverBalance": "আপনার {amount} ব্যালেন্সের চেয়ে বেশি",
   "save": "সংরক্ষণ করুন",
   "exchangeBitcoinWalletsDescription": "স্বয়ংক্রিয় Bitcoin উত্তোলনের জন্য ডিফল্ট ওয়ালেট ঠিকানা নির্ধারণ করুন।",
   "exchangeBitcoinWalletsEnterAddressHint": "ঠিকানা প্রবেশ করুন",
@@ -286,52 +266,54 @@
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid ঠিকানা",
   "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN ঠিকানা)",
   "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
-  "settingsTermsOfServiceTitle": "সেবার শর্তাবলী",
   "continueButton": "চালিয়ে যান",
   "autoBuyTitle": "স্বয়ংক্রিয় ক্রয়",
-  "autoBuyDescription": "আপনার অ্যাকাউন্টে তহবিল জমা করার প্রতিবার স্বয়ংক্রিয়ভাবে Bitcoin কিনুন",
-  "autoBuyActivate": "স্বয়ংক্রিয় ক্রয় সক্রিয় করুন",
-  "autoBuyDeactivate": "স্বয়ংক্রিয় ক্রয় নিষ্ক্রিয় করুন",
-  "autoBuyCancelTitle": "স্বয়ংক্রিয় ক্রয় বাতিল করবেন?",
-  "autoBuyCancelMessage": "পরের বার আপনার অ্যাকাউন্টে তহবিল যোগ করলে স্বয়ংক্রিয়ভাবে Bitcoin কেনা হবে না।",
-  "autoBuyDeactivateConfirm": "হ্যাঁ, নিষ্ক্রিয় করুন",
-  "autoBuyHowItWorks": "এটি কীভাবে কাজ করে",
-  "autoBuyConnectWallet": "আপনার Bitcoin, Lightning বা Liquid ওয়ালেট সংযুক্ত করুন",
-  "autoBuyPurchaseCreated": "আপনি আপনার Bull Bitcoin অ্যাকাউন্টে তহবিল যোগ করার প্রতিবার স্বয়ংক্রিয়ভাবে একটি Bitcoin ক্রয় তৈরি হয়।",
-  "autoBuyBitcoinSent": "Bitcoin সরাসরি আপনার নিজের ওয়ালেটে পাঠানো হয়।",
+  "autoBuyDescription": "প্রতিবার জমা দিলেই বিটকয়েন কিনুন",
+  "autoBuyStepDeposit": "টাকা জমা দিন",
+  "autoBuyStepDepositCaption": "আপনি আগে থেকে ব্যবহার করা যেকোনো পদ্ধতিতে",
+  "autoBuyStepBuy": "আমরা সঙ্গে সঙ্গে বিটকয়েন কিনি",
+  "autoBuyStepBuyCaption": "পুরো পরিমাণ দিয়ে",
+  "autoBuyStepSend": "এটি আপনার ডিফল্ট ওয়ালেটে যায়",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning বা Liquid",
+  "autoBuyAcceptTerms": "চালিয়ে গেলে আপনি {terms} মেনে নিচ্ছেন।",
+  "exchangeTermsLink": "শর্তাবলি",
+  "autoBuyReadyTitle": "চালু করার জন্য প্রস্তুত",
+  "autoBuyWhen": "কখন",
+  "autoBuyEveryDeposit": "প্রতিটি জমায়",
+  "autoBuyRailDefault": "{rail} · ডিফল্ট",
+  "autoBuyAddress": "ঠিকানা",
+  "autoBuyTurnOn": "স্বয়ংক্রিয় ক্রয় চালু করুন",
+  "autoBuyKeepIt": "রাখুন",
+  "autoBuyCancelTitle": "স্বয়ংক্রিয় ক্রয় বন্ধ করবেন?",
+  "autoBuyCancelMessage": "নতুন জমা আপনার ব্যালেন্সে নগদ হিসেবে থাকবে।",
+  "autoBuyDeactivateConfirm": "বন্ধ করুন",
   "autoBuyRiskDisclaimer": "অর্ডার সম্পাদনের নিশ্চয়তা দেওয়া যায় না। জমা এবং ক্রয়ের মধ্যে বিলম্ব বা দামের পরিবর্তন কার্যকর হার বদলে দিতে পারে।",
-  "autoBuyGetStarted": "স্বয়ংক্রিয় ক্রয় শুরু করুন",
-  "autoBuyConfirmTitle": "স্বয়ংক্রিয় ক্রয় নিশ্চিত করুন",
-  "autoBuyInfoMessage": "আপনার অ্যাকাউন্টে যোগ করা যেকোনো পরিমাণ বর্তমান বিনিময় হারে Bitcoin-এ রূপান্তরিত হয়ে আপনার ওয়ালেটে পাঠানো হবে।",
+  "autoBuyGetStarted": "শুরু করুন",
   "autoBuyUpdateError": "স্বয়ংক্রিয় ক্রয় আপডেট করা যায়নি। পরে আবার চেষ্টা করুন।",
   "exchangeAuthLoginFailedMessage": "একটি ত্রুটি ঘটেছে, অনুগ্রহ করে পুনরায় লগইন করার চেষ্টা করুন",
   "exchangeAuthLoginFailedOkButton": "ঠিক আছে",
   "exchangeAuthLoginFailedTitle": "লগইন ব্যর্থ হয়েছে",
-  "exchangeDcaUnableToGetConfig": "DCA কনফিগারেশন পাওয়া যাচ্ছে না",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "লিকুইড নেটওয়ার্ক",
-  "exchangeDcaNetworkBitcoin": "বিটকয়েন নেটওয়ার্ক",
   "exchangeDcaCancelDialogCancelButton": "বাতিল",
-  "exchangeDcaActivateTitle": "আবর্তিত ক্রয় সক্রিয় করুন",
   "exchangeDcaCancelDialogConfirmButton": "হ্যাঁ, নিষ্ক্রিয় করুন",
   "exchangeDcaCancelDialogMessage": "আপনার আবর্তিত বিটকয়েন ক্রয় পরিকল্পনা বন্ধ হবে, এবং নির্ধারিত ক্রয় শেষ হবে। পুনরায় শুরু করতে, আপনাকে একটি নতুন পরিকল্পনা তৈরি করতে হবে।",
-  "exchangeDcaFrequencyDay": "দিন",
   "exchangeHomeDepositButton": "জমা",
   "exchangeKycCardSubtitle": "লেনদেন সীমা অপসারণ করতে",
-  "exchangeDcaFrequencyWeek": "সপ্তাহ",
-  "exchangeDcaNetworkLightning": "লাইটনিং নেটওয়ার্ক",
   "exchangeHomeWithdrawButton": "উত্তোলন",
+  "exchangeHomeBalanceLabel": "এক্সচেঞ্জ ব্যালেন্স",
+  "autoBuyHomeCaption": "প্রতিবার জমা দিলেই কেনে",
+  "limitOrdersNoneOpen": "কোনোটি খোলা নেই",
+  "limitOrdersOpenCount": "{count}টি খোলা",
+  "exchangeHomeOpen": "খুলুন",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountUserNumber": "ব্যবহারকারী {number}",
+  "exchangeAccountVerified": "যাচাইকৃত",
+  "exchangeLogOut": "লগ আউট",
+  "exchangeLogOutTitle": "এক্সচেঞ্জ থেকে লগ আউট করবেন?",
   "exchangeKycLevelLimited": "সীমিত",
   "exchangeKycLevelLight": "হালকা",
-  "exchangeDcaFrequencyHour": "ঘণ্টা",
   "exchangeKycCardTitle": "আপনার KYC সম্পূর্ণ করুন",
   "exchangeDcaCancelDialogTitle": "বিটকয়েন আবর্তিত ক্রয় বাতিল করবেন?",
-  "exchangeDcaDeactivateTitle": "আবর্তিত ক্রয় নিষ্ক্রিয় করুন",
-  "exchangeDcaSummaryMessage": "আপনি {network} মাধ্যমে প্রতি {frequency} {amount} কিনছেন যতক্ষণ আপনার অ্যাকাউন্টে তহবিল আছে",
-  "exchangeDcaFrequencyMonth": "মাস",
   "settingsScreenTitle": "সেটিংস",
-  "exchangeDcaHideSettings": "সেটিং লুকান",
-  "exchangeDcaViewSettings": "সেটিং দেখুন",
   "transactionHistoryTitle": "লেনদেনের ইতিহাস",
   "homeActionBuy": "কিনুন",
   "homeActionSell": "বিক্রি করুন",
@@ -351,14 +333,16 @@
   "recipientsFieldDocumentType": "প্রাপকের আইডির ধরন",
   "recipientsFieldDocumentNumberHint": "প্রাপকের আইডি নম্বর লিখুন",
   "recipientsScreenTitle": "প্রাপক নির্বাচন করুন",
-  "recipientsScreenSubtitle": "আপনি কাকে পরিশোধ করছেন?",
+  "recipientsDetailTitle": "প্রাপক",
+  "recipientsShowDetails": "প্রাপকের বিবরণ",
   "recipientsTabNew": "নতুন প্রাপক",
-  "recipientsTabList": "আমার ফিয়াট প্রাপকরা",
   "recipientsPayoutMethod": "পাওআউট পদ্ধতি",
-  "recipientsFilterByJurisdiction": "এখতিয়ার অনুযায়ী ফিল্টার করুন:",
+  "recipientsMethod": "পদ্ধতি",
+  "recipientsChooseMethod": "একটি পদ্ধতি বেছে নিন",
   "recipientsListEmpty": "কোনো প্রাপক পাওয়া যায়নি।",
   "recipientsContinue": "চালিয়ে যান",
   "recipientsJurisdictionAll": "সব এখতিয়ার",
+  "recipientsFilterAll": "সব",
   "recipientsJurisdictionCanada": "🇨🇦 কানাডা",
   "recipientsJurisdictionEurope": "🇪🇺 ইউরোপ (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 মেক্সিকো",
@@ -394,9 +378,9 @@
   "recipientsFieldPhoneNumberHint": "ফোন নম্বর লিখুন",
   "recipientsFieldOwnerName": "মালিকের নাম",
   "recipientsFieldOwnerNameHint": "মালিকের নাম লিখুন",
-  "recipientsAccountOwnerQuestion": "এই অ্যাকাউন্টটি কার?",
-  "recipientsAccountOwnerMine": "এটি আমার অ্যাকাউন্ট",
-  "recipientsAccountOwnerSomeoneElse": "এটি অন্য কারও অ্যাকাউন্ট",
+  "recipientsAccountOwnerQuestion": "এই অ্যাকাউন্ট কার?",
+  "recipientsAccountOwnerMine": "আমার",
+  "recipientsAccountOwnerSomeoneElse": "অন্য কারও",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "IBAN লিখুন",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +480,6 @@
   "recipientsFieldBankAccountIban": "ব্যাংক অ্যাকাউন্ট নম্বর (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "উত্তোলনগুলি আপনার অ্যাকাউন্টের নামে নিজের অ্যাকাউন্টে স্থানান্তর হিসেবে দেখা যায়",
   "withdrawAmountContinue": "চালিয়ে যান",
-  "withdrawConfirmTitle": "উত্তোলন নিশ্চিত করুন",
-  "withdrawConfirmAmount": "পরিমাণ",
   "withdrawConfirmButton": "উত্তোলন নিশ্চিত করুন",
   "withdrawAmountTitle": "ফিয়াট উত্তোলন",
   "withdrawConfirmRecipientName": "প্রাপক নাম",
@@ -510,27 +492,24 @@
   "withdrawInteracSecurityAnswerLengthError": "নিরাপত্তা উত্তর 3-40 অক্ষরের হতে হবে",
   "withdrawInteracSecurityAnswerFormatError": "স্পেস ছাড়া অক্ষর, সংখ্যা বা হাইফেন ব্যবহার করুন",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "নতুন লিমিট অর্ডার",
+  "limitOrdersMaximumActiveHint": "সর্বোচ্চ পাঁচটি সক্রিয় অর্ডার। আরেকটি তৈরি করতে একটি বাতিল করুন।",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "সব সক্রিয় অর্ডার বাতিল করবেন?",
+  "limitOrdersCancelAllMessage": "এটি স্থায়ী: কোনোটিই কার্যকর হবে না।",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "অবস্থা",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "অর্ডার বাতিল করুন",
+  "limitOrderCancelTitle": "এই অর্ডার বাতিল করবেন?",
+  "limitOrderCancelMessage": "এটি স্থায়ী: অর্ডারটি কার্যকর হবে না।",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -555,10 +534,6 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "dcaChooseWalletTitle": "বিটকয়েন ওয়ালেট নির্বাচন করুন",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyConfirmExternalWallet": "বহিরাগত বিটকয়েন ওয়ালেট",
   "@buyConfirmExternalWallet": {
     "description": "External wallet payout method"
@@ -575,17 +550,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "আপনি পাবেন",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "পেআউট ওয়ালেট",
   "buyPayoutMethodLiquid": "Liquid-এ L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin চেইনে BTC",
-  "buyConfirmPayoutMethod": "পাওআউট পদ্ধতি",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "লিকুইড নেটওয়ার্ক",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +560,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "চালিয়ে যান",
+  "dcaWalletSelectionContinueButton": "পরবর্তী",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +568,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "আপনি প্রতি ঘণ্টায় {amount} ক্রয় করবেন",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "পেমেন্ট পদ্ধতি",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "বিটকয়েন মূল্য",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "আনুমানিক ফি মূল্য",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "পরিমাণ লিখুন",
   "@buyEnterAmount": {
@@ -631,11 +580,7 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "চালিয়ে যান",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "বিটকয়েন (BTC)",
+  "dcaWalletTypeBitcoin": "বিটকয়েন",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +598,8 @@
     }
   },
   "buyAccelerateTransaction": "লেনদেন ত্বরান্বিত করুন",
+  "buyAccelerateHeadline": "দ্রুত পান",
+  "buyAcceleratedMessage": "আপনার বিটকয়েন পথে আছে। সাধারণত প্রায় ১০ মিনিটে নিশ্চিত হয়।",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -663,10 +610,6 @@
   "buyInputTitle": "বিটকয়েন কিনুন",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "ওয়ালেট নির্বাচন করুন",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "KYC ID যাচাই প্রক্রিয়াধীন",
   "@buyInputKycPending": {
@@ -684,22 +627,9 @@
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
   },
-  "dcaSuccessMessageMonthly": "আপনি প্রতি মাসে {amount} ক্রয় করবেন",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaConfirmNetworkLightning": "লাইটনিং নেটওয়ার্ক",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaSelectFrequencyLabel": "পুনরাবৃত্তি নির্বাচন করুন",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
   },
   "dcaEnterLightningAddressLabel": "লাইটনিং ঠিকানা লিখুন",
   "@dcaEnterLightningAddressLabel": {
@@ -708,39 +638,9 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "dcaConfirmPaymentBalance": "{currency} ব্যালেন্স",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaWalletSelectionDescription": "এই সময়সূচী অনুযায়ী বিটকয়েন ক্রয় স্বয়ংক্রিয়ভাবে সম্পন্ন হবে",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
   "buyInputCompleteKyc": "KYC সম্পূর্ণ করুন",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "আবৃত্তি",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "আদেশের ধরন",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaSuccessMessageDaily": "আপনি প্রতিদিন {amount} ক্রয় করবেন",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "বিনামূল্যে উত্তোলনের জন্য অপেক্ষা করুন",
   "@buyWaitForFreeWithdrawal": {
@@ -762,7 +662,10 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSuccessTitle": "নিয়মিত ক্রয় সক্রিয়!",
+  "dcaSuccessTitle": "পুনরাবৃত্ত ক্রয় চালু আছে",
+  "dcaSuccessSummary": "{amount} মূল্যের বিটকয়েন {frequency}, {network}-এ।",
+  "dcaFromBalance": "{balance} থেকে",
+  "dcaChooseCurrency": "একটি মুদ্রা বেছে নিন",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -778,7 +681,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "প্রতিদিন",
+  "dcaConfirmFrequencyDaily": "দৈনিক",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -786,7 +689,7 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaBackToHomeButton": "হোমে ফিরে যান",
+  "dcaBackToHomeButton": "এক্সচেঞ্জে ফিরে যান",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -798,11 +701,7 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "পুনরায় ক্রয় নিশ্চিত করুন",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "চালিয়ে যান",
+  "dcaSetupContinue": "পরবর্তী",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -810,32 +709,15 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "বিটকয়েন ওয়ালেট টাইপ নির্বাচন করুন",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
   "buyInputInsufficientBalance": "পর্যাপ্ত ব্যালেন্স নেই",
   "@buyInputInsufficientBalance": {
     "description": "Insufficient balance info card title"
-  },
-  "dcaSuccessMessageWeekly": "আপনি প্রতি সপ্তাহে {amount} ক্রয় করবেন",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyInputInsufficientBalanceMessage": "এই অর্ডার তৈরি করতে আপনার পর্যাপ্ত ব্যালান্স নেই",
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "পরিমাণ",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "প্রতি সপ্তাহে",
+  "dcaConfirmFrequencyWeekly": "সাপ্তাহিক",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -854,11 +736,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "এই সেটিংস অনুযায়ী ক্রয় অর্ডারগুলো স্বয়ংক্রিয়ভাবে করা হবে। আপনি যেকোনো সময়ে এগুলো বন্ধ করতে পারবেন।",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "লাইটনিং নেটওয়ার্ক (LN)",
+  "dcaWalletTypeLightning": "লাইটনিং নেটওয়ার্ক",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -868,14 +746,6 @@
   },
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "dcaSetupScheduleMessage": "এই সময়সূচী অনুযায়ী বিটকয়েন ক্রয় স্বয়ংক্রিয়ভাবে সম্পন্ন হবে",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "চালিয়ে যান",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
   },
   "dcaConfirmNetworkBitcoin": "বিটকয়েন",
   "@dcaConfirmNetworkBitcoin": {
@@ -889,17 +759,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "পেমেন্ট পদ্ধতি",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "প্রতি মাসে",
+  "dcaConfirmFrequencyMonthly": "মাসিক",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin পাঠানো হয়েছে!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "আমার ডিফল্ট লাইটনিং ঠিকানা ব্যবহার করুন।",
   "@dcaUseDefaultLightningAddress": {
@@ -909,15 +771,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "এক্সপ্রেস নিশ্চিত করুন",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "নিয়মিত ক্রয়",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "লিকুইড (LBTC)",
+  "dcaWalletTypeLiquid": "লিকুইড নেটওয়ার্ক",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -965,17 +819,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "QR code দেখুন",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "নিরাপদ Bitcoin ওয়ালেট",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "QR কোড দেখান",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "উৎস",
   "@paySinpeOrigen": {
@@ -988,10 +834,6 @@
   "sellCadBalance": "CAD ব্যালেন্স",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "মূল্য রিফ্রেশ হবে ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "ARS ব্যালেন্স",
   "@sellArsBalance": {
@@ -1029,26 +871,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "অন্য একটি Bitcoin ওয়ালেট থেকে বিক্রি করুন",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "শুল্কার অগ্রাধিকার",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "পরিশোধ করুন",
-  "payPaymentDescription": "পেমেন্টের বিবরণ",
+  "payToRecipient": "{name}-কে পরিশোধ করুন",
+  "payMessageOptional": "তাদের জন্য বার্তা (ঐচ্ছিক)",
+  "payNext": "পরবর্তী",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "QR Code",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "চালিয়ে যান",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "ফি দ্বারা প্রতিস্থাপন সক্রিয় হয়েছে",
   "@payRbfActivated": {
@@ -1082,10 +918,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellPayoutAmount": "পেআউট পরিমাণ",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "আপনি কোন ওয়ালেট থেকে বিক্রি করতে চান?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1108,10 +940,6 @@
   "paySelectCoinsManually": "কয়েনগুলো নিজে থেকে নির্বাচন করুন",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "দাম আপডেট হবে ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "বিনিময় হার",
   "@sellExchangeRate": {
@@ -1210,7 +1038,6 @@
   "sellErrorFeesUnavailable": "নেটওয়ার্ক ফি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "sellPayoutBalance": "আমার অ্যাকাউন্ট ব্যালেন্সে যোগ করুন",
-  "sellPayoutTitle": "প্রাপক নির্বাচন করুন",
   "broadcastSignedTxErrorOutcomeUnknown": "আপনার লেনদেন সম্প্রচারিত হয়েছে কি না আমরা নিশ্চিত করতে পারিনি। আবার চেষ্টা করার আগে একটি ব্লক এক্সপ্লোরারে দেখে নিন।",
   "sendSelectedUtxosInsufficient": "নির্বাচিত UTXO প্রয়োজনীয় পরিমাণ কভার করে না",
   "@sendSelectedUtxosInsufficient": {
@@ -1250,38 +1077,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "বিটকয়েন নামলে কিনুন",
+  "limitOrdersDiscount": "আজকের মূল্যের নিচে",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "লিমিট অর্ডার",
+  "limitOrdersConfirm": "অর্ডার দিন",
+  "limitOrdersCreatedTitle": "লিমিট অর্ডার দেওয়া হয়েছে",
+  "limitOrdersCreatedMessage": "ইনডেক্স মূল্য {price} হলে এটি {amount} এর বিটকয়েন কেনে।",
+  "limitOrdersBackToExchange": "এক্সচেঞ্জে ফিরে যান",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "পর্যাপ্ত ব্যালেন্স নেই",
   "limitOrdersInsufficientBalanceMessage": "এই অর্ডার তৈরি করতে আপনার পর্যাপ্ত ব্যালান্স নেই",
   "limitOrdersFundAccount": "আপনার অ্যাকাউন্টে তহবিল যোগ করুন",
-  "exchangeLandingRecommendedExchange": "প্রস্তাবিত বিটকয়েন এক্সচেঞ্জ",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• গ্রাহক সহায়তার সাথে চ্যাট করুন",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "==WEBLATE_PART==\nBull Bitcoin মোবাইল অ্যাপে ক্রিপ্টোকারেন্সি এক্সচেঞ্জ সেবা উপলব্ধ নয়।",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1290,41 +1102,9 @@
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
   },
-  "exchangeFeatureSelfCustody": "• সরাসরি নিজের কাস্টডিতে বিটকয়েন কিনুন",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "Bull Bitcoin এক্সচেঞ্জ অ্যাকাউন্ট সংযোগ করুন",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "• বিটকয়েন বিক্রি করুন, বিটকয়েনের মাধ্যমে পেমেন্ট পান",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
   "exchangeLoginButton": "লগইন করুন অথবা নিবন্ধন করুন",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeFeatureBankTransfers": "• ব্যাংক ট্রান্সফার পাঠান এবং বিল পরিশোধ করুন",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeGoToWebsiteButton": "Bull Bitcoin এক্সচেঞ্জ ওয়েবসাইটে যান",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, লিমিট অর্ডার ও অটো-বাই",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureUnifiedHistory": "• একীভূত লেনদেন ইতিহাস",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
   },
   "exchangeErrorSigningOut": "আপনাকে সম্পূর্ণরূপে সাইন আউট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "exchangeErrorLoadingAnnouncements": "ঘোষণাগুলি লোড করা যায়নি।",
@@ -1375,7 +1155,7 @@
   "dcaUseDefaultLiquidWallet": "আমার ডিফল্ট Liquid ওয়ালেট ব্যবহার করুন",
   "dcaNoDefaultBitcoinWallet": "আপনার Bull Bitcoin অ্যাকাউন্টে কোনো ডিফল্ট Bitcoin ওয়ালেট নেই। একটি সেট করুন, অথবা নিচে একটি Bitcoin ঠিকানা লিখুন।",
   "dcaNoDefaultLiquidWallet": "আপনার Bull Bitcoin অ্যাকাউন্টে কোনো ডিফল্ট Liquid ওয়ালেট নেই। একটি সেট করুন, অথবা নিচে একটি Liquid ঠিকানা লিখুন।",
-  "dcaManageDefaultWallets": "ডিফল্ট ওয়ালেট সেট করুন",
+  "dcaManageDefaultWallets": "ডিফল্ট ওয়ালেট পরিবর্তন করুন",
   "dcaEnterBitcoinAddressLabel": "Bitcoin ঠিকানা লিখুন",
   "dcaEnterLiquidAddressLabel": "Liquid ঠিকানা লিখুন",
   "dcaConfirmPayoutAddress": "গ্রহণের ঠিকানা",
@@ -1433,7 +1213,7 @@
   "buyPayoutFailed": "এক্সচেঞ্জ এই পেমেন্ট সম্পূর্ণ করতে পারেনি। অর্ডারের বিবরণ খুলুন বা সাপোর্টে যোগাযোগ করুন।",
   "buyPayoutStillPending": "আপনার পেমেন্ট এখনও পথে আছে। অর্ডারের বিবরণে এটি দেখতে পারবেন।",
   "limitOrdersOverBalanceWarning": "এটি আপনার উপলব্ধ ব্যালেন্সের চেয়ে বেশি। অর্ডার কার্যকর হলে তখন ব্যালেন্সে যা থাকবে তা দিয়েই কেনা হবে।",
-  "autoBuyAlreadyActive": "আপনার অ্যাকাউন্টে স্বয়ংক্রিয় ক্রয় ইতিমধ্যে চালু আছে।",
+  "autoBuyAlreadyActive": "স্বয়ংক্রিয় ক্রয় ইতিমধ্যে চালু আছে।",
   "recipientsValidationEmailInvalid": "একটি বৈধ ইমেইল ঠিকানা লিখুন",
   "recipientsValidationClabeLength": "CLABE-তে 18টি অঙ্ক থাকে",
   "recipientsValidationClabeCheckDigit": "এই CLABE বৈধ নয়। নম্বরটি যাচাই করুন",
@@ -1443,6 +1223,7 @@
   "recipientsErrorCheckFields": "কিছু তথ্য গ্রহণ করা হয়নি। উপরে চিহ্নিত ক্ষেত্রগুলো যাচাই করুন।",
   "recipientsErrorFieldsRefused": "কিছু তথ্য গ্রহণ করা হয়নি: {fields}",
   "exchangeAmountSwitchUnit": "{unit}-এ পরিমাণ লিখুন",
+  "exchangeShowAmountIn": "{unit}-এ দেখান",
   "sellFromExternalWallet": "{network} (অন্য ওয়ালেট)",
   "sellMaxUnavailable": "এই ওয়ালেটের সর্বোচ্চ পরিমাণ হিসাব করা যায়নি। পরিবর্তে একটি পরিমাণ লিখুন।",
   "detailsDate": "তারিখ",
@@ -1454,10 +1235,8 @@
   "detailsBillPayment": "বিল পরিশোধ",
   "detailsWithdrawal": "উত্তোলন",
   "detailsLimitOrder": "লিমিট অর্ডার",
-  "detailsRequestedAmount": "অনুরোধ করা পরিমাণ",
   "detailsAskAboutOrder": "এই অর্ডার সম্পর্কে জিজ্ঞাসা করুন",
   "detailsLoading": "লোড হচ্ছে",
-  "detailsPayBill": "বিল পরিশোধ করুন",
   "detailsShare": "শেয়ার করুন",
   "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন",
   "sendReviewFees": "ফি",
@@ -1466,5 +1245,63 @@
   "exchangeSettingsPaymentsGroup": "পেমেন্ট",
   "exchangeSettingsSecuritySubtitle": "bullbitcoin.com-এ পাসওয়ার্ড ও ২এফএ",
   "exchangeSettingsPreferencesSubtitle": "ভাষা, মুদ্রা, ইমেইল",
-  "exchangeAccessCredentialUnreadable": "আপনার এক্সচেঞ্জের লগইন তথ্য পড়া যায়নি। আবার চেষ্টা করুন বা এক্সচেঞ্জের অ্যাক্সেস রিসেট করুন।"
+  "exchangeAccessCredentialUnreadable": "আপনার এক্সচেঞ্জের লগইন তথ্য পড়া যায়নি। আবার চেষ্টা করুন বা এক্সচেঞ্জের অ্যাক্সেস রিসেট করুন।",
+  "exchangeLandingHeadline": "কিনুন\nবিক্রি করুন\nবিল পরিশোধ করুন",
+  "exchangeLandingSubline": "বিটকয়েন সরাসরি আপনার ওয়ালেটে যায়।",
+  "exchangeLandingSignIn": "সাইন ইন",
+  "exchangeWebsiteOnlyHeadline": "Bull\nএক্সচেঞ্জ",
+  "exchangeWebsiteOnlyCaption": "Bull Bitcoin ওয়েবসাইটে কিনুন, বিক্রি করুন ও পরিশোধ করুন। আপনার ওয়ালেট এখানেই থাকে।",
+  "exchangeWebsiteOnlyButton": "এক্সচেঞ্জ ওয়েবসাইটে যান",
+  "exchangeBuyTitle": "কিনুন",
+  "exchangeSellTitle": "বিক্রি করুন",
+  "exchangePayWith": "এর মাধ্যমে পেমেন্ট",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} সাথে নেটওয়ার্ক ফি",
+  "exchangeSendTo": "পাঠান",
+  "exchangeSellFrom": "থেকে",
+  "exchangeGetPaidIn": "যেভাবে টাকা পাবেন",
+  "exchangeReviewButton": "পর্যালোচনা",
+  "exchangeBalanceOf": "{currency} ব্যালেন্স",
+  "exchangeReviewFor": "{amount}-এর বিনিময়ে",
+  "exchangePriceHeldFor": "দাম স্থির আছে ",
+  "exchangeYouSend": "আপনি পাঠাচ্ছেন",
+  "exchangeSendAndSell": "পাঠান ও বিক্রি করুন",
+  "exchangePayAmount": "{amount} পেমেন্ট করুন",
+  "exchangeWithdrawTitle": "উত্তোলন",
+  "exchangeAmountOf": "{balance}-এর মধ্যে",
+  "exchangeWithdrawToBank": "আপনার ব্যাংকে",
+  "exchangeWithdrawAmount": "{amount} উত্তোলন করুন",
+  "exchangeRecurringBuyTitle": "নিয়মিত কেনা",
+  "exchangeRecurringBuyCaption": "কেনা স্বয়ংক্রিয়ভাবে হয়। যেকোনো সময় এটি বন্ধ করতে পারেন।",
+  "exchangeRecurringBuyStart": "নিয়মিত কেনা শুরু করুন",
+  "exchangeHowOften": "কত ঘন ঘন",
+  "exchangeEveryHour": "প্রতি ঘণ্টায়",
+  "exchangeEveryDay": "প্রতিদিন",
+  "exchangeEveryWeek": "প্রতি সপ্তাহে",
+  "exchangeEveryMonth": "প্রতি মাসে",
+  "exchangeYourWallets": "আপনার ওয়ালেট",
+  "exchangeAnotherWallet": "অন্য ওয়ালেট",
+  "exchangeYourBalance": "আপনার ব্যালেন্স",
+  "exchangeSomeoneElse": "অন্য কেউ",
+  "exchangeSendBitcoinTo": "বিটকয়েন পাঠান",
+  "exchangeYourDefault": "ডিফল্ট · {address}",
+  "limitOrdersDiscountLess": "আজকের দামের কাছাকাছি",
+  "limitOrdersDiscountMore": "আজকের দামের আরও নিচে",
+  "limitOrdersTargetCaption": "কম লক্ষ্য, পূরণ হওয়ার সম্ভাবনা কম। দাম সেখানে না পৌঁছানো পর্যন্ত আপনার অর্ডার অপেক্ষা করে।",
+  "limitOrdersReviewFor": "{amount}-এর বিনিময়ে যখন সূচক {price}-এ পৌঁছায়",
+  "limitOrdersViewOrder": "অর্ডারের বিবরণ",
+  "limitOrdersYourPrice": "আপনার মূল্য",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "খোলা থাকবে",
+  "limitOrdersOpenUntilValue": "পূরণ, বাতিল বা মেয়াদ শেষ পর্যন্ত",
+  "limitOrdersYourPriceCaption": "আপনার মূল্য হলো ইনডেক্স মূল্য এবং আপনার অ্যাকাউন্টের স্প্রেড।",
+  "limitOrdersAcceptTerms": "দিলে আপনি {terms} মেনে নিচ্ছেন।",
+  "limitOrdersWaiting": "মূল্যের অপেক্ষায়",
+  "limitOrderTechnicalDetails": "প্রযুক্তিগত বিবরণ",
+  "limitOrderKeepIt": "রাখুন",
+  "limitOrdersKeepThem": "সেগুলো রাখুন",
+  "limitOrdersNow": "এখন {price}",
+  "exchangeDepositTitle": "জমা",
+  "exchangeDepositHow": "আপনি কীভাবে পেমেন্ট করতে চান?",
+  "exchangeSupportLoginHeadline": "একজন মানুষের সাথে কথা বলুন",
+  "recipientsCountry": "দেশ"
 }

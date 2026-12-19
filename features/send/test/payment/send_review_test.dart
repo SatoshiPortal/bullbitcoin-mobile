@@ -1,6 +1,7 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,10 +58,14 @@ void main() {
           ),
           writeUnit: (_) async => false,
           child: Builder(
-            builder: (context) => SingleChildScrollView(
-              child: BullDetailsTable(
-                items: SendReview(context, state, BitcoinUnit.sats).facts(),
-              ),
+            builder: (context) => PaymentReviewPage(
+              data: SendReview(context, state).data(),
+              unit: BitcoinUnit.sats,
+              loading: false,
+              working: false,
+              warnings: SendReview(context, state).warnings(),
+              onBack: () {},
+              footer: const SizedBox.shrink(),
             ),
           ),
         ),

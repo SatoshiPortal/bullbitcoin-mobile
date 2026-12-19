@@ -1,5 +1,5 @@
 import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
+import 'package:primitives/primitives.dart' show FormatAmount, Outpoint;
 
 typedef DemoWallet = ({
   String id,
@@ -53,6 +53,7 @@ DemoWallet? demoWallet(String? id) =>
 
 typedef DemoCoin = ({
   String id,
+  Outpoint outpoint,
   int sats,
   String address,
   String label,
@@ -72,6 +73,11 @@ const demoCoins = <String, List<DemoCoin>>{
   demoBitcoinWalletId: [
     (
       id: 'sample-savings',
+      outpoint: (
+        txId:
+            '73616d706c652d736176696e6773000000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 1178000,
       address: demoBitcoinSavingsAddress,
       label: 'Savings',
@@ -80,6 +86,11 @@ const demoCoins = <String, List<DemoCoin>>{
     ),
     (
       id: 'sample-change',
+      outpoint: (
+        txId:
+            '73616d706c652d6368616e676500000000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 52000,
       address: 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswq',
       label: 'Change',
@@ -88,6 +99,11 @@ const demoCoins = <String, List<DemoCoin>>{
     ),
     (
       id: 'sample-reserve',
+      outpoint: (
+        txId:
+            '73616d706c652d72657365727665000000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 18000,
       address: 'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4deszq',
       label: 'Reserve',
@@ -98,6 +114,11 @@ const demoCoins = <String, List<DemoCoin>>{
   demoColdWalletId: [
     (
       id: 'sample-cold',
+      outpoint: (
+        txId:
+            '73616d706c652d636f6c64000000000000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 42000,
       address: 'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gq',
       label: 'Cold storage',
@@ -108,6 +129,11 @@ const demoCoins = <String, List<DemoCoin>>{
   demoLiquidWalletId: [
     (
       id: 'sample-liquid',
+      outpoint: (
+        txId:
+            '73616d706c652d6c697175696400000000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 375000,
       address: 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2q',
       label: 'Instant payments',
@@ -118,6 +144,11 @@ const demoCoins = <String, List<DemoCoin>>{
   demoSavingsWalletId: [
     (
       id: 'sample-imported',
+      outpoint: (
+        txId:
+            '73616d706c652d696d706f727465640000000000000000000000000000000000',
+        vout: 0,
+      ),
       sats: 125000,
       address: 'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
       label: 'Savings',
@@ -126,6 +157,11 @@ const demoCoins = <String, List<DemoCoin>>{
     ),
     (
       id: 'sample-imported-change',
+      outpoint: (
+        txId:
+            '73616d706c652d696d706f727465642d6368616e676500000000000000000000',
+        vout: 0,
+      ),
       sats: 21000,
       address: 'bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y2q',
       label: 'Change',

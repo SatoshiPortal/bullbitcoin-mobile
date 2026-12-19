@@ -83,4 +83,28 @@ void main() {
     await tester.tap(find.byIcon(Icons.open_in_new));
     expect(opened, link);
   });
+
+  testWidgets('e-Transfer warns under the details not to mention bitcoin', (
+    tester,
+  ) async {
+    final context = await _context(
+      tester,
+      FundingInstructionsView(
+        rail: const EmailETransferFundingRail(),
+        instructions: const FundingInstructionRows([
+          InstructionRow(InstructionField.beneficiaryEmail, 'pay@example.com'),
+          InstructionRow(InstructionField.beneficiaryName, 'Satoshi Portal'),
+        ]),
+        onOpenLink: (_) {},
+      ),
+    );
+    final note = find.text(
+      ExchangeLocalizations.of(context).fundExchangeETransferNoCryptoNote,
+    );
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(tester.getTopLeft(find.text('Satoshi Portal')).dy),
+    );
+  });
 }

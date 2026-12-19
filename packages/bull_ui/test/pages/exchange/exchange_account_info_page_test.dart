@@ -24,7 +24,14 @@ void main() {
               (
                 label: 'User number',
                 value: '•••• 0042',
+                tone: null,
                 onCopy: () => copies++,
+              ),
+              (
+                label: 'Verification',
+                value: 'Identity verified',
+                tone: BullStatusTone.success,
+                onCopy: null,
               ),
             ],
           ),
@@ -35,8 +42,14 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Back'));
       expect(copies, 0);
+      expect(find.text('IDENTITY VERIFIED'), findsOneWidget);
       await tester.tap(find.byTooltip('Copy'));
+      await tester.pump();
       expect(copies, 1);
+      expect(find.byIcon(BullIcons.check), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byIcon(BullIcons.check), findsNothing);
+      expect(find.byIcon(BullIcons.contentCopy), findsOneWidget);
     } finally {
       semantics.dispose();
     }

@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "السجلات",
   "appInitErrorExportLogsButton": "تصدير السجلات",
   "inventoryUnreadableExplanation": "لا يمكن قراءة وحدة التخزين التي تضم محافظك على هذا الجهاز. لم يُحذف أو يُستبدل أي شيء.",
-  "inventoryUnreadableNextSteps": "أعد المحاولة أو اتصل بالدعم قبل إلغاء تثبيت التطبيق أو تغيير أي شيء على هذا الهاتف."
+  "inventoryUnreadableNextSteps": "أعد المحاولة أو اتصل بالدعم قبل إلغاء تثبيت التطبيق أو تغيير أي شيء على هذا الهاتف.",
+  "startupLanguageTitle": "اللغة"
 }

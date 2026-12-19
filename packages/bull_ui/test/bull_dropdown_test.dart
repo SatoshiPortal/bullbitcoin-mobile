@@ -54,6 +54,36 @@ void main() {
   });
 
   group('BullDropdown', () {
+    testWidgets('a sheet title opens the choices in a picker sheet', (
+      tester,
+    ) async {
+      String? selected = 'a';
+      await tester.pumpWidget(
+        wrapWithTheme(
+          StatefulBuilder(
+            builder: (context, setState) => BullDropdown<String>(
+              caption: 'Fruit',
+              sheetTitle: 'Choose a fruit',
+              value: selected,
+              onChanged: (v) => setState(() => selected = v),
+              items: _fruit,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Apple'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullPickerSheet<int>), findsOneWidget);
+      expect(find.text('Choose a fruit'), findsOneWidget);
+      await tester.tap(find.text('Banana'));
+      await tester.pumpAndSettle();
+
+      expect(selected, 'b');
+      expect(find.byType(BullPickerSheet<int>), findsNothing);
+      expect(find.text('Banana'), findsOneWidget);
+    });
+
     testWidgets('reports the tapped item to onChanged', (tester) async {
       String? selected = 'a';
       await tester.pumpWidget(

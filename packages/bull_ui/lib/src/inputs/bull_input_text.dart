@@ -32,6 +32,7 @@ class BullInputText extends StatefulWidget {
     this.onDone,
     this.onEditingComplete,
     this.maxLength,
+    this.showCounter = true,
     this.onlyPaste = false,
     this.onlyNumbers = false,
     this.digitsOnly = false,
@@ -105,6 +106,9 @@ class BullInputText extends StatefulWidget {
 
   /// Maximum input length.
   final int? maxLength;
+
+  /// False keeps [maxLength] without its "0/140" counter.
+  final bool showCounter;
 
   /// When true, blocks the soft keyboard (paste only).
   final bool onlyPaste;
@@ -268,6 +272,7 @@ class _BullInputTextState extends State<BullInputText> {
                 ),
               )
             : null,
+        counterText: widget.showCounter ? null : '',
         suffixText: widget.suffixText,
         suffixStyle: widget.suffixStyle,
         hintStyle: hintStyle,

@@ -41,31 +41,58 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
-  _testPage('empty limit orders keeps the inset ink and a full tap target', (
-    tester,
-  ) async {
-    var creates = 0;
+  _testPage('limit orders row opens on a full-width tap', (tester) async {
+    var opens = 0;
     await _mount(
       tester,
       Scaffold(
-        body: ExchangeLimitOrdersCard.empty(
+        body: ExchangeLimitOrdersRow(
           title: 'Limit orders',
-          onCreate: () => creates++,
+          caption: 'None open',
+          onTap: () => opens++,
         ),
       ),
     );
-    final card = tester.getRect(find.byType(ExchangeLimitOrdersCard));
-    final ink = find.byType(InkWell);
-    expect(tester.getRect(ink), card.deflate(16));
-    final icon = tester.getRect(find.byIcon(Icons.multiline_chart));
-    final title = tester.getRect(find.text('Limit orders'));
-    expect(title.left - icon.right, 12);
+    expect(find.text('None open'), findsOneWidget);
     await _guidelines(tester);
-
-    await tester.tapAt(card.topLeft + const Offset(4, 4));
-    expect(creates, 1);
+    final row = tester.getRect(find.byType(ExchangeLimitOrdersRow));
+    await tester.tapAt(row.centerRight - const Offset(4, 0));
+    expect(opens, 1);
     await tester.tap(find.text('Limit orders'));
-    expect(creates, 2);
+    expect(opens, 2);
+  });
+
+  _testPage('a toggle row is one switch named by its title and caption', (
+    tester,
+  ) async {
+    bool? changed;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeDashboardToggleTile(
+          label: 'Auto-buy',
+          icon: Icons.bolt,
+          caption: 'Buys each time you deposit',
+          value: false,
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    );
+    final node = find.bySemanticsLabel(RegExp('^Auto-buy'));
+    expect(
+      tester.getSemantics(node),
+      isSemantics(
+        label: 'Auto-buy\nBuys each time you deposit',
+        hasToggledState: true,
+        isToggled: false,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+        isFocusable: true,
+      ),
+    );
+    await tester.tap(find.text('Auto-buy'));
+    expect(changed, isTrue);
   });
 
   for (final (name, control) in [
@@ -78,6 +105,7 @@ void main() {
         Scaffold(
           body: ExchangeDashboardToggleTile.withControl(
             label: 'Deactivate Auto-Buy',
+            icon: Icons.bolt,
             control: control,
           ),
         ),
@@ -100,28 +128,30 @@ void main() {
       await _mount(
         tester,
         ExchangeAcceleratePage(
-          confirmExpressWithdrawal: 'Confirm express withdrawal',
-          networkFeeExplanation: 'Review the network fee',
-          networkFees: 'Network fees',
-          estimatedFeeValue: 'Estimated fee',
-          networkFeeRate: 'Fee rate',
-          confirmationTime: 'Confirmation time',
-          confirmationTimeValue: 'Next block',
-          waitForFreeWithdrawal: 'Wait for free withdrawal',
-          confirmExpress: 'Confirm express',
-          networkFee: '1,250 sats',
-          estimatedFee: '1.75 CAD',
+          copy: (
+            headline: 'Get it faster',
+            feeRate: 'Fee rate',
+            networkFees: 'Network fees',
+            confirmationTime: 'Confirmation time',
+            explanation: 'The fee is deducted from what you receive.',
+            confirm: 'Confirm express withdrawal',
+            wait: 'Wait for free withdrawal',
+          ),
           feeRate: '5 sat/vB',
+          networkFee: '1,250 sats',
+          networkFeeFiat: '≈ 1.75 CAD',
+          confirmationTime: 'Next block',
           onBack: () => backs++,
           onConfirm: () => confirmations++,
         ),
       );
       expect(find.text('1,250 sats'), findsOneWidget);
-      expect(find.text('1.75 CAD'), findsOneWidget);
+      expect(find.text('≈ 1.75 CAD'), findsOneWidget);
+      expect(find.text('Get it faster'), findsOneWidget);
       await _guidelines(tester);
       await tester.tap(find.byTooltip('Back'));
       await tester.tap(find.bySemanticsLabel('Wait for free withdrawal'));
-      await tester.tap(find.bySemanticsLabel('Confirm express'));
+      await tester.tap(find.bySemanticsLabel('Confirm express withdrawal'));
       expect(backs, 2);
       expect(confirmations, 1);
     },
@@ -192,12 +222,23 @@ void main() {
         currencies: const [(value: 'CAD', label: 'CAD')],
       ),
     );
-    expect(
-      find.bySemanticsLabel(RegExp(r'Language\s+English')),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel(RegExp(r'Currency\s+CAD')), findsOneWidget);
-    final toggle = find.bySemanticsLabel('Email alerts');
+    for (final (title, value) in [
+      ('Language', 'English'),
+      ('Currency', 'CAD'),
+    ]) {
+      final row = find.bySemanticsLabel(RegExp('^$title\\s+$value\$'));
+      expect(row, findsOneWidget);
+      expect(
+        tester.getSemantics(row).getSemanticsData().flagsCollection.isButton,
+        isTrue,
+      );
+    }
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullPickerSheet<PickerChoice<String>>), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    final toggle = find.bySemanticsLabel(RegExp('^Email alerts'));
     expect(toggle, findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isTrue);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
@@ -243,23 +284,26 @@ void main() {
         body: ExchangeDashboardPage(
           depositButton: 'Deposit',
           withdrawButton: 'Withdraw',
-          settingsScreenTitle: 'Settings',
           top: const ExchangeDashboardTop(
-            balances: ['250.00 CAD'],
+            label: 'Exchange balance',
+            amount: 250,
+            currencyCode: 'CAD',
+            others: ['EUR 317', '+2'],
             actions: SizedBox.shrink(),
             showChart: false,
             chart: SizedBox.shrink(),
           ),
           announcements: const SizedBox.shrink(),
-          cards: [
+          rows: [
             ExchangeDashboardToggleTile(
               label: 'Activate Recurring Buy',
+              icon: Icons.repeat,
               value: false,
               onChanged: (value) => activateDca = value,
             ),
-            ExchangeLimitOrdersCard.empty(
+            ExchangeLimitOrdersRow(
               title: 'Limit orders',
-              onCreate: () => createOrders++,
+              onTap: () => createOrders++,
             ),
           ],
           onRefresh: () async => refreshes++,
@@ -272,8 +316,12 @@ void main() {
         ),
       ),
     );
-    expect(find.text('250.00 CAD'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.text('EXCHANGE BALANCE'), findsOneWidget);
+    expect(find.text('250.00'), findsOneWidget);
+    expect(find.text('CAD'), findsOneWidget);
+    expect(find.text('EUR 317'), findsOneWidget);
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.byTooltip('Exchange account'), findsOneWidget);
     final recurringBuy = find.bySemanticsLabel('Activate Recurring Buy');
     final limitOrders = find.bySemanticsLabel('Limit orders');
     await tester.ensureVisible(recurringBuy);
@@ -305,29 +353,81 @@ void main() {
     expect(withdrawals, 1);
   });
 
-  _testPage('default wallets keeps the three host fields in network order', (
+  _testPage('default wallets lists each rail with its address or Add', (
     tester,
   ) async {
     var backs = 0;
+    final opened = <String>[];
     await _mount(
       tester,
       ExchangeDefaultWalletsPage(
         title: 'Default wallets',
         onBack: () => backs++,
-        editor: const ExchangeDefaultWalletsEditor(
+        editor: ExchangeDefaultWalletsEditor(
           description: 'Choose a destination',
-          bitcoin: Text('Demo cold wallet'),
-          lightning: Text('Demo spending wallet'),
-          liquid: Text('Demo Liquid wallet'),
+          rows: [
+            (
+              icon: BullIcons.currencyBitcoin,
+              iconColor: null,
+              title: 'Bitcoin',
+              address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
+              onTap: () => opened.add('Bitcoin'),
+            ),
+            (
+              icon: BullIcons.waterDrop,
+              iconColor: null,
+              title: 'Liquid',
+              address: null,
+              onTap: () => opened.add('Liquid'),
+            ),
+          ],
         ),
       ),
     );
+    expect(find.text('tb1qa7jw…usc2v2p'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
     double y(String label) => tester.getTopLeft(find.text(label)).dy;
-    expect(y('Demo cold wallet'), lessThan(y('Demo spending wallet')));
-    expect(y('Demo spending wallet'), lessThan(y('Demo Liquid wallet')));
+    expect(y('Bitcoin'), lessThan(y('Liquid')));
     await _guidelines(tester);
+    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('Bitcoin'));
+    expect(opened, ['Liquid', 'Bitcoin']);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
+  });
+
+  _testPage('a default wallet edit offers delete, cancel and save', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    await _mount(
+      tester,
+      ExchangeDefaultWalletEditPage(
+        title: 'Bitcoin address',
+        field: const Text('tb1q-field'),
+        problem: 'Not a Bitcoin address',
+        cancelLabel: 'Cancel',
+        onCancel: () => taps.add('cancel'),
+        primary: (
+          label: 'Save',
+          onPressed: () => taps.add('save'),
+          loading: false,
+        ),
+        delete: (
+          label: 'Delete this address',
+          onPressed: () => taps.add('delete'),
+        ),
+        onBack: _noop,
+      ),
+    );
+    expect(find.text('tb1q-field'), findsOneWidget);
+    expect(find.text('Not a Bitcoin address'), findsOneWidget);
+    await _guidelines(tester);
+    await tester.tap(find.text('Delete this address'));
+    await tester.tap(find.text('CANCEL'));
+    await tester.tap(find.text('SAVE'));
+    expect(taps, ['delete', 'cancel', 'save']);
   });
 
   _testPage('referrals exposes the mission link with a full tap target', (
@@ -405,24 +505,13 @@ void main() {
         onBack: _noop,
         onRetry: () => retries++,
         copy: const (
-          orderStats: 'Orders',
-          buySellRatio: 'Buy/sell ratio',
           buySellRatioDesc: 'Ratio description',
-          buyStats: 'Buy',
-          volume: 'Volume',
+          buy: 'Buy',
+          sell: 'Sell',
           buyVolumeDesc: 'Buy volume',
-          tradeCount: 'Trade count',
-          buyTradeCountDesc: 'Buy trades',
-          averagePrice: 'Average price',
-          buyAvgPriceDesc: 'Average buy price',
-          sellStats: 'Sell',
           sellVolumeDesc: 'Sell volume',
-          sellTradeCountDesc: 'Sell trades',
-          sellAvgPriceDesc: 'Average sell price',
           totalVolume: 'Total volume',
-          totalVolumeDesc: 'Total volume description',
           billerStats: 'Billers',
-          totalAmount: 'Total amount',
         ),
       ),
     );

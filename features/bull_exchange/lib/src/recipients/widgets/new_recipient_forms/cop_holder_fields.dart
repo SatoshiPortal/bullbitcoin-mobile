@@ -2,7 +2,13 @@ import 'package:bull_exchange/src/recipients/widgets/recipient_server_field_erro
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
-import 'package:bull_ui/bull_ui.dart' show BullLowerCaseTextFormatter, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullListRow,
+        BullListRowDensity,
+        BullSwitch,
+        BullLowerCaseTextFormatter,
+        Gap;
 import 'package:exchange/exchange.dart' show RecipientField, emailLooksValid;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,25 +62,31 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
 
   @override
   Widget build(BuildContext context) {
+    void toggleCorporate(bool? value) => _update(() {
+      _isCorporate = value ?? false;
+      // The fields of the other kind of holder are gone with their
+      // text, so their values go too.
+      _firstName = '';
+      _lastName = '';
+      _corporateName = '';
+    });
+
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
-        CheckboxListTile(
-          title: Text(context.loc.recipientsFieldCorporateAccount),
-          value: _isCorporate,
-          onChanged: (value) => _update(() {
-            _isCorporate = value ?? false;
-            // The fields of the other kind of holder are gone with their
-            // text, so their values go too.
-            _firstName = '';
-            _lastName = '';
-            _corporateName = '';
-          }),
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: .leading,
+        // Prototype `ex-recipient`: a switch row, as the app's other toggles.
+        BullListRow(
+          title: context.loc.recipientsFieldCorporateAccount,
+          density: BullListRowDensity.compact,
+          onTap: () => toggleCorporate(!_isCorporate),
+          trailing: BullSwitch(
+            value: _isCorporate,
+            semanticLabel: context.loc.recipientsFieldCorporateAccount,
+            onChanged: toggleCorporate,
+          ),
         ),
-        const Gap(12.0),
+        const Gap(4.0),
         if (_isCorporate)
           BBTextFormField(
             key: const ValueKey('copCorporateName'),

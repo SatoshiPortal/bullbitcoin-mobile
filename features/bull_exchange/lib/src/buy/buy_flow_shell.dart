@@ -12,15 +12,13 @@ import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/payin/review_details.dart';
-import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountHero, BullAmountSign, bullSignedAmount;
+import 'package:bull_exchange/src/widgets/exchange_bitcoin_hero.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -284,18 +282,26 @@ List<Page<void>> buyPagesFor(
         title: context.loc.buyConfirmTitle,
         rows: buyReviewRows(context, open, request, quote.quoted.order),
         orderReference: quote.quoted.order.orderNumber.toString(),
-        hero: BullAmountHero(
-          amount: exchangeDetailsBitcoin(
-            context,
-            quote.quoted.order.payoutAmount,
-            unit: unit,
+        hero: ExchangeBitcoinHero(
+          btc: quote.quoted.order.payoutAmount,
+          unit: unit,
+          fiat: context.loc.exchangeReviewFor(
+            FormatAmount.fiat(
+              quote.quoted.order.payinAmount,
+              quote.quoted.order.payinCurrency,
+            ),
           ),
-          unit: unit.code.toUpperCase(),
-          status: context.loc.buyConfirmYouReceive,
-          sign: BullAmountSign.credit,
         ),
+        total: (
+          context.loc.buyConfirmYouPay,
+          FormatAmount.fiat(
+            quote.quoted.order.payinAmount,
+            quote.quoted.order.payinCurrency,
+          ),
+        ),
+        confirmLabel: context.loc.exchangeBuyTitle,
         deadline: quote.quoted.order.confirmationDeadline,
-        refreshLabel: context.loc.buyConfirmAwaitingConfirmation,
+        refreshLabel: context.loc.exchangePriceHeldFor,
         notice: switch (notice) {
           null => null,
           BuyQuoteLapsed() => context.loc.buyQuoteExpiredError,
@@ -472,7 +478,8 @@ List<Page<void>> buyPagesFor(
   };
 }
 
-/// The review rows: what is paid, received, at what price, and where to.
+/// The review rows (prototype `ex-buy-review`): the price, the balance that
+/// pays and where the bitcoin goes; the total follows them.
 List<(String, String)> buyReviewRows(
   BuildContext context,
   BuyOpen open,
@@ -486,19 +493,20 @@ List<(String, String)> buyReviewRows(
   final rate =
       order.exchangeRateAmount ??
       (order.payoutAmount > 0 ? order.payinAmount / order.payoutAmount : 0.0);
+  final destination =
+      wallet?.displayLabel(context) ??
+      switch (request.destination) {
+        DestinationDefaultWallet(rail: BtcNetwork.liquid) =>
+          context.loc.globalDefaultLiquidWalletLabel,
+        DestinationDefaultWallet() =>
+          context.loc.globalDefaultBitcoinWalletLabel,
+        _ => context.loc.buyConfirmExternalWallet,
+      };
+  final method = buyPayoutMethodLabel(
+    context,
+    isLiquid: request.network == BtcNetwork.liquid,
+  );
   return [
-    (
-      context.loc.buyConfirmYouPay,
-      bullSignedAmount(
-        FormatAmount.fiat(order.payinAmount, order.payinCurrency),
-        BullAmountSign.debit,
-      ),
-    ),
-    if (order.payinMethod.isBalance)
-      (
-        context.loc.buyPaymentMethod,
-        reviewBalanceLabel(context, request.currency),
-      ),
     (
       context.loc.buyConfirmBitcoinPrice,
       FormatAmount.fiat(
@@ -506,23 +514,11 @@ List<(String, String)> buyReviewRows(
         order.exchangeRateCurrency ?? order.payinCurrency,
       ),
     ),
-    (
-      context.loc.buyConfirmPayoutWallet,
-      wallet?.displayLabel(context) ??
-          switch (request.destination) {
-            DestinationDefaultWallet(rail: BtcNetwork.liquid) =>
-              context.loc.globalDefaultLiquidWalletLabel,
-            DestinationDefaultWallet() =>
-              context.loc.globalDefaultBitcoinWalletLabel,
-            _ => context.loc.buyConfirmExternalWallet,
-          },
-    ),
-    (
-      context.loc.buyConfirmPayoutMethod,
-      buyPayoutMethodLabel(
-        context,
-        isLiquid: request.network == BtcNetwork.liquid,
+    if (order.payinMethod.isBalance)
+      (
+        context.loc.exchangePayWith,
+        reviewBalanceLabel(context, request.currency),
       ),
-    ),
+    (context.loc.exchangeSendTo, '$destination ($method)'),
   ];
 }

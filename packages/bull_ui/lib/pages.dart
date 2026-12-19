@@ -1,8 +1,9 @@
 /// Presentational app pages shared by the wallet and its dev atlas.
 ///
-/// Import this single barrel. A page takes resolved data, already-translated
-/// copy and callbacks; the owning feature keeps the bloc, the use cases, the
-/// navigation and the localization. `README.md` states the full contract,
+/// Import this single barrel. Shared pages own their copy and formatting;
+/// callers supply presentation data, states, callbacks, and widget slots.
+/// The owning feature keeps business decisions and navigation.
+/// `README.md` states the full contract,
 /// including the accessibility rules every page must meet and the
 /// web-compilability constraint the guard test enforces.
 library;
@@ -160,7 +161,9 @@ export 'pages/coins/coins_sort_filter_panel.dart'
 export 'pages/coins/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
 export 'pages/coins/utxo_tile.dart' show CoinRowData;
 export 'pages/exchange/exchange_accelerate_page.dart'
-    show ExchangeAcceleratePage;
+    show ExchangeAccelerateCopy, ExchangeAcceleratePage, ExchangeSuccessIcon;
+export 'pages/exchange/exchange_amount_page.dart'
+    show ExchangeAmountCaption, ExchangeAmountPage;
 export 'pages/exchange/exchange_account_info_page.dart'
     show ExchangeAccountField, ExchangeAccountInfoPage;
 export 'pages/exchange/exchange_app_settings_page.dart'
@@ -170,14 +173,24 @@ export 'pages/exchange/exchange_auth_page.dart'
 export 'pages/exchange/external_web_content_preview.dart'
     show ExternalWebContentPreview;
 export 'pages/exchange/exchange_dashboard_cards.dart'
-    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
+    show ExchangeDashboardToggleTile, ExchangeLimitOrdersRow;
 export 'pages/exchange/exchange_dashboard_page.dart'
     show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'
-    show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
+    show
+        ExchangeDefaultWalletEditPage,
+        ExchangeDefaultWalletRow,
+        ExchangeDefaultWalletsEditor,
+        ExchangeDefaultWalletsPage;
 export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
 export 'pages/exchange/exchange_landing_page.dart'
-    show ExchangeLandingData, ExchangeLandingPage;
+    show
+        ExchangeLandingData,
+        ExchangeLandingPage,
+        ExchangeWebsiteOnlyData,
+        ExchangeWebsiteOnlyPage;
+export 'pages/exchange/exchange_review_page.dart' show ExchangeReviewPage;
+export 'pages/exchange/exchange_explainer_page.dart' show ExchangeExplainerPage;
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
 export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
@@ -193,7 +206,7 @@ export 'pages/exchange/exchange_settings_page.dart'
         ExchangeSettingsSection;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
-        ExchangeBillerStat,
+        ExchangeStatRow,
         ExchangeStatisticsCopy,
         ExchangeStatisticsData,
         ExchangeStatisticsPage;
@@ -319,44 +332,54 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart'
-    show BroadcastScanQrPage, broadcastQrCloseIcon;
+    show BroadcastScanProgress, BroadcastScanQrPage;
+export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
-    show NfcSessionPolling, NfcSessionSheet;
+    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
-        BroadcastReviewHeroData,
         BroadcastReviewDetails,
         BroadcastReviewIdentifier,
+        BroadcastReviewIssue,
+        BroadcastSignedTxIssue,
         BroadcastSignedTxPage,
         BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'
-    show
-        ConsolidationCopy,
-        ConsolidationReviewData,
-        ConsolidationPage,
-        ConsolidationPageStatus;
+    show ConsolidationReviewData, ConsolidationPage, ConsolidationPageStatus;
 export 'pages/send/payment_review_page.dart'
     show
         PaymentReviewPage,
-        sendReviewAction,
-        sendReviewHero,
-        sendReviewRow,
-        sendReviewText,
-        sendReviewLink,
-        sendReviewFeeSheet,
-        sendReviewFeeRow,
-        showPaymentReviewIdentifier;
+        PaymentReviewAction,
+        PaymentReviewActionKind,
+        PaymentReviewConversion,
+        PaymentReviewData,
+        PaymentReviewError,
+        PaymentReviewFeeKind,
+        PaymentReviewFeePriority,
+        PaymentReviewPriority,
+        PaymentReviewRecipient,
+        PaymentReviewReferenceKind,
+        PaymentReviewWarnings;
 export 'pages/send/send_payment_page.dart'
     show
         SendPaymentPage,
-        sendRecipientSummary,
+        SendPaymentAmountData,
+        SendPaymentWalletChoice,
+        sendRecipientCaption,
         sendAmountField,
         sendFixedAmountField,
         sendBalanceLine,
         sendBalanceValue,
         sendWalletPicker;
+export 'pages/send/send_payment_issue.dart'
+    show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'pages/send/send_address_page.dart'
-    show SendAddressPage, SendAddressInput, SendAddressContinue;
+    show
+        SendAddressPage,
+        SendAddressInput,
+        SendAddressContinue,
+        SendDestinationKind,
+        SendDestinationError;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
@@ -368,7 +391,13 @@ export 'pages/signers/signer_action_layout.dart'
         SignerActionStatus,
         SignerWalletTypeData;
 export 'pages/send/replace_by_fee_page.dart'
-    show ReplaceByFeeCustomFeeData, ReplaceByFeeOptionsData, ReplaceByFeePage;
+    show
+        ReplaceByFeeCustomFeeData,
+        ReplaceByFeeIssue,
+        ReplaceByFeeOptionsData,
+        ReplaceByFeePage,
+        ReplaceByFeeRatePreview,
+        ReplaceByFeeRateWarning;
 export 'pages/settings/log_settings_page.dart'
     show
         LogLine,

@@ -202,5 +202,9 @@
   "appInitErrorExportLogsButton": "Export logs",
   "@appInitErrorExportLogsButton": {
     "description": "Row in the init error logs sheet that saves the logs as a file to Downloads or iCloud Drive"
+  },
+  "startupLanguageTitle": "Language",
+  "@startupLanguageTitle": {
+    "description": "Title of the language picker sheet on the startup error screen"
   }
 }

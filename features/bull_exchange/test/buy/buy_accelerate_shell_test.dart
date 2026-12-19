@@ -1,6 +1,8 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_accelerate_flow.dart';
 import 'package:bull_exchange/src/buy/buy_accelerate_shell.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +21,10 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        bullUiLocalizationsDelegate,
+        ...ExchangeLocalizations.localizationsDelegates,
+      ],
       supportedLocales: ExchangeLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => accelerateViewFor(
@@ -54,4 +59,22 @@ void main() {
       expect(events.single, isA<AccelerateBackPressed>());
     });
   }
+
+  testWidgets('the fee page asks to get it faster with the fee in fiat', (
+    tester,
+  ) async {
+    final events = <AccelerateFlowEvent>[];
+    await _pump(tester, ready, events);
+    final context = tester.element(find.text('350 sats'));
+    final labels = ExchangeLocalizations.of(context);
+    expect(find.text(labels.buyAccelerateHeadline), findsOneWidget);
+    expect(
+      find.text(BullUiLocalizations.of(context).buyAccelerateMessage),
+      findsOneWidget,
+    );
+    expect(find.text('2.5 sat/vB'), findsOneWidget);
+    expect(find.textContaining('≈'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(labels.buyConfirmExpressWithdrawal));
+    expect(events.single, isA<AccelerateConfirmPressed>());
+  });
 }

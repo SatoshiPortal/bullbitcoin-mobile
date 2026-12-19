@@ -42,6 +42,7 @@ lib/generated
 # the viewer compiles it and packages/atlas/test/atlas_registry_test.dart guards
 # it against packages/atlas/manifest.yaml.
 !packages/atlas/lib/atlas_entries.g.dart
+!packages/atlas/lib/atlas_navigation.g.dart
 
 # l10n internationalization related
 localization*.dart

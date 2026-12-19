@@ -48,5 +48,6 @@
   "appInitErrorLogsSheetTitle": "Nhật ký",
   "appInitErrorExportLogsButton": "Xuất nhật ký",
   "inventoryUnreadableExplanation": "Không thể đọc bộ nhớ chứa ví của bạn trên thiết bị này. Không có gì bị xóa hoặc thay thế.",
-  "inventoryUnreadableNextSteps": "Hãy thử lại hoặc liên hệ với bộ phận hỗ trợ trước khi gỡ cài đặt ứng dụng hoặc thay đổi bất cứ điều gì trên điện thoại này."
+  "inventoryUnreadableNextSteps": "Hãy thử lại hoặc liên hệ với bộ phận hỗ trợ trước khi gỡ cài đặt ứng dụng hoặc thay đổi bất cứ điều gì trên điện thoại này.",
+  "startupLanguageTitle": "Ngôn ngữ"
 }

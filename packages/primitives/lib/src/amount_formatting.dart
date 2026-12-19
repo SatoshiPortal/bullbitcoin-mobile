@@ -1,14 +1,53 @@
 import 'package:intl/intl.dart';
+import 'package:primitives/src/amount_conversions.dart';
 import 'package:primitives/src/bitcoin_unit.dart' show BitcoinUnit;
 
 class FormatAmount {
-  static String sats(int satsAmount) {
+  static String sats(int satsAmount, {String? locale}) {
     final currencyFormatter = NumberFormat.currency(
+      locale: locale,
       name: 'sats',
       decimalDigits: 0,
       customPattern: '#,##0 ¤',
     );
     return currencyFormatter.format(satsAmount);
+  }
+
+  /// Unsigned magnitude for a review, with no unit or trailing BTC zeros.
+  ///
+  /// A null visibility preference means the preferences are unavailable.
+  /// Return the localized mask instead of formatting the amount in that case.
+  static String reviewMagnitude(
+    int sats,
+    BitcoinUnit unit, {
+    required String locale,
+    required bool? showAmount,
+    required String hiddenAmount,
+  }) {
+    if (showAmount != true) return hiddenAmount;
+    final formatter = NumberFormat.decimalPattern(locale);
+    if (unit == BitcoinUnit.sats) return formatter.format(sats.abs());
+    formatter.maximumFractionDigits = BitcoinUnit.btc.decimals;
+    return formatter.format(ConvertAmount.satsToBtc(sats.abs()));
+  }
+
+  /// A review's fiat equivalent, rounded to cents before currency formatting.
+  ///
+  /// No price or unavailable/hidden preferences means no equivalent is shown.
+  /// An omitted locale uses Intl's current locale.
+  static String? reviewFiat(
+    int sats,
+    String currencyCode, {
+    required double? rate,
+    String? locale,
+    required bool? showAmount,
+  }) {
+    if (rate == null || showAmount != true) return null;
+    return fiat(
+      ConvertAmount.satsToFiat(sats, rate),
+      currencyCode,
+      locale: locale,
+    );
   }
 
   /// Format a fractional satoshi count for preview display (rate × vsize
@@ -42,14 +81,19 @@ class FormatAmount {
     }
   }
 
+  static String fiatMagnitude(double amount) =>
+      NumberFormat('#,##0.00').format(amount);
+
   static String fiat(
     double fiat,
     String currencyCode, {
     bool simpleFormat = false,
+    String? locale,
   }) {
     final currencyFormatter = simpleFormat
-        ? NumberFormat.simpleCurrency(name: currencyCode)
+        ? NumberFormat.simpleCurrency(locale: locale, name: currencyCode)
         : NumberFormat.currency(
+            locale: locale,
             name: currencyCode,
             customPattern: '#,##0.00 ¤',
           );

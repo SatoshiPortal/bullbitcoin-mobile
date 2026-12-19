@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -14,13 +15,7 @@ void main() {
           theme: AppTheme.themeData(theme),
           localizationsDelegates: bullUiLocalizationsDelegates,
           home: BroadcastSignedTxPage(
-            title: 'Broadcast signed transaction',
-            pasteHint: 'Paste a PSBT or transaction HEX',
-            cameraLabel: 'Camera',
-            nfcLabel: 'NFC',
-            pushTxLabel: 'PushTx',
-            broadcastLabel: 'Broadcast',
-            doneLabel: 'Done',
+            forSend: false,
             onBack: () {},
             onPaste: (_) {},
             onCamera: () => cameras++,
@@ -52,13 +47,7 @@ void main() {
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: BroadcastSignedTxPage(
-              title: 'Broadcast signed transaction',
-              pasteHint: 'Paste a PSBT or transaction HEX',
-              cameraLabel: 'Camera',
-              nfcLabel: 'NFC',
-              pushTxLabel: 'PushTx',
-              broadcastLabel: 'Broadcast',
-              doneLabel: 'Done',
+              forSend: false,
               onBack: () {},
               onPaste: (_) {},
               onCamera: () {},
@@ -73,22 +62,6 @@ void main() {
     });
   }
 
-  const copy = (
-    title: 'Consolidate',
-    description: 'Combine wallet outputs.',
-    unavailable: 'Wallet unavailable',
-    failedTitle: 'Consolidation failed',
-    failedBody: 'Please try again.',
-    outputs: 'Outputs',
-    amount: 'Amount',
-    networkFees: 'Network fees',
-    transactions: 'Transactions',
-    inProgress: 'Consolidating…',
-    successTitle: 'Consolidation started',
-    successBody: 'Waiting for confirmation.',
-    done: 'Done',
-  );
-
   for (final theme in AppThemeType.values) {
     testWidgets('consolidation review order and large text in $theme', (
       tester,
@@ -101,11 +74,10 @@ void main() {
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: ConsolidationPage(
-              copy: copy,
               status: ConsolidationPageStatus.review,
               review: const (
-                amount: '612 000 sats',
-                fee: '960 sats',
+                amountSat: 612000,
+                feeSat: 960,
                 outputs: 48,
                 transactions: 2,
               ),
@@ -132,13 +104,7 @@ void main() {
     var cameras = 0;
     Widget page({Widget? review, VoidCallback? broadcast}) =>
         BroadcastSignedTxPage(
-          title: 'Broadcast signed transaction',
-          pasteHint: 'Paste a PSBT or transaction HEX',
-          cameraLabel: 'Camera',
-          nfcLabel: 'NFC',
-          pushTxLabel: 'PushTx',
-          broadcastLabel: 'Broadcast',
-          doneLabel: 'Done',
+          forSend: false,
           onBack: () {},
           onPaste: (_) {},
           onCamera: () => cameras++,
@@ -147,7 +113,7 @@ void main() {
           onDone: () {},
           review: review,
           onBroadcast: broadcast,
-          error: review == null ? null : 'Broadcast failed',
+          error: review == null ? null : BroadcastSignedTxIssue.failed,
         );
 
     await tester.pumpWidget(wrapWithTheme(page()));
@@ -168,7 +134,12 @@ void main() {
     await tester.pumpWidget(wrapWithTheme(page(review: review)));
     expect(find.bySemanticsLabel('Camera'), findsNothing);
     expect(find.text('Transaction review'), findsOneWidget);
-    expect(find.text('Broadcast failed'), findsOneWidget);
+    expect(
+      find.text(
+        'We couldn\'t broadcast your transaction. Check your internet connection and try again.',
+      ),
+      findsOneWidget,
+    );
     _expectEnabled(tester, 'Broadcast', false);
     await tester.pumpWidget(
       wrapWithTheme(page(review: review, broadcast: () {})),
@@ -186,7 +157,6 @@ void main() {
     await tester.pumpWidget(
       wrapWithTheme(
         BroadcastScanNfcPage(
-          title: 'NFC',
           onBack: () => backs++,
           scanner: const Center(child: Text('Waiting for an NFC tag')),
         ),
@@ -212,19 +182,46 @@ void main() {
       wrapWithTheme(
         BroadcastScanQrPage(
           scanner: const Center(child: Text('Camera preview')),
-          closeIcon: Icons.cancel_outlined,
-          closeLabel: 'Close scanner',
           onClose: () => closes++,
-          progress: '2 / 5',
+          progress: (received: 2, total: 5),
         ),
       ),
     );
     expect(find.text('Camera preview'), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close scanner'));
+    await tester.tap(find.byTooltip('Close'));
     expect(closes, 1);
     await _expectAccessible(tester);
     semantics.dispose();
+  });
+
+  testWidgets('consolidation preserves the default Intl number locale', (
+    tester,
+  ) async {
+    final previous = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = previous);
+    Intl.defaultLocale = 'en_US';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        locale: const Locale('fr'),
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        home: ConsolidationPage(
+          status: ConsolidationPageStatus.review,
+          onBack: () {},
+          review: const (
+            amountSat: 612000,
+            feeSat: 1960,
+            outputs: 48,
+            transactions: 2,
+          ),
+          onSubmit: null,
+        ),
+      ),
+    );
+    expect(find.text('612,000 sats'), findsWidgets);
+    expect(find.text('1,960 sats'), findsOneWidget);
   });
 
   testWidgets('consolidation distinguishes review, progress and success', (
@@ -235,12 +232,11 @@ void main() {
     var backs = 0;
     Widget page(ConsolidationPageStatus status, {VoidCallback? submit}) =>
         ConsolidationPage(
-          copy: copy,
           status: status,
           onBack: () => backs++,
           review: const (
-            amount: '612 000 sats',
-            fee: '960 sats',
+            amountSat: 612000,
+            feeSat: 960,
             outputs: 48,
             transactions: 2,
           ),
@@ -294,29 +290,19 @@ void main() {
     var fastest = 0;
     Widget page({required bool selected, VoidCallback? broadcast}) =>
         ReplaceByFeePage(
-          title: 'Replace-by-fee',
-          doneLabel: 'Done',
-          backLabel: 'Back to transaction',
-          originalTitle: 'Original transaction',
-          originalRate: 'Fee Rate: 2.0 sat/vbyte',
-          broadcastLabel: 'Broadcast',
+          originalSatPerVbyte: 2.0,
           onBack: () => backs++,
           loading: false,
           options: (
-            fastestTitle: 'Fastest',
-            fastestDescription: 'Estimated delivery ~ 10 minutes',
-            fastestRate: 'Fee Rate: 8.5 sat/vbyte',
+            fastestSatPerVbyte: 8.5,
             fastestSelected: selected,
             onSelectFastest: () => fastest++,
             customFee: (
-              title: 'Custom fee',
-              hint: 'Enter relative fee in sats/vB',
-              suffix: 'sat/vB',
               initialValue: '3',
               selected: !selected,
               focusNode: null,
-              previewRateFor: (input) => '${double.parse(input)} sat/vB',
-              warningFor: (_) => null,
+              previewFor: (input) =>
+                  (satPerVbyte: double.parse(input), warning: null),
               onChanged: (_) {},
             ),
           ),
@@ -354,7 +340,7 @@ void main() {
         hasFocusAction: true,
       ),
     );
-    await tester.tap(find.byTooltip('Back to transaction'));
+    await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await _expectAccessible(tester);
     semantics.dispose();

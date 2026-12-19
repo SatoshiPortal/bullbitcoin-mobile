@@ -5,42 +5,60 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
   Widget page({
     bool ready = false,
     VoidCallback? onContinue,
-    Widget amount = const Text('Amount editor'),
-    Widget? summary,
-  }) => MaterialApp(
-    theme: ThemeData(
-      extensions: testBullExtensions,
-      textTheme: testBullTypography.toTextTheme(),
-    ),
-    localizationsDelegates: bullUiLocalizationsDelegates,
-    supportedLocales: BullUiLocalizations.supportedLocales,
-    home: Builder(
-      builder: (context) => SendPaymentPage(
-        title: 'Send',
-        recipientLabel: 'To',
-        recipient: const Text('Recipient editor'),
-        amountLabel: 'Amount',
-        amount: amount,
-        balance: const Text('Balance 1,250,000 sats'),
-        fromLabel: 'From',
-        wallet: const Text('Wallet picker'),
-        maxLabel: 'MAX',
-        settingsLabel: 'Advanced settings',
-        continueLabel: 'Continue',
-        onBack: () {},
-        onSettings: () {},
-        onMax: () {},
-        onContinue: onContinue,
-        recipientReady: ready,
-        recipientSummary: summary,
+    FocusNode? focus,
+    String? summary,
+  }) {
+    final controller = TextEditingController(text: '1000');
+    addTearDown(controller.dispose);
+    return MaterialApp(
+      theme: ThemeData(
+        extensions: testBullExtensions,
+        textTheme: testBullTypography.toTextTheme(),
       ),
-    ),
-  );
+      localizationsDelegates: bullUiLocalizationsDelegates,
+      supportedLocales: BullUiLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => SendPaymentPage(
+          recipient: const Text('Recipient editor'),
+          amount: (
+            canonicalUnit: BitcoinUnit.sats,
+            controller: controller,
+            currencyCode: null,
+            currencies: const [],
+            isLiquid: false,
+            fixedByRequest: false,
+            issue: null,
+            focusNode: focus,
+            onEntryChanged: null,
+            isMax: false,
+            maxLoading: false,
+            maxAmountSat: null,
+          ),
+          balanceSat: 1250000,
+          walletId: 'test',
+          wallets: const [(id: 'test', label: 'Wallet picker', liquid: false)],
+          unit: BitcoinUnit.sats,
+          onUnitChanged: (_) {},
+          onWalletChanged: null,
+          onBack: () {},
+          onSettings: () {},
+          onMax: () {},
+          onContinue: onContinue,
+          recipientReady: ready,
+          recipientAddress: summary,
+          isBusy: false,
+          showSettings: true,
+          showMax: true,
+        ),
+      ),
+    );
+  }
 
   testWidgets('recipient gates amount and Continue on one page', (
     tester,
@@ -50,20 +68,21 @@ void main() {
     // Before a recipient there is only To: no amount and no wallet.
     expect(find.text('TO'), findsOneWidget);
     expect(find.text('FROM'), findsNothing);
-    expect(find.text('Amount editor'), findsNothing);
+    final editor = find.byType(BullAmountInput);
+    expect(editor, findsNothing);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
     expect(continued, isFalse);
     await tester.pumpWidget(
       page(
         ready: true,
         onContinue: () => continued = true,
-        summary: const Text('To bc1qaq…ccyl'),
+        summary: 'bc1qaqccyl',
       ),
     );
     // Prototype `s-amount`: a "To …" line replaces the recipient field.
     expect(find.text('Recipient editor'), findsNothing);
     expect(find.text('TO'), findsNothing);
-    expect(find.text('Amount editor'), findsOneWidget);
+    expect(editor, findsOneWidget);
     // Max is a link after the balance, under the amount.
     final maxAction = find.ancestor(
       of: find.text('MAX'),
@@ -72,18 +91,20 @@ void main() {
     expect(maxAction, findsOneWidget);
     expect(
       tester.getTopLeft(maxAction).dy,
-      greaterThan(tester.getBottomLeft(find.text('Amount editor')).dy),
+      greaterThan(tester.getBottomLeft(editor).dy),
     );
     // To, then the amount, then the paying wallet.
     expect(
-      tester.getTopLeft(find.text('Amount editor')).dy,
-      greaterThan(tester.getBottomLeft(find.text('To bc1qaq…ccyl')).dy),
+      tester.getTopLeft(editor).dy,
+      greaterThan(
+        tester.getBottomLeft(find.bySemanticsLabel('To bc1qaqccyl')).dy,
+      ),
     );
     expect(
       tester.getTopLeft(find.text('Wallet picker')).dy,
-      greaterThan(tester.getBottomLeft(find.text('Amount editor')).dy),
+      greaterThan(tester.getBottomLeft(editor).dy),
     );
-    await tester.tap(find.bySemanticsLabel('Continue'));
+    await tester.tap(find.bySemanticsLabel('Next'));
     expect(continued, isTrue);
   });
 
@@ -112,9 +133,7 @@ void main() {
   testWidgets('tapping outside the amount closes the keyboard', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    await tester.pumpWidget(
-      page(ready: true, amount: TextField(focusNode: focus)),
-    );
+    await tester.pumpWidget(page(ready: true, focus: focus));
     await tester.tap(find.byType(TextField));
     await tester.pump();
     expect(focus.hasFocus, isTrue);

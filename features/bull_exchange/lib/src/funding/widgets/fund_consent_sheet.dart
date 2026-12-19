@@ -4,11 +4,15 @@ import 'package:bull_exchange/src/funding/widgets/fund_exchange_scam_warning_car
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullCheckbox,
         BullFadingLinearProgress,
-        BullShapesX,
+        BullSpacing,
         BullText,
+        BullThemeX,
         BullTypographyX,
         Gap;
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
+    show ExchangeAmountProblem;
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,31 +77,24 @@ class _FundConsentSheetState extends State<FundConsentSheet> {
               padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: context.appColors.tertiary,
-                    child: Icon(
-                      Icons.shield_outlined,
-                      size: 28,
-                      color: context.appColors.onSurface,
+                  // Prototype `ex-scam`: a plain sheet, the tactics and the
+                  // confirmation.
+                  Semantics(
+                    header: true,
+                    child: BullText(
+                      context.loc.fundExchangeWarningTitle,
+                      style: context.bullType.sheetTitle,
                     ),
                   ),
-                  const Gap(8.0),
-                  BullText(
-                    context.loc.fundExchangeWarningTitle,
-                    style: context.bullType.headline,
-                    textAlign: TextAlign.center,
-                  ),
-                  const Gap(4.0),
+                  const Gap(BullSpacing.xs),
                   BullText(
                     context.loc.fundExchangeWarningDescription,
-                    style: context.bullType.subtitle.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    textAlign: TextAlign.center,
+                    style: context.bullType.body,
+                    color: context.bull.textSecondary,
                   ),
-                  const Gap(16.0),
+                  const Gap(BullSpacing.sm),
                   const FundExchangeScamWarningCard(),
                 ],
               ),
@@ -116,44 +113,53 @@ class _FundConsentSheetState extends State<FundConsentSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!retry)
-                  CheckboxListTile(
-                    tileColor: context.appColors.secondaryFixedDim,
-                    contentPadding: const EdgeInsets.all(8.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.card,
+                  MergeSemantics(
+                    child: InkWell(
+                      onTap: busy
+                          ? null
+                          : () => setState(() => _confirmed = !_confirmed),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: BullSpacing.xs,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            BullCheckbox(
+                              checked: _confirmed,
+                              onChanged: busy
+                                  ? null
+                                  : (value) =>
+                                        setState(() => _confirmed = value),
+                            ),
+                            const Gap(BullSpacing.sm),
+                            Expanded(
+                              child: BullText(
+                                context.loc.fundExchangeWarningConfirmation,
+                                style: context.bullType.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    value: _confirmed,
-                    onChanged: busy
-                        ? null
-                        : (value) =>
-                              setState(() => _confirmed = value ?? false),
-                    title: BullText(
-                      context.loc.fundExchangeWarningConfirmation,
-                      style: context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    controlAffinity: ListTileControlAffinity.leading,
                   ),
                 const Gap(16.0),
                 if (problem != null) ...[
-                  BullText(
-                    problem,
-                    style: context.bullType.body,
-                    color: Theme.of(context).colorScheme.error,
-                    textAlign: TextAlign.center,
-                  ),
+                  ExchangeAmountProblem(problem),
                   const Gap(8.0),
                 ],
                 if (retry)
                   BullButton.primary(
+                    uppercase: true,
                     label: context.loc.retry,
                     onPressed: () => widget.onEvent(const FundRetryPressed()),
                   )
                 else
                   BullButton.primary(
+                    uppercase: true,
                     label: context.loc.fundExchangeContinueButton,
                     onPressed: (!_confirmed || busy)
                         ? null

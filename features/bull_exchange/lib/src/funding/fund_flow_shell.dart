@@ -11,7 +11,8 @@ import 'package:bull_exchange/src/funding/views/fund_instructions_view.dart';
 import 'package:bull_exchange/src/funding/views/fund_methods_view.dart';
 import 'package:bull_exchange/src/funding/widgets/fund_consent_sheet.dart';
 import 'package:bull_exchange/src/recipients/views/virtual_iban_funding_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullInfoCard, BullThemeX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullNotice, BullNoticeTone, BullPageShell, BullThemeX;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
 import 'package:exchange/steps.dart';
@@ -339,31 +340,17 @@ class _SessionEndedView extends StatelessWidget {
   final void Function(FundFlowEvent event) onEvent;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      leading: BackButton(onPressed: () => onEvent(const FundBackPressed())),
-      title: Text(context.loc.fundExchangeTitle),
+  Widget build(BuildContext context) => BullPageShell(
+    title: context.loc.exchangeDepositTitle,
+    onBack: () => onEvent(const FundBackPressed()),
+    body: BullNotice(
+      body: context.loc.fundExchangeSessionEnded,
+      tone: BullNoticeTone.error,
     ),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullInfoCard(
-              description: context.loc.fundExchangeSessionEnded,
-              bgColor: context.appColors.error.withValues(alpha: 0.1),
-              tagColor: context.appColors.primary,
-            ),
-            const SizedBox(height: 24.0),
-            BullButton.primary(
-              label: context.loc.fundExchangeDoneButton,
-              onPressed: () => onEvent(const FundDonePressed()),
-            ),
-          ],
-        ),
-      ),
+    footer: BullButton.primary(
+      label: context.loc.fundExchangeDoneButton,
+      uppercase: true,
+      onPressed: () => onEvent(const FundDonePressed()),
     ),
   );
 }

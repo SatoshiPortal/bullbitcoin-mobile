@@ -34,9 +34,12 @@ final class ExchangeDeleteAccountEntry extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullSettingsEntryItem(
+  Widget build(BuildContext context) => BullListRow(
     icon: Icons.delete_forever,
+    iconColor: context.bull.error,
     title: label,
+    titleColor: context.bull.error,
+    density: BullListRowDensity.compact,
     onTap: onTap,
   );
 }
@@ -70,95 +73,75 @@ class ExchangeSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          BullTopBar(title: title, onBack: onBack),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(BullSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MergeSemantics(
-                    child: Row(
-                      children: [
-                        const BullIcon(Icons.currency_exchange),
-                        const Gap(BullSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              BullText(switchTitle, role: BullTextRole.body),
-                              BullText(
-                                switchSubtitle,
-                                role: BullTextRole.caption,
-                                color: context.bull.textMuted,
-                              ),
-                            ],
-                          ),
-                        ),
-                        BullSwitch(value: enabled, onChanged: onChanged),
-                      ],
-                    ),
-                  ),
-                  for (final notice in notices) ...[
-                    const Gap(BullSpacing.md),
-                    Semantics(
-                      liveRegion: true,
-                      child: BullInfoBar(
-                        message: notice.message,
-                        tone: notice.tone,
-                        icon: notice.tone == BullInfoTone.warning
-                            ? Icons.warning_amber
-                            : Icons.info_outline,
-                      ),
-                    ),
-                    if (notice.primary case final action?) ...[
-                      const Gap(BullSpacing.sm),
-                      BullButton.primary(
-                        label: action.label,
-                        onPressed: action.onPressed,
-                      ),
-                    ],
-                    if (notice.secondary case final action?) ...[
-                      const Gap(BullSpacing.sm),
-                      BullButton.secondary(
-                        label: action.label,
-                        onPressed: action.onPressed,
-                      ),
-                    ],
-                  ],
-                  if (signIn case final action?) ...[
-                    const Gap(BullSpacing.lg),
-                    BullButton.primary(
-                      label: action.label,
-                      onPressed: action.onPressed,
-                    ),
-                  ],
-                  for (final section in sections) ...[
-                    BullSectionHeader(key: section.key, title: section.title),
-                    for (final entry in section.entries)
-                      BullSettingsEntryItem(
-                        icon: entry.icon,
-                        title: entry.label,
-                        subtitle: entry.subtitle,
-                        contentPadding: EdgeInsets.zero,
-                        onTap: entry.onTap,
-                      ),
-                  ],
-                  ?accountActions,
-                  if (footer case final footer?) ...[
-                    const Gap(BullSpacing.lg),
-                    footer,
-                  ],
-                ],
-              ),
+  Widget build(BuildContext context) => BullPageShell(
+    title: title,
+    onBack: onBack,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: BullListRow(
+            title: switchTitle,
+            subtitle: switchSubtitle,
+            density: BullListRowDensity.tall,
+            trailing: BullSwitch(value: enabled, onChanged: onChanged),
+          ),
+        ),
+        for (final notice in notices) ...[
+          const Gap(BullSpacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: BullNotice(
+              body: notice.message,
+              tone: switch (notice.tone) {
+                BullInfoTone.warning => BullNoticeTone.warning,
+                BullInfoTone.info => BullNoticeTone.info,
+              },
             ),
           ),
+          if (notice.primary case final action?) ...[
+            const Gap(BullSpacing.sm),
+            BullButton.primary(
+              label: action.label,
+              uppercase: true,
+              onPressed: action.onPressed,
+            ),
+          ],
+          if (notice.secondary case final action?) ...[
+            const Gap(BullSpacing.sm),
+            BullButton.secondary(
+              label: action.label,
+              onPressed: action.onPressed,
+            ),
+          ],
         ],
-      ),
+        if (signIn case final action?) ...[
+          const Gap(BullSpacing.lg),
+          BullButton.primary(
+            label: action.label,
+            uppercase: true,
+            onPressed: action.onPressed,
+          ),
+        ],
+        for (final section in sections) ...[
+          BullSectionHeader(key: section.key, title: section.title),
+          BullListGroup(
+            children: [
+              for (final entry in section.entries)
+                BullListRow(
+                  icon: entry.icon,
+                  title: entry.label,
+                  subtitle: entry.subtitle,
+                  density: BullListRowDensity.compact,
+                  onTap: entry.onTap,
+                ),
+            ],
+          ),
+        ],
+        ?accountActions,
+        if (footer case final footer?) ...[const Gap(BullSpacing.lg), footer],
+        const Gap(BullSpacing.lg),
+      ],
     ),
   );
 }

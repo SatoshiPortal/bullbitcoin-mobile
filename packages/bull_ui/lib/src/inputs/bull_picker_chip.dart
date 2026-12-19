@@ -1,15 +1,15 @@
 import 'package:bull_ui/src/theme/bull_typography.dart';
-import 'package:bull_ui/src/inputs/bull_dropdown_menu.dart';
+import 'package:bull_ui/src/overlays/bull_picker_sheet.dart';
 import 'package:bull_ui/src/inputs/bull_picker_item.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens the Bull menu ([showBullDropdownMenu]) of [items] under [child] when
-/// it is tapped, the selected one in bold primary text.
+/// Opens [items] in the picker sheet ([showBullPickerItemsSheet]) when [child]
+/// is tapped, the selected one checked.
 ///
-/// The menu of every inline picker (language, currency), whatever [child]
+/// The picker of every inline choice (language, currency), whatever [child]
 /// looks like; [BullPickerChip] is the text-and-chevron default.
 class BullPickerMenu<T> extends StatelessWidget {
   const BullPickerMenu({
@@ -22,7 +22,7 @@ class BullPickerMenu<T> extends StatelessWidget {
     this.alignment = Alignment.center,
   });
 
-  /// The choices, in menu order.
+  /// The choices, in sheet order.
   final List<BullPickerItem<T>> items;
 
   /// The selected value.
@@ -31,10 +31,10 @@ class BullPickerMenu<T> extends StatelessWidget {
   /// Fired with the picked value, also when it equals [value].
   final ValueChanged<T> onChanged;
 
-  /// What the user taps to open the menu.
+  /// What the user taps to open the sheet.
   final Widget child;
 
-  /// Accessible name of the picker.
+  /// Accessible name of the picker, and the title of its sheet.
   final String? tooltip;
   final AlignmentGeometry alignment;
 
@@ -68,8 +68,9 @@ class BullPickerMenu<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext anchor) async {
-    final index = await showBullDropdownMenu<T>(
-      anchor: anchor,
+    final index = await showBullPickerItemsSheet<T>(
+      context: anchor,
+      title: tooltip ?? '',
       items: items,
       value: value,
     );
@@ -90,7 +91,7 @@ class BullPickerChip<T> extends StatelessWidget {
     this.tooltip,
   });
 
-  /// The choices, in menu order.
+  /// The choices, in sheet order.
   final List<BullPickerItem<T>> items;
 
   /// The selected value; its item's label is shown in the chip.

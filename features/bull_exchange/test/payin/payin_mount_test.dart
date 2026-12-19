@@ -12,7 +12,6 @@ void main() {
           isSuperuser: (_) => _unexpected(),
           homePath: '/wallet',
           onExit: (_) => _unexpected(),
-          onOpenSettings: (_) => _unexpected(),
           shortcuts: (_) => _unexpected(),
           payins: payins,
         );

@@ -38,5 +38,10 @@
   "sell": "Vendre",
   "onExchange": "Sur l’échange",
   "moveToExchange": "Déplacer sur l’échange",
-  "dragHintExchange": "Appuyez longuement sur une action pour la déplacer. L’échange contient jusqu’à 3 actions."
+  "dragHintExchange": "Appuyez longuement sur une action pour la déplacer. L’échange contient jusqu’à 3 actions.",
+  "payCaption": "Factures, comptes bancaires, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin contre espèces",
+  "transferCaption": "Entre tes portefeuilles",
+  "exchangeCaption": "Solde, ordres, achat récurrent",
+  "newCount": "{count} nouveaux"
 }

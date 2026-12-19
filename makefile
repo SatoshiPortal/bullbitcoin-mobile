@@ -55,7 +55,7 @@ format-check:
 	@bash -c 'set -o pipefail; git ls-files "*.dart" | grep -vE "\.(g|freezed|gr|config|mocks|steps)\.dart$$|/generated/" | while IFS= read -r file; do if [ -f "$$file" ]; then printf "%s\n" "$$file"; fi; done | xargs -r -n 100 fvm dart format --output=none --set-exit-if-changed'
 
 # The only typed-in font sizes outside BullTypography.standard: the Bebas Neue brand wordmarks, sized by their splash layout and marked "Brand wordmark" at the call site.
-FONT_SIZE_ALLOWLIST := ^(packages/bull_ui/lib/(src/chrome/bull_launch_shell|pages/exchange/exchange_landing_page)|features/bull_exchange/lib/src/views/exchange_landing_view_v2)\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
+FONT_SIZE_ALLOWLIST := ^packages/bull_ui/lib/src/chrome/bull_launch_shell\.dart:[0-9]+: *fontSize: [0-9]+, // Brand wordmark
 BULL_KEYPAD_FILES := packages/bull_ui/lib/src/inputs/bull_keypad.dart packages/bull_ui/lib/src/inputs/bull_mnemonic_keyboard.dart packages/bull_ui/lib/src/inputs/bull_pin_pad.dart
 
 bull-ui-check: typography-check
@@ -132,6 +132,7 @@ workspace-graph-check:
 atlas-check:
 	@echo "🗺️  Route atlas manifest should match the go_router table"
 	@fvm dart packages/atlas/tool/check_routes.dart
+	@$(SITE_DART) packages/atlas/tool/generate_navigation.dart --check
 
 # The dev viewer compiles a committed Dart registry instead of parsing YAML, so
 # the manifest stays the only source of truth. Run this after editing
@@ -141,6 +142,11 @@ atlas-check:
 atlas-registry:
 	@echo "🗺️  Regenerating the atlas registry from packages/atlas/manifest.yaml"
 	@fvm dart packages/atlas/tool/generate_registry.dart
+
+# Keep the AST scanner in tooling; the web app imports only generated data.
+.PHONY: atlas-graph
+atlas-graph:
+	@$(SITE_DART) packages/atlas/tool/generate_navigation.dart
 
 # The atlas entry point to reach for: prepare what the web build reads, then
 # build it. `deps` resolves the workspace and `translations` writes the generated

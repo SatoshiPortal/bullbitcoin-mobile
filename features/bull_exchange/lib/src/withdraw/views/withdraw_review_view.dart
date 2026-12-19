@@ -2,14 +2,10 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBrandAssets,
-        BullButton,
-        BullFadingLinearProgress,
-        BullScrollableColumn,
-        Gap,
-        BullTypographyX;
+    show BullAmountHero, BullDetailsTableItem, BullStackAction;
+import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,114 +71,44 @@ class WithdrawReviewView extends StatelessWidget {
       ConfirmSessionEnded() ||
       ConfirmLeft() => context.loc.withdrawConfirmButton,
     };
-    return Scaffold(
-      appBar: AppBar(
-        // The review is the only page of its state: Back is the flow's.
-        automaticallyImplyLeading: false,
-        leading: BackButton(
-          onPressed: () => onEvent(const WithdrawBackPressed()),
-        ),
-        title: const Image(image: BullBrandAssets.mark, height: 32, width: 32),
+    final amount = FormatAmount.fiat(order.payoutAmount, order.payoutCurrency);
+    // Prototype `ex-withdraw-review`: the amount to the bank, the account
+    // and the action naming the amount.
+    return ExchangeReviewPage(
+      title: context.loc.exchangeWithdrawTitle,
+      // The review is the only page of its state: Back is the flow's.
+      onBack: () => onEvent(const WithdrawBackPressed()),
+      busy: busy,
+      hero: BullAmountHero(
+        amount: amount,
+        unit: null,
+        fiat: context.loc.exchangeWithdrawToBank,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: busy,
-              backgroundColor: context.appColors.onPrimary,
-              foregroundColor: context.appColors.primary,
-            ),
-            Expanded(
-              child: BullScrollableColumn(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                children: [
-                  const Gap(24),
-                  Text(
-                    context.loc.withdrawConfirmTitle,
-                    style: context.bullType.subtitle
-                        .copyWith(fontWeight: FontWeight.w500)
-                        .copyWith(color: context.appColors.secondary),
-                  ),
-                  const Gap(12),
-                  _Row(
-                    title: context.loc.withdrawConfirmRecipientName,
-                    value: onRail.displayName ?? '-',
-                  ),
-                  const _Divider(),
-                  _Row(title: account.label, value: account.value),
-                  const _Divider(),
-                  _Row(
-                    title: context.loc.withdrawConfirmAmount,
-                    value: FormatAmount.fiat(
-                      order.payoutAmount,
-                      order.payoutCurrency,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (problem != null) ...[
-                    Text(
-                      problem,
-                      style: context.bullType.body.copyWith(
-                        color: context.appColors.error,
-                      ),
-                    ),
-                    const Gap(16),
-                  ],
-                  BullButton.primary(
-                    label: label,
-                    onPressed: busy
-                        ? null
-                        : () => onEvent(const WithdrawConfirmPressed()),
-                  ),
-                  const Gap(24),
-                ],
-              ),
-            ),
-          ],
+      rows: [
+        BullDetailsTableItem(
+          label: account.label,
+          displayValue: account.value,
+          mutedLabel: true,
         ),
+        BullDetailsTableItem(
+          label: context.loc.withdrawConfirmRecipientName,
+          displayValue: onRail.displayName ?? '-',
+          mutedLabel: true,
+        ),
+        BullDetailsTableItem(
+          label: context.loc.exchangeSellFrom,
+          displayValue: context.loc.exchangeBalanceOf(order.payoutCurrency),
+          mutedLabel: true,
+        ),
+      ],
+      below: [?problem == null ? null : ExchangeAmountProblem(problem)],
+      action: BullStackAction(
+        label: switch (confirm) {
+          ConfirmUnverified() || ConfirmVerifying() => label,
+          _ => context.loc.exchangeWithdrawAmount(amount),
+        },
+        onPressed: busy ? null : () => onEvent(const WithdrawConfirmPressed()),
       ),
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.title, required this.value});
-
-  final String title;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: context.bullType.body.copyWith(
-            color: context.appColors.onSurfaceVariant,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            maxLines: 2,
-            style: context.bullType.body.copyWith(
-              color: context.appColors.secondary,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) =>
-      Divider(color: context.appColors.secondaryFixedDim, height: 1);
 }

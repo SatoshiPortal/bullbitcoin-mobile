@@ -129,12 +129,11 @@ class _VirtualIbanDetails extends StatelessWidget {
                     color: colors.text,
                   ),
                   const Gap(16),
-                  BullInfoCard(
+                  BullNotice(
                     title: context.loc.recipientsVirtualIbanNameWarningTitle,
-                    description:
+                    body:
                         context.loc.recipientsVirtualIbanNameWarningDescription,
-                    bgColor: colors.warningContainer,
-                    tagColor: colors.warning,
+                    tone: BullNoticeTone.warning,
                   ),
                   const Gap(24),
                   BullDetailsTable(
@@ -184,6 +183,7 @@ class _VirtualIbanDetails extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: BullButton.primary(
+                uppercase: true,
                 label: context.loc.recipientsVirtualIbanDone,
                 onPressed: onDone,
               ),

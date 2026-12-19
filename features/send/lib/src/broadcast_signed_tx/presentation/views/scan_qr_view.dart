@@ -27,11 +27,9 @@ class ScanQrView extends StatelessWidget {
                 ? const Duration(milliseconds: 50)
                 : const Duration(milliseconds: 100),
           ),
-          closeIcon: broadcastQrCloseIcon,
-          closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
           onClose: () => context.pop(),
           progress: parts.isNotEmpty && options != null
-              ? '${parts.length} / ${options.total}'
+              ? (received: parts.length, total: options.total)
               : null,
         );
       },

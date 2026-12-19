@@ -48,11 +48,7 @@ void main() {
     );
     await tester.tap(find.byType(EditableText));
     await tester.pump();
-    await tester.enterText(find.byType(EditableText), 'ishi@w');
-    await tester.enterText(
-      find.byType(EditableText),
-      'ishi@walletofsatoshi.com',
-    );
+    await typeText(tester, 'ishi@walletofsatoshi.com');
     await tester.pump();
     expect(changed, isEmpty);
     expect(committed, isEmpty);
@@ -63,13 +59,34 @@ void main() {
     expect(changed, isEmpty);
   });
 
+  testWidgets('commit mode reports a keyboard paste at once', (tester) async {
+    final committed = <String>[];
+    await tester.pumpWidget(field(onCommitted: committed.add));
+    await tester.tap(find.byType(EditableText));
+    await tester.pump();
+    await typeText(tester, 'is');
+    expect(committed, isEmpty);
+
+    // Ctrl+V or the system Paste menu: the address lands in one edit.
+    await tester.enterText(
+      find.byType(EditableText),
+      'ishi@walletofsatoshi.com',
+    );
+    await tester.pump();
+    expect(committed, ['ishi@walletofsatoshi.com']);
+    expect(
+      FocusManager.instance.primaryFocus?.context?.widget,
+      isNot(isA<EditableText>()),
+    );
+  });
+
   testWidgets('commit mode keeps typed text when the host rebuilds', (
     tester,
   ) async {
     await tester.pumpWidget(field(onCommitted: (_) {}));
     await tester.tap(find.byType(EditableText));
     await tester.pump();
-    await tester.enterText(find.byType(EditableText), 'ishi@wal');
+    await typeText(tester, 'ishi@wal');
     await tester.pumpWidget(field(onCommitted: (_) {}));
     expect(find.text('ishi@wal'), findsOneWidget);
   });
@@ -94,7 +111,7 @@ void main() {
     );
     await tester.tap(find.byType(EditableText));
     await tester.pump();
-    await tester.enterText(find.byType(EditableText), 'ishi@w');
+    await typeText(tester, 'ishi@w');
     await tester.tap(find.bySemanticsLabel('Paste'));
     await tester.pump();
     expect(pastes, 1);
@@ -305,4 +322,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Clear'));
     expect(clears, 1);
   });
+}
+
+/// Types [text] into the field one keystroke at a time, as a person would.
+Future<void> typeText(WidgetTester tester, String text) async {
+  for (var i = 1; i <= text.length; i++) {
+    await tester.enterText(find.byType(EditableText), text.substring(0, i));
+  }
 }

@@ -3,24 +3,20 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
-const broadcastQrCloseIcon = CupertinoIcons.xmark_circle;
+typedef BroadcastScanProgress = ({int received, int total});
 
 /// The overlays around a caller-provided QR scanner.
 class BroadcastScanQrPage extends StatelessWidget {
   const BroadcastScanQrPage({
     super.key,
     required this.scanner,
-    required this.closeIcon,
-    required this.closeLabel,
     required this.onClose,
     this.progress,
   });
 
   final Widget scanner;
-  final IconData closeIcon;
-  final String closeLabel;
   final VoidCallback onClose;
-  final String? progress;
+  final BroadcastScanProgress? progress;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -34,24 +30,24 @@ class BroadcastScanQrPage extends StatelessWidget {
           right: 0,
           child: Center(
             child: IconButton(
-              tooltip: closeLabel,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: onClose,
               icon: Icon(
-                closeIcon,
+                CupertinoIcons.xmark_circle,
                 color: context.appColors.onPrimary,
                 size: 64,
               ),
             ),
           ),
         ),
-        if (progress case final label?)
+        if (progress case (:final received, :final total))
           Positioned(
             bottom: MediaQuery.of(context).size.height * 0.2,
             left: 0,
             right: 0,
             child: Center(
               child: BullText(
-                label,
+                '$received / $total',
                 style: context.bullType.caption,
                 color: context.appColors.onPrimary,
               ),

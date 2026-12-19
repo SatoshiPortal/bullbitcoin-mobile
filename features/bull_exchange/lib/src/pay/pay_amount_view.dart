@@ -2,26 +2,28 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
-import 'package:bull_exchange/src/widgets/exchange_amount_input_field.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
+import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullKeyboardActions,
-        BullScrollableColumn,
-        BullTypographyX,
-        Gap;
+    show BullButton, BullInputText, BullThemeX, BullTypographyX;
+import 'package:bull_ui/pages.dart' show ExchangeAmountPage;
+import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The amount step of the pay flow while it is editing: the recipient's
 /// currency and a description. The step checks it on Continue.
 class PayAmountView extends StatefulWidget {
   const PayAmountView({
     super.key,
+    required this.recipient,
     required this.editing,
     required this.onEvent,
   });
 
+  /// Who is paid: the title names them, the caption their rail and account.
+  final ReadyRecipient recipient;
   final AmountEditing editing;
   final void Function(PayFlowEvent event) onEvent;
 
@@ -43,6 +45,13 @@ class _PayAmountViewState extends State<PayAmountView> {
     super.initState();
     _amount.addListener(_typed);
     _description.addListener(_described);
+    // Prototype `ex-pay-amount`: the keypad is up from the start, so an
+    // empty amount opens the number keyboard.
+    if (widget.editing.draft.text.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override
@@ -81,72 +90,66 @@ class _PayAmountViewState extends State<PayAmountView> {
     final market = editing.draft.market;
     final problem = editing.problem;
     final quote = editing.quote;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.payTitle),
-        leading: BackButton(
-          onPressed: () => widget.onEvent(const PayBackPressed()),
-        ),
+    final onRail = widget.recipient.chosen.recipient.onRail;
+    final account = [
+      widget.recipient.rail.label(context),
+      if (onRail.accountRows case [final row, ...] when row.value.isNotEmpty)
+        row.value,
+    ].join(' · ');
+    return ExchangeAmountPage(
+      title: payTitle(context, widget.recipient),
+      header: Text(
+        account,
+        textAlign: TextAlign.center,
+        style: context.bullType.caption.copyWith(color: context.bull.textMuted),
       ),
-      body: SafeArea(
-        child: BullKeyboardActions(
-          doneText: context.loc.doneButton,
-          disableScroll: true,
-          child: BullScrollableColumn(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap(40),
-              ExchangeAmountInputField(
-                amountController: _amount,
-                focusNode: _focus,
-                fiatCurrency: market.currency,
-              ),
-              const Gap(16),
-              TextField(
-                controller: _description,
-                maxLength: 140,
-                decoration: InputDecoration(
-                  labelText: context.loc.payPaymentDescription,
-                ),
-              ),
-              if (problem != null) ...[
-                const Gap(16),
-                Text(
-                  problem.toTranslated(context, market.currency.code),
-                  style: context.bullType.body.copyWith(
-                    color: context.appColors.error,
-                  ),
-                ),
-              ],
-              if (quote case RateFailed(:final problem)) ...[
-                const Gap(16),
-                Text(
-                  problem.toTranslated(context),
-                  style: context.bullType.body.copyWith(
-                    color: context.appColors.error,
-                  ),
-                ),
-                const Gap(8),
-                BullButton.secondary(
-                  label: context.loc.retry,
-                  onPressed: () => widget.onEvent(
-                    const PayAmountChanged(AmountRateRetryPressed()),
-                  ),
-                ),
-              ],
-              const Spacer(),
-              BullButton.primary(
-                label: context.loc.payContinue,
-                onPressed: () => widget.onEvent(
-                  const PayAmountChanged(AmountContinuePressed()),
-                ),
-              ),
-              const Gap(16),
-            ],
+      onBack: () => widget.onEvent(const PayBackPressed()),
+      // The recipient is paid in their currency.
+      amount: ExchangeAmountField(
+        editing: editing,
+        unit: BitcoinUnit.sats,
+        controller: _amount,
+        focusNode: _focus,
+        onFlip: null,
+      ),
+      rows: [
+        BullInputText(
+          controller: _description,
+          value: _description.text,
+          onChanged: (_) {},
+          hint: context.loc.payMessageOptional,
+          semanticLabel: context.loc.payMessageOptional,
+          maxLength: 140,
+          showCounter: false,
+        ),
+      ],
+      notices: [
+        if (problem != null)
+          ExchangeAmountProblem(
+            problem.toTranslated(context, market.currency.code),
           ),
-        ),
-      ),
+        if (quote case RateFailed(:final problem))
+          ExchangeAmountProblem(problem.toTranslated(context)),
+      ],
+      actionLabel: context.loc.payNext,
+      onAction: () =>
+          widget.onEvent(const PayAmountChanged(AmountContinuePressed())),
+      secondaryActions: [
+        if (quote is RateFailed)
+          BullButton.secondary(
+            label: context.loc.retry,
+            onPressed: () => widget.onEvent(
+              const PayAmountChanged(AmountRateRetryPressed()),
+            ),
+          ),
+      ],
     );
   }
 }
+
+/// "Pay Sam Lee": the pay flow's title once the recipient is known.
+String payTitle(BuildContext context, ReadyRecipient recipient) =>
+    switch (recipient.chosen.recipient.onRail.displayName) {
+      final name? when name.isNotEmpty => context.loc.payToRecipient(name),
+      _ => context.loc.payTitle,
+    };

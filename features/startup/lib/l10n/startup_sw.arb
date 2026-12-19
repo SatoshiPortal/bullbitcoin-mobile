@@ -48,5 +48,6 @@
   "appInitErrorLogsSheetTitle": "Kumbukumbu",
   "appInitErrorExportLogsButton": "Hamisha kumbukumbu",
   "inventoryUnreadableExplanation": "Hifadhi iliyo na pochi zako haiwezi kusomwa kwenye kifaa hiki. Hakuna kitu kilichofutwa au kubadilishwa.",
-  "inventoryUnreadableNextSteps": "Jaribu tena au wasiliana na timu ya usaidizi kabla ya kuondoa programu au kubadilisha chochote kwenye simu hii."
+  "inventoryUnreadableNextSteps": "Jaribu tena au wasiliana na timu ya usaidizi kabla ya kuondoa programu au kubadilisha chochote kwenye simu hii.",
+  "startupLanguageTitle": "| Lugha |"
 }

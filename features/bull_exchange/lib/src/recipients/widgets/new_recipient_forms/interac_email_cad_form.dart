@@ -6,6 +6,7 @@ import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_
 import 'package:bull_exchange/src/recipients/presentation/interac_answer_problem_l10n.dart';
 import 'package:exchange/exchange.dart' show InteracSecurityAnswer;
 import 'package:material_ui/material_ui.dart';
+import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -181,40 +182,10 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
             },
           ),
           const Gap(16.0),
-          Text(
-            context.loc.recipientsAccountOwnerQuestion,
-            style: context.bullType.label.copyWith(
-              fontWeight: .w500,
-              color: context.appColors.onSurface,
-            ),
-          ),
-          const Gap(8.0),
-          RadioGroup<bool>(
-            groupValue: _isMyAccount,
-            onChanged: (value) {
-              if (!_onlyOwnerPermitted) {
-                setState(() {
-                  _isMyAccount = value ?? false;
-                });
-              }
-            },
-            child: Column(
-              children: [
-                RadioListTile<bool>(
-                  title: Text(context.loc.recipientsAccountOwnerMine),
-                  value: true,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-                const Gap(8.0),
-                RadioListTile<bool>(
-                  title: Text(context.loc.recipientsAccountOwnerSomeoneElse),
-                  value: false,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
+          RecipientOwnerChoice(
+            isMine: _isMyAccount,
+            onlyMine: _onlyOwnerPermitted,
+            onChanged: (mine) => setState(() => _isMyAccount = mine),
           ),
           const Gap(24.0),
           RecipientFormContinueButton(

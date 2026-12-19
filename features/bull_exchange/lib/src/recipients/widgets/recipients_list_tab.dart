@@ -1,7 +1,7 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
-import 'package:bull_exchange/src/recipients/widgets/jurisdiction_dropdown.dart';
+import 'package:bull_exchange/src/recipients/presentation/jurisdiction_l10n.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tile.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
@@ -13,15 +13,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RecipientsListTab extends StatefulWidget {
   const RecipientsListTab({
+    required this.onDetails,
+    required this.onNewRecipient,
     this.hookError,
     this.showFilters = true,
+    this.showSearch = false,
     this.enforceRecipientFilter = false,
     this.isHookRunning = false,
     super.key,
   });
 
+  final ValueChanged<RecipientViewModel> onDetails;
+  final VoidCallback onNewRecipient;
   final String? hookError;
   final bool showFilters;
+
+  /// The search field, opened from the top bar's search action.
+  final bool showSearch;
   final bool enforceRecipientFilter;
   final bool isHookRunning;
 
@@ -30,7 +38,6 @@ class RecipientsListTab extends StatefulWidget {
 }
 
 class RecipientsListTabState extends State<RecipientsListTab> {
-  RecipientViewModel? _selectedRecipient;
   Key _sepaTypeSelectorKey = const ValueKey(0);
   int _sepaTypeSelectorGeneration = 0;
   late ScrollController _scrollController;
@@ -51,15 +58,11 @@ class RecipientsListTabState extends State<RecipientsListTab> {
   }
 
   void _updateSearch(String query) {
-    setState(() {
-      _searchQuery = query;
-      _selectedRecipient = null;
-    });
+    setState(() => _searchQuery = query);
     context.read<RecipientsBloc>().add(RecipientsEvent.searchChanged(query));
   }
 
   Future<void> _onRefresh() async {
-    setState(() => _selectedRecipient = null);
     final bloc = context.read<RecipientsBloc>();
     bloc.add(const RecipientsEvent.refreshed());
     // orElse guards against the bloc closing (route popped) before completion,
@@ -92,10 +95,9 @@ class RecipientsListTabState extends State<RecipientsListTab> {
       }
     }
     bloc.add(RecipientsEvent.sepaTypeChanged(next));
-    setState(() {
-      _selectedRecipient = null;
-      _sepaTypeSelectorKey = ValueKey(++_sepaTypeSelectorGeneration);
-    });
+    setState(
+      () => _sepaTypeSelectorKey = ValueKey(++_sepaTypeSelectorGeneration),
+    );
   }
 
   @override
@@ -111,10 +113,6 @@ class RecipientsListTabState extends State<RecipientsListTab> {
     final recipients =
         state.shownRecipients(strict: widget.enforceRecipientFilter) ??
         const <RecipientViewModel>[];
-    final selectedId = _selectedRecipient?.id;
-    final selected = recipients
-        .where((recipient) => recipient.id == selectedId)
-        .firstOrNull;
     bool canSelect(RecipientViewModel recipient) =>
         !state.isLoading &&
         !widget.isHookRunning &&
@@ -132,37 +130,26 @@ class RecipientsListTabState extends State<RecipientsListTab> {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        BullSearchBar(
-          hint: context.loc.recipientsSearchHint,
-          value: _searchQuery,
-          clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-          onChanged: _updateSearch,
-          onCleared: () => _updateSearch(''),
-        ),
-        if (widget.showFilters) ...[
-          const Gap(16.0),
-          Text(
-            context.loc.recipientsFilterByJurisdiction,
-            style: context.bullType.body,
+        if (widget.showSearch || _searchQuery.isNotEmpty) ...[
+          BullSearchBar(
+            hint: context.loc.recipientsSearchHint,
+            value: _searchQuery,
+            clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+            onChanged: _updateSearch,
+            onCleared: () => _updateSearch(''),
           ),
-          const Gap(8.0),
-          BlocSelector<RecipientsBloc, RecipientsState, Jurisdiction?>(
-            selector: (state) => state.jurisdictionFilter,
-            builder: (context, selected) {
-              return JurisdictionsDropdown(
-                selectedJurisdiction: selected,
-                includeAllOption: true,
-                onChanged: (newJurisdiction) {
-                  context.read<RecipientsBloc>().add(
-                    RecipientsEvent.jurisdictionChanged(newJurisdiction),
-                  );
-                  if (newJurisdiction != null &&
-                      _selectedRecipient?.jurisdiction != newJurisdiction) {
-                    setState(() => _selectedRecipient = null);
-                  }
-                },
-              );
-            },
+          const Gap(BullSpacing.sm),
+        ],
+        if (widget.showFilters) ...[
+          _JurisdictionChips(
+            selected: state.jurisdictionFilter,
+            jurisdictions: {
+              for (final type in state.allowedRecipientFilters.types)
+                type.jurisdiction,
+            }.toList(),
+            onSelected: (jurisdiction) => context.read<RecipientsBloc>().add(
+              RecipientsEvent.jurisdictionChanged(jurisdiction),
+            ),
           ),
           BlocBuilder<RecipientsBloc, RecipientsState>(
             buildWhen: (previous, current) =>
@@ -194,10 +181,12 @@ class RecipientsListTabState extends State<RecipientsListTab> {
                     ),
                     if (state.sepaType ==
                         RecipientType.confidentialSepaEur) ...[
-                      const Gap(8),
+                      const Gap(BullSpacing.xs),
                       Text(
                         context.loc.recipientsTypeConfidentialSepaDescription,
-                        style: context.bullType.body,
+                        style: context.bullType.caption.copyWith(
+                          color: context.bull.textMuted,
+                        ),
                       ),
                     ],
                   ],
@@ -245,12 +234,11 @@ class RecipientsListTabState extends State<RecipientsListTab> {
           },
         ),
         BullButton.primary(
-          label: context.loc.recipientsContinue,
-          onPressed: (selected == null || !canSelect(selected))
-              ? null
-              : () => context.read<RecipientsBloc>().add(
-                  RecipientsEvent.selected(selected),
-                ),
+          label: context.loc.recipientsTabNew,
+          iconData: BullIcons.add,
+          iconFirst: true,
+          uppercase: true,
+          onPressed: widget.onNewRecipient,
         ),
         const Gap(16),
       ],
@@ -292,23 +280,22 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const Gap(96.0),
-          Center(
-            child: Text(
-              message,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.bullType.body.copyWith(
+              color: failure == null
+                  ? context.bull.textMuted
+                  : context.bull.error,
             ),
           ),
           if (failure != null) ...[
             const Gap(8.0),
-            Center(
-              child: Text(
-                context.loc.recipientsListPullToRetry,
-                style: context.bullType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                ),
-                textAlign: TextAlign.center,
+            Text(
+              context.loc.recipientsListPullToRetry,
+              textAlign: TextAlign.center,
+              style: context.bullType.caption.copyWith(
+                color: context.bull.textMuted,
               ),
             ),
           ],
@@ -323,17 +310,52 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         final recipient = recipients[index];
         return RecipientsListTile(
           recipient: recipient,
-          selected: _selectedRecipient?.id == recipient.id,
           onTap: !canSelect(recipient)
               ? null
-              : () {
-                  setState(() {
-                    _selectedRecipient = recipient;
-                  });
-                },
+              : () => context.read<RecipientsBloc>().add(
+                  RecipientsEvent.selected(recipient),
+                ),
+          onDetails: () => widget.onDetails(recipient),
         );
       },
       itemCount: recipients.length,
+    );
+  }
+}
+
+/// Prototype `ex-recipients` country chips: All, then each country the user
+/// can pay, one row that scrolls sideways.
+class _JurisdictionChips extends StatelessWidget {
+  const _JurisdictionChips({
+    required this.selected,
+    required this.jurisdictions,
+    required this.onSelected,
+  });
+
+  final Jurisdiction? selected;
+  final List<Jurisdiction> jurisdictions;
+  final ValueChanged<Jurisdiction?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (jurisdictions.length < 2) return const SizedBox.shrink();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final jurisdiction in [null, ...jurisdictions])
+            Padding(
+              padding: const EdgeInsets.only(right: BullSpacing.sm),
+              child: BullChoiceChip(
+                label:
+                    jurisdiction?.filterLabel(context) ??
+                    context.loc.recipientsFilterAll,
+                selected: selected == jurisdiction,
+                onSelected: () => onSelected(jurisdiction),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

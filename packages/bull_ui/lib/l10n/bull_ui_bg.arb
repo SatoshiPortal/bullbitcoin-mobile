@@ -1,0 +1,335 @@
+{
+  "@@locale": "bg",
+  "consolidationScreenTitle": "Консолидиране",
+  "consolidationScreenDescription": "Твърде многото изходи могат да направят портфейла нестабилен. Консолидирането ги обединява в по-малко, за да работи портфейлът правилно.",
+  "walletLoadFailed": "Портфейлите ви не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
+  "consolidationFailedTitle": "Консолидацията е неуспешна",
+  "consolidationFailedBody": "Възникна неочаквана грешка. Средствата ви са в безопасност: не беше излъчена транзакция. Моля, опитайте отново.",
+  "consolidationRowOutputs": "Изходи",
+  "consolidationRowAmount": "Сума",
+  "consolidationRowNetworkFees": "Мрежови такси",
+  "consolidationRowTransactions": "Транзакции",
+  "consolidationInProgress": "Консолидиране…",
+  "consolidationSuccessTitle": "Консолидацията започна",
+  "consolidationSuccessBody": "Вашите монети се обединяват. Ще завърши след потвърждение от мрежата.",
+  "consolidationDone": "Готово",
+  "sendTitle": "Изпрати",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "Сума",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Потвърди",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Разширени настройки",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Адрес на получателя",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Поставете адрес за плащане или фактура",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "Lightning адрес",
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin адрес",
+  "exchangeDcaAddressLabelLiquid": "Liquid адрес",
+  "sendErrorUnsupportedQrCodeFormat": "Неподдържан формат на QR код",
+  "sendErrorInvalidAddressOrInvoice": "Невалиден адрес за плащане на Биткойн или фактура",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "Продължи",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "replaceByFeeBroadcastButton": "Разпрати",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "Трябва да увеличите таксата с поне 1 сат/байт спрямо оригиналната транзакция.",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "Моля, изберете скорост на таксата.",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "Очаквано време за потвърждение ~ 10 минути.",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "Най-бързият",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "Скорост на таксата: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Оригинална транзакция.",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "Замени с такса.",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "Опа! Нещо се обърка",
+  "doneButton": "Готово",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "Портфейлът е зает. Опитайте отново след малко.",
+  "walletSpendAwaitingObservation": "Харченето не е възможно, докато този портфейл не се синхронизира и не види предишните си плащания в мрежата. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново.",
+  "sendCustomFee": "Персонализирана такса",
+  "sendEnterRelativeFee": "Въведете относителна такса в сатоши/vB",
+  "sendSatsPerVB": "сатоши/vB",
+  "sendBelowMinFeeRateError": "Таксата трябва да бъде поне 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Транзакциите под 1 sat/vB може да отнемат повече време за потвърждение и може да не се разпространят до всички възли.",
+  "broadcastSignedTxPageTitle": "Излъчи подписана транзакция",
+  "broadcastSignedTxPasteHint": "Постави PSBT или HEX на транзакция",
+  "broadcastSignedTxCameraButton": "Камера",
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "continueButton": "Продължи",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Излъчи",
+  "broadcastSignedTxDoneButton": "Готово",
+  "broadcastSignedTxColdcardNfcSheetTitle": "Докоснете вашия Coldcard, за да получите подписаната транзакция през NFC",
+  "sendSending": "Изпращане",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Това не изглежда като валидна подписана транзакция. Уверете се, че сте поставили целия PSBT или цялата транзакция.",
+  "broadcastSignedTxErrorPsbtFinalization": "Подписаната транзакция не можа да бъде финализирана. Уверете се, че съдържа всички необходими подписи, и опитайте отново.",
+  "broadcastSignedTxErrorInvalidPushTx": "Не успяхме да прочетем транзакция от този етикет. Моля, опитайте да сканирате отново.",
+  "broadcastSignedTxBroadcastError": "Не успяхме да излъчим вашата транзакция. Проверете интернет връзката си и опитайте отново.",
+  "broadcastSignedTxErrorAlreadyInChain": "Тази транзакция вече е в блокчейна. Няма какво повече да се излъчва.",
+  "broadcastSignedTxErrorRejected": "Мрежата отхвърли тази транзакция. Възможно е да не е напълно подписана, да е невалидна или да е в конфликт с друго плащане.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Не успяхме да потвърдим, че транзакцията ви е излъчена. Проверете в блок експлорър, преди да опитате отново.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "Излъчването в тази мрежа не е разрешено в текущите настройки.",
+  "coreScreensResolvingInputs": "Разрешаване на входовете на транзакцията...",
+  "coreScreensOutputsExceedInputs": "Изходите надвишават входовете: тази транзакция е невалидна и мрежата ще я отхвърли.",
+  "coreScreensChangeOutputUnknown": "Изходът за ресто е неизвестен — всички изходи са показани еднакво",
+  "coreScreensFetchFailed": "Неуспешно извличане на транзакция {txid} от Electrum.",
+  "coreScreensNoServersAvailable": "Няма налични Electrum сървъри.",
+  "coreScreensInputResolutionFailed": "Входът не е намерен: изход {vout} на {parentTxId} не съществува.",
+  "sendReviewTotalOutputs": "Обща сума на изходите",
+  "transactionDetailLabelTransactionId": "ID на транзакцията",
+  "coreScreensFromLabel": "От",
+  "coreScreensUnknown": "Неизвестно",
+  "sendReviewInput": "Вход {number}",
+  "sendReviewOutput": "Изход {number}",
+  "sendReviewChange": "Ресто",
+  "coreScreensFeeRateLabel": "Размер на таксата",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Такси",
+  "mempoolServerStatusUnknown": "Неизвестен",
+  "txDetailsFeeDetails": "Подробности за таксите",
+  "coreScreensNetworkFeesLabel": "Мрежови такси",
+  "txDetailsTotalFees": "Общи такси",
+  "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
+  "sendTotalDebited": "Обща сума за дебитиране",
+  "copiedToClipboard": "Копирано в клипборда",
+  "txDetailsShare": "Споделяне",
+  "viewerViewInExplorer": "Виж в експлорър",
+  "sendTo": "До",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "От",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "МАКС",
+  "consolidationRequiredTitle": "Консолидиране на портфейла",
+  "txDetailsLoading": "Зарежда се",
+  "sendBroadcastTransaction": "Изпрати транзакцията",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Предупреждение за висока такса",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Общата такса е {feePercent}% от сумата, която изпращате",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Предупреждение за бавно плащане",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Обменът на биткойни ще отнеме време за потвърждение.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "ID за размяна",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Прехвърляне към себе си",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Бележка",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Контрол на монетите",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, one{1 избрана} other{{count} избрани}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Прогнозна обща сума за дебитиране",
+  "sendReviewEstimatedFees": "Прогнозни общи такси",
+  "sendReviewPayjoinEstimate": "Окончателният дял на подателя става известен след договарянето на Payjoin.",
+  "sendFastFee": "Бързо",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Икономичен",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 минути",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "часове",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Такси за мрежата",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
+  "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
+  "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
+  "transactionDetailLabelTransferFee": "Такса за обмен",
+  "sendReviewOriginalFee": "Такса на първоначалната трансакция",
+  "sendReviewSenderFee": "Дял на подателя от таксата",
+  "sendReviewRateUnit": "сатоши/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  },
+  "addressViewerTitle": "Адрес",
+  "viewerAddressTab": "Адрес",
+  "viewerPaymentUriTab": "URI за плащане",
+  "viewerTapToCopy": "Натиснете за копиране",
+  "viewerCopyLink": "Копиране на връзка",
+  "appStartupErrorMessage": "Приложението не успя да стартира. Опитайте да го затворите напълно и да го рестартирате. Ако грешката продължи, свържете се с поддръжка и споделете логовете си.",
+  "bitcoinPriceExchangeRateUnavailable": "Обменният курс не е наличен. Моля, опитайте отново по-късно.",
+  "sendErrorAmountAboveMaximum": "Сумата над максималния лимит за обмен: {maxLimit} сатоши",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Сумата под минималния лимит за обмен: {minLimit} сатоши",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "Сумата е под лимитите за обмен",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "Не успя да се излъчи транзакцията. Проверете връзката си с мрежата и опитайте отново",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "Това плащане не можа да бъде подготвено. Моля, опитайте отново.",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "Потвърждението се провали",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "Това плащане вече не съответства на заявката. Моля, започнете плащането отново.",
+  "sendErrorFeeBelowRelayFloor": "Мрежовата такса е твърде ниска. Изберете по-висока такса.",
+  "sendErrorFeesUnavailable": "Мрежовите такси не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
+  "sendErrorHardwareWalletCannotSwap": "Хардуерните портфейли не могат да се използват за суапове.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "Нямате достатъчно средства за покриване на това плащане",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "Няма достатъчно наличен баланс — {amount} е замразен. Размразете монетите в „Управление на монетите“, за да го използвате.",
+  "sendErrorInsufficientFundsForFees": "Нямате достатъчно средства, за да покриете сумата и таксите",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "Тази фактура е изтекла. Помолете получателя за нова фактура.",
+  "sendErrorInvoiceExpiryTooShort": "Валидността на тази фактура изтича твърде скоро. Поискайте нова фактура от получателя.",
+  "sendErrorInvoiceMustContainAmount": "Фактурата трябва да съдържа сума",
+  "sendErrorSwapCreationFailed": "Не успях да създам размяна",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "Това Payjoin плащане е на пауза, защото портфейлът не може да продължи безопасно. Входовете му остават резервирани. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново това предложение, докато е валидно. Ако е изтекло, проверете плащането в „Транзакции“, преди да предприемете други действия.",
+  "transactionNetworkBitcoin": "Биткойн",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "Лайтнинг мрежа",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "Liquid",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
+  "sendAdvancedSettingsSummary": "Мрежова такса, Replace-by-fee, няколко получатели, монети",
+  "sendAvailableAmount": "{amount} налични",
+  "sendNext": "Напред",
+  "sendToOneOfMyWallets": "Изпрати към един от моите портфейли",
+  "sendToRecipient": "До {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  },
+  "buyAccelerateTitle": "Ускоряване",
+  "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
+  "exchangeAccountTitle": "Профил в борсата",
+  "exchangeDefaultWalletNotSet": "Не е зададен",
+  "exchangeDefaultWalletAdd": "Добави",
+  "exchangeLandingCreateAccount": "Създай акаунт",
+  "exchangeKycRetry": "Повтори"
+}

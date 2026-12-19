@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
+
+import '../settings/settings_list_page.dart';
 
 typedef ExchangePreferenceOption = ({String value, String label});
 
@@ -61,211 +63,120 @@ class ExchangeAppSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullScaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: settingsAppSettingsTitle,
-          onBack: onBack,
-        ),
+    final colors = context.bull;
+    final problem = hasUnsetValues ? validationWarning : saveError;
+    return BullPageShell(
+      title: settingsAppSettingsTitle,
+      onBack: onBack,
+      progress: BullFadingLinearProgress(
+        trigger: loading,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.primary,
       ),
-      body: Column(
-        children: [
-          BullFadingLinearProgress(
-            trigger: loading,
-            backgroundColor: context.bull.surface,
-            foregroundColor: context.bull.primary,
-          ),
-          Expanded(child: _buildContent(context)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    if (!showEditor) {
-      if (loadError case final message?) {
-        final error = BullText(
-          message,
-          style: context.bullType.body.copyWith(color: context.bull.error),
-        );
-        return Center(
-          child: onRetry == null
-              ? Padding(
-                  padding: const EdgeInsets.all(BullSpacing.md),
-                  child: error,
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    error,
-                    const Gap(BullSpacing.md),
-                    BullButton.secondary(label: retryLabel, onPressed: onRetry),
-                  ],
-                ),
-        );
-      }
-      return const SizedBox.shrink();
-    }
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDropdownField(
-              context,
-              preferredLanguageLabel,
-              language,
-              languages,
-              onLanguage,
-            ),
-            const Gap(BullSpacing.lg),
-            _buildDropdownField(
-              context,
-              defaultCurrencyLabel,
-              currency,
-              currencies,
-              onCurrency,
-            ),
-            const Gap(BullSpacing.xl),
-            _EmailNotificationsToggle(
-              enabled: emailEnabled,
-              label: emailNotificationsLabel,
-              description: emailNotificationsDescription,
-              onChanged: onEmail,
-            ),
-            const Spacer(),
-            if (hasUnsetValues) ...[
-              BullText(
-                validationWarning,
-                style: context.bullType.label
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .copyWith(color: context.bull.error),
-              ),
-              const Gap(BullSpacing.md),
-            ],
-            if (saveError case final error?) ...[
-              BullInfoCard(
-                description: error,
-                tagColor: context.bull.error,
-                bgColor: context.bull.errorContainer,
-                onTap: onSave,
-              ),
-              const Gap(BullSpacing.md),
-            ],
-            SizedBox(
-              width: double.infinity,
-              child: BullButton.primary(
-                label: saveButton,
-                onPressed: (saving || hasUnsetValues) ? null : onSave,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownField(
-    BuildContext context,
-    String label,
-    String? selectedValue,
-    List<ExchangePreferenceOption> items,
-    ValueChanged<String> onChanged,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BullText(
-          label,
-          style: context.bullType.caption.copyWith(
-            color: context.bull.onSurface,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const Gap(BullSpacing.xs),
-        MergeSemantics(
-          child: Semantics(
-            label: label,
-            child: BullDropdown<String>(
-              value: selectedValue,
-              items: [
-                for (final item in items)
-                  BullPickerItem(value: item.value, label: item.label),
-              ],
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _EmailNotificationsToggle extends StatelessWidget {
-  const _EmailNotificationsToggle({
-    required this.enabled,
-    required this.label,
-    required this.description,
-    required this.onChanged,
-  });
-
-  final bool enabled;
-  final String label;
-  final String description;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.md),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        boxShadow: [
-          BoxShadow(
-            color: context.bull.overlay.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: showEditor ? _editor(context) : _loadProblem(context),
+      footer: showEditor
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(
-                  child: BullText(
-                    label,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.onSurface,
-                      fontWeight: FontWeight.w500,
+                if (problem case final message?) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: context.bullType.body.copyWith(
+                        color: colors.error,
+                      ),
                     ),
                   ),
-                ),
-                const Gap(BullSpacing.xxs),
-                BullText(
-                  description,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.bull.textMuted),
+                  const Gap(BullSpacing.sm),
+                ],
+                BullButton.primary(
+                  label: saveButton,
+                  uppercase: true,
+                  onPressed: (saving || hasUnsetValues) ? null : onSave,
                 ),
               ],
-            ),
-          ),
-          MergeSemantics(
-            child: Semantics(
-              label: label,
-              child: BullSwitch(value: enabled, onChanged: onChanged),
-            ),
-          ),
-        ],
-      ),
+            )
+          : null,
     );
   }
+
+  Widget _loadProblem(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Gap(BullSpacing.lg),
+      if (loadError case final message?) ...[
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.bullType.body.copyWith(color: context.bull.error),
+          ),
+        ),
+        if (onRetry case final retry?) ...[
+          const Gap(BullSpacing.md),
+          BullButton.secondary(label: retryLabel, onPressed: retry),
+        ],
+      ],
+    ],
+  );
+
+  /// The app settings' rows: the value on the right, picked in the same
+  /// sheet ([showSettingsPickerSheet]).
+  Widget _editor(BuildContext context) => BullListGroup(
+    children: [
+      _picker(
+        context,
+        Icons.payments_outlined,
+        defaultCurrencyLabel,
+        currency,
+        currencies,
+        onCurrency,
+      ),
+      _picker(
+        context,
+        Icons.language,
+        preferredLanguageLabel,
+        language,
+        languages,
+        onLanguage,
+      ),
+      MergeSemantics(
+        child: BullListRow(
+          icon: Icons.mail_outline,
+          title: emailNotificationsLabel,
+          subtitle: emailNotificationsDescription,
+          density: BullListRowDensity.tall,
+          trailing: BullSwitch(value: emailEnabled, onChanged: onEmail),
+        ),
+      ),
+    ],
+  );
+
+  Widget _picker(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String? selected,
+    List<ExchangePreferenceOption> items,
+    ValueChanged<String> onChanged,
+  ) => SettingsListRow(
+    icon: icon,
+    title: title,
+    status: items.where((item) => item.value == selected).firstOrNull?.label,
+    // The settings hub's row height.
+    density: BullListRowDensity.standard,
+    onTap: () async {
+      final picked = await showSettingsPickerSheet<String>(
+        context: context,
+        title: title,
+        options: items,
+        selected: selected,
+      );
+      if (picked != null) onChanged(picked);
+    },
+  );
 }

@@ -81,5 +81,6 @@
   "appInitErrorLogsSheetTitle": "লগ",
   "appInitErrorExportLogsButton": "লগ এক্সপোর্ট করুন",
   "inventoryUnreadableExplanation": "যেখানে আপনার ওয়ালেটগুলো সংরক্ষিত আছে, এই ডিভাইসে সেই স্টোরেজ পড়া যাচ্ছে না। কিছুই মুছে ফেলা বা প্রতিস্থাপন করা হয়নি।",
-  "inventoryUnreadableNextSteps": "অ্যাপটি আনইনস্টল করার বা এই ফোনে কিছু পরিবর্তন করার আগে আবার চেষ্টা করুন অথবা সহায়তা দলের সঙ্গে যোগাযোগ করুন।"
+  "inventoryUnreadableNextSteps": "অ্যাপটি আনইনস্টল করার বা এই ফোনে কিছু পরিবর্তন করার আগে আবার চেষ্টা করুন অথবা সহায়তা দলের সঙ্গে যোগাযোগ করুন।",
+  "startupLanguageTitle": "ভাষা"
 }

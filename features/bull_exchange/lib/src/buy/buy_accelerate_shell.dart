@@ -9,7 +9,7 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:exchange/steps.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSuccessScreen;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,7 +83,7 @@ Widget accelerateViewFor(
   required BitcoinUnit unit,
   required void Function(AccelerateFlowEvent event) onEvent,
 }) {
-  final title = context.loc.buyConfirmExpressWithdrawal;
+  final title = context.kitLoc.buyAccelerateTitle;
   void onBack() => onEvent(const AccelerateBackPressed());
   FlowAction back() => FlowAction(context.loc.cancel, onBack, primary: false);
   return switch (state) {
@@ -158,10 +158,18 @@ Widget accelerateViewFor(
       ),
     },
     AccelerateDone() => BullSuccessScreen(
-      title: context.loc.buyConfirmTitle,
-      headline: context.loc.buyBitcoinSent,
-      message: Text(context.loc.buyThatWasFast),
+      title: title,
+      icon: const ExchangeSuccessIcon(Icons.bolt),
+      headline: context.loc.buyThatWasFast,
+      message: Text(context.loc.buyAcceleratedMessage),
       onClose: () => onEvent(const AccelerateDonePressed()),
+      actions: [
+        BullButton.primary(
+          label: context.loc.doneButton,
+          uppercase: true,
+          onPressed: () => onEvent(const AccelerateDonePressed()),
+        ),
+      ],
     ),
     AccelerateSessionEnded() => FlowStatusView(
       title: title,
@@ -204,23 +212,22 @@ class AccelerateFeeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final fee = quote.fee;
     return ExchangeAcceleratePage(
-      confirmExpressWithdrawal: context.loc.buyConfirmExpressWithdrawal,
-      networkFeeExplanation: context.loc.buyNetworkFeeExplanation,
-      networkFees: context.loc.buyNetworkFees,
-      estimatedFeeValue: context.loc.buyEstimatedFeeValue,
-      networkFeeRate: context.loc.buyNetworkFeeRate,
-      confirmationTime: context.loc.buyConfirmationTime,
-      confirmationTimeValue: context.loc.buyConfirmationTimeValue,
-      waitForFreeWithdrawal: context.loc.buyWaitForFreeWithdrawal,
-      confirmExpress: context.loc.buyConfirmExpress,
+      copy: (
+        headline: context.loc.buyAccelerateHeadline,
+        feeRate: context.loc.buyNetworkFeeRate,
+        networkFees: context.loc.buyNetworkFees,
+        confirmationTime: context.loc.buyConfirmationTime,
+        explanation: context.loc.buyNetworkFeeExplanation,
+        confirm: context.loc.buyConfirmExpressWithdrawal,
+        wait: context.loc.buyWaitForFreeWithdrawal,
+      ),
+      feeRate: '${FormatAmount.satsApprox(fee.satPerVbyte)} sat/vB',
       networkFee: unit == BitcoinUnit.sats
           ? FormatAmount.sats(fee.sats)
           : FormatAmount.btc(ConvertAmount.satsToBtc(fee.sats)),
-      estimatedFee: FormatAmount.fiat(
-        ConvertAmount.satsToFiat(fee.sats, fee.fiatPerBitcoin),
-        quote.order.payinCurrency,
-      ),
-      feeRate: '${fee.satPerVbyte.toStringAsFixed(2)} sat/vB',
+      networkFeeFiat:
+          '≈ ${FormatAmount.fiat(ConvertAmount.satsToFiat(fee.sats, fee.fiatPerBitcoin), quote.order.payinCurrency, simpleFormat: true)}',
+      confirmationTime: context.loc.buyConfirmationTimeValue,
       onBack: () => onEvent(const AccelerateBackPressed()),
       onConfirm: () => onEvent(const AccelerateConfirmPressed()),
       problem: problem,

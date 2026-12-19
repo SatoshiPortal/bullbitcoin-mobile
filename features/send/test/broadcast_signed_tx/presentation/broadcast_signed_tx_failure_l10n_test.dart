@@ -1,3 +1,5 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_failure_l10n.dart';
 import 'package:send/setup.dart' show SendLocalizations;
@@ -11,11 +13,13 @@ void main() {
     late String message;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: SendLocalizations.localizationsDelegates,
+        localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: SendLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
-            message = const PsbtFinalizationFailure().toTranslated(context);
+            message = const PsbtFinalizationFailure().issue.localized(
+              BullUiLocalizations.of(context),
+            );
             return const SizedBox.shrink();
           },
         ),
@@ -40,12 +44,13 @@ void main() {
     late List<String> messages;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: SendLocalizations.localizationsDelegates,
+        localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: SendLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
             messages = [
-              for (final failure in failures) failure.toTranslated(context),
+              for (final failure in failures)
+                failure.issue.localized(BullUiLocalizations.of(context)),
             ];
             return const SizedBox.shrink();
           },

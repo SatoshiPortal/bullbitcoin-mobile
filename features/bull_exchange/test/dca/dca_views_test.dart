@@ -1,0 +1,103 @@
+import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:bull_exchange/src/dca/dca_flow_shell.dart';
+import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullPickerSheet, BullSegmented, bullUiLocalizationsDelegate;
+import 'package:bull_ui/testing.dart';
+import 'package:exchange/exchange.dart';
+import 'package:exchange/steps.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/button_finder.dart';
+import 'dca_fixtures.dart';
+
+Widget _field({
+  required BtcNetwork type,
+  required String value,
+  required String label,
+  required String hint,
+  required bool enabled,
+  required ValueChanged<String> onChanged,
+  required ValueChanged<String?> onValidated,
+}) => const SizedBox.shrink();
+
+Future<ExchangeLocalizations> _pump(
+  WidgetTester tester,
+  DcaFlowState state,
+  List<DcaFlowEvent> events,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: const [
+        ...ExchangeLocalizations.localizationsDelegates,
+        bullUiLocalizationsDelegate,
+      ],
+      supportedLocales: ExchangeLocalizations.supportedLocales,
+      home: Navigator(
+        pages: dcaPagesFor(state, payoutField: _field, onEvent: events.add),
+        onDidRemovePage: (_) {},
+      ),
+    ),
+  );
+  await tester.pump();
+  return ExchangeLocalizations.of(tester.element(find.byType(Navigator).last));
+}
+
+void main() {
+  testWidgets(
+    'the amount says which balance pays, how often sits under it, and the '
+    'currency opens the balances',
+    (tester) async {
+      final events = <DcaFlowEvent>[];
+      final labels = await _pump(tester, dcaSetupState, events);
+
+      expect(
+        find.textContaining(
+          labels.dcaFromBalance(labels.exchangeBalanceOf('CAD')),
+        ),
+        findsOneWidget,
+      );
+      final often = tester.widget<BullSegmented>(find.byType(BullSegmented));
+      expect(often.outlined, isTrue);
+      expect(buttonLabeled(labels.payNext), findsOneWidget);
+
+      await tester.tap(find.byTooltip(labels.dcaChooseCurrency));
+      await tester.pumpAndSettle();
+      expect(find.byType(BullPickerSheet<Market>), findsOneWidget);
+    },
+  );
+
+  testWidgets('done says what buys how often, and goes back to exchange', (
+    tester,
+  ) async {
+    final events = <DcaFlowEvent>[];
+    final labels = await _pump(tester, dcaDoneState, events);
+
+    expect(find.text(labels.dcaSuccessTitle), findsOneWidget);
+    expect(
+      find.textContaining(labels.dcaConfirmNetworkBitcoin),
+      findsOneWidget,
+    );
+    await tester.tap(buttonLabeled(labels.dcaBackToHomeButton));
+    expect(events.last, isA<DcaDonePressed>());
+  });
+
+  testWidgets('over the balance says so in red under it and holds Next', (
+    tester,
+  ) async {
+    final events = <DcaFlowEvent>[];
+    final over = applyDca(dcaSetupState, const [
+      DcaAmountChanged(AmountTyped('500')),
+    ]).state;
+    final labels = await _pump(tester, over, events);
+
+    final message = find.textContaining(
+      labels.exchangeAmountOverBalance('').trim(),
+    );
+    expect(message, findsOneWidget);
+    await tester.tap(buttonLabeled(labels.payNext));
+    expect(events, isEmpty);
+  });
+}

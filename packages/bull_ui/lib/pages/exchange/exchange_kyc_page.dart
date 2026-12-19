@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+
+import 'exchange_failure_panel.dart';
 
 typedef _KycFailure = ({
   String message,
@@ -40,22 +41,11 @@ final class ExchangeKycPage extends StatelessWidget {
           BullFadingLinearProgress(trigger: _loading),
           Expanded(
             child: switch (_failure) {
-              final failure? => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CloseButton(
-                    onPressed: failure.onClose,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size.square(48),
-                    ),
-                  ),
-                  BullInfoCard(
-                    description: failure.message,
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
-                    onTap: failure.onRetry,
-                  ),
-                ],
+              final failure? => ExchangeFailurePanel(
+                message: failure.message,
+                retryLabel: BullUiLocalizations.of(context).exchangeKycRetry,
+                onClose: failure.onClose,
+                onRetry: failure.onRetry,
               ),
               null => _body ?? const SizedBox.shrink(),
             },

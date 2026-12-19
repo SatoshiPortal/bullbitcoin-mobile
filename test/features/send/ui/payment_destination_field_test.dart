@@ -73,7 +73,12 @@ void main() {
     expect(changed, 'bitcoin:');
     expect(find.text('Enter or scan a valid Bitcoin address.'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'bitcoin:changed');
+    // Append one character per edit so this is typing, not a keyboard paste.
+    var typed = 'bitcoin:';
+    for (final character in 'changed'.split('')) {
+      typed += character;
+      await tester.enterText(find.byType(TextField), typed);
+    }
     expect(changed, 'bitcoin:', reason: 'typing is checked when left');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();

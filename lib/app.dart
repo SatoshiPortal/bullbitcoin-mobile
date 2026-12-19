@@ -46,8 +46,7 @@ import 'package:bull_reporting/statistics.dart';
 import 'package:bull_logs/bull_logs.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_tor/tor_adapter.dart' as tor;
-import 'package:bull_ui/bull_ui.dart'
-    show BullSupportScope, bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart' show BullSupportScope;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show appFlavor;
@@ -276,7 +275,6 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         ),
                         Bip85Localizations.delegate,
                         NovlangAllSeedViewLocalizationsDelegate(novlangPolicy),
-                        bullUiLocalizationsDelegate,
                         backupMetadataLocalizationsDelegate,
                         ...RecoverBullFeature.localizationsDelegates,
                       ],

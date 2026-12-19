@@ -57,11 +57,14 @@ class SettingsWalletFrame extends StatelessWidget {
         SettingsListGroup(
           rows: [
             _row(context, ('Add a wallet', Icons.add_card, 'import-home')),
-            _row(context, (
-              'Broadcast a transaction',
-              Icons.satellite_alt,
-              'send-broadcast',
-            )),
+            SettingsListRow(
+              icon: Icons.satellite_alt,
+              title: 'Broadcast a transaction',
+              onTap: () => AtlasLink.follow(
+                context,
+                AtlasNavigationAction.openBroadcast,
+              ),
+            ),
           ],
         ),
         SettingsListSection(

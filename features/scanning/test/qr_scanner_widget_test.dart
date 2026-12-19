@@ -1,5 +1,7 @@
 import 'dart:ui' as ui;
 
+import 'package:bull_ui/bull_ui.dart'
+    show BullQrViewfinder, QrViewfinderController, kQrCropPercent;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scanning/scanning.dart';
-import 'package:scanning/src/qr_viewfinder.dart';
 
 const _acquire = Duration(milliseconds: 400);
 final _captureKey = GlobalKey();
@@ -88,7 +89,7 @@ void _scan(WidgetTester tester, String text) {
 }
 
 QrViewfinderController _viewfinder(WidgetTester tester) =>
-    tester.widget<QrViewfinder>(find.byType(QrViewfinder)).controller;
+    tester.widget<BullQrViewfinder>(find.byType(BullQrViewfinder)).controller;
 
 /// Pumps [total] in 50 ms frames so the ticker advances like on a device.
 Future<void> _play(WidgetTester tester, Duration total) async {
@@ -109,14 +110,16 @@ void main() {
     await _pump(tester);
 
     final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
-    final viewfinder = tester.widget<QrViewfinder>(find.byType(QrViewfinder));
+    final viewfinder = tester.widget<BullQrViewfinder>(
+      find.byType(BullQrViewfinder),
+    );
     expect(reader.showScannerOverlay, isFalse);
     expect(reader.cropPercent, kQrCropPercent);
     expect(viewfinder.cropPercent, reader.cropPercent);
 
     // The viewfinder takes no touch and exposes nothing to accessibility.
     final ignore = find.descendant(
-      of: find.byType(QrViewfinder),
+      of: find.byType(BullQrViewfinder),
       matching: find.byType(IgnorePointer),
     );
     expect(
@@ -125,7 +128,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byType(QrViewfinder),
+        of: find.byType(BullQrViewfinder),
         matching: find.byType(ExcludeSemantics),
       ),
       findsOneWidget,
@@ -136,7 +139,7 @@ void main() {
     final painters = tester
         .widgetList<CustomPaint>(
           find.descendant(
-            of: find.byType(QrViewfinder),
+            of: find.byType(BullQrViewfinder),
             matching: find.byType(CustomPaint),
           ),
         )
@@ -145,7 +148,7 @@ void main() {
     expect(painters.whereType<QrViewfinderPainter>(), hasLength(1));
     for (final type in [CustomPaint]) {
       final layers = find.descendant(
-        of: find.byType(QrViewfinder),
+        of: find.byType(BullQrViewfinder),
         matching: find.byType(type),
       );
       for (final layer in layers.evaluate()) {

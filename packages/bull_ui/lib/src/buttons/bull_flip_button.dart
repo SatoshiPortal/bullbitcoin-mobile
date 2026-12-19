@@ -29,20 +29,31 @@ class BullFlipButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onPressed,
-      child: Material(
-        color: colors.cardBackground,
-        shape: CircleBorder(
-          side: BorderSide(color: colors.outline, width: 1.5),
-        ),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox.square(
-            dimension: BullSpacing.xxl - 4,
-            child: Icon(
-              BullIcons.swapVert,
-              size: 20,
-              color: enabled ? colors.text : colors.textMuted,
+      // The circle stays 44 dp; the 48 dp square around it takes the tap,
+      // so the target meets the minimum size.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: SizedBox.square(
+          dimension: BullSpacing.xxl,
+          child: Center(
+            child: Material(
+              color: colors.cardBackground,
+              shape: CircleBorder(
+                side: BorderSide(color: colors.outline, width: 1.5),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onPressed,
+                child: SizedBox.square(
+                  dimension: BullSpacing.xxl - 4,
+                  child: Icon(
+                    BullIcons.swapVert,
+                    size: 20,
+                    color: enabled ? colors.text : colors.textMuted,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

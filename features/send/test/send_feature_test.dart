@@ -10,6 +10,8 @@ import 'package:primitives/primitives.dart';
 import 'package:send/setup.dart';
 import 'package:spend/testing.dart';
 
+import 'payment/testing/send_test_localizations.dart';
+
 class _Electrum extends Mock implements Electrum {}
 
 class _Transactions extends Mock implements ElectrumTransactions {}
@@ -57,7 +59,7 @@ void main() {
       MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: SendLocalizations.localizationsDelegates,
+        localizationsDelegates: sendTestLocalizationsDelegates,
         supportedLocales: SendLocalizations.supportedLocales,
       ),
     );

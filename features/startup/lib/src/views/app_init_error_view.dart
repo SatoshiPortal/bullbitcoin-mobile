@@ -23,6 +23,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSupportButton,
         BullThemeX,
         BullTypographyX,
+        BullUiLocalizations,
         Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart' show Language;
@@ -137,6 +138,7 @@ class _AppInitErrorViewState extends State<AppInitErrorView> {
       locale: locale,
       localizationsDelegates: [
         StartupLocalizations.delegate,
+        BullUiLocalizations.delegate,
         ...widget.extraLocalizations,
         ...GlobalMaterialLocalizations.delegates,
       ],
@@ -304,6 +306,7 @@ class _ErrorLanguageChip extends StatelessWidget {
       label: value.label,
       button: true,
       child: BullPickerMenu<Language>(
+        tooltip: StartupLocalizations.of(context).startupLanguageTitle,
         items: [
           for (final language in Language.values)
             BullPickerItem(value: language, label: language.label),

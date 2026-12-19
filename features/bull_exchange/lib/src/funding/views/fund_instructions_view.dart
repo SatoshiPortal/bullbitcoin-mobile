@@ -1,7 +1,8 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/funding/presentation/fund_flow.dart';
 import 'package:bull_exchange/src/funding/widgets/funding_instructions_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullNotice, BullNoticeTone, BullPageShell;
 import 'package:exchange/funding.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,31 +23,18 @@ class FundInstructionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: BackButton(onPressed: () => onEvent(const FundBackPressed())),
-        title: Text(context.loc.fundExchangeTitle),
-        scrolledUnderElevation: 0.0,
+    return BullPageShell(
+      title: context.loc.exchangeDepositTitle,
+      onBack: () => onEvent(const FundBackPressed()),
+      body: FundingInstructionsView(
+        rail: rail,
+        instructions: instructions,
+        onOpenLink: onOpenLink,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: FundingInstructionsView(
-            rail: rail,
-            instructions: instructions,
-            onOpenLink: onOpenLink,
-          ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: BullButton.secondary(
-            label: context.loc.fundExchangeDoneButton,
-            onPressed: () => onEvent(const FundDonePressed()),
-          ),
-        ),
+      footer: BullButton.primary(
+        label: context.loc.fundExchangeDoneButton,
+        uppercase: true,
+        onPressed: () => onEvent(const FundDonePressed()),
       ),
     );
   }
@@ -71,44 +59,17 @@ class FundProblemView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = this.title;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: BackButton(onPressed: () => onEvent(const FundBackPressed())),
-        title: Text(context.loc.fundExchangeTitle),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ProblemCard(title: title, message: message),
-              const SizedBox(height: 24.0),
-              if (canRetry)
-                BullButton.primary(
-                  label: context.loc.retry,
-                  onPressed: () => onEvent(const FundRetryPressed()),
-                ),
-            ],
-          ),
-        ),
-      ),
+    return BullPageShell(
+      title: context.loc.exchangeDepositTitle,
+      onBack: () => onEvent(const FundBackPressed()),
+      body: BullNotice(title: title, body: message, tone: BullNoticeTone.error),
+      footer: canRetry
+          ? BullButton.primary(
+              label: context.loc.retry,
+              uppercase: true,
+              onPressed: () => onEvent(const FundRetryPressed()),
+            )
+          : null,
     );
   }
-}
-
-class _ProblemCard extends StatelessWidget {
-  const _ProblemCard({required this.title, required this.message});
-
-  final String? title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => BullInfoCard(
-    title: title,
-    description: message,
-    bgColor: context.appColors.error.withValues(alpha: 0.1),
-    tagColor: context.appColors.primary,
-  );
 }

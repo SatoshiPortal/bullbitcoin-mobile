@@ -112,8 +112,7 @@ class SpendOptionsSection extends StatelessWidget {
           children: [
             BullNotice(
               body: labels.feesUnavailable,
-              tone: BullNoticeTone.warning,
-              tinted: true,
+              tone: BullNoticeTone.error,
             ),
             const Gap(8),
             BullButton.secondary(

@@ -3,13 +3,21 @@ import 'dart:async';
 import 'package:signers/signers.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullShapesX, BullThemeX, BullTypographyX;
+    show
+        BullShapesX,
+        BullThemeX,
+        BullTypographyX,
+        QrViewfinderController,
+        kQrAcquireDuration,
+        kQrAssumedPreviewAspectRatio,
+        kQrCropPercent,
+        qrPreviewAspectRatio;
+import 'package:bull_ui/pages.dart' show QrScannerSurface;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_zxing/flutter_zxing.dart';
 
 import '../generated/l10n/scanning_localizations.dart';
-import 'qr_viewfinder.dart';
 
 class QrScannerWidget extends StatefulWidget {
   final void Function(String data) onScanned;
@@ -55,30 +63,26 @@ class _ScannerState extends State<QrScannerWidget> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ReaderWidget(
-          scanDelay: widget.scanDelay,
-          scanDelaySuccess: widget.scanDelay,
-          onScan: (result) {
-            if (!mounted) return;
+        QrScannerSurface(
+          controller: _viewfinder,
+          previewAspectRatio: _previewAspectRatio,
+          preview: ReaderWidget(
+            scanDelay: widget.scanDelay,
+            scanDelaySuccess: widget.scanDelay,
+            onScan: (result) {
+              if (!mounted) return;
 
-            final text = result.text;
-            if (result.isValid && text != null && text.isNotEmpty) {
-              _processQrData(text);
-            }
-          },
-          resolution: widget.resolution,
-          cropPercent: kQrCropPercent,
-          onControllerCreated: _onControllerCreated,
-          showScannerOverlay: false,
-          showGallery: true,
-          tryInverted: true,
-        ),
-
-        Positioned.fill(
-          child: QrViewfinder(
-            controller: _viewfinder,
+              final text = result.text;
+              if (result.isValid && text != null && text.isNotEmpty) {
+                _processQrData(text);
+              }
+            },
+            resolution: widget.resolution,
             cropPercent: kQrCropPercent,
-            previewAspectRatio: _previewAspectRatio,
+            onControllerCreated: _onControllerCreated,
+            showScannerOverlay: false,
+            showGallery: true,
+            tryInverted: true,
           ),
         ),
 

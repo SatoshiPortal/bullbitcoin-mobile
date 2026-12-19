@@ -1,7 +1,6 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
-import 'package:atlas/frames/send_demo.dart' show openDemoSend;
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
@@ -101,7 +100,11 @@ class WalletHomeFrame extends StatelessWidget {
               AtlasLink.locationOf('receive-bitcoin'),
               extra: ReceiveEntryWallet.home,
             ),
-            onSend: () => openDemoSend(context, const SendRouteArgs()),
+            onSend: () => AtlasLink.follow(
+              context,
+              AtlasNavigationAction.openSend,
+              extra: const SendRouteArgs<DemoWallet>(),
+            ),
           ),
         ),
       );
@@ -163,6 +166,10 @@ class WalletHomeFrame extends StatelessWidget {
                 semanticLabel: 'Price history',
               ),
               link('Map', BullIcons.map, 'tools-map'),
+            ],
+            captions: const [
+              'Bills, bank accounts, SINPE, e-Transfer',
+              'Balance, orders, recurring buy',
             ],
             onEdit: () =>
                 Navigator.pop(sheetContext, () => _customize(context)),

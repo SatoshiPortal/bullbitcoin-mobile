@@ -24,8 +24,6 @@ export 'src/exchange_landing_navigation.dart' show BullExchangeNavigation;
 export 'src/funding/fund_exchange_router.dart' show FundExchangeRoute;
 export 'src/limit_orders/limit_orders_navigation.dart'
     show LimitOrdersNavigation;
-export 'src/limit_orders/widgets/limit_order_detail_row.dart'
-    show LimitOrderDetailRow;
 export 'src/limit_orders/widgets/limit_orders_loading_bar.dart'
     show LimitOrdersLoadingBar;
 export 'src/recipients/presentation/recipient_type_l10n.dart';
@@ -51,10 +49,6 @@ export 'src/settings/exchange_settings_router.dart' show ExchangeSettingsHost;
 export 'generated/l10n/exchange_localizations.dart' show ExchangeLocalizations;
 export 'src/support_chat/exchange_support_chat_navigation.dart'
     show ExchangeSupportChatNavigation, ExchangeSupportChatDraft;
-export 'src/widgets/exchange_amount_currency_dropdown.dart'
-    show ExchangeAmountCurrencyDropdown;
-export 'src/widgets/exchange_amount_input_field.dart'
-    show ExchangeAmountInputField;
 export 'src/exchange_route_guard.dart'
     show ExchangeGuardedPaths, ExchangeRouteGuard;
 export 'src/withdraw/withdraw_router.dart' show WithdrawRoute;
