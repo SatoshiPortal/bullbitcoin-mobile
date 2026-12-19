@@ -1,5 +1,6 @@
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bitcoin_price/src/presentation/cubit/price_chart_cubit.dart';
+import 'package:bitcoin_price/src/embedded_chart_scope.dart';
 import 'package:bitcoin_price/src/price_history_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,8 +58,12 @@ final class BitcoinPriceFeature {
     child: child,
   );
 
-  Widget provideEmbeddedChart({required Widget child}) =>
-      BlocProvider(create: (_) => _createChart(), child: child);
+  /// Provides the chart a home shows in place of its balance; it closes
+  /// whenever the user navigates elsewhere.
+  Widget provideEmbeddedChart({required Widget child}) => BlocProvider(
+    create: (_) => _createChart(),
+    child: EmbeddedChartScope(child: child),
+  );
 
   List<RouteBase> get routes => [
     GoRoute(
