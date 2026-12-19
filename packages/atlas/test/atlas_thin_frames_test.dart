@@ -122,12 +122,6 @@ const Set<_Violation> _allowedViolations = {
     '_DemoWalletField',
     'private-visual-class',
   ),
-  ('import_hardware_frame.dart', 'BullInstructionsSheet', 'bull-composition'),
-  (
-    'import_hardware_frame.dart',
-    '_ImportHardwareFixture',
-    'private-visual-class',
-  ),
   ('import_mnemonic_frame.dart', 'BullButton', 'bull-composition'),
   ('import_mnemonic_frame.dart', 'BullText', 'bull-composition'),
   ('import_mnemonic_frame.dart', 'Column', 'direct-layout-widget'),

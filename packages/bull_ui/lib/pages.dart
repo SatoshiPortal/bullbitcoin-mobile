@@ -199,7 +199,12 @@ export 'pages/exchange/exchange_statistics_page.dart'
         ExchangeStatisticsData,
         ExchangeStatisticsPage;
 export 'pages/import/import_hardware_page.dart'
-    show ImportHardwareActionData, ImportHardwarePage;
+    show
+        ImportHardwareAction,
+        ImportHardwareActionData,
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ImportHardwarePage;
 export 'pages/import/import_home_page.dart'
     show ImportHomeActionData, ImportHomeOption, ImportHomePage;
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
@@ -321,7 +326,11 @@ export 'pages/send/broadcast_scan_qr_page.dart'
     show BroadcastScanProgress, BroadcastScanQrPage;
 export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
-    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
+    show
+        ColdcardImportModel,
+        NfcSessionPolling,
+        NfcSessionPrompt,
+        NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
         BroadcastReviewDetails,

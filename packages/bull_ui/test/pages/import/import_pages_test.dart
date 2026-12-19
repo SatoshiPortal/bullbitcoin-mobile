@@ -78,26 +78,29 @@ void main() {
     (tester) async {
       var scans = 0;
       ImportHardwarePage page({required bool hasCamera}) => ImportHardwarePage(
-        title: hasCamera ? 'Connect Blockstream Jade' : 'Connect Coldcard Mk4',
-        description: hasCamera
-            ? 'Scan the QR code from your Blockstream Jade'
-            : 'Import the wallet descriptor from your Coldcard Mk4',
+        device: hasCamera
+            ? ImportHardwareDevice.jade
+            : ImportHardwareDevice.coldcardMk4,
         // This test verifies the page layout, not the image decoder or bundle.
         illustration: const AssetImage(
           'assets/bull_exchange_mark.png',
           package: 'bull_ui',
         ),
         layoutSize: const Size(390, 844),
-        warning: hasCamera ? 'Update Jade to the latest firmware' : null,
         actions: [
-          if (hasCamera) (label: 'Open the camera', onPressed: () => scans++),
-          if (!hasCamera) (label: 'Scan NFC', onPressed: () => scans++),
-          (label: 'Instructions', onPressed: () {}),
+          if (hasCamera)
+            (action: ImportHardwareAction.camera, onPressed: () => scans++),
+          if (!hasCamera)
+            (action: ImportHardwareAction.nfc, onPressed: () => scans++),
+          (action: ImportHardwareAction.instructions, onPressed: () {}),
         ],
       );
       await pumpPage(tester, page(hasCamera: true));
       expect(find.text('Connect Blockstream Jade'), findsOneWidget);
-      expect(find.text('Update Jade to the latest firmware'), findsOneWidget);
+      expect(
+        find.text('Make sure your Jade is updated to the latest firmware'),
+        findsOneWidget,
+      );
       expect(find.byType(Image), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Open the camera'));
       expect(scans, 1);
@@ -105,7 +108,10 @@ void main() {
 
       await pumpPage(tester, page(hasCamera: false));
       expect(find.text('Connect Coldcard Mk4'), findsOneWidget);
-      expect(find.text('Update Jade to the latest firmware'), findsNothing);
+      expect(
+        find.text('Make sure your Jade is updated to the latest firmware'),
+        findsNothing,
+      );
       expect(find.bySemanticsLabel('Open the camera'), findsNothing);
       expect(find.bySemanticsLabel('Scan NFC'), findsOneWidget);
     },

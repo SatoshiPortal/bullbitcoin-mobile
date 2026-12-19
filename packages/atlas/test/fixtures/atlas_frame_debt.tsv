@@ -212,9 +212,6 @@ pages/exchange_settings_frame.dart	message	fixture-logic
 pages/exchange_settings_frame.dart	switchTitle	fixture-logic
 pages/exchange_settings_frame.dart	title	fixture-logic
 pages/exchange_statistics_frame.dart	title	fixture-logic
-pages/import_hardware_frame.dart	description	fixture-logic
-pages/import_hardware_frame.dart	label	fixture-logic
-pages/import_hardware_frame.dart	title	fixture-logic
 pages/import_mnemonic_frame.dart	+	fixture-logic
 pages/import_mnemonic_frame.dart	label	fixture-logic
 pages/import_mnemonic_frame.dart	title	fixture-logic

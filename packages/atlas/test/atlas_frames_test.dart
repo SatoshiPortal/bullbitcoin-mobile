@@ -1426,6 +1426,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (id, device) in [
+    ('import-coldcard-q', 'Coldcard Q'),
+    ('import-coldcard-mk4', 'Coldcard Mk4'),
+  ]) {
+    testWidgets('$device previews its own import NFC sheet', (tester) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.text('Scan NFC'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(NfcSessionSheet), findsOneWidget);
+      expect(
+        find.text('Tap your $device to import wallet descriptor via NFC'),
+        findsOneWidget,
+      );
+      final context = tester.element(find.byType(NfcSessionSheet));
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf(id).path);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('wallet Send matches app availability and opens Recipient', (
     tester,
   ) async {

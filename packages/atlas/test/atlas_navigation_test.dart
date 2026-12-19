@@ -56,6 +56,17 @@ void main() {
     expect(File(atlasNavigationPath).readAsStringSync(), first);
   });
 
+  test('Import Coldcard resolves the NFC sheet from its own app call', () {
+    final seen = <String>[];
+    buildAtlasNavigation(report: seen.add);
+    expect(seen, contains('readImportColdcardNfc: resolved NfcSessionSheet'));
+    expect(atlasNavigation[AtlasNavigationAction.readImportColdcardNfc], (
+      kind: AtlasNavigationKind.overlay,
+      status: AtlasNavigationStatus.resolved,
+      target: 'NfcSessionSheet',
+    ));
+  });
+
   test('duplicate names or unframed targets never select a destination', () {
     const route = AtlasRouteEntry(
       kind: 'route',

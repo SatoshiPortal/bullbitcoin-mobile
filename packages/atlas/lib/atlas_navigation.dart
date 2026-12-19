@@ -12,6 +12,7 @@ enum AtlasNavigationAction {
   consolidate,
   accelerate,
   finishSend,
+  readImportColdcardNfc,
   finishImport,
 }
 
