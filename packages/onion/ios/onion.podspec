@@ -18,7 +18,7 @@ Embedded Tor client and loopback SOCKS5 proxy for Bull Bitcoin, built on Arti.
   s.source_files = 'onion/Sources/onion/**/*.{h,m,c}'
   s.public_header_files = 'onion/Sources/onion/include/**/*.h'
   s.dependency 'Flutter'
-  s.dependency 'IPtProxy', '5.6.0'
+  s.dependency 'IPtProxy', '5.10.0'
   s.platform = :ios, '15.0'
 
   s.swift_version = '5.0'
@@ -30,11 +30,11 @@ set -eu
 case "$PLATFORM_NAME" in
   iphonesimulator*)
     iptproxy_binary="$PODS_ROOT/IPtProxy/IPtProxy.xcframework/ios-arm64_x86_64-simulator/IPtProxy.framework/IPtProxy"
-    expected_sha256="a5ba4da9e234d9eb4dfc25a02b6c2aee9b8830125f6018487f29bb16223d9e88"
+    expected_sha256="6bef7484d61c81f659538a6f3f63f8d9157d8a45d9de6c760495b0e886827f69"
     ;;
   *)
     iptproxy_binary="$PODS_ROOT/IPtProxy/IPtProxy.xcframework/ios-arm64/IPtProxy.framework/IPtProxy"
-    expected_sha256="c0d98505601e384e18d182512b8bd83c05960fa2921c4a29bd115f69796b8778"
+    expected_sha256="6d0b640257469ca3eb1bb0de3818561ca9247d4bb5ef843351074a5c9cd65f7b"
     ;;
 esac
 actual_sha256="$(shasum -a 256 "$iptproxy_binary" | cut -d ' ' -f 1)"
