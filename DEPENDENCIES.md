@@ -239,7 +239,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`dart_bbqr`](packages/rust_bindings/rust/crates/bbqr/Cargo.toml) | `serde_json` | `runtime` | `1.0.96` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `anyhow` | `runtime` | `1.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `async-trait` | `runtime` | `0.1` |
-| [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `bitbox-api` | `runtime` | `git (see below)` |
+| [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `bitbox-api` | `runtime` | `0.13.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `bitcoin` | `runtime` | `0.32` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `lazy_static` | `runtime` | `1.5` |
@@ -301,7 +301,6 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Dart: signers / ledger_bitcoin (runtime)` | `https://github.com/SatoshiPortal/ledger-flutter-plus-plugins` | `d71f36e95a763491adab95fc1f5abf86f532ac4e` | `packages/ledger-bitcoin` |
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
-| `Rust: bitbox / bitbox-api (runtime)` | `https://github.com/ben-kaufman/bitbox-api-rs` | `9f20d81686fa8321c11586cbdc967cc11f3ab26a` | — |
 | `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `8efe99d91defd294fd6cd5526154432c647b5b3b` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
 | `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
