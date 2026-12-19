@@ -199,5 +199,12 @@
   "sendNext": "Weiter",
   "sendToOneOfMyWallets": "An eine meiner Wallets senden",
   "sendToRecipient": "An {recipient}",
+  "buyAccelerateTitle": "Beschleunigen",
+  "buyAccelerateMessage": "Deine Auszahlung wartet auf den nächsten kostenlosen Batch. Zahle die Netzwerkgebühr, um sie jetzt zu senden.",
+  "exchangeAccountTitle": "Börsenkonto",
+  "exchangeDefaultWalletNotSet": "Nicht festgelegt",
+  "exchangeDefaultWalletAdd": "Hinzufügen",
+  "exchangeLandingCreateAccount": "Konto erstellen",
+  "exchangeKycRetry": "Erneut versuchen",
   "broadcastSignedTxLede": "Füge eine signierte PSBT oder Rohtransaktion von einem anderen Gerät ein oder scanne sie."
 }

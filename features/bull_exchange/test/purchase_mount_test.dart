@@ -15,7 +15,6 @@ void main() {
         isSuperuser: (_) => false,
         homePath: '/',
         onExit: (_) {},
-        onOpenSettings: (_) {},
         shortcuts: (_) => const SizedBox.shrink(),
         purchases: (
           displayPreferences: _unexpected,

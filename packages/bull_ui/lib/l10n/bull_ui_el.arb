@@ -370,5 +370,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "Επιτάχυνση",
+  "buyAccelerateMessage": "Η πληρωμή σου περιμένει την επόμενη δωρεάν παρτίδα. Πλήρωσε το τέλος δικτύου για να σταλεί τώρα.",
+  "exchangeAccountTitle": "Λογαριασμός ανταλλακτηρίου",
+  "exchangeDefaultWalletNotSet": "Δεν έχει οριστεί",
+  "exchangeDefaultWalletAdd": "Προσθήκη",
+  "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
+  "exchangeKycRetry": "Retry",
   "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή."
 }

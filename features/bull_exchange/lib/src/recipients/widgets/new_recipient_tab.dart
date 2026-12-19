@@ -22,7 +22,7 @@ import 'package:bull_exchange/src/recipients/views/virtual_iban_onboarding_view.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullScrollableColumn, Gap, BullTypographyX;
+    show BullScrollableColumn, BullSpacing, BullThemeX, BullTypographyX, Gap;
 
 class NewRecipientTab extends StatefulWidget {
   const NewRecipientTab({this.hookError, this.fixedRecipientType, super.key});
@@ -101,6 +101,9 @@ class NewRecipientTabState extends State<NewRecipientTab> {
       children: [
         if (widget.fixedRecipientType == null) ...[
           JurisdictionsDropdown(
+            caption: context.loc.recipientsCountry,
+            sheetTitle: context.loc.recipientsCountry,
+            topDivider: false,
             selectedJurisdiction: _selectedJurisdiction,
             onChanged: (newJurisdiction) {
               if (newJurisdiction == null) return;
@@ -117,15 +120,6 @@ class NewRecipientTabState extends State<NewRecipientTab> {
               });
             },
           ),
-          const Gap(16.0),
-          Text(
-            context.loc.recipientsPayoutMethod,
-            style: context.bullType.body.copyWith(
-              color: context.appColors.secondary,
-              fontWeight: .w500,
-            ),
-          ),
-          const Gap(12),
           RecipientTypeSelector(
             selectedJurisdiction: _selectedJurisdiction,
             selectedType: _selectedRecipientType,
@@ -133,13 +127,15 @@ class NewRecipientTabState extends State<NewRecipientTab> {
           ),
         ],
         if (selectedType == RecipientType.confidentialSepaEur) ...[
-          const Gap(8),
+          const Gap(BullSpacing.xs),
           Text(
             context.loc.recipientsTypeConfidentialSepaDescription,
-            style: context.bullType.body,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
           ),
         ],
-        const Gap(16.0),
+        const Gap(BullSpacing.lg),
         switch (selectedType?.rail) {
           InteracEmailRail() => InteracEmailCadForm(
             hookError: widget.hookError,

@@ -291,5 +291,12 @@
   "sendReviewSwapFeeExplanation": "Se descuenta del importe enviado: salen {debit} de {wallet} y la factura recibe {amount}.",
   "sendReviewTotalFee": "Comisión total",
   "amountHiddenSemantics": "Importe oculto",
+  "buyAccelerateTitle": "Acelerar",
+  "buyAccelerateMessage": "Tu pago espera al siguiente lote gratuito. Paga la comisión de red para enviarlo ahora.",
+  "exchangeAccountTitle": "Cuenta del exchange",
+  "exchangeDefaultWalletNotSet": "Sin configurar",
+  "exchangeDefaultWalletAdd": "Añadir",
+  "exchangeLandingCreateAccount": "Crear cuenta",
+  "exchangeKycRetry": "Reintentar",
   "broadcastSignedTxLede": "Pega o escanea una PSBT firmada o una transacción en bruto desde otro dispositivo."
 }

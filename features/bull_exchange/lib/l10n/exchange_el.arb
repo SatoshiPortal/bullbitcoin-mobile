@@ -21,6 +21,7 @@
   "exchangeAppSettingsValidationWarning": "Παρακαλούμε να ρυθμίσετε τόσο τις προτιμήσεις της γλώσσας όσο και του νομίσματος πριν την αποταμίευση.",
   "exchangeAuthErrorMessage": "Ένα λάθος συνέβη, παρακαλώ προσπαθήστε να συνδεθείτε ξανά.",
   "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
+  "exchangeDefaultWalletDelete": "Διαγραφή αυτής της διεύθυνσης",
   "exchangeErrorNetwork": "Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
   "exchangeErrorSavingPreferences": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεών σας. Παρακαλώ δοκιμάστε ξανά.",
   "exchangeFileUploadButton": "Ανυψώστε την αναβάθμιση",
@@ -53,29 +54,15 @@
   "exchangeSettingsSecuritySettingsTitle": "Ασφάλεια",
   "exchangeSettingsTransactionsTitle": "Συναλλαγές",
   "exchangeStatisticsAsOf": "Από το {date}",
-  "exchangeStatisticsAveragePrice": "Μέση τιμή",
+  "exchangeStatisticsAverage": "μ.ό. {price}",
   "exchangeStatisticsBillerStats": "Biller Στατιστική",
-  "exchangeStatisticsBuyAvgPriceDesc": "Μέση τιμή που καταβλήθηκε ανά bitcoin κατά τις αγορές",
-  "exchangeStatisticsBuySellRatio": "Buy/Sell Case",
   "exchangeStatisticsBuySellRatioDesc": "Ποσοστό του συνολικού όγκου μεταξύ αγορών και πωλήσεων",
-  "exchangeStatisticsBuyStats": "Αγοράστε στατιστικά",
-  "exchangeStatisticsBuyTradeCountDesc": "Αριθμός συναλλαγών αγοράς bitcoin",
   "exchangeStatisticsBuyVolumeDesc": "Συνολικό ποσό που δαπανήθηκε για αγορά bitcoin",
-  "exchangeStatisticsCurrency": "Νόμισμα: {currency}",
   "exchangeStatisticsNoData": "Καμία στατιστική δεν είναι διαθέσιμη",
-  "exchangeStatisticsOrderStats": "Στατιστική",
-  "exchangeStatisticsSellAvgPriceDesc": "Μέση τιμή που εισπράχθηκε ανά bitcoin κατά τις πωλήσεις",
-  "exchangeStatisticsSellStats": "Sell Statistics",
-  "exchangeStatisticsSellTradeCountDesc": "Αριθμός συναλλαγών πώλησης bitcoin",
   "exchangeStatisticsSellVolumeDesc": "Συνολικό ποσό που εισπράχθηκε από την πώληση bitcoin",
   "exchangeStatisticsTitle": "Στατιστικά",
-  "exchangeStatisticsTotalAmount": "Συνολικό ποσό",
   "exchangeStatisticsTotalVolume": "Συνολικός όγκος συναλλαγών",
-  "exchangeStatisticsTotalVolumeDesc": "Συνδυασμένοι όγκοι αγοράς και πώλησης σε fiat νομίσματα",
-  "exchangeStatisticsTradeCount": "Trade Count",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 συναλλαγή ({currency})} other{{count} συναλλαγές ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 συναλλαγή} other{{count} συναλλαγές}}",
-  "exchangeStatisticsVolume": "Volume",
   "exchangeSupportChatAttachLogsFailed": "Η επισύναψη αρχείων καταγραφής απέτυχε. Δοκιμάστε ξανά.",
   "exchangeSupportChatAttachmentImage": "Εικόνα",
   "exchangeSupportChatAttachmentUnknownFile": "Άγνωστο αρχείο",
@@ -116,7 +103,6 @@
   "fundExchangeLabelMemo": "Memo",
   "fundExchangeBankTransferWireTitle": "Τραπεζική μεταφορά (wire)",
   "fundExchangeWarningTactic5": "Ζητούν να στείλουν Bitcoin σε άλλη πλατφόρμα",
-  "fundExchangeAccountTitle": "Χρηματοδότηση του λογαριασμού σας",
   "fundExchangeWarningTactic1": "Είναι υποσχόμενες επιστροφές στις επενδύσεις",
   "fundExchangeMethodBankTransferWire": "Τράπεζα Μεταφοράς (Wire ή EFT)",
   "fundExchangeJurisdictionCostaRica": "🇨🇷 Costa Costa Costa Costa Λιβερία",
@@ -127,7 +113,6 @@
   "fundExchangeCrIbanUsdLabelIban": "IBAN Account Number (μόνο δολάρια ΗΠΑ)",
   "fundExchangeInfoTransferCode": "Πρέπει να προσθέσετε τον κωδικό μεταφοράς ως το \"message\" ή \"reason\" όταν κάνετε την πληρωμή.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "Περιγραφή πληρωμής",
-  "fundExchangeTitle": "Χρηματοδότηση",
   "fundExchangeCrIbanCrcDescriptionEnd": ". Τα Ταμεία θα προστεθούν στην ισορροπία λογαριασμού σας.",
   "fundExchangeHelpBeneficiaryName": "Χρησιμοποιήστε το επίσημο εταιρικό μας όνομα. Μην χρησιμοποιείτε το \"Bull Bitcoin\".",
   "fundExchangeWarningTactic7": "Σας λένε να μην ανησυχείτε για αυτή την προειδοποίηση",
@@ -197,7 +182,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "Χρησιμοποιήστε το επίσημο εταιρικό μας όνομα. Μην χρησιμοποιείτε το \"Bull Bitcoin\".",
   "fundExchangeSinpeAddedToBalance": "Μόλις αποσταλεί η πληρωμή, θα προστεθεί στην ισορροπία λογαριασμού σας.",
   "fundExchangeSpeiSubtitle": "Μεταφορά κεφαλαίων χρησιμοποιώντας το CLABE",
-  "fundExchangeAccountSubtitle": "Επιλέξτε τη χώρα και τη μέθοδο πληρωμής",
   "fundExchangeJurisdictionMexico": "Μεξικό",
   "fundExchangeLabelSwiftCode": "Κωδικός SWIFT",
   "fundExchangeCrIbanCrcDescription": "Στείλτε μια τραπεζική μεταφορά από τον τραπεζικό λογαριασμό σας χρησιμοποιώντας τις παρακάτω λεπτομέρειες ",
@@ -231,6 +215,7 @@
   "fundExchangeSpeiDescription": "Μεταφορά κεφαλαίων χρησιμοποιώντας το CLABE",
   "fundExchangeCrIbanUsdLabelRecipientName": "Μαθητές Όνομα",
   "fundExchangeETransferLabelSecretAnswer": "Μυστική απάντηση",
+  "fundExchangeETransferNoCryptoNote": "Μην γράψεις «bitcoin» ή «crypto» στο μήνυμα, αλλιώς η τράπεζα μπορεί να το μπλοκάρει.",
   "fundExchangeCanadaPostStep6": "6. Το ταμείο θα σας παραδώσει μια παραλαβή, κρατήστε το ως απόδειξη πληρωμής σας",
   "fundExchangeCanadaPostStep5": "5. Πληρώστε με μετρητά ή χρεωστική κάρτα",
   "fundExchangeETransferLabelEmail": "Στείλτε την μεταφορά E σε αυτό το email",
@@ -267,13 +252,8 @@
   "fundExchangeSinpeWarningNoBitcoinDescription": " τη λέξη \"Bitcoin\" ή \"Crypto\" στην περιγραφή πληρωμής. Αυτό θα εμποδίσει την πληρωμή σας.",
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "Αυτός ο μοναδικός αριθμός λογαριασμού δημιουργείται μόνο για εσάς",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Προσθέστε αυτό ως τον αριθμό λογαριασμού",
-  "exchangeCurrencyDropdownTitle": "Επιλέξτε νόμισμα",
   "exchangeAmountInputValidationInvalid": "Ακυρωμένο ποσό",
-  "exchangeAmountInputValidationInsufficient": "Ανεπαρκή ισορροπία",
-  "exchangeAmountInputValidationEmpty": "Παρακαλώ εισάγετε ένα ποσό",
-  "exchangeCurrencyDropdownValidation": "Επιλέξτε ένα νόμισμα",
-  "exchangeAmountInputTitle": "Εισάγετε το ποσό",
-  "exchangeAmountInputValidationZero": "Το ποσό πρέπει να είναι μεγαλύτερο από το μηδέν",
+  "exchangeAmountOverBalance": "Περισσότερα από το υπόλοιπό σου των {amount}",
   "save": "Εξοικονομήστε",
   "exchangeBitcoinWalletsDescription": "Ορίστε προεπιλεγμένο πορτοφόλι διευθύνσεις για αυτόματη απόσυρση Bitcoin.",
   "exchangeBitcoinWalletsEnterAddressHint": "Διεύθυνση Enter",
@@ -286,67 +266,71 @@
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid διεύθυνση",
   "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN διεύθυνση)",
   "exchangeDcaAddressLabelLightning": "Lightning διεύθυνση Lightning",
-  "settingsTermsOfServiceTitle": "Όροι Υπηρεσίας",
   "continueButton": "Συνεχίστε να συνεχίζετε",
   "autoBuyTitle": "Αυτόματη αγορά",
-  "autoBuyDescription": "Αγοράζετε αυτόματα Bitcoin κάθε φορά που καταθέτετε χρήματα στον λογαριασμό σας",
-  "autoBuyActivate": "Ενεργοποίηση αυτόματης αγοράς",
-  "autoBuyDeactivate": "Απενεργοποίηση αυτόματης αγοράς",
-  "autoBuyCancelTitle": "Ακύρωση αυτόματης αγοράς;",
-  "autoBuyCancelMessage": "Την επόμενη φορά που θα χρηματοδοτήσετε τον λογαριασμό σας δεν θα αγοράσετε αυτόματα Bitcoin.",
-  "autoBuyDeactivateConfirm": "Ναι, απενεργοποίηση",
-  "autoBuyHowItWorks": "Πώς λειτουργεί",
-  "autoBuyConnectWallet": "Συνδέστε το Bitcoin, Lightning ή Liquid πορτοφόλι σας",
-  "autoBuyPurchaseCreated": "Κάθε φορά που χρηματοδοτείτε τον λογαριασμό σας Bull Bitcoin δημιουργείται αυτόματα μια αγορά Bitcoin.",
-  "autoBuyBitcoinSent": "Το Bitcoin αποστέλλεται απευθείας στο δικό σας πορτοφόλι.",
+  "autoBuyDescription": "Αγόρασε bitcoin σε κάθε κατάθεση",
+  "autoBuyStepDeposit": "Κατάθεσε χρήματα",
+  "autoBuyStepDepositCaption": "Με όποια μέθοδο ήδη χρησιμοποιείς",
+  "autoBuyStepBuy": "Αγοράζουμε bitcoin αμέσως",
+  "autoBuyStepBuyCaption": "Με ολόκληρο το ποσό",
+  "autoBuyStepSend": "Πηγαίνει στο προεπιλεγμένο πορτοφόλι σου",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning ή Liquid",
+  "autoBuyAcceptTerms": "Συνεχίζοντας αποδέχεσαι τους {terms}.",
+  "exchangeTermsLink": "όρους",
+  "autoBuyReadyTitle": "Έτοιμο για ενεργοποίηση",
+  "autoBuyWhen": "Πότε",
+  "autoBuyEveryDeposit": "Σε κάθε κατάθεση",
+  "autoBuyRailDefault": "{rail} · προεπιλογή",
+  "autoBuyAddress": "Διεύθυνση",
+  "autoBuyTurnOn": "Ενεργοποίηση αυτόματης αγοράς",
+  "autoBuyKeepIt": "Διατήρηση",
+  "autoBuyCancelTitle": "Απενεργοποίηση αυτόματης αγοράς;",
+  "autoBuyCancelMessage": "Οι νέες καταθέσεις θα μένουν στο υπόλοιπό σου ως μετρητά.",
+  "autoBuyDeactivateConfirm": "Απενεργοποίηση",
   "autoBuyRiskDisclaimer": "Η εκτέλεση της εντολής δεν είναι εγγυημένη. Καθυστερήσεις ή μεταβολές της τιμής μεταξύ της κατάθεσης και της αγοράς μπορούν να αλλάξουν την πραγματική ισοτιμία.",
-  "autoBuyGetStarted": "Ξεκινήστε με την αυτόματη αγορά",
-  "autoBuyConfirmTitle": "Επιβεβαίωση αυτόματης αγοράς",
-  "autoBuyInfoMessage": "Κάθε ποσό που προστίθεται στον λογαριασμό σας θα μετατρέπεται σε Bitcoin με την τρέχουσα συναλλαγματική ισοτιμία και θα αποστέλλεται στο πορτοφόλι σας.",
+  "autoBuyGetStarted": "Ξεκίνα",
   "autoBuyUpdateError": "Δεν ήταν δυνατή η ενημέρωση της αυτόματης αγοράς. Δοκιμάστε ξανά αργότερα.",
   "exchangeAuthLoginFailedMessage": "Ένα λάθος συνέβη, παρακαλώ προσπαθήστε να συνδεθείτε ξανά.",
   "exchangeAuthLoginFailedOkButton": "ΕΝΤΆΞΕΙ",
   "exchangeAuthLoginFailedTitle": "Εμπορία",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "Liquid Network",
-  "exchangeDcaNetworkBitcoin": "Bitcoin Network",
   "exchangeDcaCancelDialogCancelButton": "Ακύρωση",
   "exchangeDcaCancelDialogConfirmButton": "Ναι, απενεργοποιημένη",
   "exchangeDcaCancelDialogMessage": "Το επαναλαμβανόμενο σχέδιο αγοράς Bitcoin θα σταματήσει και οι προγραμματισμένες αγορές θα τελειώσουν. Για να επανεκκινήσετε, θα πρέπει να δημιουργήσετε ένα νέο σχέδιο.",
-  "exchangeDcaFrequencyDay": "μέρα",
   "exchangeKycCardSubtitle": "Για να αφαιρέσετε τα όρια συναλλαγών",
-  "exchangeDcaFrequencyWeek": "εβδομάδα",
-  "exchangeDcaNetworkLightning": "Δίκτυο Lightning Network",
   "exchangeKycLevelLimited": "Limited",
   "exchangeKycLevelLight": "Φως",
-  "exchangeDcaFrequencyHour": "ώρα",
   "exchangeKycCardTitle": "Πλήρης σας KYC",
   "exchangeDcaCancelDialogTitle": "Ακυρώστε Bitcoin Recurring Buy?",
   "transactionHistoryTitle": "Ιστορικό συναλλαγών",
-  "exchangeDcaSummaryMessage": "Αγοράζετε {amount} κάθε {frequency} μέσω {network}, εφόσον υπάρχουν κεφάλαια στον λογαριασμό σας.",
-  "exchangeDcaFrequencyMonth": "μήνα",
   "settingsScreenTitle": "Ρυθμίσεις",
-  "exchangeDcaHideSettings": "Κρυμμένες ρυθμίσεις",
-  "exchangeDcaViewSettings": "Ρυθμίσεις προβολής",
-  "exchangeDcaUnableToGetConfig": "Δεν είναι σε θέση να πάρει τη διαμόρφωση DCA",
-  "exchangeDcaActivateTitle": "Ενεργοποίηση Recuring Buy",
   "exchangeHomeDepositButton": "Προκαταβολή",
   "exchangeHomeWithdrawButton": "Withdraw",
-  "exchangeDcaDeactivateTitle": "Απενεργοποιήστε το Recuring Buy",
+  "exchangeHomeBalanceLabel": "Υπόλοιπο ανταλλακτηρίου",
+  "autoBuyHomeCaption": "Αγοράζει σε κάθε κατάθεση",
+  "limitOrdersNoneOpen": "Καμία ανοιχτή",
+  "limitOrdersOpenCount": "{count} ανοιχτές",
+  "exchangeHomeOpen": "Άνοιγμα",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountUserNumber": "Χρήστης {number}",
+  "exchangeAccountVerified": "Επαληθευμένος",
+  "exchangeLogOut": "Αποσύνδεση",
+  "exchangeLogOutTitle": "Αποσύνδεση από το ανταλλακτήριο;",
   "homeActionBuy": "Αγορά",
   "homeActionSell": "Πώληση",
   "homeActionPay": "Πληρωμή",
   "homeActionTransfer": "Ανταλλαγή",
   "recipientsSearchHint": "Παραλήπτες αναζήτησης με όνομα ή ετικέτα",
   "recipientsScreenTitle": "Επιλογή παραλήπτη",
-  "recipientsScreenSubtitle": "Σε ποιον πληρώνεις;",
+  "recipientsDetailTitle": "Παραλήπτης",
+  "recipientsShowDetails": "Στοιχεία παραλήπτη",
   "recipientsTabNew": "Νέος παραλήπτης",
-  "recipientsTabList": "Οι παραλήπτες fiat μου",
   "recipientsPayoutMethod": "Μέθοδος πληρωμής",
-  "recipientsFilterByJurisdiction": "Φιλτράρισμα ανά δικαιοδοσία:",
+  "recipientsMethod": "Μέθοδος",
+  "recipientsChooseMethod": "Επίλεξε μέθοδο",
   "recipientsListEmpty": "Δεν βρέθηκαν παραλήπτες.",
   "recipientsContinue": "Συνέχεια",
   "recipientsJurisdictionAll": "Όλες οι δικαιοδοσίες",
+  "recipientsFilterAll": "Όλα",
   "recipientsJurisdictionCanada": "🇨🇦 Καναδάς",
   "recipientsJurisdictionEurope": "🇪🇺 Ευρώπη (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Μεξικό",
@@ -384,9 +368,9 @@
   "recipientsFieldDocumentNumberHint": "Εισαγάγετε τον αριθμό ταυτότητας του παραλήπτη",
   "recipientsFieldOwnerName": "Όνομα κατόχου",
   "recipientsFieldOwnerNameHint": "Εισαγάγετε το όνομα του κατόχου",
-  "recipientsAccountOwnerQuestion": "Σε ποιον ανήκει αυτός ο λογαριασμός;",
-  "recipientsAccountOwnerMine": "Είναι ο λογαριασμός μου",
-  "recipientsAccountOwnerSomeoneElse": "Είναι ο λογαριασμός κάποιου άλλου",
+  "recipientsAccountOwnerQuestion": "Σε ποιον ανήκει ο λογαριασμός;",
+  "recipientsAccountOwnerMine": "Δικός μου",
+  "recipientsAccountOwnerSomeoneElse": "Κάποιου άλλου",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "Εισαγάγετε το IBAN",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +480,6 @@
   "recipientsFieldBankAccountIban": "Αριθμός τραπεζικού λογαριασμού (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "Οι αναλήψεις εμφανίζονται ως μεταφορά στον εαυτό σας με το όνομα του λογαριασμού σας",
   "withdrawAmountContinue": "Συνεχίστε να συνεχίζετε",
-  "withdrawConfirmTitle": "Επιβεβαίωση απόσυρσης",
-  "withdrawConfirmAmount": "Ποσο Ποσό Ποσο",
   "withdrawConfirmButton": "Επιβεβαίωση απόσυρσης",
   "withdrawAmountTitle": "Mdraw fiat",
   "withdrawConfirmRecipientName": "Μαθητές όνομα",
@@ -510,27 +492,24 @@
   "withdrawInteracSecurityAnswerLengthError": "Η απάντηση ασφαλείας πρέπει να έχει 3–40 χαρακτήρες",
   "withdrawInteracSecurityAnswerFormatError": "Χρησιμοποιήστε γράμματα, αριθμούς ή παύλες χωρίς κενά",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "Νέα εντολή ορίου",
+  "limitOrdersMaximumActiveHint": "Έως πέντε ενεργές εντολές. Ακύρωσε μία για να δημιουργήσεις άλλη.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "Ακύρωση όλων των ενεργών εντολών;",
+  "limitOrdersCancelAllMessage": "Είναι οριστικό: καμία δεν θα εκτελεστεί.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "Κατάσταση",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "Ακύρωση εντολής",
+  "limitOrderCancelTitle": "Ακύρωση αυτής της εντολής;",
+  "limitOrderCancelMessage": "Είναι οριστικό: η εντολή δεν θα εκτελεστεί.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -571,17 +550,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "Παίρνεις",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "Πορτοφόλι πληρωμής",
   "buyPayoutMethodLiquid": "L-BTC στο Liquid",
   "buyPayoutMethodBitcoin": "BTC στην αλυσίδα Bitcoin",
-  "buyConfirmPayoutMethod": "Μέθοδος πληρωμής",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "Υγρό",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -590,7 +560,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "Συνεχίστε να συνεχίζετε",
+  "dcaWalletSelectionContinueButton": "Επόμενο",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -598,27 +568,15 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaConfirmPaymentMethod": "Μέθοδος πληρωμής",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "Bitcoin Price",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "Εκτιμώμενη τιμή χρέωσης",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "Εισαγάγετε ποσό",
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "buyInputContinue": "Συνεχίστε να συνεχίζετε",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -636,6 +594,8 @@
     }
   },
   "buyAccelerateTransaction": "Επιτυχημένη συναλλαγή",
+  "buyAccelerateHeadline": "Πάρ' τα πιο γρήγορα",
+  "buyAcceleratedMessage": "Τα bitcoin σου είναι καθ' οδόν. Συνήθως επιβεβαιώνονται σε περίπου 10 λεπτά.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -646,10 +606,6 @@
   "buyInputTitle": "Αγοράστε Bitcoin Bitcoin",
   "@buyInputTitle": {
     "description": "AppBar title for buy input screen"
-  },
-  "buySelectWallet": "Επιλέξτε πορτοφόλι",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyInputKycPending": "Εκκρεμής Επαλήθευση Ταυτότητας KYC",
   "@buyInputKycPending": {
@@ -671,33 +627,12 @@
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
   },
-  "dcaSelectFrequencyLabel": "Επιλέξτε συχνότητα",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
-  },
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "dcaConfirmPaymentBalance": "{currency} ισορροπία",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "buyInputCompleteKyc": "Πλήρης KYC",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
-  },
-  "dcaConfirmFrequency": "Συχνότητα συχνότητας",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmOrderType": "Τύπος τύπου παραγγελίας",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
   },
   "buyWaitForFreeWithdrawal": "Περιμένετε δωρεάν απόσυρση",
   "@buyWaitForFreeWithdrawal": {
@@ -731,7 +666,7 @@
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
   },
-  "dcaConfirmFrequencyDaily": "Κάθε μέρα",
+  "dcaConfirmFrequencyDaily": "Ημερήσια",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
@@ -747,21 +682,13 @@
   "@dcaConfirmNetwork": {
     "description": "Field label for network"
   },
-  "dcaConfirmTitle": "Επιβεβαίωση Αγοράστε αγορά αγορά",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaSetupContinue": "Συνεχίστε να συνεχίζετε",
+  "dcaSetupContinue": "Επόμενο",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
   "buyConfirmYouPay": "Πληρώνετε",
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
-  },
-  "dcaSelectWalletTypeLabel": "Επιλέξτε Bitcoin Wallet Type",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
   },
   "buyInputInsufficientBalance": "Ανεπαρκή ισορροπία",
   "@buyInputInsufficientBalance": {
@@ -771,11 +698,7 @@
   "@buyInputInsufficientBalanceMessage": {
     "description": "Insufficient balance message"
   },
-  "dcaConfirmAmount": "Ποσο Ποσό Ποσο",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmFrequencyWeekly": "Κάθε εβδομάδα",
+  "dcaConfirmFrequencyWeekly": "Εβδομαδιαία",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -791,11 +714,7 @@
   "@dcaSetupInsufficientBalanceMessage": {
     "description": "Insufficient balance error message"
   },
-  "dcaConfirmAutoMessage": "Οι παραγγελίες αγοράς θα τοποθετηθούν αυτόματα ανά αυτές τις ρυθμίσεις. Μπορείτε να τα απενεργοποιήσετε οποιαδήποτε στιγμή.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLightning": "Lightning Network (LN)",
+  "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
@@ -806,19 +725,11 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaSetupScheduleMessage": "Οι αγορές Bitcoin θα τοποθετηθούν αυτόματα ανά αυτό το πρόγραμμα.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
-  "dcaConfirmContinue": "Συνεχίστε να συνεχίζετε",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
-  },
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "dcaConfirmFrequencyHourly": "Κάθε ώρα",
+  "dcaConfirmFrequencyHourly": "Ωριαία",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
@@ -826,17 +737,9 @@
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
   },
-  "buyPaymentMethod": "Μέθοδος πληρωμής",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "dcaConfirmFrequencyMonthly": "Κάθε μήνα",
+  "dcaConfirmFrequencyMonthly": "Μηνιαία",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "buyBitcoinSent": "Bitcoin αποστέλλεται!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
   },
   "dcaUseDefaultLightningAddress": "Χρησιμοποιήστε την προεπιλεγμένη διεύθυνση Lightning μου.",
   "@dcaUseDefaultLightningAddress": {
@@ -846,15 +749,7 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "buyConfirmExpress": "Επιβεβαίωση",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "Recuring buy",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaWalletTypeLiquid": "Liquid (LBTC)",
+  "dcaWalletTypeLiquid": "Υγρό",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -862,65 +757,24 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "dcaChooseWalletTitle": "Επιλέξτε Bitcoin Wallet",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
-  "dcaSuccessMessageHourly": "Θα αγοράζετε {amount} κάθε ώρα",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaNetworkValidationError": "Επιλέξτε ένα δίκτυο",
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaSuccessMessageMonthly": "Θα αγοράζετε {amount} κάθε μήνα",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "dcaEnterLightningAddressLabel": "Εισάγετε διεύθυνση Lightning",
   "@dcaEnterLightningAddressLabel": {
     "description": "Label for Lightning address text input field"
   },
-  "dcaWalletSelectionDescription": "Οι αγορές Bitcoin θα τοποθετηθούν αυτόματα ανά αυτό το πρόγραμμα.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
-  },
-  "dcaSuccessMessageDaily": "Θα αγοράσετε {amount} κάθε μέρα",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSuccessTitle": "Το Recuring Buy είναι Active!",
+  "dcaSuccessTitle": "Η επαναλαμβανόμενη αγορά είναι ενεργή",
+  "dcaSuccessSummary": "{amount} σε bitcoin {frequency}, στο {network}.",
+  "dcaFromBalance": "από {balance}",
+  "dcaChooseCurrency": "Διάλεξε νόμισμα",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaBackToHomeButton": "Επιστροφή στο σπίτι",
+  "dcaBackToHomeButton": "Πίσω στο ανταλλακτήριο",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
-  },
-  "dcaSuccessMessageWeekly": "Θα αγοράζετε {amount} κάθε εβδομάδα",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -965,17 +819,9 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "sellShowQrCode": "Show QR code",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellSecureBitcoinWallet": "Secure Bitcoin πορτοφόλι",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payShowQrCode": "Show QR code",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "paySinpeOrigen": "Προέλευση προέλευσης",
   "@paySinpeOrigen": {
@@ -988,10 +834,6 @@
   "sellCadBalance": "CAD CAD CAD CAD ισορροπία ισορροπία",
   "@sellCadBalance": {
     "description": "Display text for CAD balance payout method"
-  },
-  "sellPriceWillRefreshIn": "Η τιμή θα ανανεωθεί ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "ARS Balance",
   "@sellArsBalance": {
@@ -1029,26 +871,20 @@
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
   },
-  "sellFromAnotherWallet": "Πουλήστε από ένα άλλο πορτοφόλι Bitcoin",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "payFeePriority": "Προτεραιότητα",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
   "payTitle": "Pay",
-  "payPaymentDescription": "Περιγραφή πληρωμής",
+  "payToRecipient": "Πληρωμή σε {name}",
+  "payMessageOptional": "Μήνυμα προς τον παραλήπτη (προαιρετικό)",
+  "payNext": "Επόμενο",
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
   "sellQrCode": "QR Code",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "payContinue": "Συνεχίστε να συνεχίζετε",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "Replace-by-fee ενεργοποιημένη",
   "@payRbfActivated": {
@@ -1082,10 +918,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellPayoutAmount": "Ποσό πληρωμής",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "sellWhichWalletQuestion": "Ποιο πορτοφόλι θέλετε να πουλήσετε από?",
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
@@ -1108,10 +940,6 @@
   "paySelectCoinsManually": "Επιλέξτε νομίσματα",
   "@paySelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "payPriceRefreshIn": "Η τιμή θα ανανεωθεί ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellExchangeRate": "Συναλλαγματική ισοτιμία",
   "@sellExchangeRate": {
@@ -1207,7 +1035,6 @@
   "sellErrorFeesUnavailable": "Τα τέλη δικτύου δεν φορτώθηκαν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "sellPayoutBalance": "Προσθήκη στο υπόλοιπο του λογαριασμού μου",
-  "sellPayoutTitle": "Επιλογή παραλήπτη",
   "broadcastSignedTxErrorOutcomeUnknown": "Δεν μπορέσαμε να επιβεβαιώσουμε ότι η συναλλαγή σας μεταδόθηκε. Ελέγξτε σε έναν block explorer πριν δοκιμάσετε ξανά.",
   "sendSelectedUtxosInsufficient": "Το επιλεγμένο utxos δεν καλύπτει απαιτούμενο ποσό",
   "@sendSelectedUtxosInsufficient": {
@@ -1247,66 +1074,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "Αγόρασε όταν το bitcoin πέσει στα",
+  "limitOrdersDiscount": "κάτω από τη σημερινή τιμή",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "Εντολή ορίου",
+  "limitOrdersConfirm": "Υποβολή εντολής",
+  "limitOrdersCreatedTitle": "Η εντολή ορίου υποβλήθηκε",
+  "limitOrdersCreatedMessage": "Αγοράζει bitcoin αξίας {amount} όταν η τιμή δείκτη φτάσει τα {price}.",
+  "limitOrdersBackToExchange": "Πίσω στο ανταλλακτήριο",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "Ανεπαρκή ισορροπία",
   "limitOrdersInsufficientBalanceMessage": "Δεν έχετε αρκετή ισορροπία για να δημιουργήσετε αυτή την παραγγελία.",
   "limitOrdersFundAccount": "Χρηματοδότηση του λογαριασμού σας",
-  "exchangeLandingRecommendedExchange": "Προτεινόμενο Bitcoin Exchange",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• • · Chat με την υποστήριξη πελατών",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
-  "exchangeFeatureSelfCustody": "• Αγοράστε Bitcoin απευθείας στην αυτο-κατηγορία",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "Συνδεθείτε το λογαριασμό ανταλλαγής Bitcoin σας",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "• Πώληση Bitcoin, πληρώνεται με Bitcoin",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
-  "exchangeFeatureBankTransfers": "• • · Στείλε τραπεζικές μεταφορές και λογαριασμούς πληρωμών",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeFeatureDcaOrders": "DCA, εντολές περιορισμού και αυτόματη αγορά",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureUnifiedHistory": "• Απροσδιόριστη ιστορία συναλλαγών",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "Οι υπηρεσίες ανταλλαγής Cryptocurrency δεν είναι διαθέσιμες στην εφαρμογή κινητών τηλεφώνων Bull Bitcoin.",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1319,16 +1103,10 @@
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
   },
-  "exchangeGoToWebsiteButton": "Go to Bull Bitcoin ανταλλακτήρια",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
   "exchangeErrorSigningOut": "Δεν ήταν δυνατή η πλήρης αποσύνδεσή σας. Παρακαλώ δοκιμάστε ξανά.",
   "exchangeErrorLoadingAnnouncements": "Δεν ήταν δυνατή η φόρτωση των ανακοινώσεων.",
   "exchangeErrorRequestingAccountDeletion": "Δεν ήταν δυνατή η αποστολή του αιτήματος διαγραφής του λογαριασμού σας. Παρακαλώ δοκιμάστε ξανά.",
   "exchangeFileUploadStatusUnknown": "Άγνωστη κατάσταση",
-  "exchangeSupportChatAttachFileTooltip": "Επισύναψη αρχείου",
-  "exchangeSupportChatAttachLogsTooltip": "Επισύναψη αρχείων καταγραφής",
   "exchangeSupportChatSendTooltip": "Αποστολή μηνύματος",
   "exchangeSupportChatLogDraft": "Ορίστε τα αρχεία καταγραφής μου",
   "exchangeSupportChatLoadOlder": "Φόρτωση παλαιότερων μηνυμάτων",
@@ -1372,7 +1150,7 @@
   "dcaUseDefaultLiquidWallet": "Χρήση του προεπιλεγμένου πορτοφολιού Liquid μου",
   "dcaNoDefaultBitcoinWallet": "Δεν έχετε προεπιλεγμένο πορτοφόλι Bitcoin στον λογαριασμό σας Bull Bitcoin. Ορίστε ένα ή εισαγάγετε μια διεύθυνση Bitcoin παρακάτω.",
   "dcaNoDefaultLiquidWallet": "Δεν έχετε προεπιλεγμένο πορτοφόλι Liquid στον λογαριασμό σας Bull Bitcoin. Ορίστε ένα ή εισαγάγετε μια διεύθυνση Liquid παρακάτω.",
-  "dcaManageDefaultWallets": "Ορισμός προεπιλεγμένων πορτοφολιών",
+  "dcaManageDefaultWallets": "Αλλαγή προεπιλεγμένων πορτοφολιών",
   "dcaEnterBitcoinAddressLabel": "Εισαγάγετε διεύθυνση Bitcoin",
   "dcaEnterLiquidAddressLabel": "Εισαγάγετε διεύθυνση Liquid",
   "dcaConfirmPayoutAddress": "Διεύθυνση λήψης",
@@ -1430,7 +1208,7 @@
   "buyPayoutFailed": "Το ανταλλακτήριο δεν μπόρεσε να ολοκληρώσει αυτή την πληρωμή. Ανοίξτε τις λεπτομέρειες της εντολής ή επικοινωνήστε με την υποστήριξη.",
   "buyPayoutStillPending": "Η πληρωμή σας είναι ακόμα καθ' οδόν. Μπορείτε να την παρακολουθήσετε στις λεπτομέρειες της εντολής.",
   "limitOrdersOverBalanceWarning": "Αυτό υπερβαίνει το διαθέσιμο υπόλοιπό σας. Όταν εκτελεστεί η εντολή, αγοράζει με ό,τι υπάρχει τότε στο υπόλοιπό σας.",
-  "autoBuyAlreadyActive": "Η αυτόματη αγορά είναι ήδη ενεργή στον λογαριασμό σας.",
+  "autoBuyAlreadyActive": "Η αυτόματη αγορά είναι ήδη ενεργή.",
   "recipientsValidationEmailInvalid": "Εισαγάγετε μια έγκυρη διεύθυνση email",
   "recipientsValidationClabeLength": "Ένα CLABE έχει 18 ψηφία",
   "recipientsValidationClabeCheckDigit": "Αυτό το CLABE δεν είναι έγκυρο. Ελέγξτε τον αριθμό",
@@ -1440,6 +1218,7 @@
   "recipientsErrorCheckFields": "Ορισμένα στοιχεία δεν έγιναν δεκτά. Ελέγξτε τα επισημασμένα πεδία παραπάνω.",
   "recipientsErrorFieldsRefused": "Ορισμένα στοιχεία δεν έγιναν δεκτά: {fields}",
   "exchangeAmountSwitchUnit": "Εισάγετε το ποσό σε {unit}",
+  "exchangeShowAmountIn": "Εμφάνιση σε {unit}",
   "sellFromExternalWallet": "{network} (άλλο πορτοφόλι)",
   "sellMaxUnavailable": "Δεν ήταν δυνατός ο υπολογισμός του μέγιστου ποσού αυτού του πορτοφολιού. Εισάγετε ένα ποσό.",
   "detailsDate": "Ημερομηνία",
@@ -1451,10 +1230,8 @@
   "detailsBillPayment": "Πληρωμή λογαριασμού",
   "detailsWithdrawal": "Ανάληψη",
   "detailsLimitOrder": "Εντολή με όριο",
-  "detailsRequestedAmount": "Ζητούμενο ποσό",
   "detailsAskAboutOrder": "Ρωτήστε για αυτή την εντολή",
   "detailsLoading": "Φόρτωση",
-  "detailsPayBill": "Πληρώστε τον λογαριασμό",
   "detailsShare": "Κοινοποίηση",
   "detailsViewInExplorer": "Προβολή στον εξερευνητή",
   "sendReviewFees": "Χρεώσεις",
@@ -1463,5 +1240,70 @@
   "exchangeSettingsPaymentsGroup": "Πληρωμές",
   "exchangeSettingsSecuritySubtitle": "Κωδικός πρόσβασης και 2FA στο bullbitcoin.com",
   "exchangeSettingsPreferencesSubtitle": "Γλώσσα, νόμισμα, email",
-  "exchangeAccessCredentialUnreadable": "Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σου στο ανταλλακτήριο. Δοκίμασε ξανά ή επανάφερε την πρόσβαση."
+  "exchangeAccessCredentialUnreadable": "Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σου στο ανταλλακτήριο. Δοκίμασε ξανά ή επανάφερε την πρόσβαση.",
+  "exchangeLandingHeadline": "Αγόρασε\nΠούλησε\nΠλήρωσε λογαριασμούς",
+  "exchangeLandingSubline": "Το bitcoin πηγαίνει κατευθείαν στο πορτοφόλι σου.",
+  "exchangeLandingSignIn": "Σύνδεση",
+  "exchangeWebsiteOnlyHeadline": "Bull\nανταλλακτήριο",
+  "exchangeWebsiteOnlyCaption": "Αγόρασε, πούλησε και πλήρωσε στον ιστότοπο της Bull Bitcoin. Το πορτοφόλι σου μένει εδώ.",
+  "exchangeWebsiteOnlyButton": "Μετάβαση στον ιστότοπο",
+  "exchangeBuyTitle": "Αγορά",
+  "exchangeSellTitle": "Πώληση",
+  "exchangePayWith": "Πληρωμή με",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} συν τέλος δικτύου",
+  "exchangeSendTo": "Αποστολή σε",
+  "exchangeSellFrom": "Από",
+  "exchangeGetPaidIn": "Πληρωμή σε",
+  "exchangeReviewButton": "Έλεγχος",
+  "exchangeBalanceOf": "Υπόλοιπο {currency}",
+  "exchangeReviewFor": "για {amount}",
+  "exchangePriceHeldFor": "Η τιμή ισχύει για ",
+  "exchangeYouSend": "Στέλνεις",
+  "exchangeSendAndSell": "Αποστολή & πώληση",
+  "exchangePayAmount": "Πλήρωσε {amount}",
+  "exchangeWithdrawTitle": "Ανάληψη",
+  "exchangeAmountOf": "από {balance}",
+  "exchangeWithdrawToBank": "στην τράπεζά σου",
+  "exchangeWithdrawAmount": "Ανάληψη {amount}",
+  "exchangeRecurringBuyTitle": "Επαναλαμβανόμενη αγορά",
+  "exchangeRecurringBuyCaption": "Οι αγορές γίνονται αυτόματα. Μπορείς να την απενεργοποιήσεις οποτεδήποτε.",
+  "exchangeRecurringBuyStart": "Έναρξη επαναλαμβανόμενης αγοράς",
+  "exchangeHowOften": "Πόσο συχνά",
+  "exchangeEveryHour": "κάθε ώρα",
+  "exchangeEveryDay": "κάθε μέρα",
+  "exchangeEveryWeek": "κάθε εβδομάδα",
+  "exchangeEveryMonth": "κάθε μήνα",
+  "exchangeYourWallets": "Τα πορτοφόλια σου",
+  "exchangeAnotherWallet": "Άλλο πορτοφόλι",
+  "exchangeYourBalance": "Το υπόλοιπό σου",
+  "exchangeSomeoneElse": "Κάποιος άλλος",
+  "exchangeSendBitcoinTo": "Αποστολή bitcoin σε",
+  "exchangeYourDefault": "Προεπιλογή · {address}",
+  "limitOrdersDiscountLess": "Πιο κοντά στη σημερινή τιμή",
+  "limitOrdersDiscountMore": "Πιο χαμηλά από τη σημερινή τιμή",
+  "limitOrdersTargetCaption": "Χαμηλότερος στόχος, λιγότερες πιθανότητες εκτέλεσης. Η εντολή σου περιμένει μέχρι η τιμή να φτάσει εκεί.",
+  "limitOrdersReviewFor": "για {amount} όταν ο δείκτης φτάσει τα {price}",
+  "limitOrdersViewOrder": "Λεπτομέρειες εντολής",
+  "limitOrdersYourPrice": "Η τιμή σου",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "Ανοιχτή μέχρι",
+  "limitOrdersOpenUntilValue": "Εκτέλεση, ακύρωση ή λήξη",
+  "limitOrdersYourPriceCaption": "Η τιμή σου είναι η τιμή δείκτη συν το spread του λογαριασμού σου.",
+  "limitOrdersAcceptTerms": "Υποβάλλοντάς την αποδέχεσαι τους {terms}.",
+  "limitOrdersWaiting": "Αναμονή για την τιμή",
+  "limitOrderTechnicalDetails": "Τεχνικές λεπτομέρειες",
+  "limitOrderKeepIt": "Κράτησέ την",
+  "limitOrdersKeepThem": "Κράτησέ τες",
+  "limitOrdersNow": "Τώρα {price}",
+  "exchangeDepositTitle": "Κατάθεση",
+  "exchangeDepositHow": "Πώς θέλεις να πληρώσεις;",
+  "exchangeSupportLoginHeadline": "Μίλα με άνθρωπο",
+  "recipientsCountry": "Χώρα",
+  "exchangeSupportChatAttachTooltip": "Επισύναψη",
+  "exchangeSupportChatAttachPhoto": "Επισύναψη φωτογραφίας",
+  "exchangeSupportChatAttachAppLogs": "Επισύναψη αρχείων καταγραφής εφαρμογής",
+  "exchangeSupportChatAttachAppLogsHint": "Βοηθά την υποστήριξη να βρει το πρόβλημα",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Επισύναψη αρχείου",
+  "exchangeSupportChatAttachmentTooLarge": "Το αρχείο είναι πολύ μεγάλο. Μέγιστο 10 MB."
 }

@@ -60,6 +60,7 @@ class RecipientFormContinueButton extends StatelessWidget {
             ),
           ),
         BullButton.primary(
+          uppercase: true,
           label: context.loc.recipientsContinue,
           onPressed:
               (isLoading ||

@@ -120,5 +120,30 @@
   "dragHintExchange": "Touch and hold an action to move it. Exchange holds up to 3 actions.",
   "@dragHintExchange": {
     "description": "Exchange shortcut customization: how to move actions."
+  },
+  "payCaption": "Bills, bank accounts, SINPE, e-Transfer",
+  "@payCaption": {
+    "description": "More sheet: what Pay does"
+  },
+  "sellCaption": "Bitcoin for cash",
+  "@sellCaption": {
+    "description": "More sheet: what Sell does"
+  },
+  "transferCaption": "Between your wallets",
+  "@transferCaption": {
+    "description": "More sheet: what Swap (transfer) does"
+  },
+  "exchangeCaption": "Balance, orders, recurring buy",
+  "@exchangeCaption": {
+    "description": "More sheet: what Exchange opens"
+  },
+  "newCount": "{count} new",
+  "@newCount": {
+    "description": "More sheet: pill with unread support messages",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

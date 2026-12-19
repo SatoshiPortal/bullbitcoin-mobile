@@ -15,7 +15,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // Same pin as the podspec. The xcframework is committed in the tag and
         // Package.resolved records the resolved revision.
-        .package(url: "https://github.com/tladesignz/IPtProxy.git", exact: "5.6.0"),
+        .package(url: "https://github.com/tladesignz/IPtProxy.git", exact: "5.10.0"),
     ],
     targets: [
         .target(

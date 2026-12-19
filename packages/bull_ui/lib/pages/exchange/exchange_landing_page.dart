@@ -1,144 +1,150 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show AppBar, BackButton, Image, Scaffold;
+    show Icon, Icons, IconButton, MaterialLocalizations, Offset, Transform;
 
-/// Resolved, translated content for the native exchange landing.
+/// Resolved, translated content for the signed-out exchange (`x-landing`).
 final class ExchangeLandingData {
-  final String brandName;
-  final String heading;
-  final List<String> benefits;
+  /// The wordmark; a line break keeps words together ("Pay bills").
+  final String headline;
+  final String subline;
   final String disclaimer;
   final String signInLabel;
 
   const ExchangeLandingData({
-    required this.brandName,
-    required this.heading,
-    required this.benefits,
+    required this.headline,
+    required this.subline,
     required this.disclaimer,
     required this.signInLabel,
   });
 }
 
-/// The native landing, without the app's exit policy or authentication route.
+/// The signed-out exchange (`x-landing`) on the brand launch layout, without
+/// the app's exit policy or authentication route.
 class ExchangeLandingPage extends StatelessWidget {
   final ExchangeLandingData data;
   final VoidCallback onSignIn;
+  final VoidCallback onCreateAccount;
   final VoidCallback onExit;
 
   const ExchangeLandingPage({
     required this.data,
     required this.onSignIn,
+    required this.onCreateAccount,
     required this.onExit,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: context.bull.background,
-    appBar: AppBar(
-      leading: BackButton(color: context.bull.onSurface, onPressed: onExit),
-    ),
-    extendBodyBehindAppBar: true,
-    body: Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                const Gap(32),
-                Center(
-                  child: Column(
-                    children: [
-                      const Image(
-                        image: BullBrandAssets.mark,
-                        width: 120,
-                        height: 120,
-                      ),
-                      const Gap(16),
-                      BullText(
-                        data.brandName,
-                        style: TextStyle(
-                          fontFamily: BullTypography.brandFamily,
-                          fontSize: 64, // Brand wordmark: match the landing layout, not a type role.
-                          color: context.bull.primary,
-                        ),
-                      ),
-                      const Gap(12),
-                      Semantics(
-                        header: true,
-                        child: BullText(
-                          data.heading,
-                          style: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: context.bull.onSurface,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Gap(32),
-                Container(
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: context.bull.surfaceContainer,
-                    border: Border.all(color: context.bull.outline, width: 0),
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (index, benefit) in data.benefits.indexed) ...[
-                        if (index > 0) const Gap(12),
-                        BullText(
-                          benefit,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: context.bull.onSurface,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const Gap(16),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: context.bull.warningContainer,
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                  ),
-                  child: BullText(
-                    data.disclaimer,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: context.bull.onSurface,
-                    ),
-                  ),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullLaunchShell(
+      logo: _LaunchBack(onExit: onExit),
+      headline: data.headline,
+      headlineSize: BullLaunchHeadlineSize.large,
+      subline: Text(data.subline),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullButton.primary(
+            label: data.signInLabel,
+            uppercase: true,
+            onPressed: onSignIn,
+          ),
+          const Gap(BullSpacing.sm),
+          BullButton.onDark(
+            label: BullUiLocalizations.of(context).exchangeLandingCreateAccount,
+            uppercase: true,
+            onPressed: onCreateAccount,
+          ),
+          const Gap(BullSpacing.sm),
+          Text(
+            data.disclaimer,
+            textAlign: TextAlign.center,
+            style: context.bullType.caption.copyWith(
+              color: colors.onPrimaryFixed.withValues(alpha: 0.65),
+              height: 1.4,
             ),
           ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(13, 8, 13, 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: BullButton.primary(
-                label: data.signInLabel,
-                onPressed: onSignIn,
-              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Resolved, translated content for the website-only exchange (`x-web`).
+final class ExchangeWebsiteOnlyData {
+  final String headline;
+  final String body;
+  final String caption;
+  final String openWebsiteLabel;
+
+  const ExchangeWebsiteOnlyData({
+    required this.headline,
+    required this.body,
+    required this.caption,
+    required this.openWebsiteLabel,
+  });
+}
+
+/// The exchange where the app offers no exchange services (`x-web`): the way
+/// to the website, and back to the wallet.
+class ExchangeWebsiteOnlyPage extends StatelessWidget {
+  final ExchangeWebsiteOnlyData data;
+  final VoidCallback onOpenWebsite;
+  final VoidCallback onExit;
+
+  const ExchangeWebsiteOnlyPage({
+    required this.data,
+    required this.onOpenWebsite,
+    required this.onExit,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullLaunchShell(
+      logo: _LaunchBack(onExit: onExit),
+      headline: data.headline,
+      headlineSize: BullLaunchHeadlineSize.medium,
+      subline: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(data.body),
+          const Gap(BullSpacing.sm),
+          Text(
+            data.caption,
+            style: context.bullType.caption.copyWith(
+              color: colors.onPrimaryFixed.withValues(alpha: 0.7),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
+      footer: BullButton.primary(
+        label: data.openWebsiteLabel,
+        uppercase: true,
+        iconData: Icons.open_in_new,
+        onPressed: onOpenWebsite,
+      ),
+    );
+  }
+}
+
+/// The way back to the wallet, light on the red pattern, with a 48 dp target.
+class _LaunchBack extends StatelessWidget {
+  final VoidCallback onExit;
+
+  const _LaunchBack({required this.onExit});
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    // The icon lines up with the wordmark; the target reaches past the edge.
+    offset: const Offset(-BullSpacing.sm, 0),
+    child: IconButton(
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      icon: Icon(Icons.arrow_back, color: context.bull.onPrimaryFixed),
+      onPressed: onExit,
     ),
   );
 }

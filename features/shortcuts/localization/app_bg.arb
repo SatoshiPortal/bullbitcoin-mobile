@@ -1,3 +1,8 @@
 {
-  "title": "Преки пътища"
+  "title": "Преки пътища",
+  "payCaption": "Сметки, банкови сметки, SINPE, e-Transfer",
+  "sellCaption": "Биткойн срещу пари",
+  "transferCaption": "Между твоите портфейли",
+  "exchangeCaption": "Баланс, поръчки, периодична покупка",
+  "newCount": "{count} нови"
 }

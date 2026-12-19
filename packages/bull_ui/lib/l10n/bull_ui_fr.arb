@@ -292,5 +292,12 @@
   "sendReviewSwapFeeExplanation": "Prélevés sur le montant envoyé : {debit} quittent {wallet}, la facture reçoit {amount}.",
   "sendReviewTotalFee": "Frais totaux",
   "amountHiddenSemantics": "Montant masqué",
+  "buyAccelerateTitle": "Accélérer",
+  "buyAccelerateMessage": "Ton paiement attend le prochain lot gratuit. Paie les frais de réseau pour l'envoyer maintenant.",
+  "exchangeAccountTitle": "Compte de l'exchange",
+  "exchangeDefaultWalletNotSet": "Non défini",
+  "exchangeDefaultWalletAdd": "Ajouter",
+  "exchangeLandingCreateAccount": "Créer un compte",
+  "exchangeKycRetry": "Réessayer",
   "broadcastSignedTxLede": "Collez ou scannez une PSBT signée ou une transaction brute depuis un autre appareil."
 }

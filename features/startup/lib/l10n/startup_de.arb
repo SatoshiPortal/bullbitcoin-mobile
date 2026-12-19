@@ -55,5 +55,6 @@
   "appInitErrorLogsSheetTitle": "Logs",
   "appInitErrorExportLogsButton": "Logs exportieren",
   "inventoryUnreadableExplanation": "Der Speicher mit deinen Wallets kann auf diesem Gerät nicht gelesen werden. Es wurde nichts gelöscht oder ersetzt.",
-  "inventoryUnreadableNextSteps": "Versuche es erneut oder kontaktiere den Support, bevor du die App deinstallierst oder etwas an diesem Telefon änderst."
+  "inventoryUnreadableNextSteps": "Versuche es erneut oder kontaktiere den Support, bevor du die App deinstallierst oder etwas an diesem Telefon änderst.",
+  "startupLanguageTitle": "Sprache"
 }

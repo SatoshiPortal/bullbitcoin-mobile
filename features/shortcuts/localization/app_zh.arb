@@ -1,3 +1,8 @@
 {
-  "title": "快捷方式"
+  "title": "快捷方式",
+  "payCaption": "账单、银行账户、SINPE、e-Transfer",
+  "sellCaption": "用比特币换现金",
+  "transferCaption": "在你的钱包之间",
+  "exchangeCaption": "余额、订单、定期购买",
+  "newCount": "{count} 条新消息"
 }

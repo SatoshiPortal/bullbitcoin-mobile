@@ -373,5 +373,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "تسريع",
+  "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
+  "exchangeAccountTitle": "حساب المنصة",
+  "exchangeDefaultWalletNotSet": "غير محدد",
+  "exchangeDefaultWalletAdd": "إضافة",
+  "exchangeLandingCreateAccount": "إنشاء حساب",
+  "exchangeKycRetry": "Retry",
   "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر."
 }

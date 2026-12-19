@@ -374,5 +374,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "तेज़ करें",
+  "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
+  "exchangeAccountTitle": "एक्सचेंज खाता",
+  "exchangeDefaultWalletNotSet": "सेट नहीं",
+  "exchangeDefaultWalletAdd": "जोड़ें",
+  "exchangeLandingCreateAccount": "खाता बनाएँ",
+  "exchangeKycRetry": "पुनः प्रयास करें",
   "broadcastSignedTxLede": "किसी दूसरे डिवाइस से हस्ताक्षरित PSBT या रॉ लेनदेन पेस्ट या स्कैन करें।"
 }

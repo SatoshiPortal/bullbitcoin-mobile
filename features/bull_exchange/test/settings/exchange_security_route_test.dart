@@ -5,6 +5,9 @@ import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -70,8 +73,7 @@ void main() {
       );
       expect(screen.securityUrl?.toString(), expected);
       final context = tester.element(find.byType(ExchangeSecurityView));
-      final button = find.widgetWithText(
-        BullButton,
+      final button = buttonLabeled(
         ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton,
       );
       expect(tester.widget<BullButton>(button).disabled, expected == null);

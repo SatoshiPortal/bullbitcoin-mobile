@@ -1,136 +1,100 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A DCA or Auto-Buy control on the Exchange dashboard.
+/// A Recurring buy or Auto-buy row on the Exchange dashboard (prototype
+/// `ex-dash` `.li.compact`): glyph, name, caption and its switch.
 class ExchangeDashboardToggleTile extends StatelessWidget {
   final String label;
+  final IconData icon;
+  final String? caption;
+
+  /// Shown under the row in the error colour, when a change failed.
+  final String? problem;
   final Widget control;
-  final Widget? titleDetails;
-  final Widget? subtitle;
-  final bool _labelOnControl;
+  final VoidCallback? _onTap;
+  final bool _isSwitch;
 
   ExchangeDashboardToggleTile({
     super.key,
     required this.label,
+    required this.icon,
+    this.caption,
+    this.problem,
     required bool value,
     required ValueChanged<bool>? onChanged,
-    this.titleDetails,
-    this.subtitle,
-  }) : _labelOnControl = true,
-       control = MergeSemantics(
-         child: Semantics(
-           label: label,
-           child: BullSwitch(value: value, onChanged: onChanged),
-         ),
-       );
+  }) : _isSwitch = true,
+       _onTap = onChanged == null ? null : (() => onChanged(!value)),
+       control = BullSwitch(value: value, onChanged: onChanged);
 
+  /// A row whose control is not a switch, such as a pending action.
   const ExchangeDashboardToggleTile.withControl({
     super.key,
     required this.label,
+    required this.icon,
+    this.caption,
+    this.problem,
     required this.control,
-    this.subtitle,
-  }) : titleDetails = null,
-       _labelOnControl = false;
+  }) : _isSwitch = false,
+       _onTap = null;
 
   @override
   Widget build(BuildContext context) {
-    final name = ExcludeSemantics(
-      excluding: _labelOnControl,
-      child: Text(label),
+    Widget row = BullListRow(
+      title: label,
+      subtitle: caption,
+      icon: icon,
+      density: BullListRowDensity.compact,
+      trailing: control,
+      onTap: _onTap,
     );
-    final details = titleDetails;
-    return ListTile(
-      title: Row(
-        children: [
-          Expanded(
-            child: details == null
-                ? name
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [name, details],
-                  ),
+    // The whole row is the switch: one node carries its name, caption and
+    // state, and tapping anywhere on it toggles.
+    if (_isSwitch) row = MergeSemantics(child: row);
+    final problem = this.problem;
+    if (problem == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: BullSpacing.xs),
+          child: Text(
+            problem,
+            style: context.bullType.caption.copyWith(color: context.bull.error),
           ),
-          control,
-        ],
-      ),
-      subtitle: subtitle,
+        ),
+      ],
     );
   }
 }
 
-/// The limit-orders container and its entry point when no orders are active.
-class ExchangeLimitOrdersCard extends StatelessWidget {
-  final Widget _content;
-
-  ExchangeLimitOrdersCard({super.key, required Widget content})
-    : _content = Padding(
-        key: content.key,
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: content,
-      );
-
-  ExchangeLimitOrdersCard.empty({
-    super.key,
-    required String title,
-    required VoidCallback onCreate,
-  }) : _content = _EmptyLimitOrdersRow(
-         key: const ValueKey('inactive'),
-         title: title,
-         onCreate: onCreate,
-       );
-
-  @override
-  Widget build(BuildContext context) => BullBorderedTile(
-    padding: EdgeInsets.zero,
-    backgroundColor: context.bull.surface,
-    child: AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      child: _content,
-    ),
-  );
-}
-
-class _EmptyLimitOrdersRow extends StatelessWidget {
+/// The Limit orders row on the Exchange dashboard (prototype `ex-dash`): how
+/// many are open, and a chevron to them.
+class ExchangeLimitOrdersRow extends StatelessWidget {
   final String title;
-  final VoidCallback onCreate;
+  final String? caption;
+  final VoidCallback? onTap;
 
-  const _EmptyLimitOrdersRow({
+  /// Replaces the chevron, for example with Retry when loading failed.
+  final Widget? trailing;
+
+  const ExchangeLimitOrdersRow({
     super.key,
     required this.title,
-    required this.onCreate,
+    this.caption,
+    this.onTap,
+    this.trailing,
   });
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onCreate,
-        // The padding enlarges the tap target without enlarging the ink.
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.md),
-          child: InkWell(
-            excludeFromSemantics: true,
-            onTap: onCreate,
-            child: Row(
-              children: [
-                const Icon(Icons.multiline_chart),
-                const Gap(BullSpacing.sm),
-                Expanded(
-                  child: BullText(
-                    title,
-                    role: BullTextRole.body,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => BullListRow(
+    title: title,
+    subtitle: caption,
+    icon: BullIcons.showChart,
+    density: BullListRowDensity.compact,
+    trailing: trailing,
+    showChevron: trailing == null,
+    onTap: onTap,
   );
 }

@@ -22,7 +22,7 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountHero, BullAmountSign, BullDetailsTableItem, bullSignedAmount;
+    show BullAmountHero, BullAmountSign, BullDetailsTableItem;
 import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
@@ -379,33 +379,29 @@ List<Page<void>> sellPagesFor(
           _orderKey,
           Builder(
             builder: (context) => QuoteReviewView(
-              title: context.loc.sellTitle,
-              rows: [
-                (
-                  context.loc.sellPayoutAmount,
-                  bullSignedAmount(
-                    exchangeDetailsFiat(
-                      context,
-                      quoted.order.payoutAmount,
-                      quoted.order.payoutCurrency,
-                    ),
-                    BullAmountSign.credit,
-                  ),
-                ),
-              ],
+              title: context.loc.exchangeSellTitle,
+              rows: const [],
               orderReference: quoted.order.orderNumber.toString(),
+              // Prototype `ex-sell-pay`: what the sale pays, for the bitcoin
+              // sent.
               hero: BullAmountHero(
-                amount: exchangeDetailsBitcoin(
+                amount: exchangeDetailsFiat(
                   context,
-                  quoted.order.payinAmount,
-                  unit: unit,
+                  quoted.order.payoutAmount,
+                  quoted.order.payoutCurrency,
                 ),
-                unit: unit.code.toUpperCase(),
-                status: context.loc.detailsRequestedAmount,
-                sign: BullAmountSign.debit,
+                unit: null,
+                fiat: context.loc.exchangeReviewFor(
+                  '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: unit)} ${unit.code}',
+                ),
               ),
+              total: (
+                context.loc.exchangeYouSend,
+                '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: unit)} ${unit.code}',
+              ),
+              confirmLabel: context.loc.exchangeSendAndSell,
               deadline: quoted.order.confirmationDeadline,
-              refreshLabel: context.loc.sellPriceWillRefreshIn,
+              refreshLabel: context.loc.exchangePriceHeldFor,
               details: [
                 ?payinDepositRow(
                   context,
@@ -558,9 +554,8 @@ List<Page<void>> sellPagesFor(
               onEvent: (event) => onEvent(SellPayinChanged(event)),
               onBack: () => onEvent(const SellBackPressed()),
               externalLabels: (
-                refreshIn: context.loc.sellPriceWillRefreshIn,
+                refreshIn: context.loc.exchangePriceHeldFor,
                 copyInvoice: context.loc.sellCopyInvoice,
-                showQr: context.loc.sellShowQrCode,
                 qrTitle: context.loc.sellQrCode,
               ),
             ),

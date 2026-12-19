@@ -4,6 +4,7 @@ import '../domain/exchange_settings_failure.dart';
 
 import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:intl/intl.dart';
 
 part 'statistics_state.freezed.dart';
 
@@ -23,29 +24,28 @@ abstract class StatisticsState with _$StatisticsState {
   BillerStats? get billerStats => stats?.billerStats;
   DateTime? get asOf => stats?.asOf;
 
-  // Formatted buy stats
-  List<String> get formattedBuyVolume =>
-      _formatAmounts(orderStats?.bitcoinBuyVolume);
+  /// Buy volume, trade count and average price, one entry per currency.
+  List<CurrencyTradeStat> get buyByCurrency => _byCurrency(
+    orderStats?.bitcoinBuyVolume,
+    orderStats?.bitcoinBuyTradeCount,
+    orderStats?.averageBitcoinBuyPrice,
+  );
 
-  List<AmountByCurrencyCode> get buyTradeCounts =>
-      orderStats?.bitcoinBuyTradeCount ?? const [];
+  /// Sell volume, trade count and average price, one entry per currency.
+  List<CurrencyTradeStat> get sellByCurrency => _byCurrency(
+    orderStats?.bitcoinSellVolume,
+    orderStats?.bitcoinSellTradeCount,
+    orderStats?.averageBitcoinSellPrice,
+  );
 
-  List<String> get formattedAvgBuyPrice =>
-      _formatAmounts(orderStats?.averageBitcoinBuyPrice);
-
-  // Formatted sell stats
-  List<String> get formattedSellVolume =>
-      _formatAmounts(orderStats?.bitcoinSellVolume);
-
-  List<AmountByCurrencyCode> get sellTradeCounts =>
-      orderStats?.bitcoinSellTradeCount ?? const [];
-
-  List<String> get formattedAvgSellPrice =>
-      _formatAmounts(orderStats?.averageBitcoinSellPrice);
-
-  // Formatted total volume
-  List<String> get formattedTotalVolume =>
-      _formatAmounts(orderStats?.totalBitcoinTradingVolume);
+  /// Combined buy and sell volume, one entry per currency.
+  List<CurrencyTradeStat> get totalByCurrency => [
+    for (final volume in orderStats?.totalBitcoinTradingVolume ?? const [])
+      CurrencyTradeStat(
+        currency: volume.currency,
+        volume: _number.format(volume.value),
+      ),
+  ];
 
   // Formatted biller stats
   List<FormattedBillerStat> get formattedBillerStats {
@@ -66,11 +66,51 @@ abstract class StatisticsState with _$StatisticsState {
         .toList();
   }
 
-  List<String> _formatAmounts(List<AmountByCurrencyCode>? amounts) {
-    if (amounts == null || amounts.isEmpty) return ['0'];
+  static final _number = NumberFormat('#,##0.00');
 
-    return amounts.map((a) => FormatAmount.fiat(a.value, a.currency)).toList();
+  static List<CurrencyTradeStat> _byCurrency(
+    List<AmountByCurrencyCode>? volumes,
+    List<AmountByCurrencyCode>? counts,
+    List<AmountByCurrencyCode>? averages,
+  ) {
+    AmountByCurrencyCode? find(List<AmountByCurrencyCode>? list, String code) {
+      for (final entry in list ?? const <AmountByCurrencyCode>[]) {
+        if (entry.currency == code) return entry;
+      }
+      return null;
+    }
+
+    return [
+      for (final volume in volumes ?? const <AmountByCurrencyCode>[])
+        CurrencyTradeStat(
+          currency: volume.currency,
+          volume: _number.format(volume.value),
+          tradeCount: find(counts, volume.currency)?.value.toInt(),
+          averagePrice: switch (find(averages, volume.currency)) {
+            final average? when average.value > 0 => FormatAmount.fiat(
+              average.value,
+              average.currency,
+            ),
+            _ => null,
+          },
+        ),
+    ];
   }
+}
+
+/// One currency's trading figures, formatted for display.
+class CurrencyTradeStat {
+  final String currency;
+  final String volume;
+  final int? tradeCount;
+  final String? averagePrice;
+
+  const CurrencyTradeStat({
+    required this.currency,
+    required this.volume,
+    this.tradeCount,
+    this.averagePrice,
+  });
 }
 
 /// Formatted biller stat for display

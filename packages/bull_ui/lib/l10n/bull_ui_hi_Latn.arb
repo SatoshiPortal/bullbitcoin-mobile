@@ -377,5 +377,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "Tez karein",
+  "buyAccelerateMessage": "Aapka payout agle free batch ka intezaar kar raha hai. Ise abhi bhejne ke liye network fee dein.",
+  "exchangeAccountTitle": "Exchange account",
+  "exchangeDefaultWalletNotSet": "Set nahin",
+  "exchangeDefaultWalletAdd": "Jodein",
+  "exchangeLandingCreateAccount": "Account banayein",
+  "exchangeKycRetry": "Dobara Try Karo",
   "broadcastSignedTxLede": "Dusre device se signed PSBT ya raw transaction paste ya scan karo."
 }

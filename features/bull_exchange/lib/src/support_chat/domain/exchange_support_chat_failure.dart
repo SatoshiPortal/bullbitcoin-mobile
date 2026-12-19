@@ -35,9 +35,14 @@ final class FetchFileDataFailure extends ExchangeSupportChatFailure {
   const FetchFileDataFailure([super.logMessage]);
 }
 
-/// Picking image files failed.
+/// Picking or reading a photo or file failed.
 final class PickFilesFailure extends ExchangeSupportChatFailure {
   const PickFilesFailure([super.logMessage]);
+}
+
+/// The picked file is over the size the chat attaches.
+final class AttachmentTooLargeFailure extends ExchangeSupportChatFailure {
+  const AttachmentTooLargeFailure();
 }
 
 /// Building / attaching the diagnostic logs failed.

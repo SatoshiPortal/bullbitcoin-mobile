@@ -187,5 +187,12 @@
   "sendNext": "Далі",
   "sendToOneOfMyWallets": "Надіслати на один з моїх гаманців",
   "sendToRecipient": "Кому: {recipient}",
+  "buyAccelerateTitle": "Пришвидшити",
+  "buyAccelerateMessage": "Твоя виплата чекає на наступний безкоштовний пакет. Сплати мережеву комісію, щоб надіслати її зараз.",
+  "exchangeAccountTitle": "Акаунт на біржі",
+  "exchangeDefaultWalletNotSet": "Не задано",
+  "exchangeDefaultWalletAdd": "Додати",
+  "exchangeLandingCreateAccount": "Створити акаунт",
+  "exchangeKycRetry": "Птиця",
   "broadcastSignedTxLede": "Вставте або відскануйте підписану PSBT чи необроблену транзакцію з іншого пристрою."
 }

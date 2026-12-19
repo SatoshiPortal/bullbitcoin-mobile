@@ -105,7 +105,6 @@ void main() {
               throw StateError('Platform resolved during mount'),
           homePath: '/',
           onExit: AppRouter.exitExchange,
-          onOpenSettings: (_) {},
           shortcuts: (_) => const SizedBox.shrink(),
           settings: optional
               ? AppRouter.exchangeSettingsHost
@@ -176,6 +175,7 @@ void main() {
             if (optional) ('defaultWallets', 'exchange-bitcoin-wallets'),
             ('exchangeAccess', 'exchange-access'),
             ('home', 'exchange-settings'),
+            ('account', 'exchange-account'),
             ('security', 'exchange-security'),
             ('referrals', 'exchange-referrals'),
             ('accountInfo', 'exchange-account-info'),

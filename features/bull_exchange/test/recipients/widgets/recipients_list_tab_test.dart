@@ -8,6 +8,7 @@ import 'package:bull_exchange/src/recipients/domain/entities/account_owner_name.
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tab.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
+import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
 import 'package:bull_exchange/src/recipients/views/virtual_iban_onboarding_view.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
@@ -15,10 +16,13 @@ import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_exchange/src/recipients/presentation/virtual_iban_onboarding_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullRefreshIndicator, BullSegmented, BullShimmerBox;
+    show BullRefreshIndicator, BullSegmented, BullShimmerBox;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/button_finder.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 import '../recipient_fixture.dart';
@@ -74,6 +78,9 @@ void main() {
     Stream<RecipientsState> updates = const Stream.empty(),
     bool isHookRunning = false,
     bool enforceRecipientFilter = false,
+    ValueChanged<RecipientViewModel>? onDetails,
+    VoidCallback? onNewRecipient,
+    bool showSearch = true,
   }) async {
     whenListen(
       bloc,
@@ -108,6 +115,9 @@ void main() {
             child: RecipientsListTab(
               isHookRunning: isHookRunning,
               enforceRecipientFilter: enforceRecipientFilter,
+              showSearch: showSearch,
+              onDetails: onDetails ?? (_) {},
+              onNewRecipient: onNewRecipient ?? () {},
             ),
           ),
         ),
@@ -188,7 +198,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, loc.recipientsContinue));
+    await tester.tap(buttonLabeled(loc.recipientsContinue));
     await tester.pumpAndSettle();
 
     verify(() => bloc.add(const RecipientsEvent.virtualIbanActivated()))
@@ -230,12 +240,10 @@ void main() {
     expect(find.byType(VirtualIbanOnboardingView), findsOneWidget);
   });
 
-  testWidgets('cancelling setup preserves the selected regular recipient', (
+  testWidgets('cancelling setup keeps regular SEPA rows pickable', (
     tester,
   ) async {
     final loc = await pumpList(tester);
-    await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
     await chooseConfidentialSepa(tester, loc);
 
     Navigator.of(tester.element(find.byType(VirtualIbanOnboardingView))).pop();
@@ -245,11 +253,7 @@ void main() {
       tester.widget<BullSegmented>(find.byType(BullSegmented)).initialValue,
       RecipientType.sepaEur.name,
     );
-    expect(
-      tester.widget<BullButton>(find.byType(BullButton)).disabled,
-      isFalse,
-    );
-    await tester.tap(find.text(loc.recipientsContinue));
+    await tester.tap(find.text('Satoshi Nakamoto'));
     verify(() => bloc.add(RecipientsEvent.selected(_recipient))).called(1);
     verifyNever(() => bloc.add(const RecipientsEvent.virtualIbanActivated()));
     verifyNever(
@@ -283,33 +287,52 @@ void main() {
     verifyNever(() => bloc.add(const RecipientsEvent.virtualIbanActivated()));
   });
 
-  testWidgets('a saved recipient advances only after Continue', (tester) async {
-    final loc = await pumpList(tester);
+  testWidgets('tapping a saved recipient picks it', (tester) async {
+    await pumpList(tester);
     await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
-    verifyNever(() => bloc.add(RecipientsEvent.selected(_recipient)));
-    expect(
-      tester.widget<BullButton>(find.byType(BullButton)).disabled,
-      isFalse,
-    );
-    await tester.tap(find.text(loc.recipientsContinue));
     verify(() => bloc.add(RecipientsEvent.selected(_recipient))).called(1);
   });
 
-  testWidgets('search immediately clears a saved selection', (tester) async {
-    await pumpList(tester);
-    await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
-    await tester.enterText(find.byType(TextField), 'another account');
-    await tester.pump();
-    expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
-    verify(
-      () => bloc.add(const RecipientsEvent.searchChanged('another account')),
-    ).called(1);
+  testWidgets('the info button opens the details instead of picking', (
+    tester,
+  ) async {
+    final opened = <RecipientViewModel>[];
+    final loc = await pumpList(tester, onDetails: opened.add);
+    await tester.tap(find.byTooltip(loc.recipientsShowDetails));
+    expect(opened, [_recipient]);
     verifyNever(() => bloc.add(RecipientsEvent.selected(_recipient)));
   });
 
-  testWidgets('loading and missing rows block selection', (tester) async {
+  testWidgets('New recipient opens the form', (tester) async {
+    var opened = 0;
+    final loc = await pumpList(tester, onNewRecipient: () => opened++);
+    await tester.tap(buttonLabeled(loc.recipientsTabNew));
+    expect(opened, 1);
+  });
+
+  testWidgets('a country chip filters the list', (tester) async {
+    final loc = await pumpList(
+      tester,
+      showSearch: false,
+      initialState: RecipientsState(
+        allowedRecipientFilters: RecipientFilterCriteria(
+          types: const [RecipientType.sepaEur, RecipientType.interacEmailCad],
+        ),
+        recipients: [_recipient],
+      ),
+    );
+    expect(find.text(loc.recipientsFilterAll.toUpperCase()), findsOneWidget);
+    expect(find.text('🇪🇺 SEPA'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(loc.recipientsJurisdictionCanada));
+    verify(
+      () => bloc.add(
+        const RecipientsEvent.jurisdictionChanged(Jurisdiction.canada),
+      ),
+    ).called(1);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('loading rows cannot be picked', (tester) async {
     final updates = StreamController<RecipientsState>.broadcast();
     addTearDown(updates.close);
     final initial = RecipientsState(
@@ -321,38 +344,22 @@ void main() {
       recipients: [_recipient],
     );
     await pumpList(tester, initialState: initial, updates: updates.stream);
-    await tester.tap(find.text('Satoshi Nakamoto'));
+    updates.add(initial.copyWith(isLoadingRecipients: true));
     await tester.pump();
-    expect(
-      tester.widget<BullButton>(find.byType(BullButton)).disabled,
-      isFalse,
-    );
-    for (final next in [
-      initial.copyWith(isLoadingRecipients: true),
-      initial.copyWith(recipients: []),
-    ]) {
-      updates.add(next);
-      await tester.pump();
-      expect(
-        tester.widget<BullButton>(find.byType(BullButton)).disabled,
-        isTrue,
-      );
-    }
+    await tester.tap(find.text('Satoshi Nakamoto'), warnIfMissed: false);
     verifyNever(() => bloc.add(RecipientsEvent.selected(_recipient)));
   });
 
   testWidgets('an active caller hook blocks another selection', (tester) async {
     await pumpList(tester, isHookRunning: true);
-    await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
-    expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
+    await tester.tap(find.text('Satoshi Nakamoto'), warnIfMissed: false);
     verifyNever(() => bloc.add(RecipientsEvent.selected(_recipient)));
   });
 
   testWidgets('a failed confidentiality check still permits regular SEPA', (
     tester,
   ) async {
-    final loc = await pumpList(
+    await pumpList(
       tester,
       initialState: RecipientsState(
         allowedRecipientFilters: RecipientFilterCriteria(
@@ -366,12 +373,6 @@ void main() {
       ),
     );
     await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
-    expect(
-      tester.widget<BullButton>(find.byType(BullButton)).disabled,
-      isFalse,
-    );
-    await tester.tap(find.text(loc.recipientsContinue));
     verify(() => bloc.add(RecipientsEvent.selected(_recipient))).called(1);
   });
 
@@ -397,9 +398,7 @@ void main() {
         recipients: [confidential],
       ),
     );
-    await tester.tap(find.text('Satoshi Nakamoto'));
-    await tester.pump();
-    expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
+    await tester.tap(find.text('Satoshi Nakamoto'), warnIfMissed: false);
     verifyNever(() => bloc.add(RecipientsEvent.selected(confidential)));
   });
 
@@ -424,28 +423,19 @@ void main() {
         .called(greaterThanOrEqualTo(1));
   });
 
-  testWidgets(
-    'refresh clears selection and completes after the picker closes',
-    (tester) async {
-      final updates = StreamController<RecipientsState>.broadcast();
-      await pumpList(tester, updates: updates.stream);
-      await tester.tap(find.text('Satoshi Nakamoto'));
-      await tester.pump();
-      final refresh = tester
-          .widget<BullRefreshIndicator>(find.byType(BullRefreshIndicator))
-          .onRefresh();
-      await tester.pump();
-      expect(
-        tester.widget<BullButton>(find.byType(BullButton)).disabled,
-        isTrue,
-      );
-      verify(() => bloc.add(const RecipientsEvent.refreshed())).called(1);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await updates.close();
-      await refresh;
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('refresh completes after the picker closes', (tester) async {
+    final updates = StreamController<RecipientsState>.broadcast();
+    await pumpList(tester, updates: updates.stream);
+    final refresh = tester
+        .widget<BullRefreshIndicator>(find.byType(BullRefreshIndicator))
+        .onRefresh();
+    await tester.pump();
+    verify(() => bloc.add(const RecipientsEvent.refreshed())).called(1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await updates.close();
+    await refresh;
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a plain pull keeps recipient search focused', (tester) async {
     final updates = StreamController<RecipientsState>.broadcast();
@@ -494,7 +484,7 @@ void main() {
         RecipientType.sinpeMovilCrc,
         name: 'Saved SINPE',
       );
-      final loc = await pumpList(
+      await pumpList(
         tester,
         initialState: RecipientsState(
           allowedRecipientFilters: RecipientFilterCriteria(
@@ -506,12 +496,6 @@ void main() {
         ),
       );
       await tester.tap(find.text('Saved SINPE'));
-      await tester.pump();
-      expect(
-        tester.widget<BullButton>(find.byType(BullButton)).disabled,
-        isFalse,
-      );
-      await tester.tap(find.text(loc.recipientsContinue));
       verify(() => bloc.add(RecipientsEvent.selected(recipient))).called(1);
     },
   );
@@ -582,10 +566,6 @@ void main() {
         );
         // A type the list can't offer is never shown, strict or not.
         expect(find.text('Satoshi Nakamoto'), findsNothing);
-        expect(
-          tester.widget<BullButton>(find.byType(BullButton)).disabled,
-          isTrue,
-        );
         verifyNever(() => bloc.add(RecipientsEvent.selected(confidential)));
       },
     );

@@ -12,6 +12,9 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/button_finder.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _MockWatchSepaVirtualPayeeActivationUsecase extends Mock
@@ -84,8 +87,7 @@ void main() {
                 )
                 .decoration
             as BoxDecoration;
-    Finder buttonWithLabel(String label) =>
-        find.ancestor(of: find.text(label), matching: buttons);
+    Finder buttonWithLabel(String label) => buttonLabeled(label);
 
     final primaryButtons = buttons.evaluate().where(
       (element) =>
@@ -105,7 +107,7 @@ void main() {
 
     expect(find.text(loc.recipientsConfidentialSepaActivatedTitle), findsOne);
     expect(activated, 0);
-    await tester.tap(find.text(loc.recipientsContinue));
+    await tester.tap(buttonLabeled(loc.recipientsContinue));
     expect(activated, 1);
   });
 
@@ -153,11 +155,11 @@ void main() {
 
   testWidgets('a failure shows Retry', (tester) async {
     final loc = await pumpView(tester);
-    expect(find.text(loc.retry), findsNothing);
+    expect(buttonLabeled(loc.retry), findsNothing);
 
     await emit(tester, const Err(RecipientsNetworkFailure()));
 
-    expect(find.text(loc.retry), findsOne);
+    expect(buttonLabeled(loc.retry), findsOne);
     expect(find.text(loc.recipientsErrorNetwork), findsOne);
   });
 }

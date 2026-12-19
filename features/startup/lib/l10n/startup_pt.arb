@@ -64,5 +64,6 @@
   "appInitErrorLogsSheetTitle": "Registos",
   "appInitErrorExportLogsButton": "Exportar registos",
   "inventoryUnreadableExplanation": "Não é possível ler o armazenamento que contém as suas carteiras neste dispositivo. Nada foi apagado nem substituído.",
-  "inventoryUnreadableNextSteps": "Tente novamente ou contacte o suporte antes de desinstalar a aplicação ou alterar algo neste telemóvel."
+  "inventoryUnreadableNextSteps": "Tente novamente ou contacte o suporte antes de desinstalar a aplicação ou alterar algo neste telemóvel.",
+  "startupLanguageTitle": "Língua"
 }

@@ -4,10 +4,12 @@ import 'package:bull_exchange/src/funding/widgets/fund_exchange_detail.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullInfoCard,
+        BullListGroup,
+        BullNotice,
         BullQrCode,
-        BullShapesX,
+        BullSpacing,
         BullText,
+        BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:exchange/funding.dart';
@@ -32,13 +34,13 @@ class FundingInstructionsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = rail.instructionsCopy(context);
-    final subtitle = context.bullType.subtitle.copyWith(
-      fontWeight: FontWeight.w400,
+    final subtitle = context.bullType.body.copyWith(
+      color: context.bull.textSecondary,
     );
     return Column(
       crossAxisAlignment: .start,
       children: [
-        BullText(copy.title, style: context.bullType.headline),
+        BullText(copy.title, style: context.bullType.pageTitle),
         const Gap(16.0),
         for (final paragraph in copy.intro) ...[
           RichText(
@@ -59,18 +61,32 @@ class FundingInstructionsView extends StatelessWidget {
         for (final step in copy.steps)
           BullText(step, style: context.bullType.body),
         if (copy.steps.isNotEmpty) const Gap(16.0),
-        if (copy.warning case final warning?) ...[
-          _Warning(parts: warning),
-          const Gap(24.0),
-        ],
         if (copy.notice case final notice?) ...[
           _Notice(text: notice),
           const Gap(24.0),
         ],
         ...switch (instructions) {
           FundingInstructionRows(:final rows) => [
+            BullListGroup(
+              children: [
+                for (final (index, row) in rows.indexed)
+                  FundExchangeDetail(
+                    number: index + 1,
+                    label: copy.fields[row.field]!.label,
+                    helpText: copy.fields[row.field]!.help,
+                    value: row.value,
+                  ),
+              ],
+            ),
             for (final row in rows)
-              ..._row(context, copy.fields[row.field]!, row.value),
+              if (copy.fields[row.field]!.notice case final notice?) ...[
+                const Gap(BullSpacing.sm),
+                _Notice(text: notice),
+              ],
+            if (copy.note case final note?) ...[
+              const Gap(BullSpacing.md),
+              _Notice(text: note),
+            ],
           ],
           FundingInstructionQr(:final payload) => [
             Center(
@@ -104,15 +120,6 @@ class FundingInstructionsView extends StatelessWidget {
       ],
     );
   }
-
-  List<Widget> _row(BuildContext context, FieldCopy copy, String value) => [
-    FundExchangeDetail(label: copy.label, helpText: copy.help, value: value),
-    if (copy.notice case final notice?) ...[
-      const Gap(16.0),
-      _Notice(text: notice),
-    ],
-    const Gap(24.0),
-  ];
 }
 
 class _Notice extends StatelessWidget {
@@ -121,66 +128,5 @@ class _Notice extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => BullInfoCard(
-    bgColor: context.appColors.inverseSurface.withValues(alpha: 0.1),
-    tagColor: context.appColors.secondary,
-    description: text,
-  );
-}
-
-class _Warning extends StatelessWidget {
-  const _Warning({required this.parts});
-
-  final List<CopyPart> parts;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: .hardEdge,
-    decoration: BoxDecoration(
-      color: context.appColors.inverseSurface.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(context.bullShapes.card),
-    ),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: .stretch,
-        children: [
-          Container(width: 4, color: context.appColors.inverseSurface),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                crossAxisAlignment: .start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 24,
-                    color: context.appColors.inverseSurface,
-                  ),
-                  const Gap(12),
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        children: [
-                          for (final part in parts)
-                            TextSpan(
-                              text: part.text,
-                              style: context.bullType.body.copyWith(
-                                color: context.appColors.secondary,
-                                fontWeight: part.bold
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => BullNotice(body: text);
 }

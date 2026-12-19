@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('the header is centred while the methods load', (tester) async {
+  testWidgets('the deposit page keeps its title while the methods load', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
@@ -18,14 +20,13 @@ void main() {
       ),
     );
     await tester.pump();
-    final centre = tester.getCenter(find.byType(Scaffold)).dx;
-    expect(tester.getCenter(find.byType(CircleAvatar)).dx, centre);
     final labels = ExchangeLocalizations.of(
       tester.element(find.byType(FundMethodsView)),
     );
     expect(
-      tester.getCenter(find.text(labels.fundExchangeAccountTitle)).dx,
-      centre,
+      find.text(labels.exchangeDepositTitle.toUpperCase()),
+      findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
   });
 }

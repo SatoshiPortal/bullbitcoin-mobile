@@ -371,5 +371,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "تسریع",
+  "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
+  "exchangeAccountTitle": "حساب صرافی",
+  "exchangeDefaultWalletNotSet": "تنظیم نشده",
+  "exchangeDefaultWalletAdd": "افزودن",
+  "exchangeLandingCreateAccount": "ایجاد حساب",
+  "exchangeKycRetry": "Retry",
   "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید."
 }

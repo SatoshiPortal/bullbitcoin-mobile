@@ -5,6 +5,9 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 const _session = ExchangeSession(
@@ -55,7 +58,7 @@ void main() {
     final labels = ExchangeLocalizations.of(
       tester.element(find.byType(Navigator).last),
     );
-    await tester.tap(find.text(labels.fundExchangeDoneButton));
+    await tester.tap(buttonLabeled(labels.fundExchangeDoneButton));
     expect(events.single, isA<FundDonePressed>());
   });
 }

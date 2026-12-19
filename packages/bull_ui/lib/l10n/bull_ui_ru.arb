@@ -190,5 +190,12 @@
   "sendNext": "Далее",
   "sendToOneOfMyWallets": "Отправить на один из моих кошельков",
   "sendToRecipient": "Кому: {recipient}",
+  "buyAccelerateTitle": "Ускорить",
+  "buyAccelerateMessage": "Твоя выплата ждёт следующего бесплатного пакета. Оплати сетевую комиссию, чтобы отправить её сейчас.",
+  "exchangeAccountTitle": "Аккаунт на бирже",
+  "exchangeDefaultWalletNotSet": "Не задан",
+  "exchangeDefaultWalletAdd": "Добавить",
+  "exchangeLandingCreateAccount": "Создать аккаунт",
+  "exchangeKycRetry": "Retry",
   "broadcastSignedTxLede": "Вставьте или отсканируйте подписанную PSBT или необработанную транзакцию с другого устройства."
 }

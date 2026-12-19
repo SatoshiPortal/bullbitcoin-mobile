@@ -2,7 +2,8 @@ import 'package:bitcoin_price/bitcoin_price.dart'
     show BitcoinPriceLocalizations;
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, bullUiLocalizationsDelegate;
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/testing.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
@@ -65,6 +66,7 @@ Future<void> _expectExitLeadsHome(
         theme: AppTheme.themeData(AppThemeType.light),
         locale: const Locale('en'),
         localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
           BitcoinPriceLocalizations.delegate,
           ExchangeLocalizations.delegate,
           ...AppLocalizations.localizationsDelegates,
@@ -135,6 +137,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           locale: const Locale('en'),
           localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
             BitcoinPriceLocalizations.delegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
@@ -175,6 +178,7 @@ void main() {
             theme: AppTheme.themeData(AppThemeType.light),
             locale: const Locale('en'),
             localizationsDelegates: const [
+              bullUiLocalizationsDelegate,
               BitcoinPriceLocalizations.delegate,
               ExchangeLocalizations.delegate,
               ...AppLocalizations.localizationsDelegates,
@@ -214,6 +218,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           locale: const Locale('en'),
           localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
             BitcoinPriceLocalizations.delegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
@@ -240,7 +245,7 @@ void main() {
     ]) {
       expect(find.byTooltip(moved), findsNothing, reason: moved);
     }
-    for (final tooltip in ['Back', 'Settings']) {
+    for (final tooltip in ['Back', 'Exchange account']) {
       expect(find.byTooltip(tooltip), findsOneWidget, reason: tooltip);
       final button = find
           .ancestor(

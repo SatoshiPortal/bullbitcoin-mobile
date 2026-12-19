@@ -12,6 +12,9 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/button_finder.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _MockWatchVirtualIbanUsecase extends Mock
@@ -91,7 +94,7 @@ void main() {
     expect(find.text('FR7616958000016918327146718'), findsOne);
     expect(find.text('Satoshi Nakamoto'), findsOne);
     expect(find.text('FIRPFRP2'), findsOne);
-    await tester.tap(find.text(loc.recipientsVirtualIbanDone));
+    await tester.tap(buttonLabeled(loc.recipientsVirtualIbanDone));
     expect(done, 1);
   });
 
@@ -108,7 +111,7 @@ void main() {
       findsOne,
     );
 
-    await tester.tap(find.text(loc.recipientsVirtualIbanShowDetails));
+    await tester.tap(buttonLabeled(loc.recipientsVirtualIbanShowDetails));
     await tester.pump();
     expect(find.text('FR7616958000016918327146718'), findsOne);
   });

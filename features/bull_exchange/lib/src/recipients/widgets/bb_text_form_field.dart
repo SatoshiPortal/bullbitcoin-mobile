@@ -1,4 +1,3 @@
-import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -56,108 +55,62 @@ class BBTextFormField extends StatelessWidget {
       crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
-        if (labelText != null)
+        if (labelText case final label?) ...[
           Text(
-            labelText!,
+            label,
             style:
                 labelStyle ??
-                context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(
-                      color: isDisabled
-                          ? context.appColors.outline
-                          : context.appColors.secondary,
-                      fontWeight: .w500,
-                    ),
-            textAlign: .left,
+                context.bullType.caption.copyWith(
+                  color: context.bull.textMuted,
+                ),
           ),
-        const SizedBox(height: 8),
+          const Gap(BullSpacing.xs),
+        ],
         TextFormField(
           controller: controller,
           focusNode: focusNode,
           autofocus: autofocus ?? false,
           textInputAction: textInputAction,
           inputFormatters: inputFormatters,
-          style:
-              (style ??
-                      context.bullType.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ))
-                  .copyWith(
-                    color: isDisabled ? context.appColors.outline : null,
-                  ),
+          style: (style ?? context.bullType.body).copyWith(
+            color: isDisabled ? context.bull.textMuted : null,
+          ),
           enabled: !isDisabled,
+          // Borders and fill come from the theme, as `BullInputText`'s.
           decoration: InputDecoration(
-            fillColor: isDisabled
-                ? context.appColors.surfaceContainerHighest
-                : context.appColors.onSecondary,
-            filled: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.bullShapes.input),
-              borderSide: BorderSide(
-                color: context.appColors.secondaryFixedDim,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.bullShapes.input),
-              borderSide: BorderSide(
-                color: context.appColors.secondaryFixedDim,
-              ),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(context.bullShapes.input),
-              borderSide: BorderSide(
-                color: context.appColors.secondaryFixedDim.withValues(
-                  alpha: 0.5,
-                ),
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
             hintText: hintText,
             errorText: errorText,
             errorMaxLines: 3,
             hintStyle: context.bullType.body.copyWith(
-              color: context.appColors.outline,
+              color: context.bull.textMuted,
             ),
-            prefixIcon: prefixText != null
-                ? Padding(
-                    padding: const EdgeInsets.only(left: 16.0),
-                    child: Text(
-                      prefixText!,
-                      style:
-                          (style ??
-                                  context.bullType.body.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ))
-                              .copyWith(
-                                color: isDisabled
-                                    ? context.appColors.outline
-                                    : null,
-                              ),
-                    ),
-                  )
-                : prefix,
+            prefixIcon: switch (prefixText) {
+              final text? => Padding(
+                padding: const EdgeInsets.only(left: BullSpacing.md),
+                child: Text(
+                  text,
+                  style: (style ?? context.bullType.body).copyWith(
+                    color: isDisabled ? context.bull.textMuted : null,
+                  ),
+                ),
+              ),
+              null => prefix,
+            },
             prefixIconConstraints: prefixText != null
                 ? const BoxConstraints(minWidth: 0, minHeight: 0)
                 : null,
-            suffixIcon: suffixText != null
-                ? Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: Text(
-                      suffixText!,
-                      style:
-                          (style ??
-                                  context.bullType.body.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ))
-                              .copyWith(
-                                color: isDisabled
-                                    ? context.appColors.outline
-                                    : null,
-                              ),
-                    ),
-                  )
-                : suffix,
+            suffixIcon: switch (suffixText) {
+              final text? => Padding(
+                padding: const EdgeInsets.only(right: BullSpacing.md),
+                child: Text(
+                  text,
+                  style: (style ?? context.bullType.body).copyWith(
+                    color: isDisabled ? context.bull.textMuted : null,
+                  ),
+                ),
+              ),
+              null => suffix,
+            },
             suffixIconConstraints: suffixText != null
                 ? const BoxConstraints(minWidth: 0, minHeight: 0)
                 : null,

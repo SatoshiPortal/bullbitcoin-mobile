@@ -370,5 +370,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "가속",
+  "buyAccelerateMessage": "지급이 다음 무료 배치를 기다리고 있습니다. 지금 보내려면 네트워크 수수료를 내세요.",
+  "exchangeAccountTitle": "거래소 계정",
+  "exchangeDefaultWalletNotSet": "설정 안 됨",
+  "exchangeDefaultWalletAdd": "추가",
+  "exchangeLandingCreateAccount": "계정 만들기",
+  "exchangeKycRetry": "이름 *",
   "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요."
 }

@@ -87,5 +87,6 @@
   "appInitErrorLogsSheetTitle": "Journaux",
   "appInitErrorExportLogsButton": "Exporter les journaux",
   "inventoryUnreadableExplanation": "Le stockage qui contient vos portefeuilles est illisible sur cet appareil. Rien n’a été supprimé ni remplacé.",
-  "inventoryUnreadableNextSteps": "Réessayez ou contactez le support avant de désinstaller l’application ou de modifier quoi que ce soit sur ce téléphone."
+  "inventoryUnreadableNextSteps": "Réessayez ou contactez le support avant de désinstaller l’application ou de modifier quoi que ce soit sur ce téléphone.",
+  "startupLanguageTitle": "Langue"
 }

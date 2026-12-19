@@ -64,5 +64,6 @@
   "appInitErrorLogsSheetTitle": "日志",
   "appInitErrorExportLogsButton": "导出日志",
   "inventoryUnreadableExplanation": "此设备无法读取存放你钱包的存储空间。没有删除或替换任何内容。",
-  "inventoryUnreadableNextSteps": "卸载应用或对这部手机做任何更改之前，请先重试，或联系支持团队。"
+  "inventoryUnreadableNextSteps": "卸载应用或对这部手机做任何更改之前，请先重试，或联系支持团队。",
+  "startupLanguageTitle": "语言"
 }

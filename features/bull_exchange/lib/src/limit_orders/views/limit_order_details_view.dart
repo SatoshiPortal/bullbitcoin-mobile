@@ -2,6 +2,8 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_cancel.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_bloc.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
+import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart'
+    show LimitWaitingStatus;
 import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_loading_bar.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -152,29 +154,15 @@ Future<void> _confirmCancel(
   BuildContext context,
   void Function(LimitDetailsEvent event) onEvent,
 ) async {
-  final confirmed = await BullDialog.show<bool>(
-    context: context,
-    builder: (dialogContext) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(context.loc.limitOrderCancelTitle, style: context.bullType.title),
-        const Gap(BullSpacing.sm),
-        Text(context.loc.limitOrderCancelMessage),
-        const Gap(BullSpacing.lg),
-        BullButton.primary(
-          label: context.loc.limitOrdersDialogConfirm,
-          onPressed: () => Navigator.pop(dialogContext, true),
-        ),
-        const Gap(BullSpacing.sm),
-        BullButton.secondary(
-          label: context.loc.cancel,
-          onPressed: () => Navigator.pop(dialogContext, false),
-        ),
-      ],
-    ),
+  // Prototype `ex-limit-cancel`.
+  final confirmed = await BullConfirmDialog.show(
+    context,
+    title: context.loc.limitOrderCancelTitle,
+    message: context.loc.limitOrderCancelMessage,
+    confirmLabel: context.loc.limitOrderCancel,
+    cancelLabel: context.loc.limitOrderKeepIt,
   );
-  if (confirmed == true) onEvent(const DetailsCancelChanged(CancelPressed()));
+  if (confirmed) onEvent(const DetailsCancelChanged(CancelPressed()));
 }
 
 final class _FailureNotice extends StatelessWidget {
@@ -185,7 +173,7 @@ final class _FailureNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsets.all(BullSpacing.page),
-    child: BullNotice(body: message, tone: BullNoticeTone.error, tinted: true),
+    child: BullNotice(body: message, tone: BullNoticeTone.error),
   );
 }
 
@@ -236,65 +224,163 @@ final class _Details extends StatelessWidget {
             textAlign: TextAlign.end,
           ),
         );
+    final amount = showAmounts
+        ? exchangeDetailsFiat(context, order.fiatAmount, order.currencyCode)
+        : hidden;
+    // Prototype `ex-limit-detail`: the state, the target price, what it buys
+    // with and where it goes; the rest is under Technical details.
     return BullScrollableColumn(
       padding: const EdgeInsets.all(BullSpacing.page),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BullAmountHero(
-          amount: showAmounts
-              ? exchangeDetailsFiat(
-                  context,
-                  order.fiatAmount,
-                  order.currencyCode,
-                )
-              : hidden,
-          sign: showAmounts ? BullAmountSign.debit : BullAmountSign.none,
-          unit: null,
-          status: loc.detailsRequestedAmount,
+        if (order.isActive)
+          const LimitWaitingStatus()
+        else if (order.status != LimitOrderStatus.unknown)
+          Text(
+            limitOrderStatusText(context, order.status),
+            style: context.bullType.label.copyWith(
+              fontWeight: FontWeight.w600,
+              color: limitOrderStatusTone(order.status).textColor(context),
+            ),
+          ),
+        const Gap(BullSpacing.sm),
+        Text(
+          FormatAmount.fiat(order.limitPrice, order.currencyCode),
+          style: context.bullType.bigAmount,
         ),
         const Gap(BullSpacing.lg),
         BullDetailsTable(
           framed: false,
           items: [
-            row(loc.detailsDate, dateFormat.format(order.createdAt.toLocal())),
-            copy(loc.limitOrderDetailsNumber, order.number),
-            if (order.status != LimitOrderStatus.unknown)
-              row(
-                loc.limitOrderDetailsStatus,
-                limitOrderStatusText(context, order.status),
-              ),
-            row(
-              loc.limitOrdersTargetPrice,
-              FormatAmount.fiat(order.limitPrice, order.currencyCode),
-            ),
-            if (order.estimatedBtcAmount > 0) ...[
-              row(
-                loc.limitOrdersEstimatedBuyPrice,
-                FormatAmount.fiat(
-                  order.fiatAmount / order.estimatedBtcAmount,
-                  order.currencyCode,
-                ),
-              ),
-              row(
-                loc.limitOrderDetailsEstimatedBitcoin,
-                showAmounts
-                    ? FormatAmount.btc(order.estimatedBtcAmount)
-                    : hidden,
-              ),
-            ],
+            row(loc.limitOrdersFiatAmount, amount),
+            row(loc.exchangePayWith, loc.exchangeBalanceOf(order.currencyCode)),
             if (order.address.trim().isNotEmpty)
-              copy(loc.limitOrderDetailsAddress, order.address),
+              copy(loc.exchangeSendTo, order.address),
             row(
-              loc.limitOrderDetailsExpires,
-              dateFormat.format(order.expiresAt.toLocal()),
+              loc.limitOrderDetailsCreated,
+              dateFormat.format(order.createdAt.toLocal()),
             ),
           ],
         ),
         if (problem != null) ...[
           const Gap(12),
-          BullNotice(body: problem, tone: BullNoticeTone.error, tinted: true),
+          BullNotice(body: problem, tone: BullNoticeTone.error),
         ],
+        const Gap(BullSpacing.lg),
+        Center(
+          child: BullTextLink(
+            text: loc.limitOrderTechnicalDetails,
+            bold: true,
+            uppercase: true,
+            textAlign: TextAlign.center,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => LimitOrderTechnicalDetailsPage(order: order),
+              ),
+            ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// Prototype `ex-limit-tech`: every field of the order.
+final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
+  const LimitOrderTechnicalDetailsPage({super.key, required this.order});
+
+  final LimitOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = context.loc;
+    final dateFormat = DateFormat.yMMMd(
+      Localizations.localeOf(context).toString(),
+    ).add_jm();
+    final showAmounts = exchangeDetailsAmountsVisible(context);
+    final hidden = BullUiLocalizations.of(context).amountHidden;
+    BullDetailsTableItem row(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          displayValue: value,
+          mutedLabel: true,
+          singleLineLabel: true,
+        );
+    BullDetailsTableItem copy(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          mutedLabel: true,
+          singleLineLabel: true,
+          displayWidget: BullCopyValue(
+            value: value,
+            text: bullShortIdentifier(value),
+            copiedMessage: loc.copiedToClipboard,
+            textAlign: TextAlign.end,
+          ),
+        );
+    return BullPageShell(
+      title: loc.limitOrderTechnicalDetails,
+      onBack: () => Navigator.of(context).pop(),
+      body: BullDetailsTable(
+        framed: false,
+        items: [
+          // Prototype `ex-limit-tech`: the status in its colour, amber
+          // while it waits for the price.
+          if (order.status != LimitOrderStatus.unknown)
+            BullDetailsTableItem(
+              label: loc.limitOrderDetailsStatus,
+              mutedLabel: true,
+              singleLineLabel: true,
+              displayWidget: Text(
+                order.isActive
+                    ? loc.limitOrdersWaiting
+                    : limitOrderStatusText(context, order.status),
+                textAlign: TextAlign.end,
+                style: context.bullType.body.copyWith(
+                  color: limitOrderStatusTone(order.status).textColor(context),
+                ),
+              ),
+            ),
+          copy(loc.limitOrderDetailsNumber, order.number),
+          row(
+            loc.limitOrdersFiatAmount,
+            showAmounts
+                ? exchangeDetailsFiat(
+                    context,
+                    order.fiatAmount,
+                    order.currencyCode,
+                  )
+                : hidden,
+          ),
+          row(
+            loc.limitOrdersTargetPrice,
+            FormatAmount.fiat(order.limitPrice, order.currencyCode),
+          ),
+          if (order.estimatedBtcAmount > 0) ...[
+            row(
+              loc.limitOrdersEstimatedBuyPrice,
+              FormatAmount.fiat(
+                order.fiatAmount / order.estimatedBtcAmount,
+                order.currencyCode,
+              ),
+            ),
+            row(
+              loc.limitOrderDetailsEstimatedBitcoin,
+              showAmounts ? FormatAmount.btc(order.estimatedBtcAmount) : hidden,
+            ),
+          ],
+          if (order.address.trim().isNotEmpty)
+            copy(loc.limitOrderDetailsAddress, order.address),
+          row(
+            loc.limitOrderDetailsCreated,
+            dateFormat.format(order.createdAt.toLocal()),
+          ),
+          row(
+            loc.limitOrderDetailsExpires,
+            dateFormat.format(order.expiresAt.toLocal()),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -307,4 +393,16 @@ String limitOrderStatusText(BuildContext context, LimitOrderStatus status) =>
       LimitOrderStatus.expired => context.loc.limitOrderStatusExpired,
       LimitOrderStatus.failed => context.loc.limitOrderStatusFailed,
       LimitOrderStatus.unknown => context.loc.limitOrderStatusUnknown,
+    };
+
+/// The colour of a limit order's status: amber while it waits for the price
+/// (prototype `.amber`), green once executed, red when it failed.
+BullStatusTone limitOrderStatusTone(LimitOrderStatus status) =>
+    switch (status) {
+      LimitOrderStatus.active => BullStatusTone.warning,
+      LimitOrderStatus.executed => BullStatusTone.success,
+      LimitOrderStatus.failed => BullStatusTone.error,
+      LimitOrderStatus.cancelled ||
+      LimitOrderStatus.expired ||
+      LimitOrderStatus.unknown => BullStatusTone.neutral,
     };

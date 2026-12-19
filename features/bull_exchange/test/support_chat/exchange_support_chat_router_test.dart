@@ -4,6 +4,9 @@ import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:go_router/go_router.dart';
 
 void main() {
@@ -57,7 +60,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(exits, 1);
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(buttonLabeled('Sign in'), findsOneWidget);
     });
 
     testWidgets('pops back to the opener when the chat was pushed', (
@@ -68,7 +71,7 @@ void main() {
       await tester.pumpWidget(app(r));
       r.pushNamed(ExchangeSupportChatNavigation.routeName);
       await tester.pumpAndSettle();
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(buttonLabeled('Sign in'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

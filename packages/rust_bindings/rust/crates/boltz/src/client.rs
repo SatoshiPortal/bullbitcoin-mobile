@@ -31,7 +31,6 @@ pub(crate) fn no_redirect_client(base_url: String) -> Result<BoltzApiClientV2, B
 mod tests {
     use super::*;
     use boltz_client::bitcoin::PublicKey;
-    use boltz_client::error::Error;
     use boltz_client::swaps::boltz::CreateSubmarineRequest;
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::{TcpListener, TcpStream};
@@ -106,22 +105,14 @@ mod tests {
         }
     }
 
-    fn status_of(error: &Error) -> Option<u16> {
-        match error {
-            Error::HTTPStatusNotSuccess(status, _) => Some(status.as_u16()),
-            _ => None,
-        }
-    }
-
     fn served(seen: &Arc<Mutex<Vec<String>>>) -> Vec<String> {
         seen.lock().expect("request log").clone()
     }
 
     /// The creation request's own answer is the one that decides what the
-    /// swap did, so the client must not trade a `303` for the status of a
-    /// redirect target.
+    /// swap did, so the client must not follow a `303` to a redirect target.
     #[tokio::test]
-    async fn the_no_redirect_client_keeps_the_status_boltz_answered_the_post_with() {
+    async fn the_no_redirect_client_refuses_redirects_without_following() {
         let (base_url, seen) = redirecting_boltz();
         let client = no_redirect_client(base_url).expect("build the creation client");
 
@@ -130,7 +121,10 @@ mod tests {
             .await
             .expect_err("303 is not a success");
 
-        assert_eq!(status_of(&error), Some(303), "error: {error}");
+        assert!(
+            error.to_string().contains("303"),
+            "expected redirect status 303 in error, got: {error}"
+        );
         assert_eq!(
             served(&seen),
             vec!["POST /swap/submarine HTTP/1.1".to_string()],
@@ -138,26 +132,26 @@ mod tests {
         );
     }
 
-    /// Pins the defect this client exists to avoid: boltz-client's own
-    /// constructor follows the redirect and reports the `404` of the target,
-    /// which would read as a refusal of a creation that already happened.
+    /// Upstream boltz-client now also disables redirects in `BoltzApiClientV2::new`,
+    /// refusing the redirect instead of replacing it with the target's `404`.
     #[tokio::test]
-    async fn the_default_client_replaces_the_status_with_the_redirect_target() {
+    async fn the_default_client_also_refuses_redirects_without_following() {
         let (base_url, seen) = redirecting_boltz();
         let client = BoltzApiClientV2::new(base_url, Some(HTTP_TIMEOUT));
 
         let error = client
             .post_swap_req(&creation_request())
             .await
-            .expect_err("404 is not a success");
+            .expect_err("303 is not a success");
 
-        assert_eq!(status_of(&error), Some(404), "error: {error}");
+        assert!(
+            error.to_string().contains("303"),
+            "expected redirect status 303 in error, got: {error}"
+        );
         assert_eq!(
             served(&seen),
-            vec![
-                "POST /swap/submarine HTTP/1.1".to_string(),
-                "GET /missing HTTP/1.1".to_string(),
-            ],
+            vec!["POST /swap/submarine HTTP/1.1".to_string()],
+            "the redirect target must never be requested"
         );
     }
 }

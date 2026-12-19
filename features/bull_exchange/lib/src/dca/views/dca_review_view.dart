@@ -1,13 +1,14 @@
+import 'package:bull_exchange/src/btc_network_l10n.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
-import 'package:bull_exchange/src/dca/widgets/dca_confirmation_detail_row.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
-        BullFadingLinearProgress,
-        BullScrollableColumn,
-        BullTypographyX,
-        Gap;
+        BullAmountHero,
+        BullDetailsTableItem,
+        BullStackAction,
+        bullShortIdentifier;
+import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
@@ -31,96 +32,63 @@ class DcaReviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final problem = this.problem;
-    final divider = Divider(color: context.appColors.outline);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.dcaConfirmTitle),
-        leading: BackButton(onPressed: () => onEvent(const DcaBackPressed())),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: BullFadingLinearProgress(
-            height: 3,
-            trigger: busy,
-            backgroundColor: context.appColors.surface,
-            foregroundColor: context.appColors.primary,
-          ),
-        ),
+    final amount = FormatAmount.fiat(plan.fiat, plan.currency.code);
+    BullDetailsTableItem row(String label, String value) =>
+        BullDetailsTableItem(
+          label: label,
+          displayValue: value,
+          mutedLabel: true,
+        );
+    // Prototype `ex-dca-review`: the amount and how often, where it comes
+    // from and goes to.
+    return ExchangeReviewPage(
+      title: context.loc.exchangeRecurringBuyTitle,
+      onBack: () => onEvent(const DcaBackPressed()),
+      busy: busy,
+      hero: BullAmountHero(
+        amount: amount,
+        unit: null,
+        fiat: dcaEveryLabel(context, plan.frequency),
       ),
-      body: SafeArea(
-        child: BullScrollableColumn(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Gap(24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                context.loc.dcaConfirmAutoMessage,
-                style: context.bullType.body,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const Gap(24),
-            DcaConfirmationDetailRow(
-              label: context.loc.dcaConfirmFrequency,
-              value: dcaFrequencyLabel(context, plan.frequency),
-            ),
-            divider,
-            DcaConfirmationDetailRow(
-              label: context.loc.dcaConfirmAmount,
-              value: FormatAmount.fiat(plan.fiat, plan.currency.code),
-            ),
-            divider,
-            DcaConfirmationDetailRow(
-              label: context.loc.dcaConfirmPaymentMethod,
-              value: context.loc.dcaConfirmPaymentBalance(
-                plan.currency.code.toUpperCase(),
-              ),
-            ),
-            divider,
-            DcaConfirmationDetailRow(
-              label: context.loc.dcaConfirmOrderType,
-              value: context.loc.dcaConfirmOrderTypeValue,
-            ),
-            divider,
-            DcaConfirmationDetailRow(
-              label: context.loc.dcaConfirmNetwork,
-              value: switch (plan.payout.network) {
-                BtcNetwork.bitcoin => context.loc.dcaConfirmNetworkBitcoin,
-                BtcNetwork.lightning => context.loc.dcaConfirmNetworkLightning,
-                BtcNetwork.liquid => context.loc.dcaConfirmNetworkLiquid,
-              },
-            ),
-            divider,
-            DcaConfirmationDetailRow(
-              label: switch (plan.payout.network) {
-                BtcNetwork.lightning => context.loc.dcaConfirmLightningAddress,
-                BtcNetwork.bitcoin ||
-                BtcNetwork.liquid => context.loc.dcaConfirmPayoutAddress,
-              },
-              value: plan.payout.address,
-            ),
-            const Spacer(),
-            if (problem != null) ...[
-              Text(
-                problem,
-                style: context.bullType.label
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .copyWith(color: context.appColors.error),
-              ),
-              const Gap(16),
-            ],
-            BullButton.primary(
-              label: context.loc.dcaConfirmContinue,
-              onPressed: busy ? null : () => onEvent(const DcaConfirmPressed()),
-            ),
-            const Gap(16),
-          ],
+      rows: [
+        row(
+          context.loc.exchangePayWith,
+          context.loc.exchangeBalanceOf(plan.currency.code.toUpperCase()),
         ),
+        row(
+          context.loc.dcaConfirmNetwork,
+          exchangeNetworkName(context, plan.payout.network),
+        ),
+        BullDetailsTableItem(
+          label: switch (plan.payout.network) {
+            BtcNetwork.lightning => context.loc.dcaConfirmLightningAddress,
+            BtcNetwork.bitcoin ||
+            BtcNetwork.liquid => context.loc.dcaConfirmPayoutAddress,
+          },
+          displayValue: bullShortIdentifier(plan.payout.address),
+          copyValue: plan.payout.address,
+          copiedMessage: context.loc.copiedToClipboard,
+          mutedLabel: true,
+        ),
+      ],
+      caption: Text(context.loc.exchangeRecurringBuyCaption),
+      below: [?problem == null ? null : ExchangeAmountProblem(problem)],
+      action: BullStackAction(
+        label: context.loc.exchangeRecurringBuyStart,
+        onPressed: busy ? null : () => onEvent(const DcaConfirmPressed()),
       ),
     );
   }
 }
+
+/// How often a recurring buy runs, after its amount: "every week".
+String dcaEveryLabel(BuildContext context, DcaBuyFrequency frequency) =>
+    switch (frequency) {
+      DcaBuyFrequency.hourly => context.loc.exchangeEveryHour,
+      DcaBuyFrequency.daily => context.loc.exchangeEveryDay,
+      DcaBuyFrequency.weekly => context.loc.exchangeEveryWeek,
+      DcaBuyFrequency.monthly => context.loc.exchangeEveryMonth,
+    };
 
 String dcaFrequencyLabel(BuildContext context, DcaBuyFrequency frequency) =>
     switch (frequency) {

@@ -81,5 +81,6 @@
   "appInitErrorLogsSheetTitle": "लॉग",
   "appInitErrorExportLogsButton": "लॉग निर्यात करें",
   "inventoryUnreadableExplanation": "इस डिवाइस पर आपके वॉलेट वाला स्टोरेज पढ़ा नहीं जा सकता। कुछ भी हटाया या बदला नहीं गया है।",
-  "inventoryUnreadableNextSteps": "ऐप अनइंस्टॉल करने या इस फ़ोन में कुछ भी बदलने से पहले फिर से कोशिश करें या सहायता टीम से संपर्क करें।"
+  "inventoryUnreadableNextSteps": "ऐप अनइंस्टॉल करने या इस फ़ोन में कुछ भी बदलने से पहले फिर से कोशिश करें या सहायता टीम से संपर्क करें।",
+  "startupLanguageTitle": "भाषा"
 }

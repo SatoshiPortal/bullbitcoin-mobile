@@ -62,7 +62,7 @@ defined in this crate, so an upstream change is absorbed here instead of
 rippling into the app, and the Dart side can switch exhaustively.
 
 **Snowflake is native and unmanaged.** Android and iOS use the precompiled
-IPtProxy 5.6.0 mobile library. It binds a local SOCKS5 listener; Arti's
+IPtProxy 5.10.0 mobile library. It binds a local SOCKS5 listener; Arti's
 `tor-ptmgr` connects to that listener as an unmanaged transport and never tries
 to launch a subprocess. Native process-wide leases keep one listener alive
 while multiple Flutter engines use it. The Android AAR and both iOS binary

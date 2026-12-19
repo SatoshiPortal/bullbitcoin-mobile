@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:shortcuts/shortcuts.dart';
-import 'package:bull_ui/bull_ui.dart' show BullShortcut, BullShortcutBar;
+import 'package:bull_ui/bull_ui.dart'
+    show BullListRow, BullShortcut, BullShortcutBar;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,7 +102,7 @@ void main() {
     );
   });
 
-  testWidgets('More has title Edit and a compact grid, Edit closes the sheet', (
+  testWidgets('More lists each shortcut with what it does, Edit closes it', (
     tester,
   ) async {
     var edits = 0;
@@ -116,12 +117,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WalletShortcutsMoreSheet), findsOneWidget);
     expect(find.text('Edit'), findsOneWidget);
-    expect(find.text('Show'), findsOneWidget);
+    // Prototype `h-more`: full names in rows, a caption where it helps.
+    expect(find.text('Show amounts'), findsOneWidget);
     expect(find.text('Map'), findsOneWidget);
     expect(find.text('Exchange'), findsOneWidget);
-    final amounts = tester.getCenter(find.text('Show'));
-    final exchange = tester.getCenter(find.text('Exchange'));
-    expect(amounts.dy, closeTo(exchange.dy, .01));
+    expect(find.text('Balance, orders, recurring buy'), findsOneWidget);
+    expect(find.byType(BullListRow), findsWidgets);
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     expect(edits, 1);

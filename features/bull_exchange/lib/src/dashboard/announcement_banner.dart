@@ -7,7 +7,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullText,
         BullBottomSheet,
         BullInlineIconButton,
-        BullShapesX,
+        BullNotice,
+        BullNoticeTone,
         BullSpacing,
         Gap,
         BullTypographyX;
@@ -37,71 +38,19 @@ class _AnnouncementItem extends StatelessWidget {
 
   final Announcement announcement;
 
+  // Prototype `ex-dash` `.notice`: the ink block, opening the full text.
   @override
-  Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
-    return InkWell(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: BullSpacing.sm),
+    child: BullNotice(
+      tone: BullNoticeTone.ink,
+      icon: Icons.info_outline,
+      title: announcement.title,
+      body: announcement.description,
       onTap: () => _AnnouncementBottomSheet.show(context, announcement),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isDarkMode
-              ? context.appColors.surface
-              : context.appColors.secondary,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: isDarkMode
-              ? Border.all(
-                  color: context.appColors.outline.withValues(alpha: 0.3),
-                )
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.info_outline,
-              color: isDarkMode
-                  ? context.appColors.onSurface
-                  : context.appColors.onSecondary,
-              size: 32,
-            ),
-            const Gap(16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BullText(
-                    announcement.title,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    color: isDarkMode
-                        ? context.appColors.onSurface
-                        : context.appColors.onSecondary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Gap(4),
-                  BullText(
-                    announcement.description,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                    color: isDarkMode
-                        ? context.appColors.onSurface.withValues(alpha: 0.7)
-                        : context.appColors.onSecondary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+      actionHint: context.loc.exchangeHomeOpen,
+    ),
+  );
 }
 
 class _AnnouncementBottomSheet extends StatelessWidget {

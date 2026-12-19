@@ -1,3 +1,8 @@
 {
-  "title": "바로가기"
+  "title": "바로가기",
+  "payCaption": "청구서, 은행 계좌, SINPE, e-Transfer",
+  "sellCaption": "비트코인을 현금으로",
+  "transferCaption": "내 지갑 간",
+  "exchangeCaption": "잔액, 주문, 정기 구매",
+  "newCount": "새 메시지 {count}개"
 }

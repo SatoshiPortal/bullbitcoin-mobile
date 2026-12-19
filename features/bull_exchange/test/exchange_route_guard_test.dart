@@ -183,6 +183,7 @@ void main() {
         },
         {
           ExchangeSettingsRoute.home: ExchangeRouteNeed.open,
+          ExchangeSettingsRoute.account: ExchangeRouteNeed.account,
           ExchangeSettingsRoute.security: ExchangeRouteNeed.account,
           ExchangeSettingsRoute.referrals: ExchangeRouteNeed.account,
           ExchangeSettingsRoute.accountInfo: ExchangeRouteNeed.account,

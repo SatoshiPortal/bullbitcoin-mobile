@@ -1,3 +1,8 @@
 {
-  "title": "Lối tắt"
+  "title": "Lối tắt",
+  "payCaption": "Hóa đơn, tài khoản ngân hàng, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin đổi tiền mặt",
+  "transferCaption": "Giữa các ví của bạn",
+  "exchangeCaption": "Số dư, lệnh, mua định kỳ",
+  "newCount": "{count} mới"
 }

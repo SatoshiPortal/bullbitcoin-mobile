@@ -6,6 +6,7 @@ import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/known_intrinsic_height.dart';
 import '../theme/bull_tokens.dart';
 
 /// Full-width sliding segmented control.
@@ -299,68 +300,74 @@ class _BullSegmentedState extends State<BullSegmented> {
     final radius = BorderRadius.circular(
       outlined ? _outlinedRadius : context.bullShapes.button,
     );
-    Widget control(double height) => Center(
-      child: ClipRRect(
-        borderRadius: radius,
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        child: CustomSlidingSegmentedControl<String>(
-          height: height,
-          initialValue: widget.initialValue ?? widget.items.first,
-          onValueChanged: _select,
-          onTapSegment: widget.controlled
-              ? (segment) {
-                  if (segment != null) _select(segment);
-                  return false;
-                }
-              : null,
-          innerPadding: EdgeInsets.all(innerPadding),
-          padding: segmentPadding,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInToLinear,
-          isStretch: true,
-          customSegmentSettings: CustomSegmentSettings(),
-          decoration: outlined
-              ? BoxDecoration(
-                  color: colors.transparent,
-                  border: Border.all(color: colors.outline),
-                  borderRadius: radius,
-                )
-              : BoxDecoration(
-                  color: _trackColor(colors, dark),
-                  borderRadius: radius,
+    // The sliding control lays out through a LayoutBuilder, which cannot
+    // answer an intrinsic height, so its known height answers instead: a
+    // form in a BullScrollableColumn (IntrinsicHeight) can hold it.
+    Widget control(double height) => KnownIntrinsicHeight(
+      height: height + 2 * innerPadding + (outlined ? 2 : 0),
+      child: Center(
+        child: ClipRRect(
+          borderRadius: radius,
+          clipBehavior: Clip.antiAliasWithSaveLayer,
+          child: CustomSlidingSegmentedControl<String>(
+            height: height,
+            initialValue: widget.initialValue ?? widget.items.first,
+            onValueChanged: _select,
+            onTapSegment: widget.controlled
+                ? (segment) {
+                    if (segment != null) _select(segment);
+                    return false;
+                  }
+                : null,
+            innerPadding: EdgeInsets.all(innerPadding),
+            padding: segmentPadding,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInToLinear,
+            isStretch: true,
+            customSegmentSettings: CustomSegmentSettings(),
+            decoration: outlined
+                ? BoxDecoration(
+                    color: colors.transparent,
+                    border: Border.all(color: colors.outline),
+                    borderRadius: radius,
+                  )
+                : BoxDecoration(
+                    color: _trackColor(colors, dark),
+                    borderRadius: radius,
+                  ),
+            thumbDecoration: BoxDecoration(
+              // The slider needs an anchor even while the track is unselected.
+              color: _selectedSegment == null
+                  ? colors.transparent
+                  : outlined
+                  ? colors.actionButton
+                  : colors.background,
+              borderRadius: outlined
+                  ? BorderRadius.circular(_outlinedThumbRadius)
+                  : radius,
+            ),
+            children: {
+              for (final item in widget.items)
+                // One role for every segment, so a control reads at the same
+                // size on every screen; the selection shows by colour and weight.
+                item: Semantics(
+                  button: true,
+                  enabled: !widget.disabledItems.contains(item),
+                  selected: item == _selectedSegment,
+                  inMutuallyExclusiveGroup: true,
+                  // Uppercase is drawn only: the spoken name stays as written.
+                  label: outlined
+                      ? (_semanticLabelFor(item) ?? _labelFor(item))
+                      : null,
+                  excludeSemantics: outlined,
+                  child: Text(
+                    shown(item),
+                    semanticsLabel: outlined ? null : _semanticLabelFor(item),
+                    style: styleFor(item),
+                  ),
                 ),
-          thumbDecoration: BoxDecoration(
-            // The slider needs an anchor even while the track is unselected.
-            color: _selectedSegment == null
-                ? colors.transparent
-                : outlined
-                ? colors.actionButton
-                : colors.background,
-            borderRadius: outlined
-                ? BorderRadius.circular(_outlinedThumbRadius)
-                : radius,
+            },
           ),
-          children: {
-            for (final item in widget.items)
-              // One role for every segment, so a control reads at the same
-              // size on every screen; the selection shows by colour and weight.
-              item: Semantics(
-                button: true,
-                enabled: !widget.disabledItems.contains(item),
-                selected: item == _selectedSegment,
-                inMutuallyExclusiveGroup: true,
-                // Uppercase is drawn only: the spoken name stays as written.
-                label: outlined
-                    ? (_semanticLabelFor(item) ?? _labelFor(item))
-                    : null,
-                excludeSemantics: outlined,
-                child: Text(
-                  shown(item),
-                  semanticsLabel: outlined ? null : _semanticLabelFor(item),
-                  style: styleFor(item),
-                ),
-              ),
-          },
         ),
       ),
     );

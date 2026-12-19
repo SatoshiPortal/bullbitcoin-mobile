@@ -325,5 +325,12 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
+  "buyAccelerateTitle": "Ускоряване",
+  "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
+  "exchangeAccountTitle": "Профил в борсата",
+  "exchangeDefaultWalletNotSet": "Не е зададен",
+  "exchangeDefaultWalletAdd": "Добави",
+  "exchangeLandingCreateAccount": "Създай акаунт",
+  "exchangeKycRetry": "Повтори",
   "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство."
 }

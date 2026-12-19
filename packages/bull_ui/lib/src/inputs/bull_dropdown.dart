@@ -4,6 +4,7 @@ import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/inputs/bull_dropdown_menu.dart';
 import 'package:bull_ui/src/inputs/bull_picker_item.dart';
 import 'package:bull_ui/src/layout/gap.dart';
+import 'package:bull_ui/src/overlays/bull_picker_sheet.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
@@ -27,6 +28,8 @@ class BullDropdown<T> extends StatelessWidget {
     this.hint,
     this.trailing,
     this.caption,
+    this.topDivider = true,
+    this.sheetTitle,
   });
 
   /// The choices, in menu order.
@@ -53,6 +56,15 @@ class BullDropdown<T> extends StatelessWidget {
   /// widget, this small caption over the label, and a chevron.
   final String? caption;
 
+  /// False drops the [caption] row's hairline above, for the first row of a
+  /// list (prototype `.list` has no top rule).
+  final bool topDivider;
+
+  /// Opens the choices in a bottom sheet with this title
+  /// ([BullPickerSheet], prototype `w-lang`) instead of the menu under the
+  /// field, such as a country or a payment method.
+  final String? sheetTitle;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -78,7 +90,9 @@ class BullDropdown<T> extends StatelessWidget {
             onTap: enabled ? () => _open(anchor, field) : null,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: colors.outlineVariant)),
+                border: topDivider
+                    ? Border(top: BorderSide(color: colors.outlineVariant))
+                    : null,
               ),
               child: Material(
                 type: MaterialType.transparency,
@@ -129,7 +143,9 @@ class BullDropdown<T> extends StatelessWidget {
                           if (enabled) ...[
                             const Gap(BullSpacing.xs),
                             Icon(
-                              Icons.expand_more,
+                              sheetTitle == null
+                                  ? Icons.expand_more
+                                  : Icons.chevron_right,
                               size: 20,
                               color: colors.textMuted,
                             ),
@@ -234,12 +250,20 @@ class BullDropdown<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext anchor, FormFieldState<T> field) async {
-    final index = await showBullDropdownMenu<T>(
-      anchor: anchor,
-      items: items,
-      value: value,
-      matchAnchorWidth: true,
-    );
+    final title = sheetTitle;
+    final index = title == null
+        ? await showBullDropdownMenu<T>(
+            anchor: anchor,
+            items: items,
+            value: value,
+            matchAnchorWidth: true,
+          )
+        : await showBullPickerItemsSheet<T>(
+            context: anchor,
+            title: title,
+            items: items,
+            value: value,
+          );
     if (index == null) return;
     final picked = items[index].value;
     if (field.mounted) field.didChange(picked);

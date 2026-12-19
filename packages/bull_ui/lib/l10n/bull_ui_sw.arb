@@ -161,5 +161,12 @@
   "sendNext": "Endelea",
   "sendToOneOfMyWallets": "Tuma kwenye moja ya pochi zangu",
   "sendToRecipient": "Kwa {recipient}",
+  "buyAccelerateTitle": "Harakisha",
+  "buyAccelerateMessage": "Malipo yako yanasubiri kundi lijalo la bure. Lipa ada ya mtandao ili yatumwe sasa.",
+  "exchangeAccountTitle": "Akaunti ya exchange",
+  "exchangeDefaultWalletNotSet": "Haijawekwa",
+  "exchangeDefaultWalletAdd": "Ongeza",
+  "exchangeLandingCreateAccount": "Fungua akaunti",
+  "exchangeKycRetry": "Jaribu Tena",
   "broadcastSignedTxLede": "Bandika au changanua PSBT iliyosainiwa au muamala ghafi kutoka kifaa kingine."
 }

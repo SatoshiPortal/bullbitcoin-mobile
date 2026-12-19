@@ -186,5 +186,12 @@
   "sendNext": "Seuraava",
   "sendToOneOfMyWallets": "Lähetä johonkin lompakkooni",
   "sendToRecipient": "Vastaanottaja {recipient}",
+  "buyAccelerateTitle": "Nopeuta",
+  "buyAccelerateMessage": "Maksusi odottaa seuraavaa ilmaista erää. Maksa verkkomaksu, niin se lähetetään heti.",
+  "exchangeAccountTitle": "Pörssitili",
+  "exchangeDefaultWalletNotSet": "Ei asetettu",
+  "exchangeDefaultWalletAdd": "Lisää",
+  "exchangeLandingCreateAccount": "Luo tili",
+  "exchangeKycRetry": "Yritä uudelleen",
   "broadcastSignedTxLede": "Liitä tai skannaa allekirjoitettu PSBT tai raakatransaktio toiselta laitteelta."
 }

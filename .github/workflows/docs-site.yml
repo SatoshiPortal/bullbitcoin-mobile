@@ -145,7 +145,7 @@ jobs:
 
       - name: Upload the paired bundles
         id: upload
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-flutter-${{ github.run_attempt }}
           path: ${{ runner.temp }}/docs-flutter-bundles
@@ -200,7 +200,7 @@ jobs:
           path: ${{ runner.temp }}/docs-flutter-bundles
 
       - name: Set up Dart
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: '3.14.3' # tools/docs_site/pubspec.yaml
           architecture: x64
@@ -267,7 +267,7 @@ jobs:
 
       - name: Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' }}
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         env:
           # Keep generated chapters under docs/.github and docs/.devcontainer.
           # Limit the archive exclusions to the artifact root.

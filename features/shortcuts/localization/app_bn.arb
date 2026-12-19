@@ -1,3 +1,8 @@
 {
-  "title": "শর্টকাট"
+  "title": "শর্টকাট",
+  "payCaption": "বিল, ব্যাংক অ্যাকাউন্ট, SINPE, e-Transfer",
+  "sellCaption": "নগদের বিনিময়ে বিটকয়েন",
+  "transferCaption": "আপনার ওয়ালেটগুলোর মধ্যে",
+  "exchangeCaption": "ব্যালেন্স, অর্ডার, নিয়মিত কেনা",
+  "newCount": "{count}টি নতুন"
 }

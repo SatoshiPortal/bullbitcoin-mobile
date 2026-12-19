@@ -107,6 +107,7 @@ final class ExchangeGuardedPaths {
 ExchangeRouteNeed exchangeSettingsRouteNeed(ExchangeSettingsRoute route) =>
     switch (route) {
       ExchangeSettingsRoute.home => ExchangeRouteNeed.open,
+      ExchangeSettingsRoute.account ||
       ExchangeSettingsRoute.security ||
       ExchangeSettingsRoute.referrals ||
       ExchangeSettingsRoute.accountInfo ||
