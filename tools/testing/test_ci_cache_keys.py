@@ -332,6 +332,19 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("upload-testflight-build", ios_pr_text)
         self.assertNotIn("import-codesign-certs", ios_pr_text)
 
+    def test_isolated_integration_jobs_precache_linux_sdk(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        for job_id, script in (
+            ("integration-regtest", "tools/local_regtest_integration.sh"),
+            ("integration-payjoin", "tools/local_payjoin_integration.sh"),
+        ):
+            job = _extract_top_job(analyze_text, job_id)
+            precache_idx = job.find("fvm flutter precache --linux")
+            script_idx = job.find(script)
+            self.assertNotEqual(precache_idx, -1, f"{job_id} must precache Linux SDK")
+            self.assertNotEqual(script_idx, -1, f"{job_id} must invoke {script}")
+            self.assertLess(precache_idx, script_idx, f"{job_id} must precache before entering network isolation")
+
 
 if __name__ == "__main__":
     unittest.main()
