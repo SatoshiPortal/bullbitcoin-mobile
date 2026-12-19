@@ -46,10 +46,12 @@ class BullTabMenuVerticalButton extends StatelessWidget {
             children: [
               ?icon,
               const Gap(8),
-              BullText(
-                title,
-                style: context.bullType.subtitle.copyWith(
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: BullText(
+                  title,
+                  style: context.bullType.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
