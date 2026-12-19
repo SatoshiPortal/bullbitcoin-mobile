@@ -1,8 +1,10 @@
+import 'dart:ui' show Tristate;
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Builder, Icons, MaterialLocalizations;
+    show Builder, MaterialLocalizations, ValueKey;
 
 import 'signer_test_app.dart';
 
@@ -12,7 +14,7 @@ void main() {
   ) async {
     var starts = 0;
     var backs = 0;
-    var picks = 0;
+    String? picked;
     await mountSigner(
       tester,
       LedgerActionPage(
@@ -21,81 +23,78 @@ void main() {
           headline: 'Connect Your Ledger Device',
           detail: 'Unlock your Ledger and open the Bitcoin app.',
         ),
-        initial: true,
-        discovering: false,
-        icon: Icons.bluetooth,
+        stage: SignerActionStage.idle,
         onBack: () => backs++,
         primary: (label: 'Start Import', onPressed: () => starts++),
         walletType: (
-          label: 'Wallet Type:',
-          value: 'Segwit (BIP84)',
-          onPressed: () => picks++,
+          label: 'Select Wallet Type',
+          selected: 'bip84',
+          onSelected: (value) => picked = value,
+          options: const [
+            (value: 'bip84', title: 'Segwit (BIP84)', subtitle: 'Recommended'),
+            (value: 'bip44', title: 'Legacy (BIP44)', subtitle: 'Older format'),
+          ],
         ),
       ),
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Connect Your Ledger Device')),
-      matchesSemantics(
-        label: 'Connect Your Ledger Device',
-        isHeader: true,
-        isLiveRegion: true,
-      ),
+      matchesSemantics(label: 'Connect Your Ledger Device', isHeader: true),
     );
-    final walletType = find.bySemanticsLabel('Wallet Type:');
-    expect(
-      tester.getSemantics(walletType),
-      matchesSemantics(
-        label: 'Wallet Type:',
-        value: 'Segwit (BIP84)',
-        isButton: true,
-        hasEnabledState: true,
-        isEnabled: true,
-        hasTapAction: true,
-      ),
-    );
+    expect(find.byType(BullFadingLinearProgress), findsNothing);
+    final segwit = tester
+        .getSemantics(find.byKey(const ValueKey('Segwit (BIP84)')))
+        .getSemanticsData();
+    final legacy = tester
+        .getSemantics(find.byKey(const ValueKey('Legacy (BIP44)')))
+        .getSemanticsData();
+    expect(segwit.flagsCollection.isSelected, Tristate.isTrue);
+    expect(legacy.flagsCollection.isSelected, Tristate.isFalse);
     await expectSignerTapTargets(tester);
-    await tester.tap(walletType);
+    await tester.tap(find.byKey(const ValueKey('Legacy (BIP44)')));
     await tester.tap(find.bySemanticsLabel('Start Import'));
     await tester.tap(find.byTooltip('Back'));
-    expect((starts, backs, picks), (1, 1, 1));
+    expect((starts, backs, picked), (1, 1, 'bip44'));
   });
 
-  for (final (headline, icon, discovering) in [
-    ('Scanning for Devices', Icons.bluetooth_searching, true),
-    ('Connecting to Nano X', Icons.bluetooth_searching, true),
-    ('Showing address on Ledger…', Icons.verified_user, false),
-    ('Address verified', Icons.check_circle, false),
-    ('Verification failed', Icons.error, false),
+  for (final (status, stage) in [
+    ('Scanning for Devices', SignerActionStage.busy),
+    ('Connecting to Nano X', SignerActionStage.busy),
+    ('Showing address on Ledger…', SignerActionStage.busy),
+    ('Address verified', SignerActionStage.success),
+    ('Verification failed', SignerActionStage.failure),
   ]) {
-    testWidgets('Ledger renders $headline', (tester) async {
-      final operation = icon == Icons.verified_user;
-      final error = icon == Icons.error;
+    testWidgets('Ledger renders $status', (tester) async {
+      final operation = status == 'Showing address on Ledger…';
+      final error = stage == SignerActionStage.failure;
       await mountSigner(
         tester,
         LedgerActionPage(
-          copy: SignerActionCopy(
+          copy: const SignerActionCopy(
             title: 'Verify Address on Ledger',
-            headline: headline,
-            detail: 'Fixture detail',
+            headline: 'Connect Your Ledger Device',
+            detail: 'Unlock your Ledger and open the Bitcoin app.',
           ),
-          initial: false,
-          discovering: discovering,
-          icon: icon,
+          status: (title: status, detail: 'Fixture detail'),
+          stage: stage,
           address: operation
               ? (label: 'Address to verify:', value: 'abcde')
               : null,
           primary: error ? (label: 'Try Again', onPressed: () {}) : null,
         ),
       );
-      expect(find.text(headline), findsOneWidget);
-      expect(find.byIcon(icon), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(status)),
+        matchesSemantics(label: status, isLiveRegion: true),
+      );
+      expect(find.text('Fixture detail'), findsOneWidget);
       expect(
         tester
             .widget<BullFadingLinearProgress>(
               find.byType(BullFadingLinearProgress),
             )
             .trigger,
-        discovering,
+        stage == SignerActionStage.busy,
       );
       expect(find.text('abcd e'), operation ? findsOneWidget : findsNothing);
       expect(find.byTooltip('Back'), findsNothing);
@@ -119,9 +118,7 @@ void main() {
             headline: 'Connecter un Ledger',
             detail: 'Déverrouillez votre appareil.',
           ),
-          initial: true,
-          discovering: false,
-          icon: Icons.bluetooth,
+          stage: SignerActionStage.idle,
           help: (
             label: 'Besoin d’aide ?',
             onPressed: () => BullInstructionsSheet.show(
@@ -145,5 +142,23 @@ void main() {
     await tester.tap(close);
     await tester.pumpAndSettle();
     expect(find.text('Aide Ledger'), findsNothing);
+  });
+
+  testWidgets('a Bluetooth notice replaces the status row', (tester) async {
+    await mountSigner(
+      tester,
+      const LedgerActionPage(
+        copy: SignerActionCopy(
+          title: 'Import Ledger Wallet',
+          headline: 'Connect Your Ledger Device',
+          detail: 'Unlock your Ledger and open the Bitcoin app.',
+        ),
+        stage: SignerActionStage.failure,
+        notice: 'Bluetooth permissions are required.',
+      ),
+    );
+    expect(find.text('Bluetooth permissions are required.'), findsOneWidget);
+    expect(find.byType(BullNotice), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsNothing);
   });
 }

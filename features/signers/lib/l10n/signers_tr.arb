@@ -350,10 +350,6 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "ledgerWalletTypeLabel": "Cüzdan Türü:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "keystoneStep6": "   - Kırmızı lazeri yukarı ve QR kodunun üzerinden taşıyın",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
@@ -792,6 +788,7 @@
     "description": "Error when connection type is not initialized"
   },
   "ledgerErrorPermissionDenied": "Ledger cihazlarına bağlanmak için Bluetooth izinleri gereklidir.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth kullanılamıyor. Bluetooth'u açın ve tekrar deneyin.",
   "ledgerErrorNoDevicesFound": "Ledger cihazı bulunamadı. Cihazınızın açık ve Bluetooth'un etkin olduğundan emin olun.",
   "ledgerErrorMultipleDevicesFound": "Birden fazla Ledger cihazı bulundu. Lütfen yakında yalnızca bir cihaz olduğundan emin olun.",
   "ledgerErrorDeviceNotFound": "Ledger cihazı bulunamadı.",
@@ -834,10 +831,6 @@
   "jadeStep12": "Bull Bitcoin cüzdanında \"Yapacağım\" tıklayın.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "Cüzdan Türü:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "İşlem pasaportunuzda ithal edildikten sonra, varış adresini ve miktarı gözden geçirin.",
   "@passportStep8": {

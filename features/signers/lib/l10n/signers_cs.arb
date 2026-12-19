@@ -350,10 +350,6 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "ledgerWalletTypeLabel": "Typ peněženky:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "keystoneStep6": "   - Přesunout červený laser nahoru a dolů přes QR kód",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
@@ -792,6 +788,7 @@
     "description": "Error when connection type is not initialized"
   },
   "ledgerErrorPermissionDenied": "Pro připojení k zařízením Ledger jsou vyžadována oprávnění Bluetooth.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth není k dispozici. Zapněte Bluetooth a zkuste to znovu.",
   "ledgerErrorNoDevicesFound": "Nebyla nalezena žádná zařízení Ledger. Ujistěte se, že je vaše zařízení zapnuté a má povolené Bluetooth.",
   "ledgerErrorMultipleDevicesFound": "Bylo nalezeno více zařízení Ledger. Ujistěte se, že je v blízkosti pouze jedno zařízení.",
   "ledgerErrorDeviceNotFound": "Zařízení Ledger nebylo nalezeno.",
@@ -834,10 +831,6 @@
   "jadeStep12": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "Typ peněženky:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "Jakmile je transakce importována do vašeho pasu, zkontrolujte cílovou adresu a částku.",
   "@passportStep8": {

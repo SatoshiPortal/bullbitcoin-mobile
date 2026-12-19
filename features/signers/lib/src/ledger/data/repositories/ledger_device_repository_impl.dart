@@ -129,6 +129,8 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
       return Ok(await op());
     } on PermissionDeniedLedgerException {
       return const Err(LedgerPermissionDeniedFailure());
+    } on BluetoothUnavailableLedgerException {
+      return const Err(LedgerBluetoothUnavailableFailure());
     } on DeviceNotFoundLedgerException {
       return const Err(LedgerDeviceNotFoundFailure());
     } on NoActiveConnectionLedgerException {

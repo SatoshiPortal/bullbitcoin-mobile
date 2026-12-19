@@ -3,7 +3,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/signers_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class SignersLedgerFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -31,11 +30,10 @@ class SignersLedgerFrame extends StatelessWidget {
         ],
         walletTypes: const [
           ...signerWalletTypes,
-          BullSelectableListItem(
+          (
             value: 'bip44',
             title: 'Legacy (BIP44)',
-            subtitle1: 'P2PKH - Older format',
-            subtitle2: '',
+            subtitle: 'P2PKH - Older format',
           ),
         ],
         builder: (_, fixture) => _page(action, fixture),
@@ -49,70 +47,66 @@ class SignersLedgerFrame extends StatelessWidget {
       SignerFixtureAction.sign => 'Sign Transaction',
       SignerFixtureAction.verify => 'Verify Address on Ledger',
     };
-    final (headline, detail, icon) = switch (fixture.phase) {
+    final (headline, detail) = switch (fixture.phase) {
       SignerFixturePhase.initial => (
         'Connect Your Ledger Device',
         'Make sure your Ledger is unlocked with the Bitcoin app opened and Bluetooth enabled.',
-        Icons.bluetooth,
       ),
       SignerFixturePhase.scanning => (
         'Scanning for Devices',
         'Looking for Ledger devices nearby…',
-        Icons.bluetooth_searching,
       ),
       SignerFixturePhase.connecting => (
         'Connecting to Nano X',
         'Establishing secure connection…',
-        Icons.bluetooth_searching,
       ),
       SignerFixturePhase.processing => switch (action) {
         SignerFixtureAction.importWallet => (
           'Importing Wallet',
           'Setting up your watch-only wallet…',
-          Icons.download,
         ),
         SignerFixtureAction.sign => (
           'Signing Transaction',
           'Please confirm the transaction on your Ledger device…',
-          Icons.edit,
         ),
         SignerFixtureAction.verify => (
           'Showing address on Ledger…',
           'Please confirm the address on your Ledger device.',
-          Icons.verified_user,
         ),
       },
       SignerFixturePhase.success => switch (action) {
         SignerFixtureAction.importWallet => (
           'Wallet Imported Successfully',
           'Your Ledger wallet has been imported successfully.',
-          Icons.check_circle,
         ),
         SignerFixtureAction.sign => (
           'Transaction Signed Successfully',
           'Your transaction has been signed successfully.',
-          Icons.check_circle,
         ),
         SignerFixtureAction.verify => (
           'Verifying address on Ledger…',
           'The address has been verified on your Ledger device.',
-          Icons.check_circle,
         ),
       },
       SignerFixturePhase.error => (
         '$title Failed',
         'No Ledger devices found. Make sure your device is powered on and has Bluetooth enabled.',
-        Icons.error,
       ),
       _ => throw StateError('Not a Ledger phase: ${fixture.phase}'),
     };
     return LedgerActionPage(
-      copy: SignerActionCopy(title: title, headline: headline, detail: detail),
-      icon: icon,
-      initial: fixture.initial,
-      discovering:
-          fixture.phase == SignerFixturePhase.scanning ||
-          fixture.phase == SignerFixturePhase.connecting,
+      copy: SignerActionCopy(
+        title: title,
+        headline: 'Connect Your Ledger Device',
+        detail: 'Make sure your Ledger is unlocked with the Bitcoin app opened and Bluetooth enabled.',
+      ),
+      status: fixture.initial ? null : (title: headline, detail: detail),
+      stage: switch (fixture.phase) {
+        SignerFixturePhase.initial => SignerActionStage.idle,
+        SignerFixturePhase.success => SignerActionStage.success,
+        SignerFixturePhase.error => SignerActionStage.failure,
+        _ => SignerActionStage.busy,
+      },
       address:
           action == SignerFixtureAction.verify &&
               fixture.phase == SignerFixturePhase.processing

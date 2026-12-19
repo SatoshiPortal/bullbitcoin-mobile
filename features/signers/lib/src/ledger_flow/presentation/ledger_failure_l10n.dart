@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 extension LedgerFailureL10n on LedgerFailure {
   String toTranslated(BuildContext context) => switch (this) {
     LedgerPermissionDeniedFailure() => context.loc.ledgerErrorPermissionDenied,
+    LedgerBluetoothUnavailableFailure() =>
+      context.loc.ledgerErrorBluetoothUnavailable,
     LedgerNoDevicesFoundFailure() => context.loc.ledgerErrorNoDevicesFound,
     LedgerMultipleDevicesFoundFailure() =>
       context.loc.ledgerErrorMultipleDevicesFound,

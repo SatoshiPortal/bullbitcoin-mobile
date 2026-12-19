@@ -6,7 +6,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:primitives/primitives.dart'
     show NetworkEnv, Err, Result, ScriptType;
@@ -106,7 +106,7 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
             if (!context.mounted) return;
             context.read<LedgerOperationCubit>().reset();
             _handleSuccess(context, state.result);
-          } else if (state.isError) {
+          } else if (state.isError && !_isBluetoothBlocked(state.failure)) {
             BullSnackBar.show(
               context,
               message: _getErrorMessage(context, state.failure),
@@ -124,17 +124,27 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
             child: LedgerActionPage(
               copy: SignerActionCopy(
                 title: widget.action.getTitle(context),
-                headline: _getMainTextForState(context, state),
-                detail: _getSubTextForState(
-                  context,
-                  state,
-                  isCupertino: Platform.isIOS,
-                  bluetooth: bluetooth,
-                ),
+                headline: loc.ledgerConnectTitle,
+                detail: Platform.isIOS
+                    ? loc.ledgerInstructionsIos
+                    : bluetooth
+                    ? loc.ledgerInstructionsAndroidDual
+                    : loc.ledgerInstructionsAndroidUsb,
               ),
-              icon: _icon(state, bluetooth: bluetooth),
-              initial: state.isInitial,
-              discovering: state.isScanning || state.isConnecting,
+              notice: _isBluetoothBlocked(state.failure)
+                  ? _getErrorMessage(context, state.failure)
+                  : null,
+              status: _isBluetoothBlocked(state.failure)
+                  ? null
+                  : _statusFor(context, state),
+              stage: switch (state.status) {
+                LedgerOperationStatus.initial => SignerActionStage.idle,
+                LedgerOperationStatus.scanning ||
+                LedgerOperationStatus.connecting ||
+                LedgerOperationStatus.processing => SignerActionStage.busy,
+                LedgerOperationStatus.success => SignerActionStage.success,
+                LedgerOperationStatus.error => SignerActionStage.failure,
+              },
               address:
                   widget.action is VerifyAddressLedgerAction &&
                       state.isProcessing &&
@@ -144,9 +154,28 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
               walletType:
                   widget.action is ImportWalletLedgerAction && state.isInitial
                   ? (
-                      label: loc.ledgerWalletTypeLabel,
-                      value: _walletTypeLabel(context),
-                      onPressed: () => _showScriptTypeSelection(context),
+                      label: loc.ledgerWalletTypeSelectTitle,
+                      selected: _selectedScriptType.name,
+                      onSelected: (value) => setState(
+                        () => _selectedScriptType = ScriptType.fromName(value),
+                      ),
+                      options: [
+                        (
+                          value: ScriptType.bip84.name,
+                          title: loc.ledgerWalletTypeSegwit,
+                          subtitle: loc.ledgerWalletTypeSegwitDescription,
+                        ),
+                        (
+                          value: ScriptType.bip49.name,
+                          title: loc.ledgerWalletTypeNestedSegwit,
+                          subtitle: loc.ledgerWalletTypeNestedSegwitDescription,
+                        ),
+                        (
+                          value: ScriptType.bip44.name,
+                          title: loc.ledgerWalletTypeLegacy,
+                          subtitle: loc.ledgerWalletTypeLegacyDescription,
+                        ),
+                      ],
                     )
                   : null,
               onBack: () => Navigator.of(context).pop(),
@@ -155,6 +184,14 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
                   label: widget.action.getButtonText(context),
                   onPressed: () => _startOperation(context),
                 ),
+                // Denied access is fixed in Settings: that comes first, and
+                // Try Again follows for when the user is back.
+                LedgerOperationStatus.error
+                    when state.failure is LedgerPermissionDeniedFailure =>
+                  (
+                    label: loc.ledgerButtonManagePermissions,
+                    onPressed: _openAppSettings,
+                  ),
                 LedgerOperationStatus.error => (
                   label: loc.ledgerButtonTryAgain,
                   onPressed: cubit.reset,
@@ -164,10 +201,7 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
               permissions:
                   state.isError &&
                       state.failure is LedgerPermissionDeniedFailure
-                  ? (
-                      label: loc.ledgerButtonManagePermissions,
-                      onPressed: _openAppSettings,
-                    )
+                  ? (label: loc.ledgerButtonTryAgain, onPressed: cubit.reset)
                   : null,
               help: state.isInitial || state.isError
                   ? (
@@ -180,111 +214,45 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
         },
       );
 
-  IconData? _icon(LedgerOperationState state, {required bool bluetooth}) =>
-      switch (state.status) {
-        LedgerOperationStatus.initial => bluetooth ? Icons.bluetooth : null,
-        LedgerOperationStatus.scanning =>
-          bluetooth ? Icons.bluetooth_searching : Icons.usb,
-        LedgerOperationStatus.connecting =>
-          (state.connectedDevice?.connectionType == LedgerConnectionType.usb ||
-                  (state.connectedDevice == null && !bluetooth))
-              ? Icons.usb
-              : Icons.bluetooth_searching,
-        LedgerOperationStatus.processing => switch (widget.action) {
-          ImportWalletLedgerAction() => Icons.download,
-          SignTransactionLedgerAction() => Icons.edit,
-          VerifyAddressLedgerAction() => Icons.verified_user,
-        },
-        LedgerOperationStatus.success => Icons.check_circle,
-        LedgerOperationStatus.error => Icons.error,
-      };
+  /// Bluetooth denied or switched off: the page explains it in a notice
+  /// rather than as a failed operation.
+  static bool _isBluetoothBlocked(LedgerFailure? failure) =>
+      failure is LedgerPermissionDeniedFailure ||
+      failure is LedgerBluetoothUnavailableFailure;
 
-  String _walletTypeLabel(BuildContext context) =>
-      switch (_selectedScriptType) {
-        ScriptType.bip84 => context.loc.ledgerWalletTypeSegwit,
-        ScriptType.bip49 => context.loc.ledgerWalletTypeNestedSegwit,
-        ScriptType.bip44 => context.loc.ledgerWalletTypeLegacy,
-      };
-
-  Future<void> _showScriptTypeSelection(BuildContext context) async {
-    final loc = context.loc;
-    final navigator = Navigator.of(context);
-    final selected = await BullBottomSheet.show<String>(
-      context: context,
-      child: SignerWalletTypeSheet(
-        title: loc.ledgerWalletTypeSelectTitle,
-        selectedValue: _selectedScriptType.name,
-        onSelected: navigator.pop<String>,
-        items: [
-          BullSelectableListItem(
-            value: 'bip84',
-            title: loc.ledgerWalletTypeSegwit,
-            subtitle1: loc.ledgerWalletTypeSegwitDescription,
-            subtitle2: '',
-          ),
-          BullSelectableListItem(
-            value: 'bip49',
-            title: loc.ledgerWalletTypeNestedSegwit,
-            subtitle1: loc.ledgerWalletTypeNestedSegwitDescription,
-            subtitle2: '',
-          ),
-          BullSelectableListItem(
-            value: 'bip44',
-            title: loc.ledgerWalletTypeLegacy,
-            subtitle1: loc.ledgerWalletTypeLegacyDescription,
-            subtitle2: '',
-          ),
-        ],
-      ),
-    );
-
-    if (mounted && selected != null) {
-      final newScriptType = ScriptType.fromName(selected);
-      if (newScriptType != _selectedScriptType) {
-        setState(() => _selectedScriptType = newScriptType);
-      }
-    }
-  }
-
-  String _getMainTextForState(
+  /// The live status under the instructions; none before the user starts.
+  SignerActionStatus? _statusFor(
     BuildContext context,
     LedgerOperationState state,
-  ) => switch (state.status) {
-    LedgerOperationStatus.initial => context.loc.ledgerConnectTitle,
-    LedgerOperationStatus.scanning => context.loc.ledgerScanningTitle,
-    LedgerOperationStatus.connecting => switch (state.connectedDevice) {
-      final device? => context.loc.ledgerConnectingMessage(device.name),
-      null => context.loc.ledgerConnectingSubtext,
-    },
-    LedgerOperationStatus.processing => widget.action.getProcessingText(
-      context,
-    ),
-    LedgerOperationStatus.success => widget.action.getSuccessText(context),
-    LedgerOperationStatus.error => context.loc.ledgerActionFailedMessage(
-      widget.action.getTitle(context),
-    ),
-  };
-
-  String _getSubTextForState(
-    BuildContext context,
-    LedgerOperationState state, {
-    required bool isCupertino,
-    required bool bluetooth,
-  }) => switch (state.status) {
-    LedgerOperationStatus.initial =>
-      isCupertino
-          ? context.loc.ledgerInstructionsIos
-          : bluetooth
-          ? context.loc.ledgerInstructionsAndroidDual
-          : context.loc.ledgerInstructionsAndroidUsb,
-    LedgerOperationStatus.scanning => context.loc.ledgerScanningMessage,
-    LedgerOperationStatus.connecting => context.loc.ledgerConnectingSubtext,
-    LedgerOperationStatus.processing => widget.action.getProcessingSubtext(
-      context,
-    ),
-    LedgerOperationStatus.success => widget.action.getSuccessSubtext(context),
-    LedgerOperationStatus.error => _getErrorMessage(context, state.failure),
-  };
+  ) {
+    final loc = context.loc;
+    return switch (state.status) {
+      LedgerOperationStatus.initial => null,
+      LedgerOperationStatus.scanning => (
+        title: loc.ledgerScanningTitle,
+        detail: loc.ledgerScanningMessage,
+      ),
+      LedgerOperationStatus.connecting => (
+        title: switch (state.connectedDevice) {
+          final device? => loc.ledgerConnectingMessage(device.name),
+          null => loc.ledgerConnectingSubtext,
+        },
+        detail: loc.ledgerConnectingSubtext,
+      ),
+      LedgerOperationStatus.processing => (
+        title: widget.action.getProcessingText(context),
+        detail: widget.action.getProcessingSubtext(context),
+      ),
+      LedgerOperationStatus.success => (
+        title: widget.action.getSuccessText(context),
+        detail: widget.action.getSuccessSubtext(context),
+      ),
+      LedgerOperationStatus.error => (
+        title: loc.ledgerActionFailedMessage(widget.action.getTitle(context)),
+        detail: _getErrorMessage(context, state.failure),
+      ),
+    };
+  }
 
   Future<void> _startOperation(BuildContext context) async {
     final cubit = context.read<LedgerOperationCubit>();

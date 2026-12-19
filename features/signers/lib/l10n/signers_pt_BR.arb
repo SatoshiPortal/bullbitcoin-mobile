@@ -334,10 +334,6 @@
   "@passportStep6": {
     "description": "Passport troubleshooting tip 2"
   },
-  "ledgerWalletTypeLabel": "Tipo de carteira:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "bitboxActionImportWalletProcessing": "Carteira de importação",
   "@bitboxActionImportWalletProcessing": {
     "description": "Processing text for import wallet"
@@ -718,10 +714,6 @@
   "@jadeStep2": {
     "description": "Jade instruction step 2"
   },
-  "bitboxScreenWalletTypeLabel": "Tipo de carteira:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
-  },
   "keystoneStep1": "Entre no seu dispositivo Keystone",
   "@keystoneStep1": {
     "description": "Keystone instruction step 1"
@@ -872,6 +864,7 @@
     "description": "Error when USB permissions are not granted for BitBox"
   },
   "ledgerErrorPermissionDenied": "São necessárias permissões de Bluetooth para conectar aos dispositivos Ledger.",
+  "ledgerErrorBluetoothUnavailable": "O Bluetooth está indisponível. Ative o Bluetooth e tente novamente.",
   "ledgerErrorNoDevicesFound": "Nenhum dispositivo Ledger encontrado. Verifique se o seu dispositivo está ligado e com o Bluetooth ativado.",
   "ledgerErrorMultipleDevicesFound": "Vários dispositivos Ledger encontrados. Certifique-se de que apenas um dispositivo esteja por perto.",
   "ledgerErrorDeviceNotFound": "Dispositivo Ledger não encontrado.",

@@ -241,10 +241,6 @@
   "@bitboxScreenVerifyOnDevice": {
     "description": "Instruction to verify address on device"
   },
-  "bitboxScreenWalletTypeLabel": "Wallet Type:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
-  },
   "bitboxScreenSelectWalletType": "Wallet Type Chuniye",
   "@bitboxScreenSelectWalletType": {
     "description": "Title for wallet type selection modal"
@@ -850,6 +846,7 @@
     "description": "Subtext shown while connecting to Ledger"
   },
   "ledgerErrorPermissionDenied": "Ledger device se connect karne ke liye Bluetooth permissions zaroori hain.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth uplabdh nahi hai. Bluetooth on karo aur phir try karo.",
   "ledgerErrorNoDevicesFound": "Koi Ledger device nahi mila. Sunishchit karein ki aapka device on hai aur Bluetooth enabled hai.",
   "ledgerErrorMultipleDevicesFound": "Kai Ledger devices mile. Kripya sunishchit karein ki paas mein sirf ek hi device ho.",
   "ledgerErrorDeviceNotFound": "Ledger device nahi mila.",
@@ -900,10 +897,6 @@
   "ledgerVerifyAddressLabel": "Verify karne wala address:",
   "@ledgerVerifyAddressLabel": {
     "description": "Label for the address being verified on Ledger"
-  },
-  "ledgerWalletTypeLabel": "Wallet Type:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
   },
   "ledgerWalletTypeSegwit": "Segwit (BIP84)",
   "@ledgerWalletTypeSegwit": {

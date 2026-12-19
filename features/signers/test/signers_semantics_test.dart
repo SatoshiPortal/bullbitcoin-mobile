@@ -110,22 +110,6 @@ void main() {
           await tester.pumpAndSettle();
           final context = tester.element(find.byType(Scaffold).first);
           final loc = SignersLocalizations.of(context);
-          final label = ledger
-              ? loc.ledgerWalletTypeLabel
-              : loc.bitboxScreenWalletTypeLabel;
-          final control = find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics &&
-                widget.properties.label == label &&
-                widget.properties.button == true,
-          );
-          expect(control, findsOneWidget);
-          expect(
-            tester.getSemantics(control).getSemanticsData().value,
-            ledger ? loc.ledgerWalletTypeSegwit : loc.bitboxScreenSegwitBip84,
-          );
-          await tester.tap(control);
-          await tester.pumpAndSettle();
           final next = ledger
               ? loc.ledgerWalletTypeNestedSegwit
               : loc.bitboxScreenNestedSegwitBip49;
@@ -148,13 +132,8 @@ void main() {
           expectOption(next, selected: false);
           await tester.tap(find.byKey(ValueKey(next)));
           await tester.pumpAndSettle();
-          expect(tester.getSemantics(control).getSemanticsData().value, next);
-          await tester.tap(control);
-          await tester.pumpAndSettle();
           expectOption(next, selected: true);
           expectOption(current, selected: false);
-          await tester.tap(find.byKey(ValueKey(next)));
-          await tester.pumpAndSettle();
           await tester.pumpWidget(const SizedBox());
         } finally {
           semantics.dispose();

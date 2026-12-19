@@ -10,6 +10,12 @@ final class LedgerPermissionDeniedFailure extends LedgerFailure {
   const LedgerPermissionDeniedFailure([super.logMessage]);
 }
 
+/// Bluetooth is switched off (or unsupported), so a Bluetooth Ledger cannot be
+/// reached until the user turns it on.
+final class LedgerBluetoothUnavailableFailure extends LedgerFailure {
+  const LedgerBluetoothUnavailableFailure([super.logMessage]);
+}
+
 final class LedgerNoDevicesFoundFailure extends LedgerFailure {
   const LedgerNoDevicesFoundFailure([super.logMessage]);
 }

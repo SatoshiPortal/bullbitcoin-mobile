@@ -118,6 +118,7 @@
     "description": "Subtext shown while connecting to Ledger"
   },
   "ledgerErrorPermissionDenied": "برای اتصال به دستگاه‌های Ledger مجوزهای بلوتوث لازم است.",
+  "ledgerErrorBluetoothUnavailable": "بلوتوث در دسترس نیست. بلوتوث را روشن کنید و دوباره امتحان کنید.",
   "ledgerErrorNoDevicesFound": "هیچ دستگاه Ledger یافت نشد. مطمئن شوید که دستگاه شما روشن است و بلوتوث فعال است.",
   "ledgerErrorMultipleDevicesFound": "چندین دستگاه Ledger یافت شد. لطفاً مطمئن شوید که فقط یک دستگاه در نزدیکی است.",
   "ledgerErrorDeviceNotFound": "دستگاه Ledger یافت نشد.",
@@ -168,10 +169,6 @@
   "ledgerVerifyAddressLabel": "آدرس برای تأیید:",
   "@ledgerVerifyAddressLabel": {
     "description": "Label for the address being verified on Ledger"
-  },
-  "ledgerWalletTypeLabel": "نوع کیف پول:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
   },
   "ledgerWalletTypeSegwit": "Segwit (BIP84)",
   "@ledgerWalletTypeSegwit": {
@@ -798,10 +795,6 @@
   "jadeStep12": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "نوع کیف پول:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "هنگامی که معامله در پاسپورت شما وارد می شود، آدرس مقصد و مقدار آن را بررسی کنید.",
   "@passportStep8": {

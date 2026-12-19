@@ -1,6 +1,6 @@
+import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'signer_test_app.dart';
 
@@ -16,7 +16,7 @@ void main() {
           headline: 'Connect Your BitBox Device',
           detail: 'Unlock your BitBox and connect it via USB.',
         ),
-        icon: Icons.usb,
+        stage: SignerActionStage.idle,
         onBack: () {},
         primary: (label: 'Start Signing', onPressed: () => starts++),
         help: (label: 'Need Help?', onPressed: () => helps++),
@@ -25,11 +25,7 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Connect Your BitBox Device')),
-      matchesSemantics(
-        label: 'Connect Your BitBox Device',
-        isHeader: true,
-        isLiveRegion: true,
-      ),
+      matchesSemantics(label: 'Connect Your BitBox Device', isHeader: true),
     );
     await expectSignerTapTargets(tester);
     await tester.tap(find.bySemanticsLabel('Start Signing'));
@@ -37,30 +33,31 @@ void main() {
     expect((starts, helps), (1, 1));
   });
 
-  for (final (headline, icon) in [
-    ('Scanning for Devices', Icons.search),
-    ('Connecting to BitBox', Icons.link),
-    ('Signing Transaction', Icons.sync),
-    ('Waiting for password', Icons.lock),
-    ('Pairing Code', Icons.security),
-    ('Verify Address', Icons.verified_user),
-    ('Transaction Signed Successfully', Icons.check_circle),
-    ('Sign Transaction Failed', Icons.error),
+  for (final (status, stage) in [
+    ('Scanning for Devices', SignerActionStage.busy),
+    ('Connecting to BitBox', SignerActionStage.busy),
+    ('Signing Transaction', SignerActionStage.busy),
+    ('Waiting for password', SignerActionStage.busy),
+    ('Pairing Code', SignerActionStage.busy),
+    ('Verify Address', SignerActionStage.busy),
+    ('Transaction Signed Successfully', SignerActionStage.success),
+    ('Sign Transaction Failed', SignerActionStage.failure),
   ]) {
-    testWidgets('BitBox renders $headline', (tester) async {
-      final address = icon == Icons.verified_user;
-      final pairing = icon == Icons.security;
-      final error = icon == Icons.error;
+    testWidgets('BitBox renders $status', (tester) async {
+      final address = status == 'Verify Address';
+      final pairing = status == 'Pairing Code';
+      final error = stage == SignerActionStage.failure;
       var managesPermissions = 0;
       await mountSigner(
         tester,
         BitBoxActionPage(
-          copy: SignerActionCopy(
+          copy: const SignerActionCopy(
             title: 'Sign Transaction',
-            headline: headline,
-            detail: 'Fixture detail',
+            headline: 'Connect Your BitBox Device',
+            detail: 'Unlock your BitBox and connect it via USB.',
           ),
-          icon: icon,
+          status: (title: status, detail: 'Fixture detail'),
+          stage: stage,
           address: address
               ? (
                   label: 'Address to verify:',
@@ -80,9 +77,24 @@ void main() {
               : null,
         ),
       );
-      expect(find.text(headline), findsOneWidget);
-      expect(find.byIcon(icon), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(status)),
+        matchesSemantics(label: status, isLiveRegion: true),
+      );
+      expect(find.text('Fixture detail'), findsOneWidget);
+      expect(
+        tester
+            .widget<BullFadingLinearProgress>(
+              find.byType(BullFadingLinearProgress),
+            )
+            .trigger,
+        stage == SignerActionStage.busy,
+      );
       expect(find.text('abcd e'), address ? findsOneWidget : findsNothing);
+      expect(
+        find.text('Compare the device address.'),
+        address ? findsOneWidget : findsNothing,
+      );
       expect(find.text('DEMO 0000'), pairing ? findsOneWidget : findsNothing);
       expect(find.byTooltip('Back'), findsNothing);
       expect(find.bySemanticsLabel('Start Signing'), findsNothing);
