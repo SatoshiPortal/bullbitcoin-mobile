@@ -109,18 +109,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "{network} {environment} Sunucu URL'si",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Sunucuları yüklemek için başarısız oldu ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -163,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Danışman ve değişim önceliği değiştirmek için uzun basın)",
+  "electrumDragToReorder": "Bir sunucuya basılı tutun, ardından önceliğini değiştirmek için sürükleyin.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -208,10 +196,6 @@
   "electrumCloseTooltip": "Close",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumBitcoinServerInfo": "Formda sunucu adresi girin: host:port (e.g., example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "Kullanılmıyor",
   "@electrumServerNotUsed": {
@@ -343,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "Onay Onay Onay Onaylandı",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "Geçerli bir sayı girin",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -477,5 +457,10 @@
   "onionUnreachable": "Erişilemiyor",
   "onionEditServer": "Sunucuyu düzenle",
   "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
-  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene."
+  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene.",
+  "networkServersInUse": "Kullanımda",
+  "networkServerDefault": "Varsayılan",
+  "electrumServersIntro": "Cüzdanınız bu sunucular üzerinden eşitlenir. Bizimkilere bağımlı kalmamak için kendi sunucunuzu ekleyin.",
+  "electrumStopGapDescription": "Durmadan önce kontrol edilen boş adresler",
+  "electrumServerAddressHint": "host:port, örn. example.com:50001"
 }

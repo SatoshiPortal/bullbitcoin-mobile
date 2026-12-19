@@ -109,18 +109,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "Διεύθυνση URL διακομιστή {network} {environment}",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Επιθυμήθηκε να φορτώσει διακομιστές ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -163,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Long Press to drag and Change Prior)",
+  "electrumDragToReorder": "Πατήστε παρατεταμένα έναν διακομιστή και σύρετέ τον για να αλλάξετε την προτεραιότητά του.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -208,10 +196,6 @@
   "electrumCloseTooltip": "Κλείστε κοντά",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumBitcoinServerInfo": "Διεύθυνση διακομιστή σε μορφή: host:port (π.χ., παράδειγμα.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "Δεν χρησιμοποιείται",
   "@electrumServerNotUsed": {
@@ -338,10 +322,6 @@
   "electrumNetworkBitcoin": "Bitcoin",
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
-  },
-  "electrumConfirm": "Επιβεβαίωση",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
   },
   "electrumInvalidNumberError": "Εισάγετε έναν έγκυρο αριθμό",
   "@electrumInvalidNumberError": {
@@ -477,5 +457,10 @@
   "onionUnreachable": "Μη προσβάσιμος",
   "onionEditServer": "Επεξεργασία διακομιστή",
   "onionUseDefault": "Χρήση του προεπιλεγμένου διακομιστή Bull Bitcoin",
-  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά."
+  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά.",
+  "networkServersInUse": "Σε χρήση",
+  "networkServerDefault": "Προεπιλογή",
+  "electrumServersIntro": "Το πορτοφόλι σου συγχρονίζεται μέσω αυτών των διακομιστών. Πρόσθεσε τον δικό σου για να μη βασίζεσαι στους δικούς μας.",
+  "electrumStopGapDescription": "Κενές διευθύνσεις που ελέγχονται πριν από τη διακοπή",
+  "electrumServerAddressHint": "host:port, π.χ. example.com:50001"
 }

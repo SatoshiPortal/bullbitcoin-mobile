@@ -41,17 +41,6 @@
   "torSettingsPortNumber": "Номер порта",
   "electrumReset": "Перезагрузка",
   "electrumStopGapNegativeError": "Stop Gap не может быть отрицательным",
-  "electrumServerUrlHint": "{network} {environment}",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Не удалось загрузить серверы ",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -81,7 +70,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Долгая пресса, чтобы перетащить и изменить приоритет)",
+  "electrumDragToReorder": "Нажмите и удерживайте сервер, затем перетащите его, чтобы изменить приоритет.",
   "electrumInvalidStopGapError": "Неверный стоп Значение разрыва: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -104,7 +93,6 @@
   "mempoolCustomServerAdd": "Добавить пользовательский сервер",
   "statusCheckOnline": "Онлайн",
   "electrumCloseTooltip": "Закрыть",
-  "electrumBitcoinServerInfo": "Введите адрес сервера в формате: host:port (например, example.com:50001)",
   "electrumServerNotUsed": "Не используется",
   "electrumRetryCountEmptyError": "Ретри Граф не может быть пустым",
   "torSettingsDescConnecting": "Создание Соединение",
@@ -170,7 +158,6 @@
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "doneButton": "Дон",
   "electrumNetworkBitcoin": "Bitcoin",
-  "electrumConfirm": "Подтверждение",
   "electrumInvalidNumberError": "Введите действительный номер",
   "electrumRetryCount": "Retry Count",
   "electrumCustomServers": "Пользовательские серверы",
@@ -261,5 +248,10 @@
   "onionUnreachable": "Недоступен",
   "onionEditServer": "Изменить сервер",
   "onionUseDefault": "Использовать сервер Bull Bitcoin по умолчанию",
-  "onionEditFailed": "Введите действительный адрес .onion и попробуйте снова."
+  "onionEditFailed": "Введите действительный адрес .onion и попробуйте снова.",
+  "networkServersInUse": "Используются",
+  "networkServerDefault": "По умолчанию",
+  "electrumServersIntro": "Кошелёк синхронизируется через эти серверы. Добавьте свой, чтобы не зависеть от наших.",
+  "electrumStopGapDescription": "Пустые адреса, проверяемые перед остановкой",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001"
 }

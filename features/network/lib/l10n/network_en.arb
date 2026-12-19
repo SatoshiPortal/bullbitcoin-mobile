@@ -148,18 +148,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerUrlHint": "{network} {environment} Server URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -191,10 +179,6 @@
   "electrumFormatError": "Use host:port format (e.g., example.com:50001)",
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
-  },
-  "electrumBitcoinServerInfo": "Enter server address in format: host:port (e.g., example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumStopGap": "Stop Gap",
   "@electrumStopGap": {
@@ -313,10 +297,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumConfirm": "Confirm",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumDeleteServerTitle": "Delete Custom Server",
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
@@ -346,7 +326,7 @@
   "@electrumDefaultServers": {
     "description": "Section header for default servers list"
   },
-  "electrumDefaultServersInfo": "To protect your privacy, default servers are not used when custom servers are configured.",
+  "electrumDefaultServersInfo": "To protect your privacy, default servers are not used while you have your own.",
   "@electrumDefaultServersInfo": {
     "description": "Info message explaining default servers behavior"
   },
@@ -354,7 +334,7 @@
   "@electrumCustomServers": {
     "description": "Section header for custom servers list"
   },
-  "electrumDragToReorder": "(Long press to drag and change priority)",
+  "electrumDragToReorder": "Touch and hold a server, then drag it to change its priority.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -848,5 +828,25 @@
   "onionEditFailed": "Enter a valid .onion server address and try again.",
   "@onionEditFailed": {
     "description": "Onboarding Tor status or action: EditFailed"
+  },
+  "networkServersInUse": "In use",
+  "@networkServersInUse": {
+    "description": "Section heading above the servers the wallet currently uses"
+  },
+  "networkServerDefault": "Default",
+  "@networkServerDefault": {
+    "description": "Marks a server as one of the built-in default servers in its row caption"
+  },
+  "electrumServersIntro": "Your wallet syncs through these servers. Add your own to stop relying on ours.",
+  "@electrumServersIntro": {
+    "description": "Explains under the default Electrum servers what they are used for and why to add a custom one"
+  },
+  "electrumStopGapDescription": "Empty addresses checked before stopping",
+  "@electrumStopGapDescription": {
+    "description": "Caption explaining the Stop Gap advanced option"
+  },
+  "electrumServerAddressHint": "host:port, e.g. example.com:50001",
+  "@electrumServerAddressHint": {
+    "description": "Placeholder showing the expected Electrum server address format"
   }
 }

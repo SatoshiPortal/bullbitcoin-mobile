@@ -109,18 +109,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "{network} {environment} Server URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -163,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Long press to drag and change priority)",
+  "electrumDragToReorder": "اضغط مطولاً على خادم ثم اسحبه لتغيير أولويته.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -208,10 +196,6 @@
   "electrumCloseTooltip": "اقترب",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumBitcoinServerInfo": "عنوان حاسوب خدمة الدخول في الشكل: الجهة المضيفة (مثلاً:com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "غير مستخدمة",
   "@electrumServerNotUsed": {
@@ -343,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "Confirm",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "أدخل رقماً صالحاً",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -477,5 +457,10 @@
   "onionUnreachable": "يتعذر الوصول",
   "onionEditServer": "تعديل الخادم",
   "onionUseDefault": "استخدام خادم Bull Bitcoin الافتراضي",
-  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا."
+  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا.",
+  "networkServersInUse": "قيد الاستخدام",
+  "networkServerDefault": "افتراضي",
+  "electrumServersIntro": "تتم مزامنة محفظتك عبر هذه الخوادم. أضف خادمك الخاص حتى لا تعتمد على خوادمنا.",
+  "electrumStopGapDescription": "عدد العناوين الفارغة التي تُفحص قبل التوقف",
+  "electrumServerAddressHint": "host:port، مثال: example.com:50001"
 }

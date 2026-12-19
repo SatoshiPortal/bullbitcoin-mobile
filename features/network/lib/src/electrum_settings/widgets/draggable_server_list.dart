@@ -24,10 +24,16 @@ class DraggableServerList extends StatelessWidget {
       (ElectrumSettingsBloc bloc) => bloc.state.electrumServersError,
     );
     return ElectrumServerListContent(
+      inUseTitle: context.loc.networkServersInUse,
+      intro: context.loc.electrumServersIntro,
       defaultsTitle: context.loc.electrumDefaultServers,
       defaults: [
         for (final server in defaultServers)
-          ServerListItem(server: server, disabled: customServers.isNotEmpty),
+          ServerListItem(
+            server: server,
+            isDefault: true,
+            disabled: customServers.isNotEmpty,
+          ),
       ],
       customTitle: context.loc.electrumCustomServers,
       defaultsNotice: context.loc.electrumDefaultServersInfo,

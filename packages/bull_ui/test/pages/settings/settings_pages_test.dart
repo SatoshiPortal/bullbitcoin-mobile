@@ -409,7 +409,7 @@ void main() {
             busy: false,
             bottom: NetworkServerBottomBar(
               button: NetworkAddServerButton(
-                label: 'Custom Server',
+                label: 'Add Custom Server',
                 semanticLabel: 'Add Custom Server',
                 onPressed: () => added = true,
               ),
@@ -423,6 +423,8 @@ void main() {
               onAdvanced: () => advanced = true,
               children: [
                 ElectrumServerListContent(
+                  inUseTitle: 'In use',
+                  intro: 'Your wallet syncs through these servers.',
                   defaultsTitle: 'Default Servers',
                   customTitle: 'Custom Servers',
                   defaultsNotice: 'Custom servers override defaults',
@@ -437,7 +439,8 @@ void main() {
                         statusLabel: 'Online',
                         encrypted: true,
                         badgeLabel: 'Encrypted',
-                        showDragHandle: true,
+                        originLabel: 'Default',
+                        showDragHandle: false,
                         disabled: false,
                         disabledLabel: 'Not used',
                         onDelete: null,
@@ -450,7 +453,12 @@ void main() {
             ),
           ),
         );
-        expect(find.text('Default Servers'), findsOneWidget);
+        expect(find.text('IN USE'), findsOneWidget);
+        expect(find.text('Default Servers'), findsNothing);
+        expect(
+          find.text('Your wallet syncs through these servers.'),
+          findsOneWidget,
+        );
         await tester.tap(find.bySemanticsLabel('Add Custom Server'));
         await tester.tap(find.text('Advanced Options'));
         expect((added, advanced), (true, true));
@@ -588,6 +596,8 @@ void main() {
         refreshLabel: 'Refresh servers',
         onRefresh: null,
         body: MempoolServerListContent(
+          inUseTitle: 'In use',
+          intro: 'Used for fee estimates.',
           defaultTitle: 'Default Server',
           defaultServer: null,
           customTitle: 'Custom Server',
@@ -595,7 +605,7 @@ void main() {
         ),
         bottom: NetworkServerBottomBar(
           button: NetworkAddServerButton(
-            label: 'Custom Server',
+            label: 'Add Custom Server',
             semanticLabel: 'Add Custom Server',
             enabled: false,
             onPressed: null,
@@ -604,8 +614,8 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.text('Default Server')),
-      matchesSemantics(label: 'Default Server', isHeader: true),
+      tester.getSemantics(find.text('IN USE')),
+      matchesSemantics(label: 'In use', isHeader: true),
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),

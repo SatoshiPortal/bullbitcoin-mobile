@@ -30,7 +30,7 @@ Future<void> _pump(WidgetTester tester, MempoolSettingsState state) async {
 }
 
 void main() {
-  testWidgets('the native server sheet preserves the two field gaps', (
+  testWidgets('the server sheet stacks the SSL row under the address', (
     tester,
   ) async {
     await _pump(tester, const MempoolSettingsState());
@@ -38,9 +38,14 @@ void main() {
     await tester.pumpAndSettle();
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    final help = find.byType(NetworkServerHelp);
-    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
-    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(
+      find.descendant(
+        of: ssl,
+        matching: find.textContaining('SSL is typically disabled'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the add button keeps its name and its tap action', (

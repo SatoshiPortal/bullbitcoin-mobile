@@ -41,17 +41,6 @@
   "torSettingsPortNumber": "Numero della porta",
   "electrumReset": "Ripristino",
   "electrumStopGapNegativeError": "Stop Gap non può essere negativo",
-  "electrumServerUrlHint": "{network} {environment} URL server",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Impossibile caricare i server",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -81,7 +70,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Premi a lungo e trascina per cambiare la priorità)",
+  "electrumDragToReorder": "Tieni premuto un server, poi trascinalo per cambiarne la priorità.",
   "electrumInvalidStopGapError": "Fermata non valida Valore di guadagno: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -104,7 +93,6 @@
   "mempoolCustomServerAdd": "Aggiungi un server personalizzato",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Chiudi",
-  "electrumBitcoinServerInfo": "Inserisci l'indirizzo del server in formato: host:port (ad esempio.com:50001)",
   "electrumServerNotUsed": "Non usato",
   "electrumRetryCountEmptyError": "Il numero di tentativi non può essere vuoto",
   "torSettingsDescConnecting": "Connessione a Tor in corso",
@@ -170,7 +158,6 @@
   "oopsSomethingWentWrong": "Ops! Qualcosa non va",
   "doneButton": "Fatto",
   "electrumNetworkBitcoin": "Bitcoin",
-  "electrumConfirm": "Conferma",
   "electrumInvalidNumberError": "Inserisci un numero valido",
   "electrumRetryCount": "Numero di tentativi",
   "electrumCustomServers": "Server personalizzati",
@@ -278,5 +265,10 @@
   "onionUnreachable": "Non raggiungibile",
   "onionEditServer": "Modifica server",
   "onionUseDefault": "Usa il server predefinito di Bull Bitcoin",
-  "onionEditFailed": "Inserisci un indirizzo .onion valido e riprova."
+  "onionEditFailed": "Inserisci un indirizzo .onion valido e riprova.",
+  "networkServersInUse": "In uso",
+  "networkServerDefault": "Predefinito",
+  "electrumServersIntro": "Il tuo portafoglio si sincronizza tramite questi server. Aggiungi il tuo per non dipendere dai nostri.",
+  "electrumStopGapDescription": "Indirizzi vuoti controllati prima di fermarsi",
+  "electrumServerAddressHint": "host:port, ad es. example.com:50001"
 }

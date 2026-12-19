@@ -82,18 +82,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerUrlHint": "{network} {environment} চাৰ্ভাৰ URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -125,10 +113,6 @@
   "electrumFormatError": "host:port ফৰ্মেট ব্যৱহাৰ কৰক (যেনে, example.com:50001)",
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
-  },
-  "electrumBitcoinServerInfo": "চাৰ্ভাৰৰ ঠিকনা এই ফৰ্মেটত দিয়ক: host:port (যেনে, example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumStopGap": "Stop Gap",
   "@electrumStopGap": {
@@ -243,10 +227,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumConfirm": "নিশ্চিত কৰক",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumDeleteServerTitle": "কাষ্টম চাৰ্ভাৰ মচক",
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
@@ -284,7 +264,7 @@
   "@electrumCustomServers": {
     "description": "Section header for custom servers list"
   },
-  "electrumDragToReorder": "(অগ্ৰাধিকাৰ সলনি কৰিবলৈ দীৰ্ঘ-প্ৰেছ কৰি টানক)",
+  "electrumDragToReorder": "এটা চাৰ্ভাৰ টিপি ধৰি ৰাখক, তাৰ পিছত অগ্ৰাধিকাৰ সলনি কৰিবলৈ টানক।",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -474,5 +454,10 @@
   "onionUnreachable": "সংযোগ কৰিব নোৱাৰি",
   "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
   "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
-  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।"
+  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।",
+  "networkServersInUse": "ব্যৱহাৰ হৈ আছে",
+  "networkServerDefault": "ডিফল্ট",
+  "electrumServersIntro": "আপোনাৰ ৱালেট এই চাৰ্ভাৰসমূহৰ জৰিয়তে ছিংক হয়। আমাৰ চাৰ্ভাৰৰ ওপৰত নিৰ্ভৰ নকৰিবলৈ নিজৰ চাৰ্ভাৰ যোগ কৰক।",
+  "electrumStopGapDescription": "বন্ধ হোৱাৰ আগতে পৰীক্ষা কৰা খালী ঠিকনাৰ সংখ্যা",
+  "electrumServerAddressHint": "host:port, যেনে example.com:50001"
 }

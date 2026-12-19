@@ -87,7 +87,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
                 ),
               ),
             ],
-            const NetworkServerListInset(child: MempoolServerList()),
+            const MempoolServerList(),
           ],
         ),
       ),

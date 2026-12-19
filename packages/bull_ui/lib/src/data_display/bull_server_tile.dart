@@ -1,14 +1,16 @@
-import 'package:bull_ui/src/data_display/bull_badge.dart';
-import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A server row shared by the Electrum and Mempool settings: an optional drag
-/// handle, the server title on its own line (long host names keep the full
-/// width), the status line with the connection badge aligned to the right,
-/// and an optional delete button.
+/// A server row shared by the Electrum and Mempool settings (prototype
+/// `.li` in `st-electrum` and `st-mempool`): a status dot or a drag handle,
+/// the server address in the identifier face, a caption that joins where the
+/// server comes from, its status and its connection security, and an optional
+/// delete button.
 ///
+/// The row draws no outline of its own: stack rows in a `BullListGroup`.
 /// Purely presentational: the caller supplies every label and colour.
 class BullServerTile extends StatelessWidget {
   const BullServerTile({
@@ -17,6 +19,7 @@ class BullServerTile extends StatelessWidget {
     required this.statusColor,
     required this.statusLabel,
     required this.badgeLabel,
+    this.originLabel,
     this.badgeIsWarning = false,
     this.showDragHandle = false,
     this.disabled = false,
@@ -28,28 +31,32 @@ class BullServerTile extends StatelessWidget {
          'A delete button needs a translated tooltip',
        );
 
-  /// Server name.
+  /// Server address.
   final String title;
 
   /// Colour of the status dot.
   final Color statusColor;
 
-  /// Status text next to the dot.
+  /// Status text, for example "Online".
   final String statusLabel;
 
-  /// Badge text, for example "Encrypted".
+  /// Connection security text, for example "Encrypted". Ends the caption.
   final String badgeLabel;
 
-  /// Draws the badge as a warning instead of a neutral one.
+  /// Where the server comes from, for example "Default". Leads the caption.
+  final String? originLabel;
+
+  /// Marks [badgeLabel] as a warning instead of a neutral fact.
   final bool badgeIsWarning;
 
-  /// Shows a drag handle before the title.
+  /// Replaces the status dot with a drag handle; [statusLabel] then takes
+  /// [statusColor].
   final bool showDragHandle;
 
-  /// Strikes the title through and dims the row.
+  /// Dims the row and greys the dot: the server is configured but not used.
   final bool disabled;
 
-  /// Text shown while [disabled], for example "Not used".
+  /// Replaces [statusLabel] while [disabled], for example "Not used".
   final String? disabledLabel;
 
   /// Delete callback; the delete button is hidden when null.
@@ -61,110 +68,80 @@ class BullServerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final disabledText = disabledLabel;
+    final caption = context.bullType.caption.copyWith(color: colors.textMuted);
+    final unused = disabled ? disabledLabel : null;
+    final parts = <(String, Color?)>[
+      if (originLabel case final origin?) (origin, null),
+      // Without the dot, the status word carries the status colour.
+      (unused ?? statusLabel, showDragHandle && !disabled ? statusColor : null),
+      (badgeLabel, badgeIsWarning ? colors.warning : null),
+    ];
 
-    return Opacity(
-      opacity: disabled ? 0.5 : 1.0,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: Border.all(color: colors.border),
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          _breakAtSeparators(title),
+          semanticsLabel: title,
+          style: context.bullType.identifier.copyWith(
+            fontSize: context.bullType.label.fontSize,
+            color: colors.text,
+          ),
         ),
+        const SizedBox(height: 2),
+        Wrap(
+          children: [
+            for (final (index, (label, color)) in parts.indexed) ...[
+              if (index > 0)
+                ExcludeSemantics(child: Text(' · ', style: caption)),
+              Text(label, style: caption.copyWith(color: color)),
+            ],
+          ],
+        ),
+      ],
+    );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BullSizes.row),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
         child: Row(
           children: [
-            if (showDragHandle) ...[
+            if (showDragHandle)
               ExcludeSemantics(
-                child: Icon(
-                  Icons.drag_handle,
-                  color: colors.onSurface.withValues(alpha: 0.5),
+                child: BullIcon(
+                  BullIcons.dragHandle,
                   size: 20,
+                  color: colors.textMuted,
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: disabled ? colors.outline : statusColor,
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-            ],
+            const SizedBox(width: BullSpacing.sm),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _breakAtSeparators(title),
-                      semanticsLabel: title,
-                      style: context.bullType.body.copyWith(
-                        color: colors.onSurface,
-                        decoration: disabled
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: statusColor,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  statusLabel,
-                                  style: context.bullType.label.copyWith(
-                                    fontWeight: FontWeight.w400,
-                                    color: colors.onSurface,
-                                  ),
-                                ),
-                              ),
-                              if (disabled && disabledText != null) ...[
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    disabledText,
-                                    style: context.bullType.label.copyWith(
-                                      fontWeight: FontWeight.w400,
-                                      color: colors.onSurface.withValues(
-                                        alpha: 0.6,
-                                      ),
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        BullBadge(
-                          label: badgeLabel,
-                          background: badgeIsWarning
-                              ? colors.warningContainer
-                              : colors.surfaceContainerHighest,
-                          foreground: colors.onSurface,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              child: disabled ? Opacity(opacity: 0.6, child: text) : text,
             ),
-            if (onDelete != null) ...[
-              const SizedBox(width: 4),
+            if (onDelete != null)
               IconButton(
-                icon: Icon(Icons.delete_outline, color: colors.error),
+                icon: BullIcon(BullIcons.deleteOutline, color: colors.text),
                 tooltip: deleteTooltip,
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                constraints: const BoxConstraints(
+                  minWidth: BullSizes.touchTarget,
+                  minHeight: BullSizes.touchTarget,
+                ),
                 onPressed: onDelete,
               ),
-            ],
           ],
         ),
       ),

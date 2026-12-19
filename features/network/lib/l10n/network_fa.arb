@@ -183,18 +183,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "آدرس سرور {network} {environment}",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -237,7 +225,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(فشار طولانی برای کشیدن و تغییر اولویت)",
+  "electrumDragToReorder": "یک سرور را لمس کرده و نگه دارید، سپس برای تغییر اولویت آن را بکشید.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -274,10 +262,6 @@
   "electrumCloseTooltip": "نزدیک",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumBitcoinServerInfo": "آدرس سرور را در فرمت وارد کنید: Host:port (به عنوان مثال.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "استفاده نکردن",
   "@electrumServerNotUsed": {
@@ -358,10 +342,6 @@
   "electrumNetworkBitcoin": "Bitcoin",
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
-  },
-  "electrumConfirm": "تایید",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
   },
   "electrumInvalidNumberError": "یک عدد معتبر وارد کنید",
   "@electrumInvalidNumberError": {
@@ -477,5 +457,10 @@
   "onionUnreachable": "دور از دسترس",
   "onionEditServer": "ویرایش سرور",
   "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
-  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید."
+  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید.",
+  "networkServersInUse": "در حال استفاده",
+  "networkServerDefault": "پیش‌فرض",
+  "electrumServersIntro": "کیف پول شما از طریق این سرورها همگام‌سازی می‌شود. برای اینکه به سرورهای ما وابسته نباشید، سرور خودتان را اضافه کنید.",
+  "electrumStopGapDescription": "تعداد آدرس‌های خالی که پیش از توقف بررسی می‌شوند",
+  "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
 }

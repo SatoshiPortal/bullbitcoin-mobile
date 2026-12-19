@@ -41,17 +41,6 @@
   "torSettingsPortNumber": "Номер порту",
   "electrumReset": "Зареєструватися",
   "electrumStopGapNegativeError": "Стоп Gap не може бути негативним",
-  "electrumServerUrlHint": "{network} {environment} URL сервера",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Переміщені на серверах навантаження",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -81,7 +70,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Довговий прес для перетягування та зміни пріоритету)",
+  "electrumDragToReorder": "Натисніть і утримуйте сервер, а потім перетягніть його, щоб змінити пріоритет.",
   "electrumInvalidStopGapError": "Інвалідний стоп {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -104,7 +93,6 @@
   "mempoolCustomServerAdd": "Додати користувальницький сервер",
   "statusCheckOnline": "Інтернет",
   "electrumCloseTooltip": "Закрити",
-  "electrumBitcoinServerInfo": "Адреса сервера в форматі: host:port (наприклад, приклад.com:50001)",
   "electrumServerNotUsed": "Не використовується",
   "electrumRetryCountEmptyError": "Рятівний граф не може бути порожнім",
   "torSettingsDescConnecting": "Створення Тор підключення",
@@ -170,7 +158,6 @@
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "doneButton": "Сонце",
   "electrumNetworkBitcoin": "Bitcoin у USD",
-  "electrumConfirm": "Підтвердження",
   "electrumInvalidNumberError": "Введіть дійсний номер",
   "electrumRetryCount": "Птиця графа",
   "electrumCustomServers": "Статус на сервери",
@@ -261,5 +248,10 @@
   "onionUnreachable": "Недоступний",
   "onionEditServer": "Редагувати сервер",
   "onionUseDefault": "Використати типовий сервер Bull Bitcoin",
-  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу."
+  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу.",
+  "networkServersInUse": "Використовуються",
+  "networkServerDefault": "Типовий",
+  "electrumServersIntro": "Гаманець синхронізується через ці сервери. Додайте власний, щоб не залежати від наших.",
+  "electrumStopGapDescription": "Порожні адреси, які перевіряються перед зупинкою",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001"
 }

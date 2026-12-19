@@ -109,18 +109,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "URL เซิร์ฟเวอร์ {network} {environment}",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "เก็บเซิร์ฟเวอร์ ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -163,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(เปลี่ยนและการเปลี่ยนแปลงที่สําคัญ)",
+  "electrumDragToReorder": "แตะเซิร์ฟเวอร์ค้างไว้ แล้วลากเพื่อเปลี่ยนลำดับความสำคัญ",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -208,10 +196,6 @@
   "electrumCloseTooltip": "ปิด",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumBitcoinServerInfo": "ใส่เซิร์ฟเวอร์ในรูปแบบ: โฮสต์: (เช่นเช่น.g.com: 50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "ไม่ใช้",
   "@electrumServerNotUsed": {
@@ -343,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "ยืนยัน",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "ใส่หมายเลขที่ถูกต้อง",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -477,5 +457,10 @@
   "onionUnreachable": "เข้าถึงไม่ได้",
   "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
   "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
-  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง"
+  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง",
+  "networkServersInUse": "กำลังใช้งาน",
+  "networkServerDefault": "ค่าเริ่มต้น",
+  "electrumServersIntro": "กระเป๋าเงินของคุณซิงค์ผ่านเซิร์ฟเวอร์เหล่านี้ เพิ่มเซิร์ฟเวอร์ของคุณเองเพื่อไม่ต้องพึ่งเซิร์ฟเวอร์ของเรา",
+  "electrumStopGapDescription": "จำนวนที่อยู่ว่างที่ตรวจสอบก่อนหยุด",
+  "electrumServerAddressHint": "host:port เช่น example.com:50001"
 }

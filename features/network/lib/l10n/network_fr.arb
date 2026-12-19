@@ -16,17 +16,6 @@
   "electrumAdvancedOptions": "Options avancées",
   "electrumAddCustomServer": "Ajouter un serveur personnalisé",
   "electrumCloseTooltip": "Fermer",
-  "electrumServerUrlHint": "URL du serveur {network} {environment}",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "electrumEmptyFieldError": "Ce champ ne peut pas être vide",
@@ -35,7 +24,6 @@
   "electrumEnableSsl": "Activer SSL",
   "electrumProtocolError": "N'incluez pas le protocole (ssl:// ou tcp://).",
   "electrumFormatError": "Utilisez le format hôte:port (par ex., exemple.com:50001)",
-  "electrumBitcoinServerInfo": "Entrez l'adresse du serveur au format : hôte:port (par ex., exemple.com:50001)",
   "electrumStopGap": "Écart d'arrêt",
   "electrumTimeout": "Délai d'attente (secondes)",
   "electrumRetryCount": "Nombre de tentatives",
@@ -101,7 +89,6 @@
   "electrumSaveFailedError": "Échec de l'enregistrement des options avancées",
   "electrumUnknownError": "Une erreur s'est produite",
   "electrumReset": "Réinitialiser",
-  "electrumConfirm": "Confirmer",
   "electrumDeleteServerTitle": "Supprimer le serveur personnalisé",
   "electrumDeletePrivacyNotice": "Avis de confidentialité :\n\nL'utilisation de votre propre nœud garantit qu'aucun tiers ne peut lier votre adresse IP à vos transactions. En supprimant votre dernier serveur personnalisé, vous vous connecterez à un serveur BullBitcoin.\n",
   "electrumDeleteConfirmation": "Êtes-vous sûr de vouloir supprimer ce serveur ?\n\n{serverUrl}",
@@ -117,7 +104,7 @@
   "electrumDefaultServers": "Serveurs par défaut",
   "electrumDefaultServersInfo": "Pour protéger votre vie privée, les serveurs par défaut ne sont pas utilisés lorsque des serveurs personnalisés sont configurés.",
   "electrumCustomServers": "Serveurs personnalisés",
-  "electrumDragToReorder": "(Appuyez longuement pour faire glisser et changer la priorité)",
+  "electrumDragToReorder": "Appuyez longuement sur un serveur, puis faites-le glisser pour changer sa priorité.",
   "electrumLoadFailedError": "Échec du chargement des serveurs",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -294,5 +281,10 @@
   "onionUnreachable": "Inaccessible",
   "onionEditServer": "Modifier le serveur",
   "onionUseDefault": "Utiliser le serveur par défaut de Bull Bitcoin",
-  "onionEditFailed": "Saisissez une adresse de serveur .onion valide et réessayez."
+  "onionEditFailed": "Saisissez une adresse de serveur .onion valide et réessayez.",
+  "networkServersInUse": "Utilisés",
+  "networkServerDefault": "Par défaut",
+  "electrumServersIntro": "Votre portefeuille se synchronise via ces serveurs. Ajoutez le vôtre pour ne plus dépendre des nôtres.",
+  "electrumStopGapDescription": "Adresses vides vérifiées avant l’arrêt",
+  "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }

@@ -109,18 +109,6 @@
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
   },
-  "electrumServerUrlHint": "{network} {environment} URL serveru",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Vypnuto načíst servery",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -163,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Dlouhý stisk přetažení a změny priority)",
+  "electrumDragToReorder": "Podržte server a přetažením změňte jeho prioritu.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -204,10 +192,6 @@
   "statusCheckOnline": "Přihlášení",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumBitcoinServerInfo": "Zadejte adresu serveru ve formátu: hostitel:port (např.:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumServerNotUsed": "Není používáno",
   "@electrumServerNotUsed": {
@@ -400,10 +384,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumConfirm": "Potvrdit",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "torSettingsTitle": "Nastavení Toru",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -477,5 +457,10 @@
   "onionUnreachable": "Nedostupný",
   "onionEditServer": "Upravit server",
   "onionUseDefault": "Použít výchozí server Bull Bitcoin",
-  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu."
+  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu.",
+  "networkServersInUse": "Používá se",
+  "networkServerDefault": "Výchozí",
+  "electrumServersIntro": "Peněženka se synchronizuje přes tyto servery. Přidejte vlastní, abyste nebyli závislí na našich.",
+  "electrumStopGapDescription": "Počet prázdných adres zkontrolovaných před zastavením",
+  "electrumServerAddressHint": "host:port, např. example.com:50001"
 }
