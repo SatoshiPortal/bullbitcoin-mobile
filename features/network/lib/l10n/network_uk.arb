@@ -2,7 +2,6 @@
   "torSettingsPortHint": "9050 р",
   "electrumTimeoutPositiveError": "Потрібні бути позитивними",
   "mempoolSettingsCustomServer": "Власний сервер",
-  "electrumPrivacyNoticeSave": "Зберегти",
   "electrumServerAlreadyExists": "Цей сервер вже існує",
   "electrumServerUnreachable": "Сервер недоступний. Перевірте адресу та спробуйте ще раз.",
   "electrumTitle": "Налаштування серверів Electrum",
@@ -28,7 +27,6 @@
   "mempoolSettingsTitle": "Статус на сервери",
   "torSettingsConnectionStatus": "Підключення",
   "torSettingsPortValidationEmpty": "Будь ласка, введіть номер порту",
-  "electrumPrivacyNoticeCancel": "Зареєструватися",
   "statusCheckOffline": "Оффлайн",
   "mempoolCustomServerDeleteMessage": "Ви впевнені, що ви хочете видалити цей користувальницький сервер? Сервер за замовчуванням буде використаний замість.",
   "electrumValidateDomain": "Діє домен",
@@ -121,7 +119,6 @@
   },
   "electrumDeleteServerTitle": "Видалити користувальницький сервер",
   "torSettingsSaveButton": "Зберегти",
-  "electrumPrivacyNoticeTitle": "Повідомлення про конфіденційність",
   "electrumMainnet": "Головна",
   "statusCheckLastChecked": "Останнє повідомлення: {time}",
   "@statusCheckLastChecked": {
@@ -189,12 +186,10 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Повідомлення про конфіденційність: Використання власного вузла забезпечує, що жодна сторона не може зв'язатися з вашим IP-адресою, з вашими операціями.",
   "torSettingsTitle": "Налаштування Tor",
   "electrumEnableSsl": "Увімкнути SSL",
   "torSettingsPortValidationRange": "Порт повинен бути між 1 і 65535",
   "electrumTimeoutEmptyError": "Час не може бути порожнім",
-  "electrumPrivacyNoticeContent2": "Однак Якщо ви переглядаєте транзакції за допомогою мемупу, натиснувши кнопку \"Вхід або одержувача\", ця інформація буде відома BullBitcoin.",
   "torSettingsDescConnected": "Tor proxy працює і готовий",
   "torSettingsDescDisconnected": "Тор проксі не працює",
   "mempoolServerStatusOnline": "В мережі",

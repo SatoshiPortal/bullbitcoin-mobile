@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "บันทึก",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "เซิร์ฟเวอร์นี้พร้อมใช้งาน",
   "electrumServerUnreachable": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ได้ ตรวจสอบที่อยู่แล้วลองอีกครั้ง",
   "@electrumServerAlreadyExists": {
@@ -79,10 +75,6 @@
   "torSettingsPortValidationEmpty": "กรุณาใส่พอร์ต",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "ยกเลิก",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "ปิด",
   "@statusCheckOffline": {
@@ -249,10 +241,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "นโยบายความเป็นส่วนตัว",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "สงวนลิขสิทธิ์",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -396,10 +384,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "ข้อมูลความเป็นส่วนตัว: ใช้ของคุณเองไม่มั่นใจในบุคคลที่สามสามารถเชื่อมโยงที่อยู่ IP ของคุณด้วยการทําธุรกรรมของคุณ.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +399,6 @@
   "electrumTimeoutEmptyError": "เวลาในการว่าง",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "อย่างไรก็ตาม หากคุณดูการทําธุรกรรมผ่าน Impool โดยคลิกที่รหัสธุรกรรมหรือรหัสข้อมูลข้อมูลนี้จะเป็นที่รู้จักกับ BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "TorDB เป็นการทํางานและพร้อม",
   "@torSettingsDescConnected": {

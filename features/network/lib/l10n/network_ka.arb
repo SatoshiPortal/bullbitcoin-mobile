@@ -1,9 +1,5 @@
 {
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
-  "electrumPrivacyNoticeSave": "შენახვა",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "save": "შენახვა",
   "@save": {
     "description": "Generic save button label"
@@ -98,10 +94,6 @@
   "electrumAddFailedError": "მორგებული სერვერის დამატება ვერ მოხერხდა",
   "electrumDeleteFailedError": "მორგებული სერვერის წაშლა ვერ მოხერხდა",
   "electrumServerAlreadyExists": "ეს სერვერი უკვე არსებობს",
-  "electrumPrivacyNoticeTitle": "კონფიდენციალურობის შეტყობინება",
-  "electrumPrivacyNoticeContent1": "კონფიდენციალურობის შეტყობინება: საკუთარი კვანძის გამოყენება უზრუნველყოფს, რომ მესამე მხარემ ვერ დააკავშიროს თქვენი IP მისამართი თქვენს ტრანზაქციებთან.",
-  "electrumPrivacyNoticeContent2": "თუმცა, თუ ტრანზაქციებს ნახავთ mempool-ის მეშვეობით, ტრანზაქციის ID-ზე ან მიმღების დეტალების გვერდზე დაჭერით, ეს ინფორმაცია ცნობილი გახდება BullBitcoin-ისთვის.",
-  "electrumPrivacyNoticeCancel": "გაუქმება",
   "electrumServerNotUsed": "არ გამოიყენება",
   "electrumServerOnline": "ხაზზეა",
   "electrumServerOffline": "ხაზგარეშეა",

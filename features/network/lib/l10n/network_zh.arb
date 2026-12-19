@@ -2,7 +2,6 @@
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "超时时间必须是正值",
   "mempoolSettingsCustomServer": "自定义服务器",
-  "electrumPrivacyNoticeSave": "Save",
   "electrumServerAlreadyExists": "这个服务器已经存在",
   "electrumServerUnreachable": "无法连接服务器。请检查地址后重试。",
   "electrumTitle": "Electrum服务器设置",
@@ -28,7 +27,6 @@
   "mempoolSettingsTitle": "默思服务器",
   "torSettingsConnectionStatus": "连接",
   "torSettingsPortValidationEmpty": "请进入港口号",
-  "electrumPrivacyNoticeCancel": "Cancel",
   "statusCheckOffline": "离岸价格",
   "mempoolCustomServerDeleteMessage": "你们是否希望删除这一定制的超级服务器? 相反,将使用违约服务器.",
   "electrumValidateDomain": "A. 鉴定领域",
@@ -121,7 +119,6 @@
   },
   "electrumDeleteServerTitle": "删除自定义服务器",
   "torSettingsSaveButton": "保存",
-  "electrumPrivacyNoticeTitle": "隐私通知",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "上次检查:{time}",
   "@statusCheckLastChecked": {
@@ -189,12 +186,10 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "隐私通知:使用你自己的节点确保没有任何第三方能够把你的IP地址与你的交易联系起来.",
   "torSettingsTitle": "三、背景",
   "electrumEnableSsl": "Enable SSL",
   "torSettingsPortValidationRange": "港口必须在1至65535之间",
   "electrumTimeoutEmptyError": "空洞",
-  "electrumPrivacyNoticeContent2": "然而, 如果你通过点击您的Transaction ID或接收人的详细页面来看待交易,则这些信息将公布于Bit.",
   "torSettingsDescConnected": "代理正在运行并准备就绪",
   "torSettingsDescDisconnected": "委托代理公司没有运行",
   "mempoolServerStatusOnline": "在线",

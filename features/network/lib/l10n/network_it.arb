@@ -2,7 +2,6 @@
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "Il timeout deve essere positivo",
   "mempoolSettingsCustomServer": "Server personalizzato",
-  "electrumPrivacyNoticeSave": "Salva",
   "electrumServerAlreadyExists": "Questo server esiste già",
   "electrumServerUnreachable": "Server non raggiungibile. Controlla l'indirizzo e riprova.",
   "electrumTitle": "Impostazioni server Electrum",
@@ -28,7 +27,6 @@
   "mempoolSettingsTitle": "Server Mempool",
   "torSettingsConnectionStatus": "Connessione",
   "torSettingsPortValidationEmpty": "Inserisci un numero di porta",
-  "electrumPrivacyNoticeCancel": "Annulla",
   "statusCheckOffline": "Offline",
   "mempoolCustomServerDeleteMessage": "Sei sicuro di voler eliminare questo server mempool personalizzato? Il server predefinito verrà utilizzato invece.",
   "electrumValidateDomain": "Convalida dominio",
@@ -121,7 +119,6 @@
   },
   "electrumDeleteServerTitle": "Elimina server personalizzato",
   "torSettingsSaveButton": "Salva",
-  "electrumPrivacyNoticeTitle": "Informativa sulla privacy",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "Ultimo controllo: {time}",
   "@statusCheckLastChecked": {
@@ -189,12 +186,10 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Informativa sulla privacy: usare il tuo nodo garantisce che nessuna terza parte possa collegare il tuo indirizzo IP alle tue transazioni.",
   "torSettingsTitle": "Impostazioni Tor",
   "electrumEnableSsl": "Abilita SSL",
   "torSettingsPortValidationRange": "La porta deve essere compresa tra 1 e 65535",
   "electrumTimeoutEmptyError": "Il timeout non può essere vuoto",
-  "electrumPrivacyNoticeContent2": "Tuttavia, se si visualizzano transazioni tramite mempool facendo clic sulla pagina Transaction ID o Recipient Details, queste informazioni saranno note a BullBitcoin.",
   "torSettingsDescConnected": "Il proxy Tor è in esecuzione e pronto",
   "torSettingsDescDisconnected": "Il proxy Tor non è in esecuzione",
   "mempoolServerStatusOnline": "Online",

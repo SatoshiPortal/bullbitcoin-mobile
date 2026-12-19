@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "أنقذ",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "هذا الخادم موجود بالفعل",
   "electrumServerUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من العنوان وحاول مرة أخرى.",
   "@electrumServerAlreadyExists": {
@@ -79,10 +75,6 @@
   "torSettingsPortValidationEmpty": "من فضلك أدخل رقم الميناء",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "إلغاء",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "Offline",
   "@statusCheckOffline": {
@@ -249,10 +241,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "الإشعار بالخصوصية",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -396,10 +384,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "إشعار الخصوصية: استخدام رمزك الخاص يضمن أنه لا يمكن لأي طرف ثالث أن يربط عنوان IP الخاص بك، مع معاملاتك.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "تنظيمات التعذيب",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +399,6 @@
   "electrumTimeoutEmptyError": "الوقت لا يمكن أن يكون فارغا",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "ومع ذلك، إذا رأيتم المعاملات عبر المنصّة عن طريق فتح صفحة تعريف المعاملات الخاصة بكم أو صفحة التحصيل، هذه المعلومات ستكون معروفة لـ(بولبيتكوين).",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "(تور بروسي) يركض ويستعد",
   "@torSettingsDescConnected": {

@@ -12,10 +12,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "সংরক্ষণ করুন",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "এই সার্ভারটি আগে থেকেই বিদ্যমান",
   "electrumServerUnreachable": "সার্ভারে পৌঁছানো যাচ্ছে না। ঠিকানা যাচাই করে আবার চেষ্টা করুন।",
   "@electrumServerAlreadyExists": {
@@ -68,10 +64,6 @@
   "torSettingsPortValidationEmpty": "একটি পোর্ট নম্বর লিখুন",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "বাতিল",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "অসক্রিয়",
   "@statusCheckOffline": {
@@ -182,10 +174,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "গোপনীয়তা নীতি",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "মেইননেট",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -284,10 +272,6 @@
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
   },
-  "electrumPrivacyNoticeContent1": "গোপনীয়তা নীতি: আপনার নিজস্ব নোড ব্যবহার করলে কোনো তৃতীয় পক্ষ আপনার IP ঠিকানা আপনার লেনদেনগুলোর সাথে লিংক করতে পারবে না।",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "টর সেটিংস",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -303,10 +287,6 @@
   "electrumTimeoutEmptyError": "টাইমআউট খালি হতে পারে না",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "তবে, মেমপুলে লেনদেনগুলো দেখতে আপনার লেনদেন শনাক্তকরণ নম্বর বা প্রাপক বিবরণ পৃষ্ঠায় ক্লিক করলে, এই তথ্য BullBitcoin-কে জানা যাবে।",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor প্রক্সি চলছে এবং প্রস্তুত",
   "@torSettingsDescConnected": {

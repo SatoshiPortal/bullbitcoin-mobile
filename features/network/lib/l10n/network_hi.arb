@@ -12,10 +12,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "सहेजें",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "यह सर्वर पहले से ही मौजूद है",
   "electrumServerUnreachable": "सर्वर तक नहीं पहुँचा जा सका। पता जाँचें और पुनः प्रयास करें।",
   "@electrumServerAlreadyExists": {
@@ -80,10 +76,6 @@
   "torSettingsPortValidationEmpty": "कृपया एक पोर्ट नंबर दर्ज करें",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "रद्द करना",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "ऑफलाइन",
   "@statusCheckOffline": {
@@ -250,10 +242,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "गोपनीयता नोटिस",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "मेननेट",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -397,10 +385,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "गोपनीयता नोटिस: अपनी खुद की नोड का उपयोग यह सुनिश्चित करता है कि आपकी लेनदेन के साथ कोई तृतीय पक्ष आपके आईपी पते को लिंक नहीं कर सकता है।।",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Tor सेटिंग्स",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -416,10 +400,6 @@
   "electrumTimeoutEmptyError": "टाइमआउट खाली नहीं हो सकता",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "हालांकि, यदि आप अपने लेनदेन आईडी या प्राप्तकर्ता विवरण पृष्ठ पर क्लिक करके मेम्पूल के माध्यम से लेनदेन को देखते हैं, तो इस जानकारी को बुलबिटकॉइन से जाना जाता है।।",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor प्रॉक्सी चल रहा है और तैयार है",
   "@torSettingsDescConnected": {

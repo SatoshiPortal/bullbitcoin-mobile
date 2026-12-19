@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "Εξοικονομήστε",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "Αυτός ο server υπάρχει ήδη",
   "electrumServerUnreachable": "Ο διακομιστής δεν είναι προσβάσιμος. Ελέγξτε τη διεύθυνση και δοκιμάστε ξανά.",
   "@electrumServerAlreadyExists": {
@@ -79,10 +75,6 @@
   "torSettingsPortValidationEmpty": "Παρακαλώ εισάγετε έναν αριθμό λιμένα",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "Ακύρωση",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "Offline",
   "@statusCheckOffline": {
@@ -249,10 +241,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "Δήλωση απορρήτου",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -392,10 +380,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Δήλωση απορρήτου: Χρησιμοποιώντας το δικό σας κόμβο διασφαλίζει ότι κανένα τρίτο μέρος δεν μπορεί να συνδέσει τη διεύθυνση IP σας, με τις συναλλαγές σας.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Οι ρυθμίσεις Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -411,10 +395,6 @@
   "electrumTimeoutEmptyError": "Το Timeout δεν μπορεί να είναι άδειο",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "Ωστόσο, Εάν βλέπετε συναλλαγές μέσω mempool κάνοντας κλικ στην σελίδα ID ή αναληπτικών λεπτομερειών, αυτές οι πληροφορίες θα είναι γνωστές στο BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor proxy τρέχει και είναι έτοιμο",
   "@torSettingsDescConnected": {

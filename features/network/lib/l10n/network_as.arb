@@ -309,26 +309,6 @@
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
   },
-  "electrumPrivacyNoticeTitle": "গোপনীয়তাৰ জাননী",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
-  "electrumPrivacyNoticeContent1": "গোপনীয়তাৰ জাননী: আপোনাৰ নিজৰ node ব্যৱহাৰ কৰাটো নিশ্চিত কৰে যে কোনো তৃতীয় পক্ষই আপোনাৰ IP ঠিকনা আপোনাৰ লেনদেনৰ সৈতে সংযুক্ত কৰিব নোৱাৰে।",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeContent2": "অৱশ্যে, যদি আপুনি আপোনাৰ Transaction ID বা Recipient Details পৃষ্ঠাত ক্লিক কৰি mempool ৰ জৰিয়তে লেনদেন চায়, তেন্তে এই তথ্য BullBitcoin লৈ জনা হ'ব।",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeCancel": "বাতিল",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
-  "electrumPrivacyNoticeSave": "সংৰক্ষণ কৰক",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerNotUsed": "ব্যৱহাৰ নহয়",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"

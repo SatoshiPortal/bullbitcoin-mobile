@@ -382,26 +382,6 @@
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
   },
-  "electrumPrivacyNoticeTitle": "Privacy Notice",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
-  "electrumPrivacyNoticeContent1": "Privacy Notice: Using your own node ensures that no third party can link your IP address, with your transactions.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeContent2": "However, if you view transactions via mempool by clicking your Transaction ID or Recipient Details page, this information will be known to BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeCancel": "Cancel",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
-  "electrumPrivacyNoticeSave": "Save",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerNotUsed": "Not Used",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"

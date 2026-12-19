@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "제품 정보",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "이 서버는 이미 존재합니다",
   "electrumServerUnreachable": "서버에 연결할 수 없습니다. 주소를 확인하고 다시 시도하세요.",
   "@electrumServerAlreadyExists": {
@@ -79,10 +75,6 @@
   "torSettingsPortValidationEmpty": "항구 번호를 입력하십시오",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "이름 *",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "옵션 정보",
   "@statusCheckOffline": {
@@ -249,10 +241,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "회사연혁",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "메인넷",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -396,10 +384,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "개인 정보 보호 정책 : 자신의 노드를 사용하여 제 3자가 귀하의 IP 주소를 링크 할 수 없다는 것을 보장합니다.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Tor 설정",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +399,6 @@
   "electrumTimeoutEmptyError": "타임아웃은 비어있을 수 없습니다",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "그러나, Transaction ID 또는 Recipient Details 페이지를 클릭하여 mempool을 통해 트랜잭션을 볼 경우, 이 정보는 BullBitcoin으로 알려집니다.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor 프록시는 실행 및 준비",
   "@torSettingsDescConnected": {

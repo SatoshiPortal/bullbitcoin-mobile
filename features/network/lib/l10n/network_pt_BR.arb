@@ -7,10 +7,6 @@
   "@electrumTimeoutPositiveError": {
     "description": "Validation error for non-positive Timeout value"
   },
-  "electrumPrivacyNoticeSave": "Salvar",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
   "@electrumServerAlreadyExists": {
@@ -67,10 +63,6 @@
   "torSettingsConnectionStatus": "Conexão",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
-  },
-  "electrumPrivacyNoticeCancel": "Cancelar",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "torSettingsPortValidationEmpty": "Digite um número de porta",
   "@torSettingsPortValidationEmpty": {
@@ -237,10 +229,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "Aviso de privacidade",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "Principal",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -372,10 +360,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumPrivacyNoticeContent1": "Aviso de Privacidade: Usar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP, com suas transações.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "electrumDeletePrivacyNotice": "Aviso de privacidade:\n\nUsar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP com suas transações. Ao excluir seu último servidor personalizado, você estará se conectando a um servidor BullBitcoin.\n.\n",
   "@electrumDeletePrivacyNotice": {
     "description": "Privacy notice shown when deleting last custom server"
@@ -387,10 +371,6 @@
   "electrumNetworkBitcoin": "Bitcoin",
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
-  },
-  "electrumPrivacyNoticeContent2": "No entanto, Se você visualizar transações via mempool clicando em seu ID de Transação ou na página Detalhes Destinatários, essas informações serão conhecidas pelo BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
   "@electrumRetryCountNegativeError": {

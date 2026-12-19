@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "Čeština",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "Tento server již existuje",
   "electrumServerUnreachable": "Server je nedostupný. Zkontrolujte adresu a zkuste to znovu.",
   "@electrumServerAlreadyExists": {
@@ -79,10 +75,6 @@
   "torSettingsPortValidationEmpty": "Zadejte číslo portu",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "electrumPrivacyNoticeCancel": "Hledat",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
   },
   "statusCheckOffline": "Čeština",
   "@statusCheckOffline": {
@@ -245,10 +237,6 @@
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
   },
-  "electrumPrivacyNoticeTitle": "Ochrana osobních údajů",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
   "electrumMainnet": "Čeština",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -388,10 +376,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Oznámení o ochraně osobních údajů: Používání vlastního uzlu zajišťuje, že žádná třetí strana může odkazovat na vaši IP adresu s vašimi transakcemi.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "electrumEnableSsl": "Povolit SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
@@ -403,10 +387,6 @@
   "electrumTimeoutEmptyError": "Časout nelze vyprázdnit",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "Nicméně, Pokud si otevřete transakce prostřednictvím mempoolu kliknutím na stránku Transakčního ID nebo příjemce, budou tyto informace známy BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor proxy je spuštěn a připraven",
   "@torSettingsDescConnected": {

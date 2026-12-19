@@ -116,7 +116,6 @@
     }
   },
   "electrumDeleteServerTitle": "Benutzerdefinierten Server löschen",
-  "electrumPrivacyNoticeTitle": "Datenschutzhinweis",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "Zuletzt überprüft: {time}",
   "@statusCheckLastChecked": {
@@ -182,17 +181,13 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Datenschutzhinweis: Mit deiner eigenen Node wird sichergestellt, dass kein Dritter deine IP-Adresse mit deinen Transaktionen verknüpfen kann.",
   "torSettingsTitle": "Tor-Einstellungen",
   "electrumEnableSsl": "SSL aktivieren",
   "torSettingsPortValidationRange": "Port muss zwischen 1 und 65535 sein",
   "electrumTimeoutEmptyError": "Timeout kann nicht leer sein.",
-  "electrumPrivacyNoticeContent2": "Allerdings werden diese Informationen Bull Bitcoin bekannt, wenn du Transaktionen über Mempool anzeigst, indem du auf deine Transaktions-ID oder Empfänger-Detailseite tippst.",
   "torSettingsDescConnected": "Tor-Proxy läuft und ist bereit",
   "torSettingsDescDisconnected": "Tor-Proxy läuft nicht",
-  "electrumPrivacyNoticeSave": "Speichern",
   "save": "Speichern",
-  "electrumPrivacyNoticeCancel": "Abbrechen",
   "electrumCancel": "Abbrechen",
   "torSettingsSaveButton": "Speichern",
   "electrumUnknownError": "Es ist ein Fehler aufgetreten.",
