@@ -2,9 +2,9 @@
 """Build the GitHub Actions matrix for impacted workspace unit tests.
 
 Every selected member with a test/ directory gets an independently rerunnable
-job. Only the root application is split into three file-based sub-shards. An
-explicit no-op entry keeps the matrix valid when the selected members have no
-test directories.
+job. Only large single packages (`bb_mobile` and `secrets`) are split into
+file-based sub-shards. An explicit no-op entry keeps the matrix valid when the
+selected members have no test directories.
 """
 
 from __future__ import annotations
@@ -36,9 +36,12 @@ except ModuleNotFoundError:  # Direct execution: python3 tools/unit_test_matrix.
     )
 
 ROOT_PACKAGE = "bb_mobile"
-ROOT_SHARDS = 3
+SHARDED_PACKAGES: Mapping[str, int] = {
+    ROOT_PACKAGE: 4,
+    "secrets": 2,
+}
 MULTI_VIEW_PACKAGES = frozenset({"secrets", "sync"})
-# `packages/atlas` runs unconditionally via `make atlas-test` in `checks-compile`,
+# `packages/atlas` runs unconditionally via `make atlas-test` in `checks-atlas`,
 # which is required by `CI`; skip duplicating its test suite in `unit-tests`.
 STATIC_CHECK_TEST_PACKAGES = frozenset({"atlas"})
 
@@ -82,7 +85,7 @@ def build_jobs(
         location = members[package]
         if not (workspace / location / "test").is_dir():
             continue
-        shards = ROOT_SHARDS if package == ROOT_PACKAGE else 1
+        shards = SHARDED_PACKAGES.get(package, 1)
         for shard in range(shards):
             suffix = f" (shard {shard + 1} of {shards})" if shards > 1 else ""
             jobs.append(
