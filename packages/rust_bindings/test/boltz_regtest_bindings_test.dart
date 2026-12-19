@@ -1,9 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_test/flutter_test.dart';
 import 'package:rust_bindings/boltz.dart';
 import 'package:rust_bindings/rust_bindings.dart';
-import 'package:flutter_test/flutter_test.dart';
+
+File _fixtureFile(String name) {
+  final packageRoot = Directory('packages/rust_bindings').existsSync()
+      ? 'packages/rust_bindings'
+      : '.';
+  return File('$packageRoot/test/fixtures/$name');
+}
 
 void main() {
   setUpAll(() => BullSdk.init());
@@ -20,7 +27,7 @@ void main() {
     'synthetic legacy production JSON round-trips exactly through FFI',
     () async {
       for (final name in ['mainnet', 'testnet']) {
-        final original = File('test/fixtures/boltz_chain_swap_$name.json')
+        final original = _fixtureFile('boltz_chain_swap_$name.json')
             .readAsStringSync();
         final swap = await ChainSwap.fromJson(jsonStr: original);
         expect(await swap.toJson(), original);
@@ -34,7 +41,7 @@ void main() {
 
   test('regtest manual construction and JSON preserve caller URLs', () async {
     final data = jsonDecode(
-      File('test/fixtures/boltz_chain_swap_mainnet.json').readAsStringSync(),
+      _fixtureFile('boltz_chain_swap_mainnet.json').readAsStringSync(),
     ) as Map<String, dynamic>;
     data.remove('is_testnet');
     data['network'] = 'Regtest';
