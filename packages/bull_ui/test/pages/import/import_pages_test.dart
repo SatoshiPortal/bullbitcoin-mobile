@@ -122,7 +122,6 @@ void main() {
   ) async {
     var back = 0;
     ImportMnemonicPage page({required bool isLoading}) => ImportMnemonicPage(
-      title: 'Import Mnemonic',
       isLoading: isLoading,
       onBack: () => back++,
       entry: const Center(child: Text('Empty recovery phrase form')),
@@ -224,22 +223,22 @@ void main() {
     tester,
   ) async {
     var scans = 0;
-    ImportWatchOnlyPage page({Widget? details, String? error}) =>
+    ImportWatchOnlyPage page({Widget? details, ImportWatchOnlyIssue? issue}) =>
         ImportWatchOnlyPage(
-          title: 'Import watch-only',
-          pasteHint: 'Paste a descriptor',
-          scanLabel: 'Scan QR',
           input: '',
           details: details,
-          error: error,
+          issue: issue,
           onBack: () {},
           onScan: () => scans++,
           onPaste: (_) {},
         );
-    await pumpPage(tester, page(error: 'Unsupported format'));
-    expect(find.text('Paste a descriptor'), findsOneWidget);
+    await pumpPage(tester, page(issue: ImportWatchOnlyIssue.invalidFormat));
+    expect(find.text('Paste xpub, ypub, zpub or descriptor'), findsOneWidget);
     expect(find.byTooltip('Paste'), findsOneWidget);
-    expect(find.text('Unsupported format'), findsOneWidget);
+    expect(
+      find.textContaining("doesn't look like a valid public key"),
+      findsOneWidget,
+    );
     await tester.tap(find.bySemanticsLabel('Scan QR'));
     expect(scans, 1);
     await expectTargets(tester);

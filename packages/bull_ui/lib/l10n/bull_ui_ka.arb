@@ -300,5 +300,15 @@
   "importColdcardButtonOpenCamera": "კამერის გახსნა",
   "importColdcardConnectDescription": "შემოიტანეთ საფულის დესკრიპტორი თქვენი {deviceName}-იდან",
   "importColdcardConnectTitle": "{deviceName}-ის დაკავშირება",
-  "scanNfcButton": "NFC-ის სკანირება"
+  "scanNfcButton": "NFC-ის სკანირება",
+  "importMnemonicTitle": "მნემონიკის იმპორტი",
+  "importWatchOnlyErrorAlreadyExists": "ეს საფულე უკვე იმპორტირებულია.",
+  "importWatchOnlyErrorImportFailed": "ვერ მოვახერხეთ ამ მხოლოდ-სათვალთვალო საფულის იმპორტი. გთხოვთ, შეამოწმოთ დეტალები და სცადოთ ხელახლა.",
+  "importWatchOnlyErrorInvalidFormat": "ეს არ ჰგავს ვალიდურ საჯარო გასაღებს ან დესკრიპტორს. გადაამოწმეთ ის, რაც ჩასვით.",
+  "importWatchOnlyErrorLabelRequired": "იმპორტამდე დაარქვით სახელი თქვენს საფულეს.",
+  "importWatchOnlyErrorNetworkMismatch": "ეს საფულე ამჟამად Bitcoin-ის სხვა ქსელს იყენებს. გადართეთ Mainnet-სა და Testnet-ს შორის და ხელახლა სცადეთ.",
+  "importWatchOnlyErrorNoWalletSelected": "ჯერ ჩასვით ან დაასკანერეთ საჯარო გასაღები ან დესკრიპტორი.",
+  "importWatchOnlyPasteHint": "ჩასვით xpub, ypub, zpub ან დესკრიპტორი",
+  "importWatchOnlyScanQR": "QR-ის სკანირება",
+  "importWatchOnlyTitle": "მხოლოდ-სათვალთვალო საფულის იმპორტი"
 }

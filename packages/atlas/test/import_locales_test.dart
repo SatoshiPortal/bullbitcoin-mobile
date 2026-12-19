@@ -1,6 +1,10 @@
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
+import 'package:atlas/frames/pages/import_hardware_frame.dart';
 import 'package:atlas/frames/pages/import_home_frame.dart';
+import 'package:atlas/frames/pages/import_mnemonic_frame.dart';
+import 'package:atlas/frames/pages/import_script_type_frame.dart';
+import 'package:atlas/frames/pages/import_watch_only_frame.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -72,4 +76,71 @@ void main() {
       });
     }
   }
+
+  final others = {
+    'import-mnemonic': ImportMnemonicFrame.new,
+    'import-script-type': ImportScriptTypeFrame.new,
+    'import-watch-only': ImportWatchOnlyFrame.new,
+    'import-coldcard-q': ImportHardwareFrame.new,
+    'import-coldcard-mk4': ImportHardwareFrame.new,
+    'import-jade': ImportHardwareFrame.new,
+    'import-seedsigner': ImportHardwareFrame.new,
+  };
+  for (final locale in BullUiLocalizations.supportedLocales) {
+    testWidgets('$locale renders the other Import frames at 390 dp', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final MapEntry(:key, :value) in others.entries) {
+        final other = atlasEntries.singleWhere((entry) => entry.id == key);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(key),
+            theme: AppTheme.themeData(AppThemeType.light),
+            locale: locale,
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            supportedLocales: BullUiLocalizations.supportedLocales,
+            home: value(entry: other),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$locale $key');
+      }
+    });
+  }
+
+  testWidgets('the mnemonic frame holds no recovery phrase material', (
+    tester,
+  ) async {
+    final other = atlasEntries.singleWhere(
+      (entry) => entry.id == 'import-mnemonic',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: ImportMnemonicFrame(entry: other),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(EditableText), findsNothing);
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data ?? '')
+        .where((text) => text.isNotEmpty);
+    final loc = BullUiLocalizations.of(tester.element(find.byType(Scaffold)));
+    for (final text in texts) {
+      expect(
+        RegExp(r'^\d{1,2}$').hasMatch(text) ||
+            text == loc.importMnemonicTitle.toUpperCase() ||
+            text == loc.importMnemonicContinue.toUpperCase() ||
+            text == loc.importMnemonicContinue,
+        isTrue,
+        reason: text,
+      );
+    }
+  });
 }

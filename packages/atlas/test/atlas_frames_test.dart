@@ -1399,7 +1399,8 @@ void main() {
     await tester.tap(find.text('Import watch-only'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Scan QR'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Close'));
@@ -1417,7 +1418,8 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.text('Open the camera'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Close'));

@@ -291,5 +291,15 @@
   "importColdcardButtonOpenCamera": "Fungua kamera",
   "importColdcardConnectDescription": "Ingiza descriptor ya pochi kutoka kwa {deviceName} yako",
   "importColdcardConnectTitle": "Unganisha {deviceName}",
-  "scanNfcButton": "Changanua NFC"
+  "scanNfcButton": "Changanua NFC",
+  "importMnemonicTitle": "Ingiza Msemo",
+  "importWatchOnlyErrorAlreadyExists": "Pochi hii tayari imeingizwa.",
+  "importWatchOnlyErrorImportFailed": "Hatukuweza kuingiza pochi hii ya kutazama-pekee. Tafadhali angalia maelezo na ujaribu tena.",
+  "importWatchOnlyErrorInvalidFormat": "Hii haionekani kuwa ufunguo wa umma au kielezo halali. Angalia tena ulichobandika.",
+  "importWatchOnlyErrorLabelRequired": "Ipe pochi yako jina kabla ya kuingiza.",
+  "importWatchOnlyErrorNetworkMismatch": "Pochi hii kwa sasa inatumia mtandao tofauti wa Bitcoin. Badilisha kati ya Mainnet na Testnet, kisha ujaribu tena.",
+  "importWatchOnlyErrorNoWalletSelected": "Bandika au changanua ufunguo wa umma au kielezo kwanza.",
+  "importWatchOnlyPasteHint": "Bandika xpub, ypub, zpub au descriptor",
+  "importWatchOnlyScanQR": "Changanua QR",
+  "importWatchOnlyTitle": "Ingiza pochi ya kutazama-pekee"
 }

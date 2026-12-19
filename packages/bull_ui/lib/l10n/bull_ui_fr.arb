@@ -458,5 +458,15 @@
   "importColdcardButtonOpenCamera": "Ouvrir la caméra",
   "importColdcardConnectDescription": "Importez le descripteur de portefeuille depuis votre {deviceName}",
   "importColdcardConnectTitle": "Connecter {deviceName}",
-  "scanNfcButton": "Scanner NFC"
+  "scanNfcButton": "Scanner NFC",
+  "importMnemonicTitle": "Importer une mnémonique",
+  "importWatchOnlyErrorAlreadyExists": "Ce portefeuille est déjà importé.",
+  "importWatchOnlyErrorImportFailed": "Impossible d'importer ce portefeuille en lecture seule. Vérifiez les informations et réessayez.",
+  "importWatchOnlyErrorInvalidFormat": "Cela ne ressemble pas à une clé publique ou un descripteur valide. Vérifiez ce que vous avez collé.",
+  "importWatchOnlyErrorLabelRequired": "Nommez votre portefeuille avant de l'importer.",
+  "importWatchOnlyErrorNetworkMismatch": "La clé ne correspond pas au réseau Bitcoin sélectionné.",
+  "importWatchOnlyErrorNoWalletSelected": "Collez ou scannez d'abord une clé publique ou un descripteur.",
+  "importWatchOnlyPasteHint": "Coller xpub, ypub, zpub ou descripteur",
+  "importWatchOnlyScanQR": "Scanner QR",
+  "importWatchOnlyTitle": "Importer en lecture seule"
 }

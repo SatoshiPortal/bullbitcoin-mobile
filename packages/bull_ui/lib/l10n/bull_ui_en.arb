@@ -1733,5 +1733,45 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
+  },
+  "importMnemonicTitle": "Import Mnemonic",
+  "@importMnemonicTitle": {
+    "description": "AppBar title for mnemonic import screen"
+  },
+  "importWatchOnlyErrorAlreadyExists": "This wallet is already imported.",
+  "@importWatchOnlyErrorAlreadyExists": {
+    "description": "Shown when the user tries to import a watch-only wallet that already exists"
+  },
+  "importWatchOnlyErrorImportFailed": "We couldn't import this watch-only wallet. Please check the details and try again.",
+  "@importWatchOnlyErrorImportFailed": {
+    "description": "Shown when the wallet layer rejects the descriptor or xpub"
+  },
+  "importWatchOnlyErrorInvalidFormat": "This doesn't look like a valid public key or descriptor. Double-check what you pasted.",
+  "@importWatchOnlyErrorInvalidFormat": {
+    "description": "Shown when the pasted/scanned watch-only input cannot be parsed"
+  },
+  "importWatchOnlyErrorLabelRequired": "Give your wallet a name before importing.",
+  "@importWatchOnlyErrorLabelRequired": {
+    "description": "Shown when the wallet label is empty on import"
+  },
+  "importWatchOnlyErrorNetworkMismatch": "The key does not match the selected Bitcoin network.",
+  "@importWatchOnlyErrorNetworkMismatch": {
+    "description": "Shown when a watch-only wallet belongs to a different Bitcoin environment than the app"
+  },
+  "importWatchOnlyErrorNoWalletSelected": "Paste or scan a public key or descriptor first.",
+  "@importWatchOnlyErrorNoWalletSelected": {
+    "description": "Shown when import is attempted before a wallet has been provided"
+  },
+  "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub or descriptor",
+  "@importWatchOnlyPasteHint": {
+    "description": "Placeholder hint for paste input field"
+  },
+  "importWatchOnlyScanQR": "Scan QR",
+  "@importWatchOnlyScanQR": {
+    "description": "Button to scan QR code for watch-only import"
+  },
+  "importWatchOnlyTitle": "Import watch-only",
+  "@importWatchOnlyTitle": {
+    "description": "AppBar title for watch-only import screen"
   }
 }

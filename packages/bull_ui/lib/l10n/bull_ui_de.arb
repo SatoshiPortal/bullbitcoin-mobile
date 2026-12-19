@@ -360,5 +360,15 @@
   "importColdcardButtonOpenCamera": "Kamera öffnen",
   "importColdcardConnectDescription": "Importiere den Wallet-Deskriptor von deiner {deviceName}",
   "importColdcardConnectTitle": "{deviceName} verbinden",
-  "scanNfcButton": "NFC scannen"
+  "scanNfcButton": "NFC scannen",
+  "importMnemonicTitle": "Seedphrase importieren",
+  "importWatchOnlyErrorAlreadyExists": "Diese Wallet wurde bereits importiert.",
+  "importWatchOnlyErrorImportFailed": "Wir konnten diese Watch-Only-Wallet nicht importieren. Bitte überprüfe die Angaben und versuche es erneut.",
+  "importWatchOnlyErrorInvalidFormat": "Das sieht nicht nach einem gültigen öffentlichen Schlüssel oder Deskriptor aus. Überprüfe, was du eingefügt hast.",
+  "importWatchOnlyErrorLabelRequired": "Gib deiner Wallet vor dem Importieren einen Namen.",
+  "importWatchOnlyErrorNetworkMismatch": "Diese Wallet verwendet derzeit ein anderes Bitcoin-Netzwerk. Wechsle zwischen Mainnet und Testnet und versuche es erneut.",
+  "importWatchOnlyErrorNoWalletSelected": "Öffentlichen Schlüssel oder Deskriptor einfügen oder scannen.",
+  "importWatchOnlyPasteHint": "Füge xpub, ypub, zpub oder Deskriptor ein",
+  "importWatchOnlyScanQR": "QR-Code scannen",
+  "importWatchOnlyTitle": "Watch-Only importieren"
 }

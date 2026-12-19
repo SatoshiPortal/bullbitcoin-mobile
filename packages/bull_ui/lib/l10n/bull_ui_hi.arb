@@ -818,5 +818,27 @@
   "scanNfcButton": "एनएफसी स्कैन करें",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
+  },
+  "importMnemonicTitle": "Mnemonic",
+  "@importMnemonicTitle": {
+    "description": "AppBar title for mnemonic import screen"
+  },
+  "importWatchOnlyErrorAlreadyExists": "यह वॉलेट पहले से इम्पोर्ट किया गया है।",
+  "importWatchOnlyErrorImportFailed": "हम इस वॉच-ओनली वॉलेट को इम्पोर्ट नहीं कर सके। कृपया जानकारी जाँचें और फिर से कोशिश करें।",
+  "importWatchOnlyErrorInvalidFormat": "यह एक मान्य पब्लिक की या डिस्क्रिप्टर नहीं लगता। आपने जो पेस्ट किया है उसे दोबारा जाँच लें।",
+  "importWatchOnlyErrorLabelRequired": "इम्पोर्ट करने से पहले अपने वॉलेट को एक नाम दें।",
+  "importWatchOnlyErrorNetworkMismatch": "यह वॉलेट अभी किसी दूसरे Bitcoin नेटवर्क का उपयोग कर रहा है। Mainnet और Testnet के बीच बदलें, फिर दोबारा कोशिश करें।",
+  "importWatchOnlyErrorNoWalletSelected": "पहले कोई पब्लिक की या डिस्क्रिप्टर पेस्ट या स्कैन करें।",
+  "importWatchOnlyPasteHint": "पेस्ट xpub, ypub, zpub या descriptor",
+  "@importWatchOnlyPasteHint": {
+    "description": "Placeholder hint for paste input field"
+  },
+  "importWatchOnlyScanQR": "स्कैन क्यूआर",
+  "@importWatchOnlyScanQR": {
+    "description": "Button to scan QR code for watch-only import"
+  },
+  "importWatchOnlyTitle": "केवल घड़ी आयात करें",
+  "@importWatchOnlyTitle": {
+    "description": "AppBar title for watch-only import screen"
   }
 }

@@ -814,5 +814,27 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
+  },
+  "importMnemonicTitle": "Εισαγωγή Mnemonic",
+  "@importMnemonicTitle": {
+    "description": "AppBar title for mnemonic import screen"
+  },
+  "importWatchOnlyErrorAlreadyExists": "Αυτό το πορτοφόλι έχει ήδη εισαχθεί.",
+  "importWatchOnlyErrorImportFailed": "Δεν μπορέσαμε να εισαγάγουμε αυτό το πορτοφόλι μόνο για παρακολούθηση. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.",
+  "importWatchOnlyErrorInvalidFormat": "Αυτό δεν μοιάζει με έγκυρο δημόσιο κλειδί ή descriptor. Ελέγξτε ξανά αυτό που επικολλήσατε.",
+  "importWatchOnlyErrorLabelRequired": "Δώστε ένα όνομα στο πορτοφόλι σας πριν την εισαγωγή.",
+  "importWatchOnlyErrorNetworkMismatch": "Αυτό το πορτοφόλι χρησιμοποιεί αυτήν τη στιγμή διαφορετικό δίκτυο Bitcoin. Αλλάξτε μεταξύ Mainnet και Testnet και δοκιμάστε ξανά.",
+  "importWatchOnlyErrorNoWalletSelected": "Επικολλήστε ή σαρώστε πρώτα ένα δημόσιο κλειδί ή έναν descriptor.",
+  "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub ήscriptor",
+  "@importWatchOnlyPasteHint": {
+    "description": "Placeholder hint for paste input field"
+  },
+  "importWatchOnlyScanQR": "Scan QR",
+  "@importWatchOnlyScanQR": {
+    "description": "Button to scan QR code for watch-only import"
+  },
+  "importWatchOnlyTitle": "Εισαγωγή ρολόι μόνο",
+  "@importWatchOnlyTitle": {
+    "description": "AppBar title for watch-only import screen"
   }
 }

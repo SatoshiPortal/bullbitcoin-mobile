@@ -38,10 +38,6 @@
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyCopiedToClipboard": "مركب على لوح مشبك",
   "@importWatchOnlyCopiedToClipboard": {
     "description": "Snackbar message shown when QR code content is copied"
@@ -58,12 +54,6 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyErrorAlreadyExists": "هذه المحفظة مستوردة بالفعل.",
-  "importWatchOnlyErrorImportFailed": "تعذّر علينا استيراد هذه المحفظة للعرض فقط. يُرجى التحقق من التفاصيل والمحاولة مرة أخرى.",
-  "importWatchOnlyErrorInvalidFormat": "لا يبدو هذا مفتاحًا عامًا أو واصفًا صالحًا. تحقق مجددًا مما لصقته.",
-  "importWatchOnlyErrorLabelRequired": "امنح محفظتك اسمًا قبل الاستيراد.",
-  "importWatchOnlyErrorNetworkMismatch": "تستخدم هذه المحفظة حاليًا شبكة بيتكوين مختلفة. بدّل بين الشبكة الرئيسية وشبكة الاختبار، ثم حاول مرة أخرى.",
-  "importWatchOnlyErrorNoWalletSelected": "الصق أو امسح مفتاحًا عامًا أو واصفًا أولًا.",
   "importWatchOnlyExtendedPublicKey": "الجمهور الموسع المفتاح",
   "@importWatchOnlyExtendedPublicKey": {
     "description": "Label for extended public key (xpub/ypub/zpub) display"
@@ -78,25 +68,13 @@
   },
   "importWatchOnlyNetworkBitcoinMainnet": "الشبكة: شبكة Bitcoin الرئيسية",
   "importWatchOnlyNetworkBitcoinTestnet": "الشبكة: شبكة Bitcoin التجريبية",
-  "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub or descriptor",
-  "@importWatchOnlyPasteHint": {
-    "description": "Placeholder hint for paste input field"
-  },
   "importWatchOnlyRequired": "المطلوبة",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
   },
-  "importWatchOnlyScanQR": "Scan QR",
-  "@importWatchOnlyScanQR": {
-    "description": "Button to scan QR code for watch-only import"
-  },
   "importWatchOnlySigningDevice": "جهاز التوقيع",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "مراقبة الاستيراد فقط",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
   },
   "importWatchOnlyType": "النوع",
   "@importWatchOnlyType": {

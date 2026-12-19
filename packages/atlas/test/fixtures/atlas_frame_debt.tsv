@@ -212,14 +212,6 @@ pages/exchange_settings_frame.dart	message	fixture-logic
 pages/exchange_settings_frame.dart	switchTitle	fixture-logic
 pages/exchange_settings_frame.dart	title	fixture-logic
 pages/exchange_statistics_frame.dart	title	fixture-logic
-pages/import_mnemonic_frame.dart	+	fixture-logic
-pages/import_mnemonic_frame.dart	label	fixture-logic
-pages/import_mnemonic_frame.dart	title	fixture-logic
-pages/import_watch_only_frame.dart	StatefulWidget	fixture-logic
-pages/import_watch_only_frame.dart	error	fixture-logic
-pages/import_watch_only_frame.dart	scanLabel	fixture-logic
-pages/import_watch_only_frame.dart	setState	fixture-logic
-pages/import_watch_only_frame.dart	title	fixture-logic
 pages/onboarding_physical_recovery_frame.dart	+	fixture-logic
 pages/onboarding_physical_recovery_frame.dart	StatefulWidget	fixture-logic
 pages/onboarding_physical_recovery_frame.dart	label	fixture-logic

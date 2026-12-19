@@ -210,7 +210,8 @@ export 'pages/import/import_home_page.dart'
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
 export 'pages/import/import_script_type_page.dart'
     show ImportScriptScanIssue, ImportScriptTypeData, ImportScriptTypePage;
-export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
+export 'pages/import/import_watch_only_page.dart'
+    show ImportWatchOnlyIssue, ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/swap_advanced_options_content.dart'

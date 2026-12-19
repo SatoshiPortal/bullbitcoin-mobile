@@ -39,10 +39,6 @@
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicTitle": "Mnemonic Import Karo",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyCopiedToClipboard": "Clipboard mein copy hua",
   "@importWatchOnlyCopiedToClipboard": {
     "description": "Snackbar message shown when QR code content is copied"
@@ -59,12 +55,6 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyErrorAlreadyExists": "Yah wallet pahle se import kiya gaya hai.",
-  "importWatchOnlyErrorImportFailed": "Hum is watch-only wallet ko import nahi kar sake. Kripya jaankari jaanchein aur phir se koshish karein.",
-  "importWatchOnlyErrorInvalidFormat": "Yeh valid public key ya descriptor nahi lagta. Aapne jo paste kiya hai use dobara jaanch lein.",
-  "importWatchOnlyErrorLabelRequired": "Import karne se pehle apne wallet ko ek naam dein.",
-  "importWatchOnlyErrorNetworkMismatch": "Yeh wallet abhi kisi doosre Bitcoin network ka istemal kar raha hai. Mainnet aur Testnet ke beech badlein, phir dobara koshish karein.",
-  "importWatchOnlyErrorNoWalletSelected": "Pehle koi public key ya descriptor paste ya scan karein.",
   "importWatchOnlyExtendedPublicKey": "Extended Public Key",
   "@importWatchOnlyExtendedPublicKey": {
     "description": "Label for extended public key (xpub/ypub/zpub) display"
@@ -79,25 +69,13 @@
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Network: Bitcoin mainnet",
   "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin testnet",
-  "importWatchOnlyPasteHint": "xpub, ypub, zpub ya descriptor paste karo",
-  "@importWatchOnlyPasteHint": {
-    "description": "Placeholder hint for paste input field"
-  },
   "importWatchOnlyRequired": "Zaroori",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
   },
-  "importWatchOnlyScanQR": "QR Scan Karo",
-  "@importWatchOnlyScanQR": {
-    "description": "Button to scan QR code for watch-only import"
-  },
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Watch-only import karo",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
   },
   "importWatchOnlyType": "Type",
   "@importWatchOnlyType": {

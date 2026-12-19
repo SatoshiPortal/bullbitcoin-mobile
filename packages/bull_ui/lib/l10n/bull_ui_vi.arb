@@ -291,5 +291,15 @@
   "importColdcardButtonOpenCamera": "Mở camera",
   "importColdcardConnectDescription": "Nhập descriptor ví từ {deviceName} của bạn",
   "importColdcardConnectTitle": "Kết nối {deviceName}",
-  "scanNfcButton": "Quét NFC"
+  "scanNfcButton": "Quét NFC",
+  "importMnemonicTitle": "Nhập Mnemonic",
+  "importWatchOnlyErrorAlreadyExists": "Ví này đã được nhập.",
+  "importWatchOnlyErrorImportFailed": "Chúng tôi không thể nhập ví chỉ xem này. Vui lòng kiểm tra thông tin và thử lại.",
+  "importWatchOnlyErrorInvalidFormat": "Đây có vẻ không phải là khóa công khai hoặc descriptor hợp lệ. Vui lòng kiểm tra lại nội dung bạn đã dán.",
+  "importWatchOnlyErrorLabelRequired": "Hãy đặt tên cho ví của bạn trước khi nhập.",
+  "importWatchOnlyErrorNetworkMismatch": "Ví này hiện đang sử dụng một mạng Bitcoin khác. Hãy chuyển đổi giữa Mainnet và Testnet rồi thử lại.",
+  "importWatchOnlyErrorNoWalletSelected": "Vui lòng dán hoặc quét khóa công khai hoặc descriptor trước.",
+  "importWatchOnlyPasteHint": "Dán xpub, ypub, zpub hoặc descriptor",
+  "importWatchOnlyScanQR": "Quét QR",
+  "importWatchOnlyTitle": "Nhập ví chỉ xem"
 }

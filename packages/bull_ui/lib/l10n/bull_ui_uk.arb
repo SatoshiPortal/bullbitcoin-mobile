@@ -348,5 +348,15 @@
   "importColdcardButtonOpenCamera": "Відкрийте камеру",
   "importColdcardConnectDescription": "Імпортуйте дескриптор гаманця з вашого {deviceName}",
   "importColdcardConnectTitle": "Підключити {deviceName}",
-  "scanNfcButton": "Сканер NFC"
+  "scanNfcButton": "Сканер NFC",
+  "importMnemonicTitle": "Імпортний мнемічний",
+  "importWatchOnlyErrorAlreadyExists": "Цей гаманець уже імпортовано.",
+  "importWatchOnlyErrorImportFailed": "Не вдалося імпортувати цей гаманець лише для перегляду. Будь ласка, перевірте дані та спробуйте ще раз.",
+  "importWatchOnlyErrorInvalidFormat": "Це не схоже на дійсний публічний ключ або дескриптор. Перевірте, що ви вставили.",
+  "importWatchOnlyErrorLabelRequired": "Дайте гаманцю назву перед імпортом.",
+  "importWatchOnlyErrorNetworkMismatch": "Цей гаманець зараз використовує іншу мережу Bitcoin. Перемкніться між Mainnet і Testnet та повторіть спробу.",
+  "importWatchOnlyErrorNoWalletSelected": "Спочатку вставте або відскануйте публічний ключ чи дескриптор.",
+  "importWatchOnlyPasteHint": "Паста xpub, ypub, zpub або descriptor",
+  "importWatchOnlyScanQR": "Сканування QR",
+  "importWatchOnlyTitle": "Імпорт годинник"
 }

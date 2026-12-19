@@ -348,5 +348,15 @@
   "importColdcardButtonOpenCamera": "Abra a câmera",
   "importColdcardConnectDescription": "Importe o descritor da carteira a partir do seu {deviceName}",
   "importColdcardConnectTitle": "Conecte {deviceName}",
-  "scanNfcButton": "Digitalização NFC"
+  "scanNfcButton": "Digitalização NFC",
+  "importMnemonicTitle": "Importação Mnemonic",
+  "importWatchOnlyErrorAlreadyExists": "Esta carteira já foi importada.",
+  "importWatchOnlyErrorImportFailed": "Não foi possível importar esta carteira só de leitura. Verifique os detalhes e tente novamente.",
+  "importWatchOnlyErrorInvalidFormat": "Isto não parece uma chave pública ou um descritor válido. Verifique o que colou.",
+  "importWatchOnlyErrorLabelRequired": "Dê um nome à sua carteira antes de importar.",
+  "importWatchOnlyErrorNetworkMismatch": "Esta carteira está a utilizar uma rede Bitcoin diferente. Alterne entre Mainnet e Testnet e tente novamente.",
+  "importWatchOnlyErrorNoWalletSelected": "Cole ou digitalize primeiro uma chave pública ou um descritor.",
+  "importWatchOnlyPasteHint": "Pasta xpub, ypub, zpub ou descritor",
+  "importWatchOnlyScanQR": "Digitalização QR",
+  "importWatchOnlyTitle": "Importar apenas relógio"
 }

@@ -8,6 +8,10 @@ abstract final class AtlasFixtureVariants {
       'android': 'Android with hardware',
       'no-hardware': 'Without hardware',
     },
+    'import-watch-only': {
+      'empty': 'Empty',
+      'invalid-format': 'Invalid format error',
+    },
     'import-script-type': {
       'segwit': 'Segwit selected',
       'nested-segwit': 'Nested Segwit selected',

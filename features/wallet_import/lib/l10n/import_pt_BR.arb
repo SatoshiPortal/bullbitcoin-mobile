@@ -38,10 +38,6 @@
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicTitle": "Importação Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyCopiedToClipboard": "Copiado para clipboard",
   "@importWatchOnlyCopiedToClipboard": {
     "description": "Snackbar message shown when QR code content is copied"
@@ -58,12 +54,6 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyErrorAlreadyExists": "Esta carteira já foi importada.",
-  "importWatchOnlyErrorImportFailed": "Não foi possível importar esta carteira somente leitura. Verifique os detalhes e tente novamente.",
-  "importWatchOnlyErrorInvalidFormat": "Isto não parece uma chave pública ou um descritor válido. Verifique o que você colou.",
-  "importWatchOnlyErrorLabelRequired": "Dê um nome à sua carteira antes de importar.",
-  "importWatchOnlyErrorNetworkMismatch": "Esta carteira está usando uma rede Bitcoin diferente. Alterne entre Mainnet e Testnet e tente novamente.",
-  "importWatchOnlyErrorNoWalletSelected": "Cole ou escaneie primeiro uma chave pública ou um descritor.",
   "importWatchOnlyExtendedPublicKey": "Público estendido Chaveiro",
   "@importWatchOnlyExtendedPublicKey": {
     "description": "Label for extended public key (xpub/ypub/zpub) display"
@@ -78,25 +68,13 @@
   },
   "importWatchOnlyNetworkBitcoinMainnet": "Rede: rede principal do Bitcoin",
   "importWatchOnlyNetworkBitcoinTestnet": "Rede: rede de teste do Bitcoin",
-  "importWatchOnlyPasteHint": "Pasta xpub, ypub, zpub ou descritor",
-  "@importWatchOnlyPasteHint": {
-    "description": "Placeholder hint for paste input field"
-  },
   "importWatchOnlyRequired": "Requisitos",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
   },
-  "importWatchOnlyScanQR": "Digitalização QR",
-  "@importWatchOnlyScanQR": {
-    "description": "Button to scan QR code for watch-only import"
-  },
   "importWatchOnlySigningDevice": "Dispositivo de assinatura",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Importar apenas relógio",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
   },
   "importWatchOnlyType": "Tipo",
   "@importWatchOnlyType": {

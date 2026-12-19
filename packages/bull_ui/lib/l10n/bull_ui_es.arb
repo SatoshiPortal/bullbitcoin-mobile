@@ -457,5 +457,15 @@
   "importColdcardButtonOpenCamera": "Abrir la cámara",
   "importColdcardConnectDescription": "Importe el descriptor de billetera desde su {deviceName}",
   "importColdcardConnectTitle": "Conectar {deviceName}",
-  "scanNfcButton": "Escanear NFC"
+  "scanNfcButton": "Escanear NFC",
+  "importMnemonicTitle": "Importar mnemónica",
+  "importWatchOnlyErrorAlreadyExists": "Esta billetera ya está importada.",
+  "importWatchOnlyErrorImportFailed": "No pudimos importar este monedero de solo lectura. Revisa los datos e inténtalo de nuevo.",
+  "importWatchOnlyErrorInvalidFormat": "Esto no parece una clave pública o un descriptor válido. Revisa lo que pegaste.",
+  "importWatchOnlyErrorLabelRequired": "Ponle un nombre a tu monedero antes de importarlo.",
+  "importWatchOnlyErrorNetworkMismatch": "Este monedero está usando una red de Bitcoin diferente. Cambia entre Mainnet y Testnet e inténtalo de nuevo.",
+  "importWatchOnlyErrorNoWalletSelected": "Primero pega o escanea una clave pública o un descriptor.",
+  "importWatchOnlyPasteHint": "Pegar xpub, ypub, zpub o descriptor",
+  "importWatchOnlyScanQR": "Escanear QR",
+  "importWatchOnlyTitle": "Importar solo lectura"
 }

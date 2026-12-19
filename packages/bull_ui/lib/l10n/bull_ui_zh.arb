@@ -347,5 +347,15 @@
   "importColdcardButtonOpenCamera": "开放照相机",
   "importColdcardConnectDescription": "从您的 {deviceName} 导入钱包描述符",
   "importColdcardConnectTitle": "连接 {deviceName}",
-  "scanNfcButton": "页: 1"
+  "scanNfcButton": "页: 1",
+  "importMnemonicTitle": "导入助记词",
+  "importWatchOnlyErrorAlreadyExists": "此钱包已导入。",
+  "importWatchOnlyErrorImportFailed": "无法导入此只读钱包。请检查信息后重试。",
+  "importWatchOnlyErrorInvalidFormat": "这看起来不是有效的公钥或描述符。请仔细检查您粘贴的内容。",
+  "importWatchOnlyErrorLabelRequired": "导入前请为您的钱包命名。",
+  "importWatchOnlyErrorNetworkMismatch": "此钱包当前正在使用其他 Bitcoin 网络。请在 Mainnet 和 Testnet 之间切换，然后重试。",
+  "importWatchOnlyErrorNoWalletSelected": "请先粘贴或扫描公钥或描述符。",
+  "importWatchOnlyPasteHint": "Paste xpub, ypub,zpub or descriptor",
+  "importWatchOnlyScanQR": "Scan",
+  "importWatchOnlyTitle": "导入观察钱包"
 }

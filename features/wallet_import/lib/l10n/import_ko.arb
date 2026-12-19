@@ -38,10 +38,6 @@
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicTitle": "수입 Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyCopiedToClipboard": "클립보드에 복사",
   "@importWatchOnlyCopiedToClipboard": {
     "description": "Snackbar message shown when QR code content is copied"
@@ -58,12 +54,6 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyErrorAlreadyExists": "이 지갑은 이미 가져왔습니다.",
-  "importWatchOnlyErrorImportFailed": "이 조회 전용 지갑을 가져올 수 없습니다. 정보를 확인한 후 다시 시도하세요.",
-  "importWatchOnlyErrorInvalidFormat": "유효한 공개 키나 디스크립터가 아닌 것 같습니다. 붙여넣은 내용을 다시 확인하세요.",
-  "importWatchOnlyErrorLabelRequired": "가져오기 전에 지갑 이름을 입력하세요.",
-  "importWatchOnlyErrorNetworkMismatch": "이 지갑은 현재 다른 Bitcoin 네트워크를 사용하고 있습니다. Mainnet과 Testnet 사이를 전환한 후 다시 시도하세요.",
-  "importWatchOnlyErrorNoWalletSelected": "먼저 공개 키나 디스크립터를 붙여넣거나 스캔하세요.",
   "importWatchOnlyExtendedPublicKey": "회사 소개 이름 *",
   "@importWatchOnlyExtendedPublicKey": {
     "description": "Label for extended public key (xpub/ypub/zpub) display"
@@ -78,25 +68,13 @@
   },
   "importWatchOnlyNetworkBitcoinMainnet": "네트워크: 비트코인 메인넷",
   "importWatchOnlyNetworkBitcoinTestnet": "네트워크: 비트코인 테스트넷",
-  "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub 또는 디지터",
-  "@importWatchOnlyPasteHint": {
-    "description": "Placeholder hint for paste input field"
-  },
   "importWatchOnlyRequired": "견적 요청",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
   },
-  "importWatchOnlyScanQR": "QR 코드",
-  "@importWatchOnlyScanQR": {
-    "description": "Button to scan QR code for watch-only import"
-  },
   "importWatchOnlySigningDevice": "관련 제품",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "가져오기 watch-only",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
   },
   "importWatchOnlyType": "제품정보",
   "@importWatchOnlyType": {

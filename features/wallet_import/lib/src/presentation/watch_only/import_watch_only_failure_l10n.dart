@@ -1,19 +1,19 @@
-import 'package:wallet_import/src/presentation/import_l10n.dart';
-import 'package:wallet_import/src/domain/import_failure.dart';
+import 'package:bull_ui/pages.dart' show ImportWatchOnlyIssue;
 import 'package:flutter/widgets.dart';
+import 'package:wallet_import/src/domain/import_failure.dart';
 
 /// User-facing, localized message for each [ImportWatchOnlyFailure]. The
 /// `sealed` switch makes a missing message a compile error. Never returns the
 /// raw `logMessage`.
 extension ImportWatchOnlyFailureL10n on ImportWatchOnlyFailure {
-  String toTranslated(BuildContext context) => switch (this) {
-    NoWalletSelectedFailure() =>
-      context.loc.importWatchOnlyErrorNoWalletSelected,
-    LabelRequiredFailure() => context.loc.importWatchOnlyErrorLabelRequired,
-    InvalidFormatFailure() => context.loc.importWatchOnlyErrorInvalidFormat,
-    ImportFailedFailure() => context.loc.importWatchOnlyErrorImportFailed,
-    NetworkMismatchFailure() => context.loc.importWatchOnlyErrorNetworkMismatch,
-    WalletAlreadyExistsFailure() =>
-      context.loc.importWatchOnlyErrorAlreadyExists,
+  ImportWatchOnlyIssue get issue => switch (this) {
+    NoWalletSelectedFailure() => ImportWatchOnlyIssue.noWalletSelected,
+    LabelRequiredFailure() => ImportWatchOnlyIssue.labelRequired,
+    InvalidFormatFailure() => ImportWatchOnlyIssue.invalidFormat,
+    ImportFailedFailure() => ImportWatchOnlyIssue.importFailed,
+    NetworkMismatchFailure() => ImportWatchOnlyIssue.networkMismatch,
+    WalletAlreadyExistsFailure() => ImportWatchOnlyIssue.alreadyExists,
   };
+
+  String toTranslated(BuildContext context) => issue.message(context);
 }

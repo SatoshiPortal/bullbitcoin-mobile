@@ -1,6 +1,5 @@
 import 'package:bull_ui/pages.dart' show ImportWatchOnlyPage;
 import 'package:wallet_import/src/import_navigation.dart';
-import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_failure_l10n.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_state.dart';
@@ -37,11 +36,8 @@ class ImportWatchOnlyView extends StatelessWidget {
           final cubit = context.read<ImportWatchOnlyCubit>();
           final wallet = state.watchOnlyWallet;
           return ImportWatchOnlyPage(
-            title: context.loc.importWatchOnlyTitle,
-            pasteHint: context.loc.importWatchOnlyPasteHint,
-            scanLabel: context.loc.importWatchOnlyScanQR,
             input: state.input,
-            error: state.failure?.toTranslated(context),
+            issue: state.failure?.issue,
             details: wallet == null
                 ? null
                 : WatchOnlyDetailsWidget(watchOnlyWallet: wallet),
