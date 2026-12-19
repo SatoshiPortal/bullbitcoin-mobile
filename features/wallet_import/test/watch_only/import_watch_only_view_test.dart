@@ -65,7 +65,7 @@ void main() {
         }
         for (var attempt = 0; attempt < 2; attempt++) {
           final button = find.text(
-            ImportLocalizationsEn().importWatchOnlyImport,
+            ImportLocalizationsEn().importWatchOnlyAddWallet,
           );
           await tester.ensureVisible(button);
           await tester.tap(button);

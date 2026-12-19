@@ -5,7 +5,7 @@ import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/device_config.dart';
 import 'package:wallet_import/src/views/import_qr_device_view.dart';
 
-List<RouteBase> qrDeviceRoutes(ImageProvider<Object> illustration) => [
+List<RouteBase> qrDeviceRoutes() => [
   for (final device in QrImportDevice.values)
     GoRoute(
       name: device.routeName,
@@ -23,7 +23,6 @@ List<RouteBase> qrDeviceRoutes(ImageProvider<Object> illustration) => [
           deviceName: config.getName(context),
           instructionsTitle: config.getInstructionsTitle(context),
           instructions: config.getInstructions(context),
-          illustration: illustration,
         );
       },
     ),

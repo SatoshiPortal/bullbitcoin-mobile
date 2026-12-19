@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Import Mnemonik",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "İşlemler: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Import Mnemonik",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Import watch-sadece",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "Vakıf Pasaportu",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Genric cüzdanlar",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Donanım cüzdanları",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "İçe aktarmadan önce cüzdanınıza bir ad verin.",
   "importWatchOnlyErrorNetworkMismatch": "Bu cüzdan şu anda farklı bir Bitcoin ağı kullanıyor. Mainnet ile Testnet arasında geçiş yapıp tekrar deneyin.",
   "importWatchOnlyErrorNoWalletSelected": "Önce bir genel anahtar veya tanımlayıcı yapıştırın ya da tarayın.",
-  "importWatchOnlyExtendedPublicKey": "Genişletilmiş Halk Anahtar Anahtar Anahtar Anahtar",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "İthalat",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Ağ: Bitcoin ana ağı",
-  "importWatchOnlyNetworkBitcoinTestnet": "Ağ: Bitcoin test ağı",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub veya tanımlayıcı",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Import watch-sadece",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Tipi",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Bilinmeyen",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "Kurtarma ifadesi",
+  "importWalletHardware": "Donanım cüzdanı",
+  "importWalletWatchOnly": "Yalnızca izleme",
+  "importHardwareDescription": "Anahtarlarınız cihazda kalır. Bull bakiyeyi izler ve cihazın imzalaması için işlemleri hazırlar.",
+  "importWatchOnlyInputTitle": "Açık anahtar veya tanımlayıcı",
+  "importWatchOnlyKeyType": "Anahtar türü",
+  "importWatchOnlyValid": "Geçerli",
+  "importWatchOnlyNetwork": "Ağ",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Script türü",
+  "importWatchOnlyAddWallet": "Cüzdan ekle",
+  "importWatchOnlyShowAsXpub": "xpub olarak göster",
+  "importMnemonicWalletName": "Cüzdan adı"
 }

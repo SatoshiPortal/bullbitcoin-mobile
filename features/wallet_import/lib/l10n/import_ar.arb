@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "المعاملات: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "مراقبة الاستيراد فقط",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "المؤسسة",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "المحافظ العامة",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "محفظات المعدات",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "امنح محفظتك اسمًا قبل الاستيراد.",
   "importWatchOnlyErrorNetworkMismatch": "تستخدم هذه المحفظة حاليًا شبكة بيتكوين مختلفة. بدّل بين الشبكة الرئيسية وشبكة الاختبار، ثم حاول مرة أخرى.",
   "importWatchOnlyErrorNoWalletSelected": "الصق أو امسح مفتاحًا عامًا أو واصفًا أولًا.",
-  "importWatchOnlyExtendedPublicKey": "الجمهور الموسع المفتاح",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "الواردات",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "الشبكة: شبكة Bitcoin الرئيسية",
-  "importWatchOnlyNetworkBitcoinTestnet": "الشبكة: شبكة Bitcoin التجريبية",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub or descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "جهاز التوقيع",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "مراقبة الاستيراد فقط",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "النوع",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "غير معروف",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "عبارة الاسترداد",
+  "importWalletHardware": "محفظة عتاد",
+  "importWalletWatchOnly": "للمراقبة فقط",
+  "importHardwareDescription": "تبقى مفاتيحك على الجهاز. يراقب Bull الرصيد ويجهّز المعاملات ليوقّعها الجهاز.",
+  "importWatchOnlyInputTitle": "مفتاح عام أو واصف",
+  "importWatchOnlyKeyType": "نوع المفتاح",
+  "importWatchOnlyValid": "صالح",
+  "importWatchOnlyNetwork": "الشبكة",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "نوع السكربت",
+  "importWatchOnlyAddWallet": "إضافة المحفظة",
+  "importWatchOnlyShowAsXpub": "عرض كـ xpub",
+  "importMnemonicWalletName": "اسم المحفظة"
 }

@@ -412,10 +412,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Mnemonic Import Karo",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "Transactions: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -431,14 +427,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Mnemonic Import Karo",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Watch-only import karo",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -459,14 +447,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic wallets",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware wallets",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -502,10 +482,6 @@
   "importWatchOnlyErrorLabelRequired": "Import karne se pehle apne wallet ko ek naam dein.",
   "importWatchOnlyErrorNetworkMismatch": "Yeh wallet abhi kisi doosre Bitcoin network ka istemal kar raha hai. Mainnet aur Testnet ke beech badlein, phir dobara koshish karein.",
   "importWatchOnlyErrorNoWalletSelected": "Pehle koi public key ya descriptor paste ya scan karein.",
-  "importWatchOnlyExtendedPublicKey": "Extended Public Key",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "Import Karo",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -514,8 +490,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Network: Bitcoin mainnet",
-  "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin testnet",
   "importWatchOnlyPasteHint": "xpub, ypub, zpub ya descriptor paste karo",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -531,14 +505,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Watch-only import karo",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Type",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Pata Nahi",
   "@importWatchOnlyUnknown": {
@@ -556,5 +522,19 @@
   "scanNfcButton": "NFC Scan Karo",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "Wallet wapas paane ke shabd",
+  "importWalletHardware": "Hardware wallet",
+  "importWalletWatchOnly": "Watch-only",
+  "importHardwareDescription": "Aapki keys device par hi rehti hain. Bull balance dekhta hai aur device ke sign karne ke liye transactions taiyaar karta hai.",
+  "importWatchOnlyInputTitle": "Public key ya descriptor",
+  "importWatchOnlyKeyType": "Key ka type",
+  "importWatchOnlyValid": "Valid",
+  "importWatchOnlyNetwork": "Network",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Script ka type",
+  "importWatchOnlyAddWallet": "Wallet add karo",
+  "importWatchOnlyShowAsXpub": "xpub ke roop mein dikhao",
+  "importMnemonicWalletName": "Wallet ka naam"
 }

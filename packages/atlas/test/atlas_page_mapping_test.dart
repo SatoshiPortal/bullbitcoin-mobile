@@ -12,7 +12,7 @@ import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
 
-/// Maps every manifest entry in [atlasPageFrames] (116 ids) to the exact
+/// Maps every manifest entry in [atlasPageFrames] (117 ids) to the exact
 /// `package:bull_ui/pages.dart` page widget it must mount.
 ///
 /// One line per manifest id. Shared frames (Ark, Activity details, Hardware
@@ -85,6 +85,7 @@ const Map<String, Type> _expectedPages = {
 
   // Import (shared ImportHardwareFrame for hardware devices)
   'import-home': ImportHomePage,
+  'import-hardware': ImportHardwareListPage,
   'import-mnemonic': ImportMnemonicPage,
   'import-script-type': ImportScriptTypePage,
   'import-watch-only': ImportWatchOnlyPage,

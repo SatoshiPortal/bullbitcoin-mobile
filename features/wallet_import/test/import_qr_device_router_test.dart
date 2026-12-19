@@ -21,7 +21,7 @@ void main() {
     const locale = Locale('fr');
     final router = GoRouter(
       initialLocation: QrImportDevice.jade.path,
-      routes: qrDeviceRoutes(const AssetImage('unused.png')),
+      routes: qrDeviceRoutes(),
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(

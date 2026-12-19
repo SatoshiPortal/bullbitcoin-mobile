@@ -1,7 +1,6 @@
 import 'package:signers/signers.dart';
 import 'package:wallet_import/src/views/import_coldcard_view.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show ImageProvider;
 
 enum ImportColdcardRoute {
   importColdcardQ('/import-coldcard-q'),
@@ -13,22 +12,18 @@ enum ImportColdcardRoute {
 }
 
 class ImportColdcardRouter {
-  static List<GoRoute> routes(ImageProvider<Object> illustration) => [
+  static List<GoRoute> routes() => [
     GoRoute(
       name: ImportColdcardRoute.importColdcardQ.name,
       path: ImportColdcardRoute.importColdcardQ.path,
-      builder: (context, state) => ImportColdcardView(
-        signerDevice: SignerDevice.coldcardQ,
-        qrIllustration: illustration,
-      ),
+      builder: (context, state) =>
+          ImportColdcardView(signerDevice: SignerDevice.coldcardQ),
     ),
     GoRoute(
       name: ImportColdcardRoute.importColdcardMk4.name,
       path: ImportColdcardRoute.importColdcardMk4.path,
-      builder: (context, state) => ImportColdcardView(
-        signerDevice: SignerDevice.coldcardMk4,
-        qrIllustration: illustration,
-      ),
+      builder: (context, state) =>
+          ImportColdcardView(signerDevice: SignerDevice.coldcardMk4),
     ),
   ];
 }

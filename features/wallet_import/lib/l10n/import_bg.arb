@@ -173,10 +173,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "- Импортирай мнемоника",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "Транзакции: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -192,14 +188,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "- Импортирай мнемоника",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "- Импортирай само за наблюдение",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -220,14 +208,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "- Обикновени портфейли",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "- Хардуерни портфейли",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -263,10 +243,6 @@
   "importWatchOnlyErrorLabelRequired": "Дайте име на портфейла си, преди да го импортирате.",
   "importWatchOnlyErrorNetworkMismatch": "Този портфейл в момента използва друга Bitcoin мрежа. Превключете между Mainnet и Testnet и опитайте отново.",
   "importWatchOnlyErrorNoWalletSelected": "Първо поставете или сканирайте публичен ключ или дескриптор.",
-  "importWatchOnlyExtendedPublicKey": "Разширен публичен ключ",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "Импортирай",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -275,8 +251,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Мрежа: основна мрежа на Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Мрежа: тестова мрежа на Bitcoin",
   "importWatchOnlyPasteHint": "Поставете xpub, ypub, zpub или descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -293,14 +267,6 @@
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
   },
-  "importWatchOnlyTitle": "- Импортирай само за наблюдение",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Тип",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
-  },
   "importWatchOnlyUnknown": "Неизвестно",
   "@importWatchOnlyUnknown": {
     "description": "Default value when signing device is unknown"
@@ -314,5 +280,19 @@
   "scanNfcButton": "==WEBLATE_PART==\nСканирай NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "Фраза за възстановяване",
+  "importWalletHardware": "Хардуерен портфейл",
+  "importWalletWatchOnly": "Само за наблюдение",
+  "importHardwareDescription": "Ключовете ви остават на устройството. Bull следи баланса и подготвя транзакциите, които то подписва.",
+  "importWatchOnlyInputTitle": "Публичен ключ или дескриптор",
+  "importWatchOnlyKeyType": "Тип ключ",
+  "importWatchOnlyValid": "Валиден",
+  "importWatchOnlyNetwork": "Мрежа",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Тип скрипт",
+  "importWatchOnlyAddWallet": "Добави портфейл",
+  "importWatchOnlyShowAsXpub": "Покажи като xpub",
+  "importMnemonicWalletName": "Име на портфейла"
 }

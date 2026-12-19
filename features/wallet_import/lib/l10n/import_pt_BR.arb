@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Importação Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "Transações: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "Cartão de crédito",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Importação Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Importar apenas relógio",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "Passaporte da Fundação",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Carteiras genéricas",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Carteiras de hardware",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "Sementes",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "Dê um nome à sua carteira antes de importar.",
   "importWatchOnlyErrorNetworkMismatch": "Esta carteira está usando uma rede Bitcoin diferente. Alterne entre Mainnet e Testnet e tente novamente.",
   "importWatchOnlyErrorNoWalletSelected": "Cole ou escaneie primeiro uma chave pública ou um descritor.",
-  "importWatchOnlyExtendedPublicKey": "Público estendido Chaveiro",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "Importação",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Rede: rede principal do Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Rede: rede de teste do Bitcoin",
   "importWatchOnlyPasteHint": "Pasta xpub, ypub, zpub ou descritor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "Dispositivo de assinatura",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Importar apenas relógio",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Tipo",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Desconhecido",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "Digitalização NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "Frase de recuperação",
+  "importWalletHardware": "Carteira de hardware",
+  "importWalletWatchOnly": "Somente leitura",
+  "importHardwareDescription": "Suas chaves ficam no dispositivo. A Bull acompanha o saldo e prepara as transações para o dispositivo assinar.",
+  "importWatchOnlyInputTitle": "Chave pública ou descritor",
+  "importWatchOnlyKeyType": "Tipo de chave",
+  "importWatchOnlyValid": "Válida",
+  "importWatchOnlyNetwork": "Rede",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Tipo de script",
+  "importWatchOnlyAddWallet": "Adicionar carteira",
+  "importWatchOnlyShowAsXpub": "Mostrar como xpub",
+  "importMnemonicWalletName": "Nome da carteira"
 }

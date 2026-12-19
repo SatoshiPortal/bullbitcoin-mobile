@@ -495,7 +495,6 @@ void main() {
           networkOf: (_) => null,
           onExit: (_) {},
           onImported: (_) {},
-          qrIllustration: const AssetImage('unused.png'),
         ),
       );
       final transactionServices = GetIt.asNewInstance();

@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullText;
+import 'package:bull_ui/bull_ui.dart' show BullText, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
 class ScanWatchOnlyFrame extends StatelessWidget {
@@ -22,11 +22,13 @@ class _ScannerFixture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ScanWatchOnlyPage(
-    closeIcon: Icons.cancel_outlined,
-    scanner: const Center(
-      child: BullText('Camera preview unavailable in the atlas.'),
+    title: 'Scan QR',
+    scanner: Center(
+      child: BullText(
+        'Camera preview unavailable in the atlas.',
+        color: context.bull.surfaceFixed,
+      ),
     ),
-    onClose: () =>
-        AtlasLink.back(context, fallbackEntryId: 'import-watch-only'),
+    onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-watch-only'),
   );
 }

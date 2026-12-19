@@ -30,42 +30,42 @@ class _ImportHardwareFixture extends StatelessWidget {
     }
     final (name, instructions) = device;
     final coldcard = id == 'import-coldcard-mk4' || id == 'import-coldcard-q';
+    void instructionsSheet() => BullInstructionsSheet.show(
+      context,
+      title: '$name Instructions',
+      instructions: instructions,
+    );
+    final ImportHardwareActionData camera = (
+      label: 'Open the camera',
+      icon: Icons.qr_code_scanner,
+      onPressed: () => AtlasLink.open(context, 'import-watch-only-scan'),
+    );
     return ImportHardwarePage(
-      title: 'Connect $name',
+      title: name,
+      headline: 'Connect $name',
       description: coldcard
           ? 'Import the wallet descriptor from your $name'
           : 'Scan the QR code from your $name',
-      illustration: const AssetImage('assets/import/QR-Placeholder.png'),
-      layoutSize: MediaQuery.sizeOf(context),
       warning: id == 'import-jade'
           ? 'Make sure your Jade is updated to the latest firmware'
           : null,
-      actions: [
-        if (id != 'import-coldcard-mk4')
-          (
-            label: 'Open the camera',
-            onPressed: () => AtlasLink.open(context, 'import-watch-only-scan'),
-          ),
-        if (coldcard)
-          (
-            label: 'Scan NFC',
-            onPressed: () => BullInstructionsSheet.show(
-              context,
-              title: 'Tap your $name to import wallet descriptor via NFC',
-              instructions: const [
-                'NFC requires the mobile app and is not available in the atlas.',
-              ],
-            ),
-          ),
-        (
-          label: 'Instructions',
-          onPressed: () => BullInstructionsSheet.show(
-            context,
-            title: '$name Instructions',
-            instructions: instructions,
-          ),
-        ),
-      ],
+      onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-hardware'),
+      instructionsLabel: 'Instructions',
+      onInstructions: instructionsSheet,
+      primary: coldcard
+          ? (
+              label: 'Scan NFC',
+              icon: null,
+              onPressed: () => BullInstructionsSheet.show(
+                context,
+                title: 'Tap your $name to import wallet descriptor via NFC',
+                instructions: const [
+                  'NFC requires the mobile app and is not available in the atlas.',
+                ],
+              ),
+            )
+          : camera,
+      secondary: id == 'import-coldcard-q' ? camera : null,
     );
   }
 

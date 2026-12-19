@@ -23,7 +23,7 @@ class _MnemonicFixture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ImportMnemonicPage(
-    title: 'Import Mnemonic',
+    title: 'Recovery phrase',
     isLoading: false,
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-home'),
     entry: Column(
@@ -71,7 +71,7 @@ class _MnemonicFixture extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: BullButton.primary(
-              label: 'Continue',
+              label: 'Import',
               onPressed: () => AtlasLink.open(context, 'import-script-type'),
             ),
           ),

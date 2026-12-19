@@ -645,10 +645,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "Transactions: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -674,14 +670,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Import watch-only",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -701,14 +689,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic wallets",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware wallets",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -762,10 +742,6 @@
   "@importWatchOnlyErrorNoWalletSelected": {
     "description": "Shown when import is attempted before a wallet has been provided"
   },
-  "importWatchOnlyExtendedPublicKey": "Extended Public Key",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "Import",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -773,14 +749,6 @@
   "importWatchOnlyLabel": "Label",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
-  },
-  "importWatchOnlyNetworkBitcoinMainnet": "Network: Bitcoin Mainnet",
-  "@importWatchOnlyNetworkBitcoinMainnet": {
-    "description": "Bitcoin mainnet label shown when reviewing a watch-only wallet"
-  },
-  "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin Testnet",
-  "@importWatchOnlyNetworkBitcoinTestnet": {
-    "description": "Bitcoin testnet label shown when reviewing a watch-only wallet"
   },
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub or descriptor",
   "@importWatchOnlyPasteHint": {
@@ -797,14 +765,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Import watch-only",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Type",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Unknown",
   "@importWatchOnlyUnknown": {
@@ -829,5 +789,61 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
+  },
+  "importWalletRecoveryPhrase": "Recovery phrase",
+  "@importWalletRecoveryPhrase": {
+    "description": "Add a wallet: row that opens the recovery phrase import"
+  },
+  "importWalletHardware": "Hardware wallet",
+  "@importWalletHardware": {
+    "description": "Add a wallet: row and screen title for hardware wallets"
+  },
+  "importWalletWatchOnly": "Watch-only",
+  "@importWalletWatchOnly": {
+    "description": "Add a wallet: row and screen title for a watch-only wallet"
+  },
+  "importHardwareDescription": "Your keys stay on the device. Bull watches the balance and prepares transactions for it to sign.",
+  "@importHardwareDescription": {
+    "description": "Hardware wallet list: one sentence on what importing a hardware wallet means"
+  },
+  "importWatchOnlyInputTitle": "Public key or descriptor",
+  "@importWatchOnlyInputTitle": {
+    "description": "Watch-only import: heading above the pasted public key or descriptor"
+  },
+  "importWatchOnlyKeyType": "Key type",
+  "@importWatchOnlyKeyType": {
+    "description": "Watch-only import: caption of the kind of key that was pasted (xpub, zpub, descriptor)"
+  },
+  "importWatchOnlyValid": "Valid",
+  "@importWatchOnlyValid": {
+    "description": "Watch-only import: badge confirming the pasted key was understood"
+  },
+  "importWatchOnlyNetwork": "Network",
+  "@importWatchOnlyNetwork": {
+    "description": "Watch-only import: caption of the Bitcoin network the key belongs to"
+  },
+  "importWatchOnlyMainnet": "Mainnet",
+  "@importWatchOnlyMainnet": {
+    "description": "Watch-only import: the Bitcoin main network"
+  },
+  "importWatchOnlyTestnet": "Testnet",
+  "@importWatchOnlyTestnet": {
+    "description": "Watch-only import: the Bitcoin test network"
+  },
+  "importWatchOnlyScriptType": "Script type",
+  "@importWatchOnlyScriptType": {
+    "description": "Watch-only import: caption of the wallet's script type (for example Native SegWit)"
+  },
+  "importWatchOnlyAddWallet": "Add wallet",
+  "@importWatchOnlyAddWallet": {
+    "description": "Watch-only import: button that adds the wallet"
+  },
+  "importWatchOnlyShowAsXpub": "Show as xpub",
+  "@importWatchOnlyShowAsXpub": {
+    "description": "Watch-only import: link that shows the pasted key converted to an xpub"
+  },
+  "importMnemonicWalletName": "Wallet name",
+  "@importMnemonicWalletName": {
+    "description": "Recovery phrase import: heading of the field that names the wallet"
   }
 }

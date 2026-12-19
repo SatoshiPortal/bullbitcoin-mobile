@@ -1,7 +1,7 @@
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' show Language;
 import 'package:electrum/setup.dart' show ElectrumServersPort;
 import 'package:go_router/go_router.dart' show GoRoute, RouteBase;
-import 'package:material_ui/material_ui.dart' show BuildContext, ImageProvider;
+import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:meta/meta.dart';
 import 'package:preferences/preferences.dart' show Preferences;
 import 'package:primitives/primitives.dart'
@@ -22,6 +22,7 @@ import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/watch_only/import_watch_only_cubit.dart';
 import 'package:wallet_import/src/coldcard_routes.dart';
+import 'package:wallet_import/src/views/import_hardware_list_view.dart';
 import 'package:wallet_import/src/views/import_wallet_view.dart';
 import 'package:wallet_import/src/mnemonic/mnemonic_routes.dart';
 import 'package:wallet_import/src/qr_device_routes.dart';
@@ -43,7 +44,6 @@ class ImportFeature {
     required NetworkEnv? Function(BuildContext) networkOf,
     required void Function(BuildContext) onImported,
     required void Function(BuildContext) onExit,
-    required ImageProvider<Object> qrIllustration,
   }) {
     final scan = ScanMnemonicUsecase(
       checkWalletStatus: CheckWalletStatusUsecase(
@@ -107,8 +107,13 @@ class ImportFeature {
           ),
           onImported: onImported,
         ),
-        ...ImportColdcardRouter.routes(qrIllustration),
-        ...qrDeviceRoutes(qrIllustration),
+        GoRoute(
+          name: ImportNavigation.hardwareName,
+          path: ImportNavigation.hardwarePath,
+          builder: (_, _) => ImportHardwareListView(networkOf: networkOf),
+        ),
+        ...ImportColdcardRouter.routes(),
+        ...qrDeviceRoutes(),
       ]),
       scan,
     );

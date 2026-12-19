@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Εισαγωγή Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "Συναλλαγές: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Εισαγωγή Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Εισαγωγή ρολόι μόνο",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "Ίδρυμα Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic πορτοφόλια",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware πορτοφόλια",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "Δώστε ένα όνομα στο πορτοφόλι σας πριν την εισαγωγή.",
   "importWatchOnlyErrorNetworkMismatch": "Αυτό το πορτοφόλι χρησιμοποιεί αυτήν τη στιγμή διαφορετικό δίκτυο Bitcoin. Αλλάξτε μεταξύ Mainnet και Testnet και δοκιμάστε ξανά.",
   "importWatchOnlyErrorNoWalletSelected": "Επικολλήστε ή σαρώστε πρώτα ένα δημόσιο κλειδί ή έναν descriptor.",
-  "importWatchOnlyExtendedPublicKey": "Extended Public Key Key Key",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "Εισαγόμενη εισαγωγή",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Δίκτυο: Κύριο δίκτυο Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Δίκτυο: Δοκιμαστικό δίκτυο Bitcoin",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub ήscriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "Εισαγωγή ρολόι μόνο",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "Τύπος τύπου Type Type",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Άγνωστο",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "Φράση ανάκτησης",
+  "importWalletHardware": "Hardware πορτοφόλι",
+  "importWalletWatchOnly": "Μόνο παρακολούθηση",
+  "importHardwareDescription": "Τα κλειδιά σας μένουν στη συσκευή. Το Bull παρακολουθεί το υπόλοιπο και ετοιμάζει τις συναλλαγές για να τις υπογράψει η συσκευή.",
+  "importWatchOnlyInputTitle": "Δημόσιο κλειδί ή descriptor",
+  "importWatchOnlyKeyType": "Τύπος κλειδιού",
+  "importWatchOnlyValid": "Έγκυρο",
+  "importWatchOnlyNetwork": "Δίκτυο",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Τύπος script",
+  "importWatchOnlyAddWallet": "Προσθήκη πορτοφολιού",
+  "importWatchOnlyShowAsXpub": "Εμφάνιση ως xpub",
+  "importMnemonicWalletName": "Όνομα πορτοφολιού"
 }

@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "واردات Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "معاملات: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "کارت سرد Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "واردات Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "واردات تنها",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "پایه گذرنامه",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "کیف پول های Generic",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "کیف های سخت افزاری",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "Seedsigner",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "پیش از وارد کردن، برای کیف پول خود نامی انتخاب کنید.",
   "importWatchOnlyErrorNetworkMismatch": "این کیف پول در حال استفاده از شبکه بیت‌کوین دیگری است. بین Mainnet و Testnet جابه‌جا شوید و دوباره تلاش کنید.",
   "importWatchOnlyErrorNoWalletSelected": "ابتدا یک کلید عمومی یا توصیف‌گر را بچسبانید یا اسکن کنید.",
-  "importWatchOnlyExtendedPublicKey": "گسترش عمومی کلید کلیدی",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "واردات",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "شبکه: شبکه اصلی بیت‌کوین",
-  "importWatchOnlyNetworkBitcoinTestnet": "شبکه: شبکه آزمایشی بیت‌کوین",
   "importWatchOnlyPasteHint": "×pub، ypub، zpub یا descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "امضای دستگاه",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "واردات تنها",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "نوع",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "ناشناخته",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "عبارت بازیابی",
+  "importWalletHardware": "کیف پول سخت‌افزاری",
+  "importWalletWatchOnly": "فقط مشاهده",
+  "importHardwareDescription": "کلیدهای شما روی دستگاه می‌مانند. Bull موجودی را زیر نظر دارد و تراکنش‌ها را برای امضای دستگاه آماده می‌کند.",
+  "importWatchOnlyInputTitle": "کلید عمومی یا توصیف‌گر",
+  "importWatchOnlyKeyType": "نوع کلید",
+  "importWatchOnlyValid": "معتبر",
+  "importWatchOnlyNetwork": "شبکه",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "نوع اسکریپت",
+  "importWatchOnlyAddWallet": "افزودن کیف پول",
+  "importWatchOnlyShowAsXpub": "نمایش به‌صورت xpub",
+  "importMnemonicWalletName": "نام کیف پول"
 }

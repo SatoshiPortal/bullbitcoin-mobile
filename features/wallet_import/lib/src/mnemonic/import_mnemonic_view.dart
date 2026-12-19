@@ -42,13 +42,14 @@ class _ImportMnemonicViewState extends State<ImportMnemonicView>
   Widget build(BuildContext context) =>
       BlocBuilder<ImportMnemonicCubit, ImportMnemonicState>(
         builder: (context, state) => ImportMnemonicPage(
-          title: context.loc.importMnemonicTitle,
+          title: context.loc.importWalletRecoveryPhrase,
           isLoading: state.isLoading,
           onBack: context.pop,
           entry: MnemonicWidget(
             initialLength: bip39.MnemonicLength.words12,
             onSubmit: context.read<ImportMnemonicCubit>().updateMnemonic,
-            submitLabel: context.loc.importMnemonicContinue,
+            submitLabel: context.loc.importWatchOnlyImport,
+            labelTitle: context.loc.importMnemonicWalletName,
             externalError: state.failure?.toTranslated(context),
           ),
         ),

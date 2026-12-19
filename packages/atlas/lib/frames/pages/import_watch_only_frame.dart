@@ -28,14 +28,18 @@ class _WatchOnlyFixtureState extends State<_WatchOnlyFixture> {
 
   @override
   Widget build(BuildContext context) => ImportWatchOnlyPage(
-    title: 'Import watch-only',
+    title: 'Watch-only',
+    inputTitle: 'Public key or descriptor',
     pasteHint: 'Paste xpub, ypub, zpub or descriptor',
     scanLabel: 'Scan QR',
     input: '',
     error: _pasteAttempted ? 'The atlas does not import clipboard data.' : null,
+    submitLabel: 'Add wallet',
     onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-home'),
     onScan: () => AtlasLink.open(context, 'import-watch-only-scan'),
     // Never retain, parse or render the user's clipboard value in the atlas.
     onPaste: (_) => setState(() => _pasteAttempted = true),
+    onClear: () => setState(() => _pasteAttempted = false),
+    onSubmit: null,
   );
 }

@@ -1,66 +1,78 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullTabMenuVerticalButton, BullText, BullTypographyX, Gap;
+import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef ImportHomeActionData = ({String title, VoidCallback onTap});
-
+/// The "Add a wallet" choice (`i-add`): a recovery phrase, a hardware wallet
+/// or a watch-only key, each a row that opens its own flow.
+///
+/// A null [onHardware] hides the hardware row, for networks without hardware
+/// wallet support.
 class ImportHomePage extends StatelessWidget {
   final String title;
-  final String genericTitle;
-  final List<ImportHomeActionData> genericActions;
+  final String recoveryPhraseTitle;
   final String hardwareTitle;
-  final List<ImportHomeActionData> hardwareActions;
+  final String watchOnlyTitle;
+  final VoidCallback onBack;
+  final VoidCallback onRecoveryPhrase;
+  final VoidCallback? onHardware;
+  final VoidCallback onWatchOnly;
 
   const ImportHomePage({
     super.key,
     required this.title,
-    required this.genericTitle,
-    required this.genericActions,
+    required this.recoveryPhraseTitle,
     required this.hardwareTitle,
-    required this.hardwareActions,
+    required this.watchOnlyTitle,
+    required this.onBack,
+    required this.onRecoveryPhrase,
+    required this.onHardware,
+    required this.onWatchOnly,
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            const Gap(16),
-            ..._section(context, genericTitle, genericActions),
-            if (hardwareActions.isNotEmpty)
-              Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const Gap(24),
-                  ..._section(context, hardwareTitle, hardwareActions),
-                ],
+  Widget build(BuildContext context) => BullPageShell(
+    onBack: onBack,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Gap(BullSpacing.xs),
+        // Shown uppercase, announced in its original casing.
+        Semantics(
+          header: true,
+          label: title,
+          child: ExcludeSemantics(
+            child: Text(
+              title.toUpperCase(),
+              style: context.bullType.pageTitle.copyWith(
+                color: context.bull.text,
               ),
+            ),
+          ),
+        ),
+        const Gap(BullSpacing.lg),
+        BullListGroup(
+          children: [
+            BullListRow(
+              density: BullListRowDensity.tall,
+              leading: const BullIconBox(icon: Icons.edit_outlined),
+              title: recoveryPhraseTitle,
+              onTap: onRecoveryPhrase,
+            ),
+            if (onHardware case final onHardware?)
+              BullListRow(
+                density: BullListRowDensity.tall,
+                leading: const BullIconBox(icon: Icons.smartphone_outlined),
+                title: hardwareTitle,
+                onTap: onHardware,
+              ),
+            BullListRow(
+              density: BullListRowDensity.tall,
+              leading: const BullIconBox(icon: Icons.visibility_outlined),
+              title: watchOnlyTitle,
+              onTap: onWatchOnly,
+            ),
           ],
         ),
-      ),
+      ],
     ),
   );
-
-  List<Widget> _section(
-    BuildContext context,
-    String title,
-    List<ImportHomeActionData> actions,
-  ) => [
-    Semantics(
-      header: true,
-      child: BullText(
-        title,
-        style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      ),
-    ),
-    const Gap(12),
-    for (final (index, action) in actions.indexed) ...[
-      if (index != 0) const Gap(16),
-      BullTabMenuVerticalButton(title: action.title, onTap: action.onTap),
-    ],
-  ];
 }

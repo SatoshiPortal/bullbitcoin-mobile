@@ -197,14 +197,16 @@ export 'pages/exchange/exchange_statistics_page.dart'
         ExchangeStatisticsCopy,
         ExchangeStatisticsData,
         ExchangeStatisticsPage;
+export 'pages/import/import_hardware_list_page.dart'
+    show ImportHardwareDeviceData, ImportHardwareListPage;
 export 'pages/import/import_hardware_page.dart'
     show ImportHardwareActionData, ImportHardwarePage;
-export 'pages/import/import_home_page.dart'
-    show ImportHomeActionData, ImportHomePage;
+export 'pages/import/import_home_page.dart' show ImportHomePage;
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
 export 'pages/import/import_script_type_page.dart'
     show ImportScriptTypeData, ImportScriptTypePage;
-export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
+export 'pages/import/import_watch_only_page.dart'
+    show ImportWatchOnlyDetails, ImportWatchOnlyFact, ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/swap_advanced_options_content.dart'

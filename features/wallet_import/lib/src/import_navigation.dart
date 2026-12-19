@@ -28,6 +28,12 @@ abstract final class ImportNavigation {
   static Future<void> open(BuildContext context) =>
       context.pushNamed<void>(homeName);
 
+  static const hardwareName = 'importHardware';
+  static const hardwarePath = '/import-hardware';
+
+  static Future<void> openHardware(BuildContext context) =>
+      context.pushNamed<void>(hardwareName);
+
   static const watchOnlyScannerName = 'scan';
   static const watchOnlyScannerPath = '/import-watch-only-scanner';
   static const watchOnlyConfirmationName = 'import';

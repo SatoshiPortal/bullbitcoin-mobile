@@ -412,10 +412,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "लेनदेन: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -431,14 +427,6 @@
   "importWalletColdcardQ": "कोल्डकार्ड Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "केवल घड़ी आयात करें",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "ब्लॉकस्ट्रीम जेड",
   "@importWalletJade": {
@@ -459,14 +447,6 @@
   "importWalletPassport": "फाउंडेशन पासपोर्ट",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "जेनेरिक वॉलेट",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "हार्डवेयर वॉलेट",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "बीजगणक",
   "@importWalletSeedSigner": {
@@ -502,10 +482,6 @@
   "importWatchOnlyErrorLabelRequired": "इम्पोर्ट करने से पहले अपने वॉलेट को एक नाम दें।",
   "importWatchOnlyErrorNetworkMismatch": "यह वॉलेट अभी किसी दूसरे Bitcoin नेटवर्क का उपयोग कर रहा है। Mainnet और Testnet के बीच बदलें, फिर दोबारा कोशिश करें।",
   "importWatchOnlyErrorNoWalletSelected": "पहले कोई पब्लिक की या डिस्क्रिप्टर पेस्ट या स्कैन करें।",
-  "importWatchOnlyExtendedPublicKey": "विस्तारित सार्वजनिक कुंजी",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "आयात",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -514,8 +490,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "नेटवर्क: Bitcoin मेननेट",
-  "importWatchOnlyNetworkBitcoinTestnet": "नेटवर्क: Bitcoin टेस्टनेट",
   "importWatchOnlyPasteHint": "पेस्ट xpub, ypub, zpub या descriptor",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -531,14 +505,6 @@
   "importWatchOnlySigningDevice": "हस्ताक्षर उपकरण",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "केवल घड़ी आयात करें",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "प्रकार",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "अज्ञात",
   "@importWatchOnlyUnknown": {
@@ -556,5 +522,19 @@
   "scanNfcButton": "एनएफसी स्कैन करें",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "पुनर्प्राप्ति वाक्यांश",
+  "importWalletHardware": "हार्डवेयर वॉलेट",
+  "importWalletWatchOnly": "केवल देखने के लिए",
+  "importHardwareDescription": "आपकी कुंजियाँ डिवाइस पर ही रहती हैं। Bull बैलेंस देखता है और डिवाइस के हस्ताक्षर के लिए लेन-देन तैयार करता है।",
+  "importWatchOnlyInputTitle": "सार्वजनिक कुंजी या डिस्क्रिप्टर",
+  "importWatchOnlyKeyType": "कुंजी का प्रकार",
+  "importWatchOnlyValid": "मान्य",
+  "importWatchOnlyNetwork": "नेटवर्क",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "स्क्रिप्ट का प्रकार",
+  "importWatchOnlyAddWallet": "वॉलेट जोड़ें",
+  "importWatchOnlyShowAsXpub": "xpub के रूप में दिखाएँ",
+  "importMnemonicWalletName": "वॉलेट का नाम"
 }

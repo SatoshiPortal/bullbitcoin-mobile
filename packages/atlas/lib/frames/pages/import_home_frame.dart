@@ -20,30 +20,14 @@ class _ImportHomeFixture extends StatelessWidget {
   const _ImportHomeFixture();
 
   @override
-  Widget build(BuildContext context) {
-    ImportHomeActionData link(String title, String id) =>
-        (title: title, onTap: () => AtlasLink.open(context, id));
-
-    return ImportHomePage(
-      title: 'Add a new wallet',
-      genericTitle: 'Generic wallets',
-      genericActions: [
-        link('Import Mnemonic', 'import-mnemonic'),
-        link('Import watch-only', 'import-watch-only'),
-      ],
-      hardwareTitle: 'Hardware wallets',
-      hardwareActions: [
-        link('Coldcard Q', 'import-coldcard-q'),
-        link('Coldcard Mk4', 'import-coldcard-mk4'),
-        link('SeedSigner', 'import-seedsigner'),
-        link('Specter', 'import-specter'),
-        link('Krux', 'import-krux'),
-        link('Blockstream Jade', 'import-jade'),
-        link('Foundation Passport', 'import-passport'),
-        link('Keystone', 'import-keystone'),
-        link('Ledger', 'signers-ledger-import'),
-        link('BitBox Nova', 'signers-bitbox-import'),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ImportHomePage(
+    title: 'Add a new wallet',
+    recoveryPhraseTitle: 'Recovery phrase',
+    hardwareTitle: 'Hardware wallet',
+    watchOnlyTitle: 'Watch-only',
+    onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+    onRecoveryPhrase: () => AtlasLink.open(context, 'import-mnemonic'),
+    onHardware: () => AtlasLink.open(context, 'import-hardware'),
+    onWatchOnly: () => AtlasLink.open(context, 'import-watch-only'),
+  );
 }

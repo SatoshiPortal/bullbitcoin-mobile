@@ -411,10 +411,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "수입 Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "거래 : {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -430,14 +426,6 @@
   "importWalletColdcardQ": "콜드 카드 Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "수입 Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "가져오기 watch-only",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "블록스트림 옥",
   "@importWalletJade": {
@@ -458,14 +446,6 @@
   "importWalletPassport": "기초 여권",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "일반 지갑",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "하드웨어 지갑",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "비밀번호",
   "@importWalletSeedSigner": {
@@ -501,10 +481,6 @@
   "importWatchOnlyErrorLabelRequired": "가져오기 전에 지갑 이름을 입력하세요.",
   "importWatchOnlyErrorNetworkMismatch": "이 지갑은 현재 다른 Bitcoin 네트워크를 사용하고 있습니다. Mainnet과 Testnet 사이를 전환한 후 다시 시도하세요.",
   "importWatchOnlyErrorNoWalletSelected": "먼저 공개 키나 디스크립터를 붙여넣거나 스캔하세요.",
-  "importWatchOnlyExtendedPublicKey": "회사 소개 이름 *",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "제품정보",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -513,8 +489,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "네트워크: 비트코인 메인넷",
-  "importWatchOnlyNetworkBitcoinTestnet": "네트워크: 비트코인 테스트넷",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub 또는 디지터",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -530,14 +504,6 @@
   "importWatchOnlySigningDevice": "관련 제품",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "가져오기 watch-only",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "제품정보",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "이름 *",
   "@importWatchOnlyUnknown": {
@@ -555,5 +521,19 @@
   "scanNfcButton": "검사 NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "복구 문구",
+  "importWalletHardware": "하드웨어 지갑",
+  "importWalletWatchOnly": "보기 전용",
+  "importHardwareDescription": "키는 기기에 그대로 남습니다. Bull은 잔액을 확인하고 기기가 서명할 거래를 준비합니다.",
+  "importWatchOnlyInputTitle": "공개 키 또는 디스크립터",
+  "importWatchOnlyKeyType": "키 유형",
+  "importWatchOnlyValid": "유효",
+  "importWatchOnlyNetwork": "네트워크",
+  "importWatchOnlyMainnet": "메인넷",
+  "importWatchOnlyTestnet": "테스트넷",
+  "importWatchOnlyScriptType": "스크립트 유형",
+  "importWatchOnlyAddWallet": "지갑 추가",
+  "importWatchOnlyShowAsXpub": "xpub로 보기",
+  "importMnemonicWalletName": "지갑 이름"
 }

@@ -412,10 +412,6 @@
   "@importMnemonicSyncMessage": {
     "description": "Message explaining wallet type syncing process"
   },
-  "importMnemonicTitle": "Mnemonic আমদানি",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importMnemonicTransactionsLabel": "লেনদেন: {count}",
   "@importMnemonicTransactionsLabel": {
     "description": "ImportMnemonic: Transactions label with count in wallet type card",
@@ -431,14 +427,6 @@
   "importWalletColdcardQ": "Coldcard Q",
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Mnemonic আমদানি",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "- শুধুমাত্র পর্যবেক্ষণ ওয়ালেট আমদানি করুন",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
   },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
@@ -459,14 +447,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "- সাধারণ ওয়ালেটসমূহ",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "- হার্ডওয়্যার ওয়ালেটসমূহ",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -502,10 +482,6 @@
   "importWatchOnlyErrorLabelRequired": "ইম্পোর্ট করার আগে আপনার ওয়ালেটকে একটি নাম দিন।",
   "importWatchOnlyErrorNetworkMismatch": "এই ওয়ালেটটি বর্তমানে একটি ভিন্ন Bitcoin নেটওয়ার্ক ব্যবহার করছে। Mainnet এবং Testnet-এর মধ্যে পরিবর্তন করে আবার চেষ্টা করুন।",
   "importWatchOnlyErrorNoWalletSelected": "প্রথমে একটি পাবলিক কী বা ডেসক্রিপ্টর পেস্ট বা স্ক্যান করুন।",
-  "importWatchOnlyExtendedPublicKey": "বর্ধিত পাবলিক কী",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
   "importWatchOnlyImport": "আমদানি করুন",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
@@ -514,8 +490,6 @@
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "নেটওয়ার্ক: Bitcoin মেইননেট",
-  "importWatchOnlyNetworkBitcoinTestnet": "নেটওয়ার্ক: Bitcoin টেস্টনেট",
   "importWatchOnlyPasteHint": "xpub, ypub, zpub বা বর্ণনা দিন",
   "@importWatchOnlyPasteHint": {
     "description": "Placeholder hint for paste input field"
@@ -531,14 +505,6 @@
   "importWatchOnlySigningDevice": "স্বাক্ষরকারী ডিভাইস",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyTitle": "- শুধুমাত্র পর্যবেক্ষণ ওয়ালেট আমদানি করুন",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
-  "importWatchOnlyType": "ধরন",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "অজানা",
   "@importWatchOnlyUnknown": {
@@ -556,5 +522,19 @@
   "scanNfcButton": "NFC স্ক্যান করুন",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  }
+  },
+  "importWalletRecoveryPhrase": "পুনরুদ্ধারের বাক্যাংশ",
+  "importWalletHardware": "হার্ডওয়্যার ওয়ালেট",
+  "importWalletWatchOnly": "শুধুমাত্র পর্যবেক্ষণ",
+  "importHardwareDescription": "আপনার কীগুলো ডিভাইসেই থাকে। Bull ব্যালেন্স দেখে এবং ডিভাইসের স্বাক্ষরের জন্য লেনদেন প্রস্তুত করে।",
+  "importWatchOnlyInputTitle": "পাবলিক কী বা ডেসক্রিপ্টর",
+  "importWatchOnlyKeyType": "কী-এর ধরন",
+  "importWatchOnlyValid": "বৈধ",
+  "importWatchOnlyNetwork": "নেটওয়ার্ক",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "স্ক্রিপ্টের ধরন",
+  "importWatchOnlyAddWallet": "ওয়ালেট যোগ করুন",
+  "importWatchOnlyShowAsXpub": "xpub হিসেবে দেখান",
+  "importMnemonicWalletName": "ওয়ালেটের নাম"
 }

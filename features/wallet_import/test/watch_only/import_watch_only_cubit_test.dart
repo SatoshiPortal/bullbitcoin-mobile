@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:wallet_import/src/domain/watch_only/import_watch_only_descriptor_usecase.dart';
 import 'package:wallet_import/src/domain/watch_only/import_watch_only_xpub_usecase.dart';
 import 'package:wallet_import/src/domain/watch_only/parse_watch_only_input_usecase.dart';
@@ -104,5 +106,47 @@ void main() {
 
     expect(cubit.state.failure, isA<NetworkMismatchFailure>());
     verifyNever(() => importDescriptor.execute(watchOnlyDescriptor: wallet));
+  });
+
+  test('a second tap while importing does not import twice', () async {
+    final descriptor = _MockDescriptor();
+    when(() => descriptor.network)
+        .thenReturn(satoshifier.Network.bitcoinTestnet);
+    final watchOnlyDescriptor = _MockWatchOnlyDescriptor();
+    when(() => watchOnlyDescriptor.descriptor).thenReturn(descriptor);
+    final wallet = WatchOnlyDescriptorEntity(
+      watchOnlyDescriptor: watchOnlyDescriptor,
+      label: 'Coldcard',
+    );
+    final importDescriptor = _MockImportWatchOnlyDescriptorUsecase();
+    final release = Completer<void>();
+    when(() => importDescriptor.execute(watchOnlyDescriptor: wallet))
+        .thenAnswer((_) async {
+          await release.future;
+          return const Ok(null);
+        });
+    final settings = _MockActiveEnvironmentReader();
+    when(() => settings.readActiveEnvironment())
+        .thenAnswer((_) async => Ok(Environment.testnet));
+    final cubit = ImportWatchOnlyCubit(
+      watchOnlyWallet: wallet,
+      importWatchOnlyDescriptorUsecase: importDescriptor,
+      importWatchOnlyXpubUsecase: _MockImportWatchOnlyXpubUsecase(),
+      parseWatchOnlyInputUsecase: _MockParseWatchOnlyInputUsecase(),
+      readNetworkUsecase: ReadWatchOnlyNetworkUsecase(settings),
+    );
+    addTearDown(cubit.close);
+
+    final first = cubit.import();
+    expect(cubit.state.importing, isTrue);
+    await cubit.import();
+    release.complete();
+    await first;
+    await cubit.import();
+
+    expect(cubit.state.importing, isFalse);
+    expect(cubit.state.imported, isTrue);
+    verify(() => importDescriptor.execute(watchOnlyDescriptor: wallet))
+        .called(1);
   });
 }
