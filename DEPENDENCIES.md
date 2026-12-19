@@ -262,6 +262,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `flutter_rust_bridge_codegen` | `build` | `=2.13.0` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bitcoin` | `runtime` | `0.32` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bwk` | `runtime` | `git (see below)` |
+| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bwk-address` | `runtime` | `git (see below)` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bwk-sp` | `runtime` | `git (see below)` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bwk-tx` | `runtime` | `git (see below)` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
@@ -269,7 +270,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde_json` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `thiserror` | `runtime` | `1` |
-| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `ureq` | `runtime` | `2` |
+| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `ureq` | `runtime` | `3` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `zeroize` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `hex` | `dev` | `0.4` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `reqwest` | `dev` | `0.12` |
@@ -303,9 +304,10 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
 | `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `42b0ca594809516b94c39abe60e02e145e2247d9` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
-| `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
-| `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
-| `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1` | — |
+| `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
+| `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
+| `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
+| `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
 | `Rust: lwk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
 | `Rust: lwk / lwk_common (runtime)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
 | `Rust: lwk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |

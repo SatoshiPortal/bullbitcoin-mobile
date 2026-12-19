@@ -75,7 +75,7 @@ checksum = "fd290633c2482479f70f6d1d96ae0e9f52c6a26cd5859edd47ee1fe33fc89f26"
 dependencies = [
  "age-core",
  "base64 0.22.1",
- "bech32 0.11.1",
+ "bech32",
  "chacha20poly1305",
  "cipher",
  "cookie-factory",
@@ -106,7 +106,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "01d4375964d1501e5f1b32aef2ead573913893ff238448d4e9fdf1522d828656"
 dependencies = [
  "base64 0.22.1",
- "bech32 0.11.1",
+ "bech32",
  "chacha20poly1305",
  "cookie-factory",
  "hkdf",
@@ -397,12 +397,6 @@ dependencies = [
 
 [[package]]
 name = "bech32"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d86b93f97252c47b41663388e6d155714a9d0c398b99f1005cbc5f978b29f445"
-
-[[package]]
-name = "bech32"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32637268377fc7b10a8c6d51de3e7fba1ce5dd371a96e342b34e6078db558e7f"
@@ -489,7 +483,7 @@ checksum = "216beab02fbbdfbde7073de64f4bed519d3e8aa77c518630db67b2aea107be95"
 dependencies = [
  "base58ck",
  "base64 0.21.7",
- "bech32 0.11.1",
+ "bech32",
  "bitcoin-consensus-encoding",
  "bitcoin-io",
  "bitcoin-units",
@@ -741,7 +735,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 [[package]]
 name = "bwk"
 version = "0.0.8"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bip39",
  "bwk-backoff",
@@ -761,9 +755,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bwk-address"
+version = "0.0.1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
+dependencies = [
+ "bech32",
+ "bitcoin",
+ "serde",
+]
+
+[[package]]
 name = "bwk-backoff"
 version = "0.0.3"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "rand 0.9.5",
 ]
@@ -771,7 +775,7 @@ dependencies = [
 [[package]]
 name = "bwk-coin"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bitcoin",
  "bwk-error",
@@ -782,7 +786,7 @@ dependencies = [
 [[package]]
 name = "bwk-descriptor"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bwk-error",
  "bwk-keys",
@@ -792,7 +796,7 @@ dependencies = [
 [[package]]
 name = "bwk-electrum"
 version = "0.0.4"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bitcoin_slices",
  "bwk-backoff",
@@ -812,7 +816,7 @@ dependencies = [
 [[package]]
 name = "bwk-error"
 version = "0.1.0"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -822,7 +826,7 @@ dependencies = [
 [[package]]
 name = "bwk-keys"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bip39",
  "bitcoin",
@@ -833,7 +837,7 @@ dependencies = [
 [[package]]
 name = "bwk-persist"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bwk-error",
  "fs2",
@@ -846,7 +850,7 @@ dependencies = [
 [[package]]
 name = "bwk-sign"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bip39",
  "bwk-descriptor",
@@ -863,14 +867,14 @@ dependencies = [
 [[package]]
 name = "bwk-sp"
 version = "0.1.0"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
- "bech32 0.9.1",
  "bimap",
  "bip39",
  "bitcoin",
  "bitcoin_hashes 0.13.1",
  "bwk",
+ "bwk-address",
  "bwk-coin",
  "bwk-error",
  "bwk-sign",
@@ -885,14 +889,14 @@ dependencies = [
  "secp256k1_spscan-sys",
  "serde",
  "serde_json",
- "ureq 3.5.2",
+ "ureq",
  "zeroize",
 ]
 
 [[package]]
 name = "bwk-tx"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bitcoin",
  "bwk-coin",
@@ -906,13 +910,13 @@ dependencies = [
 [[package]]
 name = "bwk-utils"
 version = "0.0.1"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "bitcoin",
  "log",
  "miniscript",
  "rand 0.9.5",
- "ureq 3.5.2",
+ "ureq",
 ]
 
 [[package]]
@@ -1426,6 +1430,7 @@ version = "0.1.0"
 dependencies = [
  "bitcoin",
  "bwk",
+ "bwk-address",
  "bwk-sp",
  "bwk-tx",
  "flutter_rust_bridge",
@@ -1433,7 +1438,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
- "ureq 2.12.1",
+ "ureq",
  "zeroize",
 ]
 
@@ -1572,7 +1577,7 @@ version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34e00f7ddcd826d2f4c9bd72d79a6b6991a0ac4286e7e2b2ff8eecd130549073"
 dependencies = [
- "bech32 0.11.1",
+ "bech32",
  "bitcoin",
  "bitcoin-consensus-encoding",
  "bitcoin-internals 0.6.0",
@@ -3011,7 +3016,7 @@ version = "0.2.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1cb355abfb61d8ffe201cd5ce6b3e4304c9a897b05988ceed71987f9514fb642"
 dependencies = [
- "bech32 0.11.1",
+ "bech32",
  "bitcoin",
  "dnssec-prover",
  "hashbrown 0.13.2",
@@ -3028,7 +3033,7 @@ version = "0.34.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5e874476e461bcca94ae30335bc5263f126f9219fdbd7bde6e02b530dbaa6567"
 dependencies = [
- "bech32 0.11.1",
+ "bech32",
  "bitcoin",
  "lightning-types",
 ]
@@ -3074,7 +3079,7 @@ dependencies = [
  "aes",
  "anyhow",
  "base64 0.22.1",
- "bech32 0.11.1",
+ "bech32",
  "bitcoin",
  "cbc",
  "email_address",
@@ -3285,7 +3290,7 @@ version = "12.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "06a2f93613888f7d069f00cb94f83dab82f01f78a50c9935814a2547fa30ceba"
 dependencies = [
- "bech32 0.11.1",
+ "bech32",
  "bitcoin",
  "serde",
 ]
@@ -4452,7 +4457,7 @@ dependencies = [
 [[package]]
 name = "secp256k1_spscan-sys"
 version = "0.1.0"
-source = "git+https://github.com/SatoshiPortal/bwk?rev=b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1#b06b78f3c1c7c22cdb4779f6a4eb084e0ab14ee1"
+source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52feacbf61b23fd80#22e9a796d890e4949fb038d52feacbf61b23fd80"
 dependencies = [
  "cc",
 ]
@@ -5227,22 +5232,6 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "ureq"
-version = "2.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02d1a66277ed75f640d608235660df48c8e3c19f3b4edb6a263315626cc3c01d"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "log",
- "once_cell",
- "rustls",
- "rustls-pki-types",
- "url",
- "webpki-roots 0.26.11",
-]
-
-[[package]]
-name = "ureq"
 version = "3.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ac5cecf619ca81f66a96482db09687c9f7465af65f4300a8c30cca05bd5a59d"
@@ -5253,10 +5242,12 @@ dependencies = [
  "log",
  "native-tls",
  "percent-encoding",
+ "rustls",
  "rustls-pki-types",
  "ureq-proto",
  "utf8-zero",
  "webpki-root-certs",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]
