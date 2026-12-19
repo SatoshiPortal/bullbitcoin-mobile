@@ -20,7 +20,7 @@ dependencies:
   secrets:
   meta: ^1.17.0
   crypto: ^3.0.7
-  bitcoin_base: ^7.3.0
+  bitcoin_base: ^8.0.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
 

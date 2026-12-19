@@ -12,7 +12,7 @@ resolution: workspace
 dependencies:
   address_view:
   bull_ark:
-  bitcoin_base: ^7.0.0
+  bitcoin_base: ^8.0.0
   bull_logger:
   bull_payjoin:
   bull_pricer:
