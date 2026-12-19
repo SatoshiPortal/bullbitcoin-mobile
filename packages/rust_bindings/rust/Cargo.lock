@@ -3125,8 +3125,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_common"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "aes-gcm-siv",
  "base64 0.22.1",
@@ -3143,8 +3143,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_jade"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "elements",
  "elements-miniscript",
@@ -3164,8 +3164,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_prices"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "futures",
  "reqwest",
@@ -3177,8 +3177,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_registry"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "elements",
  "futures",
@@ -3194,8 +3194,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_signer"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "bip39",
  "elements-miniscript",
@@ -3207,8 +3207,8 @@ dependencies = [
 
 [[package]]
 name = "lwk_wollet"
-version = "0.20.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=6ad7a81dccfa37abe322c5871cfae39623880147#6ad7a81dccfa37abe322c5871cfae39623880147"
+version = "0.21.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
 dependencies = [
  "aes",
  "aes-gcm",
