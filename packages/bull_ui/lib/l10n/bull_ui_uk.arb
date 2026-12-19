@@ -358,5 +358,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Спочатку вставте або відскануйте публічний ключ чи дескриптор.",
   "importWatchOnlyPasteHint": "Паста xpub, ypub, zpub або descriptor",
   "importWatchOnlyScanQR": "Сканування QR",
-  "importWatchOnlyTitle": "Імпорт годинник"
+  "importWatchOnlyTitle": "Імпорт годинник",
+  "buyAccelerateTitle": "Пришвидшити",
+  "buyAccelerateMessage": "Твоя виплата чекає на наступний безкоштовний пакет. Сплати мережеву комісію, щоб надіслати її зараз.",
+  "exchangeAccountTitle": "Акаунт на біржі",
+  "exchangeDefaultWalletNotSet": "Не задано",
+  "exchangeDefaultWalletAdd": "Додати",
+  "exchangeLandingCreateAccount": "Створити акаунт",
+  "exchangeKycRetry": "Птиця"
 }

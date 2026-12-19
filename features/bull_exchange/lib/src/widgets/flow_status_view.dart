@@ -1,9 +1,11 @@
-import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullButton,
+        BullActionStack,
         BullFadingLinearProgress,
-        BullScrollableColumn,
+        BullPageShell,
+        BullSpacing,
+        BullStackAction,
+        BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:material_ui/material_ui.dart';
@@ -51,61 +53,64 @@ class FlowStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     final headline = this.headline;
     final message = this.message;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: switch (onBack) {
-          final onBack? => BackButton(onPressed: onBack),
-          null => null,
-        },
-        title: Text(title),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: BullFadingLinearProgress(trigger: busy),
-        ),
+    final primary = actions.where((action) => action.primary).toList();
+    final secondary = actions.where((action) => !action.primary).toList();
+    BullStackAction stack(FlowAction action) =>
+        BullStackAction(label: action.label, onPressed: action.onPressed);
+    final first = switch ((primary, secondary)) {
+      ([final action, ...], _) => action,
+      ([], [final action, ...]) => action,
+      _ => null,
+    };
+    return BullPageShell(
+      title: title,
+      onBack: onBack,
+      progress: BullFadingLinearProgress(
+        height: 3,
+        trigger: busy,
+        backgroundColor: context.bull.background,
+        foregroundColor: context.bull.primary,
       ),
-      body: SafeArea(
-        child: BullScrollableColumn(
-          padding: const EdgeInsets.all(24),
+      body: Padding(
+        padding: const EdgeInsets.only(top: BullSpacing.xl),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Gap(24),
             if (headline != null) ...[
               Text(
                 headline,
                 textAlign: TextAlign.center,
-                style: context.bullType.subtitle.copyWith(
-                  color: context.appColors.secondary,
+                style: context.bullType.sheetTitle.copyWith(
+                  color: context.bull.text,
                 ),
               ),
-              const Gap(12),
+              const Gap(BullSpacing.sm),
             ],
             if (message != null)
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: context.bullType.body.copyWith(
-                  color: isError
-                      ? context.appColors.error
-                      : context.appColors.onSurfaceVariant,
+              Semantics(
+                liveRegion: isError,
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: context.bullType.body.copyWith(
+                    color: isError
+                        ? context.bull.error
+                        : context.bull.textMuted,
+                  ),
                 ),
               ),
-            const Spacer(),
-            for (final action in actions) ...[
-              action.primary
-                  ? BullButton.primary(
-                      label: action.label,
-                      onPressed: action.onPressed,
-                    )
-                  : BullButton.secondary(
-                      label: action.label,
-                      onPressed: action.onPressed,
-                    ),
-              const Gap(12),
-            ],
           ],
         ),
       ),
+      footer: first == null
+          ? null
+          : BullActionStack(
+              primary: stack(first),
+              secondary: [
+                for (final action in [...primary, ...secondary])
+                  if (!identical(action, first)) stack(action),
+              ],
+            ),
     );
   }
 }

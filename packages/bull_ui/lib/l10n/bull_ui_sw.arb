@@ -301,5 +301,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Bandika au changanua ufunguo wa umma au kielezo kwanza.",
   "importWatchOnlyPasteHint": "Bandika xpub, ypub, zpub au descriptor",
   "importWatchOnlyScanQR": "Changanua QR",
-  "importWatchOnlyTitle": "Ingiza pochi ya kutazama-pekee"
+  "importWatchOnlyTitle": "Ingiza pochi ya kutazama-pekee",
+  "buyAccelerateTitle": "Harakisha",
+  "buyAccelerateMessage": "Malipo yako yanasubiri kundi lijalo la bure. Lipa ada ya mtandao ili yatumwe sasa.",
+  "exchangeAccountTitle": "Akaunti ya exchange",
+  "exchangeDefaultWalletNotSet": "Haijawekwa",
+  "exchangeDefaultWalletAdd": "Ongeza",
+  "exchangeLandingCreateAccount": "Fungua akaunti",
+  "exchangeKycRetry": "Jaribu Tena"
 }

@@ -21,6 +21,7 @@
   "exchangeAppSettingsValidationWarning": "Por favor, defina as preferências de idioma e moeda antes de salvar.",
   "exchangeAuthErrorMessage": "Um erro ocorreu, tente fazer login novamente.",
   "exchangeBitcoinWalletsTitle": "Carteiras Bitcoin padrão",
+  "exchangeDefaultWalletDelete": "Excluir este endereço",
   "exchangeErrorNetwork": "Verifique sua conexão com a internet e tente novamente.",
   "exchangeErrorSavingPreferences": "Não foi possível salvar suas preferências. Por favor, tente novamente.",
   "exchangeFileUploadButton": "Carregar",
@@ -53,29 +54,15 @@
   "exchangeSettingsSecuritySettingsTitle": "Segurança",
   "exchangeSettingsTransactionsTitle": "Transações",
   "exchangeStatisticsAsOf": "A partir de {date}",
-  "exchangeStatisticsAveragePrice": "Preço médio",
+  "exchangeStatisticsAverage": "média {price}",
   "exchangeStatisticsBillerStats": "Estatísticas de Biller",
-  "exchangeStatisticsBuyAvgPriceDesc": "Preço médio pago por bitcoin nas compras",
-  "exchangeStatisticsBuySellRatio": "Relação de compra/venda",
   "exchangeStatisticsBuySellRatioDesc": "Porcentagem do volume total entre compras e vendas",
-  "exchangeStatisticsBuyStats": "Comprar Estatísticas",
-  "exchangeStatisticsBuyTradeCountDesc": "Número de transações de compra de bitcoin",
   "exchangeStatisticsBuyVolumeDesc": "Valor total gasto comprando bitcoin",
-  "exchangeStatisticsCurrency": "Moeda: {currency}",
   "exchangeStatisticsNoData": "Sem estatísticas disponíveis",
-  "exchangeStatisticsOrderStats": "Estatísticas da ordem",
-  "exchangeStatisticsSellAvgPriceDesc": "Preço médio recebido por bitcoin nas vendas",
-  "exchangeStatisticsSellStats": "Estatísticas de venda",
-  "exchangeStatisticsSellTradeCountDesc": "Número de transações de venda de bitcoin",
   "exchangeStatisticsSellVolumeDesc": "Valor total recebido da venda de bitcoin",
   "exchangeStatisticsTitle": "Estatísticas",
-  "exchangeStatisticsTotalAmount": "Montante total",
   "exchangeStatisticsTotalVolume": "Volume de negociação total",
-  "exchangeStatisticsTotalVolumeDesc": "Volumes combinados de compra e venda em moedas fiat",
-  "exchangeStatisticsTradeCount": "Contagem de comércio",
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 transação ({currency})} other{{count} transações ({currency})}}",
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 transação} other{{count} transações}}",
-  "exchangeStatisticsVolume": "Volume",
   "exchangeSupportChatAttachLogsFailed": "Falha ao anexar logs. Tente novamente.",
   "exchangeSupportChatAttachmentImage": "Imagem",
   "exchangeSupportChatAttachmentUnknownFile": "Arquivo desconhecido",
@@ -99,6 +86,7 @@
   "settingsErrorSavingSetting": "Não foi possível salvar essa configuração. Por favor, tente novamente.",
   "fundExchangeSepaDescriptionExactly": "exactamente.",
   "fundExchangeETransferLabelSecretAnswer": "Resposta secreta",
+  "fundExchangeETransferNoCryptoNote": "Não escreva “bitcoin” nem “crypto” na mensagem, ou o banco pode bloqueá-la.",
   "fundExchangeLabelBicCode": "Código BIC",
   "fundExchangeMethodRegularSepa": "SEPA regular",
   "fundExchangeSinpeLabelPhone": "Enviar para este número de telefone",
@@ -123,7 +111,6 @@
   "fundExchangeWarningTactic5": "Eles pedem para enviar Bitcoin em outra plataforma",
   "fundExchangeWarningTactic1": "Eles são retornos promissores sobre o investimento",
   "fundExchangeETransferTitle": "Detalhes de E-Transfer",
-  "fundExchangeAccountTitle": "Fina sua conta",
   "fundExchangeContinueButton": "Continue",
   "fundExchangeArsBankTransferTitle": "Transferência bancária",
   "fundExchangeJurisdictionCostaRica": "🇨🇷 Costa Costa Rica",
@@ -133,7 +120,6 @@
   "fundExchangeCrIbanUsdLabelIban": "Número da conta IBAN (apenas dólares americanos)",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "Descrição do pagamento",
   "fundExchangeETransferLabelSecretQuestion": "Pergunta secreta",
-  "fundExchangeTitle": "Financiamento",
   "fundExchangeInfoTransferCode": "Você deve adicionar o código de transferência como a \"mensagem\" ou \"razão\" ao fazer o pagamento.",
   "fundExchangeCrIbanCrcDescriptionEnd": ". Os fundos serão adicionados ao saldo da sua conta.",
   "fundExchangeHelpBeneficiaryName": "Use nosso nome corporativo oficial. Não use \"Bull Bitcoin\".",
@@ -212,7 +198,6 @@
   "fundExchangeCrIbanUsdTransferCodeWarning": "Você deve adicionar o código de transferência como \"mensagem\" ou \"razão\" ou \"descrição\" ao fazer o pagamento. Se você esquecer de incluir este código, seu pagamento pode ser rejeitado.",
   "fundExchangeCrIbanUsdLabelPaymentDescription": "Descrição do pagamento",
   "fundExchangeSinpeAddedToBalance": "Uma vez que o pagamento é enviado, ele será adicionado ao seu saldo de conta.",
-  "fundExchangeAccountSubtitle": "Selecione seu país e método de pagamento",
   "fundExchangeOnlineBillPaymentLabelBillerName": "Pesquisar a lista de contadores do seu banco para este nome",
   "fundExchangeOnlineBillPaymentTitle": "Pagamento de Bill Online",
   "fundExchangeInfoBeneficiaryNameLeonod": "O nome do beneficiário deve ser LEONOD. Se você colocar qualquer outra coisa, seu pagamento será rejeitado.",
@@ -267,13 +252,8 @@
   "fundExchangeOnlineBillPaymentHelpAccountNumber": "Este número de conta única é criado apenas para você",
   "fundExchangeSinpeWarningNoBitcoinDescription": " a palavra \"Bitcoin\" ou \"Crypto\" na descrição de pagamento. Isso irá bloquear o seu pagamento.",
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Adicione isso como número de conta",
-  "exchangeCurrencyDropdownTitle": "Selecione a moeda",
   "exchangeAmountInputValidationInvalid": "Montante inválido",
-  "exchangeAmountInputValidationInsufficient": "Balança insuficiente",
-  "exchangeAmountInputValidationEmpty": "Por favor, insira um montante",
-  "exchangeCurrencyDropdownValidation": "Por favor, selecione uma moeda",
-  "exchangeAmountInputTitle": "Digite o valor",
-  "exchangeAmountInputValidationZero": "O montante deve ser superior a zero",
+  "exchangeAmountOverBalance": "Mais do que seu saldo de {amount}",
   "save": "Salvar",
   "exchangeBitcoinWalletsDescription": "Definir endereços de carteira padrão para retiradas automáticas de Bitcoin.",
   "exchangeBitcoinWalletsEnterAddressHint": "Digite o endereço",
@@ -286,52 +266,54 @@
   "exchangeBitcoinWalletsLightningAddressLabel": "Relâmpago (endereço LN)",
   "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Endereço líquido",
-  "settingsTermsOfServiceTitle": "Termos de Serviço",
   "continueButton": "Continue",
   "autoBuyTitle": "Compra automática",
-  "autoBuyDescription": "Compre bitcoin automaticamente sempre que depositar fundos na sua conta",
-  "autoBuyActivate": "Ativar compra automática",
-  "autoBuyDeactivate": "Desativar compra automática",
-  "autoBuyCancelTitle": "Cancelar compra automática?",
-  "autoBuyCancelMessage": "Na próxima vez que você adicionar fundos à sua conta, o bitcoin não será comprado automaticamente.",
-  "autoBuyDeactivateConfirm": "Sim, desativar",
-  "autoBuyHowItWorks": "Como funciona",
-  "autoBuyConnectWallet": "Conecte sua carteira Bitcoin, Lightning ou Liquid",
-  "autoBuyPurchaseCreated": "Uma compra de Bitcoin é criada automaticamente sempre que você adiciona fundos à sua conta Bull Bitcoin.",
-  "autoBuyBitcoinSent": "O Bitcoin é enviado diretamente para a sua própria carteira.",
+  "autoBuyDescription": "Compre bitcoin toda vez que depositar",
+  "autoBuyStepDeposit": "Deposite dinheiro",
+  "autoBuyStepDepositCaption": "Por qualquer método que você já usa",
+  "autoBuyStepBuy": "Compramos bitcoin na hora",
+  "autoBuyStepBuyCaption": "Com o valor total",
+  "autoBuyStepSend": "Vai para sua carteira padrão",
+  "autoBuyStepSendCaption": "Bitcoin, Lightning ou Liquid",
+  "autoBuyAcceptTerms": "Ao continuar, você aceita os {terms}.",
+  "exchangeTermsLink": "termos",
+  "autoBuyReadyTitle": "Pronto para ativar",
+  "autoBuyWhen": "Quando",
+  "autoBuyEveryDeposit": "Cada depósito",
+  "autoBuyRailDefault": "{rail} · padrão",
+  "autoBuyAddress": "Endereço",
+  "autoBuyTurnOn": "Ativar compra automática",
+  "autoBuyKeepIt": "Manter",
+  "autoBuyCancelTitle": "Desativar a compra automática?",
+  "autoBuyCancelMessage": "Novos depósitos ficarão no seu saldo em dinheiro.",
+  "autoBuyDeactivateConfirm": "Desativar",
   "autoBuyRiskDisclaimer": "A execução da ordem não pode ser garantida. Atrasos ou variações de preço entre o depósito e a compra podem alterar a taxa efetiva.",
-  "autoBuyGetStarted": "Comece com a compra automática",
-  "autoBuyConfirmTitle": "Confirmar compra automática",
-  "autoBuyInfoMessage": "Qualquer valor adicionado à sua conta será convertido em Bitcoin pela taxa de câmbio atual e enviado para a sua carteira.",
+  "autoBuyGetStarted": "Começar",
   "autoBuyUpdateError": "Não foi possível atualizar a compra automática. Tente novamente mais tarde.",
   "exchangeAuthLoginFailedMessage": "Um erro ocorreu, tente fazer login novamente.",
   "exchangeAuthLoginFailedOkButton": "ESTÁ BEM",
   "exchangeAuthLoginFailedTitle": "Login Falhado",
-  "exchangeDcaUnableToGetConfig": "Incapaz de obter configuração DCA",
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "exchangeDcaNetworkLiquid": "Rede líquida",
-  "exchangeDcaNetworkBitcoin": "Rede de Bitcoin",
   "exchangeDcaCancelDialogCancelButton": "Cancelar",
-  "exchangeDcaActivateTitle": "Ativar a recuperação",
   "exchangeDcaCancelDialogConfirmButton": "Sim, desactivar",
-  "exchangeDcaFrequencyDay": "dia",
   "exchangeDcaCancelDialogMessage": "Seu plano de compra Bitcoin recorrente vai parar, e as compras programadas terminarão. Para reiniciar, você precisará criar um novo plano.",
   "exchangeHomeDepositButton": "Depósito",
-  "exchangeDcaFrequencyWeek": "semana",
-  "exchangeDcaNetworkLightning": "Rede de relâmpago",
   "exchangeKycCardSubtitle": "Para remover limites de transação",
   "exchangeHomeWithdrawButton": "Retirar",
+  "exchangeHomeBalanceLabel": "Saldo da exchange",
+  "autoBuyHomeCaption": "Compra toda vez que você deposita",
+  "limitOrdersNoneOpen": "Nenhuma aberta",
+  "limitOrdersOpenCount": "{count} abertas",
+  "exchangeHomeOpen": "Abrir",
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "exchangeAccountUserNumber": "Usuário {number}",
+  "exchangeAccountVerified": "Verificado",
+  "exchangeLogOut": "Sair",
+  "exchangeLogOutTitle": "Sair da exchange?",
   "exchangeKycLevelLimited": "Limitação",
   "exchangeKycLevelLight": "Luz",
-  "exchangeDcaFrequencyHour": "hora da hora",
   "exchangeKycCardTitle": "Completar seu KYC",
   "exchangeDcaCancelDialogTitle": "Cancelar Bitcoin Recurring Comprar?",
-  "exchangeDcaDeactivateTitle": "Desativar a recuperação",
-  "exchangeDcaFrequencyMonth": "mês",
-  "exchangeDcaSummaryMessage": "Você está comprando {amount} cada {frequency} via {network} desde que haja fundos em sua conta.",
-  "exchangeDcaViewSettings": "Ver configurações",
   "settingsScreenTitle": "Configurações",
-  "exchangeDcaHideSettings": "Ocultar configurações",
   "transactionHistoryTitle": "Histórico de transações",
   "homeActionBuy": "Comprar",
   "homeActionSell": "Vender",
@@ -339,14 +321,16 @@
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "Pesquisar destinatários por nome ou rótulo",
   "recipientsScreenTitle": "Selecionar destinatário",
-  "recipientsScreenSubtitle": "Para quem você está pagando?",
+  "recipientsDetailTitle": "Destinatário",
+  "recipientsShowDetails": "Detalhes do destinatário",
   "recipientsTabNew": "Novo destinatário",
-  "recipientsTabList": "Meus destinatários fiat",
   "recipientsPayoutMethod": "Método de pagamento",
-  "recipientsFilterByJurisdiction": "Filtrar por jurisdição:",
+  "recipientsMethod": "Método",
+  "recipientsChooseMethod": "Escolha um método",
   "recipientsListEmpty": "Nenhum destinatário encontrado.",
   "recipientsContinue": "Continuar",
   "recipientsJurisdictionAll": "Todas as jurisdições",
+  "recipientsFilterAll": "Todos",
   "recipientsJurisdictionCanada": "🇨🇦 Canadá",
   "recipientsJurisdictionEurope": "🇪🇺 Europa (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 México",
@@ -384,9 +368,9 @@
   "recipientsFieldDocumentNumberHint": "Digite o número de documento do destinatário",
   "recipientsFieldOwnerName": "Nome do titular",
   "recipientsFieldOwnerNameHint": "Insira o nome do titular",
-  "recipientsAccountOwnerQuestion": "De quem é esta conta?",
-  "recipientsAccountOwnerMine": "É a minha conta",
-  "recipientsAccountOwnerSomeoneElse": "É a conta de outra pessoa",
+  "recipientsAccountOwnerQuestion": "De quem é a conta?",
+  "recipientsAccountOwnerMine": "Minha",
+  "recipientsAccountOwnerSomeoneElse": "De outra pessoa",
   "recipientsFieldIban": "IBAN",
   "recipientsFieldIbanHint": "Insira o IBAN",
   "recipientsFieldClabe": "CLABE",
@@ -496,8 +480,6 @@
   "recipientsFieldBankAccountIban": "Número da conta bancária (IBAN)",
   "recipientsTypeConfidentialSepaDescription": "Os saques aparecem como uma transferência para você mesmo com o nome da sua conta",
   "withdrawAmountContinue": "Continue",
-  "withdrawConfirmTitle": "Confirmação",
-  "withdrawConfirmAmount": "Montante",
   "withdrawConfirmButton": "Confirmação",
   "withdrawAmountTitle": "Fiat de retirada",
   "withdrawConfirmRecipientName": "Nome do destinatário",
@@ -510,27 +492,24 @@
   "withdrawInteracSecurityAnswerLengthError": "A resposta de segurança deve ter entre 3 e 40 caracteres",
   "withdrawInteracSecurityAnswerFormatError": "Use letras, números ou hifens sem espaços",
   "limitOrdersTitle": "Limit orders",
-  "limitOrdersActiveTitle": "Active limit orders",
-  "limitOrdersCreateNew": "Create new",
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersCreateNew": "Nova ordem limite",
+  "limitOrdersMaximumActiveHint": "Até cinco ordens ativas. Cancele uma para criar outra.",
   "limitOrdersBuyAt": "Buy at {price}",
   "limitOrdersCancelAll": "Cancel all",
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
-  "limitOrdersDialogConfirm": "Confirm",
+  "limitOrdersCancelAllTitle": "Cancelar todas as ordens ativas?",
+  "limitOrdersCancelAllMessage": "É permanente: nenhuma será executada.",
   "limitOrdersDone": "Done",
   "limitOrdersTargetPrice": "Target price",
   "limitOrdersFiatAmount": "Amount",
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
-  "limitOrderDetailsTitle": "Limit order details",
   "limitOrderDetailsStatus": "Status",
   "limitOrderDetailsNumber": "Order number",
   "limitOrderDetailsAddress": "Payout address",
   "limitOrderDetailsCreated": "Created",
   "limitOrderDetailsExpires": "Expires",
-  "limitOrderCancel": "Cancel limit order",
-  "limitOrderCancelTitle": "Cancel this limit order?",
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancel": "Cancelar ordem",
+  "limitOrderCancelTitle": "Cancelar esta ordem?",
+  "limitOrderCancelMessage": "É permanente: a ordem não será executada.",
   "limitOrderStatusActive": "Active",
   "limitOrderStatusExecuted": "Executed",
   "limitOrderStatusCancelled": "Cancelled",
@@ -551,10 +530,6 @@
   "deleteAccountSuccessTitle": "Exclusão de Conta Solicitada",
   "deleteAccountSuccessDescription": "Sua solicitação de exclusão de conta foi realizada. Ela será processada em até 5 dias úteis.",
   "deleteAccountSuccessClose": "Close",
-  "dcaChooseWalletTitle": "Escolha Bitcoin Wallet",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
   "buyPayoutWillBeSentIn": "Seu pagamento será enviado ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
@@ -575,17 +550,8 @@
   "@dcaWalletLiquidSubtitle": {
     "description": "Subtitle/description for Liquid wallet option"
   },
-  "buyConfirmYouReceive": "Você recebe",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
-  "buyConfirmPayoutWallet": "Carteira de pagamento",
   "buyPayoutMethodLiquid": "L-BTC na Liquid",
   "buyPayoutMethodBitcoin": "BTC na cadeia Bitcoin",
-  "buyConfirmPayoutMethod": "Método de pagamento",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
-  },
   "dcaConfirmNetworkLiquid": "Líquido",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
@@ -594,7 +560,7 @@
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
   },
-  "dcaWalletSelectionContinueButton": "Continue",
+  "dcaWalletSelectionContinueButton": "Próximo",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
@@ -602,26 +568,9 @@
   "@dcaSetupInsufficientBalance": {
     "description": "Insufficient balance error title"
   },
-  "dcaSuccessMessageHourly": "Você vai comprar {amount} a cada hora",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentMethod": "Método de pagamento",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
   "buyConfirmBitcoinPrice": "Preço de Bitcoin",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyEstimatedFeeValue": "Valor estimado da taxa",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyEnterAmount": "Insira quantidade",
   "@buyEnterAmount": {
@@ -631,15 +580,11 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "buyInputContinue": "Continue",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
   "buyConfirmationTime": "Tempo de confirmação",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
@@ -653,6 +598,8 @@
     }
   },
   "buyAccelerateTransaction": "Acelere a transação",
+  "buyAccelerateHeadline": "Receba mais rápido",
+  "buyAcceleratedMessage": "Seu bitcoin está a caminho. Normalmente confirma em cerca de 10 minutos.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -667,10 +614,6 @@
   "buyInputKycPending": "Pendente de Verificação de ID KYC",
   "@buyInputKycPending": {
     "description": "KYC pending info card title"
-  },
-  "buySelectWallet": "Selecione a carteira",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyNetworkFees": "Taxas de rede",
   "@buyNetworkFees": {
@@ -688,55 +631,16 @@
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
   },
-  "dcaSuccessMessageMonthly": "Você vai comprar {amount} todos os meses",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dcaEnterLightningAddressLabel": "Entrar Lightning Endereço",
   "@dcaEnterLightningAddressLabel": {
     "description": "Label for Lightning address text input field"
-  },
-  "dcaWalletSelectionDescription": "As compras de Bitcoin serão colocadas automaticamente por esta programação.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
   },
   "buyInputCompleteKyc": "KYC completo",
   "@buyInputCompleteKyc": {
     "description": "Button to complete KYC"
   },
-  "dcaSelectFrequencyLabel": "Selecione a frequência",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
-  },
-  "dcaConfirmFrequency": "Frequência",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "dcaSuccessMessageDaily": "Você vai comprar {amount} todos os dias",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmPaymentBalance": "{currency} equilíbrio",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "buyWaitForFreeWithdrawal": "Aguarde a retirada livre",
   "@buyWaitForFreeWithdrawal": {
@@ -758,19 +662,18 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaConfirmOrderType": "Tipo de ordem",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
   "buyConfirmTitle": "Comprar Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
   },
-  "dcaConfirmFrequencyDaily": "Todos os dias",
+  "dcaConfirmFrequencyDaily": "Diário",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
-  "dcaSuccessTitle": "Recurring Buy is Active!",
+  "dcaSuccessTitle": "A compra recorrente está ativa",
+  "dcaSuccessSummary": "{amount} em bitcoin {frequency}, para {network}.",
+  "dcaFromBalance": "de {balance}",
+  "dcaChooseCurrency": "Escolha uma moeda",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
@@ -794,11 +697,7 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "dcaSelectWalletTypeLabel": "Selecione Bitcoin Tipo de carteira",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
-  "dcaBackToHomeButton": "Voltar para casa",
+  "dcaBackToHomeButton": "Voltar para a exchange",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
@@ -806,24 +705,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "dcaConfirmTitle": "Confirmação Comprar",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaConfirmAmount": "Montante",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaSuccessMessageWeekly": "Você vai comprar {amount} todas as semanas",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaSetupContinue": "Continue",
+  "dcaSetupContinue": "Próximo",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
@@ -847,15 +729,7 @@
   "@buyNetworkFeeExplanation": {
     "description": "Explanation of network fees for express withdrawal"
   },
-  "buyPaymentMethod": "Método de pagamento",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
-  "buyBitcoinSent": "Bitcoin enviado!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
-  },
-  "dcaConfirmFrequencyWeekly": "Toda semana",
+  "dcaConfirmFrequencyWeekly": "Semanal",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
@@ -874,23 +748,11 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaWalletTypeLightning": "Rede de relâmpago (LN)",
+  "dcaWalletTypeLightning": "Luz",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
-  "buyConfirmExpress": "Confirmação",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "dcaConfirmOrderTypeValue": "Recorrer comprar",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
-  },
-  "dcaConfirmAutoMessage": "Comprar ordens serão colocadas automaticamente por estas configurações. Você pode desabilitá-los a qualquer momento.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaWalletTypeLiquid": "Líquido (LBTC)",
+  "dcaWalletTypeLiquid": "Líquido",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -898,23 +760,15 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "dcaConfirmContinue": "Continue",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
-  },
-  "dcaSetupScheduleMessage": "As compras de Bitcoin serão colocadas automaticamente por esta programação.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "@dcaConfirmNetworkBitcoin": {
     "description": "Bitcoin network label"
   },
-  "dcaConfirmFrequencyHourly": "Cada hora",
+  "dcaConfirmFrequencyHourly": "De hora em hora",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
-  "dcaConfirmFrequencyMonthly": "Todos os meses",
+  "dcaConfirmFrequencyMonthly": "Mensal",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
   },
@@ -969,14 +823,6 @@
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
   },
-  "sellShowQrCode": "Mostrar código QR",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
-  "payShowQrCode": "Mostrar código QR",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "paySinpeOrigen": "Origem",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
@@ -992,10 +838,6 @@
   "sellPayFromWallet": "Pagar da carteira",
   "@sellPayFromWallet": {
     "description": "Label for wallet used for payment"
-  },
-  "sellPriceWillRefreshIn": "Preço irá refrescar-se ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellArsBalance": "Saldo ARS",
   "@sellArsBalance": {
@@ -1022,13 +864,11 @@
     "description": "Button in modal dialog to copy value to clipboard"
   },
   "payTitle": "Pagamento",
-  "payPaymentDescription": "Descrição do pagamento",
+  "payToRecipient": "Pagar {name}",
+  "payMessageOptional": "Mensagem para o destinatário (opcional)",
+  "payNext": "Próximo",
   "@payTitle": {
     "description": "Screen title for pay feature"
-  },
-  "sellFromAnotherWallet": "Vender de outra carteira Bitcoin",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
   },
   "sellBalanceWillBeCredited": "O saldo da sua conta será creditado após a sua transação receber 1 confirmação de compra.",
   "@sellBalanceWillBeCredited": {
@@ -1045,10 +885,6 @@
   "payFeePriority": "Prioridade de Taxas",
   "@payFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "payContinue": "Continue",
-  "@payContinue": {
-    "description": "Button to continue to next step"
   },
   "payRbfActivated": "Substitui-a-taxa activada",
   "@payRbfActivated": {
@@ -1078,10 +914,6 @@
   "@sellCopBalance": {
     "description": "Display text for COP balance payout method"
   },
-  "sellPayoutAmount": "Quantidade de pagamento",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
-  },
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
@@ -1100,10 +932,6 @@
   "sellCrcBalance": "CRC Balanço",
   "@sellCrcBalance": {
     "description": "Display text for CRC balance payout method"
-  },
-  "payPriceRefreshIn": "Preço irá refrescar-se ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "sellFastest": "Mais rápido",
   "@sellFastest": {
@@ -1207,7 +1035,6 @@
   "sellErrorFeesUnavailable": "Não foi possível carregar as taxas de rede. Verifique sua conexão e tente novamente.",
   "copiedToClipboard": "Copiado para a área de transferência",
   "sellPayoutBalance": "Adicionar ao saldo da minha conta",
-  "sellPayoutTitle": "Selecionar destinatário",
   "broadcastSignedTxErrorOutcomeUnknown": "Não foi possível confirmar que sua transação foi transmitida. Verifique em um explorador de blocos antes de tentar novamente.",
   "sendSelectedUtxosInsufficient": "Utxos selecionados não cobre a quantidade necessária",
   "@sendSelectedUtxosInsufficient": {
@@ -1247,38 +1074,23 @@
   "limitOrdersIntroBulletPrice": "Your order remains active until the target index price is reached.",
   "limitOrdersIntroBulletBalance": "The purchase uses the selected fiat balance when the order executes.",
   "limitOrdersIntroBulletExecution": "Bitcoin is sent to the default wallet you select.",
-  "limitOrdersTargetTitle": "Choose your target price",
-  "limitOrdersPaymentMethod": "Payment method",
-  "limitOrdersCurrentPrice": "Current index price",
-  "limitOrdersDiscount": "Discount from current price",
-  "limitOrdersAmountTitle": "Set the amount",
+  "limitOrdersTargetTitle": "Comprar quando o bitcoin cair para",
+  "limitOrdersDiscount": "abaixo do preço de hoje",
   "limitOrdersAvailableBalance": "Available: {amount}",
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "limitOrdersWalletTitle": "Choose a payout wallet",
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "limitOrdersManageDefaultWallets": "Manage default wallets",
   "limitOrdersWalletBitcoin": "Bitcoin address",
   "limitOrdersWalletLightning": "Lightning address",
   "limitOrdersWalletLiquid": "Liquid address",
-  "limitOrdersConfirmationTitle": "Confirm limit order",
-  "limitOrdersBalancePayment": "{currency} balance",
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "limitOrdersConfirm": "Confirm limit order",
-  "limitOrdersCreatedTitle": "Limit order active",
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersConfirmationTitle": "Ordem limite",
+  "limitOrdersConfirm": "Enviar ordem",
+  "limitOrdersCreatedTitle": "Ordem limite enviada",
+  "limitOrdersCreatedMessage": "Ela compra {amount} de bitcoin quando o preço do índice chegar a {price}.",
+  "limitOrdersBackToExchange": "Voltar para a exchange",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
   "limitOrdersInsufficientBalance": "Balança insuficiente",
   "limitOrdersInsufficientBalanceMessage": "Você não tem equilíbrio suficiente para criar esta ordem.",
   "limitOrdersFundAccount": "Fina sua conta",
-  "exchangeLandingRecommendedExchange": "Troca de Bitcoin recomendada",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureCustomerSupport": "• Chat com suporte ao cliente",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
   "exchangeLandingDisclaimerNotAvailable": "Os serviços de câmbio de criptomoeda não estão disponíveis na aplicação móvel Bull Bitcoin.",
   "@exchangeLandingDisclaimerNotAvailable": {
     "description": "Disclaimer informing users that exchange services are not available in the mobile app"
@@ -1287,48 +1099,14 @@
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
   },
-  "exchangeFeatureSelfCustody": "• Comprar Bitcoin direto para self-custody",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeLandingConnectAccount": "Conecte sua conta de câmbio Bull Bitcoin",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeFeatureSellBitcoin": "• Venda Bitcoin, ser pago com Bitcoin",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeBrandName": "BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
   "exchangeLoginButton": "Login Ou Inscreva-se",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeGoToWebsiteButton": "Ir para Bull Bitcoin site de troca",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, Limite de ordens e Auto-compra",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureBankTransfers": "• Enviar transferências bancárias e pagar contas",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeFeatureUnifiedHistory": "• Histórico de transações unificadas",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
   },
   "exchangeErrorSigningOut": "Não foi possível sair da conta por completo. Por favor, tente novamente.",
   "exchangeErrorLoadingAnnouncements": "Não foi possível carregar os anúncios.",
   "exchangeErrorRequestingAccountDeletion": "Não foi possível enviar sua solicitação de exclusão de conta. Por favor, tente novamente.",
   "exchangeFileUploadStatusUnknown": "Status desconhecido",
-  "exchangeSupportChatAttachFileTooltip": "Anexar um arquivo",
-  "exchangeSupportChatAttachLogsTooltip": "Anexar logs",
   "exchangeSupportChatSendTooltip": "Enviar mensagem",
   "exchangeSupportChatLogDraft": "Aqui estão meus logs",
   "exchangeSupportChatLoadOlder": "Carregar mensagens anteriores",
@@ -1372,7 +1150,7 @@
   "dcaUseDefaultLiquidWallet": "Usar minha carteira Liquid padrão",
   "dcaNoDefaultBitcoinWallet": "Você não tem uma carteira Bitcoin padrão na sua conta Bull Bitcoin. Defina uma ou digite um endereço Bitcoin abaixo.",
   "dcaNoDefaultLiquidWallet": "Você não tem uma carteira Liquid padrão na sua conta Bull Bitcoin. Defina uma ou digite um endereço Liquid abaixo.",
-  "dcaManageDefaultWallets": "Definir carteiras padrão",
+  "dcaManageDefaultWallets": "Alterar carteiras padrão",
   "dcaEnterBitcoinAddressLabel": "Digite o endereço Bitcoin",
   "dcaEnterLiquidAddressLabel": "Digite o endereço Liquid",
   "dcaConfirmPayoutAddress": "Endereço de recebimento",
@@ -1430,7 +1208,7 @@
   "buyPayoutFailed": "A exchange não conseguiu concluir este pagamento. Abra os detalhes da ordem ou fale com o suporte.",
   "buyPayoutStillPending": "Seu pagamento ainda está a caminho. Você pode acompanhá-lo nos detalhes da ordem.",
   "limitOrdersOverBalanceWarning": "Isso é mais do que seu saldo disponível. Quando a ordem for executada, ela compra com o que estiver no seu saldo naquele momento.",
-  "autoBuyAlreadyActive": "A compra automática já está ativa na sua conta.",
+  "autoBuyAlreadyActive": "A compra automática já está ativa.",
   "recipientsValidationEmailInvalid": "Insira um endereço de e-mail válido",
   "recipientsValidationClabeLength": "Uma CLABE tem 18 dígitos",
   "recipientsValidationClabeCheckDigit": "Esta CLABE não é válida. Verifique o número",
@@ -1440,6 +1218,7 @@
   "recipientsErrorCheckFields": "Alguns dados não foram aceitos. Verifique os campos marcados acima.",
   "recipientsErrorFieldsRefused": "Alguns dados não foram aceitos: {fields}",
   "exchangeAmountSwitchUnit": "Insira o valor em {unit}",
+  "exchangeShowAmountIn": "Mostrar em {unit}",
   "sellFromExternalWallet": "{network} (outra carteira)",
   "sellMaxUnavailable": "Não foi possível calcular o máximo desta carteira. Insira um valor.",
   "detailsDate": "Data",
@@ -1451,10 +1230,8 @@
   "detailsBillPayment": "Pagamento de conta",
   "detailsWithdrawal": "Saque",
   "detailsLimitOrder": "Ordem limitada",
-  "detailsRequestedAmount": "Valor solicitado",
   "detailsAskAboutOrder": "Perguntar sobre esta ordem",
   "detailsLoading": "Carregando",
-  "detailsPayBill": "Pagar conta",
   "detailsShare": "Compartilhar",
   "detailsViewInExplorer": "Ver no explorador",
   "sendReviewFees": "Taxas",
@@ -1463,5 +1240,70 @@
   "exchangeSettingsPaymentsGroup": "Pagamentos",
   "exchangeSettingsSecuritySubtitle": "Senha e autenticação de dois fatores em bullbitcoin.com",
   "exchangeSettingsPreferencesSubtitle": "Idioma, moeda, e-mail",
-  "exchangeAccessCredentialUnreadable": "Não foi possível ler suas credenciais da Exchange. Tente novamente ou redefina o acesso à Exchange."
+  "exchangeAccessCredentialUnreadable": "Não foi possível ler suas credenciais da Exchange. Tente novamente ou redefina o acesso à Exchange.",
+  "exchangeLandingHeadline": "Compre\nVenda\nPague contas",
+  "exchangeLandingSubline": "O bitcoin vai direto para a sua carteira.",
+  "exchangeLandingSignIn": "Entrar",
+  "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
+  "exchangeWebsiteOnlyCaption": "Compre, venda e pague no site da Bull Bitcoin. Sua carteira fica aqui.",
+  "exchangeWebsiteOnlyButton": "Ir para o site do exchange",
+  "exchangeBuyTitle": "Comprar",
+  "exchangeSellTitle": "Vender",
+  "exchangePayWith": "Pagar com",
+  "exchangePayWithSummary": "{fiat} ≈ {sats} mais a taxa de rede",
+  "exchangeSendTo": "Enviar para",
+  "exchangeSellFrom": "De",
+  "exchangeGetPaidIn": "Receber em",
+  "exchangeReviewButton": "Revisar",
+  "exchangeBalanceOf": "Saldo em {currency}",
+  "exchangeReviewFor": "por {amount}",
+  "exchangePriceHeldFor": "Preço garantido por ",
+  "exchangeYouSend": "Você envia",
+  "exchangeSendAndSell": "Enviar e vender",
+  "exchangePayAmount": "Pagar {amount}",
+  "exchangeWithdrawTitle": "Sacar",
+  "exchangeAmountOf": "de {balance}",
+  "exchangeWithdrawToBank": "para sua conta bancária",
+  "exchangeWithdrawAmount": "Sacar {amount}",
+  "exchangeRecurringBuyTitle": "Compra recorrente",
+  "exchangeRecurringBuyCaption": "As compras são feitas automaticamente. Você pode desativar a qualquer momento.",
+  "exchangeRecurringBuyStart": "Iniciar compra recorrente",
+  "exchangeHowOften": "Frequência",
+  "exchangeEveryHour": "a cada hora",
+  "exchangeEveryDay": "todo dia",
+  "exchangeEveryWeek": "toda semana",
+  "exchangeEveryMonth": "todo mês",
+  "exchangeYourWallets": "Suas carteiras",
+  "exchangeAnotherWallet": "Outra carteira",
+  "exchangeYourBalance": "Seu saldo",
+  "exchangeSomeoneElse": "Outra pessoa",
+  "exchangeSendBitcoinTo": "Enviar bitcoin para",
+  "exchangeYourDefault": "Padrão · {address}",
+  "limitOrdersDiscountLess": "Mais perto do preço atual",
+  "limitOrdersDiscountMore": "Mais abaixo do preço atual",
+  "limitOrdersTargetCaption": "Alvo mais baixo, menos chances de execução. Sua ordem aguarda até o preço chegar lá.",
+  "limitOrdersReviewFor": "por {amount} quando o índice atingir {price}",
+  "limitOrdersViewOrder": "Detalhes da ordem",
+  "limitOrdersYourPrice": "Seu preço",
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "limitOrdersOpenUntil": "Aberta até",
+  "limitOrdersOpenUntilValue": "Executada, cancelada ou expirada",
+  "limitOrdersYourPriceCaption": "Seu preço é o preço do índice mais o spread da sua conta.",
+  "limitOrdersAcceptTerms": "Ao enviá-la, você aceita os {terms}.",
+  "limitOrdersWaiting": "Aguardando o preço",
+  "limitOrderTechnicalDetails": "Detalhes técnicos",
+  "limitOrderKeepIt": "Manter",
+  "limitOrdersKeepThem": "Manter",
+  "limitOrdersNow": "Agora {price}",
+  "exchangeDepositTitle": "Depositar",
+  "exchangeDepositHow": "Como você quer pagar?",
+  "exchangeSupportLoginHeadline": "Fale com uma pessoa",
+  "recipientsCountry": "País",
+  "exchangeSupportChatAttachTooltip": "Anexar",
+  "exchangeSupportChatAttachPhoto": "Anexar uma foto",
+  "exchangeSupportChatAttachAppLogs": "Anexar os logs do app",
+  "exchangeSupportChatAttachAppLogsHint": "Ajuda o suporte a encontrar o problema",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Anexar um arquivo",
+  "exchangeSupportChatAttachmentTooLarge": "Este arquivo é grande demais. O limite é de 10 MB."
 }

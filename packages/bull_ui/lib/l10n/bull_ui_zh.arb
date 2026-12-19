@@ -357,5 +357,12 @@
   "importWatchOnlyErrorNoWalletSelected": "请先粘贴或扫描公钥或描述符。",
   "importWatchOnlyPasteHint": "Paste xpub, ypub,zpub or descriptor",
   "importWatchOnlyScanQR": "Scan",
-  "importWatchOnlyTitle": "导入观察钱包"
+  "importWatchOnlyTitle": "导入观察钱包",
+  "buyAccelerateTitle": "加速",
+  "buyAccelerateMessage": "你的付款正在等待下一个免费批次。支付网络费即可立即发送。",
+  "exchangeAccountTitle": "交易所账户",
+  "exchangeDefaultWalletNotSet": "未设置",
+  "exchangeDefaultWalletAdd": "添加",
+  "exchangeLandingCreateAccount": "创建账户",
+  "exchangeKycRetry": "学历"
 }

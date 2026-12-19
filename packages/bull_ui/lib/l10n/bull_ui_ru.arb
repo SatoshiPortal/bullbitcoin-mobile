@@ -361,5 +361,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Сначала вставьте или отсканируйте публичный ключ или дескриптор.",
   "importWatchOnlyPasteHint": "Paste xpub, ypub, zpub или дескриптор",
   "importWatchOnlyScanQR": "Scan QR",
-  "importWatchOnlyTitle": "Импорт только часов"
+  "importWatchOnlyTitle": "Импорт только часов",
+  "buyAccelerateTitle": "Ускорить",
+  "buyAccelerateMessage": "Твоя выплата ждёт следующего бесплатного пакета. Оплати сетевую комиссию, чтобы отправить её сейчас.",
+  "exchangeAccountTitle": "Аккаунт на бирже",
+  "exchangeDefaultWalletNotSet": "Не задан",
+  "exchangeDefaultWalletAdd": "Добавить",
+  "exchangeLandingCreateAccount": "Создать аккаунт",
+  "exchangeKycRetry": "Retry"
 }

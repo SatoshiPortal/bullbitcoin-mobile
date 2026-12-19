@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "บันทึก",
   "appInitErrorExportLogsButton": "ส่งออกบันทึก",
   "inventoryUnreadableExplanation": "อุปกรณ์นี้ไม่สามารถอ่านพื้นที่จัดเก็บที่มีกระเป๋าสตางค์ของคุณได้ ไม่มีการลบหรือแทนที่ข้อมูลใด ๆ",
-  "inventoryUnreadableNextSteps": "ลองอีกครั้งหรือติดต่อฝ่ายสนับสนุนก่อนถอนการติดตั้งแอปหรือเปลี่ยนแปลงสิ่งใดในโทรศัพท์นี้"
+  "inventoryUnreadableNextSteps": "ลองอีกครั้งหรือติดต่อฝ่ายสนับสนุนก่อนถอนการติดตั้งแอปหรือเปลี่ยนแปลงสิ่งใดในโทรศัพท์นี้",
+  "startupLanguageTitle": "ภาษา"
 }

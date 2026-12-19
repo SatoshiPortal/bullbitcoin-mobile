@@ -467,5 +467,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Primero pega o escanea una clave pública o un descriptor.",
   "importWatchOnlyPasteHint": "Pegar xpub, ypub, zpub o descriptor",
   "importWatchOnlyScanQR": "Escanear QR",
-  "importWatchOnlyTitle": "Importar solo lectura"
+  "importWatchOnlyTitle": "Importar solo lectura",
+  "buyAccelerateTitle": "Acelerar",
+  "buyAccelerateMessage": "Tu pago espera al siguiente lote gratuito. Paga la comisión de red para enviarlo ahora.",
+  "exchangeAccountTitle": "Cuenta del exchange",
+  "exchangeDefaultWalletNotSet": "Sin configurar",
+  "exchangeDefaultWalletAdd": "Añadir",
+  "exchangeLandingCreateAccount": "Crear cuenta",
+  "exchangeKycRetry": "Reintentar"
 }

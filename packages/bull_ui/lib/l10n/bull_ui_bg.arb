@@ -556,5 +556,12 @@
   "importWatchOnlyTitle": "- Импортирай само за наблюдение",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "Ускоряване",
+  "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
+  "exchangeAccountTitle": "Профил в борсата",
+  "exchangeDefaultWalletNotSet": "Не е зададен",
+  "exchangeDefaultWalletAdd": "Добави",
+  "exchangeLandingCreateAccount": "Създай акаунт",
+  "exchangeKycRetry": "Повтори"
 }

@@ -45,8 +45,8 @@ final class FundingInstructionsCopy {
   /// An info card above the values.
   final String? notice;
 
-  /// A warning box above the values (SINPE: no bitcoin in the description).
-  final List<CopyPart>? warning;
+  /// A note under the values (prototype `ex-etransfer`; SINPE's too).
+  final String? note;
   final Map<InstructionField, FieldCopy> fields;
 
   const FundingInstructionsCopy({
@@ -54,7 +54,7 @@ final class FundingInstructionsCopy {
     this.intro = const [],
     this.steps = const [],
     this.notice,
-    this.warning,
+    this.note,
     this.fields = const {},
   });
 }
@@ -131,6 +131,7 @@ extension FundingRailCopy on FundingRail {
         intro: [
           [CopyPart(l.fundExchangeETransferDescription)],
         ],
+        note: l.fundExchangeETransferNoCryptoNote,
         fields: {
           InstructionField.beneficiaryName: FieldCopy(
             l.fundExchangeETransferLabelBeneficiaryName,
@@ -291,10 +292,9 @@ extension FundingRailCopy on FundingRail {
           ],
           [CopyPart(l.fundExchangeSinpeAddedToBalance)],
         ],
-        warning: [
-          CopyPart(l.fundExchangeSinpeWarningNoBitcoin, bold: true),
-          CopyPart(l.fundExchangeSinpeWarningNoBitcoinDescription),
-        ],
+        note:
+            l.fundExchangeSinpeWarningNoBitcoin +
+            l.fundExchangeSinpeWarningNoBitcoinDescription,
         fields: {
           InstructionField.phoneNumber: FieldCopy(
             l.fundExchangeSinpeLabelPhone,

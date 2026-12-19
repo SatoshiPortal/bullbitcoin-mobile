@@ -81,6 +81,9 @@ class FormatAmount {
     }
   }
 
+  static String fiatMagnitude(double amount) =>
+      NumberFormat('#,##0.00').format(amount);
+
   static String fiat(
     double fiat,
     String currencyCode, {

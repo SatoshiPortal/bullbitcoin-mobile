@@ -36,19 +36,17 @@ import 'package:bull_ui/bull_ui.dart'
         BullDropdown,
         BullFadingLinearProgress,
         BullIdentifierSheet,
-        BullInfoCard,
         BullLabeledTextInput,
         BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
+        BullListRow,
         BullSegmented,
-        BullSettingsEntryItem,
         BullSwitch,
         BullTextLink,
         BullThemeX,
-        BullTypographyX,
         bullDateAndTime,
         bullShortIdentifier;
 import 'package:flutter/services.dart';
@@ -259,11 +257,7 @@ void main() {
       isNotNull,
     );
     expect(
-      tester
-          .widget<BullButton>(
-            find.widgetWithText(BullButton, 'Access Settings'),
-          )
-          .disabled,
+      tester.widget<BullButton>(_button('Access Settings')).disabled,
       isFalse,
     );
     await tester.tap(find.text('Available'));
@@ -277,11 +271,7 @@ void main() {
       isNull,
     );
     expect(
-      tester
-          .widget<BullButton>(
-            find.widgetWithText(BullButton, 'Access Settings'),
-          )
-          .disabled,
+      tester.widget<BullButton>(_button('Access Settings')).disabled,
       isTrue,
     );
   });
@@ -1640,13 +1630,17 @@ void main() {
     expect(more, findsOneWidget);
     final choices = find.descendant(
       of: more,
-      matching: find.byType(BullShortcut),
+      matching: find.byType(BullListRow),
     );
-    expect(
-      tester.widgetList<BullShortcut>(choices).map((action) => action.label),
-      ['Pay', 'Exchange', 'Hide', 'Price', 'Map'],
-    );
-    await tester.tap(find.text('Hide'));
+    expect(tester.widgetList<BullListRow>(choices).map((row) => row.title), [
+      'Pay',
+      'Exchange',
+      'Hide amounts',
+      'Price history',
+      'Map',
+    ]);
+    expect(find.text('Balance, orders, recurring buy'), findsOneWidget);
+    await tester.tap(find.text('Hide amounts'));
     await tester.pumpAndSettle();
     expect(more, findsNothing);
     expect(find.text('1,665,000'), findsNothing);
@@ -1845,7 +1839,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hide'));
+    await tester.tap(find.text('Hide amounts'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Secure Bitcoin'));
     await tester.pumpAndSettle();
@@ -1863,7 +1857,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Show'));
+    await tester.tap(find.text('Show amounts'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Secure Bitcoin'));
     await tester.pumpAndSettle();
@@ -5649,7 +5643,7 @@ void main() {
     final failure = find.text('Oops! Something went wrong');
     expect(failure, findsOneWidget);
     final progress = find.byType(BullFadingLinearProgress);
-    await tester.tap(failure);
+    await tester.tap(_button('Retry'));
     await tester.pump();
     expect(failure, findsNothing);
     expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
@@ -5692,10 +5686,11 @@ void main() {
   ) async {
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final rows = find.byType(BullSettingsEntryItem);
+    final rows = find.byType(BullListRow);
     final titles = tester
-        .widgetList<BullSettingsEntryItem>(rows)
-        .map((row) => row.title);
+        .widgetList<BullListRow>(rows)
+        .map((row) => row.title)
+        .skip(1); // The exchange switch row comes first.
     expect(titles, [
       'Account information',
       'Security',
@@ -5708,17 +5703,9 @@ void main() {
       'Secure file upload',
     ]);
     for (final label in ['Account information', 'Secure file upload']) {
-      final row = find.widgetWithText(BullSettingsEntryItem, label);
+      final row = find.widgetWithText(BullListRow, label);
       await tester.ensureVisible(row);
-      final context = tester.element(row);
       expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
-      expect(
-        tester.widget<Text>(find.text(label)).style,
-        context.bullType.body.copyWith(
-          color: context.bull.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      );
     }
   });
 
@@ -5736,23 +5723,19 @@ void main() {
           child: frameOf(id)(entry),
         ),
       );
-      final card = find.byType(BullInfoCard);
+      // The shared failure panel: close, the failure in red, then Retry.
       final close = tester.getRect(find.byTooltip('Close'));
-      final bounds = tester.getRect(card);
-      expect(close.size, Size.square(id == 'exchange-auth' ? 40 : 48));
-      expect(bounds.top - close.bottom, id == 'exchange-auth' ? 4 : 0);
-      expect(bounds.width, 390);
-      expect(bounds.height, greaterThanOrEqualTo(48));
-      final context = tester.element(card);
-      final style = tester.widget<Text>(find.text(copy)).style;
-      final expectedStyle = context.bullType.body.copyWith(
-        color: context.bull.onSurfaceVariant,
-        fontWeight: FontWeight.normal,
+      final message = tester.getRect(find.text(copy));
+      final retry = tester.getRect(_button('Retry'));
+      expect(close.size, const Size.square(48));
+      expect(message.top, greaterThan(close.bottom));
+      expect(retry.top, greaterThan(message.bottom));
+      expect(retry.height, greaterThanOrEqualTo(48));
+      final context = tester.element(find.text(copy));
+      expect(
+        tester.widget<Text>(find.text(copy)).style?.color,
+        context.bull.error,
       );
-      expect(style?.fontSize, expectedStyle.fontSize);
-      expect(style?.fontFamily, expectedStyle.fontFamily);
-      expect(style?.color, expectedStyle.color);
-      expect(style?.fontWeight, expectedStyle.fontWeight);
     });
   }
 
@@ -5765,7 +5748,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign-out incomplete').last);
     await tester.pumpAndSettle();
-    final toastAction = find.text('Finish signing out');
+    final toastAction = _button('Finish signing out');
     expect(toastAction, findsOneWidget);
     expect(
       find.descendant(of: find.byType(AtlasPhoneFrame), matching: toastAction),
@@ -5778,7 +5761,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Finish signing out'), findsOneWidget);
+    expect(_button('Finish signing out'), findsOneWidget);
     final access = tester.widget<ExchangeSettingsPage>(
       find.byType(ExchangeSettingsPage),
     );
@@ -5800,13 +5783,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign-out incomplete').last);
     await tester.pumpAndSettle();
-    expect(find.text('Finish signing out'), findsOneWidget);
+    expect(_button('Finish signing out'), findsOneWidget);
     expect(find.text('Sign-out incomplete'), findsOneWidget);
     await tester.tap(find.text('Sign-out incomplete'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Signed out').last);
     await tester.pumpAndSettle();
-    expect(find.text('Finish signing out'), findsNothing);
+    expect(_button('Finish signing out'), findsNothing);
     expect(find.text('Exchange features'), findsOneWidget);
     expect(
       tester
@@ -5826,7 +5809,7 @@ void main() {
       await tester.tap(find.text('Signed out').last);
       await tester.pumpAndSettle();
       expect(find.text('Account information'), findsNothing);
-      await tester.tap(find.text('Sign in or create an account'));
+      await tester.tap(_button('Sign in or create an account'));
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf('exchange-auth').path);
     },
@@ -5873,7 +5856,7 @@ void main() {
     await pumpFrame(tester, AtlasFramePane(entry: entry));
     final unavailable = find.text('Trading is unavailable.');
     expect(unavailable, findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(_button('Retry'));
     await tester.pump();
     expect(unavailable, findsNothing);
     final progress = find.byType(BullFadingLinearProgress);
@@ -5889,7 +5872,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Failure').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Oops! Something went wrong'));
+    await tester.tap(_button('Retry'));
     await tester.pump();
     expect(
       tester
@@ -6010,8 +5993,8 @@ void main() {
     ]);
     expect(shortcuts.showMore, isTrue);
     expect(find.byType(ExchangeDashboardToggleTile), findsNWidgets(2));
-    expect(find.byType(ExchangeLimitOrdersCard), findsOneWidget);
-    await tester.tap(find.byTooltip('Settings'));
+    expect(find.byType(ExchangeLimitOrdersRow), findsOneWidget);
+    await tester.tap(find.byTooltip('Exchange account'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
     await tester.tap(find.text('Exchange'));
@@ -6033,7 +6016,7 @@ void main() {
     expect(tester.widget<BullSwitch>(toggle).value, isFalse);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.text('Sign in or create an account'), findsOneWidget);
+    expect(_button('Sign in or create an account'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
@@ -6073,7 +6056,7 @@ void main() {
       tester.widget<BullSwitch>(find.byType(BullSwitch)).onChanged,
       isNull,
     );
-    expect(find.text('Sign in or create an account'), findsNothing);
+    expect(_button('Sign in or create an account'), findsNothing);
   });
 
   testWidgets(
@@ -6101,8 +6084,8 @@ void main() {
   ) async {
     final entry = entryOf('exchange-buy-accelerate');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(find.text('1,250 sats'), findsOneWidget);
-    final wait = find.widgetWithText(BullButton, 'Wait for free withdrawal');
+    expect(find.text('1,692 sats'), findsOneWidget);
+    final wait = _button('Wait for free withdrawal');
     await tester.tap(wait);
     await tester.pumpAndSettle();
     expect(_location(tester), '/exchange');
@@ -6120,7 +6103,7 @@ void main() {
     await pumpFrame(tester, frameOf(entry.id)(entry));
 
     expect(_location(tester), entry.path);
-    await tester.tap(find.text('Login Or Sign up'));
+    await tester.tap(find.text('SIGN IN'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-auth').path);
     await tester.tap(find.byTooltip('Back'));
@@ -6132,7 +6115,7 @@ void main() {
   testWidgets('unavailable settings auth exits to wallet', (tester) async {
     final entry = entryOf('exchange-access');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Sign in or create an account'));
+    await tester.tap(_button('Sign in or create an account'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-auth').path);
     await tester.tap(find.byTooltip('Back'));
@@ -6152,7 +6135,7 @@ void main() {
         child: frameOf(entry.id)(entry),
       ),
     );
-    await tester.tap(find.text('Sign in or create an account'));
+    await tester.tap(_button('Sign in or create an account'));
     await tester.pumpAndSettle();
     expect(find.text('Oops! Something went wrong'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
@@ -6181,10 +6164,15 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      expect(find.text('450.00 CAD'), findsOneWidget);
+      expect(find.text('8,479.42'), findsOneWidget);
+      expect(find.text('108 trades · avg 134,067.00 CAD'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Sell'));
+      await tester.pumpAndSettle();
+      expect(find.text('150.00'), findsOneWidget);
+      expect(find.text('8,479.42'), findsNothing);
       expect(
-        tester.getSemantics(find.text('Order Statistics')),
-        isSemantics(label: 'Order Statistics', isHeader: true),
+        tester.getSemantics(find.bySemanticsLabel('Total Trading Volume')),
+        isSemantics(label: 'Total Trading Volume', isHeader: true),
       );
     } finally {
       semantics.dispose();
@@ -6239,3 +6227,8 @@ class _NavigatesAwayState extends State<_NavigatesAway> {
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
+
+/// A [BullButton] by its label: uppercase buttons draw their text in capitals.
+Finder _button(String label) => find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == label,
+);

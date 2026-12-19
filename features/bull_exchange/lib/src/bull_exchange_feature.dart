@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_payjoin/bull_payjoin.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
 import 'package:exchange/exchange.dart';
 import 'package:fees/fees.dart';
 import 'package:flutter/widgets.dart';
@@ -39,6 +37,7 @@ import 'limit_orders/limit_orders_management.dart';
 import 'pay/mount_pay.dart';
 import 'payin/exchange_payin_host.dart';
 import 'sell/mount_sell.dart';
+import 'settings/exchange_settings_route.dart';
 import 'settings/exchange_settings_router.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
 import 'support_chat/exchange_support_chat_router.dart';
@@ -117,7 +116,6 @@ final class BullExchangeFeature {
     required bool Function(BuildContext) isSuperuser,
     required String homePath,
     required void Function(BuildContext) onExit,
-    required void Function(BuildContext) onOpenSettings,
     required Widget Function(BuildContext) shortcuts,
     ExchangeSettingsHost? settings,
     ExchangePurchaseServices? purchases,
@@ -188,7 +186,8 @@ final class BullExchangeFeature {
         watchDashboard: ExchangeSessionScope.watchDashboard,
         refreshAccount: ExchangeSessionScope.refresh,
         stopDca: ExchangeSessionScope.stopDca,
-        onOpenSettings: onOpenSettings,
+        // Prototype `ex-account`: the person icon opens the account.
+        onOpenSettings: ExchangeSettingsRoute.account.open,
         onOpenDca: (context) => context.pushNamed(DcaRoute.dca.name),
         onWithdraw: (context) => context.pushNamed(WithdrawRoute.withdraw.name),
         shortcuts: shortcuts,
@@ -199,11 +198,6 @@ final class BullExchangeFeature {
         preferences: preferences,
         payoutFields: exchangePayoutFields,
         terms: Uri.parse(ExchangeDefaults.exchangeTermsAndConditionsLink),
-        addressViewer: (context, address) => AddressViewer(
-          address,
-          style: context.bullType.body,
-          color: context.appColors.onSurface,
-        ),
       ),
       funding: (exchange: exchange),
       kyc: ExchangeKycHost(

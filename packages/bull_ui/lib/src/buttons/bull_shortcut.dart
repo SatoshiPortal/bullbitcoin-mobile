@@ -267,32 +267,3 @@ class _BullShortcutBarScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_BullShortcutBarScope oldWidget) => false;
 }
-
-/// [BullShortcut]s wrapped into rows of [columns] equal cells: the More
-/// sheet and the editor.
-class BullShortcutGrid extends StatelessWidget {
-  const BullShortcutGrid({super.key, required this.children, this.columns = 4});
-
-  /// The actions, in reading order.
-  final List<Widget> children;
-
-  /// Cells per row.
-  final int columns;
-
-  /// Gap between two cells.
-  static const double spacing = BullSpacing.xs;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final width = (constraints.maxWidth - spacing * (columns - 1)) / columns;
-      return Wrap(
-        spacing: spacing,
-        runSpacing: spacing,
-        children: [
-          for (final child in children) SizedBox(width: width, child: child),
-        ],
-      );
-    },
-  );
-}

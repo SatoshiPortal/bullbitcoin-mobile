@@ -64,5 +64,6 @@
   "appInitErrorLogsSheetTitle": "Log",
   "appInitErrorExportLogsButton": "Esporta i log",
   "inventoryUnreadableExplanation": "Su questo dispositivo non è possibile leggere l’archivio che contiene i tuoi portafogli. Non è stato eliminato né sostituito nulla.",
-  "inventoryUnreadableNextSteps": "Riprova o contatta il supporto prima di disinstallare l’app o di modificare qualcosa su questo telefono."
+  "inventoryUnreadableNextSteps": "Riprova o contatta il supporto prima di disinstallare l’app o di modificare qualcosa su questo telefono.",
+  "startupLanguageTitle": "Lingua"
 }

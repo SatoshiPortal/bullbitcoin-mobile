@@ -4,8 +4,10 @@ import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_but
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show BullListRow, BullListRowDensity, BullSwitch, BullTypographyX, Gap;
 
 class SepaEurForm extends StatefulWidget {
   const SepaEurForm({super.key, this.hookError, this.isConfidential = false});
@@ -87,6 +89,19 @@ class SepaEurFormState extends State<SepaEurForm> {
 
   @override
   Widget build(BuildContext context) {
+    void toggleCorporate(bool? value) {
+      setState(() {
+        _isCorporate = value ?? false;
+        // Clear opposite fields when toggling
+        if (_isCorporate) {
+          _firstname = '';
+          _lastname = '';
+        } else {
+          _corporateName = '';
+        }
+      });
+    }
+
     return Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.disabled,
@@ -118,27 +133,20 @@ class SepaEurFormState extends State<SepaEurForm> {
               });
             },
           ),
-          const Gap(16.0),
+          const Gap(4.0),
           if (!widget.isConfidential)
-            CheckboxListTile(
-              title: Text(context.loc.recipientsFieldCorporateAccount),
-              value: _isCorporate,
-              onChanged: (value) {
-                setState(() {
-                  _isCorporate = value ?? false;
-                  // Clear opposite fields when toggling
-                  if (_isCorporate) {
-                    _firstname = '';
-                    _lastname = '';
-                  } else {
-                    _corporateName = '';
-                  }
-                });
-              },
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: .leading,
+            // Prototype `ex-recipient`: a switch row, as the app's other toggles.
+            BullListRow(
+              title: context.loc.recipientsFieldCorporateAccount,
+              density: BullListRowDensity.compact,
+              onTap: () => toggleCorporate(!_isCorporate),
+              trailing: BullSwitch(
+                value: _isCorporate,
+                semanticLabel: context.loc.recipientsFieldCorporateAccount,
+                onChanged: toggleCorporate,
+              ),
             ),
-          const Gap(12.0),
+          const Gap(4.0),
           if (widget.isConfidential) ...[
             const _AccountOwnerNameField(),
             const Gap(12.0),
@@ -209,40 +217,10 @@ class SepaEurFormState extends State<SepaEurForm> {
           ),
           if (!widget.isConfidential) ...[
             const Gap(16.0),
-            Text(
-              context.loc.recipientsAccountOwnerQuestion,
-              style: context.bullType.label.copyWith(
-                fontWeight: .w500,
-                color: context.appColors.onSurface,
-              ),
-            ),
-            const Gap(8.0),
-            RadioGroup<bool>(
-              groupValue: _isMyAccount,
-              onChanged: (value) {
-                if (!_onlyOwnerPermitted) {
-                  setState(() {
-                    _isMyAccount = value ?? false;
-                  });
-                }
-              },
-              child: Column(
-                children: [
-                  RadioListTile<bool>(
-                    title: Text(context.loc.recipientsAccountOwnerMine),
-                    value: true,
-                    contentPadding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  const Gap(8.0),
-                  RadioListTile<bool>(
-                    title: Text(context.loc.recipientsAccountOwnerSomeoneElse),
-                    value: false,
-                    contentPadding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
-              ),
+            RecipientOwnerChoice(
+              isMine: _isMyAccount,
+              onlyMine: _onlyOwnerPermitted,
+              onChanged: (mine) => setState(() => _isMyAccount = mine),
             ),
           ],
           const Gap(24.0),

@@ -10,12 +10,17 @@ import 'package:bip21_uri/bip21_uri.dart';
 import 'package:bull_exchange/src/payin/exchange_liquid_asset.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullBottomSheet,
-        BullButton,
+        BullActionStack,
+        BullAmountHero,
         BullCountdown,
+        BullPageShell,
         BullQrCode,
         BullSnackBar,
-        BullText,
+        BullSpacing,
+        BullStackAction,
+        BullStatusDot,
+        BullStatusTone,
+        BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:flutter/services.dart';
@@ -31,7 +36,6 @@ import 'package:material_ui/material_ui.dart';
 typedef PayinExternalLabels = ({
   String refreshIn,
   String copyInvoice,
-  String showQr,
   String qrTitle,
 });
 
@@ -242,137 +246,84 @@ class _ExternalPayin extends StatelessWidget {
       LiquidDeposit(:final address) => address,
       LightningInvoiceDeposit(:final invoice) => invoice,
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: BackButton(onPressed: onBack),
-      ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      context.loc.exchangePayinExternalTitle,
-                      style: context.bullType.subtitle,
-                    ),
-                    if (order.confirmationDeadline case final deadline?)
-                      Row(
-                        children: [
-                          Text(
-                            labels.refreshIn,
-                            style: context.bullType.body.copyWith(
-                              color: context.appColors.outline,
-                            ),
-                          ),
-                          BullCountdown(until: deadline),
-                        ],
-                      ),
-                    const Gap(16),
-                    Text(
-                      '${order.payinAmount} ${order.payinCurrency}',
-                      style: context.bullType.headline,
-                    ),
-                    const Gap(16),
-                    AddressViewer(deposit),
-                    const Gap(16),
-                    Text(
-                      context.loc.exchangePayinExternalWaiting,
-                      style: context.bullType.body,
-                    ),
-                    const Gap(24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: BullButton.secondary(
-                            label: labels.copyInvoice,
-                            onPressed: () {
-                              unawaited(
-                                Clipboard.setData(
-                                  ClipboardData(text: _invoice),
-                                ),
-                              );
-                              BullSnackBar.show(
-                                context,
-                                message: context.loc.copiedToClipboard,
-                              );
-                            },
-                          ),
-                        ),
-                        const Gap(16),
-                        Expanded(
-                          child: BullButton.secondary(
-                            label: labels.showQr,
-                            onPressed: () => unawaited(
-                              BullBottomSheet.show<void>(
-                                context: context,
-                                child: _PayinQrSheet(
-                                  title: labels.qrTitle,
-                                  data: _invoice,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: BullButton.secondary(
-                label: context.loc.exchangePaymentSentLeave,
-                onPressed: onBack,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+    void copyInvoice() {
+      unawaited(Clipboard.setData(ClipboardData(text: _invoice)));
+      BullSnackBar.show(context, message: context.loc.copiedToClipboard);
+    }
 
-class _PayinQrSheet extends StatelessWidget {
-  const _PayinQrSheet({required this.title, required this.data});
-
-  final String title;
-  final String data;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    // Prototype `ex-sell-external`: how long the price holds, the exact
+    // amount, the code and the deposit to pay, then copy and leave.
+    return BullPageShell(
+      title: title,
+      onBack: onBack,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              BullText(
-                title,
-                style: context.bullType.subtitle,
-                color: context.appColors.secondary,
+          if (order.confirmationDeadline case final deadline?)
+            DefaultTextStyle.merge(
+              style: context.bullType.caption.copyWith(
+                color: context.bull.textMuted,
               ),
-              IconButton(
-                tooltip: context.loc.closeDialogButton,
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(labels.refreshIn),
+                  BullCountdown(
+                    until: deadline,
+                    textStyle: context.bullType.caption.copyWith(
+                      color: context.bull.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const Gap(BullSpacing.xs),
+          BullAmountHero(
+            amount: '${order.payinAmount}',
+            unit: order.payinCurrency,
+            fiat: context.loc.exchangePayinExternalTitle,
+          ),
+          const Gap(BullSpacing.lg),
+          Center(
+            child: BullQrCode(
+              data: _invoice,
+              size: 200,
+              semanticsLabel: labels.qrTitle,
+            ),
+          ),
+          const Gap(BullSpacing.md),
+          AddressViewer(deposit),
+          const Gap(BullSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const BullStatusDot(tone: BullStatusTone.warning),
+              const Gap(BullSpacing.xs),
+              Flexible(
+                child: Text(
+                  context.loc.exchangePayinExternalWaiting,
+                  textAlign: TextAlign.center,
+                  style: context.bullType.caption.copyWith(
+                    color: context.bull.textMuted,
+                  ),
+                ),
               ),
             ],
           ),
-          const Gap(24),
-          Center(
-            child: BullQrCode(data: data, size: 280, semanticsLabel: title),
+        ],
+      ),
+      footer: BullActionStack(
+        primary: BullStackAction(
+          label: labels.copyInvoice,
+          onPressed: copyInvoice,
+        ),
+        secondary: [
+          BullStackAction(
+            label: context.loc.exchangePaymentSentLeave,
+            onPressed: onBack,
           ),
-          const Gap(16),
         ],
       ),
     );

@@ -1,9 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show AlignmentDirectional;
 
+/// One account row. A [tone] shows the value as a status pill; an [onCopy]
+/// adds a copy action whose icon briefly turns into a check.
 typedef ExchangeAccountField = ({
   String label,
   String value,
+  BullStatusTone? tone,
   VoidCallback? onCopy,
 });
 
@@ -30,133 +33,78 @@ class ExchangeAccountInfoPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return BullScaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(title: title, onBack: onBack),
-      ),
-      body: Column(
-        children: [
-          BullFadingLinearProgress(
-            trigger: loading,
-            backgroundColor: context.bull.surface,
-            foregroundColor: context.bull.primary,
-          ),
-          Expanded(child: _buildContent(context)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BullPageShell(
+    title: title,
+    onBack: onBack,
+    progress: BullFadingLinearProgress(
+      trigger: loading,
+      backgroundColor: context.bull.surface,
+      foregroundColor: context.bull.primary,
+    ),
+    body: _content(context),
+  );
 
-  Widget _buildContent(BuildContext context) {
+  Widget _content(BuildContext context) {
     if (fields.isEmpty) {
       if (loading) return const SizedBox.shrink();
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (error case final message?)
-              BullText(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.lg),
+          if (error case final message?)
+            Semantics(
+              liveRegion: true,
+              child: Text(
                 message,
+                textAlign: TextAlign.center,
                 style: context.bullType.body.copyWith(
                   color: context.bull.error,
                 ),
               ),
-            if (onRetry case final retry?) ...[
-              const Gap(BullSpacing.md),
-              BullButton.secondary(label: retryLabel, onPressed: retry),
-            ],
+            ),
+          if (onRetry case final retry?) ...[
+            const Gap(BullSpacing.md),
+            BullButton.secondary(label: retryLabel, onPressed: retry),
           ],
-        ),
+        ],
       );
     }
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Gap(BullSpacing.sm),
-            for (var i = 0; i < fields.length; i++) ...[
-              if (i > 0) const Gap(BullSpacing.xl),
-              _buildInfoField(
-                context,
-                fields[i].label,
-                fields[i].value,
-                onCopy: fields[i].onCopy,
+    return BullDetailsTable(
+      framed: false,
+      items: [
+        for (final field in fields)
+          BullDetailsTableItem(
+            label: field.label,
+            displayValue: field.tone == null && field.onCopy == null
+                ? field.value
+                : null,
+            displayWidget: switch ((field.tone, field.onCopy)) {
+              (final tone?, _) => Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: BullBadge(
+                  label: field.value,
+                  uppercase: true,
+                  background: tone.textColor(context).withValues(alpha: 0.12),
+                  foreground: tone.textColor(context),
+                ),
               ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoField(
-    BuildContext context,
-    String label,
-    String value, {
-    VoidCallback? onCopy,
-  }) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Row(
-          children: [
-            BullText(
-              label,
-              style: context.bullType.subtitle
-                  .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(
-                    color: context.bull.onSurfaceVariant,
-                    fontWeight: .w500,
-                  ),
-            ),
-            const Spacer(),
-            if (onCopy != null)
-              Row(
-                mainAxisSize: .min,
+              (null, final copy?) => Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  BullText(
-                    value,
-                    style: context.bullType.body
-                        .copyWith(fontWeight: FontWeight.w500)
-                        .copyWith(
-                          color: context.bull.secondary,
-                          fontWeight: .w700,
-                        ),
-                  ),
-                  const Gap(BullSpacing.xs),
-                  IconButton(
-                    tooltip: copyLabel,
-                    onPressed: onCopy,
-                    alignment: Alignment.centerRight,
-                    padding: EdgeInsets.zero,
-                    icon: BullIcon(
-                      BullIcons.contentCopy,
-                      size: 18,
-                      color: context.bull.primary,
+                  Flexible(
+                    child: Text(
+                      field.value,
+                      textAlign: TextAlign.end,
+                      style: context.bullType.body,
                     ),
                   ),
+                  BullCopyAction(label: copyLabel, onCopy: copy),
                 ],
-              )
-            else
-              BullText(
-                value,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.bull.secondary, fontWeight: .w700),
               ),
-          ],
-        ),
-        const Gap(BullSpacing.sm),
-        Container(
-          width: double.infinity,
-          height: 1,
-          color: context.bull.border,
-        ),
+              (null, null) => null,
+            },
+          ),
       ],
     );
   }

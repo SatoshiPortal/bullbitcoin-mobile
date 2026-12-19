@@ -836,5 +836,12 @@
   "importWatchOnlyTitle": "Import watch-sadece",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "Hızlandır",
+  "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
+  "exchangeAccountTitle": "Borsa hesabı",
+  "exchangeDefaultWalletNotSet": "Ayarlanmadı",
+  "exchangeDefaultWalletAdd": "Ekle",
+  "exchangeLandingCreateAccount": "Hesap oluştur",
+  "exchangeKycRetry": "Retry"
 }

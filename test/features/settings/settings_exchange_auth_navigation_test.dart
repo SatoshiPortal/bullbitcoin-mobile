@@ -45,7 +45,6 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   isSuperuser: (_) => false,
   homePath: WalletRoute.walletHome.path,
   onExit: AppRouter.exitExchange,
-  onOpenSettings: (_) {},
   shortcuts: (_) => const SizedBox.shrink(),
   settings: AppRouter.exchangeSettingsHost,
 ).settingsRoutes;
@@ -81,7 +80,6 @@ void main() {
           isSuperuser: (_) => false,
           homePath: '/home',
           onExit: (_) {},
-          onOpenSettings: (_) {},
           shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
@@ -120,7 +118,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator).first);
-    final signIn = ExchangeLocalizations.of(context).exchangeAccessSignIn;
+    final signIn = ExchangeLocalizations.of(context).exchangeAccessSignIn
+        .toUpperCase();
     await tester.tap(find.text(signIn));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Return'));
@@ -167,7 +166,6 @@ void main() {
         isSuperuser: (_) => false,
         homePath: '/home',
         onExit: (_) {},
-        onOpenSettings: (_) {},
         shortcuts: (_) => const SizedBox.shrink(),
         settings: AppRouter.exchangeSettingsHost,
       ).settingsRoutes,
@@ -265,7 +263,6 @@ void main() {
           isSuperuser: (_) => false,
           homePath: '/home',
           onExit: (_) {},
-          onOpenSettings: (_) {},
           shortcuts: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
@@ -367,7 +364,8 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator).first);
     final access = find.text(
-      ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton,
+      ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton
+          .toUpperCase(),
     );
     for (final (state, expected) in [
       (_settingsState(Environment.mainnet), ExchangeDefaults.bbAuthUrl),
@@ -483,7 +481,7 @@ void main() {
     verify(lifecycle.signOut).called(1);
     expect(find.byType(ExchangeSettingsView), findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
-    expect(find.text(loc.exchangeAccessSignIn), findsNothing);
+    expect(find.text(loc.exchangeAccessSignIn.toUpperCase()), findsNothing);
 
     current = const ExchangeAccessSignedIn(_testSession);
     changes.add(current);
@@ -495,7 +493,7 @@ void main() {
     changes.add(current);
     await tester.pumpAndSettle();
     expect(find.text('Pay destination'), findsNothing);
-    expect(find.text(loc.exchangeAccessSignIn), findsOneWidget);
+    expect(find.text(loc.exchangeAccessSignIn.toUpperCase()), findsOneWidget);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/settings/exchange-access',

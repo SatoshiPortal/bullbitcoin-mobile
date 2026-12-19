@@ -21,6 +21,7 @@ enum ExchangeSettingsGroup { account, payments, accountSettings }
 enum ExchangeSettingsRoute {
   // Keep the existing route name and location for external links.
   home('exchange-settings'),
+  account('exchange-account'),
   security('exchange-security'),
   referrals('exchange-referrals'),
   accountInfo('exchange-account-info'),

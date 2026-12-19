@@ -106,22 +106,6 @@ const Set<_Violation> _allowedViolations = {
   ('backup_seed_viewer_frame.dart', 'BullConfirmDialog', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
   ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('exchange_default_wallets_frame.dart', 'BullButton', 'bull-composition'),
-  (
-    'exchange_default_wallets_frame.dart',
-    'BullPaymentDestinationInput',
-    'bull-composition',
-  ),
-  ('exchange_default_wallets_frame.dart', 'BullText', 'bull-composition'),
-  ('exchange_default_wallets_frame.dart', 'Column', 'direct-layout-widget'),
-  ('exchange_default_wallets_frame.dart', 'Expanded', 'direct-layout-widget'),
-  ('exchange_default_wallets_frame.dart', 'Row', 'direct-layout-widget'),
-  ('exchange_default_wallets_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  (
-    'exchange_default_wallets_frame.dart',
-    '_DemoWalletField',
-    'private-visual-class',
-  ),
   ('onboarding_physical_recovery_frame.dart', 'BullButton', 'bull-composition'),
   (
     'onboarding_physical_recovery_frame.dart',

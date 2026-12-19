@@ -837,5 +837,12 @@
   "importWatchOnlyTitle": "واردات تنها",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "تسریع",
+  "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
+  "exchangeAccountTitle": "حساب صرافی",
+  "exchangeDefaultWalletNotSet": "تنظیم نشده",
+  "exchangeDefaultWalletAdd": "افزودن",
+  "exchangeLandingCreateAccount": "ایجاد حساب",
+  "exchangeKycRetry": "Retry"
 }

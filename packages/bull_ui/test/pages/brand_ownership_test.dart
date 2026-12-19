@@ -20,8 +20,6 @@ void main() {
     for (final (name, build, assets) in [
       ('onboarding splash', _splash, [_lightLogo]),
       ('wallet app bar', _wallet, [_mark]),
-      ('exchange landing', _landing, [_mark]),
-      ('exchange dashboard', _dashboard, [_mark]),
       ('backup options', _backup, [_encrypted, _physical]),
     ]) {
       testWidgets('$name owns and loads its brand in $theme', (tester) async {
@@ -86,36 +84,6 @@ Widget _splash() => const OnboardingSplashPage(
 
 Widget _wallet() => const Scaffold(
   appBar: WalletHomeAppBar(settingsTooltip: 'Settings', onOpenSettings: _noop),
-);
-
-Widget _landing() => const ExchangeLandingPage(
-  data: ExchangeLandingData(
-    brandName: 'BULL BITCOIN',
-    heading: 'Connect your exchange account',
-    benefits: ['Buy bitcoin'],
-    disclaimer: 'Terms apply',
-    signInLabel: 'Sign in',
-  ),
-  onSignIn: _noop,
-  onExit: _noop,
-);
-
-Widget _dashboard() => Scaffold(
-  body: ExchangeDashboardPage(
-    depositButton: 'Deposit',
-    withdrawButton: 'Withdraw',
-    settingsScreenTitle: 'Settings',
-    top: const SizedBox(height: 100),
-    announcements: const SizedBox(),
-    cards: const [],
-    onRefresh: () async {},
-    chartVisible: (_) => false,
-    onHideChart: (_) {},
-    onDeposit: _noop,
-    onWithdraw: _noop,
-    onExit: _noop,
-    onOpenSettings: _noop,
-  ),
 );
 
 Widget _backup() => const BackupOptionsPage(

@@ -14,20 +14,13 @@ class ExchangeLandingFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => ExchangeLandingPage(
       data: const ExchangeLandingData(
-        brandName: 'BULL BITCOIN',
-        heading: 'Connect your Bull Bitcoin exchange account',
-        benefits: [
-          '• Buy Bitcoin straight to self-custody',
-          '• DCA, Limit orders and Auto-buy',
-          '• Sell Bitcoin, get paid with Bitcoin',
-          '• Send bank transfers and pay bills',
-          '• Chat with customer support',
-          '• Unified transaction history',
-        ],
+        headline: 'Buy\nSell\nPay bills',
+        subline: 'Bitcoin goes straight to your wallet.',
         disclaimer: 'Access to exchange services will be restricted to countries where Bull Bitcoin can legally operate and may require KYC.',
-        signInLabel: 'Login Or Sign up',
+        signInLabel: 'Sign in',
       ),
       onSignIn: () => AtlasLink.open(context, 'exchange-auth'),
+      onCreateAccount: () => AtlasLink.open(context, 'exchange-auth'),
       onExit: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
     ),
   );

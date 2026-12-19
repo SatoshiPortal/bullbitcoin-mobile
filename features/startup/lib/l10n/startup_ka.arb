@@ -48,5 +48,6 @@
   "appInitErrorLogsSheetTitle": "ჩანაწერები",
   "appInitErrorExportLogsButton": "ჩანაწერების ექსპორტი",
   "inventoryUnreadableExplanation": "საცავი, რომელშიც თქვენი საფულეებია, ამ მოწყობილობაზე ვერ იკითხება. არაფერი წაშლილა ან ჩანაცვლებულა.",
-  "inventoryUnreadableNextSteps": "სცადეთ ხელახლა ან დაუკავშირდით მხარდაჭერის გუნდს, სანამ აპს წაშლით ან ამ ტელეფონზე რაიმეს შეცვლით."
+  "inventoryUnreadableNextSteps": "სცადეთ ხელახლა ან დაუკავშირდით მხარდაჭერის გუნდს, სანამ აპს წაშლით ან ამ ტელეფონზე რაიმეს შეცვლით.",
+  "startupLanguageTitle": "ენა"
 }

@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "লগ",
   "appInitErrorExportLogsButton": "লগ এক্সপ'ৰ্ট কৰক",
   "inventoryUnreadableExplanation": "আপোনাৰ ৱালেটসমূহ থকা ষ্ট'ৰেজ এই ডিভাইছত পঢ়িব পৰা নাই। একোৱেই মচা বা সলনি কৰা হোৱা নাই।",
-  "inventoryUnreadableNextSteps": "এপটো আনইনষ্টল কৰাৰ বা এই ফোনত কিবা সলনি কৰাৰ আগতে পুনৰ চেষ্টা কৰক অথবা সহায়তা বিভাগৰ সৈতে যোগাযোগ কৰক।"
+  "inventoryUnreadableNextSteps": "এপটো আনইনষ্টল কৰাৰ বা এই ফোনত কিবা সলনি কৰাৰ আগতে পুনৰ চেষ্টা কৰক অথবা সহায়তা বিভাগৰ সৈতে যোগাযোগ কৰক।",
+  "startupLanguageTitle": "ভাষা"
 }

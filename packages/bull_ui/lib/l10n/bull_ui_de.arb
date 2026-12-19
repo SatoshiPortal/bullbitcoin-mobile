@@ -370,5 +370,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Öffentlichen Schlüssel oder Deskriptor einfügen oder scannen.",
   "importWatchOnlyPasteHint": "Füge xpub, ypub, zpub oder Deskriptor ein",
   "importWatchOnlyScanQR": "QR-Code scannen",
-  "importWatchOnlyTitle": "Watch-Only importieren"
+  "importWatchOnlyTitle": "Watch-Only importieren",
+  "buyAccelerateTitle": "Beschleunigen",
+  "buyAccelerateMessage": "Deine Auszahlung wartet auf den nächsten kostenlosen Batch. Zahle die Netzwerkgebühr, um sie jetzt zu senden.",
+  "exchangeAccountTitle": "Börsenkonto",
+  "exchangeDefaultWalletNotSet": "Nicht festgelegt",
+  "exchangeDefaultWalletAdd": "Hinzufügen",
+  "exchangeLandingCreateAccount": "Konto erstellen",
+  "exchangeKycRetry": "Erneut versuchen"
 }

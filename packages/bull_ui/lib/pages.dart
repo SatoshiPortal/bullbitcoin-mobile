@@ -161,7 +161,9 @@ export 'pages/coins/coins_sort_filter_panel.dart'
 export 'pages/coins/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
 export 'pages/coins/utxo_tile.dart' show CoinRowData;
 export 'pages/exchange/exchange_accelerate_page.dart'
-    show ExchangeAcceleratePage;
+    show ExchangeAccelerateCopy, ExchangeAcceleratePage, ExchangeSuccessIcon;
+export 'pages/exchange/exchange_amount_page.dart'
+    show ExchangeAmountCaption, ExchangeAmountPage;
 export 'pages/exchange/exchange_account_info_page.dart'
     show ExchangeAccountField, ExchangeAccountInfoPage;
 export 'pages/exchange/exchange_app_settings_page.dart'
@@ -171,14 +173,24 @@ export 'pages/exchange/exchange_auth_page.dart'
 export 'pages/exchange/external_web_content_preview.dart'
     show ExternalWebContentPreview;
 export 'pages/exchange/exchange_dashboard_cards.dart'
-    show ExchangeDashboardToggleTile, ExchangeLimitOrdersCard;
+    show ExchangeDashboardToggleTile, ExchangeLimitOrdersRow;
 export 'pages/exchange/exchange_dashboard_page.dart'
     show ExchangeDashboardTop, ExchangeDashboardPage;
 export 'pages/exchange/exchange_default_wallets_page.dart'
-    show ExchangeDefaultWalletsEditor, ExchangeDefaultWalletsPage;
+    show
+        ExchangeDefaultWalletEditPage,
+        ExchangeDefaultWalletRow,
+        ExchangeDefaultWalletsEditor,
+        ExchangeDefaultWalletsPage;
 export 'pages/exchange/exchange_kyc_page.dart' show ExchangeKycPage;
 export 'pages/exchange/exchange_landing_page.dart'
-    show ExchangeLandingData, ExchangeLandingPage;
+    show
+        ExchangeLandingData,
+        ExchangeLandingPage,
+        ExchangeWebsiteOnlyData,
+        ExchangeWebsiteOnlyPage;
+export 'pages/exchange/exchange_review_page.dart' show ExchangeReviewPage;
+export 'pages/exchange/exchange_explainer_page.dart' show ExchangeExplainerPage;
 export 'pages/exchange/exchange_referrals_page.dart' show ExchangeReferralsPage;
 export 'pages/exchange/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'pages/exchange/exchange_settings_page.dart'
@@ -194,7 +206,7 @@ export 'pages/exchange/exchange_settings_page.dart'
         ExchangeSettingsSection;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
-        ExchangeBillerStat,
+        ExchangeStatRow,
         ExchangeStatisticsCopy,
         ExchangeStatisticsData,
         ExchangeStatisticsPage;

@@ -50,6 +50,7 @@ class _AccountInfoViewState extends State<AccountInfoView> {
           (
             label: loc.exchangeAccountInfoUserNumberLabel,
             value: info.userNumber.toString(),
+            tone: null,
             onCopy: () {
               Clipboard.setData(
                 ClipboardData(text: info.userNumber.toString()),
@@ -63,21 +64,25 @@ class _AccountInfoViewState extends State<AccountInfoView> {
           (
             label: loc.exchangeAccountInfoVerificationLevelLabel,
             value: _verificationLevelLabel(context, info.verificationLevel),
+            tone: exchangeVerificationTone(info.verificationLevel),
             onCopy: null,
           ),
           (
             label: loc.exchangeAccountInfoEmailLabel,
             value: info.email,
+            tone: null,
             onCopy: null,
           ),
           (
             label: loc.exchangeAccountInfoFirstNameLabel,
             value: info.firstName,
+            tone: null,
             onCopy: null,
           ),
           (
             label: loc.exchangeAccountInfoLastNameLabel,
             value: info.lastName,
+            tone: null,
             onCopy: null,
           ),
         ],
@@ -99,3 +104,12 @@ class _AccountInfoViewState extends State<AccountInfoView> {
       context.loc.exchangeAccountInfoVerificationNotVerified,
   };
 }
+
+/// How a verification level reads at a glance; shared with the account page.
+BullStatusTone exchangeVerificationTone(VerificationLevel level) =>
+    switch (level) {
+      VerificationLevel.identityVerified => BullStatusTone.success,
+      VerificationLevel.light ||
+      VerificationLevel.limited => BullStatusTone.warning,
+      VerificationLevel.notVerified => BullStatusTone.neutral,
+    };

@@ -74,5 +74,6 @@
   "appInitErrorLogsSheetTitle": "로그",
   "appInitErrorExportLogsButton": "로그 내보내기",
   "inventoryUnreadableExplanation": "이 기기에서 지갑 데이터가 있는 저장소를 읽을 수 없습니다. 삭제되거나 교체된 데이터는 없습니다.",
-  "inventoryUnreadableNextSteps": "앱을 삭제하거나 이 휴대전화에서 어떤 사항이든 변경하기 전에 다시 시도하거나 지원팀에 문의하세요."
+  "inventoryUnreadableNextSteps": "앱을 삭제하거나 이 휴대전화에서 어떤 사항이든 변경하기 전에 다시 시도하거나 지원팀에 문의하세요.",
+  "startupLanguageTitle": "* 이름"
 }

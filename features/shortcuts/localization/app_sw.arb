@@ -1,3 +1,8 @@
 {
-  "title": "Njia za mkato"
+  "title": "Njia za mkato",
+  "payCaption": "Bili, akaunti za benki, SINPE, e-Transfer",
+  "sellCaption": "Bitcoin kwa pesa taslimu",
+  "transferCaption": "Kati ya pochi zako",
+  "exchangeCaption": "Salio, maagizo, ununuzi wa mara kwa mara",
+  "newCount": "{count} mpya"
 }

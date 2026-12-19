@@ -1,5 +1,6 @@
 import 'security_navigation.dart';
 
+import 'package:bull_ui/bull_ui.dart' show BullScaffold, BullTopBar;
 import 'package:bull_ui/pages.dart';
 
 import 'dart:io';
@@ -89,16 +90,18 @@ class _SecurityWebViewState extends State<_SecurityWebView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.exchangeSettingsSecuritySettingsTitle),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
+    return BullScaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            BullTopBar(
+              title: context.loc.exchangeSettingsSecuritySettingsTitle,
+              onBack: () => Navigator.of(context).pop(),
+            ),
+            Expanded(child: WebViewWidget(controller: _controller)),
+          ],
         ),
       ),
-      body: SafeArea(child: WebViewWidget(controller: _controller)),
     );
   }
 }

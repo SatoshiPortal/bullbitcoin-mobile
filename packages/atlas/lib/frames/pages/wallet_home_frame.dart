@@ -167,6 +167,10 @@ class WalletHomeFrame extends StatelessWidget {
               ),
               link('Map', BullIcons.map, 'tools-map'),
             ],
+            captions: const [
+              'Bills, bank accounts, SINPE, e-Transfer',
+              'Balance, orders, recurring buy',
+            ],
             onEdit: () =>
                 Navigator.pop(sheetContext, () => _customize(context)),
             onClose: () => Navigator.pop(sheetContext),

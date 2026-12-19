@@ -357,5 +357,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Liitä tai skannaa ensin julkinen avain tai deskriptori.",
   "importWatchOnlyPasteHint": "Liitä xpub, ypub, zpub tai descriptor",
   "importWatchOnlyScanQR": "Skannaa QR",
-  "importWatchOnlyTitle": "Tuo watch-only -lompakko"
+  "importWatchOnlyTitle": "Tuo watch-only -lompakko",
+  "buyAccelerateTitle": "Nopeuta",
+  "buyAccelerateMessage": "Maksusi odottaa seuraavaa ilmaista erää. Maksa verkkomaksu, niin se lähetetään heti.",
+  "exchangeAccountTitle": "Pörssitili",
+  "exchangeDefaultWalletNotSet": "Ei asetettu",
+  "exchangeDefaultWalletAdd": "Lisää",
+  "exchangeLandingCreateAccount": "Luo tili",
+  "exchangeKycRetry": "Yritä uudelleen"
 }

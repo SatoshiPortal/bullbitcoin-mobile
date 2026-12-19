@@ -34,7 +34,7 @@ class ExchangeSupportChatRouter {
         child: isLoggedIn(context)
             ? ExchangeSupportChatView(
                 exchange: exchange(),
-                onExit: exit,
+                onBack: back,
                 onMessagesRead: () => onMessagesRead(context),
                 initialMessage: draft?.initialMessage,
               )

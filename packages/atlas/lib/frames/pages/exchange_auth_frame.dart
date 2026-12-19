@@ -32,6 +32,7 @@ class ExchangeAuthFrame extends StatelessWidget {
         'loading' => const ExchangeAuthPage.loading(),
         'failure' => ExchangeAuthPage.failure(
           error: 'Oops! Something went wrong',
+          retryLabel: 'Retry',
           onExit: exit,
           onRetry: () =>
               AtlasFixtureVariants.select(context, entry.id, 'loading'),

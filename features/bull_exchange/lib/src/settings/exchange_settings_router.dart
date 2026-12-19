@@ -28,6 +28,7 @@ import 'presentation/exchange_preferences_bloc.dart';
 import 'presentation/secure_file_upload_bloc.dart';
 import 'presentation/statistics_cubit.dart';
 import 'views/account_info_view.dart';
+import 'views/exchange_account_view.dart';
 import 'views/exchange_preferences_view.dart';
 import 'views/exchange_settings_view.dart';
 import 'views/referrals_view.dart';
@@ -85,6 +86,28 @@ class ExchangeSettingsRouter {
       path: ExchangeSettingsRoute.home.path,
       builder: (context, state) =>
           _buildSettings(context, state, config, exchange),
+    ),
+    GoRoute(
+      name: ExchangeSettingsRoute.account.name,
+      path: ExchangeSettingsRoute.account.path,
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => _accessBloc(exchange)),
+          BlocProvider(
+            create: (_) => AccountInfoCubit(
+              getAccountInfoUsecase: GetAccountInfoUsecase(
+                exchange: exchange(),
+              ),
+            ),
+          ),
+        ],
+        child: ExchangeAccountView(
+          onOpenRecipients: () => config.onOpenRecipients(context),
+          onOpenTransactions: () => config.onOpenTransactions(context),
+          onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),
+          onLoggedOut: () => context.go(homePath),
+        ),
+      ),
     ),
     GoRoute(
       name: ExchangeSettingsRoute.security.name,
@@ -205,18 +228,8 @@ class ExchangeSettingsRouter {
       );
     }
 
-    final actions = (
-      current: () => exchange().currentAccess,
-      watch: () => exchange().watchAccess(),
-      enable: () => exchange().enableAccess(),
-      signOut: () => exchange().signOut(),
-      resolve: () => exchange().resolveAccess(),
-    );
     return BlocProvider(
-      create: (_) => ExchangeAccessSettingsBloc(
-        WatchExchangeAccessUsecase(actions),
-        ManageExchangeAccessUsecase(actions),
-      ),
+      create: (_) => _accessBloc(exchange),
       child: ExchangeSettingsView(
         websiteOnly: config._websiteOnly(context),
         initialGroup: ExchangeSettingsGroup.values
@@ -239,6 +252,20 @@ class ExchangeSettingsRouter {
         onOpenTransactions: () => config.onOpenTransactions(context),
         onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),
       ),
+    );
+  }
+
+  static ExchangeAccessSettingsBloc _accessBloc(Exchange Function() exchange) {
+    final actions = (
+      current: () => exchange().currentAccess,
+      watch: () => exchange().watchAccess(),
+      enable: () => exchange().enableAccess(),
+      signOut: () => exchange().signOut(),
+      resolve: () => exchange().resolveAccess(),
+    );
+    return ExchangeAccessSettingsBloc(
+      WatchExchangeAccessUsecase(actions),
+      ManageExchangeAccessUsecase(actions),
     );
   }
 }

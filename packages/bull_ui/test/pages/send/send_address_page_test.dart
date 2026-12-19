@@ -98,7 +98,11 @@ void main() {
       tester.element(find.byType(SendAddressInput)),
     );
     expect(find.text(copy.sendErrorInvalidAddressOrInvoice), findsOneWidget);
-    await tester.enterText(field, 'replacement');
+    const replacement = 'replacement';
+    // Send one character per edit; a multi-character edit is a paste.
+    for (var length = 1; length <= replacement.length; length++) {
+      await tester.enterText(field, replacement.substring(0, length));
+    }
     expect(values, isEmpty);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();

@@ -301,5 +301,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Vui lòng dán hoặc quét khóa công khai hoặc descriptor trước.",
   "importWatchOnlyPasteHint": "Dán xpub, ypub, zpub hoặc descriptor",
   "importWatchOnlyScanQR": "Quét QR",
-  "importWatchOnlyTitle": "Nhập ví chỉ xem"
+  "importWatchOnlyTitle": "Nhập ví chỉ xem",
+  "buyAccelerateTitle": "Tăng tốc",
+  "buyAccelerateMessage": "Khoản thanh toán của bạn đang chờ đợt miễn phí tiếp theo. Trả phí mạng để gửi ngay.",
+  "exchangeAccountTitle": "Tài khoản sàn",
+  "exchangeDefaultWalletNotSet": "Chưa đặt",
+  "exchangeDefaultWalletAdd": "Thêm",
+  "exchangeLandingCreateAccount": "Tạo tài khoản",
+  "exchangeKycRetry": "Thử lại"
 }

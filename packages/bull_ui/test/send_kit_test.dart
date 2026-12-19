@@ -88,14 +88,16 @@ void main() {
     expect(find.text('Payment recipient'), findsOneWidget);
   });
 
-  testWidgets('selected dropdown fill covers the whole clickable menu row', (
+  testWidgets('picker chip opens the picker sheet with its choice selected', (
     tester,
   ) async {
+    final picked = <String>[];
     await tester.pumpWidget(
       wrapWithTheme(
         BullPickerChip<String>(
           value: 'a',
-          onChanged: (_) {},
+          tooltip: 'Fruit',
+          onChanged: picked.add,
           items: const [
             BullPickerItem(value: 'a', label: 'Apple'),
             BullPickerItem(value: 'b', label: 'A much longer currency label'),
@@ -105,16 +107,14 @@ void main() {
     );
     await tester.tap(find.text('Apple'));
     await tester.pumpAndSettle();
-    final selected = find.byWidgetPredicate(
-      (widget) =>
-          widget is Container &&
-          widget.color == testBullTheme.textMuted.withValues(alpha: 0.1),
-    );
-    final item = find.ancestor(
-      of: find.text('Apple').last,
-      matching: find.byType(PopupMenuItem<int>),
-    );
-    expect(tester.getRect(selected), tester.getRect(item));
+    expect(find.byType(PopupMenuItem<int>), findsNothing);
+    expect(find.text('Fruit'), findsOneWidget);
+    final rows = tester.widgetList<BullPickerRow>(find.byType(BullPickerRow));
+    expect([for (final row in rows) row.selected], [true, false]);
+    await tester.tap(find.text('A much longer currency label'));
+    await tester.pumpAndSettle();
+    expect(picked, ['b']);
+    expect(find.byType(BullPickerRow), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

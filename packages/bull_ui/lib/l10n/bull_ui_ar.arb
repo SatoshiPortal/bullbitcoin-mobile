@@ -839,5 +839,12 @@
   "importWatchOnlyTitle": "مراقبة الاستيراد فقط",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "تسريع",
+  "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
+  "exchangeAccountTitle": "حساب المنصة",
+  "exchangeDefaultWalletNotSet": "غير محدد",
+  "exchangeDefaultWalletAdd": "إضافة",
+  "exchangeLandingCreateAccount": "إنشاء حساب",
+  "exchangeKycRetry": "Retry"
 }

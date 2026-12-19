@@ -73,7 +73,7 @@ void main() {
     final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
     expect(
       (hero.amount, hero.unit, hero.sign),
-      ('20,000', 'SATS', BullAmountSign.credit),
+      ('20,000', 'SATS', BullAmountSign.none),
     );
     expect(tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value, '1');
     final actions = tester.widget<BullActionStack>(

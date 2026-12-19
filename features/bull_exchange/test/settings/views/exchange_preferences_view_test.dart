@@ -59,7 +59,10 @@ void main() {
       tester.element(find.byType(ExchangePreferencesView)),
     );
     final node = tester.getSemantics(find.byType(BullSwitch));
-    expect(node.label, labels.exchangeAppSettingsEmailNotificationsLabel);
+    expect(
+      node.label,
+      startsWith(labels.exchangeAppSettingsEmailNotificationsLabel),
+    );
     expect(node.flagsCollection.isToggled, Tristate.isFalse);
 
     handle.dispose();

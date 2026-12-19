@@ -1,12 +1,10 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipient_type_l10n.dart';
 import 'package:exchange/exchange.dart';
-import 'package:bull_exchange/src/recipients/widgets/recipient_type_text.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullDropdown, BullPickerItem, BullShapesX, Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullPickerItem;
 
 class RecipientTypeSelector extends StatelessWidget {
   const RecipientTypeSelector({
@@ -24,59 +22,26 @@ class RecipientTypeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     // Get the possible recipient types based on the selected jurisdiction
     final options = context.select(
-      (RecipientsBloc bloc) => selectedJurisdiction == null
-          ? <RecipientType>{}
-          : bloc.state.recipientTypesForJurisdiction(selectedJurisdiction!),
+      (RecipientsBloc bloc) => switch (selectedJurisdiction) {
+        null => <RecipientType>{},
+        final jurisdiction => bloc.state.recipientTypesForJurisdiction(
+          jurisdiction,
+        ),
+      },
     );
 
-    if (selectedType == null) {
-      return RadioGroup<RecipientType>(
-        groupValue: selectedType,
-        onChanged: (value) {
-          if (value != null) {
-            onTypeSelected(value);
-          }
-        },
-        child: Column(
-          children: options.map((type) {
-            return Column(
-              children: [
-                RadioListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                    side: BorderSide(color: context.appColors.onSecondaryFixed),
-                  ),
-                  title: RecipientTypeText(
-                    recipientType: type,
-                    style: context.bullType.subtitle.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  subtitle: type == RecipientType.confidentialSepaEur
-                      ? Text(
-                          context.loc.recipientsTypeConfidentialSepaDescription,
-                          style: context.bullType.body,
-                        )
-                      : null,
-                  value: type,
-                ),
-                const Gap(16),
-              ],
-            );
-          }).toList(),
-        ),
-      );
-    } else {
-      return BullDropdown<RecipientType>(
-        items: [
-          for (final type in options)
-            BullPickerItem(value: type, label: type.label(context)),
-        ],
-        value: selectedType,
-        onChanged: onTypeSelected,
-      );
-    }
+    // Prototype `ex-recipient`: a Method row under Country, listing only
+    // that country's methods; the form below follows the pick.
+    return BullDropdown<RecipientType>(
+      caption: context.loc.recipientsMethod,
+      sheetTitle: context.loc.recipientsChooseMethod,
+      hint: context.loc.recipientsChooseMethod,
+      items: [
+        for (final type in options)
+          BullPickerItem(value: type, label: type.label(context)),
+      ],
+      value: selectedType,
+      onChanged: options.isEmpty ? null : onTypeSelected,
+    );
   }
 }

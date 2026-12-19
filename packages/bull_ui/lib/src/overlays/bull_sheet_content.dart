@@ -33,12 +33,16 @@ final class BullSheetContent extends StatelessWidget {
   /// Defaults to the localized Close action, which pops the enclosing route.
   final BullSheetCloseAction? close;
 
+  /// An action beside the close button, such as Edit.
+  final Widget? headerAction;
+
   const BullSheetContent({
     super.key,
     required this.title,
     required this.body,
     this.footer,
     this.close,
+    this.headerAction,
     this.respectBottomSafeArea = true,
   });
 
@@ -69,6 +73,10 @@ final class BullSheetContent extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (headerAction case final action?) ...[
+                  action,
+                  const SizedBox(width: BullSpacing.xs),
+                ],
                 SizedBox.square(
                   dimension: BullSizes.touchTarget,
                   child: IconButton(

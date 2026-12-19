@@ -146,12 +146,14 @@ class SepaVirtualPayeeActivationBody extends StatelessWidget {
                     children: [
                       if (state.isActive)
                         BullButton.primary(
+                          uppercase: true,
                           label: context.loc.recipientsContinue,
                           onPressed: onActivated,
                         )
                       else ...[
                         if (failure != null) ...[
                           BullButton.primary(
+                            uppercase: true,
                             label: context.loc.retry,
                             onPressed: () => context
                                 .read<SepaVirtualPayeeActivationCubit>()

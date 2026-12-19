@@ -10,6 +10,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/button_finder.dart';
+
 import 'package:mocktail/mocktail.dart';
 
 class _MockRecipientsBloc extends MockBloc<RecipientsEvent, RecipientsState>
@@ -68,8 +71,8 @@ void main() {
   );
 
   Future<void> submit(WidgetTester tester, ExchangeLocalizations loc) async {
-    await tester.ensureVisible(find.text(loc.recipientsContinue));
-    await tester.tap(find.text(loc.recipientsContinue));
+    await tester.ensureVisible(buttonLabeled(loc.recipientsContinue));
+    await tester.tap(buttonLabeled(loc.recipientsContinue));
     await tester.pump();
   }
 

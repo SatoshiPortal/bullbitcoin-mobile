@@ -174,6 +174,8 @@ class _MoreSheet extends StatelessWidget {
         closeLabel: l10n.close,
         onEdit: edit,
         onClose: () => Navigator.pop(context),
+        captions: [for (final action in actions) action.caption(l10n)],
+        badgeLabel: l10n.newCount,
         actions: [
           for (final action in actions)
             (

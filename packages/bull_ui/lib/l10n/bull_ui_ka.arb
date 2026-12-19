@@ -310,5 +310,12 @@
   "importWatchOnlyErrorNoWalletSelected": "ჯერ ჩასვით ან დაასკანერეთ საჯარო გასაღები ან დესკრიპტორი.",
   "importWatchOnlyPasteHint": "ჩასვით xpub, ypub, zpub ან დესკრიპტორი",
   "importWatchOnlyScanQR": "QR-ის სკანირება",
-  "importWatchOnlyTitle": "მხოლოდ-სათვალთვალო საფულის იმპორტი"
+  "importWatchOnlyTitle": "მხოლოდ-სათვალთვალო საფულის იმპორტი",
+  "buyAccelerateTitle": "დაჩქარება",
+  "buyAccelerateMessage": "შენი გადახდა ელოდება შემდეგ უფასო პაკეტს. გადაიხადე ქსელის საკომისიო, რომ ახლავე გაიგზავნოს.",
+  "exchangeAccountTitle": "ბირჟის ანგარიში",
+  "exchangeDefaultWalletNotSet": "არ არის მითითებული",
+  "exchangeDefaultWalletAdd": "დამატება",
+  "exchangeLandingCreateAccount": "ანგარიშის შექმნა",
+  "exchangeKycRetry": "ხელახლა ცდა"
 }

@@ -1773,5 +1773,33 @@
   "importWatchOnlyTitle": "Import watch-only",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
+  },
+  "buyAccelerateTitle": "Accelerate",
+  "@buyAccelerateTitle": {
+    "description": "Top bar of the screen that pays the network fee to send a batched buy payout now"
+  },
+  "buyAccelerateMessage": "Your payout waits for the next free batch. Pay the network fee to send it now.",
+  "@buyAccelerateMessage": {
+    "description": "Under the accelerate headline"
+  },
+  "exchangeAccountTitle": "Exchange account",
+  "@exchangeAccountTitle": {
+    "description": "Exchange account screen title (person icon on the Exchange home)"
+  },
+  "exchangeDefaultWalletNotSet": "Not set",
+  "@exchangeDefaultWalletNotSet": {
+    "description": "Default wallets list: a rail with no address saved"
+  },
+  "exchangeDefaultWalletAdd": "Add",
+  "@exchangeDefaultWalletAdd": {
+    "description": "Default wallets list: action on a rail with no address saved"
+  },
+  "exchangeLandingCreateAccount": "Create account",
+  "@exchangeLandingCreateAccount": {
+    "description": "Signed-out exchange: button that opens the sign-up page"
+  },
+  "exchangeKycRetry": "Retry",
+  "@exchangeKycRetry": {
+    "description": "Retry action on the Exchange identity verification failure page"
   }
 }

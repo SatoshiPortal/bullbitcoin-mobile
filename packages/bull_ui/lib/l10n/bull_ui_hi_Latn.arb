@@ -843,5 +843,12 @@
   "importWatchOnlyTitle": "Watch-only import karo",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "Tez karein",
+  "buyAccelerateMessage": "Aapka payout agle free batch ka intezaar kar raha hai. Ise abhi bhejne ke liye network fee dein.",
+  "exchangeAccountTitle": "Exchange account",
+  "exchangeDefaultWalletNotSet": "Set nahin",
+  "exchangeDefaultWalletAdd": "Jodein",
+  "exchangeLandingCreateAccount": "Account banayein",
+  "exchangeKycRetry": "Dobara Try Karo"
 }

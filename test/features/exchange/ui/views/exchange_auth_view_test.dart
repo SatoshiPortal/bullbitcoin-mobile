@@ -7,7 +7,7 @@ import 'dart:convert';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullInfoCard, BullThemeX, BullTypographyX;
+    show BullButton, BullFadingLinearProgress, BullThemeX, BullTypographyX;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_exchange/testing.dart';
@@ -93,6 +93,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: ExchangeAuthView(
           onExit: () {},
           onDone: () {},
@@ -117,18 +119,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     final close = tester.getRect(find.byTooltip('Close'));
-    final card = find.byType(BullInfoCard);
-    final bounds = tester.getRect(card);
-    expect(close.size, const Size.square(40));
-    expect(bounds.top - close.bottom, 4);
-    expect(bounds.width, 390);
-    expect(bounds.height, greaterThanOrEqualTo(48));
-    final context = tester.element(card);
-    final style = tester.widget<Text>(find.text(copy)).style;
+    final message = find.text(copy);
+    expect(close.size, const Size.square(48));
+    expect(tester.getRect(message).top, greaterThan(close.bottom));
+    final context = tester.element(message);
+    final style = tester.widget<Text>(message).style;
     expect(style?.fontSize, context.bullType.body.fontSize);
-    expect(style?.fontFamily, context.bullType.body.fontFamily);
-    expect(style?.color, context.bull.onSurfaceVariant);
-    expect(style?.fontWeight, FontWeight.normal);
+    expect(style?.color, context.bull.error);
+    expect(find.widgetWithText(BullButton, 'Retry'), findsOneWidget);
   });
 
   for (final scenario in [

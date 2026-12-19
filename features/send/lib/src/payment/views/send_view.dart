@@ -78,7 +78,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountInputValue,
         BullAmountUnitToggle,
         BullAmountScope,
-        showBullDropdownMenu,
+        showBullPickerItemsSheet,
         BullUiLocalizations,
         BullBorderedTile,
         BullBottomSheet,
@@ -1043,8 +1043,9 @@ class _SendAmountViewState extends State<SendAmountView> {
                     dividerBefore: true,
                   ),
               ];
-              final index = await showBullDropdownMenu<String>(
-                anchor: anchor,
+              final index = await showBullPickerItemsSheet<String>(
+                context: anchor,
+                title: anchor.loc.settingsCurrencyTitle,
                 value: bitcoin ? 'bitcoin' : code,
                 items: items,
               );

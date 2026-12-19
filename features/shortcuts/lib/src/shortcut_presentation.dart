@@ -28,6 +28,20 @@ extension ShortcutPresentation on Shortcut {
         _ => label(l10n, amountsHidden: amountsHidden),
       };
 
+  /// What the action does, under its name in the More sheet.
+  String? caption(ShortcutsLocalizations l10n) => switch (this) {
+    Shortcut.pay => l10n.payCaption,
+    Shortcut.sell => l10n.sellCaption,
+    Shortcut.transfer => l10n.transferCaption,
+    Shortcut.exchange => l10n.exchangeCaption,
+    Shortcut.map ||
+    Shortcut.history ||
+    Shortcut.support ||
+    Shortcut.priceHistory ||
+    Shortcut.toggleAmounts ||
+    Shortcut.buy => null,
+  };
+
   IconData get icon => switch (this) {
     Shortcut.toggleAmounts => BullIcons.currencyBitcoin,
     Shortcut.pay => BullIcons.receiptLong,

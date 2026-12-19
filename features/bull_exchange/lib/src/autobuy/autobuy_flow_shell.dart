@@ -7,16 +7,30 @@ import 'package:bull_exchange/src/default_wallets/default_wallets_editor.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
+import 'package:bull_exchange/src/widgets/exchange_accept_terms.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullBorderedTile,
         BullButton,
-        BullInfoCard,
+        BullDetailsTableItem,
+        BullNotice,
+        BullNoticeTone,
+        BullPageShell,
+        BullScaffold,
         BullShimmerLine,
         BullSpacing,
+        BullStackAction,
+        BullStep,
+        BullSteps,
+        BullTextLink,
+        BullThemeX,
+        BullTopBar,
+        BullTypographyX,
         Gap,
-        BullTypographyX;
+        bullShortIdentifier;
+import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
+    show ExchangeAmountProblem;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,7 +42,6 @@ import 'package:url_launcher/url_launcher.dart';
 typedef AutoBuyPageHost = ({
   Exchange exchange,
   DefaultWalletsPayoutFields payoutFields,
-  Widget Function(BuildContext, String) addressViewer,
   Uri terms,
 });
 
@@ -128,17 +141,13 @@ Widget autoBuyPageFor(
         ],
       ),
     ),
-    AutoBuyIntro(:final gate) => _AutoBuyView(
-      title: (context) => context.loc.autoBuyTitle,
+    AutoBuyIntro(:final gate) => _IntroStep(
+      restricted: switch (gate) {
+        RestrictionAllowed() => false,
+        RestrictionRestricted() || RestrictionLeft() => true,
+      },
+      terms: host.terms,
       onEvent: onEvent,
-      body: _IntroStep(
-        restricted: switch (gate) {
-          RestrictionAllowed() => false,
-          RestrictionRestricted() || RestrictionLeft() => true,
-        },
-        terms: host.terms,
-        onEvent: onEvent,
-      ),
     ),
     AutoBuyKyc() => status(
       headline: (context) => context.loc.sellKycPendingTitle,
@@ -155,6 +164,7 @@ Widget autoBuyPageFor(
         exchange: host.exchange,
         payoutFields: host.payoutFields,
         footerBuilder: (context, wallets, status) => BullButton.primary(
+          uppercase: true,
           label: context.loc.continueButton,
           onPressed:
               (!wallets.hasAnyWallet || status.isEditing || status.isSaving)
@@ -163,78 +173,82 @@ Widget autoBuyPageFor(
         ),
       ),
     ),
-    AutoBuyReview(:final wallets, :final alreadyActive) => _AutoBuyView(
-      title: (context) => context.loc.autoBuyConfirmTitle,
-      onEvent: onEvent,
-      body: _ReviewStep(
+    AutoBuyReview(:final wallets, :final alreadyActive) => Builder(
+      builder: (context) => _ReviewStep(
         wallets: wallets,
-        viewer: host.addressViewer,
-        footer: (context) => alreadyActive
-            ? [
-                Text(context.loc.autoBuyAlreadyActive),
-                const Gap(BullSpacing.md),
-                BullButton.primary(
-                  label: context.loc.doneButton,
-                  onPressed: () => onEvent(const AutoBuyDonePressed()),
-                ),
-              ]
-            : [
-                BullButton.primary(
-                  label: context.loc.autoBuyActivate,
-                  onPressed: () => onEvent(const AutoBuyActivatePressed()),
-                ),
-              ],
+        onEvent: onEvent,
+        notice: alreadyActive ? context.loc.autoBuyAlreadyActive : null,
+        action: alreadyActive
+            ? BullStackAction(
+                label: context.loc.doneButton,
+                onPressed: () => onEvent(const AutoBuyDonePressed()),
+              )
+            : BullStackAction(
+                label: context.loc.autoBuyTurnOn,
+                onPressed: () => onEvent(const AutoBuyActivatePressed()),
+              ),
       ),
     ),
-    AutoBuyActivating(:final wallets, :final confirm) => _AutoBuyView(
-      title: (context) => context.loc.autoBuyConfirmTitle,
-      onEvent: onEvent,
-      body: _ReviewStep(
-        wallets: wallets,
-        viewer: host.addressViewer,
-        footer: (context) => switch (confirm) {
+    AutoBuyActivating(:final wallets, :final confirm) => Builder(
+      builder: (context) {
+        final turnOn = BullStackAction(
+          label: context.loc.autoBuyTurnOn,
+          onPressed: () => onEvent(const AutoBuyActivatePressed()),
+        );
+        final retry = BullStackAction(
+          label: context.loc.retry,
+          onPressed: () => onEvent(const AutoBuyRetryPressed()),
+        );
+        final waiting = BullStackAction(
+          label: context.loc.autoBuyTurnOn,
+          onPressed: null,
+        );
+        return switch (confirm) {
           ConfirmConfirming() ||
           ConfirmConfirmed() ||
           ConfirmSessionEnded() ||
-          ConfirmLeft() => [
-            const BullShimmerLine(height: 52, padding: EdgeInsets.zero),
-          ],
-          ConfirmVerifying() => [
-            Text(context.loc.exchangeStepVerifying),
-            const Gap(BullSpacing.md),
-            const BullShimmerLine(height: 52, padding: EdgeInsets.zero),
-          ],
-          ConfirmWriteRefused(:final refusal) => [
-            _error(context, refusal.toTranslated(context)),
-            BullButton.primary(
-              label: context.loc.retry,
-              onPressed: () => onEvent(const AutoBuyRetryPressed()),
-            ),
-          ],
-          ConfirmFailed(:final problem) => [
-            _error(context, switch (problem) {
+          ConfirmLeft() => _ReviewStep(
+            wallets: wallets,
+            onEvent: onEvent,
+            busy: true,
+            action: waiting,
+          ),
+          ConfirmVerifying() => _ReviewStep(
+            wallets: wallets,
+            onEvent: onEvent,
+            busy: true,
+            notice: context.loc.exchangeStepVerifying,
+            action: waiting,
+          ),
+          ConfirmWriteRefused(:final refusal) => _ReviewStep(
+            wallets: wallets,
+            onEvent: onEvent,
+            problem: refusal.toTranslated(context),
+            action: retry,
+          ),
+          ConfirmFailed(:final problem) => _ReviewStep(
+            wallets: wallets,
+            onEvent: onEvent,
+            problem: switch (problem) {
               WriteProblemNotApplied() => context.loc.autoBuyUpdateError,
               WriteProblemRefused() ||
               WriteProblemNotSent() => problem.toTranslated(context),
-            }),
-            BullButton.primary(
-              label: context.loc.autoBuyActivate,
-              onPressed: () => onEvent(const AutoBuyActivatePressed()),
-            ),
-          ],
-          ConfirmUnverified(:final problem) => [
-            _error(
-              context,
-              '${context.loc.exchangeStepUnverified}\n'
-              '${problem.toTranslated(context)}',
-            ),
-            BullButton.primary(
+            },
+            action: turnOn,
+          ),
+          ConfirmUnverified(:final problem) => _ReviewStep(
+            wallets: wallets,
+            onEvent: onEvent,
+            problem:
+                '${context.loc.exchangeStepUnverified}\n'
+                '${problem.toTranslated(context)}',
+            action: BullStackAction(
               label: context.loc.exchangeStepCheckAgain,
               onPressed: () => onEvent(const AutoBuyRetryPressed()),
             ),
-          ],
-        },
-      ),
+          ),
+        };
+      },
     ),
     AutoBuySessionEnded() => status(
       message: (context) => context.loc.exchangeFlowSessionEnded,
@@ -249,11 +263,6 @@ Widget autoBuyPageFor(
   };
 }
 
-Widget _error(BuildContext context, String text) => Padding(
-  padding: const EdgeInsets.only(bottom: BullSpacing.md),
-  child: Text(text, style: TextStyle(color: context.appColors.error)),
-);
-
 class _AutoBuyView extends StatelessWidget {
   const _AutoBuyView({
     required this.title,
@@ -266,19 +275,26 @@ class _AutoBuyView extends StatelessWidget {
   final Widget body;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(title(context)),
-      leading: IconButton(
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () => onEvent(const AutoBuyBackPressed()),
+  Widget build(BuildContext context) => BullScaffold(
+    backgroundColor: context.bull.background,
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullTopBar(
+            title: title(context),
+            onBack: () => onEvent(const AutoBuyBackPressed()),
+          ),
+          Expanded(child: body),
+        ],
       ),
     ),
-    body: body,
   );
 }
 
+/// Prototype `ex-autobuy`: what auto-buy does, as three steps, the rate
+/// caveat, then the terms and Get started.
 class _IntroStep extends StatelessWidget {
   const _IntroStep({
     required this.restricted,
@@ -291,152 +307,156 @@ class _IntroStep extends StatelessWidget {
   final void Function(AutoBuyFlowEvent event) onEvent;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(BullSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
+  Widget build(BuildContext context) => BullPageShell(
+    title: context.loc.autoBuyTitle,
+    onBack: () => onEvent(const AutoBuyBackPressed()),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
             context.loc.autoBuyDescription,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+            style: context.bullType.pageTitle,
           ),
-          const Gap(BullSpacing.md),
-          BullBorderedTile(
-            padding: const EdgeInsets.all(BullSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.loc.autoBuyHowItWorks,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Gap(BullSpacing.sm),
-                _Bullet(text: context.loc.autoBuyConnectWallet),
-                const Gap(BullSpacing.xs),
-                _Bullet(text: context.loc.autoBuyPurchaseCreated),
-                const Gap(BullSpacing.xs),
-                _Bullet(text: context.loc.autoBuyBitcoinSent),
-              ],
+        ),
+        const Gap(BullSpacing.xl),
+        BullSteps(
+          steps: [
+            BullStep(
+              context.loc.autoBuyStepDeposit,
+              caption: context.loc.autoBuyStepDepositCaption,
             ),
-          ),
-          const Gap(BullSpacing.md),
-          Text(
-            context.loc.autoBuyRiskDisclaimer,
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.appColors.textMuted),
-          ),
-          const Gap(BullSpacing.xs),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              link: true,
-              child: TextButton(
-                onPressed: () =>
-                    launchUrl(terms, mode: LaunchMode.inAppBrowserView),
-                child: Text(
-                  context.loc.settingsTermsOfServiceTitle,
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(
-                        color: context.appColors.primary,
-                        decoration: TextDecoration.underline,
-                        decorationColor: context.appColors.primary,
-                      ),
-                ),
-              ),
+            BullStep(
+              context.loc.autoBuyStepBuy,
+              caption: context.loc.autoBuyStepBuyCaption,
             ),
-          ),
-          const Gap(BullSpacing.lg),
-          if (restricted)
-            BullInfoCard(
-              title: context.loc.fundExchangeRestrictedTitle,
-              description: context.loc.fundExchangeRestrictedMessage,
-              bgColor: context.appColors.error.withValues(alpha: 0.1),
-              tagColor: context.appColors.error,
-            )
-          else
-            BullButton.primary(
-              label: context.loc.autoBuyGetStarted,
-              onPressed: () => onEvent(const AutoBuyGetStartedPressed()),
+            BullStep(
+              context.loc.autoBuyStepSend,
+              caption: context.loc.autoBuyStepSendCaption,
             ),
-        ],
-      ),
+          ],
+        ),
+        const Gap(BullSpacing.md),
+        Text(
+          context.loc.autoBuyRiskDisclaimer,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
+          ),
+        ),
+      ],
+    ),
+    footer: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExchangeAcceptTerms(
+          sentence: context.loc.autoBuyAcceptTerms,
+          onTap: () => launchUrl(terms, mode: LaunchMode.inAppBrowserView),
+        ),
+        const Gap(BullSpacing.xs),
+        // Prototype `.note`: a red line on the left, no fill.
+        if (restricted)
+          BullNotice(
+            title: context.loc.fundExchangeRestrictedTitle,
+            body: context.loc.fundExchangeRestrictedMessage,
+            tone: BullNoticeTone.error,
+          )
+        else
+          BullButton.primary(
+            uppercase: true,
+            label: context.loc.autoBuyGetStarted,
+            onPressed: () => onEvent(const AutoBuyGetStartedPressed()),
+          ),
+      ],
     ),
   );
 }
 
-class _Bullet extends StatelessWidget {
-  const _Bullet({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('•', style: context.bullType.body),
-      const Gap(BullSpacing.xs),
-      Expanded(child: Text(text, style: context.bullType.body)),
-    ],
-  );
-}
-
+/// Prototype `ex-autobuy-review`: when it buys and where the bitcoin goes,
+/// a way back to the default wallets, then Turn on.
 class _ReviewStep extends StatelessWidget {
   const _ReviewStep({
     required this.wallets,
-    required this.viewer,
-    required this.footer,
+    required this.onEvent,
+    required this.action,
+    this.busy = false,
+    this.notice,
+    this.problem,
   });
 
   final DefaultWallets wallets;
-  final Widget Function(BuildContext, String) viewer;
-  final List<Widget> Function(BuildContext) footer;
+  final void Function(AutoBuyFlowEvent event) onEvent;
+  final BullStackAction action;
+  final bool busy;
+  final String? notice;
+  final String? problem;
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String label, String address) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(),
-        const Gap(BullSpacing.xs),
-        Text(label, style: context.bullType.caption),
-        const Gap(BullSpacing.xs),
-        viewer(context, address),
-        const Gap(BullSpacing.xs),
-      ],
-    );
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(BullSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(context.loc.autoBuyInfoMessage, style: context.bullType.body),
-            const Gap(BullSpacing.lg),
-            if (wallets.bitcoinAddress.isNotEmpty)
-              row(
-                context.loc.exchangeBitcoinWalletsBitcoinAddressLabel,
-                wallets.bitcoinAddress,
-              ),
-            if (wallets.lightningAddress.isNotEmpty)
-              row(
-                context.loc.exchangeBitcoinWalletsLightningAddressLabel,
-                wallets.lightningAddress,
-              ),
-            if (wallets.liquidAddress.isNotEmpty)
-              row(
-                context.loc.exchangeBitcoinWalletsLiquidAddressLabel,
-                wallets.liquidAddress,
-              ),
-            const Gap(BullSpacing.lg),
-            ...footer(context),
-          ],
+    final notice = this.notice;
+    final problem = this.problem;
+    // Prototype rows: Send to "Bitcoin · default", then its address, for
+    // each default wallet that is set.
+    List<BullDetailsTableItem> wallet(String rail, String address) => [
+      BullDetailsTableItem(
+        label: context.loc.exchangeSendTo,
+        displayValue: context.loc.autoBuyRailDefault(rail),
+        mutedLabel: true,
+      ),
+      BullDetailsTableItem(
+        label: context.loc.autoBuyAddress,
+        displayValue: bullShortIdentifier(address),
+        copyValue: address,
+        copiedMessage: context.loc.copiedToClipboard,
+        mutedLabel: true,
+      ),
+    ];
+    return ExchangeReviewPage(
+      title: context.loc.autoBuyTitle,
+      onBack: () => onEvent(const AutoBuyBackPressed()),
+      busy: busy,
+      hero: Semantics(
+        header: true,
+        child: Text(
+          context.loc.autoBuyReadyTitle,
+          style: context.bullType.pageTitle,
         ),
       ),
+      rows: [
+        BullDetailsTableItem(
+          label: context.loc.autoBuyWhen,
+          displayValue: context.loc.autoBuyEveryDeposit,
+          mutedLabel: true,
+        ),
+        if (wallets.bitcoinAddress.isNotEmpty)
+          ...wallet(
+            context.loc.dcaConfirmNetworkBitcoin,
+            wallets.bitcoinAddress,
+          ),
+        if (wallets.lightningAddress.isNotEmpty)
+          ...wallet(
+            context.loc.dcaConfirmNetworkLightning,
+            wallets.lightningAddress,
+          ),
+        if (wallets.liquidAddress.isNotEmpty)
+          ...wallet(context.loc.dcaConfirmNetworkLiquid, wallets.liquidAddress),
+      ],
+      below: [
+        if (!busy)
+          Center(
+            child: BullTextLink(
+              text: context.loc.dcaManageDefaultWallets,
+              bold: true,
+              uppercase: true,
+              textAlign: TextAlign.center,
+              onTap: () => onEvent(const AutoBuyBackPressed()),
+            ),
+          ),
+        if (notice != null) Text(notice, textAlign: TextAlign.center),
+        if (problem != null) ExchangeAmountProblem(problem),
+      ],
+      action: action,
     );
   }
 }

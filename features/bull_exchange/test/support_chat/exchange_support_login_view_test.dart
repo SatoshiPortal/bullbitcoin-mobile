@@ -5,6 +5,9 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/button_finder.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
 
@@ -71,7 +74,7 @@ void main() {
       },
     );
     expect(receivedDraft, isNull);
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(buttonLabeled('Sign in'));
     await tester.pumpAndSettle();
     expect(receivedDraft, same(draft));
   });
@@ -83,7 +86,7 @@ void main() {
       enable: () async => fail('unexpected activation'),
       onLogin: (_) => fail('unexpected navigation'),
     );
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(buttonLabeled('Sign in'), findsOneWidget);
   });
   testWidgets('activation failure stays on support and shows an error', (
     tester,
@@ -97,11 +100,25 @@ void main() {
       },
       onLogin: (_) => fail('unexpected navigation'),
     );
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(buttonLabeled('Sign in'));
     await tester.pump();
     expect(find.text('Network unavailable'), findsOneWidget);
     expect(enableCalls, 1);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('signed out, support explains the account and offers sign in', (
+    tester,
+  ) async {
+    await _pumpLogin(
+      tester,
+      enable: () async => fail('unexpected activation'),
+      onLogin: (_) => fail('unexpected authentication'),
+    );
+
+    expect(find.text('Talk to a human'), findsOneWidget);
+    expect(buttonLabeled('Sign in'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 }

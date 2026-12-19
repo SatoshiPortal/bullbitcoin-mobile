@@ -302,5 +302,12 @@
   "importWatchOnlyErrorNoWalletSelected": "Նախ փակցրեք կամ սկանավորեք հանրային բանալին կամ դեսկրիպտորը։",
   "importWatchOnlyPasteHint": "Փակցրեք xpub, ypub, zpub կամ դեսկրիպտոր",
   "importWatchOnlyScanQR": "Սկանավորել QR",
-  "importWatchOnlyTitle": "Ներմուծել միայն-դիտում"
+  "importWatchOnlyTitle": "Ներմուծել միայն-դիտում",
+  "buyAccelerateTitle": "Արագացնել",
+  "buyAccelerateMessage": "Քո վճարումը սպասում է հաջորդ անվճար խմբաքանակին։ Վճարիր ցանցի վճարը՝ այն հիմա ուղարկելու համար։",
+  "exchangeAccountTitle": "Բորսայի հաշիվ",
+  "exchangeDefaultWalletNotSet": "Սահմանված չէ",
+  "exchangeDefaultWalletAdd": "Ավելացնել",
+  "exchangeLandingCreateAccount": "Ստեղծել հաշիվ",
+  "exchangeKycRetry": "Կրկին փորձել"
 }

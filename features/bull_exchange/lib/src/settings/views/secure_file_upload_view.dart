@@ -13,6 +13,8 @@ class SecureFileUploadView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
     return BlocListener<SecureUploadBloc, SecureUploadState>(
       listenWhen: (previous, current) =>
           previous is! UploadDone && current is UploadDone,
@@ -20,29 +22,31 @@ class SecureFileUploadView extends StatelessWidget {
         context,
         message: context.loc.exchangeFileUploadSuccess,
       ),
-      child: BullScaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-          automaticallyImplyLeading: false,
-          flexibleSpace: BullTopBar(
-            title: context.loc.exchangeFileUploadTitle,
-            onBack: () => context.pop(),
-          ),
-        ),
-        body: const SafeArea(
-          child: Column(
-            children: [
-              _UploadProgress(),
-              Padding(
-                padding: EdgeInsets.all(BullSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [_ErrorMessage(), _UploadOptionCard()],
-                ),
+      child: BullPageShell(
+        title: context.loc.exchangeFileUploadTitle,
+        onBack: () => context.pop(),
+        progress: const _UploadProgress(),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Gap(BullSpacing.sm),
+            Semantics(
+              header: true,
+              child: Text(
+                context.loc.exchangeFileUploadDocumentTitle,
+                style: type.pageTitle.copyWith(color: colors.text),
               ),
-            ],
-          ),
+            ),
+            const Gap(BullSpacing.sm),
+            Text(
+              context.loc.exchangeFileUploadInstructions,
+              style: type.body.copyWith(color: colors.textMuted),
+            ),
+            const Gap(BullSpacing.lg),
+            const _UploadStatusRow(),
+          ],
         ),
+        footer: const _UploadFooter(),
       ),
     );
   }
@@ -66,12 +70,77 @@ class _UploadProgress extends StatelessWidget {
   }
 }
 
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage();
+SecureUploadStatus? _statusOf(SecureUploadState state) => switch (state) {
+  UploadStatusLoading() || UploadDone() || UploadStatusFailed() => null,
+  UploadReady(:final status) || UploadBlocked(:final status) => status,
+  UploadPicking(:final account) ||
+  UploadSending(:final account) => secureUploadStatusOf(account.status),
+};
+
+/// The document on file and where review stands, as a dot and a word.
+class _UploadStatusRow extends StatelessWidget {
+  const _UploadStatusRow();
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<SecureUploadBloc>().state;
+    final status = _statusOf(context.watch<SecureUploadBloc>().state);
+    final loc = context.loc;
+    final (label, tone) = switch (status) {
+      null || SecureUploadStatus.upload => (null, BullStatusTone.neutral),
+      SecureUploadStatus.inReview => (
+        loc.exchangeFileUploadStatusInReview,
+        BullStatusTone.warning,
+      ),
+      SecureUploadStatus.accepted => (
+        loc.exchangeFileUploadStatusAccepted,
+        BullStatusTone.success,
+      ),
+      SecureUploadStatus.rejected => (
+        loc.exchangeFileUploadStatusRejectedBadge,
+        BullStatusTone.error,
+      ),
+      SecureUploadStatus.unknown => (
+        loc.exchangeFileUploadStatusUnknown,
+        BullStatusTone.neutral,
+      ),
+    };
+    if (label == null) return const SizedBox.shrink();
+    return BullListGroup(
+      children: [
+        BullListRow(
+          icon: Icons.description_outlined,
+          title: loc.exchangeFileUploadTitle,
+          trailing: MergeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BullStatusDot(tone: tone),
+                const Gap(BullSpacing.xs),
+                Text(
+                  label,
+                  style: context.bullType.caption.copyWith(
+                    color: tone.textColor(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The failure in red over the upload button, which is offered only while
+/// the exchange accepts a new document.
+class _UploadFooter extends StatelessWidget {
+  const _UploadFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.watch<SecureUploadBloc>();
+    final state = bloc.state;
     final (failure, event) = switch (state) {
       UploadStatusFailed(:final failure) => (
         failure,
@@ -88,330 +157,41 @@ class _ErrorMessage extends StatelessWidget {
       UploadSending() ||
       UploadDone() => (null, null),
     };
-
-    if (failure == null || event == null) return const SizedBox.shrink();
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: BullSpacing.md),
-      padding: const EdgeInsets.all(BullSpacing.sm),
-      decoration: BoxDecoration(
-        color: context.bull.error.withAlpha(26),
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-        border: Border.all(color: context.bull.error),
-      ),
-      child: Row(
-        children: [
-          BullIcon(BullIcons.errorOutline, color: context.bull.error, size: 20),
-          const Gap(BullSpacing.xs),
-          Expanded(
-            child: BullText(
-              failure.toTranslated(context),
-              style: context.bullType.label
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(color: context.bull.error),
-            ),
-          ),
-          IconButton(
-            icon: BullIcon(
-              event is UploadRetryPressed ? BullIcons.sync : BullIcons.close,
-              color: context.bull.error,
-              size: 18,
-            ),
-            tooltip: event is UploadRetryPressed ? context.loc.retry : null,
-            onPressed: () => context.read<SecureUploadBloc>().add(event),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UploadOptionCard extends StatelessWidget {
-  const _UploadOptionCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<SecureUploadBloc>().state;
-    final (status, isUploading) = switch (state) {
-      UploadStatusLoading() ||
-      UploadDone() ||
-      UploadStatusFailed() => (null, false),
-      UploadReady(:final status) => (status, false),
-      UploadBlocked(:final status) => (status, false),
-      UploadPicking(:final account) || UploadSending(:final account) => (
-        secureUploadStatusOf(account.status),
-        true,
-      ),
-    };
-    void upload() =>
-        context.read<SecureUploadBloc>().add(const UploadPressed());
-
-    final shouldIgnore = state is! UploadReady;
-
-    return IgnorePointer(
-      ignoring: shouldIgnore,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: shouldIgnore ? 0.5 : 1.0,
-        child: Container(
-          padding: const EdgeInsets.all(BullSpacing.md),
-          decoration: BoxDecoration(
-            color: context.bull.surface,
-            border: Border.all(
-              color: context.bull.outline.withValues(alpha: 0.3),
-            ),
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        BullText(
-                          context.loc.exchangeFileUploadDocumentTitle,
-                          style: context.bullType.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: context.bull.onSurface,
-                          ),
-                        ),
-                        const Gap(BullSpacing.xs),
-                        BullText(
-                          context.loc.exchangeFileUploadInstructions,
-                          style: context.bullType.label
-                              .copyWith(fontWeight: FontWeight.w400)
-                              .copyWith(color: context.bull.textMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (status != null &&
-                      status != SecureUploadStatus.rejected) ...[
-                    const Gap(BullSpacing.md),
-                    _UploadStatusButton(
-                      status: status,
-                      isUploading: isUploading,
-                      onPressed: upload,
-                    ),
-                  ],
-                ],
-              ),
-              if (status == SecureUploadStatus.rejected) ...[
-                const Gap(BullSpacing.sm),
-                _RejectedStatusWithReupload(
-                  isUploading: isUploading,
-                  onPressed: upload,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UploadStatusButton extends StatelessWidget {
-  const _UploadStatusButton({
-    required this.status,
-    required this.isUploading,
-    required this.onPressed,
-  });
-
-  final SecureUploadStatus status;
-  final bool isUploading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    switch (status) {
-      case SecureUploadStatus.upload:
-        return InkWell(
-          onTap: isUploading ? null : onPressed,
-          borderRadius: BorderRadius.circular(context.bullShapes.button),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BullSpacing.sm,
-              vertical: BullSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.bullShapes.button),
-              color: context.bull.surfaceContainerHighest,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.upload_file,
-                  size: 20,
-                  color: context.bull.onSurface,
-                ),
-                const Gap(BullSpacing.xxs),
-                BullText(
-                  context.loc.exchangeFileUploadButton,
-                  style: context.bullType.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.bull.onSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-
-      case SecureUploadStatus.inReview:
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BullSpacing.sm,
-            vertical: BullSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.bullShapes.badge),
-            border: Border.all(
-              color: context.bull.warning.withValues(alpha: 0.6),
-              width: 1.5,
-            ),
-          ),
-          child: BullText(
-            context.loc.exchangeFileUploadStatusInReview,
-            style: context.bullType.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.bull.warning,
-            ),
-          ),
-        );
-
-      case SecureUploadStatus.accepted:
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BullSpacing.sm,
-            vertical: BullSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: context.bull.success.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(context.bullShapes.badge),
-          ),
-          child: BullText(
-            context.loc.exchangeFileUploadStatusAccepted,
-            style: context.bullType.caption.copyWith(
-              color: context.bull.success,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
-
-      case SecureUploadStatus.rejected:
-        return const SizedBox.shrink();
-
-      case SecureUploadStatus.unknown:
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BullSpacing.sm,
-            vertical: BullSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.bullShapes.badge),
-            border: Border.all(
-              color: context.bull.outline.withValues(alpha: 0.6),
-              width: 1.5,
-            ),
-          ),
-          child: BullText(
-            context.loc.exchangeFileUploadStatusUnknown,
-            style: context.bullType.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.bull.onSurface,
-            ),
-          ),
-        );
-    }
-  }
-}
-
-class _RejectedStatusWithReupload extends StatelessWidget {
-  const _RejectedStatusWithReupload({
-    required this.isUploading,
-    required this.onPressed,
-  });
-
-  final bool isUploading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
+    final status = _statusOf(state);
+    final offered =
+        status == SecureUploadStatus.upload ||
+        status == SecureUploadStatus.rejected;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BullSpacing.xs,
-            vertical: BullSpacing.xxs,
-          ),
-          decoration: BoxDecoration(
-            color: context.bull.error.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(context.bullShapes.badge),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              BullIcon(
-                BullIcons.errorOutline,
-                size: 14,
-                color: context.bull.error,
-              ),
-              const Gap(BullSpacing.xxs),
-              BullText(
-                context.loc.exchangeFileUploadStatusRejectedBadge,
-                style: context.bullType.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: context.bull.error,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        InkWell(
-          onTap: isUploading ? null : onPressed,
-          borderRadius: BorderRadius.circular(context.bullShapes.button),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BullSpacing.md,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.bullShapes.button),
-              color: context.bull.surfaceContainerHighest,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.upload_file,
-                  size: 20,
-                  color: context.bull.onSurface,
-                ),
-                const Gap(BullSpacing.xs),
-                BullText(
-                  context.loc.exchangeFileUploadTapToReupload,
-                  style: context.bullType.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.bull.onSurface,
-                  ),
-                ),
-              ],
+        if (failure != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              failure.toTranslated(context),
+              textAlign: TextAlign.center,
+              style: context.bullType.body.copyWith(color: context.bull.error),
             ),
           ),
-        ),
+          const Gap(BullSpacing.sm),
+        ],
+        if (event is UploadRetryPressed)
+          BullButton.secondary(
+            label: context.loc.retry,
+            onPressed: () => bloc.add(event),
+          )
+        else if (offered)
+          BullButton.primary(
+            label: status == SecureUploadStatus.rejected
+                ? context.loc.exchangeFileUploadTapToReupload
+                : context.loc.exchangeFileUploadButton,
+            iconData: Icons.upload_file,
+            uppercase: true,
+            onPressed: state is UploadReady
+                ? () => bloc.add(const UploadPressed())
+                : null,
+          ),
       ],
     );
   }

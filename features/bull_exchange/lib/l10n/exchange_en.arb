@@ -84,6 +84,10 @@
   "@exchangeBitcoinWalletsTitle": {
     "description": "Title for the default Bitcoin wallets section in exchange"
   },
+  "exchangeDefaultWalletDelete": "Delete this address",
+  "@exchangeDefaultWalletDelete": {
+    "description": "Default wallet edit screen: removes the saved address"
+  },
   "exchangeErrorNetwork": "Check your internet connection and try again.",
   "@exchangeErrorNetwork": {
     "description": "Shown when the exchange API could not be reached or timed out. Same wording as recipientsErrorNetwork."
@@ -221,66 +225,30 @@
       }
     }
   },
-  "exchangeStatisticsAveragePrice": "Average Price",
-  "@exchangeStatisticsAveragePrice": {
-    "description": "Label for average price statistic"
+  "exchangeStatisticsAverage": "avg {price}",
+  "@exchangeStatisticsAverage": {
+    "description": "Short average price caption beside a currency's trade count in statistics",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
   },
   "exchangeStatisticsBillerStats": "Biller Statistics",
   "@exchangeStatisticsBillerStats": {
     "description": "Title for biller statistics section"
   },
-  "exchangeStatisticsBuyAvgPriceDesc": "Average price paid per bitcoin when buying",
-  "@exchangeStatisticsBuyAvgPriceDesc": {
-    "description": "Description for buy average price statistic"
-  },
-  "exchangeStatisticsBuySellRatio": "Buy/Sell Ratio",
-  "@exchangeStatisticsBuySellRatio": {
-    "description": "Label for buy/sell ratio statistic"
-  },
   "exchangeStatisticsBuySellRatioDesc": "Percentage of total volume from buying vs selling",
   "@exchangeStatisticsBuySellRatioDesc": {
     "description": "Description for buy/sell ratio statistic"
-  },
-  "exchangeStatisticsBuyStats": "Buy Statistics",
-  "@exchangeStatisticsBuyStats": {
-    "description": "Title for buy statistics section"
-  },
-  "exchangeStatisticsBuyTradeCountDesc": "Number of bitcoin purchase transactions",
-  "@exchangeStatisticsBuyTradeCountDesc": {
-    "description": "Description for buy trade count statistic"
   },
   "exchangeStatisticsBuyVolumeDesc": "Total amount spent buying bitcoin",
   "@exchangeStatisticsBuyVolumeDesc": {
     "description": "Description for buy volume statistic"
   },
-  "exchangeStatisticsCurrency": "Currency: {currency}",
-  "@exchangeStatisticsCurrency": {
-    "description": "Label showing currency for biller stats",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "exchangeStatisticsNoData": "No statistics available",
   "@exchangeStatisticsNoData": {
     "description": "Message when no statistics are available"
-  },
-  "exchangeStatisticsOrderStats": "Order Statistics",
-  "@exchangeStatisticsOrderStats": {
-    "description": "Title for order statistics section"
-  },
-  "exchangeStatisticsSellAvgPriceDesc": "Average price received per bitcoin when selling",
-  "@exchangeStatisticsSellAvgPriceDesc": {
-    "description": "Description for sell average price statistic"
-  },
-  "exchangeStatisticsSellStats": "Sell Statistics",
-  "@exchangeStatisticsSellStats": {
-    "description": "Title for sell statistics section"
-  },
-  "exchangeStatisticsSellTradeCountDesc": "Number of bitcoin sell transactions",
-  "@exchangeStatisticsSellTradeCountDesc": {
-    "description": "Description for sell trade count statistic"
   },
   "exchangeStatisticsSellVolumeDesc": "Total amount received from selling bitcoin",
   "@exchangeStatisticsSellVolumeDesc": {
@@ -290,33 +258,9 @@
   "@exchangeStatisticsTitle": {
     "description": "Title for the statistics screen"
   },
-  "exchangeStatisticsTotalAmount": "Total Amount",
-  "@exchangeStatisticsTotalAmount": {
-    "description": "Label for total amount statistic"
-  },
   "exchangeStatisticsTotalVolume": "Total Trading Volume",
   "@exchangeStatisticsTotalVolume": {
     "description": "Label for total trading volume statistic"
-  },
-  "exchangeStatisticsTotalVolumeDesc": "Combined buy and sell volumes in fiat currencies",
-  "@exchangeStatisticsTotalVolumeDesc": {
-    "description": "Description for total trading volume statistic"
-  },
-  "exchangeStatisticsTradeCount": "Trade Count",
-  "@exchangeStatisticsTradeCount": {
-    "description": "Label for trade count statistic"
-  },
-  "exchangeStatisticsTradeCountByCurrency": "{count, plural, =1{1 trade ({currency})} other{{count} trades ({currency})}}",
-  "@exchangeStatisticsTradeCountByCurrency": {
-    "description": "Number of trades in one fiat currency on the exchange statistics screen",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "exchangeStatisticsTradeCountValue": "{count, plural, =1{1 trade} other{{count} trades}}",
   "@exchangeStatisticsTradeCountValue": {
@@ -327,21 +271,9 @@
       }
     }
   },
-  "exchangeStatisticsVolume": "Volume",
-  "@exchangeStatisticsVolume": {
-    "description": "Label for volume statistic"
-  },
-  "exchangeSupportChatAttachFileTooltip": "Attach a file",
-  "@exchangeSupportChatAttachFileTooltip": {
-    "description": "Accessible tooltip for the support chat file attachment button."
-  },
   "exchangeSupportChatAttachLogsFailed": "Failed to attach logs. Please try again.",
   "@exchangeSupportChatAttachLogsFailed": {
     "description": "Snackbar shown when attaching log files to a support chat message fails."
-  },
-  "exchangeSupportChatAttachLogsTooltip": "Attach logs",
-  "@exchangeSupportChatAttachLogsTooltip": {
-    "description": "Accessible tooltip for the support chat log attachment button."
   },
   "exchangeSupportChatAttachmentImage": "Image",
   "@exchangeSupportChatAttachmentImage": {
@@ -486,18 +418,6 @@
   "exchangeAccessExpiring": "Your session expired. Signing you out on this device.",
   "@exchangeAccessExpiring": {
     "description": "Exchange access settings while an expired session is being signed out (INT-15)"
-  },
-  "fundExchangeTitle": "Funding",
-  "@fundExchangeTitle": {
-    "description": "AppBar title for funding screen"
-  },
-  "fundExchangeAccountTitle": "Fund your account",
-  "@fundExchangeAccountTitle": {
-    "description": "Main title on the fund exchange account screen"
-  },
-  "fundExchangeAccountSubtitle": "Select your country and payment method",
-  "@fundExchangeAccountSubtitle": {
-    "description": "Subtitle on fund exchange account screen prompting user to select country and payment method"
   },
   "fundExchangeRestrictedTitle": "Funding unavailable",
   "@fundExchangeRestrictedTitle": {
@@ -726,6 +646,10 @@
   "fundExchangeETransferLabelSecretAnswer": "Secret answer",
   "@fundExchangeETransferLabelSecretAnswer": {
     "description": "Label for E-transfer security answer"
+  },
+  "fundExchangeETransferNoCryptoNote": "Don’t write “bitcoin” or “crypto” in the message, or the bank may block it.",
+  "@fundExchangeETransferNoCryptoNote": {
+    "description": "Note under the e-Transfer details: the transfer message must not mention bitcoin or crypto"
   },
   "fundExchangeOnlineBillPaymentTitle": "Online Bill Payment",
   "@fundExchangeOnlineBillPaymentTitle": {
@@ -1171,33 +1095,18 @@
   "@fundExchangeSinpeWarningNoBitcoinDescription": {
     "description": "Warning that including Bitcoin or Crypto in description will block payment"
   },
-  "exchangeCurrencyDropdownTitle": "Select Currency",
-  "@exchangeCurrencyDropdownTitle": {
-    "description": "Title for the currency selection dropdown"
-  },
-  "exchangeCurrencyDropdownValidation": "Please select a currency",
-  "@exchangeCurrencyDropdownValidation": {
-    "description": "Validation message when no currency is selected"
-  },
-  "exchangeAmountInputTitle": "Enter Amount",
-  "@exchangeAmountInputTitle": {
-    "description": "Title for the amount input field"
-  },
-  "exchangeAmountInputValidationEmpty": "Please enter an amount",
-  "@exchangeAmountInputValidationEmpty": {
-    "description": "Validation message when amount field is empty"
-  },
   "exchangeAmountInputValidationInvalid": "Invalid amount",
   "@exchangeAmountInputValidationInvalid": {
     "description": "Validation message when amount is invalid"
   },
-  "exchangeAmountInputValidationZero": "Amount must be greater than zero",
-  "@exchangeAmountInputValidationZero": {
-    "description": "Validation message when amount is zero or negative"
-  },
-  "exchangeAmountInputValidationInsufficient": "Insufficient balance",
-  "@exchangeAmountInputValidationInsufficient": {
-    "description": "Validation message when amount exceeds available balance"
+  "exchangeAmountOverBalance": "More than your balance of {amount}",
+  "@exchangeAmountOverBalance": {
+    "description": "Under the amount when it is more than the fiat balance",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
   "@exchangeBitcoinWalletsBitcoinAddressLabel": {
@@ -1303,73 +1212,108 @@
       }
     }
   },
-  "settingsTermsOfServiceTitle": "Terms of Service",
-  "@settingsTermsOfServiceTitle": {
-    "description": "Title for the terms of service section in the settings menu"
-  },
   "continueButton": "Continue",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "autoBuyTitle": "Auto-Buy",
+  "autoBuyTitle": "Auto-buy",
   "@autoBuyTitle": {
     "description": "Title for the AutoBuy dashboard card and screen"
   },
-  "autoBuyDescription": "Automatically buy bitcoin each time you deposit funds into your account",
+  "autoBuyDescription": "Buy bitcoin every time you deposit",
   "@autoBuyDescription": {
     "description": "Short description of AutoBuy"
   },
-  "autoBuyActivate": "Activate Auto-Buy",
-  "@autoBuyActivate": {
-    "description": "Button label to open the AutoBuy activation flow"
+  "autoBuyStepDeposit": "Deposit money",
+  "@autoBuyStepDeposit": {
+    "description": "Auto-buy flow"
   },
-  "autoBuyDeactivate": "Deactivate Auto-Buy",
-  "@autoBuyDeactivate": {
-    "description": "Button label to deactivate AutoBuy"
+  "autoBuyStepDepositCaption": "By any method you already use",
+  "@autoBuyStepDepositCaption": {
+    "description": "Auto-buy flow"
   },
-  "autoBuyCancelTitle": "Cancel Auto-Buy?",
+  "autoBuyStepBuy": "We buy bitcoin right away",
+  "@autoBuyStepBuy": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyStepBuyCaption": "With the full amount",
+  "@autoBuyStepBuyCaption": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyStepSend": "It goes to your default wallet",
+  "@autoBuyStepSend": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyStepSendCaption": "Bitcoin, Lightning or Liquid",
+  "@autoBuyStepSendCaption": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyAcceptTerms": "By continuing you accept the {terms}.",
+  "@autoBuyAcceptTerms": {
+    "description": "Centered line above Get started on the auto-buy intro; {terms} is the tappable terms link (exchangeTermsLink)",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeTermsLink": "terms",
+  "@exchangeTermsLink": {
+    "description": "The tappable word for the terms of service inside a \"you accept the {terms}\" line"
+  },
+  "autoBuyReadyTitle": "Ready to turn on",
+  "@autoBuyReadyTitle": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyWhen": "When",
+  "@autoBuyWhen": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyEveryDeposit": "Every deposit",
+  "@autoBuyEveryDeposit": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyRailDefault": "{rail} · default",
+  "@autoBuyRailDefault": {
+    "description": "Auto-buy review, Send to row: the network of a default wallet",
+    "placeholders": {
+      "rail": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "autoBuyAddress": "Address",
+  "@autoBuyAddress": {
+    "description": "Auto-buy review: label of the default wallet address row"
+  },
+  "autoBuyTurnOn": "Turn on auto-buy",
+  "@autoBuyTurnOn": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyKeepIt": "Keep it",
+  "@autoBuyKeepIt": {
+    "description": "Auto-buy flow"
+  },
+  "autoBuyCancelTitle": "Turn off auto-buy?",
   "@autoBuyCancelTitle": {
     "description": "Title of the AutoBuy deactivation confirmation dialog"
   },
-  "autoBuyCancelMessage": "You will not automatically buy bitcoin next time you fund your account.",
+  "autoBuyCancelMessage": "New deposits will stay in your balance as cash.",
   "@autoBuyCancelMessage": {
     "description": "Message in the AutoBuy deactivation confirmation dialog"
   },
-  "autoBuyDeactivateConfirm": "Yes, deactivate",
+  "autoBuyDeactivateConfirm": "Turn off",
   "@autoBuyDeactivateConfirm": {
     "description": "Confirmation button for deactivating AutoBuy"
-  },
-  "autoBuyHowItWorks": "How it works",
-  "@autoBuyHowItWorks": {
-    "description": "Heading above the AutoBuy explanation"
-  },
-  "autoBuyConnectWallet": "Connect your Bitcoin, Lightning, or Liquid wallet",
-  "@autoBuyConnectWallet": {
-    "description": "First AutoBuy explanation step"
-  },
-  "autoBuyPurchaseCreated": "A Bitcoin purchase is automatically created each time you fund your Bull Bitcoin account.",
-  "@autoBuyPurchaseCreated": {
-    "description": "Second AutoBuy explanation step"
-  },
-  "autoBuyBitcoinSent": "Bitcoin is sent directly to your own wallet.",
-  "@autoBuyBitcoinSent": {
-    "description": "Third AutoBuy explanation step"
   },
   "autoBuyRiskDisclaimer": "Order execution cannot be guaranteed. Delays or price changes between the deposit and purchase can change the effective rate.",
   "@autoBuyRiskDisclaimer": {
     "description": "Risk notice shown before an AutoBuy is enabled"
   },
-  "autoBuyGetStarted": "Get started with Auto-Buy",
+  "autoBuyGetStarted": "Get started",
   "@autoBuyGetStarted": {
     "description": "Button label to start AutoBuy setup"
-  },
-  "autoBuyConfirmTitle": "Confirm Auto-Buy",
-  "@autoBuyConfirmTitle": {
-    "description": "Title of the AutoBuy confirmation screen"
-  },
-  "autoBuyInfoMessage": "Any amount added to your account will be converted to Bitcoin at the current exchange rate and sent to your wallet.",
-  "@autoBuyInfoMessage": {
-    "description": "Explanation on the AutoBuy confirmation screen"
   },
   "autoBuyUpdateError": "Auto-buy could not be updated. Try again later.",
   "@autoBuyUpdateError": {
@@ -1407,25 +1351,63 @@
   "@exchangeHomeWithdrawButton": {
     "description": "Button label for withdrawing funds from the exchange"
   },
-  "exchangeDcaUnableToGetConfig": "Unable to get DCA configuration",
-  "@exchangeDcaUnableToGetConfig": {
-    "description": "Error message when DCA configuration cannot be retrieved"
+  "exchangeHomeBalanceLabel": "Exchange balance",
+  "@exchangeHomeBalanceLabel": {
+    "description": "Exchange home hero: the label above the balance"
   },
-  "exchangeDcaDeactivateTitle": "Deactivate Recurring Buy",
-  "@exchangeDcaDeactivateTitle": {
-    "description": "Title shown when DCA is active and can be deactivated"
+  "autoBuyHomeCaption": "Buys each time you deposit",
+  "@autoBuyHomeCaption": {
+    "description": "Exchange home: caption under the Auto-buy row"
   },
-  "exchangeDcaActivateTitle": "Activate Recurring Buy",
-  "@exchangeDcaActivateTitle": {
-    "description": "Title shown when DCA is inactive and can be activated"
+  "limitOrdersNoneOpen": "None open",
+  "@limitOrdersNoneOpen": {
+    "description": "Exchange home: caption under Limit orders when none is open"
   },
-  "exchangeDcaHideSettings": "Hide settings",
-  "@exchangeDcaHideSettings": {
-    "description": "Link text to hide DCA settings details"
+  "limitOrdersOpenCount": "{count} open",
+  "@limitOrdersOpenCount": {
+    "description": "Exchange home: caption under Limit orders, how many are open",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "exchangeDcaViewSettings": "View settings",
-  "@exchangeDcaViewSettings": {
-    "description": "Link text to view DCA settings details"
+  "exchangeHomeOpen": "Open",
+  "@exchangeHomeOpen": {
+    "description": "Exchange home: spoken hint on a notice that opens more"
+  },
+  "exchangeDcaHomeCaption": "{amount} {frequency}",
+  "@exchangeDcaHomeCaption": {
+    "description": "Exchange home: caption under Recurring buy, e.g. \"C$50 every week\"",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeAccountUserNumber": "User {number}",
+  "@exchangeAccountUserNumber": {
+    "description": "Exchange account: the user number under the name",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeAccountVerified": "Verified",
+  "@exchangeAccountVerified": {
+    "description": "Exchange account: pill for a fully verified account"
+  },
+  "exchangeLogOut": "Log out",
+  "@exchangeLogOut": {
+    "description": "Exchange account: log out link and its confirm button"
+  },
+  "exchangeLogOutTitle": "Log out of the Exchange?",
+  "@exchangeLogOutTitle": {
+    "description": "Exchange account: log out confirmation title"
   },
   "exchangeDcaCancelDialogTitle": "Cancel Bitcoin Recurring Buy?",
   "@exchangeDcaCancelDialogTitle": {
@@ -1442,64 +1424,6 @@
   "exchangeDcaCancelDialogConfirmButton": "Yes, deactivate",
   "@exchangeDcaCancelDialogConfirmButton": {
     "description": "Button label to confirm DCA deactivation"
-  },
-  "exchangeDcaFrequencyHour": "hour",
-  "@exchangeDcaFrequencyHour": {
-    "description": "DCA frequency unit: hour"
-  },
-  "exchangeDcaFrequencyDay": "day",
-  "@exchangeDcaFrequencyDay": {
-    "description": "DCA frequency unit: day"
-  },
-  "exchangeDcaFrequencyWeek": "week",
-  "@exchangeDcaFrequencyWeek": {
-    "description": "DCA frequency unit: week"
-  },
-  "exchangeDcaFrequencyMonth": "month",
-  "@exchangeDcaFrequencyMonth": {
-    "description": "DCA frequency unit: month"
-  },
-  "exchangeDcaNetworkBitcoin": "Bitcoin Network",
-  "@exchangeDcaNetworkBitcoin": {
-    "description": "DCA network option: Bitcoin"
-  },
-  "exchangeDcaNetworkLightning": "Lightning Network",
-  "@exchangeDcaNetworkLightning": {
-    "description": "DCA network option: Lightning"
-  },
-  "exchangeDcaNetworkLiquid": "Liquid Network",
-  "@exchangeDcaNetworkLiquid": {
-    "description": "DCA network option: Liquid"
-  },
-  "exchangeDcaSummaryMessage": "You are buying {amount} every {frequency} via {network} as long as there are funds in your account.",
-  "@exchangeDcaSummaryMessage": {
-    "description": "Summary message describing the DCA configuration",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "description": "The amount being purchased (e.g., '$100 CAD')"
-      },
-      "frequency": {
-        "type": "String"
-      },
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "exchangeDcaAddressDisplay": "{addressLabel}: {address}",
-  "@exchangeDcaAddressDisplay": {
-    "description": "Format for displaying address label and address",
-    "placeholders": {
-      "addressLabel": {
-        "type": "String",
-        "description": "The address label (e.g., 'Bitcoin address')"
-      },
-      "address": {
-        "type": "String",
-        "description": "The actual address"
-      }
-    }
   },
   "exchangeKycLevelLight": "Light",
   "@exchangeKycLevelLight": {
@@ -1545,25 +1469,29 @@
   "@recipientsScreenTitle": {
     "description": "App bar title for the recipients selection screen."
   },
-  "recipientsScreenSubtitle": "Who are you paying?",
-  "@recipientsScreenSubtitle": {
-    "description": "Subtitle shown on the recipients screen prompting the user to choose a recipient."
+  "recipientsDetailTitle": "Recipient",
+  "@recipientsDetailTitle": {
+    "description": "Title of the screen showing one saved recipient's details"
+  },
+  "recipientsShowDetails": "Recipient details",
+  "@recipientsShowDetails": {
+    "description": "Tooltip of the info button on a recipient row, opening its details"
   },
   "recipientsTabNew": "New Recipient",
   "@recipientsTabNew": {
     "description": "Label for the tab to add a new recipient."
   },
-  "recipientsTabList": "My Fiat Recipients",
-  "@recipientsTabList": {
-    "description": "Label for the tab listing the user's saved fiat recipients."
-  },
   "recipientsPayoutMethod": "Payout method",
   "@recipientsPayoutMethod": {
     "description": "Label for the payout method selector in the new recipient form."
   },
-  "recipientsFilterByJurisdiction": "Filter by Jurisdiction:",
-  "@recipientsFilterByJurisdiction": {
-    "description": "Label above the jurisdiction filter on the recipients list."
+  "recipientsMethod": "Method",
+  "@recipientsMethod": {
+    "description": "Caption of the payout method picker row on the new recipient form"
+  },
+  "recipientsChooseMethod": "Choose a method",
+  "@recipientsChooseMethod": {
+    "description": "Placeholder of the payout method picker before a method is picked"
   },
   "recipientsListEmpty": "No recipients found.",
   "@recipientsListEmpty": {
@@ -1576,6 +1504,10 @@
   "recipientsJurisdictionAll": "All Jurisdictions",
   "@recipientsJurisdictionAll": {
     "description": "Dropdown option to show recipients from all jurisdictions."
+  },
+  "recipientsFilterAll": "All",
+  "@recipientsFilterAll": {
+    "description": "Country filter chip that shows recipients of every country"
   },
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "@recipientsJurisdictionCanada": {
@@ -1729,15 +1661,15 @@
   "@recipientsFieldOwnerNameHint": {
     "description": "Hint text for the account owner name field."
   },
-  "recipientsAccountOwnerQuestion": "Who does this account belong to?",
+  "recipientsAccountOwnerQuestion": "Whose account is it?",
   "@recipientsAccountOwnerQuestion": {
     "description": "Section header asking whose account is being added in recipient forms."
   },
-  "recipientsAccountOwnerMine": "This is my account",
+  "recipientsAccountOwnerMine": "Mine",
   "@recipientsAccountOwnerMine": {
     "description": "Radio option indicating the recipient account belongs to the current user."
   },
-  "recipientsAccountOwnerSomeoneElse": "This is someone else's account",
+  "recipientsAccountOwnerSomeoneElse": "Someone else",
   "@recipientsAccountOwnerSomeoneElse": {
     "description": "Radio option indicating the recipient account belongs to a third party."
   },
@@ -2198,17 +2130,9 @@
   "@withdrawAmountContinue": {
     "description": "Continue button on amount screen"
   },
-  "withdrawConfirmTitle": "Confirm withdrawal",
-  "@withdrawConfirmTitle": {
-    "description": "Title on confirmation screen"
-  },
   "withdrawConfirmRecipientName": "Recipient name",
   "@withdrawConfirmRecipientName": {
     "description": "Field label for recipient name"
-  },
-  "withdrawConfirmAmount": "Amount",
-  "@withdrawConfirmAmount": {
-    "description": "Field label for withdrawal amount"
   },
   "withdrawConfirmButton": "Confirm withdrawal",
   "@withdrawConfirmButton": {
@@ -2258,15 +2182,11 @@
   "@limitOrdersTitle": {
     "description": "Title for the Limit Orders feature"
   },
-  "limitOrdersActiveTitle": "Active limit orders",
-  "@limitOrdersActiveTitle": {
-    "description": "Heading above active Limit Orders"
-  },
-  "limitOrdersCreateNew": "Create new",
+  "limitOrdersCreateNew": "New limit order",
   "@limitOrdersCreateNew": {
     "description": "Action to create another Limit Order"
   },
-  "limitOrdersMaximumActiveHint": "Cancel an active order before creating another one.",
+  "limitOrdersMaximumActiveHint": "Up to five active orders. Cancel one to create another.",
   "@limitOrdersMaximumActiveHint": {
     "description": "Shown when the five-active-Limit-Order cap has been reached"
   },
@@ -2283,17 +2203,13 @@
   "@limitOrdersCancelAll": {
     "description": "Action to cancel all active Limit Orders"
   },
-  "limitOrdersCancelAllTitle": "Cancel all active limit orders?",
+  "limitOrdersCancelAllTitle": "Cancel all active orders?",
   "@limitOrdersCancelAllTitle": {
     "description": "Title of the cancel-all Limit Orders confirmation"
   },
-  "limitOrdersCancelAllMessage": "This is permanent. None of these orders will execute after cancellation.",
+  "limitOrdersCancelAllMessage": "It's permanent: none of them will execute.",
   "@limitOrdersCancelAllMessage": {
     "description": "Warning shown before all active Limit Orders are cancelled"
-  },
-  "limitOrdersDialogConfirm": "Confirm",
-  "@limitOrdersDialogConfirm": {
-    "description": "Confirmation action in Limit Order dialogs"
   },
   "limitOrdersDone": "Done",
   "@limitOrdersDone": {
@@ -2310,10 +2226,6 @@
   "limitOrdersEstimatedBuyPrice": "Estimated buy price",
   "@limitOrdersEstimatedBuyPrice": {
     "description": "Estimated user buy price after spread"
-  },
-  "limitOrderDetailsTitle": "Limit order details",
-  "@limitOrderDetailsTitle": {
-    "description": "Title of the Limit Order details screen"
   },
   "limitOrderDetailsStatus": "Status",
   "@limitOrderDetailsStatus": {
@@ -2335,15 +2247,15 @@
   "@limitOrderDetailsExpires": {
     "description": "Limit Order expiry date label"
   },
-  "limitOrderCancel": "Cancel limit order",
+  "limitOrderCancel": "Cancel order",
   "@limitOrderCancel": {
     "description": "Action to cancel one active Limit Order"
   },
-  "limitOrderCancelTitle": "Cancel this limit order?",
+  "limitOrderCancelTitle": "Cancel this order?",
   "@limitOrderCancelTitle": {
     "description": "Title of the single Limit Order cancellation dialog"
   },
-  "limitOrderCancelMessage": "Cancellation is permanent and this order will no longer execute.",
+  "limitOrderCancelMessage": "It's permanent: the order won't execute.",
   "@limitOrderCancelMessage": {
     "description": "Warning before one Limit Order is cancelled"
   },
@@ -2439,17 +2351,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "buyPaymentMethod": "Payment method",
-  "@buyPaymentMethod": {
-    "description": "Label for payment method dropdown"
-  },
   "buyMax": "Max",
   "@buyMax": {
     "description": "Button to fill maximum amount"
-  },
-  "buySelectWallet": "Select wallet",
-  "@buySelectWallet": {
-    "description": "Label for wallet selection dropdown"
   },
   "buyEnterBitcoinAddress": "Enter bitcoin address",
   "@buyEnterBitcoinAddress": {
@@ -2479,6 +2383,14 @@
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
+  "buyAccelerateHeadline": "Get it faster",
+  "@buyAccelerateHeadline": {
+    "description": "Headline of the accelerate screen"
+  },
+  "buyAcceleratedMessage": "Your bitcoin is on its way. It usually confirms in about 10 minutes.",
+  "@buyAcceleratedMessage": {
+    "description": "Under the headline once the payout has been accelerated"
+  },
   "buyGetConfirmedFaster": "Get it confirmed faster",
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
@@ -2494,10 +2406,6 @@
   "buyNetworkFees": "Network fees",
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
-  },
-  "buyEstimatedFeeValue": "Estimated fee value",
-  "@buyEstimatedFeeValue": {
-    "description": "Label for estimated fee value in fiat"
   },
   "buyNetworkFeeRate": "Network fee rate",
   "@buyNetworkFeeRate": {
@@ -2515,14 +2423,6 @@
   "@buyWaitForFreeWithdrawal": {
     "description": "Button to wait for free (slower) withdrawal"
   },
-  "buyConfirmExpress": "Confirm express",
-  "@buyConfirmExpress": {
-    "description": "Button to confirm express withdrawal"
-  },
-  "buyBitcoinSent": "Bitcoin sent!",
-  "@buyBitcoinSent": {
-    "description": "Success message for accelerated transaction"
-  },
   "buyThatWasFast": "That was fast, wasn't it?",
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
@@ -2535,57 +2435,41 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "dcaSuccessTitle": "Recurring Buy is Active!",
+  "dcaSuccessTitle": "Recurring buy is on",
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSuccessMessageHourly": "You will buy {amount} every hour",
-  "@dcaSuccessMessageHourly": {
-    "description": "Success message for hourly frequency",
+  "dcaSuccessSummary": "{amount} of bitcoin {frequency}, to {network}.",
+  "@dcaSuccessSummary": {
+    "description": "Under the headline once a recurring buy is on, such as \"C$50 of bitcoin every week, to Bitcoin.\"",
     "placeholders": {
       "amount": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "String"
+      },
+      "network": {
         "type": "String"
       }
     }
   },
-  "dcaSuccessMessageDaily": "You will buy {amount} every day",
-  "@dcaSuccessMessageDaily": {
-    "description": "Success message for daily frequency",
+  "dcaFromBalance": "from {balance}",
+  "@dcaFromBalance": {
+    "description": "Under the recurring buy amount: the balance it is paid from, such as \"from CAD balance · C$377.16\"",
     "placeholders": {
-      "amount": {
+      "balance": {
         "type": "String"
       }
     }
   },
-  "dcaSuccessMessageWeekly": "You will buy {amount} every week",
-  "@dcaSuccessMessageWeekly": {
-    "description": "Success message for weekly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
+  "dcaChooseCurrency": "Choose a currency",
+  "@dcaChooseCurrency": {
+    "description": "Accessible name of the currency under the recurring buy amount; tapping it opens the balances"
   },
-  "dcaSuccessMessageMonthly": "You will buy {amount} every month",
-  "@dcaSuccessMessageMonthly": {
-    "description": "Success message for monthly frequency",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaBackToHomeButton": "Back to home",
+  "dcaBackToHomeButton": "Back to exchange",
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
-  },
-  "dcaChooseWalletTitle": "Choose Bitcoin Wallet",
-  "@dcaChooseWalletTitle": {
-    "description": "AppBar title for wallet selection screen"
-  },
-  "dcaWalletSelectionDescription": "Bitcoin purchases will be placed automatically per this schedule.",
-  "@dcaWalletSelectionDescription": {
-    "description": "Explanation text at the top of wallet selection screen"
   },
   "dcaNetworkValidationError": "Please select a network",
   "@dcaNetworkValidationError": {
@@ -2599,27 +2483,19 @@
   "@dcaUseDefaultLightningAddress": {
     "description": "Checkbox label to use default Lightning address"
   },
-  "dcaWalletSelectionContinueButton": "Continue",
+  "dcaWalletSelectionContinueButton": "Next",
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaSelectFrequencyLabel": "Select Frequency",
-  "@dcaSelectFrequencyLabel": {
-    "description": "Label above frequency selection radio buttons"
-  },
-  "dcaSelectWalletTypeLabel": "Select Bitcoin Wallet Type",
-  "@dcaSelectWalletTypeLabel": {
-    "description": "Label above wallet type selection radio buttons"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin (BTC)",
+  "dcaWalletTypeBitcoin": "Bitcoin",
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
-  "dcaWalletTypeLightning": "Lightning Network (LN)",
+  "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
-  "dcaWalletTypeLiquid": "Liquid (LBTC)",
+  "dcaWalletTypeLiquid": "Liquid",
   "@dcaWalletTypeLiquid": {
     "description": "Radio button option for Liquid wallet"
   },
@@ -2651,70 +2527,29 @@
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
   },
-  "dcaSetupScheduleMessage": "Bitcoin purchases will be placed automatically per this schedule.",
-  "@dcaSetupScheduleMessage": {
-    "description": "DCA schedule explanation"
-  },
   "dcaSetupFrequencyError": "Please select a frequency",
   "@dcaSetupFrequencyError": {
     "description": "Frequency validation error"
   },
-  "dcaSetupContinue": "Continue",
+  "dcaSetupContinue": "Next",
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
-  "dcaConfirmTitle": "Confirm Recurring Buy",
-  "@dcaConfirmTitle": {
-    "description": "AppBar title for DCA confirmation screen"
-  },
-  "dcaConfirmAutoMessage": "Buy orders will be placed automatically per these settings. You can disable them anytime.",
-  "@dcaConfirmAutoMessage": {
-    "description": "DCA auto-placement message"
-  },
-  "dcaConfirmFrequency": "Frequency",
-  "@dcaConfirmFrequency": {
-    "description": "Field label for frequency"
-  },
-  "dcaConfirmFrequencyHourly": "Every hour",
+  "dcaConfirmFrequencyHourly": "Hourly",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
   },
-  "dcaConfirmFrequencyDaily": "Every day",
+  "dcaConfirmFrequencyDaily": "Daily",
   "@dcaConfirmFrequencyDaily": {
     "description": "Daily frequency label"
   },
-  "dcaConfirmFrequencyWeekly": "Every week",
+  "dcaConfirmFrequencyWeekly": "Weekly",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
   },
-  "dcaConfirmFrequencyMonthly": "Every month",
+  "dcaConfirmFrequencyMonthly": "Monthly",
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
-  },
-  "dcaConfirmAmount": "Amount",
-  "@dcaConfirmAmount": {
-    "description": "Field label for amount"
-  },
-  "dcaConfirmPaymentMethod": "Payment method",
-  "@dcaConfirmPaymentMethod": {
-    "description": "Field label for payment method"
-  },
-  "dcaConfirmPaymentBalance": "{currency} balance",
-  "@dcaConfirmPaymentBalance": {
-    "description": "Payment method balance format",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "dcaConfirmOrderType": "Order type",
-  "@dcaConfirmOrderType": {
-    "description": "Field label for order type"
-  },
-  "dcaConfirmOrderTypeValue": "Recurring buy",
-  "@dcaConfirmOrderTypeValue": {
-    "description": "Order type value"
   },
   "dcaConfirmNetwork": "Network",
   "@dcaConfirmNetwork": {
@@ -2735,10 +2570,6 @@
   "dcaConfirmLightningAddress": "Lightning address",
   "@dcaConfirmLightningAddress": {
     "description": "Field label for Lightning address"
-  },
-  "dcaConfirmContinue": "Continue",
-  "@dcaConfirmContinue": {
-    "description": "Continue button on DCA confirmation"
   },
   "buyInputTitle": "Buy Bitcoin",
   "@buyInputTitle": {
@@ -2768,10 +2599,6 @@
   "@buyInputFundAccount": {
     "description": "Button to fund account"
   },
-  "buyInputContinue": "Continue",
-  "@buyInputContinue": {
-    "description": "Continue button on buy input"
-  },
   "buyConfirmTitle": "Buy Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -2780,21 +2607,9 @@
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
   },
-  "buyConfirmYouReceive": "You receive",
-  "@buyConfirmYouReceive": {
-    "description": "Field label for receive amount"
-  },
   "buyConfirmBitcoinPrice": "Bitcoin Price",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
-  },
-  "buyConfirmPayoutWallet": "Payout wallet",
-  "@buyConfirmPayoutWallet": {
-    "description": "Field label for the wallet a buy pays out to"
-  },
-  "buyConfirmPayoutMethod": "Payout method",
-  "@buyConfirmPayoutMethod": {
-    "description": "Field label for payout method"
   },
   "buyPayoutMethodLiquid": "L-BTC on Liquid",
   "@buyPayoutMethodLiquid": {
@@ -2860,7 +2675,7 @@
   "@dcaNoDefaultLiquidWallet": {
     "description": "Shown in recurring buy wallet selection when Liquid is chosen and the user's exchange account has no default Liquid wallet."
   },
-  "dcaManageDefaultWallets": "Set default wallets",
+  "dcaManageDefaultWallets": "Change default wallets",
   "@dcaManageDefaultWallets": {
     "description": "Button in recurring buy wallet selection that opens the exchange default wallets editor."
   },
@@ -2912,10 +2727,6 @@
   "@sellWhichWalletQuestion": {
     "description": "Question prompting user to select wallet"
   },
-  "sellFromAnotherWallet": "Sell from another Bitcoin wallet",
-  "@sellFromAnotherWallet": {
-    "description": "Subtitle for external wallet option"
-  },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
@@ -2931,10 +2742,6 @@
   "sellConfirmPayment": "Confirm payment",
   "@sellConfirmPayment": {
     "description": "Screen title for payment confirmation"
-  },
-  "sellPriceWillRefreshIn": "Price will refresh in ",
-  "@sellPriceWillRefreshIn": {
-    "description": "Text before countdown timer for price refresh"
   },
   "sellOrderNumber": "Order number",
   "@sellOrderNumber": {
@@ -2975,10 +2782,6 @@
   "sellPayinAmount": "Pay-in amount",
   "@sellPayinAmount": {
     "description": "Label for amount user pays in"
-  },
-  "sellPayoutAmount": "Payout amount",
-  "@sellPayoutAmount": {
-    "description": "Label for amount user receives"
   },
   "sellExchangeRate": "Exchange rate",
   "@sellExchangeRate": {
@@ -3028,10 +2831,6 @@
   "@sellCopyInvoice": {
     "description": "Button to copy invoice"
   },
-  "sellShowQrCode": "Show QR code",
-  "@sellShowQrCode": {
-    "description": "Button to show QR code"
-  },
   "sellQrCode": "QR Code",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
@@ -3056,9 +2855,22 @@
   "@payTitle": {
     "description": "Screen title for pay feature"
   },
-  "payPaymentDescription": "Payment description",
-  "@payPaymentDescription": {
-    "description": "Label for the payment description on the pay confirmation screen"
+  "payToRecipient": "Pay {name}",
+  "@payToRecipient": {
+    "description": "Title of the pay amount step, naming who is paid",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payMessageOptional": "Message for them (optional)",
+  "@payMessageOptional": {
+    "description": "Hint of the optional payment description sent with a payment"
+  },
+  "payNext": "Next",
+  "@payNext": {
+    "description": "Button that leaves the pay amount step"
   },
   "payRecipientType": "Recipient type",
   "@payRecipientType": {
@@ -3112,17 +2924,9 @@
   "@payDone": {
     "description": "Button to close bottom sheet"
   },
-  "payContinue": "Continue",
-  "@payContinue": {
-    "description": "Button to continue to next step"
-  },
   "payCopyInvoice": "Copy Invoice",
   "@payCopyInvoice": {
     "description": "Button text to copy invoice to clipboard"
-  },
-  "payShowQrCode": "Show QR code",
-  "@payShowQrCode": {
-    "description": "Button to show QR code"
   },
   "payQrCode": "QR Code",
   "@payQrCode": {
@@ -3187,10 +2991,6 @@
         "type": "String"
       }
     }
-  },
-  "payPriceRefreshIn": "Price will refresh in ",
-  "@payPriceRefreshIn": {
-    "description": "Text before countdown timer"
   },
   "payRbfActivated": "Replace-by-fee activated",
   "@payRbfActivated": {
@@ -3272,10 +3072,6 @@
   "@sellPayoutBalance": {
     "description": "EUR Sell payout option matching BBX: credit the user's exchange account balance."
   },
-  "sellPayoutTitle": "Select recipient",
-  "@sellPayoutTitle": {
-    "description": "Title for the EUR Sell payout selection screen, matching BBX Select recipient."
-  },
   "walletSpendAwaitingObservation": "Spending is unavailable until this wallet is synced and has seen its previous payments on the network. Refresh the wallet or use Scan for missing transactions, then try again.",
   "@walletSpendAwaitingObservation": {
     "description": "Bitcoin wallet spend gate. No timeout releases a payment: a sync must see it, or prove it can no longer confirm. A payment no sync ever sees keeps the wallet blocked, so the text promises no end."
@@ -3345,25 +3141,13 @@
   "@limitOrdersIntroBulletExecution": {
     "description": "Limit Order introduction bullet about payout"
   },
-  "limitOrdersTargetTitle": "Choose your target price",
+  "limitOrdersTargetTitle": "Buy when bitcoin drops to",
   "@limitOrdersTargetTitle": {
     "description": "Title of the Limit Order target-price step"
   },
-  "limitOrdersPaymentMethod": "Payment method",
-  "@limitOrdersPaymentMethod": {
-    "description": "Label for the fiat balance used by a Limit Order"
-  },
-  "limitOrdersCurrentPrice": "Current index price",
-  "@limitOrdersCurrentPrice": {
-    "description": "Label for the current Bitcoin index price"
-  },
-  "limitOrdersDiscount": "Discount from current price",
+  "limitOrdersDiscount": "below today's price",
   "@limitOrdersDiscount": {
     "description": "Label for the Limit Order discount percentage"
-  },
-  "limitOrdersAmountTitle": "Set the amount",
-  "@limitOrdersAmountTitle": {
-    "description": "Title of the Limit Order fiat-amount step"
   },
   "limitOrdersAvailableBalance": "Available: {amount}",
   "@limitOrdersAvailableBalance": {
@@ -3373,19 +3157,6 @@
         "type": "String"
       }
     }
-  },
-  "limitOrdersEstimatedBitcoin": "Estimated bitcoin: {amount}",
-  "@limitOrdersEstimatedBitcoin": {
-    "description": "Estimated bitcoin amount for a Limit Order",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "limitOrdersWalletTitle": "Choose a payout wallet",
-  "@limitOrdersWalletTitle": {
-    "description": "Title of the Limit Order wallet-selection step"
   },
   "limitOrdersWalletDescription": "Bitcoin will be sent to this default wallet when the order executes.",
   "@limitOrdersWalletDescription": {
@@ -3407,32 +3178,19 @@
   "@limitOrdersWalletLiquid": {
     "description": "Liquid Limit Order payout option"
   },
-  "limitOrdersConfirmationTitle": "Confirm limit order",
+  "limitOrdersConfirmationTitle": "Limit order",
   "@limitOrdersConfirmationTitle": {
     "description": "Title of the Limit Order confirmation step"
   },
-  "limitOrdersBalancePayment": "{currency} balance",
-  "@limitOrdersBalancePayment": {
-    "description": "Fiat balance used to fund the order",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "limitOrdersTermsNotice": "By confirming, you agree to the Bull Bitcoin terms. The final buy price includes your account spread.",
-  "@limitOrdersTermsNotice": {
-    "description": "Terms and spread notice before creating a Limit Order"
-  },
-  "limitOrdersConfirm": "Confirm",
+  "limitOrdersConfirm": "Place order",
   "@limitOrdersConfirm": {
     "description": "Creates the Limit Order"
   },
-  "limitOrdersCreatedTitle": "Limit order active",
+  "limitOrdersCreatedTitle": "Limit order placed",
   "@limitOrdersCreatedTitle": {
     "description": "Title shown after a Limit Order is created"
   },
-  "limitOrdersCreatedMessage": "Your order will buy {amount} when the index price reaches {price}.",
+  "limitOrdersCreatedMessage": "It buys {amount} of bitcoin when the index price reaches {price}.",
   "@limitOrdersCreatedMessage": {
     "description": "Success summary after creating a Limit Order",
     "placeholders": {
@@ -3444,7 +3202,7 @@
       }
     }
   },
-  "limitOrdersBackToExchange": "Back to Exchange",
+  "limitOrdersBackToExchange": "Back to exchange",
   "@limitOrdersBackToExchange": {
     "description": "Returns from Limit Order success to the Exchange dashboard"
   },
@@ -3491,7 +3249,7 @@
       }
     }
   },
-  "limitOrdersViewOrder": "View order details",
+  "limitOrdersViewOrder": "Order details",
   "@limitOrdersViewOrder": {
     "description": "Opens the created Limit Order details from the success screen"
   },
@@ -3507,42 +3265,6 @@
   "@limitOrdersFundAccount": {
     "description": "Button that opens the fund exchange flow when the user has no balance to create a limit order"
   },
-  "exchangeBrandName": "BULL BITCOIN",
-  "@exchangeBrandName": {
-    "description": "The Bull Bitcoin brand name displayed on exchange screens"
-  },
-  "exchangeLandingConnectAccount": "Connect your Bull Bitcoin exchange account",
-  "@exchangeLandingConnectAccount": {
-    "description": "Subtitle text on the exchange landing screen encouraging users to connect"
-  },
-  "exchangeLandingRecommendedExchange": "Recommended Bitcoin Exchange",
-  "@exchangeLandingRecommendedExchange": {
-    "description": "Subtitle on landing screen v2 describing Bull Bitcoin as recommended"
-  },
-  "exchangeFeatureSelfCustody": "• Buy Bitcoin straight to self-custody",
-  "@exchangeFeatureSelfCustody": {
-    "description": "Feature bullet point describing self-custody Bitcoin purchases"
-  },
-  "exchangeFeatureDcaOrders": "• DCA, Limit orders and Auto-buy",
-  "@exchangeFeatureDcaOrders": {
-    "description": "Feature bullet point describing DCA and automated buying features"
-  },
-  "exchangeFeatureSellBitcoin": "• Sell Bitcoin, get paid with Bitcoin",
-  "@exchangeFeatureSellBitcoin": {
-    "description": "Feature bullet point describing selling Bitcoin functionality"
-  },
-  "exchangeFeatureBankTransfers": "• Send bank transfers and pay bills",
-  "@exchangeFeatureBankTransfers": {
-    "description": "Feature bullet point describing bank transfer and bill payment features"
-  },
-  "exchangeFeatureCustomerSupport": "• Chat with customer support",
-  "@exchangeFeatureCustomerSupport": {
-    "description": "Feature bullet point describing customer support chat feature"
-  },
-  "exchangeFeatureUnifiedHistory": "• Unified transaction history",
-  "@exchangeFeatureUnifiedHistory": {
-    "description": "Feature bullet point describing unified transaction history feature"
-  },
   "exchangeLandingDisclaimerLegal": "Access to exchange services will be restricted to countries where Bull Bitcoin can legally operate and may require KYC.",
   "@exchangeLandingDisclaimerLegal": {
     "description": "Legal disclaimer about exchange service availability and KYC requirements"
@@ -3554,10 +3276,6 @@
   "exchangeLoginButton": "Login Or Sign up",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "exchangeGoToWebsiteButton": "Go to Bull Bitcoin exchange website",
-  "@exchangeGoToWebsiteButton": {
-    "description": "Button label for navigating to the Bull Bitcoin exchange website"
   },
   "exchangeErrorSigningOut": "You could not be fully signed out. Please try again.",
   "@exchangeErrorSigningOut": {
@@ -3775,7 +3493,7 @@
   "@limitOrdersOverBalanceWarning": {
     "description": "Limit order review: the amount is over the fiat balance; nothing is reserved, so this is a warning, not a block"
   },
-  "autoBuyAlreadyActive": "Auto-Buy is already active on your account.",
+  "autoBuyAlreadyActive": "Auto-buy is already on.",
   "@autoBuyAlreadyActive": {
     "description": "Auto-Buy review: the account already has Auto-Buy on, so there is nothing to activate"
   },
@@ -3820,6 +3538,15 @@
   "exchangeAmountSwitchUnit": "Enter the amount in {unit}",
   "@exchangeAmountSwitchUnit": {
     "description": "Accessible name of the button that switches the amount field to another unit",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeShowAmountIn": "Show in {unit}",
+  "@exchangeShowAmountIn": {
+    "description": "Accessible name of the unit on a review amount; tapping it shows the amount in the other bitcoin unit",
     "placeholders": {
       "unit": {
         "type": "String"
@@ -3875,10 +3602,6 @@
   "@detailsLimitOrder": {
     "description": "Transaction details: Limit order"
   },
-  "detailsRequestedAmount": "Requested amount",
-  "@detailsRequestedAmount": {
-    "description": "Transaction details: Requested amount"
-  },
   "detailsAskAboutOrder": "Ask about this order",
   "@detailsAskAboutOrder": {
     "description": "Transaction details: Ask about this order"
@@ -3886,10 +3609,6 @@
   "detailsLoading": "Loading",
   "@detailsLoading": {
     "description": "Transaction details: Loading"
-  },
-  "detailsPayBill": "Pay bill",
-  "@detailsPayBill": {
-    "description": "Title of the reviewed bill payment before sending"
   },
   "detailsShare": "Share",
   "@detailsShare": {
@@ -3926,5 +3645,330 @@
   "exchangeAccessCredentialUnreadable": "Your Exchange credentials could not be read. Retry or reset Exchange access.",
   "@exchangeAccessCredentialUnreadable": {
     "description": "Exchange settings screen copy."
+  },
+  "exchangeLandingHeadline": "Buy\nSell\nPay bills",
+  "@exchangeLandingHeadline": {
+    "description": "Signed-out exchange wordmark; each line break starts a new line of the big headline"
+  },
+  "exchangeLandingSubline": "Bitcoin goes straight to your wallet.",
+  "@exchangeLandingSubline": {
+    "description": "Line under the signed-out exchange wordmark"
+  },
+  "exchangeLandingSignIn": "Sign in",
+  "@exchangeLandingSignIn": {
+    "description": "Signed-out exchange: button that opens the login page"
+  },
+  "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
+  "@exchangeWebsiteOnlyHeadline": {
+    "description": "Website-only exchange wordmark; each line break starts a new line"
+  },
+  "exchangeWebsiteOnlyCaption": "Buy, sell and pay on the Bull Bitcoin website. Your wallet stays here.",
+  "@exchangeWebsiteOnlyCaption": {
+    "description": "Website-only exchange: caption under the unavailability notice"
+  },
+  "exchangeWebsiteOnlyButton": "Go to the exchange website",
+  "@exchangeWebsiteOnlyButton": {
+    "description": "Website-only exchange: button that opens the exchange website in the browser"
+  },
+  "exchangeBuyTitle": "Buy",
+  "@exchangeBuyTitle": {
+    "description": "Title of the buy flow and its confirm button"
+  },
+  "exchangeSellTitle": "Sell",
+  "@exchangeSellTitle": {
+    "description": "Title of the sell flow"
+  },
+  "exchangePayWith": "Pay with",
+  "@exchangePayWith": {
+    "description": "Caption of the row choosing the balance that pays for a purchase"
+  },
+  "exchangePayWithSummary": "{fiat} ≈ {sats} plus network fee",
+  "@exchangePayWithSummary": {
+    "description": "Under 'Pay with': the amount in fiat and its bitcoin equivalent, before the network fee",
+    "placeholders": {
+      "fiat": {
+        "type": "String"
+      },
+      "sats": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeSendTo": "Send to",
+  "@exchangeSendTo": {
+    "description": "Caption of the row choosing where bought bitcoin goes"
+  },
+  "exchangeSellFrom": "From",
+  "@exchangeSellFrom": {
+    "description": "Caption of the row choosing the wallet the sold bitcoin comes from"
+  },
+  "exchangeGetPaidIn": "Get paid in",
+  "@exchangeGetPaidIn": {
+    "description": "Caption of the row choosing the balance a sale credits"
+  },
+  "exchangeReviewButton": "Review",
+  "@exchangeReviewButton": {
+    "description": "Button from an amount to the order review"
+  },
+  "exchangeBalanceOf": "{currency} balance",
+  "@exchangeBalanceOf": {
+    "description": "A fiat balance of the account, such as USD balance",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "USD"
+      }
+    }
+  },
+  "exchangeReviewFor": "for {amount}",
+  "@exchangeReviewFor": {
+    "description": "Under the bitcoin amount of a review: what it costs, such as for $34.00",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$34.00"
+      }
+    }
+  },
+  "exchangePriceHeldFor": "Price held for ",
+  "@exchangePriceHeldFor": {
+    "description": "Followed by a countdown until the quoted price expires; keep the trailing space"
+  },
+  "exchangeYouSend": "You send",
+  "@exchangeYouSend": {
+    "description": "Review total: the bitcoin sent for a sale or a payment"
+  },
+  "exchangeSendAndSell": "Send & sell",
+  "@exchangeSendAndSell": {
+    "description": "Confirm button of a sale: sends the bitcoin and sells it"
+  },
+  "exchangePayAmount": "Pay {amount}",
+  "@exchangePayAmount": {
+    "description": "Confirm button of a payment, such as Pay C$33.00",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "C$33.00"
+      }
+    }
+  },
+  "exchangeWithdrawTitle": "Withdraw",
+  "@exchangeWithdrawTitle": {
+    "description": "Title of the withdraw flow"
+  },
+  "exchangeAmountOf": "of {balance}",
+  "@exchangeAmountOf": {
+    "description": "Under an amount: the balance it comes out of, such as of $120.50",
+    "placeholders": {
+      "balance": {
+        "type": "String",
+        "example": "$120.50"
+      }
+    }
+  },
+  "exchangeWithdrawToBank": "to your bank",
+  "@exchangeWithdrawToBank": {
+    "description": "Under the amount of a withdrawal review"
+  },
+  "exchangeWithdrawAmount": "Withdraw {amount}",
+  "@exchangeWithdrawAmount": {
+    "description": "Confirm button of a withdrawal, such as Withdraw $500.00",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$500.00"
+      }
+    }
+  },
+  "exchangeRecurringBuyTitle": "Recurring buy",
+  "@exchangeRecurringBuyTitle": {
+    "description": "Title of the recurring buy flow"
+  },
+  "exchangeRecurringBuyCaption": "Buys are placed automatically. You can deactivate any time.",
+  "@exchangeRecurringBuyCaption": {
+    "description": "Under the rows of a recurring buy review"
+  },
+  "exchangeRecurringBuyStart": "Start recurring buy",
+  "@exchangeRecurringBuyStart": {
+    "description": "Confirm button of a recurring buy review"
+  },
+  "exchangeHowOften": "How often",
+  "@exchangeHowOften": {
+    "description": "Section label above the choice of a recurring buy's frequency"
+  },
+  "exchangeEveryHour": "every hour",
+  "@exchangeEveryHour": {
+    "description": "Under a recurring buy's amount: how often it runs"
+  },
+  "exchangeEveryDay": "every day",
+  "@exchangeEveryDay": {
+    "description": "Under a recurring buy's amount: how often it runs"
+  },
+  "exchangeEveryWeek": "every week",
+  "@exchangeEveryWeek": {
+    "description": "Under a recurring buy's amount: how often it runs"
+  },
+  "exchangeEveryMonth": "every month",
+  "@exchangeEveryMonth": {
+    "description": "Under a recurring buy's amount: how often it runs"
+  },
+  "exchangeYourWallets": "Your wallets",
+  "@exchangeYourWallets": {
+    "description": "Section label above the user's own wallets in a pick list"
+  },
+  "exchangeAnotherWallet": "Another wallet",
+  "@exchangeAnotherWallet": {
+    "description": "Section label above rails paid from a wallet outside the app"
+  },
+  "exchangeYourBalance": "Your balance",
+  "@exchangeYourBalance": {
+    "description": "Section label above the account balance as where a sale is paid"
+  },
+  "exchangeSomeoneElse": "Someone else",
+  "@exchangeSomeoneElse": {
+    "description": "Section label above paying a sale out to a recipient"
+  },
+  "exchangeSendBitcoinTo": "Send bitcoin to",
+  "@exchangeSendBitcoinTo": {
+    "description": "Heading of the page choosing where a recurring buy's bitcoin goes"
+  },
+  "exchangeYourDefault": "Your default · {address}",
+  "@exchangeYourDefault": {
+    "description": "Under a network: the default wallet address the bitcoin goes to",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "tb1qa7jw…v2p"
+      }
+    }
+  },
+  "limitOrdersDiscountLess": "Closer to today's price",
+  "@limitOrdersDiscountLess": {
+    "description": "Button that lowers a limit order's discount by one percent"
+  },
+  "limitOrdersDiscountMore": "Further below today's price",
+  "@limitOrdersDiscountMore": {
+    "description": "Button that raises a limit order's discount by one percent"
+  },
+  "limitOrdersTargetCaption": "Lower target, fewer chances it fills. Your order waits until the price gets there.",
+  "@limitOrdersTargetCaption": {
+    "description": "Under a limit order's target price"
+  },
+  "limitOrdersReviewFor": "for {amount} when the index hits {price}",
+  "@limitOrdersReviewFor": {
+    "description": "Under the bitcoin of a limit order review",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$5,100.00"
+      },
+      "price": {
+        "type": "String",
+        "example": "$57,295.00"
+      }
+    }
+  },
+  "limitOrdersYourPrice": "Your price",
+  "@limitOrdersYourPrice": {
+    "description": "Limit orders"
+  },
+  "limitOrdersPricePerBtc": "≈ {price} / BTC",
+  "@limitOrdersPricePerBtc": {
+    "description": "Review row: the estimated buy price per bitcoin",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "limitOrdersOpenUntil": "Open until",
+  "@limitOrdersOpenUntil": {
+    "description": "Limit orders"
+  },
+  "limitOrdersOpenUntilValue": "Filled, cancelled or expired",
+  "@limitOrdersOpenUntilValue": {
+    "description": "Limit orders"
+  },
+  "limitOrdersYourPriceCaption": "Your price is the index price plus your account spread.",
+  "@limitOrdersYourPriceCaption": {
+    "description": "Limit orders"
+  },
+  "limitOrdersAcceptTerms": "By placing it you accept the {terms}.",
+  "@limitOrdersAcceptTerms": {
+    "description": "Under Place order; {terms} is the tappable terms link (exchangeTermsLink)",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "limitOrdersWaiting": "Waiting for the price",
+  "@limitOrdersWaiting": {
+    "description": "Limit orders"
+  },
+  "limitOrderTechnicalDetails": "Technical details",
+  "@limitOrderTechnicalDetails": {
+    "description": "Limit orders"
+  },
+  "limitOrderKeepIt": "Keep it",
+  "@limitOrderKeepIt": {
+    "description": "Limit orders"
+  },
+  "limitOrdersKeepThem": "Keep them",
+  "@limitOrdersKeepThem": {
+    "description": "Limit orders"
+  },
+  "limitOrdersNow": "Now {price}",
+  "@limitOrdersNow": {
+    "description": "Under the target price: today's index price",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeDepositTitle": "Deposit",
+  "@exchangeDepositTitle": {
+    "description": "Title of the deposit flow"
+  },
+  "exchangeDepositHow": "How do you want to pay?",
+  "@exchangeDepositHow": {
+    "description": "Section label above the deposit methods of a country"
+  },
+  "exchangeSupportLoginHeadline": "Talk to a human",
+  "@exchangeSupportLoginHeadline": {
+    "description": "Headline of the support chat screen shown before signing in"
+  },
+  "recipientsCountry": "Country",
+  "@recipientsCountry": {
+    "description": "Caption of the row that picks the country of a recipient, and of the filter of the recipients list"
+  },
+  "exchangeSupportChatAttachTooltip": "Attach",
+  "@exchangeSupportChatAttachTooltip": {
+    "description": "Support chat composer: the + button that opens the attach sheet"
+  },
+  "exchangeSupportChatAttachPhoto": "Attach a photo",
+  "@exchangeSupportChatAttachPhoto": {
+    "description": "Support chat attach sheet: row that opens the system photo picker"
+  },
+  "exchangeSupportChatAttachAppLogs": "Attach app logs",
+  "@exchangeSupportChatAttachAppLogs": {
+    "description": "Support chat attach sheet: row that attaches the app's logs"
+  },
+  "exchangeSupportChatAttachAppLogsHint": "Helps support find the problem",
+  "@exchangeSupportChatAttachAppLogsHint": {
+    "description": "Support chat attach sheet: caption under the app logs row"
+  },
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "@exchangeSupportChatSupportName": {
+    "description": "Support chat: sender name shown at the top of each support reply (brand name, do not translate)"
+  },
+  "exchangeSupportChatAttachFile": "Attach a file",
+  "@exchangeSupportChatAttachFile": {
+    "description": "Support chat attach sheet: row that opens the system file picker"
+  },
+  "exchangeSupportChatAttachmentTooLarge": "This file is too large. The limit is 10 MB.",
+  "@exchangeSupportChatAttachmentTooLarge": {
+    "description": "Support chat: the picked file is over the 10 MB attachment limit"
   }
 }

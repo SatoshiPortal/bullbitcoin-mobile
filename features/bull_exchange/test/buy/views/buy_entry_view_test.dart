@@ -75,7 +75,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the whole unit row switches the amount unit', (tester) async {
+  testWidgets('the flip button switches the amount unit', (tester) async {
     final handle = tester.ensureSemantics();
     final events = <BuyFlowEvent>[];
     await tester.pumpWidget(
@@ -95,15 +95,53 @@ void main() {
     final labels = ExchangeLocalizations.of(
       tester.element(find.byType(BuyEntryView)),
     );
-    // The unit's name, not only its icon, switches.
-    await tester.tap(find.text('sats'));
-    expect((events.single as BuyAmountChanged).event, isA<AmountUnitToggled>());
+    // The flip button is named after the unit it switches to.
     final name = labels.exchangeAmountSwitchUnit('sats');
+    await tester.tap(find.bySemanticsLabel(name));
+    expect((events.single as BuyAmountChanged).event, isA<AmountUnitToggled>());
     expect(
       tester.getSemantics(find.bySemanticsLabel(name)),
       isSemantics(label: name, isButton: true, hasTapAction: true),
     );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     handle.dispose();
+  });
+
+  testWidgets('an amount over the balance says so in red under it', (
+    tester,
+  ) async {
+    final over =
+        applyBuy(_payjoinEntry, [
+              const BuyAmountChanged(AmountTyped('150')),
+            ]).state
+            as BuyEntry;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: BuyEntryView(
+          entry: over,
+          unit: BitcoinUnit.sats,
+          payoutField: _payoutField,
+          onEvent: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    final labels = ExchangeLocalizations.of(
+      tester.element(find.byType(BuyEntryView)),
+    );
+    final message = find.textContaining(
+      labels.exchangeAmountOverBalance('').trim(),
+    );
+    expect(message, findsOneWidget);
+    expect(find.textContaining('100'), findsWidgets);
+    // Max stays, the message goes under it (prototype `ex-withdraw`).
+    expect(find.text(labels.buyMax.toUpperCase()), findsOneWidget);
+    expect(
+      tester.getTopLeft(message).dy,
+      greaterThan(tester.getTopLeft(find.text(labels.buyMax.toUpperCase())).dy),
+    );
   });
 }

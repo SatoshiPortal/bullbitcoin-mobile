@@ -346,7 +346,6 @@ class AppRouter {
     isSuperuser: (context) => Settings.readEnvironment(context).isSuperuser,
     homePath: WalletRoute.walletHome.path,
     onExit: exitExchange,
-    onOpenSettings: SettingsNavigation.open,
     shortcuts: _exchangeShortcuts,
     settings: exchangeSettingsHost,
     purchases: (

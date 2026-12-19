@@ -836,5 +836,12 @@
   "importWatchOnlyTitle": "Εισαγωγή ρολόι μόνο",
   "@importWatchOnlyTitle": {
     "description": "AppBar title for watch-only import screen"
-  }
+  },
+  "buyAccelerateTitle": "Επιτάχυνση",
+  "buyAccelerateMessage": "Η πληρωμή σου περιμένει την επόμενη δωρεάν παρτίδα. Πλήρωσε το τέλος δικτύου για να σταλεί τώρα.",
+  "exchangeAccountTitle": "Λογαριασμός ανταλλακτηρίου",
+  "exchangeDefaultWalletNotSet": "Δεν έχει οριστεί",
+  "exchangeDefaultWalletAdd": "Προσθήκη",
+  "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
+  "exchangeKycRetry": "Retry"
 }

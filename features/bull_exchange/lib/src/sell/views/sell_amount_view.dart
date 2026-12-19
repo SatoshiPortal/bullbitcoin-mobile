@@ -3,16 +3,11 @@ import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/exchange_amount_text.dart';
-import 'package:bull_exchange/src/widgets/exchange_amount_card.dart';
+import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullDropdown,
-        BullKeyboardActions,
-        BullPickerItem,
-        BullScrollableColumn,
-        BullTypographyX,
-        Gap;
+    show BullButton, BullDropdown, BullPickerItem;
+import 'package:bull_ui/pages.dart'
+    show ExchangeAmountCaption, ExchangeAmountPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,136 +95,83 @@ class _SellAmountViewState extends State<SellAmountView> {
   Widget build(BuildContext context) {
     final editing = widget.editing;
     final problem = editing.problem;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.loc.sellTitle),
-        leading: BackButton(
-          onPressed: () => widget.onEvent(const SellBackPressed()),
-        ),
-      ),
-      body: SafeArea(
-        child: BullKeyboardActions(
-          doneText: context.loc.doneButton,
-          disableScroll: true,
-          child: BullScrollableColumn(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap(24),
-              _amountCard(context, editing),
-              const Gap(16),
-              _currency(context, editing),
-              const Gap(16),
-              _source(context),
-              if (widget.maxUnavailable) ...[
-                const Gap(16),
-                Text(
-                  context.loc.sellMaxUnavailable,
-                  style: _errorStyle(context),
-                ),
-              ],
-              const Spacer(),
-              if (problem != null) ...[
-                Center(
-                  child: Text(
-                    problem.toTranslated(
-                      context,
-                      editing.draft.market.currency.code,
-                    ),
-                    style: _errorStyle(context),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const Gap(16),
-              ],
-              if (editing.quote case RateFailed(:final problem)) ...[
-                Center(
-                  child: Text(
-                    problem.toTranslated(context),
-                    style: _errorStyle(context),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const Gap(8),
-                BullButton.secondary(
-                  label: context.loc.retry,
-                  onPressed: () => widget.onEvent(
-                    const SellAmountChanged(AmountRateRetryPressed()),
-                  ),
-                ),
-                const Gap(16),
-              ],
-              BullButton.primary(
-                label: context.loc.continueButton,
-                onPressed: widget.source == null
-                    ? null
-                    : () => widget.onEvent(
-                        const SellAmountChanged(AmountContinuePressed()),
-                      ),
-              ),
-              const Gap(16),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  TextStyle _errorStyle(BuildContext context) =>
-      context.bullType.body.copyWith(color: context.appColors.error);
-
-  Widget _amountCard(BuildContext context, AmountEditing editing) {
-    final currency = editing.draft.market.currency;
-    final inFiat = editing.draft.unit == AmountUnit.fiat;
-    final alternate = inFiat ? widget.unit.code : currency.code;
     final fromAppWallet = widget.source is PayinFromAppWallet;
-    return ExchangeAmountCard(
-      title: context.loc.buyEnterAmount,
-      controller: _amount,
-      focusNode: _focus,
-      code: inFiat ? currency.code : widget.unit.code,
-      decimals: inFiat ? currency.decimals : widget.unit.decimals,
-      alternateCode: alternate,
-      switchLabel: context.loc.exchangeAmountSwitchUnit(alternate),
-      onSwitch: () =>
-          widget.onEvent(const SellAmountChanged(AmountUnitToggled())),
-      maxLabel: context.loc.buyMax,
+    return ExchangeAmountPage(
+      title: context.loc.exchangeSellTitle,
+      onBack: () => widget.onEvent(const SellBackPressed()),
+      amount: ExchangeAmountField(
+        editing: editing,
+        unit: widget.unit,
+        controller: _amount,
+        focusNode: _focus,
+        onFlip: () =>
+            widget.onEvent(const SellAmountChanged(AmountUnitToggled())),
+      ),
       // Max reads the picked app wallet when pressed; an outside wallet's
       // balance is unknown to the app.
-      onMax: fromAppWallet
-          ? () => widget.onEvent(const SellMaxPressed())
-          : null,
-    );
-  }
-
-  Widget _currency(BuildContext context, AmountEditing editing) {
-    final markets = amountMarkets(sellAmountPolicy, editing.context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.loc.exchangeCurrencyDropdownTitle,
-          style: context.bullType.body,
-        ),
-        const Gap(4),
-        BullDropdown<String>(
-          value: editing.draft.market.currency.code,
-          items: [
-            for (final market in markets)
-              BullPickerItem(
-                value: market.currency.code,
-                label: market.currency.code,
-              ),
-          ],
-          onChanged: (code) {
-            if (ExchangeCatalog.parse(code) case KnownCurrency(:final market)) {
-              widget.onEvent(SellAmountChanged(AmountMarketChosen(market)));
-            }
-          },
-        ),
+      caption: ExchangeAmountCaption(
+        maxLabel: context.loc.buyMax,
+        onMax: fromAppWallet
+            ? () => widget.onEvent(const SellMaxPressed())
+            : null,
+      ),
+      rows: [_source(context), _currency(context, editing)],
+      notices: [
+        if (widget.maxUnavailable)
+          ExchangeAmountProblem(context.loc.sellMaxUnavailable),
+        if (problem != null)
+          ExchangeAmountProblem(
+            problem.toTranslated(context, editing.draft.market.currency.code),
+          ),
+        if (editing.quote case RateFailed(:final problem))
+          ExchangeAmountProblem(problem.toTranslated(context)),
+      ],
+      actionLabel: context.loc.exchangeReviewButton,
+      onAction: widget.source == null
+          ? null
+          : () => widget.onEvent(
+              const SellAmountChanged(AmountContinuePressed()),
+            ),
+      secondaryActions: [
+        if (editing.quote is RateFailed)
+          BullButton.secondary(
+            label: context.loc.retry,
+            onPressed: () => widget.onEvent(
+              const SellAmountChanged(AmountRateRetryPressed()),
+            ),
+          ),
       ],
     );
   }
 
+  /// Get paid in (prototype `ex-sell-to`): the balance the sale credits.
+  Widget _currency(BuildContext context, AmountEditing editing) {
+    final markets = amountMarkets(sellAmountPolicy, editing.context);
+    return BullDropdown<String>(
+      caption: context.loc.exchangeGetPaidIn,
+      sheetTitle: context.loc.exchangeGetPaidIn,
+      value: editing.draft.market.currency.code,
+      items: [
+        for (final market in markets)
+          BullPickerItem(
+            value: market.currency.code,
+            label: exchangeBalanceLabel(
+              context,
+              market.currency.code,
+              editing.context.balanceOf(market.currency),
+            ),
+          ),
+      ],
+      onChanged: (code) {
+        if (ExchangeCatalog.parse(code) case KnownCurrency(:final market)) {
+          widget.onEvent(SellAmountChanged(AmountMarketChosen(market)));
+        }
+      },
+    );
+  }
+
+  /// From (prototype `ex-sell-from`): one of the user's wallets, or another
+  /// wallet that pays the order's address.
   Widget _source(BuildContext context) {
     final wallets = widget.open.context.wallets;
     final sources = <String, PayinSource>{
@@ -244,36 +186,38 @@ class _SellAmountViewState extends State<SellAmountView> {
       final source? => _keyOf(source),
       null => null,
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.loc.buySelectWallet, style: context.bullType.body),
-        const Gap(4),
-        BullDropdown<String>(
-          value: sources.containsKey(selected) ? selected : null,
-          hint: context.loc.sellWhichWalletQuestion,
-          items: [
-            for (final wallet in wallets)
-              BullPickerItem(
-                value: _keyOf(wallet.source),
-                label: _walletName(context, wallet),
-              ),
-            for (final MapEntry(:key, value: source) in sources.entries)
-              if (source case PayinFromExternal(:final rail))
-                BullPickerItem(
-                  value: key,
-                  label: context.loc.sellFromExternalWallet(
-                    _railName(context, rail),
-                  ),
-                ),
-          ],
-          onChanged: (key) {
-            if (sources[key] case final source?) {
-              widget.onEvent(SellSourcePicked(source));
-            }
-          },
-        ),
+    final externals = [
+      for (final MapEntry(:key, value: source) in sources.entries)
+        if (source case PayinFromExternal(:final rail)) (key: key, rail: rail),
+    ];
+    return BullDropdown<String>(
+      caption: context.loc.exchangeSellFrom,
+      sheetTitle: context.loc.exchangeSellFrom,
+      // The first row: no hairline above (prototype `.list`).
+      topDivider: false,
+      value: sources.containsKey(selected) ? selected : null,
+      hint: context.loc.sellWhichWalletQuestion,
+      items: [
+        for (final wallet in wallets)
+          BullPickerItem(
+            value: _keyOf(wallet.source),
+            label: _walletName(context, wallet),
+            leading: ExchangeRailIcon(wallet.rail),
+          ),
+        for (final (index, (:key, :rail)) in externals.indexed)
+          BullPickerItem(
+            value: key,
+            label: context.loc.sellFromExternalWallet(_railName(context, rail)),
+            leading: ExchangeRailIcon(rail),
+            // Another wallet pays the order's address.
+            dividerBefore: index == 0 && wallets.isNotEmpty,
+          ),
       ],
+      onChanged: (key) {
+        if (sources[key] case final source?) {
+          widget.onEvent(SellSourcePicked(source));
+        }
+      },
     );
   }
 }

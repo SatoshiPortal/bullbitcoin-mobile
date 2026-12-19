@@ -1,32 +1,93 @@
+import 'dart:async';
+
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/limit_orders/limit_orders_navigation.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list_bloc.dart';
+import 'package:bull_exchange/src/limit_orders/views/limit_order_details_view.dart'
+    show limitOrderStatusText;
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ExchangeLimitOrdersCard;
+import 'package:bull_ui/pages.dart' show ExchangeLimitOrdersRow;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 
-/// The dashboard's limit orders, built from [LimitOrdersListState].
+/// Prototype `ex-dash`: the Limit orders row, with how many are open. With
+/// none it starts a new one; otherwise it opens their list.
 final class LimitOrdersDashboardCard extends StatelessWidget {
   const LimitOrdersDashboardCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<LimitOrdersListBloc>().state;
-    final content = _content(context, state);
-    return content == null
-        ? ExchangeLimitOrdersCard.empty(
-            title: context.loc.limitOrdersTitle,
-            onCreate: () => _openCreate(context),
-          )
-        : ExchangeLimitOrdersCard(content: content);
+    final bloc = context.read<LimitOrdersListBloc>();
+    final count = switch (state) {
+      ListShown(:final orders) ||
+      ListRefreshing(:final orders) ||
+      ListCancellingAll(:final orders) => orders.length,
+      ListLoading() || ListFailed() || ListSignedOut() => null,
+    };
+    final failure = switch (state) {
+      ListFailed() => context.loc.limitOrdersLoadError,
+      ListSignedOut() => context.loc.limitOrdersAccountUnavailableError,
+      _ => null,
+    };
+    return ExchangeLimitOrdersRow(
+      title: context.loc.limitOrdersTitle,
+      caption:
+          failure ??
+          switch (count) {
+            null => null,
+            0 => context.loc.limitOrdersNoneOpen,
+            final n => context.loc.limitOrdersOpenCount(n),
+          },
+      trailing: failure == null
+          ? null
+          : BullButton.secondary(
+              size: BullButtonSize.small,
+              compact: true,
+              label: context.loc.retry,
+              onPressed: () => bloc.add(const ListRetryPressed()),
+            ),
+      onTap: switch (count) {
+        null => null,
+        0 => () => _openCreate(context),
+        _ => () => _openList(context),
+      },
+    );
   }
 
-  Widget? _content(BuildContext context, LimitOrdersListState state) {
+  void _openList(BuildContext context) {
+    final bloc = context.read<LimitOrdersListBloc>();
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: bloc,
+            child: const _LimitOrdersListPage(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Prototype `ex-limit-list`: the open orders, Cancel all and New limit order.
+final class _LimitOrdersListPage extends StatelessWidget {
+  const _LimitOrdersListPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<LimitOrdersListBloc>().state;
+    return BullPageShell(
+      title: context.loc.limitOrdersTitle,
+      onBack: () => Navigator.of(context).pop(),
+      body: _content(context, state),
+    );
+  }
+
+  Widget _content(BuildContext context, LimitOrdersListState state) {
     final bloc = context.read<LimitOrdersListBloc>();
     Widget failed(String message) => Column(
       key: const ValueKey('error'),
@@ -59,7 +120,26 @@ final class LimitOrdersDashboardCard extends StatelessWidget {
       ),
       ListFailed() => failed(context.loc.limitOrdersLoadError),
       ListSignedOut() => failed(context.loc.limitOrdersAccountUnavailableError),
-      ListShown(orders: []) || ListCancellingAll(orders: []) => null,
+      ListShown(orders: []) || ListCancellingAll(orders: []) => Column(
+        key: const ValueKey('none'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.loc.limitOrdersNoneOpen,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+          const Gap(BullSpacing.md),
+          BullButton.primary(
+            label: context.loc.limitOrdersCreateNew,
+            iconData: BullIcons.add,
+            iconFirst: true,
+            uppercase: true,
+            onPressed: () => _openCreate(context),
+          ),
+        ],
+      ),
       ListShown(:final orders, :final problem) => _active(
         context,
         orders,
@@ -94,125 +174,97 @@ final class LimitOrdersDashboardCard extends StatelessWidget {
       ListCancelAllNotApplied() => context.loc.limitOrderCancellationError,
       null => null,
     };
+    // Prototype `ex-limit-list`: each order as a row with its state, the
+    // limit, Cancel all, then New limit order.
     return Column(
       key: const ValueKey('active'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        BullListGroup(
           children: [
-            const Icon(Icons.multiline_chart),
-            const Gap(12),
-            Expanded(
-              child: Text(
-                context.loc.limitOrdersActiveTitle,
-                style: context.bullType.body.copyWith(
-                  fontWeight: FontWeight.w500,
+            for (final order in orders)
+              BullListRow(
+                title: context.loc.limitOrdersBuyAt(
+                  FormatAmount.fiat(order.limitPrice, order.currencyCode),
                 ),
-              ),
-            ),
-            Icon(Icons.circle, size: 10, color: context.bull.primary),
-          ],
-        ),
-        const Gap(12),
-        for (final order in orders) ...[
-          InkWell(
-            onTap: () => _openDetails(context, order.id),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.loc.limitOrdersBuyAt(
-                        FormatAmount.fiat(order.limitPrice, order.currencyCode),
-                      ),
-                    ),
-                  ),
-                  Text(FormatAmount.fiat(order.fiatAmount, order.currencyCode)),
-                  const Gap(8),
-                  const Icon(Icons.chevron_right),
-                ],
-              ),
-            ),
-          ),
-          const Divider(),
-        ],
-        if (!canCreate)
-          Text(
-            context.loc.limitOrdersMaximumActiveHint,
-            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          ),
-        const Gap(8),
-        OverflowBar(
-          alignment: MainAxisAlignment.spaceBetween,
-          spacing: 8,
-          overflowSpacing: 8,
-          children: [
-            BullButton.secondary(
-              label: context.loc.limitOrdersCancelAll,
-              onPressed: cancelling ? null : () => _confirmCancelAll(context),
-              size: BullButtonSize.small,
-              compact: true,
-            ),
-            if (canCreate)
-              BullButton.primary(
-                label: context.loc.limitOrdersCreateNew,
-                onPressed: () => _openCreate(context),
-                size: BullButtonSize.small,
-                compact: true,
+                subtitle: FormatAmount.fiat(
+                  order.fiatAmount,
+                  order.currencyCode,
+                ),
+                trailing: BullBadge(
+                  label: limitOrderStatusText(context, order.status),
+                  background: context.bull.successContainer,
+                  foreground: context.bull.success,
+                ),
+                showChevron: true,
+                onTap: () => _openDetails(context, order.id),
               ),
           ],
         ),
-        if (message != null)
+        const Gap(BullSpacing.sm),
+        Text(
+          context.loc.limitOrdersMaximumActiveHint,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
+          ),
+        ),
+        if (message != null) ...[
+          const Gap(BullSpacing.sm),
           Text(message, style: TextStyle(color: context.bull.error)),
+        ],
+        const Gap(BullSpacing.sm),
+        Center(
+          child: BullTextLink(
+            text: context.loc.limitOrdersCancelAll,
+            tone: BullStatusTone.error,
+            bold: true,
+            textAlign: TextAlign.center,
+            onTap: () {
+              if (!cancelling) _confirmCancelAll(context);
+            },
+          ),
+        ),
+        if (canCreate) ...[
+          const Gap(BullSpacing.sm),
+          BullButton.primary(
+            label: context.loc.limitOrdersCreateNew,
+            iconData: BullIcons.add,
+            iconFirst: true,
+            uppercase: true,
+            onPressed: () => _openCreate(context),
+          ),
+        ],
       ],
     );
   }
+}
 
-  Future<void> _openDetails(BuildContext context, String orderId) async {
-    final bloc = context.read<LimitOrdersListBloc>();
-    final changed = await LimitOrdersNavigation.openDetails(context, orderId);
-    if (changed == true) bloc.add(const ListRefreshRequested());
-  }
+Future<void> _openDetails(BuildContext context, String orderId) async {
+  final bloc = context.read<LimitOrdersListBloc>();
+  final changed = await LimitOrdersNavigation.openDetails(context, orderId);
+  if (changed == true) bloc.add(const ListRefreshRequested());
+}
 
-  Future<void> _openCreate(BuildContext context) async {
-    final bloc = context.read<LimitOrdersListBloc>();
-    final created = await LimitOrdersNavigation.openCreate(context);
-    if (created == null || !context.mounted) return;
-    // Opened from here, so a cancel there reloads this list (LIM-5).
-    if (created.openDetails) {
-      await LimitOrdersNavigation.openDetails(context, created.orderId);
-    }
-    bloc.add(const ListRefreshRequested());
+Future<void> _openCreate(BuildContext context) async {
+  final bloc = context.read<LimitOrdersListBloc>();
+  final created = await LimitOrdersNavigation.openCreate(context);
+  if (created == null || !context.mounted) return;
+  // Opened from here, so a cancel there reloads this list (LIM-5).
+  if (created.openDetails) {
+    await LimitOrdersNavigation.openDetails(context, created.orderId);
   }
+  bloc.add(const ListRefreshRequested());
+}
 
-  Future<void> _confirmCancelAll(BuildContext context) async {
-    final bloc = context.read<LimitOrdersListBloc>();
-    final confirmed = await BullDialog.show<bool>(
-      context: context,
-      builder: (dialogContext) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.loc.limitOrdersCancelAllTitle,
-            style: context.bullType.title,
-          ),
-          const Gap(BullSpacing.sm),
-          Text(context.loc.limitOrdersCancelAllMessage),
-          const Gap(BullSpacing.lg),
-          BullButton.primary(
-            label: context.loc.limitOrdersDialogConfirm,
-            onPressed: () => Navigator.pop(dialogContext, true),
-          ),
-          const Gap(BullSpacing.sm),
-          BullButton.secondary(
-            label: context.loc.cancel,
-            onPressed: () => Navigator.pop(dialogContext, false),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) bloc.add(const ListCancelAllPressed());
-  }
+Future<void> _confirmCancelAll(BuildContext context) async {
+  final bloc = context.read<LimitOrdersListBloc>();
+  // Prototype `ex-limit-cancel-all`.
+  final confirmed = await BullConfirmDialog.show(
+    context,
+    title: context.loc.limitOrdersCancelAllTitle,
+    message: context.loc.limitOrdersCancelAllMessage,
+    confirmLabel: context.loc.limitOrdersCancelAll,
+    cancelLabel: context.loc.limitOrdersKeepThem,
+  );
+  if (confirmed) bloc.add(const ListCancelAllPressed());
 }

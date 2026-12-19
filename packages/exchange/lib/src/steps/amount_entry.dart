@@ -1149,6 +1149,12 @@ String? maxDraftText(double fiat, AmountDraft draft, RateQuote quote) {
   return bitcoin.isEmpty ? null : bitcoin;
 }
 
+/// [draft]'s amount in the other unit at [quote]'s rate, as draft text
+/// (bitcoin in BTC), for the equivalent shown under the amount. Empty when
+/// there is no amount or no rate for the draft's market.
+String convertedDraftText(AmountDraft draft, RateQuote quote) =>
+    _convertedText(draft, quote);
+
 /// [draft]'s amount in the other unit at [quote]'s rate, rounded down (to
 /// the sat, or to the currency's decimals) so that it is never worth more
 /// than what was entered: a Max over the balance stays within it. Empty

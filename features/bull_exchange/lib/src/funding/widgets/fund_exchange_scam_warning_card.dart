@@ -1,41 +1,46 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart' show BullText, Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullSectionHeader,
+        BullSpacing,
+        BullText,
+        BullThemeX,
+        BullTypographyX,
+        Gap;
 
 class FundExchangeScamWarningCard extends StatelessWidget {
   const FundExchangeScamWarningCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BullText(
-              context.loc.fundExchangeWarningTacticsTitle,
-              style: context.bullType.subtitle.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const Gap(8.0),
-            ..._scammerTacticsStrings(context).map(
-              (item) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('• ', style: context.bullType.body),
-                    Expanded(
-                      child: BullText(item, style: context.bullType.body),
+    // Prototype `ex-scam`: the common tactics as a plain list.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BullSectionHeader(title: context.loc.fundExchangeWarningTacticsTitle),
+          const Gap(8.0),
+          ..._scammerTacticsStrings(context).map(
+            (item) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('• ', style: context.bullType.body),
+                  Expanded(
+                    child: BullText(
+                      item,
+                      style: context.bullType.body,
+                      color: context.bull.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
