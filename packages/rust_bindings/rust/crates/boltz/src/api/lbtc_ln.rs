@@ -178,8 +178,18 @@ impl LbtcLnSwap {
             compressed: true,
             inner: refund_kps.public_key(),
         };
+        let pair = boltz_client
+            .get_submarine_pairs()
+            .await?
+            .get_lbtc_to_btc_pair()
+            .ok_or_else(|| {
+                BoltzError::new(
+                    "Protocol".to_string(),
+                    "Missing L-BTC/BTC submarine pair".to_string(),
+                )
+            })?;
         let response = boltz_client.post_swap_req(&create_swap_req).await?;
-        response.validate(&invoice, &refund_pubkey, network.into())?;
+        response.validate(&invoice, &refund_pubkey, network.into(), &pair.fees)?;
         let swap_script =
             LBtcSwapScript::submarine_from_swap_resp(&response, refund_kps.public_key().into())?;
         let all_chains: AllChains = network.into();
@@ -329,10 +339,28 @@ impl LbtcLnSwap {
                 ))
             }
         };
-        let response = boltz_client.post_reverse_req(create_reverse_req).await?;
+        let pair = boltz_client
+            .get_reverse_pairs()
+            .await?
+            .get_btc_to_lbtc_pair()
+            .ok_or_else(|| {
+                BoltzError::new(
+                    "Protocol".to_string(),
+                    "Missing BTC/L-BTC reverse pair".to_string(),
+                )
+            })?;
+        let response = boltz_client
+            .post_reverse_req(create_reverse_req.clone())
+            .await?;
         let invoice = response.invoice.clone().unwrap_or_default();
         let preimage_boltz: Preimage = preimage.clone().into();
-        response.validate(&preimage_boltz, &claim_public_key, network.into())?;
+        response.validate(
+            &preimage_boltz,
+            &claim_public_key,
+            network.into(),
+            &create_reverse_req,
+            &pair.fees,
+        )?;
         if requested_magic_routing_hint {
             response.validate_magic_routing_hint(&claim_public_key)?;
         }
@@ -439,6 +467,7 @@ impl LbtcLnSwap {
             .sign_claim(
                 &ckp,
                 &preimage,
+                expected_amount,
                 miner_fee.into(),
                 if try_cooperate {
                     Some(Cooperative {
