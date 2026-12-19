@@ -10,7 +10,7 @@ import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/send_demo.dart';
+import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -28,6 +28,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        BullAmountInput,
         BullAmountScope,
         BullButton,
         BullConfirmDialog,
@@ -37,6 +38,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullIdentifierSheet,
         BullInfoCard,
         BullLabeledTextInput,
+        BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
         BullRefreshIndicator,
@@ -152,6 +154,13 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
+  }
+
+  Future<void> pumpScannerTransition(WidgetTester tester) async {
+    // The active viewfinder schedules frames after the route settles.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump();
   }
 
@@ -1919,11 +1928,11 @@ void main() {
     expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
 
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
 
     await tester.tap(find.text('NFC'));
@@ -1971,31 +1980,19 @@ void main() {
   });
 
   testWidgets(
-    'broadcast rejects other input and reviews only the signed fixture',
+    'broadcast reviews fixed data without a paste or broadcast action',
     (tester) async {
-      final messenger = tester.binding.defaultBinaryMessenger;
-      var clipboard = 'unrecognized transaction';
-      messenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async =>
-            call.method == 'Clipboard.getData' ? {'text': clipboard} : null,
-      );
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
       final entry = entryOf('send-broadcast');
-      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await pumpVariant(tester, entry.id, 'review');
       final review = find.byType(BroadcastTransactionReview);
-      await tester.tap(find.byTooltip('Paste'));
-      await tester.pumpAndSettle();
-      expect(find.text(sendDemoInvalidTransaction), findsOneWidget);
-      expect(review, findsNothing);
-
-      clipboard = sendDemoSignedTransaction;
-      await tester.tap(find.byTooltip('Paste'));
-      await tester.pumpAndSettle();
-      expect(find.text(sendDemoInvalidTransaction), findsNothing);
       expect(review, findsOneWidget);
+      final page = tester.widget<BroadcastSignedTxPage>(
+        find.byType(BroadcastSignedTxPage),
+      );
+      page.onPaste('offline fixture');
+      await tester.pump();
+      expect(find.byType(BroadcastTransactionReview), findsOneWidget);
+      expect(page.onBroadcast, isNull);
       final items = tester.widgetList<BullDetailsTableItem>(
         find.descendant(
           of: review,
@@ -2031,40 +2028,55 @@ void main() {
       await tester.tap(find.byTooltip('Show this amount in BTC'));
       await tester.pumpAndSettle();
       expect(find.text('−0.00125'), findsOneWidget);
-      await tester.tap(find.text('BROADCAST'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(review, findsOneWidget);
     },
   );
 
-  for (final (id, successText) in [
-    ('send-broadcast', 'Transaction broadcasted'),
-    ('send-consolidation', 'Consolidation started'),
-  ]) {
-    testWidgets('$id success goes Home via Done', (tester) async {
-      await pumpVariant(tester, id, 'success');
-      if (id == 'send-broadcast') {
-        expect(
-          tester
-              .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
-              .successImage,
-          isNotNull,
-        );
-        expect(find.byType(BroadcastTransactionReview), findsNothing);
-      } else {
-        expect(find.text(successText), findsOneWidget);
-      }
-      final done = find.widgetWithText(BullButton, 'Done');
-      await tester.ensureVisible(done);
-      await tester.tap(done);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entryOf('home-wallet').path);
-      expect(find.byType(WalletHomePage), findsOneWidget);
-    });
-  }
+  testWidgets('Broadcast success goes Home via Done', (tester) async {
+    await pumpVariant(tester, 'send-broadcast', 'success');
+    expect(
+      tester
+          .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
+          .successImage,
+      isNotNull,
+    );
+    expect(find.byType(BroadcastTransactionReview), findsNothing);
+    final done = find.widgetWithText(BullButton, 'Done');
+    await tester.ensureVisible(done);
+    await tester.tap(done);
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('home-wallet').path);
+    expect(find.byType(WalletHomePage), findsOneWidget);
+  });
 
-  testWidgets('broadcast variant changes discard pasted input in place', (
+  testWidgets('Consolidation success returns to the originating Send amount', (
+    tester,
+  ) async {
+    final entry = entryOf('send-payment');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {
+          'send-payment': 'amount-consolidation',
+          'send-consolidation': 'success',
+        },
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(find.bySemanticsLabel('To $sendDemoLiquidAddress'), findsOneWidget);
+    final consolidate = find.text('Consolidate the wallet');
+    await tester.ensureVisible(consolidate);
+    await tester.tap(consolidate);
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/consolidate/$demoLiquidWalletId');
+    expect(find.text('Consolidation started'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'Done'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    expect(consolidate, findsOneWidget);
+  });
+
+  testWidgets('broadcast variants change without leaving the route', (
     tester,
   ) async {
     final entry = entryOf('send-broadcast');
@@ -2083,35 +2095,54 @@ void main() {
         ),
       ),
     );
-    final frameState = tester.state(find.byWidget(frame));
     final page = find.byType(BroadcastSignedTxPage);
     final review = find.byType(BroadcastTransactionReview);
     final input = find.text('Paste a PSBT or transaction HEX');
     Future<void> choose(String value) async {
       variant.value = value;
       await tester.pumpAndSettle();
-      expect(tester.state(find.byWidget(frame)), same(frameState));
       expect(_location(tester), entry.path);
     }
 
-    tester.widget<BroadcastSignedTxPage>(page).onPaste('unrecognized input');
-    await tester.pumpAndSettle();
-    expect(find.text(sendDemoInvalidTransaction), findsOneWidget);
+    await choose('invalid');
+    expect(
+      tester.widget<BroadcastSignedTxPage>(page).error,
+      BroadcastSignedTxIssue.invalidTransaction,
+    );
     await choose('review');
-    expect(find.text(sendDemoInvalidTransaction), findsNothing);
+    expect(tester.widget<BroadcastSignedTxPage>(page).error, isNull);
     expect(review, findsOneWidget);
 
     await choose('input');
     expect(input, findsOneWidget);
-    tester
-        .widget<BroadcastSignedTxPage>(page)
-        .onPaste(sendDemoSignedTransaction);
-    await tester.pumpAndSettle();
-    expect(review, findsOneWidget);
     await choose('success');
     await choose('input');
     expect(review, findsNothing);
     expect(input, findsOneWidget);
+  });
+
+  testWidgets('QR shares the viewfinder without native camera controls', (
+    tester,
+  ) async {
+    final entry = entryOf('send-broadcast-scan-qr');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final surface = tester.widget<QrScannerSurface>(
+      find.byType(QrScannerSurface),
+    );
+    expect(surface.preview, isA<ColoredBox>());
+    final viewfinder = tester.widget<BullQrViewfinder>(
+      find.byType(BullQrViewfinder),
+    );
+    final searchTime = viewfinder.controller.searchTime;
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(viewfinder.controller.searchTime, greaterThan(searchTime));
+    for (final icon in [
+      Icons.flash_off,
+      Icons.photo_library,
+      Icons.switch_camera,
+    ]) {
+      expect(find.widgetWithIcon(IconButton, icon), findsNothing);
+    }
   });
 
   testWidgets('QR opens at its own path and closes to broadcast', (
@@ -2122,94 +2153,125 @@ void main() {
     expect(_location(tester), entry.path);
     expect(find.text('2 / 5'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast').path);
     await tester.tap(find.text('Camera'));
-    await tester.pumpAndSettle();
+    await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
   });
 
-  testWidgets('consolidation uses a wallet path without submitting', (
+  testWidgets('generated scanner links return through the original stack', (
     tester,
   ) async {
-    final entry = entryOf('send-consolidation');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(entry.path, '/consolidate/:walletId');
-    expect(_location(tester), '/consolidate/demo-liquid');
-    expect(find.text('960 sats'), findsOneWidget);
-    final submit = find.widgetWithText(BullButton, 'Consolidate');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
+    final settings = entryOf('settings-wallet');
+    await pumpFrame(tester, frameOf(settings.id)(settings));
+    await tester.tap(find.text('Broadcast a transaction'));
     await tester.pumpAndSettle();
-    expect(find.text('Consolidation started'), findsNothing);
+    final broadcast = entryOf('send-broadcast');
+    expect(_location(tester), broadcast.path);
+
+    await tester.tap(find.text('Camera'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
+    await tester.tap(find.byTooltip('Close'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), broadcast.path);
+
+    await tester.tap(find.text('PushTx'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
+    await tester.tap(find.byTooltip('Back'));
+    await pumpScannerTransition(tester);
+    expect(_location(tester), broadcast.path);
+
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(_location(tester), entryOf('home-wallet').path);
-    expect(find.byType(WalletHomePage), findsOneWidget);
+    expect(_location(tester), settings.path);
+  });
+
+  testWidgets('unframed recipient scanner reports an unavailable action', (
+    tester,
+  ) async {
+    final entry = entryOf('send-payment');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.bySemanticsLabel('Scan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Not available in this preview'), findsOneWidget);
+    expect(_location(tester), entry.path);
+    expect(find.byType(BroadcastScanQrPage), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
-    'fee replacement rejects invalid input and keeps broadcast inert',
+    'direct consolidation neither submits nor pops without a caller',
     (tester) async {
-      final entry = entryOf('send-replace-by-fee');
+      final entry = entryOf('send-consolidation');
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      expect(_location(tester), entry.path);
-      expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-      final field = find.byType(TextField);
-      expect(tester.widget<TextField>(field).controller?.text, '3');
-      await tester.enterText(field, '0.05');
+      expect(entry.path, '/consolidate/:walletId');
+      expect(_location(tester), '/consolidate/demo-liquid');
+      expect(find.text('960 sats'), findsOneWidget);
+      final submit = find.widgetWithText(BullButton, 'Consolidate');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pumpAndSettle();
-      expect(find.text('0.052 sat/vB'), findsOneWidget);
-      expect(
-        find.text('Fee rate must be at least 0.1 sat/vB.'),
-        findsOneWidget,
-      );
-      final broadcast = find.widgetWithText(BullButton, 'Broadcast');
-      await tester.ensureVisible(broadcast);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(find.textContaining('increase the fee rate'), findsOneWidget);
-      await tester.enterText(field, '4');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(broadcast);
-      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      final page = find.byType(ReplaceByFeePage);
-      expect(tester.widget<ReplaceByFeePage>(page).error, isNull);
-      await tester.ensureVisible(find.text('Fastest'));
-      await tester.tap(find.text('Fastest'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(broadcast).disabled, isFalse);
-      await tester.ensureVisible(broadcast);
-      await tester.tap(broadcast);
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
-      expect(find.byType(ReplaceByFeePage), findsOneWidget);
-
-      final history = entryOf('activity-list');
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpFrame(tester, frameOf(history.id)(history));
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is TransactionHistoryRow &&
-              widget.key == const ValueKey('sample-pending'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final callerPath = _location(tester);
-      expect(callerPath, '/transaction/sample-pending');
-      await tester.tap(find.text('SPEED UP'));
-      await tester.pumpAndSettle();
-      expect(_location(tester), entry.path);
+      expect(find.text('Consolidation started'), findsNothing);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(_location(tester), callerPath);
+      expect(_location(tester), '/consolidate/demo-liquid');
+      expect(find.byType(ConsolidationPage), findsOneWidget);
     },
   );
+
+  testWidgets('fee replacement previews fixed custom and fastest states', (
+    tester,
+  ) async {
+    final entry = entryOf('send-replace-by-fee');
+    final page = find.byType(ReplaceByFeePage);
+    final field = find.byType(TextField);
+    final broadcast = find.widgetWithText(BullButton, 'Broadcast');
+    for (final (variant, rate, issue) in [
+      ('custom', '3', null),
+      ('fastest', '3', null),
+      ('below-floor', '0.05', ReplaceByFeeIssue.rateTooLow),
+    ]) {
+      await pumpVariant(tester, entry.id, variant);
+      expect(_location(tester), entry.path);
+      expect(tester.widget<TextField>(field).controller?.text, rate);
+      expect(tester.widget<TextField>(field).readOnly, isFalse);
+      expect(tester.widget<ReplaceByFeePage>(page).error, issue);
+      expect(
+        tester.widget<ReplaceByFeePage>(page).options?.fastestSelected,
+        variant == 'fastest',
+      );
+      expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+    }
+    expect(find.text('0.052 sat/vB'), findsOneWidget);
+    expect(find.text('Fee rate must be at least 0.1 sat/vB.'), findsOneWidget);
+  });
+
+  testWidgets('fee replacement returns to its activity caller', (tester) async {
+    final entry = entryOf('send-replace-by-fee');
+    final history = entryOf('activity-list');
+    await pumpFrame(tester, frameOf(history.id)(history));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TransactionHistoryRow &&
+            widget.key == const ValueKey('sample-pending'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final callerPath = _location(tester);
+    expect(callerPath, '/transaction/sample-pending');
+    await tester.tap(find.text('SPEED UP'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entry.path);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), callerPath);
+  });
 
   testWidgets('send-payment defaults to Recipient at its manifest path', (
     tester,
@@ -2225,63 +2287,191 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Send Amount gates Continue on the current entry', (
+  testWidgets('Send Amount is editable and Continue selects a fixed fixture', (
     tester,
   ) async {
-    await pumpVariant(tester, 'send-payment', 'amount');
-    final field = find.byType(TextField);
-    bool enabled() =>
-        tester
-            .widget<SendPaymentPage>(find.byType(SendPaymentPage))
-            .onContinue !=
-        null;
-    expect(enabled(), isTrue);
-    for (final input in ['', '0']) {
-      await tester.enterText(field, input);
-      await tester.pump();
-      expect(enabled(), isFalse, reason: 'entry "$input"');
-    }
-    await tester.enterText(field, '12500');
-    await tester.pump();
-    expect(enabled(), isTrue);
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: 'not an amount',
-        composing: TextRange(start: 0, end: 13),
-        selection: TextSelection.collapsed(offset: 13),
+    final entry = entryOf('send-payment');
+    (String, String)? selected;
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: {entry.id: 'amount'},
+        onSelected: (id, value) => selected = (id, value),
+        child: frameOf(entry.id)(entry),
       ),
     );
+    final field = find.byType(TextField);
+    expect(tester.widget<TextField>(field).readOnly, isFalse);
+    await tester.enterText(field, '340000');
     await tester.pump();
-    expect(enabled(), isFalse);
-    await tester.enterText(field, '25000');
-    await tester.pump();
-    expect(enabled(), isTrue);
+    final amount = tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+    expect(amount.amountController.text, '340000');
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Next',
+      ),
+    );
+    expect(selected, ('send-payment', 'confirm'));
+    expect(_location(tester), entry.path);
   });
 
-  for (final variant in ['amount', 'invoice-amount']) {
-    testWidgets('Send $variant offers and selects eligible sources', (
-      tester,
-    ) async {
-      await pumpVariant(tester, 'send-payment', variant);
-      final dropdown = find.byType(BullDropdown<String>);
-      BullDropdown<String> picker() =>
-          tester.widget<BullDropdown<String>>(dropdown);
-      expect(picker().items.map((item) => item.value), [
-        demoBitcoinWalletId,
-        demoLiquidWalletId,
-      ]);
-      expect(picker().value, demoBitcoinWalletId);
-      expect(picker().onChanged, isNotNull);
-      await tester.tap(dropdown);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Instant payments').last);
-      await tester.pumpAndSettle();
-      expect(picker().value, demoLiquidWalletId);
-      final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
-      expect(page.showSettings, isFalse);
-      expect(page.onContinue, isNotNull);
-    });
+  for (final (variant, reviewVariant, wallet, address, sats, fee, invoice) in [
+    (
+      'amount',
+      'confirm',
+      demoBitcoinWalletId,
+      sendDemoBitcoinAddress,
+      250000,
+      1240,
+      false,
+    ),
+    (
+      'amount-liquid',
+      'confirm-liquid',
+      demoLiquidWalletId,
+      sendDemoLiquidAddress,
+      250000,
+      250,
+      false,
+    ),
+    (
+      'invoice-amount',
+      'confirm-invoice',
+      demoBitcoinWalletId,
+      sendDemoInvoice,
+      1000,
+      240,
+      true,
+    ),
+  ]) {
+    testWidgets(
+      'Send $variant continues to its review and returns step by step',
+      (tester) async {
+        final entry = entryOf('send-payment');
+        var selection = variant;
+        await pumpFrame(
+          tester,
+          StatefulBuilder(
+            builder: (_, setState) => AtlasFixtureSelection(
+              values: {entry.id: selection},
+              onSelected: (_, value) => setState(() => selection = value),
+              child: frameOf(entry.id)(entry),
+            ),
+          ),
+        );
+        final dropdown = find.byType(BullDropdown<String>);
+        BullDropdown<String> picker() =>
+            tester.widget<BullDropdown<String>>(dropdown);
+        expect(picker().items.map((item) => item.value), [
+          demoBitcoinWalletId,
+          demoLiquidWalletId,
+        ]);
+        expect(picker().value, wallet);
+        expect(picker().onChanged, isNull);
+        final page = tester.widget<SendPaymentPage>(
+          find.byType(SendPaymentPage),
+        );
+        expect(find.bySemanticsLabel('To $address'), findsOneWidget);
+        final amount = tester.widget<BullAmountInput>(
+          find.byType(BullAmountInput),
+        );
+        expect(amount.amountController.text, '$sats');
+        expect(amount.readOnly, invoice);
+        expect(page.showSettings, variant == 'amount');
+        expect(page.onMax != null, !invoice);
+        page.onSettings();
+        page.onMax?.call();
+        await tester.pumpAndSettle();
+        expect(selection, variant);
+
+        await tester.tap(
+          find.byWidgetPredicate(
+            (widget) => widget is BullButton && widget.label == 'Next',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(selection, reviewVariant);
+        expect(find.byType(PaymentReviewPage), findsOneWidget);
+        expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+        expect(
+          find.text('−${fee == 1240 ? '1,240' : '$fee'} sats'),
+          findsOneWidget,
+        );
+        expect(_location(tester), entry.path);
+
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(selection, variant);
+        expect(find.byType(SendPaymentPage), findsOneWidget);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(selection, switch (variant) {
+          'amount-liquid' => 'address-recognized-liquid',
+          'invoice-amount' => 'address-recognized-invoice',
+          _ => 'address-recognized',
+        });
+        final recipient = tester.widget<SendAddressInput>(
+          find.byType(SendAddressInput),
+        );
+        expect(recipient.value, address);
+        expect(recipient.validAddress, isNotNull);
+        if (invoice) {
+          expect(recipient.kind, SendDestinationKind.lightningInvoice);
+          expect(recipient.amountSat, sendDemoInvoiceSats);
+          expect(find.text('Lightning invoice · 1,000 sats'), findsOneWidget);
+        }
+        await tester.tap(
+          find.byWidgetPredicate(
+            (widget) => widget is BullButton && widget.label == 'Continue',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(selection, variant);
+        expect(_location(tester), entry.path);
+      },
+    );
   }
+
+  testWidgets('Send invoice confirmation shows its Bitcoin swap fees', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'send-payment', 'confirm-invoice');
+    expect(find.text('Fast'), findsNothing);
+    expect(find.text('Swap ID'), findsOneWidget);
+    expect(
+      find.text(bullShortIdentifier('atlas-invoice-swap')),
+      findsOneWidget,
+    );
+    final fee = find.text('−240 sats');
+    await tester.ensureVisible(fee);
+    await tester.tap(fee);
+    await tester.pumpAndSettle();
+    for (final (label, value) in [
+      ('Send network fee', '−100 sats'),
+      ('Swap fee', '−140 sats'),
+    ]) {
+      expect(find.text(label), findsOneWidget);
+      expect(find.text(value), findsOneWidget);
+    }
+    expect(find.text('Receive network fee'), findsNothing);
+    expect(find.text('Server network fees'), findsNothing);
+  });
+
+  testWidgets('Send Bitcoin invoice warns about high fees and a slow payment', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'send-payment', 'confirm-invoice');
+    expect(find.text('High fee warning'), findsOneWidget);
+    expect(
+      find.text('Total fee is 24.00% of the amount you are sending'),
+      findsOneWidget,
+    );
+    expect(find.text('Slow Payment Warning'), findsOneWidget);
+    expect(
+      find.text('Bitcoin swaps will take time to confirm.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Send Liquid Recipient does not show Advanced settings', (
     tester,
@@ -2293,12 +2483,35 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Send$')));
     await tester.pumpAndSettle();
     final page = find.byType(SendAddressPage);
-    tester
-        .widget<SendAddressInput>(find.byType(SendAddressInput))
-        .onInput(sendDemoBitcoinAddress);
-    await tester.pump();
-    expect(find.byType(ReceiveAddressText), findsOneWidget);
+    final input = tester.widget<SendAddressInput>(
+      find.byType(SendAddressInput),
+    );
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
+    expect(input.value, isEmpty);
     expect(tester.widget<SendAddressPage>(page).onSettings, isNull);
+  });
+
+  testWidgets('Send recipient states are selected as fixtures', (tester) async {
+    for (final (variant, recognized, hasError) in [
+      ('address', false, false),
+      ('address-recognized', true, false),
+      ('address-invalid', false, true),
+    ]) {
+      await pumpVariant(tester, 'send-payment', variant);
+      final input = tester.widget<SendAddressInput>(
+        find.byType(SendAddressInput),
+      );
+      expect(input.validAddress != null, recognized);
+      expect(input.error != null, hasError);
+      if (!recognized) {
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).readOnly,
+          isFalse,
+        );
+      }
+      final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+      expect(page.onContinue != null, recognized);
+    }
   });
 
   testWidgets(
@@ -2313,7 +2526,7 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      await pumpVariant(tester, 'send-payment', 'amount');
+      await pumpVariant(tester, 'send-payment', 'address-recognized');
       await tester.tap(find.byType(ReceiveAddressText));
       await tester.pumpAndSettle();
       final dialog = find.byType(ReceiveAddressDetailDialog);
@@ -2442,10 +2655,10 @@ void main() {
         await tester.pumpAndSettle();
         Navigator.of(tester.element(sheet)).pop();
         await tester.pumpAndSettle();
-        final confirm = find.text('CONFIRM').last;
-        await tester.ensureVisible(confirm);
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
+        final confirm = find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == 'Confirm',
+        );
+        expect(tester.widget<BullButton>(confirm).disabled, isTrue);
         expect(page, findsOneWidget);
       } else {
         final page = tester.widget<SendPaymentPage>(
@@ -2842,7 +3055,7 @@ void main() {
                 'selected coins',
                 demoCoins[demoBitcoinWalletId]
                     ?.where((coin) => coin.id != 'sample-reserve')
-                    .map(demoSendOutpoint)
+                    .map((coin) => coin.outpoint)
                     .toSet(),
               ),
         );
@@ -3784,6 +3997,22 @@ void main() {
     expect(_location(tester), entryOf('settings-search').path);
     expect(tester.widget<TextField>(input).controller?.text, 'logs');
     expect(find.text('Logs'), findsOneWidget);
+  });
+
+  testWidgets('Settings search opens the generated Broadcast destination', (
+    tester,
+  ) async {
+    final search = entryOf('settings-search');
+    await pumpFrame(tester, frameOf(search.id)(search));
+    await tester.enterText(
+      find.byKey(const Key('settings-search-field')),
+      'PSBT',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Broadcast a transaction'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('send-broadcast').path);
+    expect(find.byType(BroadcastSignedTxPage), findsOneWidget);
   });
 
   testWidgets('Settings search folds accents and ranks titles above keywords', (

@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart' show NfcSessionSheet;
+import 'package:bull_ui/pages.dart' show NfcSessionPrompt, NfcSessionSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:ndef/ndef.dart' as ndef;
@@ -19,7 +19,7 @@ class NfcBottomSheet {
 
   static Future<void> showReadNfc({
     required BuildContext context,
-    required String title,
+    required NfcSessionPrompt prompt,
     required FutureOr<void> Function(String payload) onDataReceived,
   }) async {
     final labels = ScanningLocalizations.of(context);
@@ -27,7 +27,7 @@ class NfcBottomSheet {
     final connectionLostMessage = labels.nfcConnectionLost;
     final payload = await _runWithNfcSession<String?>(
       context: context,
-      title: title,
+      prompt: prompt,
       labels: labels,
       operation: _NfcOperation.read,
       action: (_) async {
@@ -62,7 +62,7 @@ class NfcBottomSheet {
     final writeFailedMessage = labels.nfcWriteFailed;
     final didWrite = await _runWithNfcSession<bool>(
       context: context,
-      title: title,
+      prompt: NfcSessionPrompt.custom(title),
       labels: labels,
       operation: _NfcOperation.write,
       action: (_) => _writeNfcData(data, iosErrorMessage: writeFailedMessage),
@@ -75,7 +75,7 @@ class NfcBottomSheet {
 
   static Future<T?> _runWithNfcSession<T>({
     required BuildContext context,
-    required String title,
+    required NfcSessionPrompt prompt,
     required ScanningLocalizations labels,
     required _NfcOperation operation,
     required Future<T?> Function(NFCTag tag) action,
@@ -95,7 +95,7 @@ class NfcBottomSheet {
       try {
         // Coldcard uses NFC-V / ISO-15693.
         tag = await FlutterNfcKit.poll(
-          iosAlertMessage: title,
+          iosAlertMessage: prompt.localizedTitle(context),
           readIso15693: true,
           readIso18092: false,
         );
@@ -116,7 +116,7 @@ class NfcBottomSheet {
     T? result;
     await NfcSessionSheet.show(
       context,
-      title: title,
+      prompt: prompt,
       scanner: Builder(
         builder: (sheetContext) => NfcScannerWidget(
           onError: (error) => _handleNfcError(sheetContext, error, labels),

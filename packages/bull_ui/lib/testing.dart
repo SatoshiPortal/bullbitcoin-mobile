@@ -1,6 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+export 'src/inputs/bull_qr_viewfinder.dart'
+    show QrViewfinderPainter, QrViewfinderStaticPainter;
+
 /// Minimal [BullTheme] for widget tests. A bare `MaterialApp` would crash
 /// `context.bull` (the accessor force-unwraps the extension), so every test
 /// wraps its widget in this.

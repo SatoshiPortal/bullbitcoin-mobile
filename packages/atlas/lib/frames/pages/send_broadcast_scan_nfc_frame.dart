@@ -13,7 +13,6 @@ class SendBroadcastScanNfcFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => BroadcastScanNfcPage(
-      title: 'NFC',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'send-broadcast'),
       scanner: const NfcSessionPolling(),
     ),

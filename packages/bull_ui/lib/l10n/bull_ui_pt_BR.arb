@@ -1,0 +1,374 @@
+{
+  "@@locale": "pt_BR",
+  "paymentStepsLeft": "{count, plural, =0{Concluído} one{Falta {count} passo} other{Faltam {count} passos}}",
+  "consolidationScreenTitle": "Consolidar",
+  "consolidationScreenDescription": "Saídas em excesso podem deixar a carteira instável. Consolidá-las as combina em menos para manter sua carteira funcionando corretamente.",
+  "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
+  "consolidationFailedTitle": "Falha na consolidação",
+  "consolidationFailedBody": "Ocorreu um erro inesperado. Seus fundos estão seguros: nenhuma transação foi transmitida. Tente novamente.",
+  "consolidationRowOutputs": "Saídas",
+  "consolidationRowAmount": "Valor",
+  "consolidationRowNetworkFees": "Taxas de rede",
+  "consolidationRowTransactions": "Transações",
+  "consolidationInProgress": "Consolidando…",
+  "consolidationSuccessTitle": "Consolidação iniciada",
+  "consolidationSuccessBody": "Suas moedas estão sendo combinadas. Será concluído assim que a rede confirmar.",
+  "consolidationDone": "Concluído",
+  "sendTitle": "Enviar",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "Montante",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "Confirmação",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "Configurações avançadas",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "Endereço do destinatário",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "Cole um endereço de pagamento ou fatura",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Endereço de Bitcoin",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "Endereço líquido",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "Formato de código QR não suportado",
+  "sendErrorInvalidAddressOrInvoice": "Endereço de pagamento Bitcoin inválido ou fatura",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "Continue",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  },
+  "replaceByFeeBroadcastButton": "Transmissão",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "Você precisa aumentar a taxa de taxa em pelo menos 1 sat/vbyte em comparação com a transação original",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "Por favor, selecione uma taxa de taxa",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "Entrega estimada ~ 10 minutos",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "Mais rápido",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "Taxa de Taxa: {feeRate} sat/vbyte",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "Transação original",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "Substituir por taxa",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "Oops! Algo correu mal",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "Feito",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
+  "walletSpendAwaitingObservation": "Não é possível gastar até que esta carteira esteja sincronizada e tenha visto seus pagamentos anteriores na rede. Atualize a carteira ou use \"Buscar transações ausentes\" e tente novamente.",
+  "sendCustomFee": "Taxas personalizadas",
+  "sendEnterRelativeFee": "Insira taxa relativa em sats/vB",
+  "sendSatsPerVB": "sat/vB",
+  "sendBelowMinFeeRateError": "A taxa deve ser de pelo menos 0.1 sat/vB.",
+  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós.",
+  "broadcastSignedTxPageTitle": "Transmissão de transmissão",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "Cole um PSBT ou transação HEX",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "Câmara",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "Continue",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "Transmissão",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "Feito",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "Aproxime seu Coldcard para receber a transação assinada via NFC",
+  "sendSending": "Enviar",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "Isto não parece uma transação assinada válida. Verifique se você colou o PSBT ou a transação completos.",
+  "broadcastSignedTxErrorPsbtFinalization": "Não foi possível finalizar a transação assinada. Confirme se ela contém todas as assinaturas necessárias e tente novamente.",
+  "broadcastSignedTxErrorInvalidPushTx": "Não foi possível ler uma transação desta etiqueta. Tente escanear novamente.",
+  "broadcastSignedTxBroadcastError": "Não foi possível transmitir sua transação. Verifique sua conexão com a internet e tente novamente.",
+  "broadcastSignedTxErrorAlreadyInChain": "Esta transação já está na blockchain. Não há mais nada para transmitir.",
+  "broadcastSignedTxErrorRejected": "A rede rejeitou esta transação. Ela pode não estar totalmente assinada, ser inválida ou estar em conflito com outro pagamento.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Não foi possível confirmar que sua transação foi transmitida. Verifique em um explorador de blocos antes de tentar novamente.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "A transmissão nesta rede não está ativada nas configurações atuais.",
+  "coreScreensResolvingInputs": "Resolvendo entradas da transação...",
+  "coreScreensOutputsExceedInputs": "As saídas excedem as entradas: esta transação é inválida e a rede vai rejeitá-la.",
+  "coreScreensChangeOutputUnknown": "Saída de troco desconhecida — todas as saídas mostradas igualmente",
+  "coreScreensFetchFailed": "Não foi possível obter a transação {txid} do Electrum.",
+  "coreScreensNoServersAvailable": "Nenhum servidor Electrum disponível.",
+  "coreScreensInputResolutionFailed": "Entrada não encontrada: a saída {vout} de {parentTxId} não existe.",
+  "sendReviewTotalOutputs": "Total das saídas",
+  "transactionDetailLabelTransactionId": "ID de transação",
+  "coreScreensFromLabel": "A partir de",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "Desconhecido",
+  "sendReviewInput": "Entrada {number}",
+  "sendReviewOutput": "Saída {number}",
+  "sendReviewChange": "Troco",
+  "coreScreensFeeRateLabel": "Taxa de comissão",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "Taxas",
+  "mempoolServerStatusUnknown": "Desconhecido",
+  "txDetailsFeeDetails": "Detalhes das taxas",
+  "coreScreensNetworkFeesLabel": "Taxas de rede",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "Taxas totais",
+  "txDetailsFeeExplanation": "As taxas exibidas são deste pagamento.",
+  "sendTotalDebited": "Débito total",
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "txDetailsShare": "Compartilhar",
+  "viewerViewInExplorer": "Ver no explorador",
+  "sendTo": "Para",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "A partir de",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "Consolidar a carteira",
+  "txDetailsLoading": "Carregando",
+  "sendBroadcastTransaction": "Transação de transmissão",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "Aviso de alta taxa",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "Taxa total é {feePercent}% do montante que você está enviando",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "Aviso de pagamento lento",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "Bitcoin swaps levará tempo para confirmar.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "ID do balanço",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "Transferência própria",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Nota",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Controle de moeda",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{1 selecionada} other{{count} selecionadas}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "Débito total estimado",
+  "sendReviewEstimatedFees": "Taxas totais estimadas",
+  "sendReviewPayjoinEstimate": "A parcela final do remetente só é conhecida após a negociação Payjoin.",
+  "sendFastFee": "Rápido",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "Economia",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 minutos",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "horas",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "Taxas de rede",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
+  "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
+  "transactionDetailLabelTransferFee": "Taxa de swap",
+  "sendReviewOriginalFee": "Taxa da transação original",
+  "sendReviewSenderFee": "Parcela da taxa do remetente",
+  "sendReviewRateUnit": "sat/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  },
+  "addressViewerTitle": "Endereço",
+  "viewerAddressTab": "Endereço",
+  "viewerPaymentUriTab": "URI de pagamento",
+  "viewerTapToCopy": "Toque para copiar",
+  "viewerCopyLink": "Copiar link",
+  "appStartupErrorMessage": "Falha ao iniciar o aplicativo. Tente fechá-lo completamente e reiniciá-lo. Se o erro persistir, entre em contato com o suporte e compartilhe seus logs.",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "Taxa de câmbio indisponível. Por favor, tente novamente mais tarde.",
+  "sendErrorAmountAboveMaximum": "Montante acima do limite máximo de swap: {maxLimit} sats",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "Montante abaixo do limite mínimo de swap: {minLimit} sats",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "O valor está abaixo dos limites de swap",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "Falhado em transmitir transação. Verifique sua conexão de rede e tente novamente.",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "Não foi possível preparar este pagamento. Tente novamente.",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "Confirmação Falhada",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "Este pagamento não corresponde mais ao pedido. Inicie o pagamento novamente.",
+  "sendErrorFeeBelowRelayFloor": "Taxa de rede muito baixa. Escolha uma taxa mais alta.",
+  "sendErrorFeesUnavailable": "Não foi possível carregar as taxas de rede. Verifique sua conexão e tente novamente.",
+  "sendErrorHardwareWalletCannotSwap": "As carteiras hardware não podem ser utilizadas para trocas.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "Não saldo suficiente para cobrir este pagamento",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "Saldo disponível insuficiente — {amount} está congelado. Descongele as moedas em Gerenciar moedas para usá-lo.",
+  "sendErrorInsufficientFundsForFees": "Não há fundos suficientes para cobrir o montante e as taxas",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "Esta fatura expirou. Peça ao destinatário uma nova fatura.",
+  "sendErrorInvoiceExpiryTooShort": "Esta fatura expira cedo demais. Peça ao destinatário uma nova fatura.",
+  "sendErrorInvoiceMustContainAmount": "A fatura deve conter um valor",
+  "sendErrorSwapCreationFailed": "Falhado para criar swap.",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "Este pagamento Payjoin está pausado porque a carteira não pode continuar com segurança. Suas entradas continuam reservadas. Atualize a carteira ou use \"Buscar transações ausentes\" e tente esta proposta novamente enquanto ela ainda for válida. Se tiver expirado, confira o pagamento em Transações antes de fazer qualquer outra coisa.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "Luz",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "Líquido",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
+  "sendAdvancedSettingsSummary": "Taxa de rede, Replace-by-fee, vários destinatários, moedas",
+  "sendAvailableAmount": "{amount} disponíveis",
+  "sendNext": "Próximo",
+  "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
+  "sendToRecipient": "Para {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
+}

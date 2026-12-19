@@ -1,0 +1,374 @@
+{
+  "@@locale": "fa",
+  "paymentStepsLeft": "{count, plural, =0{تکمیل شد} one{{count} مرحله باقی مانده است} other{{count} مرحله باقی مانده است}}",
+  "consolidationScreenTitle": "تجمیع",
+  "consolidationScreenDescription": "خروجی‌های بیش از حد می‌توانند کیف پول را ناپایدار کنند. تجمیع آن‌ها را در تعداد کمتری ترکیب می‌کند تا کیف پول شما درست کار کند.",
+  "walletLoadFailed": "کیف‌پول‌های شما بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+  "consolidationFailedTitle": "تجمیع ناموفق بود",
+  "consolidationFailedBody": "خطای غیرمنتظره‌ای رخ داد. وجوه شما امن است: هیچ تراکنشی ارسال نشد. لطفاً دوباره تلاش کنید.",
+  "consolidationRowOutputs": "خروجی‌ها",
+  "consolidationRowAmount": "مبلغ",
+  "consolidationRowNetworkFees": "کارمزد شبکه",
+  "consolidationRowTransactions": "تراکنش‌ها",
+  "consolidationInProgress": "در حال تجمیع…",
+  "consolidationSuccessTitle": "تجمیع آغاز شد",
+  "consolidationSuccessBody": "سکه‌های شما در حال ترکیب هستند. پس از تأیید شبکه کامل می‌شود.",
+  "consolidationDone": "تمام",
+  "sendTitle": "ارسال",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendAmount": "مبلغ",
+  "@sendAmount": {
+    "description": "Label for the transaction amount"
+  },
+  "sendConfirm": "تایید",
+  "@sendConfirm": {
+    "description": "Button label for confirming a send transaction"
+  },
+  "sendAdvancedSettings": "تنظیمات پیشرفته",
+  "@sendAdvancedSettings": {
+    "description": "Title for advanced settings in the send flow"
+  },
+  "sendRecipientAddress": "آدرس Recipient",
+  "@sendRecipientAddress": {
+    "description": "Label for the recipient address field"
+  },
+  "sendPasteAddressOrInvoice": "یک آدرس پرداخت یا فاکتور",
+  "@sendPasteAddressOrInvoice": {
+    "description": "Placeholder text for the payment address or invoice input field"
+  },
+  "exchangeDcaAddressLabelLightning": "آدرس Lightning",
+  "@exchangeDcaAddressLabelLightning": {
+    "description": "Label for Lightning address in DCA settings"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin Address",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "آدرس مایع",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "sendErrorUnsupportedQrCodeFormat": "فرمت کد QR پشتیبانی نمی‌شود",
+  "sendErrorInvalidAddressOrInvoice": "آدرس پرداخت Bitcoin یا Invoice",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "sendContinue": "ادامه",
+  "@sendContinue": {
+    "description": "Button label for continuing in the send flow"
+  },
+  "broadcastSignedTxNfcTitle": "NFC",
+  "@broadcastSignedTxNfcTitle": {
+    "description": "Title for NFC scanning page"
+  },
+  "replaceByFeeBroadcastButton": "پخش Broadcast",
+  "@replaceByFeeBroadcastButton": {
+    "description": "Button to broadcast the replacement transaction"
+  },
+  "replaceByFeeErrorFeeRateTooLow": "شما نیاز به افزایش نرخ هزینه با حداقل 1 نشست/vbyte در مقایسه با معامله اصلی",
+  "@replaceByFeeErrorFeeRateTooLow": {
+    "description": "Error message when new fee rate is not high enough"
+  },
+  "replaceByFeeErrorNoFeeRateSelected": "لطفا نرخ هزینه را انتخاب کنید",
+  "@replaceByFeeErrorNoFeeRateSelected": {
+    "description": "Error message when no fee rate is selected"
+  },
+  "replaceByFeeFastestDescription": "تحویل تخمین زده شده – 10 دقیقه",
+  "@replaceByFeeFastestDescription": {
+    "description": "Description for fastest fee option"
+  },
+  "replaceByFeeFastestTitle": "سریع ترین",
+  "@replaceByFeeFastestTitle": {
+    "description": "Title for fastest fee option"
+  },
+  "replaceByFeeFeeRateDisplay": "نرخ هزینه: {feeRate}",
+  "@replaceByFeeFeeRateDisplay": {
+    "description": "Display text showing the fee rate",
+    "placeholders": {
+      "feeRate": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceByFeeOriginalTransactionTitle": "معاملات اصلی",
+  "@replaceByFeeOriginalTransactionTitle": {
+    "description": "Title for original transaction section"
+  },
+  "replaceByFeeScreenTitle": "جایگزین با هزینه",
+  "@replaceByFeeScreenTitle": {
+    "description": "Screen title for replace by fee feature"
+  },
+  "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "انجام کارها",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید.",
+  "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
+  "sendCustomFee": "هزینه های سفارشی",
+  "sendEnterRelativeFee": "وارد کردن هزینه نسبی در sats/vB",
+  "sendSatsPerVB": "نشستن/vB",
+  "sendBelowMinFeeRateError": "نرخ کارمزد باید حداقل ۰.۱ ساتوشی/vB باشد.",
+  "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند.",
+  "broadcastSignedTxPageTitle": "ارسال قرارداد امضا شده",
+  "@broadcastSignedTxPageTitle": {
+    "description": "Page title for broadcast signed transaction screen"
+  },
+  "broadcastSignedTxPasteHint": "PSBT یا معامله HEX را انتخاب کنید",
+  "@broadcastSignedTxPasteHint": {
+    "description": "Hint text for paste input field"
+  },
+  "broadcastSignedTxCameraButton": "دوربین",
+  "@broadcastSignedTxCameraButton": {
+    "description": "Button to open camera QR scanner"
+  },
+  "broadcastSignedTxNfcButton": "NFC",
+  "broadcastSignedTxPushTxButton": "PushTx",
+  "@broadcastSignedTxPushTxButton": {
+    "description": "Button to use PushTx NFC device"
+  },
+  "continueButton": "ادامه",
+  "@continueButton": {
+    "description": "Default button text for success state"
+  },
+  "broadcastSignedTxBroadcast": "پخش Broadcast",
+  "@broadcastSignedTxBroadcast": {
+    "description": "Button to broadcast signed transaction"
+  },
+  "broadcastSignedTxDoneButton": "انجام کارها",
+  "@broadcastSignedTxDoneButton": {
+    "description": "Button to finish after successful broadcast"
+  },
+  "broadcastSignedTxColdcardNfcSheetTitle": "برای دریافت تراکنش امضاشده از طریق NFC، Coldcard خود را لمس کنید",
+  "sendSending": "ارسال",
+  "@sendSending": {
+    "description": "Title shown while transaction is being sent"
+  },
+  "broadcastSignedTxErrorInvalidTransaction": "این به نظر یک تراکنش امضاشده معتبر نمی‌رسد. مطمئن شوید که PSBT یا تراکنش کامل را چسبانده‌اید.",
+  "broadcastSignedTxErrorPsbtFinalization": "تراکنش امضاشده نهایی نشد. مطمئن شوید همه امضاهای لازم را دارد و دوباره تلاش کنید.",
+  "broadcastSignedTxErrorInvalidPushTx": "نتوانستیم تراکنشی از این برچسب بخوانیم. لطفاً دوباره اسکن کنید.",
+  "broadcastSignedTxBroadcastError": "نتوانستیم تراکنش شما را منتشر کنیم. اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.",
+  "broadcastSignedTxErrorAlreadyInChain": "این تراکنش از قبل در بلاک‌چین ثبت شده است. چیزی برای انتشار باقی نمانده است.",
+  "broadcastSignedTxErrorRejected": "شبکه این تراکنش را رد کرد. ممکن است به‌طور کامل امضا نشده، نامعتبر یا در تعارض با پرداخت دیگری باشد.",
+  "broadcastSignedTxErrorOutcomeUnknown": "نتوانستیم تأیید کنیم که تراکنش شما منتشر شده است. پیش از تلاش دوباره، آن را در یک کاوشگر بلاک بررسی کنید.",
+  "broadcastSignedTxErrorNetworkNotEnabled": "انتشار در این شبکه در تنظیمات فعلی فعال نیست.",
+  "coreScreensResolvingInputs": "در حال تحلیل ورودی‌های تراکنش...",
+  "coreScreensOutputsExceedInputs": "خروجی‌ها از ورودی‌ها بیشترند: این تراکنش نامعتبر است و شبکه آن را رد خواهد کرد.",
+  "coreScreensChangeOutputUnknown": "خروجی باقی‌مانده نامشخص است — همه خروجی‌ها به طور مساوی نمایش داده می‌شوند",
+  "coreScreensFetchFailed": "دریافت تراکنش {txid} از Electrum ناموفق بود.",
+  "coreScreensNoServersAvailable": "هیچ سرور Electrum در دسترس نیست.",
+  "coreScreensInputResolutionFailed": "ورودی یافت نشد: خروجی {vout} از {parentTxId} وجود ندارد.",
+  "sendReviewTotalOutputs": "مجموع خروجی‌ها",
+  "transactionDetailLabelTransactionId": "تراکنش ID",
+  "coreScreensFromLabel": "از",
+  "@coreScreensFromLabel": {
+    "description": "Label for source/sender field"
+  },
+  "coreScreensUnknown": "نامشخص",
+  "sendReviewInput": "ورودی {number}",
+  "sendReviewOutput": "خروجی {number}",
+  "sendReviewChange": "باقی‌مانده",
+  "coreScreensFeeRateLabel": "نرخ کارمزد",
+  "coreScreensFeeRateValue": "{rate} sat/vB",
+  "sendReviewFees": "کارمزدها",
+  "mempoolServerStatusUnknown": "نامشخص",
+  "txDetailsFeeDetails": "جزئیات کارمزد",
+  "coreScreensNetworkFeesLabel": "هزینه های شبکه",
+  "@coreScreensNetworkFeesLabel": {
+    "description": "Label for network fees field"
+  },
+  "txDetailsTotalFees": "مجموع هزینه ها",
+  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
+  "sendTotalDebited": "مجموع برداشت",
+  "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "txDetailsShare": "اشتراک‌گذاری",
+  "viewerViewInExplorer": "مشاهده در اکسپلورر",
+  "sendTo": "برای",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  },
+  "sendFrom": "از",
+  "@sendFrom": {
+    "description": "Label for the sender/source in a transaction"
+  },
+  "swapMax": "MAX",
+  "@swapMax": {
+    "description": "MAX button label"
+  },
+  "consolidationRequiredTitle": "تجمیع کیف پول",
+  "txDetailsLoading": "در حال بارگیری",
+  "sendBroadcastTransaction": "دانلود بازی Broadcast",
+  "@sendBroadcastTransaction": {
+    "description": "Button label for broadcasting a transaction to the network"
+  },
+  "sendHighFeeWarning": "هشدار هزینه بالا",
+  "@sendHighFeeWarning": {
+    "description": "Warning title for high transaction fees"
+  },
+  "sendHighFeeWarningDescription": "کل کارمزد {feePercent}% از مبلغی است که ارسال می‌کنید",
+  "@sendHighFeeWarningDescription": {
+    "description": "Warning message showing fee as percentage of send amount",
+    "placeholders": {
+      "feePercent": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSlowPaymentWarning": "هشدار پرداخت آهسته",
+  "@sendSlowPaymentWarning": {
+    "description": "Warning title for slow payment confirmation"
+  },
+  "sendSlowPaymentWarningDescription": "مبادلات بیت کوین برای تایید زمان می برد.",
+  "@sendSlowPaymentWarningDescription": {
+    "description": "Description for slow payment warning"
+  },
+  "sendSwapId": "تغییر شناسه ID",
+  "@sendSwapId": {
+    "description": "Label for swap identifier in transaction details"
+  },
+  "sendSelfTransfer": "انتقال به خود",
+  "sendPayjoinLabel": "Payjoin",
+  "transactionNoteHint": "Note",
+  "@transactionNoteHint": {
+    "description": "Hint text for note input field"
+  },
+  "sendCoinControl": "Coin Control",
+  "@sendCoinControl": {
+    "description": "Feature to manually select UTXOs"
+  },
+  "coinsSelectedCount": "{count, plural, =1{۱ انتخاب‌شده} other{{count} انتخاب‌شده}}",
+  "@coinsSelectedCount": {
+    "description": "Selection count in the selection app bar / action bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReviewEstimatedDebit": "مجموع برداشت تخمینی",
+  "sendReviewEstimatedFees": "مجموع کارمزد تخمینی",
+  "sendReviewPayjoinEstimate": "سهم نهایی فرستنده فقط پس از مذاکرهٔ Payjoin مشخص می‌شود.",
+  "sendFastFee": "سریع",
+  "@sendFastFee": {
+    "description": "Highest fee tier"
+  },
+  "sendEconomyFee": "اقتصاد",
+  "@sendEconomyFee": {
+    "description": "Lowest fee tier"
+  },
+  "sendEstimatedDelivery10to30Minutes": "10-30 دقیقه",
+  "@sendEstimatedDelivery10to30Minutes": {
+    "description": "Estimated delivery time of 10 to 30 minutes"
+  },
+  "sendEstimatedDeliveryHours": "ساعت",
+  "@sendEstimatedDeliveryHours": {
+    "description": "Estimated delivery time of a few hours"
+  },
+  "sendNetworkFees": "هزینه های شبکه",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
+  },
+  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
+  "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
+  "transactionDetailLabelTransferFee": "هزینه مبادله",
+  "sendReviewOriginalFee": "کارمزد تراکنش اولیه",
+  "sendReviewSenderFee": "سهم فرستنده از کارمزد",
+  "sendReviewRateUnit": "نشستن/vB",
+  "@sendReviewRateUnit": {
+    "description": "Unit label for satoshis per virtual byte"
+  },
+  "addressViewerTitle": "آدرس",
+  "viewerAddressTab": "آدرس",
+  "viewerPaymentUriTab": "نشانی پرداخت",
+  "viewerTapToCopy": "برای کپی ضربه بزنید",
+  "viewerCopyLink": "لینک را کپی کنید",
+  "appStartupErrorMessage": "برنامه اجرا نشد. برنامه را کاملاً ببندید و دوباره راه‌اندازی کنید. اگر خطا ادامه داشت، با پشتیبانی تماس بگیرید و لاگ‌های خود را ارسال کنید.",
+  "@appStartupErrorMessage": {
+    "description": "Error message shown when app startup fails"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "نرخ ارز در دسترس نیست. لطفاً بعداً دوباره امتحان کنید.",
+  "sendErrorAmountAboveMaximum": "مقدار بالاتر از حد مبادله: {maxLimit}",
+  "@sendErrorAmountAboveMaximum": {
+    "description": "Error with specific maximum swap amount",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowMinimum": "مقدار کمتر از حد مبادله: {minLimit}",
+  "@sendErrorAmountBelowMinimum": {
+    "description": "Error with specific minimum swap amount",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "sendErrorAmountBelowSwapLimits": "مقدار زیر حد مبادله",
+  "@sendErrorAmountBelowSwapLimits": {
+    "description": "Error when amount is below minimum swap limit"
+  },
+  "sendErrorBroadcastFailed": "شکست در پخش معاملات اتصال شبکه خود را بررسی کنید و دوباره امتحان کنید.",
+  "@sendErrorBroadcastFailed": {
+    "description": "Error when transaction broadcast fails"
+  },
+  "sendErrorBuildFailed": "این پرداخت آماده نشد. لطفاً دوباره تلاش کنید.",
+  "@sendErrorBuildFailed": {
+    "description": "Error title when transaction build fails"
+  },
+  "sendErrorConfirmationFailed": "تایید شکست",
+  "@sendErrorConfirmationFailed": {
+    "description": "Error title when transaction confirmation fails"
+  },
+  "sendErrorExchangeOrderMismatch": "این پرداخت دیگر با سفارش مطابقت ندارد. لطفاً پرداخت را از نو آغاز کنید.",
+  "sendErrorFeeBelowRelayFloor": "کارمزد شبکه بسیار کم است. کارمزد بالاتری انتخاب کنید.",
+  "sendErrorFeesUnavailable": "کارمزدهای شبکه بارگیری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+  "sendErrorHardwareWalletCannotSwap": "کیف پول‌های سخت‌افزاری را نمی‌توان برای مبادله استفاده کرد.",
+  "@sendErrorHardwareWalletCannotSwap": {
+    "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
+  },
+  "sendErrorInsufficientBalanceForPayment": "عدم تعادل کافی برای پوشش این پرداخت",
+  "@sendErrorInsufficientBalanceForPayment": {
+    "description": "Error when wallet balance is insufficient for payment"
+  },
+  "sendErrorInsufficientBalanceFrozenHint": "موجودی قابل خرج کافی نیست — {amount} منجمد شده است. برای استفاده از آن، سکه‌ها را در «مدیریت سکه‌ها» از حالت انجماد خارج کنید.",
+  "sendErrorInsufficientFundsForFees": "بودجه کافی برای پوشش مبلغ و هزینه ها",
+  "@sendErrorInsufficientFundsForFees": {
+    "description": "Error when wallet cannot cover transaction amount plus fees"
+  },
+  "sendErrorInvoiceExpired": "این invoice منقضی شده است. از گیرنده یک invoice جدید بخواهید.",
+  "sendErrorInvoiceExpiryTooShort": "این invoice خیلی زود منقضی می‌شود. از گیرنده یک invoice جدید بخواهید.",
+  "sendErrorInvoiceMustContainAmount": "فاکتور باید حاوی مبلغ باشد",
+  "sendErrorSwapCreationFailed": "شکست برای ایجاد مبادله.",
+  "@sendErrorSwapCreationFailed": {
+    "description": "Error when swap creation fails"
+  },
+  "sendPayjoinSpendPaused": "این پرداخت Payjoin متوقف شده است، زیرا کیف پول نمی‌تواند با اطمینان ادامه دهد. ورودی‌های آن همچنان رزرو هستند. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس تا وقتی این پیشنهاد معتبر است آن را دوباره امتحان کنید. اگر منقضی شده است، پیش از هر اقدام دیگری پرداخت را در تراکنش‌ها بررسی کنید.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "@transactionNetworkBitcoin": {
+    "description": "Label for Bitcoin network transactions"
+  },
+  "transactionNetworkLightning": "رعد و برق",
+  "@transactionNetworkLightning": {
+    "description": "Label for Lightning network transactions"
+  },
+  "transactionNetworkLiquid": "مایع",
+  "@transactionNetworkLiquid": {
+    "description": "Label for Liquid network transactions"
+  },
+  "sendAdvancedSettingsSummary": "کارمزد شبکه، Replace-by-fee، چند گیرنده، کوین‌ها",
+  "sendAvailableAmount": "{amount} موجود",
+  "sendNext": "بعدی",
+  "sendToOneOfMyWallets": "ارسال به یکی از کیف‌پول‌های من",
+  "sendToRecipient": "به {recipient}",
+  "@sendSatsPerVB": {
+    "description": "Unit label for satoshis per virtual byte"
+  }
+}

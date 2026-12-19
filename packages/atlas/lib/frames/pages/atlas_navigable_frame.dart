@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// `BullUiLocalizations.of` lookups resolve instead of throwing:
 ///
 /// * the atlas theme, so the viewer's light/dark toggle reaches the page;
-/// * the bull_ui localizations, in English;
+/// * the bull_ui localizations, using the enclosing viewer locale;
 /// * a nested router at [AtlasEntry.path] that also mounts every other framed
 ///   page, so `AtlasLink.open` can walk the flow inside the phone.
 ///
@@ -199,7 +199,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: Theme.of(context),
-          locale: const Locale('en'),
+          locale: Localizations.maybeLocaleOf(context) ?? const Locale('en'),
           localizationsDelegates: bullUiLocalizationsDelegates,
           supportedLocales: BullUiLocalizations.supportedLocales,
           routerConfig: _router,

@@ -79,7 +79,8 @@ const Set<String> _ignoredUsageArguments = {'key'};
 ///   screen the app never ships.
 typedef _Violation = (String file, String symbol, String rule);
 
-/// Existing frame debt in `packages/atlas/lib/frames/pages/`.
+/// The original composition debt under `lib/frames/pages/`. The expanded
+/// debt list is stored as TSV so it can be reviewed independently of the guard.
 ///
 /// This baseline may only shrink:
 /// - Adding a new private visual widget, direct layout/drawing widget, `Bull*`
@@ -213,6 +214,56 @@ const Set<_Violation> _allowedViolations = {
 };
 
 void main() {
+  test('checked fixtures reject local simulation and rendered copy', () {
+    expect(
+      _fixtureLogic('''
+class Demo extends StatefulWidget {}
+Widget demo() => StatefulBuilder(builder: (_, setState) {
+  final input = TextEditingController();
+  final amount = int.tryParse(input.text);
+  return ConsolidationPage(
+    title: 'not fixture data',
+    review: (amountSat: amount * 2, feeSat: 2),
+  );
+});
+'''),
+      containsAll([
+        'StatefulWidget',
+        'StatefulBuilder',
+        'TextEditingController',
+        'tryParse',
+        '*',
+        'title',
+      ]),
+    );
+  });
+
+  test('the migrated Consolidation frame supplies data, not rendered copy', () {
+    final file = File(
+      p.join(
+        atlasRepositoryRoot,
+        'packages/atlas/lib/frames/pages/send_consolidation_frame.dart',
+      ),
+    );
+    expect(_fixtureLogic(file.readAsStringSync()), isEmpty);
+  });
+
+  test('rendered copy cannot be routed through fixture helpers or records', () {
+    expect(
+      _fixtureLogic('''
+const shared = 'Fake title';
+String title() => shared;
+String body() { return 'Fake body'; }
+Widget page() => Shared(
+  title: title(),
+  data: (body: body(), txid: 'raw identifier'),
+  note: 'Fixture note',
+);
+'''),
+      {'title', 'body'},
+    );
+  });
+
   test('the guard flags named constructors of forbidden widgets', () {
     final found = _violationsIn(
       '''
@@ -282,20 +333,13 @@ class AtlasOnlyCard {
 
   test('page frames stay thin and only mount bull_ui usage the app shares', () {
     final usage = _workspaceUsage();
-    final pagesDir = Directory(
-      p.join(
-        atlasRepositoryRoot,
-        'packages',
-        'atlas',
-        'lib',
-        'frames',
-        'pages',
-      ),
+    final framesDir = Directory(
+      p.join(atlasRepositoryRoot, 'packages', 'atlas', 'lib', 'frames'),
     );
-    expect(pagesDir.existsSync(), isTrue, reason: pagesDir.path);
+    expect(framesDir.existsSync(), isTrue, reason: framesDir.path);
 
     final dartFiles =
-        pagesDir
+        framesDir
             .listSync(recursive: true)
             .whereType<File>()
             .where((file) => file.path.endsWith('.dart'))
@@ -305,25 +349,51 @@ class AtlasOnlyCard {
     final found = <_Violation>{};
     for (final file in dartFiles) {
       final relative = p.posix.joinAll(
-        p.split(p.relative(file.path, from: pagesDir.path)),
+        p.split(p.relative(file.path, from: framesDir.path)),
       );
-      if (_excludedInfrastructureFiles.contains(relative)) continue;
-
-      found.addAll(
-        _violationsIn(file.readAsStringSync(), file: relative, usage: usage),
-      );
+      final content = file.readAsStringSync();
+      final oldPath = relative.replaceFirst(RegExp(r'^pages/'), '');
+      if (!_excludedInfrastructureFiles.contains(oldPath)) {
+        found.addAll(_violationsIn(content, file: oldPath, usage: usage));
+      }
+      for (final rule in _fixtureLogic(content)) {
+        found.add((relative, rule, 'fixture-logic'));
+      }
     }
 
-    final unexpected = found.difference(_allowedViolations).toList()
+    final extraDebtFile = File(
+      p.join(
+        framesDir.parent.parent.path,
+        'test',
+        'fixtures',
+        'atlas_frame_debt.tsv',
+      ),
+    );
+    final extraDebt = <_Violation>{
+      for (final line in extraDebtFile.readAsLinesSync())
+        if (line.isNotEmpty && !line.startsWith('#'))
+          switch (line.split('\t')) {
+            [final file, final symbol, final rule] => (file, symbol, rule),
+            _ => throw FormatException(
+              'Invalid Atlas frame baseline entry: $line',
+            ),
+          },
+    };
+    final allowed = {..._allowedViolations, ...extraDebt};
+    expect(
+      allowed.where((v) => p.posix.basename(v.$1).startsWith('send_')),
+      isEmpty,
+    );
+    final unexpected = found.difference(allowed).toList()
       ..sort(_compareViolations);
-    final obsolete = _allowedViolations.difference(found).toList()
+    final obsolete = allowed.difference(found).toList()
       ..sort(_compareViolations);
 
     expect(
       unexpected,
       isEmpty,
       reason:
-          'New Atlas-only construction in packages/atlas/lib/frames/pages/ is '
+          'New Atlas-only presentation or simulation in packages/atlas/lib/frames/ is '
           'forbidden. A frame mounts its package:bull_ui/pages.dart page with '
           'deterministic fixture data: it may not compose kit components '
           '(`bull-composition`), and every bull_ui type, constructor and named '
@@ -337,11 +407,163 @@ class AtlasOnlyCard {
       isEmpty,
       reason:
           'These baseline violations were fixed — remove them from '
-          '_allowedViolations in packages/atlas/test/atlas_thin_frames_test.dart '
+          'the frame debt baseline '
           'so the debt list can only shrink:\n'
           '${obsolete.map(_formatViolation).join('\n')}',
     );
   });
+}
+
+Set<String> _fixtureLogic(String source) {
+  final violations = <String>{};
+  final unit = parseString(content: source).unit;
+  final helpers = _FixtureCopySources();
+  unit.visitChildren(helpers);
+  unit.visitChildren(_FixtureLogic(violations, helpers.expressions));
+  return violations;
+}
+
+class _FixtureCopySources extends RecursiveAstVisitor<void> {
+  final expressions = <String, List<Expression>>{};
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    if (node.initializer case final initializer?) {
+      (expressions[node.name.lexeme] ??= []).add(initializer);
+    }
+    super.visitVariableDeclaration(node);
+  }
+
+  void _returnValues(String name, FunctionBody body) {
+    if (body case ExpressionFunctionBody(:final expression)) {
+      (expressions[name] ??= []).add(expression);
+    } else if (body case BlockFunctionBody(:final block)) {
+      for (final statement in block.statements) {
+        if (statement case ReturnStatement(expression: final result?)) {
+          (expressions[name] ??= []).add(result);
+        }
+      }
+    }
+  }
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration node) {
+    _returnValues(node.name.lexeme, node.body);
+    super.visitMethodDeclaration(node);
+  }
+
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration node) {
+    _returnValues(node.name.lexeme, node.functionExpression.body);
+    super.visitFunctionDeclaration(node);
+  }
+}
+
+class _FixtureLogic extends RecursiveAstVisitor<void> {
+  _FixtureLogic(this.violations, this.expressions);
+
+  final Set<String> violations;
+  final Map<String, List<Expression>> expressions;
+
+  static const _simulation = {
+    'StatefulWidget',
+    'StatefulBuilder',
+    'TextEditingController',
+    'ValueNotifier',
+    'AnimationController',
+    'setState',
+    'parse',
+    'tryParse',
+    'validate',
+    'parseInt',
+  };
+  static const _displayText = {
+    'amount',
+    'body',
+    'copy',
+    'description',
+    'error',
+    'fee',
+    'hint',
+    'label',
+    'message',
+    'title',
+    'tooltip',
+    'semanticLabel',
+    'addressTab',
+    'paymentUriTab',
+    'copyLink',
+    'viewInExplorer',
+  };
+
+  bool _literalCopy(Expression expression, [Set<String> seen = const {}]) {
+    final name = switch (expression) {
+      SimpleIdentifier(:final name) => name,
+      MethodInvocation(target: null, :final methodName) => methodName.name,
+      _ => null,
+    };
+    if (name != null &&
+        !seen.contains(name) &&
+        (expressions[name] ?? []).any(
+          (value) => _literalCopy(value, {...seen, name}),
+        )) {
+      return true;
+    }
+    return switch (expression) {
+      StringLiteral() => true,
+      ParenthesizedExpression(:final expression) => _literalCopy(
+        expression,
+        seen,
+      ),
+      ConditionalExpression(:final thenExpression, :final elseExpression) =>
+        _literalCopy(thenExpression, seen) ||
+            _literalCopy(elseExpression, seen),
+      _ => false,
+    };
+  }
+
+  void _checkCopy(String name, Expression expression) {
+    if ((_displayText.contains(name) ||
+            name.endsWith('Label') ||
+            name.endsWith('Title')) &&
+        _literalCopy(expression)) {
+      violations.add(name);
+    }
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (_simulation.contains(node.name)) violations.add(node.name);
+    super.visitSimpleIdentifier(node);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    final name = node.name.lexeme;
+    if (_simulation.contains(name)) violations.add(name);
+    super.visitNamedType(node);
+  }
+
+  @override
+  void visitNamedArgument(NamedArgument node) {
+    _checkCopy(node.name.lexeme, node.argumentExpression);
+    super.visitNamedArgument(node);
+  }
+
+  @override
+  void visitRecordLiteralNamedField(RecordLiteralNamedField node) {
+    _checkCopy(node.name.lexeme, node.fieldExpression);
+    super.visitRecordLiteralNamedField(node);
+  }
+
+  @override
+  void visitBinaryExpression(BinaryExpression node) {
+    final op = node.operator.lexeme;
+    if (const {'+', '-', '*', '/', '~/', '%'}.contains(op)) {
+      violations.add(op);
+    }
+    super.visitBinaryExpression(node);
+  }
 }
 
 int _compareViolations(_Violation a, _Violation b) {
@@ -432,7 +654,10 @@ class _PrivateVisualVisitor extends RecursiveAstVisitor<void> {
   /// or a method call that happens to share a component's name is ignored.
   void _checkUsage(Iterable<_Instantiation> readings, ArgumentList arguments) {
     for (final reading in readings) {
-      if (reading.type.startsWith('Bull')) {
+      // A currency quote is input data, not a widget. Its constructor and
+      // arguments still have to match a use in the app.
+      if (reading.type.startsWith('Bull') &&
+          reading.type != 'BullAmountCurrency') {
         _violations.add((_file, reading.type, 'bull-composition'));
         continue;
       }

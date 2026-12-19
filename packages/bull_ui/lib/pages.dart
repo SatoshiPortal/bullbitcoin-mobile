@@ -1,8 +1,9 @@
 /// Presentational app pages shared by the wallet and its dev atlas.
 ///
-/// Import this single barrel. A page takes resolved data, already-translated
-/// copy and callbacks; the owning feature keeps the bloc, the use cases, the
-/// navigation and the localization. `README.md` states the full contract,
+/// Import this single barrel. Shared pages own their copy and formatting;
+/// callers supply presentation data, states, callbacks, and widget slots.
+/// The owning feature keeps business decisions and navigation.
+/// `README.md` states the full contract,
 /// including the accessibility rules every page must meet and the
 /// web-compilability constraint the guard test enforces.
 library;
@@ -317,44 +318,54 @@ export 'pages/receive/receive_scaffold_page.dart'
     show ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart'
-    show BroadcastScanQrPage, broadcastQrCloseIcon;
+    show BroadcastScanProgress, BroadcastScanQrPage;
+export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
-    show NfcSessionPolling, NfcSessionSheet;
+    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
-        BroadcastReviewHeroData,
         BroadcastReviewDetails,
         BroadcastReviewIdentifier,
+        BroadcastReviewIssue,
+        BroadcastSignedTxIssue,
         BroadcastSignedTxPage,
         BroadcastTransactionReview;
 export 'pages/send/consolidation_page.dart'
-    show
-        ConsolidationCopy,
-        ConsolidationReviewData,
-        ConsolidationPage,
-        ConsolidationPageStatus;
+    show ConsolidationReviewData, ConsolidationPage, ConsolidationPageStatus;
 export 'pages/send/payment_review_page.dart'
     show
         PaymentReviewPage,
-        sendReviewAction,
-        sendReviewHero,
-        sendReviewRow,
-        sendReviewText,
-        sendReviewLink,
-        sendReviewFeeSheet,
-        sendReviewFeeRow,
-        showPaymentReviewIdentifier;
+        PaymentReviewAction,
+        PaymentReviewActionKind,
+        PaymentReviewConversion,
+        PaymentReviewData,
+        PaymentReviewError,
+        PaymentReviewFeeKind,
+        PaymentReviewFeePriority,
+        PaymentReviewPriority,
+        PaymentReviewRecipient,
+        PaymentReviewReferenceKind,
+        PaymentReviewWarnings;
 export 'pages/send/send_payment_page.dart'
     show
         SendPaymentPage,
-        sendRecipientSummary,
+        SendPaymentAmountData,
+        SendPaymentWalletChoice,
+        sendRecipientCaption,
         sendAmountField,
         sendFixedAmountField,
         sendBalanceLine,
         sendBalanceValue,
         sendWalletPicker;
+export 'pages/send/send_payment_issue.dart'
+    show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'pages/send/send_address_page.dart'
-    show SendAddressPage, SendAddressInput, SendAddressContinue;
+    show
+        SendAddressPage,
+        SendAddressInput,
+        SendAddressContinue,
+        SendDestinationKind,
+        SendDestinationError;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
@@ -365,7 +376,13 @@ export 'pages/signers/signer_action_layout.dart'
         SignerWalletType,
         SignerWalletTypeSheet;
 export 'pages/send/replace_by_fee_page.dart'
-    show ReplaceByFeeCustomFeeData, ReplaceByFeeOptionsData, ReplaceByFeePage;
+    show
+        ReplaceByFeeCustomFeeData,
+        ReplaceByFeeIssue,
+        ReplaceByFeeOptionsData,
+        ReplaceByFeePage,
+        ReplaceByFeeRatePreview,
+        ReplaceByFeeRateWarning;
 export 'pages/settings/log_settings_page.dart'
     show
         LogLine,

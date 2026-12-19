@@ -1,0 +1,104 @@
+import 'dart:io';
+
+import 'package:atlas/atlas_navigation.dart';
+import 'package:atlas/atlas_navigation.g.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/atlas_manifest.dart';
+import '../tool/generate_navigation.dart';
+import '../tool/route_table.dart';
+
+void main() {
+  test('generated Send links use verified routes and the NFC overlay', () {
+    expect(atlasNavigation.keys.toSet(), AtlasNavigationAction.values.toSet());
+    expect(
+      atlasNavigation.entries
+          .where(
+            (entry) => entry.value.status != AtlasNavigationStatus.resolved,
+          )
+          .map((entry) => entry.key),
+      [AtlasNavigationAction.scanRecipientQr],
+    );
+    expect(
+      atlasNavigation[AtlasNavigationAction.openSend]?.target,
+      'send-payment',
+    );
+    expect(
+      atlasNavigation[AtlasNavigationAction.scanBroadcastQr]?.target,
+      'send-broadcast-scan-qr',
+    );
+    expect(
+      atlasNavigation[AtlasNavigationAction.scanBroadcastNfc]?.target,
+      'send-broadcast-scan-nfc',
+    );
+    expect(atlasNavigation[AtlasNavigationAction.readColdcardNfc], (
+      kind: AtlasNavigationKind.overlay,
+      status: AtlasNavigationStatus.resolved,
+      target: 'NfcSessionSheet',
+    ));
+    expect(
+      atlasNavigation[AtlasNavigationAction.scanRecipientQr]?.kind,
+      AtlasNavigationKind.unavailable,
+    );
+    expect(
+      atlasNavigation[AtlasNavigationAction.finishSend]?.kind,
+      AtlasNavigationKind.replace,
+    );
+  });
+
+  test('navigation generation is deterministic and committed', () {
+    final first = buildAtlasNavigation();
+    expect(buildAtlasNavigation(), first);
+    expect(File(atlasNavigationPath).readAsStringSync(), first);
+  });
+
+  test('duplicate names or unframed targets never select a destination', () {
+    const route = AtlasRouteEntry(
+      kind: 'route',
+      name: 'target',
+      path: 'wallet',
+      source: 'router.dart:1',
+    );
+    AtlasManifestEntry entry(String status) => AtlasManifestEntry(
+      id: 'preview',
+      flow: 'send',
+      title: 'Preview',
+      kind: 'route',
+      name: 'target',
+      path: '/group/wallet',
+      source: 'router.dart:1',
+      status: status,
+    );
+    AtlasNavigationEdge resolve(List<AtlasRouteEntry> routes, String status) =>
+        resolveAtlasRouteTarget(
+          target: 'target',
+          named: true,
+          kind: AtlasNavigationKind.push,
+          routes: routes,
+          entries: [entry(status)],
+        );
+
+    expect(resolve([route, route], 'covered').target, 'preview');
+    expect(resolve([], 'covered').status, AtlasNavigationStatus.unresolved);
+    expect(
+      resolve([route], 'placeholder').status,
+      AtlasNavigationStatus.notFramed,
+    );
+    expect(
+      resolve([
+        route,
+        const AtlasRouteEntry(
+          kind: 'route',
+          name: 'target',
+          path: '/other',
+          source: 'router.dart:2',
+        ),
+      ], 'covered'),
+      (
+        kind: AtlasNavigationKind.unavailable,
+        status: AtlasNavigationStatus.ambiguous,
+        target: null,
+      ),
+    );
+  });
+}

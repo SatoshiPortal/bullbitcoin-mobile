@@ -3,338 +3,292 @@ import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:atlas/frames/pages/sp_fixture.dart' show spDemoReusableAddress;
-import 'package:atlas/frames/send_demo.dart';
+import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAmountInputValue,
-        BullTypographyX,
-        bullShortIdentifier,
-        copyWithFeedback;
+import 'package:atlas/viewer/atlas_amount_preview.dart';
+import 'package:atlas/viewer/atlas_identifier_sheet.dart';
+import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
 import 'package:bull_ui/pages.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinUnit, FormatAmount, SendRouteArgs;
+import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
 
 void _inert() {}
 
-class SendPaymentFrame extends StatefulWidget {
+class SendPaymentFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SendPaymentFrame({required this.entry, super.key});
 
   @override
-  State<SendPaymentFrame> createState() => _SendPaymentFrameState();
-}
-
-class _SendPaymentFrameState extends State<SendPaymentFrame> {
-  final _amount = TextEditingController(text: '$sendDemoAmount');
-  final _invoiceAmount = TextEditingController(text: '$sendDemoInvoiceSats');
-  ({BigInt? sats, bool valid}) _amountEntry = (
-    sats: BigInt.from(sendDemoAmount),
-    valid: true,
-  );
-  String _walletId = demoBitcoinWalletId;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _invoiceAmount.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
+    entry: entry,
     builder: (context) {
       final extra = GoRouterState.of(context).extra;
       // A wallet action always opens Recipient. Only direct previews use
       // the viewer's fixture selector, never a synthetic route argument.
-      if (extra is SendRouteArgs<DemoWallet>) return _recipient(extra);
-      return switch (AtlasFixtureVariants.of(context, widget.entry.id)) {
-        'amount' => _amountPage(invoice: false),
-        'invoice-amount' => _amountPage(invoice: true),
-        'confirm' => _confirm(context),
-        _ => _recipient(const SendRouteArgs()),
+      if (extra is SendRouteArgs<DemoWallet>) {
+        final fixture = switch (extra) {
+          SendRouteArgs(isSweep: true) => SendRecipientFixture.sweep,
+          SendRouteArgs(isSpMode: true) => SendRecipientFixture.silent,
+          SendRouteArgs(:final selectedOutpoints)
+              when selectedOutpoints.isNotEmpty =>
+            SendRecipientFixture.selected,
+          SendRouteArgs(:final wallet) when wallet?.liquid == true =>
+            SendRecipientFixture.liquid,
+          _ => SendRecipientFixture.empty,
+        };
+        return _recipient(context, fixture);
+      }
+      return switch (AtlasFixtureVariants.of(context, entry.id)) {
+        'address-recognized' => _recipient(
+          context,
+          SendRecipientFixture.recognized,
+        ),
+        'address-recognized-liquid' => _recipient(
+          context,
+          SendRecipientFixture.recognizedLiquid,
+        ),
+        'address-recognized-consolidation' => _recipient(
+          context,
+          SendRecipientFixture.recognizedConsolidation,
+        ),
+        'address-recognized-invoice' => _recipient(
+          context,
+          SendRecipientFixture.recognizedInvoice,
+        ),
+        'address-invalid' => _recipient(context, SendRecipientFixture.invalid),
+        'amount' => _amountPage(context, SendAmountFixture.bitcoin),
+        'amount-liquid' => _amountPage(
+          context,
+          SendAmountFixture.liquidPayment,
+        ),
+        'amount-consolidation' => _amountPage(
+          context,
+          SendAmountFixture.consolidation,
+        ),
+        'invoice-amount' => _amountPage(
+          context,
+          SendAmountFixture.invoicePayment,
+        ),
+        'confirm' => _confirm(context, SendAmountFixture.bitcoin),
+        'confirm-liquid' => _confirm(context, SendAmountFixture.liquidPayment),
+        'confirm-invoice' => _confirm(
+          context,
+          SendAmountFixture.invoicePayment,
+        ),
+        _ => _recipient(context, SendRecipientFixture.empty),
       };
     },
   );
 
-  Widget _recipient(SendRouteArgs<DemoWallet> args) {
-    var raw = '';
-    final classic = demoSendUsesClassicAddress(args);
-    return StatefulBuilder(
-      builder: (context, update) {
-        void input(String value) => update(() => raw = value);
-        final sample = raw.trim();
-        final invoice = !args.isSpMode && sample == sendDemoInvoice;
-        final recognized = args.isSpMode
-            ? sample == spDemoReusableAddress
-            : sample == sendDemoBitcoinAddress || invoice;
-        final address = SendAddressInput(
-          label: classic ? "Recipient's address" : null,
-          value: raw,
-          enabled: true,
-          hint: 'Paste a payment address or invoice',
-          onInput: input,
-          pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
-          scanLabel: 'Scan',
-          clearLabel: 'Clear',
-          onPaste: () async {
-            final data = await Clipboard.getData(Clipboard.kTextPlain);
-            if (data?.text case final text? when context.mounted) input(text);
-          },
-          onScan: _inert,
-          validAddress: recognized ? _addressText(context, sample) : null,
-          error: sample.isEmpty || recognized
-              ? null
-              : 'Invalid Bitcoin Payment Address or Invoice',
-          kind: args.isSpMode
-              ? 'Silent payment address'
-              : invoice
-              ? 'Lightning invoice · ${FormatAmount.sats(sendDemoInvoiceSats)}'
-              : 'Bitcoin Address',
-        );
-        if (classic) {
-          return SendAddressPage(
-            title: args.isSweep ? 'Sweep coins' : 'Send',
-            loading: false,
-            recipient: address,
-            additionalRecipients: const WalletEmptySlot(),
-            errors: const WalletEmptySlot(),
-            settingsLabel: 'Advanced settings',
-            onSettings:
-                !args.isSpMode && recognized && args.wallet?.liquid != true
-                ? _inert
-                : null,
-            footer: SendAddressContinue(
-              label: 'Continue',
-              onContinue: sample.isEmpty ? null : _inert,
+  Widget _recipient(BuildContext context, SendRecipientFixture fixture) {
+    final next = fixture.nextVariant;
+    final onContinue = next == null ? null : () => _select(context, next);
+    final address = SendAddressInput(
+      showLabel: fixture.standalone,
+      value: fixture.value,
+      enabled: true,
+      onInput: (_) {},
+      onPaste: () {},
+      onScan: () =>
+          AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
+      validAddress: next == null
+          ? null
+          : _addressText(
+              context,
+              fixture.value,
+              explorerUrl: fixture.explorerUrl,
             ),
-            onBack: () =>
-                AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-          );
-        }
-        return _payment(
+      error: fixture.error,
+      kind: fixture.kind,
+      amountSat: fixture.amountSat,
+    );
+    void back() => AtlasLink.back(context, fallbackEntryId: 'home-wallet');
+    if (fixture.standalone) {
+      return SendAddressPage(
+        isSweep: fixture.isSweep,
+        loading: false,
+        recipient: address,
+        additionalRecipients: const WalletEmptySlot(),
+        errors: const WalletEmptySlot(),
+        onSettings: null,
+        footer: SendAddressContinue(onContinue: onContinue),
+        onBack: back,
+      );
+    }
+    return _payment(
+      context,
+      fixture: SendAmountFixture.bitcoin,
+      recipient: address,
+      ready: false,
+      showSettings: fixture.showSettings,
+      showMax: false,
+      onContinue: onContinue,
+      onBack: back,
+    );
+  }
+
+  Widget _amountPage(BuildContext context, SendAmountFixture fixture) {
+    final next = fixture.confirmVariant;
+    return _payment(
+      context,
+      fixture: fixture,
+      recipient: const WalletEmptySlot(),
+      ready: true,
+      showSettings: fixture.showSettings,
+      showMax: fixture.showMax,
+      onContinue: next == null ? null : () => _select(context, next),
+      onBack: () => _select(context, fixture.recipientVariant),
+      onConsolidate: switch (fixture.consolidationWalletId) {
+        final walletId? => () => AtlasLink.follow(
           context,
-          recipient: address,
-          ready: false,
-          invoice: invoice,
-          showSettings: recognized && !invoice,
-          onRecipientContinue: recognized ? _inert : null,
-        );
+          AtlasNavigationAction.consolidate,
+          pathParameters: {'walletId': walletId},
+        ),
+        null => null,
       },
     );
   }
 
-  Widget _amountPage({required bool invoice}) => StatefulBuilder(
-    builder: (context, update) => _payment(
-      context,
-      recipient: sendRecipientSummary(
-        address: _addressText(
-          context,
-          invoice ? sendDemoInvoice : sendDemoBitcoinAddress,
-        ),
-        editLabel: 'Edit',
-        onEdit: _inert,
-      ),
-      ready: true,
-      invoice: invoice,
-      showSettings: !invoice,
-      onAmountChanged: (entry) {
-        final next = (sats: entry.sats, valid: entry.isValid);
-        if (next != _amountEntry) update(() => _amountEntry = next);
-      },
-      onWalletChanged: (id) => update(() => _walletId = id),
-    ),
-  );
+  void _select(BuildContext context, String variant) =>
+      AtlasFixtureVariants.select(context, entry.id, variant);
 
-  SendPaymentPage _payment(
+  Widget _payment(
     BuildContext context, {
+    required SendAmountFixture fixture,
     required Widget recipient,
     required bool ready,
-    required bool invoice,
     required bool showSettings,
-    VoidCallback? onRecipientContinue,
-    ValueChanged<BullAmountInputValue>? onAmountChanged,
-    ValueChanged<String>? onWalletChanged,
+    required bool showMax,
+    required VoidCallback? onContinue,
+    required VoidCallback onBack,
+    VoidCallback? onConsolidate,
   }) {
     final demo = AtlasWalletScope.of(context);
-    final wallets = demoSendWalletChoices(invoice: invoice);
-    final wallet = wallets
-        .where((wallet) => wallet.id == _walletId)
-        .firstOrNull;
-    final canChoose =
-        ready &&
-        (!invoice ||
-            wallets.length > 1 ||
-            (wallets.length == 1 && wallets.single.id != wallet?.id));
-    final canContinue = invoice
-        ? sendDemoInvoiceSats > 0 && wallet != null
-        : _amountEntry.valid &&
-              (_amountEntry.sats ?? BigInt.zero) > BigInt.zero;
-    final field = sendAmountField(
-      canonicalUnit: BitcoinUnit.sats,
-      amountController: invoice ? _invoiceAmount : _amount,
-      bitcoinDisplayUnit: demo.unit,
-      onBitcoinUnitChanged: (unit) => demo.unit = unit,
-      defaultCurrencyCode: demo.currency,
-      currencies: sendDemoCurrencies,
-      isLiquid: wallet?.liquid == true,
-      error: null,
-      readOnly: invoice,
-      onEntryChanged: ready && !invoice ? onAmountChanged : null,
-    );
-    return SendPaymentPage(
-      title: 'Send',
-      recipientLabel: 'To',
-      recipient: recipient,
-      amountLabel: 'Amount',
-      amount: invoice
-          ? sendFixedAmountField(
-              context,
-              field,
-              'Amount set by the payment request',
-            )
-          : field,
-      balance: sendBalanceLine(
-        context,
-        'Balance',
-        wallet == null
-            ? const WalletEmptySlot()
-            : sendBalanceValue(
-                '${demoSendMagnitude(context, wallet.sats, demo.unit)} ${demo.unit.code}',
-                context.bullType.body,
-                () => demo.unit = demo.unit == BitcoinUnit.btc
-                    ? BitcoinUnit.sats
-                    : BitcoinUnit.btc,
-              ),
-      ),
-      fromLabel: 'From',
-      wallet: sendWalletPicker(
-        context,
-        caption: 'From',
-        value: wallet?.id,
+    final wallet = demoWallet(fixture.walletId);
+    return AtlasAmountPreview(
+      key: ValueKey((fixture.amountVariant, ready)),
+      initialSat: fixture.sats,
+      editable: true,
+      builder: (controller) => SendPaymentPage(
+        recipient: recipient,
+        amount: (
+          canonicalUnit: BitcoinUnit.sats,
+          controller:
+              controller ?? (throw StateError('Missing preview controller')),
+          currencyCode: demo.currency,
+          currencies: sendDemoCurrencies,
+          isLiquid: fixture.liquid,
+          fixedByRequest: fixture.invoice,
+          issue: null,
+          focusNode: null,
+          onEntryChanged: null,
+          isMax: false,
+          maxLoading: false,
+          maxAmountSat: null,
+        ),
+        balanceSat: wallet?.sats,
+        unit: demo.unit,
+        onUnitChanged: (unit) => demo.unit = unit,
+        recipientAddress: ready ? fixture.address : null,
+        walletId: wallet?.id,
         wallets: [
-          for (final source in wallets)
+          for (final source in sendWalletChoices)
             (id: source.id, label: source.title, liquid: source.liquid),
         ],
-        onChanged: canChoose ? onWalletChanged : null,
+        onWalletChanged: null,
+        onConsolidate: onConsolidate,
+        isBusy: false,
+        recipientReady: ready,
+        showMax: showMax,
+        showSettings: showSettings,
+        onBack: onBack,
+        onSettings: _inert,
+        onMax: showMax ? _inert : null,
+        onContinue: onContinue,
       ),
-      maxLabel: 'Max',
-      settingsLabel: 'Advanced settings',
-      continueLabel: 'Continue',
-      recipientReady: ready,
-      showMax: !invoice,
-      showSettings: showSettings && wallet?.liquid != true,
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSettings: _inert,
-      onMax: ready && !invoice ? _inert : null,
-      onContinue: ready ? (canContinue ? _inert : null) : onRecipientContinue,
     );
   }
 
-  ReceiveAddressText _addressText(BuildContext context, String value) =>
-      ReceiveAddressText(
-        value,
-        style: context.bullType.body,
-        onCopy: () => copyWithFeedback(context, value, 'Copied to clipboard'),
-        onOpen: () => ReceiveAddressDetailDialog.show(
-          context,
-          builder: (dialogContext) {
-            void copyAndClose(String text) {
-              copyWithFeedback(dialogContext, text, 'Copied to clipboard');
-              Navigator.of(dialogContext).pop();
-            }
+  ReceiveAddressText _addressText(
+    BuildContext context,
+    String value, {
+    String? explorerUrl,
+  }) {
+    final copy = ReceiveAddressDetailDialog.localizedCopy(context);
+    final copiedMessage = ReceiveAddressDetailDialog.copiedMessage(context);
+    return ReceiveAddressText(
+      value,
+      style: context.bullType.body,
+      onCopy: () => copyWithFeedback(context, value, copiedMessage),
+      onOpen: () => ReceiveAddressDetailDialog.show(
+        context,
+        builder: (dialogContext) {
+          void copyAndClose(String text) {
+            copyWithFeedback(dialogContext, text, copiedMessage);
+            Navigator.of(dialogContext).pop();
+          }
 
-            return ReceiveAddressDetailDialog(
-              data: value,
-              clipboardText: value,
-              copy: const (
-                title: 'Address',
-                addressTab: 'Address',
-                paymentUriTab: 'Payment URI',
-                copy: 'Tap to copy',
-                copyLink: 'Copy link',
-                viewInExplorer: 'View in explorer',
-              ),
-              getExplorerUrl: () async =>
-                  value == sendDemoBitcoinAddress ? sendDemoExplorerUrl : null,
-              onCopy: copyAndClose,
-              onCopyLink: copyAndClose,
-              onOpenLink: (_) {},
-            );
-          },
-        ),
-      );
-
-  PaymentReviewPage _confirm(BuildContext context) {
-    final money = DemoSendReviewMoney(context);
-    final shortened = bullShortIdentifier(sendDemoBitcoinAddress);
-    return PaymentReviewPage(
-      title: 'Send',
-      hero: sendReviewHero(
-        amount: money.hero(sendDemoAmount),
-        unit: money.unit.code.toUpperCase(),
-        hidden: money.hidden,
-        fiat: money.fiat(sendDemoAmount),
-        unitTooltip: money.unitTooltip,
-        onUnitTap: money.toggleUnit,
+          return ReceiveAddressDetailDialog(
+            data: value,
+            clipboardText: value,
+            copy: copy,
+            getExplorerUrl: () async => explorerUrl,
+            onCopy: copyAndClose,
+            onCopyLink: copyAndClose,
+            onOpenLink: (_) {},
+          );
+        },
       ),
-      facts: [
-        sendReviewText('From', demoWallets.first.title),
-        sendReviewRow(
-          'To',
-          sendReviewLink(
-            shortened,
-            'To: $shortened',
-            () => showPaymentReviewIdentifier(
-              context,
-              title: 'To',
-              value: sendDemoBitcoinAddress,
-              copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-              copiedMessage: 'Copied to clipboard',
-              shareLabel: 'Share',
-              onShare: _inert,
-              explorerLabel: 'View in explorer',
-              onExplorer: _inert,
-            ),
+    );
+  }
+
+  PaymentReviewPage _confirm(BuildContext context, SendAmountFixture fixture) {
+    final demo = AtlasWalletScope.of(context);
+    return PaymentReviewPage(
+      unit: demo.unit,
+      loading: false,
+      working: false,
+      warnings: fixture.warnings,
+      onUnitTap: () => demo.unit = demo.unit == BitcoinUnit.btc
+          ? BitcoinUnit.sats
+          : BitcoinUnit.btc,
+      data: PaymentReviewData(
+        recipientSat: fixture.sats,
+        debitSat: fixture.debitSat,
+        feeSat: fixture.feeSat,
+        estimated: false,
+        awaitingAmounts: false,
+        lightning: fixture.invoice,
+        multipleRecipients: false,
+        isSelfTransfer: false,
+        recipients: [
+          (
+            value: fixture.address,
+            amountSat: null,
+            conversion: null,
+            onOpen: fixture.invoice
+                ? null
+                : (title) => showAtlasIdentifier(
+                    context,
+                    title: title,
+                    value: fixture.address,
+                  ),
           ),
-        ),
-        sendReviewRow(
-          'Note',
-          sendReviewLink('Coffee', 'Edit: Note, Coffee', _inert),
-        ),
-        sendReviewFeeRow(
-          context,
-          label: 'Fees',
-          detail: 'Fast · ~10 min · 8 sat/vB',
-          sheet: sendReviewFeeSheet(
-            title: 'Fee details',
-            rows: [
-              (
-                label: 'Network fee',
-                value: money.sats(sendDemoFee, debit: true),
-              ),
-            ],
-            total: (
-              label: 'Total fees',
-              value: money.sats(sendDemoFee, debit: true),
-            ),
-            explanation: 'Fee amounts shown are for this payment.',
-          ),
-        ),
-        sendReviewText(
-          'Total debit',
-          money.sats(sendDemoTotalDebit, debit: true),
-          detail: money.fiat(sendDemoTotalDebit),
-        ),
-      ],
-      footer: sendReviewAction('Confirm', _inert),
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+        ],
+        walletLabel: demoWallet(fixture.walletId)?.title,
+        note: sendDemoNote,
+        fiat: (currency: demo.currency, rate: demoWalletPrice(demo.currency)),
+        reference: fixture.reference,
+        feeComponents: fixture.feeComponents,
+        feePriority: fixture.feePriority,
+        swapFeeSheet: fixture.invoice,
+        lightningSwapExplanation: fixture.invoice,
+      ),
+      onNote: _inert,
+      onBack: () => _select(context, fixture.amountVariant),
+      footer: const PaymentReviewAction(kind: .confirm, onPressed: null),
     );
   }
 }

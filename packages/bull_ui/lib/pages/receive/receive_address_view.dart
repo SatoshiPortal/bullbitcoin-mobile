@@ -100,6 +100,21 @@ typedef ReceiveAddressDetailCopy = ({
 });
 
 class ReceiveAddressDetailDialog extends StatefulWidget {
+  static String copiedMessage(BuildContext context) =>
+      BullUiLocalizations.of(context).copiedToClipboard;
+
+  static ReceiveAddressDetailCopy localizedCopy(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return (
+      title: copy.addressViewerTitle,
+      addressTab: copy.viewerAddressTab,
+      paymentUriTab: copy.viewerPaymentUriTab,
+      copy: copy.viewerTapToCopy,
+      copyLink: copy.viewerCopyLink,
+      viewInExplorer: copy.viewerViewInExplorer,
+    );
+  }
+
   static Future<void> show(
     BuildContext context, {
     required WidgetBuilder builder,

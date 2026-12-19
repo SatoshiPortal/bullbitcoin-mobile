@@ -5,16 +5,32 @@ abstract final class AtlasFixtureVariants {
   static const labels = {
     'send-payment': {
       'address': 'Recipient',
+      'address-recognized': 'Recognized recipient',
+      'address-recognized-liquid': 'Recognized Liquid recipient',
+      'address-recognized-consolidation':
+          'Recognized recipient (consolidation)',
+      'address-recognized-invoice': 'Recognized invoice',
+      'address-invalid': 'Invalid recipient',
       'amount': 'Amount',
+      'amount-liquid': 'Liquid wallet amount',
+      'amount-consolidation': 'Consolidation required',
       'invoice-amount': 'Invoice amount',
       'confirm': 'Confirm',
+      'confirm-liquid': 'Confirm Liquid payment',
+      'confirm-invoice': 'Confirm invoice payment',
     },
     'send-broadcast': {
       'input': 'Transaction input',
+      'invalid': 'Invalid transaction',
       'review': 'Review',
       'success': 'Success',
     },
     'send-consolidation': {'review': 'Review', 'success': 'Success'},
+    'send-replace-by-fee': {
+      'custom': 'Custom fee',
+      'fastest': 'Fastest',
+      'below-floor': 'Below the relay floor',
+    },
     'move-swap': {
       'internal': 'Internal transfer',
       'external-valid': 'Recognized external address',

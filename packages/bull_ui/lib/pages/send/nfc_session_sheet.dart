@@ -1,25 +1,49 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/feedback/nfc_polling_animation.dart';
 
+sealed class NfcSessionPrompt {
+  const NfcSessionPrompt();
+
+  const factory NfcSessionPrompt.custom(String title) = _CustomPrompt;
+  const factory NfcSessionPrompt.signedColdcardTransaction() =
+      _SignedColdcardTransactionPrompt;
+
+  String localizedTitle(BuildContext context) => switch (this) {
+    _CustomPrompt(:final title) => title,
+    _SignedColdcardTransactionPrompt() => BullUiLocalizations.of(
+      context,
+    ).broadcastSignedTxColdcardNfcSheetTitle,
+  };
+}
+
+final class _CustomPrompt extends NfcSessionPrompt {
+  final String title;
+  const _CustomPrompt(this.title);
+}
+
+final class _SignedColdcardTransactionPrompt extends NfcSessionPrompt {
+  const _SignedColdcardTransactionPrompt();
+}
+
 /// The in-place NFC reader, distinct from the PushTx scanner route.
 class NfcSessionSheet extends StatelessWidget {
-  final String title;
+  final NfcSessionPrompt prompt;
   final Widget scanner;
 
   const NfcSessionSheet({
     super.key,
-    required this.title,
+    required this.prompt,
     required this.scanner,
   });
 
   static Future<void> show(
     BuildContext context, {
-    required String title,
+    required NfcSessionPrompt prompt,
     required Widget scanner,
   }) => BullBottomSheet.show<void>(
     context: context,
     isDismissible: true,
-    child: NfcSessionSheet(title: title, scanner: scanner),
+    child: NfcSessionSheet(prompt: prompt, scanner: scanner),
   );
 
   @override
@@ -38,7 +62,7 @@ class NfcSessionSheet extends StatelessWidget {
           Semantics(
             header: true,
             child: BullText(
-              title,
+              prompt.localizedTitle(context),
               style: context.bullType.subtitle.copyWith(
                 fontWeight: FontWeight.w400,
               ),

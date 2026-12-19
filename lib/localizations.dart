@@ -12,6 +12,7 @@ import 'package:announcements/announcements.dart'
     show AnnouncementsLocalizations;
 import 'package:label_editor/label_editor.dart' show LabelEditorLocalizations;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:signers/routes.dart' show SignersLocalizations;
 import 'package:silent/localizations.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
@@ -47,4 +48,5 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   OnboardingLocalizations.delegate,
   SettingsLocalizations.delegate,
   ...GlobalMaterialLocalizations.delegates,
+  bullUiLocalizationsDelegate,
 ];

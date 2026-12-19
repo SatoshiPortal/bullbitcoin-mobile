@@ -145,46 +145,6 @@ bool _isPlainLiquidPayment(SendState state, {required bool spMode}) =>
 /// for its parent.
 typedef SendAdvancedSettings = VoidCallback;
 
-/// "To bcrt1qaq…ccyl" at the top of an amount step (prototype `s-amount`):
-/// the recipient shortened, in ink on a muted line; [suffix] names the kind,
-/// such as a Lightning invoice. Screen readers hear the whole recipient.
-Widget _sendRecipientSummary(
-  BuildContext context,
-  String address, {
-  String? suffix,
-}) {
-  final short = address.length > 16
-      ? '${address.substring(0, 8)}…${address.substring(address.length - 4)}'
-      : address;
-  const marker = '\u0000';
-  final parts = context.loc.sendToRecipient(marker).split(marker);
-  final muted = context.bullType.caption.copyWith(
-    color: context.bull.textMuted,
-  );
-  return Semantics(
-    label: [context.loc.sendToRecipient(address), ?suffix].join(' · '),
-    excludeSemantics: true,
-    child: Text.rich(
-      TextSpan(
-        style: muted,
-        children: [
-          TextSpan(text: parts.first),
-          TextSpan(
-            text: short,
-            style: context.bullType.mono.copyWith(
-              fontSize: muted.fontSize,
-              color: context.bull.text,
-            ),
-          ),
-          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
-          if (suffix != null) TextSpan(text: ' · $suffix'),
-        ],
-      ),
-      textAlign: TextAlign.center,
-    ),
-  );
-}
-
 class SendView extends StatefulWidget {
   const SendView({super.key});
 
@@ -774,7 +734,7 @@ class SendAddressView extends StatelessWidget {
         state.recipientDrafts.every((recipient) => recipient.isValid) &&
         !state.addingInternalRecipient;
     return SendAddressPage(
-      title: _sendFlowTitle(context),
+      isSweep: state.isSweep,
       loading: state.loadingBestWallet || state.creatingSwap,
       recipient: RecipientAddressFields(
         recipients: state.recipientDrafts,
@@ -807,8 +767,6 @@ class SendAddressView extends StatelessWidget {
         ],
       ),
       errors: const AddressErrorSection(),
-      settingsLabel: context.loc.sendAdvancedSettings,
-      settingsSummary: context.loc.sendAdvancedSettingsSummary,
       onSettings: advancedSettings,
       footer: const SendArkRoutingActions(
         fallback: SendContinueWithAddressButton(),
@@ -871,7 +829,6 @@ class SendContinueWithAddressButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
     return SendAddressContinue(
-      label: context.loc.sendContinue,
       onContinue:
           (state.copiedRawPaymentRequest.trim().isEmpty ||
               state.hasInvalidAdditionalRecipient ||
@@ -907,26 +864,21 @@ class AddressField extends StatelessWidget {
       _ => request?.isBitcoinAddress == true,
     };
     final kind = cubit.isSpMode
-        ? context.loc.sendSilentPaymentAddress
+        ? SendDestinationKind.silentPayment
         : request?.isPsbt == true
-        ? context.loc.sendPsbtRequest
+        ? SendDestinationKind.psbt
         : request?.isBolt11 == true
-        ? context.loc.sendLightningInvoice
+        ? SendDestinationKind.lightningInvoice
         : request?.isLnAddress == true
-        ? context.loc.exchangeDcaAddressLabelLightning
+        ? SendDestinationKind.lightningAddress
         : isBitcoinRequest
-        ? context.loc.exchangeDcaAddressLabelBitcoin
-        : context.loc.exchangeDcaAddressLabelLiquid;
-    final amount = request?.amountSat;
+        ? SendDestinationKind.bitcoin
+        : SendDestinationKind.liquid;
     return SendAddressInput(
-      label: showLabel ? context.loc.sendRecipientAddress : null,
+      showLabel: showLabel,
       value: state.copiedRawPaymentRequest,
       enabled: !state.selectedInputsUnavailable,
-      hint: context.loc.sendPasteAddressOrInvoice,
       onInput: onInput ?? cubit.onChangedText,
-      pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
-      scanLabel: context.silentLoc.silentScan,
-      clearLabel: context.silentLoc.silentClearButton,
       onPaste: () async {
         final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
         final text = clipboard?.text;
@@ -948,14 +900,14 @@ class AddressField extends StatelessWidget {
               clipboardText: state.copiedRawPaymentRequest,
               style: context.bullType.body,
             ),
-      error: state.failure is SendInvalidPaymentRequestFailure
-          ? state.failure?.toTranslated(context)
-          : null,
-      kind: amount != null && amount > 0
-          ? request?.isBolt11 == true
-                ? context.loc.sendLightningInvoiceAmount(amount)
-                : context.loc.destinationAmountFromQr(kind, amount)
-          : kind,
+      error: switch (state.failure) {
+        SendInvalidPaymentRequestFailure(isUnsupportedQr: true) =>
+          SendDestinationError.unsupportedQr,
+        SendInvalidPaymentRequestFailure() => SendDestinationError.invalid,
+        _ => null,
+      },
+      kind: kind,
+      amountSat: request?.amountSat,
     );
   }
 }
@@ -1317,12 +1269,10 @@ class _SendAmountViewState extends State<SendAmountView> {
                       minHeight: BullSpacing.xxl,
                     ),
                     child: Center(
-                      child: _sendRecipientSummary(
+                      child: sendRecipientCaption(
                         context,
                         state.paymentRequestAddress,
-                        suffix: state.paymentRequest?.isBolt11 == true
-                            ? context.loc.sendLightningInvoice
-                            : null,
+                        invoice: state.paymentRequest?.isBolt11 == true,
                       ),
                     ),
                   ),
@@ -2160,7 +2110,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final cubit = context.watch<SendCubit>();
     final state = cubit.state;
     final unit = _unit ?? state.bitcoinUnit ?? BitcoinUnit.sats;
-    final review = SendReview(context, state, unit);
+    final review = SendReview(context, state);
     final loading = state.buildingTransaction || state.signingTransaction;
     final error = state.failure != null || state.hasUnknownPayjoinPublication;
     final awaitingSwapFallback = widget.awaitingSwapFallback;
@@ -2168,24 +2118,20 @@ class _SendConfirmViewState extends State<SendConfirmView> {
     final chain =
         state.chainSwap != null || (state.lightningOrder != null && !lightning);
     return PaymentReviewPage(
-      title: _sendFlowTitle(context),
-      hero: review.hero(
-        onUnitTap: () => setState(() {
-          _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
-        }),
+      isSweep: state.isSweep,
+      unit: unit,
+      onUnitTap: () => setState(() {
+        _unit = unit == BitcoinUnit.btc ? BitcoinUnit.sats : BitcoinUnit.btc;
+      }),
+      data: review.data(),
+      onPayjoin: cubit.togglePayjoin,
+      loading: loading && review.amounts.fee == null,
+      working: loading,
+      warnings: review.warnings(
+        showProviderFee: lightning || chain,
+        showSlowPayment: chain || (lightning && state.isSlowPayment),
       ),
-      enteredDetail: review.enteredDetail,
-      facts: review.facts(onPayjoin: cubit.togglePayjoin),
-      loadingLabel: loading && review.amounts.fee == null
-          ? context.loc.txDetailsLoading
-          : null,
-      workingLabel: loading ? context.loc.txDetailsLoading : null,
-      warning: _ReviewWarnings(
-        state: state,
-        showProviderFeeWarning: lightning || chain,
-        showSlowPaymentWarning: chain || (lightning && state.isSlowPayment),
-      ),
-      error: error ? const _SendError(reviewNotice: true) : null,
+      error: error ? review.error : null,
       onBack: () {
         if (!awaitingSwapFallback) _backWithinSend(context);
       },
@@ -2195,9 +2141,7 @@ class _SendConfirmViewState extends State<SendConfirmView> {
 }
 
 class _SendError extends StatelessWidget {
-  const _SendError({this.reviewNotice = false});
-
-  final bool reviewNotice;
+  const _SendError();
 
   @override
   Widget build(BuildContext context) {
@@ -2231,14 +2175,6 @@ class _SendError extends StatelessWidget {
       _ => (null, null),
     };
     if (body == null) return const SizedBox.shrink();
-    if (reviewNotice) {
-      return BullNotice(
-        title: title,
-        body: body,
-        tone: BullNoticeTone.error,
-        tinted: true,
-      );
-    }
     Widget line(String value, {required bool bold}) => BullText(
       value,
       style: context.bullType.body.copyWith(
@@ -2259,60 +2195,6 @@ class _SendError extends StatelessWidget {
                 line(body, bold: false),
               ],
             ),
-    );
-  }
-}
-
-class _ReviewWarnings extends StatelessWidget {
-  const _ReviewWarnings({
-    required this.state,
-    this.showProviderFeeWarning = true,
-    this.showSlowPaymentWarning = false,
-  });
-
-  final SendState state;
-  final bool showProviderFeeWarning;
-  final bool showSlowPaymentWarning;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = context.loc;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BullSpacing.sm,
-      children: [
-        if (state.showFeeWarning)
-          BullNotice(
-            title: loc.sendHighFeeWarning,
-            body: loc.sendHighFeeWarningDescription(
-              state.getFeeAsPercentOfAmount().toStringAsFixed(2),
-            ),
-            // Prototype `.note`: a red start bar, no fill, no icon.
-            tone: BullNoticeTone.error,
-          ),
-        if (showProviderFeeWarning && state.showProviderFeeWarning)
-          BullNotice(
-            title: loc.sendHighProviderFeeWarning,
-            body: loc.sendHighProviderFeeWarningDescription(
-              state.providerFeePercent.toStringAsFixed(2),
-            ),
-            tone: BullNoticeTone.error,
-          ),
-        if (showSlowPaymentWarning)
-          BullNotice(
-            title: loc.sendSlowPaymentWarning,
-            body: loc.sendSlowPaymentWarningDescription,
-            // Prototype `.note.amber`: an amber start bar, no fill.
-            tone: BullNoticeTone.warning,
-          ),
-        if (state.isUnconfidentialLiquidDestination)
-          BullNotice(
-            title: loc.sendUnconfidentialLiquidWarning,
-            body: loc.sendUnconfidentialLiquidWarningDescription,
-            // Prototype `.note.amber`: an amber start bar, no fill.
-            tone: BullNoticeTone.warning,
-          ),
-      ],
     );
   }
 }
@@ -2363,23 +2245,21 @@ class ConfirmSendButton extends StatelessWidget {
         context.select((SendCubit cubit) => cubit.state.isSending) ||
         awaitingSwapFallback;
     final owner = context.findAncestorStateOfType<_SendViewState>();
-    return BullActionStack(
-      primary: BullStackAction(
-        label: sending
-            ? context.loc.sendSending
-            : hasFinalizedTx
-            ? context.loc.sendBroadcastTransaction
-            : context.loc.sendConfirm,
-        onPressed: disableSendButton || sending
-            ? null
-            : () {
-                if (owner != null) {
-                  owner._confirm();
-                } else {
-                  context.read<SendCubit>().onConfirmTransactionClicked();
-                }
-              },
-      ),
+    return PaymentReviewAction(
+      kind: sending
+          ? .sending
+          : hasFinalizedTx
+          ? .broadcast
+          : .confirm,
+      onPressed: disableSendButton || sending
+          ? null
+          : () {
+              if (owner != null) {
+                owner._confirm();
+              } else {
+                context.read<SendCubit>().onConfirmTransactionClicked();
+              }
+            },
     );
   }
 }

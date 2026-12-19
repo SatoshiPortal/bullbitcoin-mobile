@@ -1,5 +1,4 @@
 import 'package:bull_ui/pages.dart';
-import 'package:send/src/send_localizations.dart';
 import 'package:scanning/scanning.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
@@ -13,7 +12,6 @@ class ScanNfcView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BroadcastScanNfcPage(
-      title: context.loc.broadcastSignedTxNfcTitle,
       onBack: () => context.pop(),
       scanner: BlocBuilder<BroadcastSignedTxCubit, BroadcastSignedTxState>(
         builder: (context, state) {
