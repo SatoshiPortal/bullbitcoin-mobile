@@ -17,15 +17,15 @@ RUN apt-get update && apt-get install -y \
 # verdict, so its own inputs must be tamper-evident (a swapped release asset
 # fails the checksum instead of silently altering the verifier).
 # Install apktool
-RUN curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar -o /usr/local/bin/apktool.jar && \
-    echo 'c0350abbab5314248dfe2ee0c907def4edd14f6faef1f5d372d3d4abd28f0431  /usr/local/bin/apktool.jar' | sha256sum -c - && \
+RUN curl -sL https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar -o /usr/local/bin/apktool.jar && \
+    echo 'dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  /usr/local/bin/apktool.jar' | sha256sum -c - && \
     echo '#!/bin/sh' > /usr/local/bin/apktool && \
     echo 'java -jar /usr/local/bin/apktool.jar "$@"' >> /usr/local/bin/apktool && \
     chmod +x /usr/local/bin/apktool
 
 # Install bundletool
-RUN curl -sL https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar -o /usr/local/bin/bundletool.jar && \
-    echo '2d4ad908faea64047c1cc9cb747e6aa667c6ab192e09607bd16b67246a8cd6ae  /usr/local/bin/bundletool.jar' | sha256sum -c - && \
+RUN curl -sL https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o /usr/local/bin/bundletool.jar && \
+    echo 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  /usr/local/bin/bundletool.jar' | sha256sum -c - && \
     echo '#!/bin/sh' > /usr/local/bin/bundletool && \
     echo 'java -jar /usr/local/bin/bundletool.jar "$@"' >> /usr/local/bin/bundletool && \
     chmod +x /usr/local/bin/bundletool
