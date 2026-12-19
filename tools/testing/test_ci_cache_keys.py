@@ -107,8 +107,8 @@ class CiCacheKeysTest(unittest.TestCase):
 
         install_fvm_step = _extract_block(text, "- name: Install FVM")
         self.assertIn("sha256sum --check --strict", install_fvm_step)
-        self.assertIn("12b0656688450972750cb714fc5e44ed2dbdd6b1c6813ba6ba6fb71841c17fe4", install_fvm_step)
-        self.assertIn("1a53c57842b20c812404044c9efa16065a24e67cbb296c2f64ae339d145b974c", install_fvm_step)
+        self.assertIn("17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb", install_fvm_step)
+        self.assertIn("df05c7682eeac21b08939e7be131687dc3d54fd5575b5e4bca931717ddeb0a01", install_fvm_step)
 
         deps_step = _extract_block(text, "- name: Get dependencies")
         self.assertIn("fvm flutter pub get --offline --enforce-lockfile", deps_step)
