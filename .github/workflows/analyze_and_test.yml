@@ -347,7 +347,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   checks-architecture:
     needs: prepare-x64
@@ -382,7 +382,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   checks-atlas:
     needs: prepare-x64
@@ -421,7 +421,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   checks-aot:
     needs: prepare-x64
@@ -445,7 +445,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   # Each selected member has its own rerunnable check. Only large single
   # packages (`bb_mobile` and `secrets`) are split into file-based sub-shards;
@@ -491,7 +491,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && matrix.run && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   unit-multiview:
     needs: prepare-x64
@@ -514,7 +514,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   integration-desktop:
     needs: prepare-x64
@@ -561,7 +561,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   integration-regtest:
     needs: prepare-x64
@@ -596,7 +596,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   integration-payjoin:
     needs: prepare-x64
@@ -613,6 +613,7 @@ jobs:
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
           cargo-cache: 'true'
+          install-rust: 'true'
 
       - name: Install Linux desktop for integration tests
         run: |
@@ -666,7 +667,7 @@ jobs:
 
       - name: Verify Native Assets hooks were not rerun
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   ci:
     name: CI
