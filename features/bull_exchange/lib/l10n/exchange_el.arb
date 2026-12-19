@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "Δεν ήταν δυνατή η φόρτωση των ανακοινώσεων.",
   "exchangeErrorRequestingAccountDeletion": "Δεν ήταν δυνατή η αποστολή του αιτήματος διαγραφής του λογαριασμού σας. Παρακαλώ δοκιμάστε ξανά.",
   "exchangeFileUploadStatusUnknown": "Άγνωστη κατάσταση",
-  "exchangeSupportChatAttachFileTooltip": "Επισύναψη αρχείου",
-  "exchangeSupportChatAttachLogsTooltip": "Επισύναψη αρχείων καταγραφής",
   "exchangeSupportChatSendTooltip": "Αποστολή μηνύματος",
   "exchangeSupportChatLogDraft": "Ορίστε τα αρχεία καταγραφής μου",
   "exchangeSupportChatLoadOlder": "Φόρτωση παλαιότερων μηνυμάτων",
@@ -1300,5 +1298,12 @@
   "exchangeDepositTitle": "Κατάθεση",
   "exchangeDepositHow": "Πώς θέλεις να πληρώσεις;",
   "exchangeSupportLoginHeadline": "Μίλα με άνθρωπο",
-  "recipientsCountry": "Χώρα"
+  "recipientsCountry": "Χώρα",
+  "exchangeSupportChatAttachTooltip": "Επισύναψη",
+  "exchangeSupportChatAttachPhoto": "Επισύναψη φωτογραφίας",
+  "exchangeSupportChatAttachAppLogs": "Επισύναψη αρχείων καταγραφής εφαρμογής",
+  "exchangeSupportChatAttachAppLogsHint": "Βοηθά την υποστήριξη να βρει το πρόβλημα",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Επισύναψη αρχείου",
+  "exchangeSupportChatAttachmentTooLarge": "Το αρχείο είναι πολύ μεγάλο. Μέγιστο 10 MB."
 }

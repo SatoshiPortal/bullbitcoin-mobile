@@ -1005,8 +1005,6 @@
   "exchangeErrorLoadingAnnouncements": "Съобщенията не можаха да бъдат заредени.",
   "exchangeErrorRequestingAccountDeletion": "Заявката ви за изтриване на акаунта не можа да бъде изпратена. Моля, опитайте отново.",
   "exchangeFileUploadStatusUnknown": "Неизвестен статус",
-  "exchangeSupportChatAttachFileTooltip": "Прикачване на файл",
-  "exchangeSupportChatAttachLogsTooltip": "Прикачване на регистри",
   "exchangeSupportChatSendTooltip": "Изпращане на съобщение",
   "exchangeSupportChatLogDraft": "Ето моите регистри",
   "exchangeSupportChatLoadOlder": "Зареждане на по-стари съобщения",
@@ -1198,5 +1196,12 @@
   "exchangeDepositTitle": "Депозирай",
   "exchangeDepositHow": "Как искаш да платиш?",
   "exchangeSupportLoginHeadline": "Говори с човек",
-  "recipientsCountry": "Държава"
+  "recipientsCountry": "Държава",
+  "exchangeSupportChatAttachTooltip": "Прикачване",
+  "exchangeSupportChatAttachPhoto": "Прикачи снимка",
+  "exchangeSupportChatAttachAppLogs": "Прикачи логовете на приложението",
+  "exchangeSupportChatAttachAppLogsHint": "Помага на поддръжката да открие проблема",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Прикачване на файл",
+  "exchangeSupportChatAttachmentTooLarge": "Файлът е твърде голям. Максимумът е 10 MB."
 }

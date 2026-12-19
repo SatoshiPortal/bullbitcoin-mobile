@@ -1110,8 +1110,6 @@
   "exchangeErrorLoadingAnnouncements": "घोषणाएँ लोड नहीं हो सकीं।",
   "exchangeErrorRequestingAccountDeletion": "आपका खाता हटाने का अनुरोध नहीं भेजा जा सका। कृपया पुनः प्रयास करें।",
   "exchangeFileUploadStatusUnknown": "स्थिति अज्ञात",
-  "exchangeSupportChatAttachFileTooltip": "फ़ाइल संलग्न करें",
-  "exchangeSupportChatAttachLogsTooltip": "लॉग संलग्न करें",
   "exchangeSupportChatSendTooltip": "संदेश भेजें",
   "exchangeSupportChatLogDraft": "ये रहे मेरे लॉग",
   "exchangeSupportChatLoadOlder": "पिछले संदेश लोड करें",
@@ -1303,5 +1301,12 @@
   "exchangeDepositTitle": "जमा करें",
   "exchangeDepositHow": "आप कैसे भुगतान करना चाहते हैं?",
   "exchangeSupportLoginHeadline": "किसी इंसान से बात करें",
-  "recipientsCountry": "देश"
+  "recipientsCountry": "देश",
+  "exchangeSupportChatAttachTooltip": "संलग्न करें",
+  "exchangeSupportChatAttachPhoto": "फ़ोटो संलग्न करें",
+  "exchangeSupportChatAttachAppLogs": "ऐप लॉग संलग्न करें",
+  "exchangeSupportChatAttachAppLogsHint": "सपोर्ट को समस्या ढूँढने में मदद करता है",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "फ़ाइल संलग्न करें",
+  "exchangeSupportChatAttachmentTooLarge": "यह फ़ाइल बहुत बड़ी है। सीमा 10 MB है।"
 }

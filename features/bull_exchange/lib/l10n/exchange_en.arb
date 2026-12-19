@@ -271,17 +271,9 @@
       }
     }
   },
-  "exchangeSupportChatAttachFileTooltip": "Attach a file",
-  "@exchangeSupportChatAttachFileTooltip": {
-    "description": "Accessible tooltip for the support chat file attachment button."
-  },
   "exchangeSupportChatAttachLogsFailed": "Failed to attach logs. Please try again.",
   "@exchangeSupportChatAttachLogsFailed": {
     "description": "Snackbar shown when attaching log files to a support chat message fails."
-  },
-  "exchangeSupportChatAttachLogsTooltip": "Attach logs",
-  "@exchangeSupportChatAttachLogsTooltip": {
-    "description": "Accessible tooltip for the support chat log attachment button."
   },
   "exchangeSupportChatAttachmentImage": "Image",
   "@exchangeSupportChatAttachmentImage": {
@@ -3950,5 +3942,33 @@
   "recipientsCountry": "Country",
   "@recipientsCountry": {
     "description": "Caption of the row that picks the country of a recipient, and of the filter of the recipients list"
+  },
+  "exchangeSupportChatAttachTooltip": "Attach",
+  "@exchangeSupportChatAttachTooltip": {
+    "description": "Support chat composer: the + button that opens the attach sheet"
+  },
+  "exchangeSupportChatAttachPhoto": "Attach a photo",
+  "@exchangeSupportChatAttachPhoto": {
+    "description": "Support chat attach sheet: row that opens the system photo picker"
+  },
+  "exchangeSupportChatAttachAppLogs": "Attach app logs",
+  "@exchangeSupportChatAttachAppLogs": {
+    "description": "Support chat attach sheet: row that attaches the app's logs"
+  },
+  "exchangeSupportChatAttachAppLogsHint": "Helps support find the problem",
+  "@exchangeSupportChatAttachAppLogsHint": {
+    "description": "Support chat attach sheet: caption under the app logs row"
+  },
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "@exchangeSupportChatSupportName": {
+    "description": "Support chat: sender name shown at the top of each support reply (brand name, do not translate)"
+  },
+  "exchangeSupportChatAttachFile": "Attach a file",
+  "@exchangeSupportChatAttachFile": {
+    "description": "Support chat attach sheet: row that opens the system file picker"
+  },
+  "exchangeSupportChatAttachmentTooLarge": "This file is too large. The limit is 10 MB.",
+  "@exchangeSupportChatAttachmentTooLarge": {
+    "description": "Support chat: the picked file is over the 10 MB attachment limit"
   }
 }

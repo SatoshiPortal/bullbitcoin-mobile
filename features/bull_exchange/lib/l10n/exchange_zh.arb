@@ -724,8 +724,6 @@
   "exchangeErrorLoadingAnnouncements": "无法加载公告。",
   "exchangeErrorRequestingAccountDeletion": "无法发送您的账户删除请求。请重试。",
   "exchangeFileUploadStatusUnknown": "状态未知",
-  "exchangeSupportChatAttachFileTooltip": "附加文件",
-  "exchangeSupportChatAttachLogsTooltip": "附加日志",
   "exchangeSupportChatSendTooltip": "发送消息",
   "exchangeSupportChatLogDraft": "这是我的日志",
   "exchangeSupportChatLoadOlder": "加载更早的消息",
@@ -917,5 +915,12 @@
   "exchangeDepositTitle": "充值",
   "exchangeDepositHow": "你想如何付款？",
   "exchangeSupportLoginHeadline": "与真人客服交谈",
-  "recipientsCountry": "国家"
+  "recipientsCountry": "国家",
+  "exchangeSupportChatAttachTooltip": "附加",
+  "exchangeSupportChatAttachPhoto": "附加照片",
+  "exchangeSupportChatAttachAppLogs": "附加应用日志",
+  "exchangeSupportChatAttachAppLogsHint": "帮助客服找到问题",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "附加文件",
+  "exchangeSupportChatAttachmentTooLarge": "文件过大，上限为 10 MB。"
 }

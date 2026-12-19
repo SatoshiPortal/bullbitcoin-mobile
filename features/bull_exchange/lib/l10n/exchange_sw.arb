@@ -707,8 +707,6 @@
   "exchangeErrorLoadingAnnouncements": "Matangazo hayakuweza kupakiwa.",
   "exchangeErrorRequestingAccountDeletion": "Ombi lako la kufuta akaunti halikuweza kutumwa. Tafadhali jaribu tena.",
   "exchangeFileUploadStatusUnknown": "Hali haijulikani",
-  "exchangeSupportChatAttachFileTooltip": "Ambatisha faili",
-  "exchangeSupportChatAttachLogsTooltip": "Ambatisha kumbukumbu",
   "exchangeSupportChatSendTooltip": "Tuma ujumbe",
   "exchangeSupportChatLogDraft": "Hizi ni kumbukumbu zangu",
   "exchangeSupportChatLoadOlder": "Pakia ujumbe wa awali",
@@ -900,5 +898,12 @@
   "exchangeDepositTitle": "Weka Fedha",
   "exchangeDepositHow": "Ungependa kulipa vipi?",
   "exchangeSupportLoginHeadline": "Ongea na mtu",
-  "recipientsCountry": "Nchi"
+  "recipientsCountry": "Nchi",
+  "exchangeSupportChatAttachTooltip": "Ambatisha",
+  "exchangeSupportChatAttachPhoto": "Ambatisha picha",
+  "exchangeSupportChatAttachAppLogs": "Ambatisha kumbukumbu za programu",
+  "exchangeSupportChatAttachAppLogsHint": "Husaidia timu ya usaidizi kupata tatizo",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Ambatisha faili",
+  "exchangeSupportChatAttachmentTooLarge": "Faili hili ni kubwa mno. Kikomo ni MB 10."
 }

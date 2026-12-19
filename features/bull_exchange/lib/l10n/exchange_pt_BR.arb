@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "Não foi possível carregar os anúncios.",
   "exchangeErrorRequestingAccountDeletion": "Não foi possível enviar sua solicitação de exclusão de conta. Por favor, tente novamente.",
   "exchangeFileUploadStatusUnknown": "Status desconhecido",
-  "exchangeSupportChatAttachFileTooltip": "Anexar um arquivo",
-  "exchangeSupportChatAttachLogsTooltip": "Anexar logs",
   "exchangeSupportChatSendTooltip": "Enviar mensagem",
   "exchangeSupportChatLogDraft": "Aqui estão meus logs",
   "exchangeSupportChatLoadOlder": "Carregar mensagens anteriores",
@@ -1300,5 +1298,12 @@
   "exchangeDepositTitle": "Depositar",
   "exchangeDepositHow": "Como você quer pagar?",
   "exchangeSupportLoginHeadline": "Fale com uma pessoa",
-  "recipientsCountry": "País"
+  "recipientsCountry": "País",
+  "exchangeSupportChatAttachTooltip": "Anexar",
+  "exchangeSupportChatAttachPhoto": "Anexar uma foto",
+  "exchangeSupportChatAttachAppLogs": "Anexar os logs do app",
+  "exchangeSupportChatAttachAppLogsHint": "Ajuda o suporte a encontrar o problema",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Anexar um arquivo",
+  "exchangeSupportChatAttachmentTooLarge": "Este arquivo é grande demais. O limite é de 10 MB."
 }

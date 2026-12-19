@@ -884,8 +884,6 @@
   "exchangeErrorLoadingAnnouncements": "ঘোষণাসমূহ ল'ড কৰিব পৰা নগ'ল।",
   "exchangeErrorRequestingAccountDeletion": "আপোনাৰ একাউণ্ট মচাৰ অনুৰোধ পঠিয়াব পৰা নগ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "exchangeFileUploadStatusUnknown": "স্থিতি অজ্ঞাত",
-  "exchangeSupportChatAttachFileTooltip": "ফাইল সংলগ্ন কৰক",
-  "exchangeSupportChatAttachLogsTooltip": "লগ সংলগ্ন কৰক",
   "exchangeSupportChatSendTooltip": "বাৰ্তা পঠিয়াওক",
   "exchangeSupportChatLogDraft": "এইয়া মোৰ লগসমূহ",
   "exchangeSupportChatLoadOlder": "আগৰ বাৰ্তাসমূহ ল'ড কৰক",
@@ -1077,5 +1075,12 @@
   "exchangeDepositTitle": "জমা",
   "exchangeDepositHow": "আপুনি কেনেকৈ পৰিশোধ কৰিব বিচাৰে?",
   "exchangeSupportLoginHeadline": "এজন মানুহৰ সৈতে কথা পাতক",
-  "recipientsCountry": "দেশ"
+  "recipientsCountry": "দেশ",
+  "exchangeSupportChatAttachTooltip": "সংলগ্ন কৰক",
+  "exchangeSupportChatAttachPhoto": "এখন ফটো সংলগ্ন কৰক",
+  "exchangeSupportChatAttachAppLogs": "এপৰ লগ সংলগ্ন কৰক",
+  "exchangeSupportChatAttachAppLogsHint": "সমস্যাটো বিচাৰি উলিয়াবলৈ সহায়ক দলক সহায় কৰে",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "ফাইল সংলগ্ন কৰক",
+  "exchangeSupportChatAttachmentTooLarge": "এই ফাইলটো বহুত ডাঙৰ। সৰ্বাধিক 10 MB।"
 }

@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "تعذر تحميل الإعلانات.",
   "exchangeErrorRequestingAccountDeletion": "تعذر إرسال طلب حذف حسابك. يرجى المحاولة مرة أخرى.",
   "exchangeFileUploadStatusUnknown": "الحالة غير معروفة",
-  "exchangeSupportChatAttachFileTooltip": "إرفاق ملف",
-  "exchangeSupportChatAttachLogsTooltip": "إرفاق السجلات",
   "exchangeSupportChatSendTooltip": "إرسال الرسالة",
   "exchangeSupportChatLogDraft": "إليكم سجلاتي",
   "exchangeSupportChatLoadOlder": "تحميل الرسائل السابقة",
@@ -1300,5 +1298,12 @@
   "exchangeDepositTitle": "إيداع",
   "exchangeDepositHow": "كيف تريد أن تدفع؟",
   "exchangeSupportLoginHeadline": "تحدث إلى شخص حقيقي",
-  "recipientsCountry": "الدولة"
+  "recipientsCountry": "الدولة",
+  "exchangeSupportChatAttachTooltip": "إرفاق",
+  "exchangeSupportChatAttachPhoto": "إرفاق صورة",
+  "exchangeSupportChatAttachAppLogs": "إرفاق سجلات التطبيق",
+  "exchangeSupportChatAttachAppLogsHint": "تساعد الدعم على تحديد المشكلة",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "إرفاق ملف",
+  "exchangeSupportChatAttachmentTooLarge": "هذا الملف كبير جدًا. الحد الأقصى 10 ميغابايت."
 }

@@ -107,4 +107,18 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('signed out, support explains the account and offers sign in', (
+    tester,
+  ) async {
+    await _pumpLogin(
+      tester,
+      enable: () async => fail('unexpected activation'),
+      onLogin: (_) => fail('unexpected authentication'),
+    );
+
+    expect(find.text('Talk to a human'), findsOneWidget);
+    expect(buttonLabeled('Sign in'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
 }
