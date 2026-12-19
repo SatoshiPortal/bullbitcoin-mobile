@@ -242,7 +242,7 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
-      // On the Exchange home the chart replaces the balances, as before.
+      // As on Wallet Home, the chart replaces the balances.
       case Shortcut.priceHistory:
         unawaited(BitcoinPriceFeature.showChart(context));
       // Wallet Home only: never offered on the Exchange home.
@@ -298,8 +298,9 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
+      // As on the Exchange home, the chart replaces the balance.
       case Shortcut.priceHistory:
-        BitcoinPriceFeature.openHistory(context);
+        unawaited(BitcoinPriceFeature.showChart(context));
       case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
       case Shortcut.exchange:
