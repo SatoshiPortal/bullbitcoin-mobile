@@ -118,7 +118,7 @@ void main() {
     );
 
     expect(find.text('Talk to a human'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(buttonLabeled('Sign in'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 }
