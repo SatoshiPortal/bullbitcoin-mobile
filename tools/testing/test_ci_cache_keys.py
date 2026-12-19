@@ -184,11 +184,27 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("run: make pr-governance-ci-test", host_checks)
         self.assertIn("run: make custody-ci-check", host_checks)
 
-        for job_id in ("checks-quality", "checks-architecture", "checks-compile", "unit-tests", "unit-multiview"):
+        for job_id in (
+            "checks-quality",
+            "checks-architecture",
+            "checks-atlas",
+            "checks-aot",
+            "unit-tests",
+            "unit-multiview",
+            "integration-desktop",
+            "integration-regtest",
+        ):
             job = _extract_top_job(text, job_id)
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
+            self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", job)
+
+        payjoin_job = _extract_top_job(text, "integration-payjoin")
+        payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
+        self.assertIn("codegen-artifact:", payjoin_setup)
+        self.assertIn("cargo-cache: 'true'", payjoin_setup)
+        self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
 
     def test_native_assets_hook_globs_match_across_workflows(self):
         expected = [
@@ -212,7 +228,7 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
-        integration_job = _extract_top_job(text, "integration")
+        integration_job = _extract_top_job(text, "integration-payjoin")
 
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)

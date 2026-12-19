@@ -314,3 +314,65 @@ class VerifyPackedNativeAssetsTest(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("symlink target escapes workspace root", result.stderr)
+
+    def test_write_and_check_checksums_detects_changed_and_missing_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest"
+            checksums = root / ".dart_tool" / "hooks_runner" / "ci_packed_checksums.sha256"
+            ark_out, ark_so = self._create_hook(
+                root,
+                "ark",
+                "6b4ebf10e7",
+                rel_so=".dart_tool/hooks_runner/shared/ark/build/6b4ebf10e7/target/x86_64-unknown-linux-gnu/release/librust_lib_scuttle.so",
+            )
+            self._write_manifest(manifest, root, [ark_out, ark_so])
+
+            write_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--manifest",
+                    str(manifest),
+                    "--write-checksums",
+                    str(checksums),
+                ],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(write_res.returncode, 0, write_res.stderr)
+            self.assertTrue(checksums.is_file())
+
+            ok_res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--check-checksums", str(checksums)],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(ok_res.returncode, 0, ok_res.stderr)
+            self.assertIn("Verified Native Assets hook outputs were not rerun.", ok_res.stdout)
+
+            ark_out.write_text(ark_out.read_text(encoding="utf-8") + " ", encoding="utf-8")
+            warn_res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--check-checksums", str(checksums), "--warn-only"],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(warn_res.returncode, 0, warn_res.stderr)
+            self.assertIn("::warning::Native Assets hook output changed:", warn_res.stdout)
+            self.assertIn("ark/6b4ebf10e7/output.json", warn_res.stdout)
+
+            ark_so.unlink()
+            fail_res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--check-checksums", str(checksums)],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(fail_res.returncode, 1)
+            self.assertIn("ERROR: Native Assets hook output changed:", fail_res.stderr)
+            self.assertIn("ERROR: Native Assets hook output missing:", fail_res.stderr)
