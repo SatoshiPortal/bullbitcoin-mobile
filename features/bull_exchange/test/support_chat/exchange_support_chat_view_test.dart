@@ -34,7 +34,7 @@ void main() {
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: ExchangeSupportChatView(
           exchange: exchange,
-          onExit: () {},
+          onBack: () {},
           onMessagesRead: () {},
         ),
       ),
