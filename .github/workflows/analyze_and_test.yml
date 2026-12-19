@@ -589,8 +589,8 @@ jobs:
             xdg-desktop-portal xdg-desktop-portal-gtk \
             libsqlite3-dev xvfb xauth xdg-user-dirs
 
-      - name: Precache Linux desktop Flutter artifacts
-        run: fvm flutter precache --linux
+      - name: Prepare Linux desktop build before network isolation
+        run: fvm flutter build linux --debug --no-pub
 
       # Run separately: the aggregated suite initializes Bull only once on
       # its normal network and cannot select regtest before services start.
@@ -629,8 +629,8 @@ jobs:
             xdg-desktop-portal xdg-desktop-portal-gtk \
             libsqlite3-dev xvfb xauth xdg-user-dirs
 
-      - name: Precache Linux desktop Flutter artifacts
-        run: fvm flutter precache --linux
+      - name: Prepare Linux desktop build before network isolation
+        run: fvm flutter build linux --debug --no-pub
 
       - name: Restore Payjoin fixture binaries
         id: payjoin-fixtures-cache
