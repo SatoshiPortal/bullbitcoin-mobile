@@ -190,10 +190,10 @@ packages:
     dependency: "direct main"
     description:
       name: bitcoin_base
-      sha256: "6a419a007727295ca612a1ad0d3034795512615591f6e06a2d10d441c6dbbb95"
+      sha256: e07a2340135401e535f1db7dd0b0e0e6f9b13f17d263b71113c1e0ef1ec3e585
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.0"
+    version: "8.0.0"
   bloc:
     dependency: transitive
     description:
@@ -222,10 +222,18 @@ packages:
     dependency: transitive
     description:
       name: blockchain_utils
-      sha256: "81ed3cdea69e0a1be27f17aaa137186afa893025a1fde210be32348764082e4e"
+      sha256: "8a8b648551ae03a12cfa24e732325d9ccceb80450485b9a10b79d67a066f6688"
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "8.0.1"
+  blockchain_utils_connector:
+    dependency: transitive
+    description:
+      name: blockchain_utils_connector
+      sha256: "3003d1fbf0bba7252bbfb1afcf10bd9fd733243a6ee867a4661438d54a2c08d5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   bluez:
     dependency: transitive
     description:
@@ -527,10 +535,10 @@ packages:
     dependency: transitive
     description:
       name: cupertino_icons
-      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
+      sha256: b7cc2390aac296c083bea762859413eb1cf5b630c70e0c7e4d831018f762a8b2
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.9"
+    version: "2.0.0"
   cupertino_ui:
     dependency: "direct main"
     description:
