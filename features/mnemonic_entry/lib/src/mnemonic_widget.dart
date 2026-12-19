@@ -6,13 +6,15 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullButtonSize,
+        BullSectionHeader,
+        BullSizes,
+        BullSpacing,
         BullKeyScramble,
         BullKeyboardLanguage,
-        BullLabeledTextInput,
+        BullInputText,
         BullMnemonicKeyboard,
         BullSecretTextInput,
         BullSegmented,
-        BullShapesX,
         BullSwitch,
         BullText,
         BullThemeX,
@@ -86,6 +88,9 @@ class MnemonicWidget extends StatefulWidget {
   final String? submitLabel;
   final bool allowPassphrase;
   final bool allowLabel;
+
+  /// Names the label field, in place of the generic "Label".
+  final String? labelTitle;
   final bool allowMultipleMnemonicLength;
   final bool allowAutoFillWords;
 
@@ -99,6 +104,7 @@ class MnemonicWidget extends StatefulWidget {
     this.submitLabel,
     this.allowPassphrase = true,
     this.allowLabel = true,
+    this.labelTitle,
     this.allowMultipleMnemonicLength = true,
     this.allowAutoFillWords = true,
     this.externalError,
@@ -388,33 +394,28 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
     });
   }
 
-  /// The word count, as a segmented control across the page.
+  /// The word count (`i-phrase`): an outlined segmented control across the
+  /// page. Its caption names the group for assistive tech only.
   Widget _lengthPicker(BuildContext context) {
     final labels = {
       for (final value in bip39.MnemonicLength.values) '${value.words}': value,
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BullText(
-          MnemonicEntryLocalizations.of(context).mnemonicWordCountLabel,
-          role: .caption,
-          color: context.bull.textMuted,
+    return Semantics(
+      container: true,
+      label: MnemonicEntryLocalizations.of(context).mnemonicWordCountLabel,
+      child: SizedBox(
+        width: double.infinity,
+        child: BullSegmented(
+          key: const Key('mnemonicLengthPicker'),
+          outlined: true,
+          items: labels.keys.toSet(),
+          initialValue: '${length.words}',
+          onSelected: (label) {
+            final value = labels[label];
+            if (value != null && value != length) changeMnemonicLength(value);
+          },
         ),
-        const Gap(6),
-        SizedBox(
-          width: double.infinity,
-          child: BullSegmented(
-            key: const Key('mnemonicLengthPicker'),
-            items: labels.keys.toSet(),
-            initialValue: '${length.words}',
-            onSelected: (label) {
-              final value = labels[label];
-              if (value != null && value != length) changeMnemonicLength(value);
-            },
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -525,7 +526,7 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(left: 16, right: 16),
+              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
               child: Column(
                 children: [
                   KeyedSubtree(
@@ -533,10 +534,10 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
                     child: _buildLanguageSelection(context),
                   ),
                   if (widget.allowMultipleMnemonicLength) ...[
-                    const Gap(12),
+                    const Gap(BullSpacing.xs),
                     _lengthPicker(context),
                   ],
-                  const Gap(14),
+                  const Gap(BullSpacing.xs),
 
                   MnemonicSentenceWidget(
                     controllers: _controllers,
@@ -548,13 +549,18 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
                   ),
 
                   if (widget.allowPassphrase) ...[
-                    const Gap(8),
+                    const Gap(BullSpacing.xs),
                     // The whole row toggles, not just the switch.
                     MergeSemantics(
                       child: InkWell(
                         onTap: () => _setPassphraseEnabled(!_showPassphrase),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minHeight: BullSizes.rowCompact,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: BullSpacing.xs,
+                          ),
                           child: Row(
                             children: [
                               Expanded(
@@ -564,16 +570,14 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
                                     BullText(
                                       labels.passphraseOption,
                                       style: context.bullType.body.copyWith(
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     BullText(
                                       _showPassphrase
                                           ? labels.passphraseOptionOnSubtitle
                                           : labels.passphraseOptionOffSubtitle,
-                                      style: context.bullType.label.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
+                                      style: context.bullType.caption,
                                       color: context.bull.textMuted,
                                     ),
                                   ],
@@ -619,11 +623,14 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
                   ],
 
                   if (widget.allowLabel) ...[
-                    const Gap(16),
-                    BullLabeledTextInput(
-                      label: labels.recipientsInfoLabel,
-                      hint: labels.requiredHint,
+                    BullSectionHeader(
+                      title: widget.labelTitle ?? labels.recipientsInfoLabel,
+                    ),
+                    BullInputText(
                       value: label,
+                      hint: labels.requiredHint,
+                      semanticLabel:
+                          widget.labelTitle ?? labels.recipientsInfoLabel,
                       onChanged: updateLabel,
                       maxLines: 1,
                     ),
@@ -655,7 +662,12 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
             final submit = SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  BullSpacing.page,
+                  BullSpacing.xs,
+                  BullSpacing.page,
+                  BullSpacing.md,
+                ),
                 child: BullButton.primary(
                   label: widget.submitLabel ?? labels.submitButton,
                   onPressed: onSubmit,
@@ -706,22 +718,26 @@ class MnemonicWord extends StatelessWidget {
     this.candidates,
   });
 
-  String get displayIndex {
-    final displayIndex = index + 1;
-    return displayIndex < 10 ? '0$displayIndex' : '$displayIndex';
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.only(left: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(context.bullShapes.input),
-        border: Border.all(color: context.bull.border),
-        color: context.bull.surface,
+    final colors = context.bull;
+    final type = context.bullType;
+    // A hairline row (`i-phrase`): the position in display type, then the
+    // word. The rule darkens under the focused field.
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, child) => Container(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: focusNode.hasFocus
+                ? BorderSide(color: colors.text, width: 2)
+                : BorderSide(color: colors.outlineVariant),
+          ),
+        ),
+        // A floor, not a height: the row grows with the system text size.
+        constraints: const BoxConstraints(minHeight: _rowHeight),
+        child: child,
       ),
-      // A floor, not a height: the field grows with the system text size.
-      constraints: const BoxConstraints(minHeight: 40),
       child: Row(
         children: [
           ListenableBuilder(
@@ -734,30 +750,24 @@ class MnemonicWord extends StatelessWidget {
               final isValid = pool != null
                   ? pool.any((entry) => Bip39WordList.normalize(entry) == word)
                   : language.isValid(word);
-              return Container(
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  // A half-typed word is not wrong yet: red only once the
-                  // field is left with a word that is not acceptable.
-                  color: word.isEmpty || (!isValid && focusNode.hasFocus)
-                      ? context.bull.onSurface
-                      : isValid
-                      ? context.bull.success
-                      : context.bull.error,
-                  borderRadius: BorderRadius.circular(context.bullShapes.badge),
-                ),
-                child: BullText(
-                  displayIndex,
-                  role: .body,
-                  fontWeight: .w700,
-                  color: context.bull.surface,
+              return ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 26),
+                child: Text(
+                  '${index + 1}',
+                  style: type.compactHeading.copyWith(
+                    // A half-typed word is not wrong yet: red only once the
+                    // field is left with a word that is not acceptable.
+                    color: word.isEmpty || (!isValid && focusNode.hasFocus)
+                        ? colors.textMuted
+                        : isValid
+                        ? colors.success
+                        : colors.error,
+                  ),
                 ),
               );
             },
           ),
-          const Gap(8),
+          const Gap(BullSpacing.xs),
           Expanded(
             // Read-only: the platform keyboard never opens, paste and the
             // selection toolbar are suppressed. The only writer of this
@@ -766,26 +776,25 @@ class MnemonicWord extends StatelessWidget {
             child: TextField(
               readOnly: true,
               showCursor: true,
+              cursorColor: colors.primary,
               enableInteractiveSelection: false,
               contextMenuBuilder: (_, _) => const SizedBox.shrink(),
               enableSuggestions: false,
               autocorrect: false,
               controller: controller,
-              style: context.bullType.body.copyWith(color: context.bull.text),
+              style: type.body.copyWith(
+                color: colors.text,
+                fontWeight: FontWeight.w600,
+              ),
               focusNode: focusNode,
               clipBehavior: .antiAliasWithSaveLayer,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 isDense: true,
-                contentPadding: const EdgeInsets.only(right: 8),
-                border: OutlineInputBorder(
-                  borderSide: BorderSide(color: context.bull.transparent),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: context.bull.transparent),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: context.bull.transparent),
-                ),
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
             ),
           ),
@@ -795,17 +804,16 @@ class MnemonicWord extends StatelessWidget {
               if (value.text.isEmpty) return const SizedBox.shrink();
               return IconButton(
                 onPressed: controller.clear,
-                icon: Icon(Icons.close, size: 18, color: context.bull.text),
+                icon: Icon(Icons.close, size: 16, color: colors.textMuted),
                 padding: EdgeInsets.zero,
-                // Within the field's floor, border included: Material's 48 dp
-                // tap target would push a field with a word taller than its
-                // neighbours.
+                // Within the row's floor: Material's 48 dp tap target would
+                // push a row with a word taller than its neighbours.
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 constraints: const BoxConstraints.tightFor(
-                  width: 40,
-                  height: 36,
+                  width: 32,
+                  height: _rowHeight - 2,
                 ),
               );
             },
@@ -814,6 +822,8 @@ class MnemonicWord extends StatelessWidget {
       ),
     );
   }
+
+  static const double _rowHeight = 42;
 }
 
 class MnemonicSentenceWidget extends StatefulWidget {
@@ -1487,7 +1497,6 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
     final splitIndex = (count / MnemonicSentenceWidget.columns).floor();
 
     Widget column(int from, int to) => Column(
-      spacing: 8,
       crossAxisAlignment: .start,
       children: [
         for (var index = from; index < to; index++)

@@ -41,7 +41,7 @@ class ImportMnemonicPage extends StatelessWidget {
       children: [
         // The entry owns its scroll and keyboard and fills the available height.
         Positioned.fill(
-          child: Padding(padding: const EdgeInsets.only(top: 16), child: entry),
+          child: Padding(padding: const EdgeInsets.only(top: 8), child: entry),
         ),
         if (isLoading)
           Positioned.fill(child: ColoredBox(color: context.appColors.overlay)),
