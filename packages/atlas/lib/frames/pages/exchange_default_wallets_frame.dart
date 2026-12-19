@@ -19,8 +19,6 @@ class ExchangeDefaultWalletsFrame extends StatelessWidget {
       editor: ExchangeDefaultWalletsEditor(
         description:
             'Set default wallet addresses for automatic Bitcoin withdrawals.',
-        notSetLabel: 'Not set',
-        addLabel: 'Add',
         rows: [
           (
             icon: BullIcons.currencyBitcoin,

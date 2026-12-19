@@ -1,4 +1,6 @@
 import 'package:bull_exchange/bull_exchange.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/testing.dart';
@@ -56,7 +58,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ...ExchangeLocalizations.localizationsDelegates,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
           body: DefaultWalletsEditor(
@@ -88,19 +93,28 @@ void main() {
     return ExchangeLocalizations.of(tester.element(find.byType(Scaffold)));
   }
 
+  BullUiLocalizations kitLoc(WidgetTester tester) =>
+      BullUiLocalizations.of(tester.element(find.byType(Scaffold)));
+
   testWidgets('the list shows each rail, its address or Add', (tester) async {
     final loc = await pump(tester);
     expect(find.text(loc.dcaConfirmNetworkBitcoin), findsOneWidget);
     expect(find.text('tb1qa7jw…usc2v2p'), findsOneWidget);
-    expect(find.text(loc.exchangeDefaultWalletNotSet), findsNWidgets(2));
-    expect(find.text(loc.exchangeDefaultWalletAdd), findsNWidgets(2));
+    expect(
+      find.text(kitLoc(tester).exchangeDefaultWalletNotSet),
+      findsNWidgets(2),
+    );
+    expect(
+      find.text(kitLoc(tester).exchangeDefaultWalletAdd),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('Add opens the rail, saves, and returns to the list', (
     tester,
   ) async {
     final loc = await pump(tester);
-    await tester.tap(find.text(loc.exchangeDefaultWalletAdd).last);
+    await tester.tap(find.text(kitLoc(tester).exchangeDefaultWalletAdd).last);
     await tester.pumpAndSettle();
     final title = loc.exchangeBitcoinWalletsLiquidAddressLabel.toUpperCase();
     expect(find.text(title), findsOneWidget);

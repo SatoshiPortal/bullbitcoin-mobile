@@ -83,7 +83,7 @@ Widget accelerateViewFor(
   required BitcoinUnit unit,
   required void Function(AccelerateFlowEvent event) onEvent,
 }) {
-  final title = context.loc.buyAccelerateTitle;
+  final title = context.kitLoc.buyAccelerateTitle;
   void onBack() => onEvent(const AccelerateBackPressed());
   FlowAction back() => FlowAction(context.loc.cancel, onBack, primary: false);
   return switch (state) {
@@ -158,7 +158,7 @@ Widget accelerateViewFor(
       ),
     },
     AccelerateDone() => BullSuccessScreen(
-      title: context.loc.buyAccelerateTitle,
+      title: title,
       icon: const ExchangeSuccessIcon(Icons.bolt),
       headline: context.loc.buyThatWasFast,
       message: Text(context.loc.buyAcceleratedMessage),
@@ -213,9 +213,7 @@ class AccelerateFeeView extends StatelessWidget {
     final fee = quote.fee;
     return ExchangeAcceleratePage(
       copy: (
-        title: context.loc.buyAccelerateTitle,
         headline: context.loc.buyAccelerateHeadline,
-        message: context.loc.buyAccelerateMessage,
         feeRate: context.loc.buyNetworkFeeRate,
         networkFees: context.loc.buyNetworkFees,
         confirmationTime: context.loc.buyConfirmationTime,

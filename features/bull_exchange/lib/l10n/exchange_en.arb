@@ -84,14 +84,6 @@
   "@exchangeBitcoinWalletsTitle": {
     "description": "Title for the default Bitcoin wallets section in exchange"
   },
-  "exchangeDefaultWalletNotSet": "Not set",
-  "@exchangeDefaultWalletNotSet": {
-    "description": "Default wallets list: a rail with no address saved"
-  },
-  "exchangeDefaultWalletAdd": "Add",
-  "@exchangeDefaultWalletAdd": {
-    "description": "Default wallets list: action on a rail with no address saved"
-  },
   "exchangeDefaultWalletDelete": "Delete this address",
   "@exchangeDefaultWalletDelete": {
     "description": "Default wallet edit screen: removes the saved address"
@@ -1404,10 +1396,6 @@
       }
     }
   },
-  "exchangeAccountTitle": "Exchange account",
-  "@exchangeAccountTitle": {
-    "description": "Exchange account screen title (person icon on the Exchange home)"
-  },
   "exchangeAccountUserNumber": "User {number}",
   "@exchangeAccountUserNumber": {
     "description": "Exchange account: the user number under the name",
@@ -2403,17 +2391,9 @@
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
-  "buyAccelerateTitle": "Accelerate",
-  "@buyAccelerateTitle": {
-    "description": "Top bar of the screen that pays the network fee to send a batched buy payout now"
-  },
   "buyAccelerateHeadline": "Get it faster",
   "@buyAccelerateHeadline": {
     "description": "Headline of the accelerate screen"
-  },
-  "buyAccelerateMessage": "Your payout waits for the next free batch. Pay the network fee to send it now.",
-  "@buyAccelerateMessage": {
-    "description": "Under the accelerate headline"
   },
   "buyAcceleratedMessage": "Your bitcoin is on its way. It usually confirms in about 10 minutes.",
   "@buyAcceleratedMessage": {
@@ -3685,10 +3665,6 @@
   "exchangeLandingSignIn": "Sign in",
   "@exchangeLandingSignIn": {
     "description": "Signed-out exchange: button that opens the login page"
-  },
-  "exchangeLandingCreateAccount": "Create account",
-  "@exchangeLandingCreateAccount": {
-    "description": "Signed-out exchange: button that opens the sign-up page"
   },
   "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
   "@exchangeWebsiteOnlyHeadline": {

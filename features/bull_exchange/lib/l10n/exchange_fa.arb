@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "لطفا هر دو زبان و ترجیحات ارز را قبل از پس انداز تنظیم کنید.",
   "exchangeAuthErrorMessage": "یک خطا رخ داد، لطفا دوباره وارد شوید.",
   "exchangeBitcoinWalletsTitle": "Bitcoin Wallets",
-  "exchangeDefaultWalletNotSet": "تنظیم نشده",
-  "exchangeDefaultWalletAdd": "افزودن",
   "exchangeDefaultWalletDelete": "حذف این آدرس",
   "exchangeErrorNetwork": "اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.",
   "exchangeErrorSavingPreferences": "تنظیمات شما ذخیره نشد. لطفاً دوباره تلاش کنید.",
@@ -303,7 +301,6 @@
   "limitOrdersOpenCount": "{count} باز",
   "exchangeHomeOpen": "باز کردن",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "حساب صرافی",
   "exchangeAccountUserNumber": "کاربر {number}",
   "exchangeAccountVerified": "تأییدشده",
   "exchangeLogOut": "خروج",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "سرعت معاملات",
-  "buyAccelerateTitle": "تسریع",
   "buyAccelerateHeadline": "سریع‌تر دریافت کنید",
-  "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
   "buyAcceleratedMessage": "بیت‌کوین شما در راه است. معمولاً حدود ۱۰ دقیقه بعد تأیید می‌شود.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "بخرید\nبفروشید\nقبض‌ها را بپردازید",
   "exchangeLandingSubline": "بیت‌کوین مستقیم به کیف پول شما می‌رود.",
   "exchangeLandingSignIn": "ورود",
-  "exchangeLandingCreateAccount": "ایجاد حساب",
   "exchangeWebsiteOnlyHeadline": "صرافی\nBull",
   "exchangeWebsiteOnlyCaption": "در وب‌سایت Bull Bitcoin بخرید، بفروشید و پرداخت کنید. کیف پول شما همین‌جا می‌ماند.",
   "exchangeWebsiteOnlyButton": "رفتن به وب‌سایت صرافی",

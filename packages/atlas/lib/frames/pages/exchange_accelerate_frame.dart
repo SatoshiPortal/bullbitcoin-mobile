@@ -15,9 +15,7 @@ class ExchangeAccelerateFrame extends StatelessWidget {
     initialPathParameters: const {'orderId': 'demo-order-1'},
     builder: (context) => ExchangeAcceleratePage(
       copy: (
-        title: 'Accelerate',
         headline: 'Get it faster',
-        message: 'Your payout waits for the next free batch. Pay the network fee to send it now.',
         feeRate: 'Network fee rate',
         networkFees: 'Network fees',
         confirmationTime: 'Confirmation time',

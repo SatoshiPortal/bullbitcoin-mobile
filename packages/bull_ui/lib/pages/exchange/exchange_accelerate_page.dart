@@ -2,9 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 
 /// The copy of [ExchangeAcceleratePage], already translated.
 typedef ExchangeAccelerateCopy = ({
-  String title,
   String headline,
-  String message,
   String feeRate,
   String networkFees,
   String confirmationTime,
@@ -55,9 +53,10 @@ class ExchangeAcceleratePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
+    final loc = BullUiLocalizations.of(context);
     final fiat = networkFeeFiat;
     return BullPageShell(
-      title: copy.title,
+      title: loc.buyAccelerateTitle,
       onBack: onBack,
       progress: BullFadingLinearProgress(
         height: 3,
@@ -76,7 +75,10 @@ class ExchangeAcceleratePage extends StatelessWidget {
             ),
           ),
           const Gap(BullSpacing.sm),
-          Text(copy.message, style: type.body.copyWith(color: colors.text)),
+          Text(
+            loc.buyAccelerateMessage,
+            style: type.body.copyWith(color: colors.text),
+          ),
           const Gap(BullSpacing.md),
           BullDetailsTable(
             framed: false,

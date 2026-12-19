@@ -29,7 +29,6 @@ class ExchangeLandingView extends StatelessWidget {
         subline: copy.subline,
         disclaimer: copy.legalDisclaimer,
         signInLabel: copy.signIn,
-        createAccountLabel: copy.createAccount,
       ),
       onSignIn: onSignIn,
       onCreateAccount: onSignIn,

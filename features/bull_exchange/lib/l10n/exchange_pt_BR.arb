@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Por favor, defina as preferências de idioma e moeda antes de salvar.",
   "exchangeAuthErrorMessage": "Um erro ocorreu, tente fazer login novamente.",
   "exchangeBitcoinWalletsTitle": "Carteiras Bitcoin padrão",
-  "exchangeDefaultWalletNotSet": "Não definido",
-  "exchangeDefaultWalletAdd": "Adicionar",
   "exchangeDefaultWalletDelete": "Excluir este endereço",
   "exchangeErrorNetwork": "Verifique sua conexão com a internet e tente novamente.",
   "exchangeErrorSavingPreferences": "Não foi possível salvar suas preferências. Por favor, tente novamente.",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "{count} abertas",
   "exchangeHomeOpen": "Abrir",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Conta da exchange",
   "exchangeAccountUserNumber": "Usuário {number}",
   "exchangeAccountVerified": "Verificado",
   "exchangeLogOut": "Sair",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "Acelere a transação",
-  "buyAccelerateTitle": "Acelerar",
   "buyAccelerateHeadline": "Receba mais rápido",
-  "buyAccelerateMessage": "Seu pagamento aguarda o próximo lote gratuito. Pague a taxa de rede para enviá-lo agora.",
   "buyAcceleratedMessage": "Seu bitcoin está a caminho. Normalmente confirma em cerca de 10 minutos.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "Compre\nVenda\nPague contas",
   "exchangeLandingSubline": "O bitcoin vai direto para a sua carteira.",
   "exchangeLandingSignIn": "Entrar",
-  "exchangeLandingCreateAccount": "Criar conta",
   "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
   "exchangeWebsiteOnlyCaption": "Compre, venda e pague no site da Bull Bitcoin. Sua carteira fica aqui.",
   "exchangeWebsiteOnlyButton": "Ir para o site do exchange",

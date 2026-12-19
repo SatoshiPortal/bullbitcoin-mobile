@@ -18,7 +18,6 @@ class ExchangeLandingFrame extends StatelessWidget {
         subline: 'Bitcoin goes straight to your wallet.',
         disclaimer: 'Access to exchange services will be restricted to countries where Bull Bitcoin can legally operate and may require KYC.',
         signInLabel: 'Sign in',
-        createAccountLabel: 'Create account',
       ),
       onSignIn: () => AtlasLink.open(context, 'exchange-auth'),
       onCreateAccount: () => AtlasLink.open(context, 'exchange-auth'),

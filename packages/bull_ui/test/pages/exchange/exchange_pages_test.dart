@@ -129,9 +129,7 @@ void main() {
         tester,
         ExchangeAcceleratePage(
           copy: (
-            title: 'Accelerate',
             headline: 'Get it faster',
-            message: 'Pay the network fee to send it now.',
             feeRate: 'Fee rate',
             networkFees: 'Network fees',
             confirmationTime: 'Confirmation time',
@@ -286,10 +284,9 @@ void main() {
         body: ExchangeDashboardPage(
           depositButton: 'Deposit',
           withdrawButton: 'Withdraw',
-          accountLabel: 'Settings',
           top: const ExchangeDashboardTop(
             label: 'Exchange balance',
-            amount: '250.00',
+            amount: 250,
             currencyCode: 'CAD',
             others: ['EUR 317', '+2'],
             actions: SizedBox.shrink(),
@@ -324,7 +321,7 @@ void main() {
     expect(find.text('CAD'), findsOneWidget);
     expect(find.text('EUR 317'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.byTooltip('Exchange account'), findsOneWidget);
     final recurringBuy = find.bySemanticsLabel('Activate Recurring Buy');
     final limitOrders = find.bySemanticsLabel('Limit orders');
     await tester.ensureVisible(recurringBuy);
@@ -368,8 +365,6 @@ void main() {
         onBack: () => backs++,
         editor: ExchangeDefaultWalletsEditor(
           description: 'Choose a destination',
-          notSetLabel: 'Not set',
-          addLabel: 'Add',
           rows: [
             (
               icon: BullIcons.currencyBitcoin,

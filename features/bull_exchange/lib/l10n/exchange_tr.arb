@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Lütfen tasarruf etmeden önce hem dil hem de para tercihlerini belirleyin.",
   "exchangeAuthErrorMessage": "Bir hata oluştu, lütfen tekrar giriş yapmaya çalışın.",
   "exchangeBitcoinWalletsTitle": "Bitcoin Cüzdanları",
-  "exchangeDefaultWalletNotSet": "Ayarlanmadı",
-  "exchangeDefaultWalletAdd": "Ekle",
   "exchangeDefaultWalletDelete": "Bu adresi sil",
   "exchangeErrorNetwork": "İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "exchangeErrorSavingPreferences": "Tercihleriniz kaydedilemedi. Lütfen tekrar deneyin.",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "{count} açık",
   "exchangeHomeOpen": "Aç",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Borsa hesabı",
   "exchangeAccountUserNumber": "Kullanıcı {number}",
   "exchangeAccountVerified": "Doğrulandı",
   "exchangeLogOut": "Çıkış yap",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "Hız İşlemleri",
-  "buyAccelerateTitle": "Hızlandır",
   "buyAccelerateHeadline": "Daha hızlı al",
-  "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
   "buyAcceleratedMessage": "Bitcoin'in yolda. Genellikle yaklaşık 10 dakikada onaylanır.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "Al\nSat\nFatura öde",
   "exchangeLandingSubline": "Bitcoin doğrudan cüzdanına gelir.",
   "exchangeLandingSignIn": "Giriş yap",
-  "exchangeLandingCreateAccount": "Hesap oluştur",
   "exchangeWebsiteOnlyHeadline": "Bull\nborsa",
   "exchangeWebsiteOnlyCaption": "Bull Bitcoin web sitesinde al, sat ve öde. Cüzdanın burada kalır.",
   "exchangeWebsiteOnlyButton": "Borsa web sitesine git",

@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "กรุณาเลือกภาษาและสกุลเงินก่อนประหยัด.",
   "exchangeAuthErrorMessage": "ข้อผิดพลาดเกิดขึ้นโปรดลองบล็อกในอีกครั้ง.",
   "exchangeBitcoinWalletsTitle": "ค่าเริ่มต้น Bitcoin Wallets",
-  "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
-  "exchangeDefaultWalletAdd": "เพิ่ม",
   "exchangeDefaultWalletDelete": "ลบที่อยู่นี้",
   "exchangeErrorNetwork": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
   "exchangeErrorSavingPreferences": "ไม่สามารถบันทึกการตั้งค่าของคุณได้ โปรดลองอีกครั้ง",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "เปิดอยู่ {count}",
   "exchangeHomeOpen": "เปิด",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "บัญชี exchange",
   "exchangeAccountUserNumber": "ผู้ใช้ {number}",
   "exchangeAccountVerified": "ยืนยันแล้ว",
   "exchangeLogOut": "ออกจากระบบ",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "คํานวณการทําธุรกรรม",
-  "buyAccelerateTitle": "เร่งความเร็ว",
   "buyAccelerateHeadline": "รับเร็วขึ้น",
-  "buyAccelerateMessage": "การจ่ายของคุณกำลังรอรอบฟรีถัดไป จ่ายค่าธรรมเนียมเครือข่ายเพื่อส่งตอนนี้",
   "buyAcceleratedMessage": "บิตคอยน์ของคุณกำลังมา ปกติจะยืนยันในราว 10 นาที",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "ซื้อ\nขาย\nจ่ายบิล",
   "exchangeLandingSubline": "บิตคอยน์เข้ากระเป๋าของคุณโดยตรง",
   "exchangeLandingSignIn": "เข้าสู่ระบบ",
-  "exchangeLandingCreateAccount": "สร้างบัญชี",
   "exchangeWebsiteOnlyHeadline": "Bull\nเอ็กซ์เชนจ์",
   "exchangeWebsiteOnlyCaption": "ซื้อ ขาย และชำระเงินบนเว็บไซต์ Bull Bitcoin กระเป๋าของคุณยังอยู่ที่นี่",
   "exchangeWebsiteOnlyButton": "ไปที่เว็บไซต์เอ็กซ์เชนจ์",

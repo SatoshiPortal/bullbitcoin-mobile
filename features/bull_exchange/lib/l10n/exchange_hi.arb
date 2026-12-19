@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "सहेजने से पहले कृपया भाषा और मुद्रा दोनों प्राथमिकताएं सेट करें।",
   "exchangeAuthErrorMessage": "एक त्रुटि हुई, कृपया फिर से लॉग इन करने की कोशिश करें।।",
   "exchangeBitcoinWalletsTitle": "डिफ़ॉल्ट Bitcoin वॉलेट",
-  "exchangeDefaultWalletNotSet": "सेट नहीं",
-  "exchangeDefaultWalletAdd": "जोड़ें",
   "exchangeDefaultWalletDelete": "यह पता हटाएं",
   "exchangeErrorNetwork": "अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।",
   "exchangeErrorSavingPreferences": "आपकी प्राथमिकताएँ सहेजी नहीं जा सकीं। कृपया पुनः प्रयास करें।",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "{count} खुले",
   "exchangeHomeOpen": "खोलें",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "एक्सचेंज खाता",
   "exchangeAccountUserNumber": "उपयोगकर्ता {number}",
   "exchangeAccountVerified": "सत्यापित",
   "exchangeLogOut": "लॉग आउट",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "लेनदेन तेज़ करें",
-  "buyAccelerateTitle": "तेज़ करें",
   "buyAccelerateHeadline": "जल्दी पाएँ",
-  "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
   "buyAcceleratedMessage": "आपका बिटकॉइन रास्ते में है। आमतौर पर लगभग 10 मिनट में पुष्टि हो जाती है।",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1254,7 +1249,6 @@
   "exchangeLandingHeadline": "खरीदें\nबेचें\nबिल भरें",
   "exchangeLandingSubline": "बिटकॉइन सीधे आपके वॉलेट में जाता है।",
   "exchangeLandingSignIn": "साइन इन करें",
-  "exchangeLandingCreateAccount": "खाता बनाएँ",
   "exchangeWebsiteOnlyHeadline": "Bull\nएक्सचेंज",
   "exchangeWebsiteOnlyCaption": "Bull Bitcoin वेबसाइट पर खरीदें, बेचें और भुगतान करें। आपका वॉलेट यहीं रहता है।",
   "exchangeWebsiteOnlyButton": "एक्सचेंज वेबसाइट पर जाएँ",

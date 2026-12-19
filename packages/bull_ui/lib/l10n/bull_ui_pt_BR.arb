@@ -370,5 +370,12 @@
   "sendToRecipient": "Para {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "buyAccelerateTitle": "Acelerar",
+  "buyAccelerateMessage": "Seu pagamento aguarda o próximo lote gratuito. Pague a taxa de rede para enviá-lo agora.",
+  "exchangeAccountTitle": "Conta da exchange",
+  "exchangeDefaultWalletNotSet": "Não definido",
+  "exchangeDefaultWalletAdd": "Adicionar",
+  "exchangeLandingCreateAccount": "Criar conta",
+  "exchangeKycRetry": "Repito"
 }

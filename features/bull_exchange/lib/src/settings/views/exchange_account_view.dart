@@ -114,7 +114,7 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
           next.attempt == ExchangeAccessAttempt.signOut,
       listener: (_, _) => widget.onLoggedOut(),
       child: BullPageShell(
-        title: loc.exchangeAccountTitle,
+        title: context.kitLoc.exchangeAccountTitle,
         onBack: () => Navigator.of(context).pop(),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -42,16 +42,12 @@ typedef ExchangeDefaultWalletRow = ({
 /// per rail with its address shortened, or "Not set" and a red "Add".
 class ExchangeDefaultWalletsEditor extends StatelessWidget {
   final List<ExchangeDefaultWalletRow> rows;
-  final String notSetLabel;
-  final String addLabel;
   final String? description;
   final EdgeInsetsGeometry padding;
   final Widget? footer;
 
   const ExchangeDefaultWalletsEditor({
     required this.rows,
-    required this.notSetLabel,
-    required this.addLabel,
     this.description,
     this.padding = const EdgeInsets.symmetric(
       horizontal: BullSpacing.page,
@@ -95,8 +91,9 @@ class ExchangeDefaultWalletsEditor extends StatelessWidget {
 
   Widget _row(BuildContext context, ExchangeDefaultWalletRow row) {
     final address = row.address;
+    final loc = BullUiLocalizations.of(context);
     final subtitle = address == null
-        ? notSetLabel
+        ? loc.exchangeDefaultWalletNotSet
         : StringFormatting.truncateMiddle(
             address,
             head: 8,
@@ -121,7 +118,7 @@ class ExchangeDefaultWalletsEditor extends StatelessWidget {
           showChevron: address != null,
           trailing: address == null
               ? Text(
-                  addLabel,
+                  loc.exchangeDefaultWalletAdd,
                   style: context.bullType.label.copyWith(
                     color: context.bull.primaryText,
                     fontWeight: FontWeight.w700,

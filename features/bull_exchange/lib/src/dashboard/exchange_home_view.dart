@@ -106,7 +106,6 @@ class ExchangeHomeView extends StatelessWidget {
     return ExchangeDashboardPage(
       depositButton: context.loc.exchangeHomeDepositButton,
       withdrawButton: context.loc.exchangeHomeWithdrawButton,
-      accountLabel: context.loc.exchangeAccountTitle,
       onRefresh: () async {
         onHomeRefresh();
         await refreshAccount();

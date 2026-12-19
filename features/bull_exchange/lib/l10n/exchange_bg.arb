@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Моля, задайте езика и валутата като предпочитания преди запазване.",
   "exchangeAuthErrorMessage": "Възникна грешка, моля, опитайте да влезете отново.",
   "exchangeBitcoinWalletsTitle": "Портфейли по подразбиране за Bitcoin",
-  "exchangeDefaultWalletNotSet": "Не е зададен",
-  "exchangeDefaultWalletAdd": "Добави",
   "exchangeDefaultWalletDelete": "Изтрий този адрес",
   "exchangeErrorNetwork": "Проверете интернет връзката си и опитайте отново.",
   "exchangeErrorSavingPreferences": "Вашите предпочитания не можаха да бъдат запазени. Моля, опитайте отново.",
@@ -309,7 +307,6 @@
   "limitOrdersOpenCount": "{count} отворени",
   "exchangeHomeOpen": "Отвори",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Профил в борсата",
   "exchangeAccountUserNumber": "Потребител {number}",
   "exchangeAccountVerified": "Потвърден",
   "exchangeLogOut": "Изход",
@@ -585,9 +582,7 @@
     }
   },
   "buyAccelerateTransaction": "Ускорете транзакцията",
-  "buyAccelerateTitle": "Ускоряване",
   "buyAccelerateHeadline": "Получи го по-бързо",
-  "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
   "buyAcceleratedMessage": "Биткойнът ти е на път. Обикновено се потвърждава за около 10 минути.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1149,7 +1144,6 @@
   "exchangeLandingHeadline": "Купувай\nПродавай\nПлащай сметки",
   "exchangeLandingSubline": "Биткойнът отива направо в портфейла ти.",
   "exchangeLandingSignIn": "Вход",
-  "exchangeLandingCreateAccount": "Създай акаунт",
   "exchangeWebsiteOnlyHeadline": "Bull\nборса",
   "exchangeWebsiteOnlyCaption": "Купувай, продавай и плащай в уебсайта на Bull Bitcoin. Портфейлът ти остава тук.",
   "exchangeWebsiteOnlyButton": "Към уебсайта на борсата",

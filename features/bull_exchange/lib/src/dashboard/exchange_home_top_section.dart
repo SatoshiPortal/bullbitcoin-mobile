@@ -38,7 +38,7 @@ class ExchangeHomeTopSection extends StatelessWidget {
     final whole = NumberFormat('#,##0');
     return ExchangeDashboardTop(
       label: context.loc.exchangeHomeBalanceLabel,
-      amount: NumberFormat('#,##0.00').format(main?.amount ?? 0),
+      amount: main?.amount ?? 0,
       currencyCode: main?.currencyCode ?? currency ?? '',
       others: [
         for (final other in others.take(_maxOthers))

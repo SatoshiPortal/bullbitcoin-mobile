@@ -4,7 +4,6 @@ import 'exchange_failure_panel.dart';
 
 typedef _KycFailure = ({
   String message,
-  String retryLabel,
   VoidCallback onClose,
   VoidCallback onRetry,
 });
@@ -22,18 +21,12 @@ final class ExchangeKycPage extends StatelessWidget {
 
   const ExchangeKycPage.failure({
     required String message,
-    required String retryLabel,
     required VoidCallback onClose,
     required VoidCallback onRetry,
     super.key,
   }) : _loading = false,
        _body = null,
-       _failure = (
-         message: message,
-         retryLabel: retryLabel,
-         onClose: onClose,
-         onRetry: onRetry,
-       );
+       _failure = (message: message, onClose: onClose, onRetry: onRetry);
 
   const ExchangeKycPage.ready({required Widget this._body, super.key})
     : _loading = false,
@@ -50,7 +43,7 @@ final class ExchangeKycPage extends StatelessWidget {
             child: switch (_failure) {
               final failure? => ExchangeFailurePanel(
                 message: failure.message,
-                retryLabel: failure.retryLabel,
+                retryLabel: BullUiLocalizations.of(context).exchangeKycRetry,
                 onClose: failure.onClose,
                 onRetry: failure.onRetry,
               ),

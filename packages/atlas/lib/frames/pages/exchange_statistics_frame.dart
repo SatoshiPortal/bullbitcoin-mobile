@@ -4,6 +4,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _sampleBiller = (name: 'Demo biller', trades: 3, volume: '45.00 CAD');
+
 class ExchangeStatisticsFrame extends StatelessWidget {
   final AtlasEntry entry;
 
@@ -19,34 +21,35 @@ class ExchangeStatisticsFrame extends StatelessWidget {
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       onRetry: () {},
-      data: const (
+      data: (
         asOf: 'As of Dec 1, 2026 14:20',
         buySellRatio: '66.4%',
         buy: [
-          (
-            label: 'CAD',
-            caption: '108 trades · avg 134,067.00 CAD',
-            value: '8,479.42',
-          ),
-          (
-            label: 'EUR',
-            caption: '43 trades · avg 70,765.00 EUR',
-            value: '2,831.85',
-          ),
+          for (final (currencyCode, tradeSummary, volume) in const [
+            ('CAD', '108 trades · avg 134,067.00 CAD', '8,479.42'),
+            ('EUR', '43 trades · avg 70,765.00 EUR', '2,831.85'),
+          ])
+            (label: currencyCode, caption: tradeSummary, value: volume),
         ],
         sell: [
-          (
-            label: 'CAD',
-            caption: '2 trades · avg 129,000.00 CAD',
-            value: '150.00',
-          ),
+          for (final (currencyCode, tradeSummary, volume) in const [
+            ('CAD', '2 trades · avg 129,000.00 CAD', '150.00'),
+          ])
+            (label: currencyCode, caption: tradeSummary, value: volume),
         ],
         total: [
-          (label: 'CAD', caption: null, value: '12,903.10'),
-          (label: 'EUR', caption: null, value: '3,112.40'),
+          for (final (currencyCode, volume) in const [
+            ('CAD', '12,903.10'),
+            ('EUR', '3,112.40'),
+          ])
+            (label: currencyCode, caption: null, value: volume),
         ],
         billers: [
-          (label: 'Demo biller', caption: '3 trades', value: '45.00 CAD'),
+          (
+            label: _sampleBiller.name,
+            caption: '${_sampleBiller.trades} trades',
+            value: _sampleBiller.volume,
+          ),
         ],
       ),
       copy: (

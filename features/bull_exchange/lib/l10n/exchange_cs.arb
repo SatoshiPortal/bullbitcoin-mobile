@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Před uložením prosím nastavte jazykové a měnové preference.",
   "exchangeAuthErrorMessage": "Chyba nastala, zkuste se znovu přihlásit.",
   "exchangeBitcoinWalletsTitle": "Výchozí Bitcoin Peněženky",
-  "exchangeDefaultWalletNotSet": "Nenastaveno",
-  "exchangeDefaultWalletAdd": "Přidat",
   "exchangeDefaultWalletDelete": "Smazat tuto adresu",
   "exchangeErrorNetwork": "Zkontrolujte připojení k internetu a zkuste to znovu.",
   "exchangeErrorSavingPreferences": "Vaše předvolby se nepodařilo uložit. Zkuste to prosím znovu.",
@@ -308,7 +306,6 @@
   "limitOrdersOpenCount": "Otevřené: {count}",
   "exchangeHomeOpen": "Otevřít",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Účet na burze",
   "exchangeAccountUserNumber": "Uživatel {number}",
   "exchangeAccountVerified": "Ověřeno",
   "exchangeLogOut": "Odhlásit se",
@@ -597,9 +594,7 @@
     }
   },
   "buyAccelerateTransaction": "Zrychlení Transakce",
-  "buyAccelerateTitle": "Zrychlit",
   "buyAccelerateHeadline": "Získej to rychleji",
-  "buyAccelerateMessage": "Tvoje výplata čeká na další bezplatnou dávku. Zaplať síťový poplatek a odešli ji hned.",
   "buyAcceleratedMessage": "Tvůj bitcoin je na cestě. Obvykle se potvrdí asi za 10 minut.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "Nakupuj\nProdávej\nPlať účty",
   "exchangeLandingSubline": "Bitcoin jde rovnou do tvé peněženky.",
   "exchangeLandingSignIn": "Přihlásit se",
-  "exchangeLandingCreateAccount": "Vytvořit účet",
   "exchangeWebsiteOnlyHeadline": "Bull\nsměnárna",
   "exchangeWebsiteOnlyCaption": "Nakupuj, prodávej a plať na webu Bull Bitcoin. Tvoje peněženka zůstává tady.",
   "exchangeWebsiteOnlyButton": "Přejít na web směnárny",

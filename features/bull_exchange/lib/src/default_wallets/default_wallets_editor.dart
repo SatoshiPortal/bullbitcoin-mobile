@@ -157,8 +157,6 @@ class _EditorContent extends StatelessWidget {
       description: (showDescription ?? true)
           ? context.loc.exchangeBitcoinWalletsDescription
           : null,
-      notSetLabel: context.loc.exchangeDefaultWalletNotSet,
-      addLabel: context.loc.exchangeDefaultWalletAdd,
       rows: [
         for (final type in const [
           BtcNetwork.bitcoin,

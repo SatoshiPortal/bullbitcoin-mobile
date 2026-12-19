@@ -9,14 +9,12 @@ final class ExchangeLandingData {
   final String subline;
   final String disclaimer;
   final String signInLabel;
-  final String createAccountLabel;
 
   const ExchangeLandingData({
     required this.headline,
     required this.subline,
     required this.disclaimer,
     required this.signInLabel,
-    required this.createAccountLabel,
   });
 }
 
@@ -55,7 +53,7 @@ class ExchangeLandingPage extends StatelessWidget {
           ),
           const Gap(BullSpacing.sm),
           BullButton.onDark(
-            label: data.createAccountLabel,
+            label: BullUiLocalizations.of(context).exchangeLandingCreateAccount,
             uppercase: true,
             onPressed: onCreateAccount,
           ),

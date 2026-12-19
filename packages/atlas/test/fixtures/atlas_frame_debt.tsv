@@ -189,14 +189,8 @@ pages/exchange_auth_frame.dart	retryLabel	fixture-logic
 pages/exchange_auth_frame.dart	title	fixture-logic
 pages/exchange_dashboard_frame.dart	label	fixture-logic
 pages/exchange_dashboard_frame.dart	moreLabel	fixture-logic
-pages/exchange_dashboard_frame.dart	settingsScreenTitle	fixture-logic
 pages/exchange_dashboard_frame.dart	title	fixture-logic
-pages/exchange_default_wallets_frame.dart	clearLabel	fixture-logic
 pages/exchange_default_wallets_frame.dart	description	fixture-logic
-pages/exchange_default_wallets_frame.dart	hint	fixture-logic
-pages/exchange_default_wallets_frame.dart	label	fixture-logic
-pages/exchange_default_wallets_frame.dart	pasteLabel	fixture-logic
-pages/exchange_default_wallets_frame.dart	scanLabel	fixture-logic
 pages/exchange_default_wallets_frame.dart	title	fixture-logic
 pages/exchange_kyc_frame.dart	message	fixture-logic
 pages/exchange_landing_frame.dart	signInLabel	fixture-logic

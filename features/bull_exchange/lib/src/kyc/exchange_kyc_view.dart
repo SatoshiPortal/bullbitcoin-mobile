@@ -13,7 +13,6 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../auth/exchange_auth_machine.dart';
-import '../exchange_l10n.dart';
 import 'exchange_kyc_host.dart';
 import 'exchange_kyc_navigation.dart';
 
@@ -206,7 +205,6 @@ class _ExchangeKycViewState extends State<ExchangeKycView> {
       (true, _) => const ExchangeKycPage.loading(),
       (false, final failure?) => ExchangeKycPage.failure(
         message: widget.host.failureMessage(context, failure),
-        retryLabel: context.loc.retry,
         onClose: context.pop,
         onRetry: _retry,
       ),

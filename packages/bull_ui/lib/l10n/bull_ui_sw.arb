@@ -160,5 +160,12 @@
   "sendAvailableAmount": "{amount} zinapatikana",
   "sendNext": "Endelea",
   "sendToOneOfMyWallets": "Tuma kwenye moja ya pochi zangu",
-  "sendToRecipient": "Kwa {recipient}"
+  "sendToRecipient": "Kwa {recipient}",
+  "buyAccelerateTitle": "Harakisha",
+  "buyAccelerateMessage": "Malipo yako yanasubiri kundi lijalo la bure. Lipa ada ya mtandao ili yatumwe sasa.",
+  "exchangeAccountTitle": "Akaunti ya exchange",
+  "exchangeDefaultWalletNotSet": "Haijawekwa",
+  "exchangeDefaultWalletAdd": "Ongeza",
+  "exchangeLandingCreateAccount": "Fungua akaunti",
+  "exchangeKycRetry": "Jaribu Tena"
 }

@@ -19,7 +19,6 @@ class ExchangeKycFrame extends StatelessWidget {
         'ready' => const ExchangeKycPage.ready(body: Offstage()),
         _ => ExchangeKycPage.failure(
           message: 'Oops! Something went wrong',
-          retryLabel: 'Retry',
           onClose: () =>
               AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard'),
           onRetry: () =>

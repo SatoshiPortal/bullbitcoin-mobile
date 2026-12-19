@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "يرجى وضع الأفضليات اللغوية والعملة قبل الادخار.",
   "exchangeAuthErrorMessage": "وقع خطأ، من فضلك حاول الدخول مرة أخرى.",
   "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
-  "exchangeDefaultWalletNotSet": "غير محدد",
-  "exchangeDefaultWalletAdd": "إضافة",
   "exchangeDefaultWalletDelete": "احذف هذا العنوان",
   "exchangeErrorNetwork": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "exchangeErrorSavingPreferences": "تعذر حفظ تفضيلاتك. يرجى المحاولة مرة أخرى.",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "{count} مفتوحة",
   "exchangeHomeOpen": "فتح",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "حساب المنصة",
   "exchangeAccountUserNumber": "المستخدم {number}",
   "exchangeAccountVerified": "موثّق",
   "exchangeLogOut": "تسجيل الخروج",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "التعجيل بالمعاملات",
-  "buyAccelerateTitle": "تسريع",
   "buyAccelerateHeadline": "احصل عليه أسرع",
-  "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
   "buyAcceleratedMessage": "البيتكوين الخاص بك في طريقه. عادةً ما يتأكد خلال 10 دقائق تقريبًا.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "اشترِ\nبِع\nادفع الفواتير",
   "exchangeLandingSubline": "تصل البيتكوين مباشرةً إلى محفظتك.",
   "exchangeLandingSignIn": "تسجيل الدخول",
-  "exchangeLandingCreateAccount": "إنشاء حساب",
   "exchangeWebsiteOnlyHeadline": "منصة\nBull",
   "exchangeWebsiteOnlyCaption": "اشترِ وبِع وادفع على موقع Bull Bitcoin. تبقى محفظتك هنا.",
   "exchangeWebsiteOnlyButton": "انتقل إلى موقع المنصة",

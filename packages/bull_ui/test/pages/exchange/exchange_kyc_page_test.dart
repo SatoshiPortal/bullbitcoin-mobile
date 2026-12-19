@@ -1,4 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +16,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
           home: Scaffold(
             body: ExchangeKycPage.failure(
               message: message,
-              retryLabel: 'Retry',
               onClose: () => closed = true,
               onRetry: () => retried = true,
             ),

@@ -2,7 +2,8 @@ import 'package:bull_exchange/src/kyc/exchange_kyc_host.dart';
 import 'package:bull_exchange/src/kyc/exchange_kyc_view.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_exchange/generated/l10n/exchange_localizations.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullThemeX, bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
+          ...ExchangeLocalizations.localizationsDelegates,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
           extendBodyBehindAppBar: true,

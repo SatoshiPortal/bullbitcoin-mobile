@@ -1,4 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,6 @@ const _landing = ExchangeLandingData(
   subline: 'Bitcoin goes straight to your wallet.',
   disclaimer: 'Availability depends on your country.',
   signInLabel: 'Sign in',
-  createAccountLabel: 'Create account',
 );
 
 const _websiteOnly = ExchangeWebsiteOnlyData(
@@ -21,6 +21,7 @@ const _websiteOnly = ExchangeWebsiteOnlyData(
 
 Widget _app(Widget home, {ThemeData? theme}) => MaterialApp(
   theme: theme ?? ThemeData(extensions: testBullExtensions),
+  localizationsDelegates: bullUiLocalizationsDelegates,
   home: home,
 );
 

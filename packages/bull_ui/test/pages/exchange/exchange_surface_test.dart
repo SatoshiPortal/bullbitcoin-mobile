@@ -121,7 +121,6 @@ void main() {
             extendBodyBehindAppBar: true,
             body: ExchangeKycPage.failure(
               message: 'Verification failed',
-              retryLabel: 'Retry',
               onClose: () => exits++,
               onRetry: () => retries++,
             ),

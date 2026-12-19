@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Παρακαλούμε να ρυθμίσετε τόσο τις προτιμήσεις της γλώσσας όσο και του νομίσματος πριν την αποταμίευση.",
   "exchangeAuthErrorMessage": "Ένα λάθος συνέβη, παρακαλώ προσπαθήστε να συνδεθείτε ξανά.",
   "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
-  "exchangeDefaultWalletNotSet": "Δεν έχει οριστεί",
-  "exchangeDefaultWalletAdd": "Προσθήκη",
   "exchangeDefaultWalletDelete": "Διαγραφή αυτής της διεύθυνσης",
   "exchangeErrorNetwork": "Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
   "exchangeErrorSavingPreferences": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεών σας. Παρακαλώ δοκιμάστε ξανά.",
@@ -313,7 +311,6 @@
   "limitOrdersOpenCount": "{count} ανοιχτές",
   "exchangeHomeOpen": "Άνοιγμα",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Λογαριασμός ανταλλακτηρίου",
   "exchangeAccountUserNumber": "Χρήστης {number}",
   "exchangeAccountVerified": "Επαληθευμένος",
   "exchangeLogOut": "Αποσύνδεση",
@@ -597,9 +594,7 @@
     }
   },
   "buyAccelerateTransaction": "Επιτυχημένη συναλλαγή",
-  "buyAccelerateTitle": "Επιτάχυνση",
   "buyAccelerateHeadline": "Πάρ' τα πιο γρήγορα",
-  "buyAccelerateMessage": "Η πληρωμή σου περιμένει την επόμενη δωρεάν παρτίδα. Πλήρωσε το τέλος δικτύου για να σταλεί τώρα.",
   "buyAcceleratedMessage": "Τα bitcoin σου είναι καθ' οδόν. Συνήθως επιβεβαιώνονται σε περίπου 10 λεπτά.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "Αγόρασε\nΠούλησε\nΠλήρωσε λογαριασμούς",
   "exchangeLandingSubline": "Το bitcoin πηγαίνει κατευθείαν στο πορτοφόλι σου.",
   "exchangeLandingSignIn": "Σύνδεση",
-  "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
   "exchangeWebsiteOnlyHeadline": "Bull\nανταλλακτήριο",
   "exchangeWebsiteOnlyCaption": "Αγόρασε, πούλησε και πλήρωσε στον ιστότοπο της Bull Bitcoin. Το πορτοφόλι σου μένει εδώ.",
   "exchangeWebsiteOnlyButton": "Μετάβαση στον ιστότοπο",

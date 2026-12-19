@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/feedback/bull_refresh_indicator.dart'
     show BullRefreshLineAnchor;
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 import '../overview/home_hero_backdrop.dart';
 import '../overview/wallet_detail_balance_amount.dart';
@@ -9,7 +10,6 @@ import '../overview/wallet_detail_balance_amount.dart';
 class ExchangeDashboardPage extends StatelessWidget {
   final String depositButton;
   final String withdrawButton;
-  final String accountLabel;
   final Widget top;
   final Widget announcements;
 
@@ -29,7 +29,6 @@ class ExchangeDashboardPage extends StatelessWidget {
   const ExchangeDashboardPage({
     required this.depositButton,
     required this.withdrawButton,
-    required this.accountLabel,
     required this.top,
     required this.announcements,
     this.notices = const [],
@@ -143,7 +142,8 @@ class ExchangeDashboardPage extends StatelessWidget {
                     ? null
                     : [
                         IconButton(
-                          tooltip: accountLabel,
+                          tooltip: BullUiLocalizations.of(context)
+                              .exchangeAccountTitle,
                           onPressed: onOpenSettings,
                           iconSize: 24,
                           color: context.bull.onPrimary,
@@ -173,8 +173,8 @@ class ExchangeDashboardTop extends StatelessWidget {
   /// The tracked label above the balance ("Exchange balance").
   final String label;
 
-  /// The main balance's magnitude, already formatted.
-  final String amount;
+  /// The main balance before display formatting.
+  final double amount;
 
   /// The main balance's currency code, drawn as its unit.
   final String currencyCode;
@@ -285,7 +285,10 @@ class ExchangeDashboardTop extends StatelessWidget {
             ),
             const Gap(6),
             MergeSemantics(
-              child: WalletDetailAmountText(amount: amount, unit: currencyCode),
+              child: WalletDetailAmountText(
+                amount: FormatAmount.fiatMagnitude(amount),
+                unit: currencyCode,
+              ),
             ),
             if (others.isNotEmpty) ...[
               const Gap(BullSpacing.sm),

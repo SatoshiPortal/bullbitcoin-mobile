@@ -18,11 +18,10 @@ class ExchangeDashboardFrame extends StatelessWidget {
       body: ExchangeDashboardPage(
         depositButton: 'Deposit',
         withdrawButton: 'Withdraw',
-        accountLabel: 'Exchange account',
 
         top: ExchangeDashboardTop(
           label: 'Exchange balance',
-          amount: '120,504.84',
+          amount: 120504.84,
           currencyCode: 'CAD',
           others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
           chart: const SizedBox.shrink(),

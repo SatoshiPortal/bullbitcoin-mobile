@@ -4,7 +4,8 @@ import 'package:exchange/testing.dart';
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/testing.dart';
@@ -123,6 +124,7 @@ void main() {
         theme: AppTheme.themeData(AppThemeType.light),
         locale: const Locale('en'),
         localizationsDelegates: const [
+          bullUiLocalizationsDelegate,
           ExchangeLocalizations.delegate,
           ...AppLocalizations.localizationsDelegates,
         ],
@@ -204,6 +206,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           locale: const Locale('en'),
           localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
           ],
@@ -280,6 +283,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           locale: const Locale('en'),
           localizationsDelegates: const [
+            bullUiLocalizationsDelegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
           ],

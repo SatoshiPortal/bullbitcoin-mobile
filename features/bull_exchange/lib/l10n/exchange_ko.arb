@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "저장하기 전에 언어 및 통화 환경 설정 모두 설정하십시오.",
   "exchangeAuthErrorMessage": "오류가 발생했습니다. 다시 로그인하십시오.",
   "exchangeBitcoinWalletsTitle": "기본 Bitcoin 지갑",
-  "exchangeDefaultWalletNotSet": "설정 안 됨",
-  "exchangeDefaultWalletAdd": "추가",
   "exchangeDefaultWalletDelete": "이 주소 삭제",
   "exchangeErrorNetwork": "인터넷 연결을 확인한 후 다시 시도해 주세요.",
   "exchangeErrorSavingPreferences": "설정을 저장할 수 없습니다. 다시 시도해 주세요.",
@@ -307,7 +305,6 @@
   "limitOrdersOpenCount": "{count}개 열림",
   "exchangeHomeOpen": "열기",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "거래소 계정",
   "exchangeAccountUserNumber": "사용자 {number}",
   "exchangeAccountVerified": "인증됨",
   "exchangeLogOut": "로그아웃",
@@ -601,9 +598,7 @@
     }
   },
   "buyAccelerateTransaction": "계정 만들기",
-  "buyAccelerateTitle": "가속",
   "buyAccelerateHeadline": "더 빨리 받기",
-  "buyAccelerateMessage": "지급이 다음 무료 배치를 기다리고 있습니다. 지금 보내려면 네트워크 수수료를 내세요.",
   "buyAcceleratedMessage": "비트코인이 전송 중입니다. 보통 약 10분 안에 확인됩니다.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1251,7 +1246,6 @@
   "exchangeLandingHeadline": "구매\n판매\n청구서 결제",
   "exchangeLandingSubline": "비트코인은 바로 내 지갑으로 들어옵니다.",
   "exchangeLandingSignIn": "로그인",
-  "exchangeLandingCreateAccount": "계정 만들기",
   "exchangeWebsiteOnlyHeadline": "Bull\n거래소",
   "exchangeWebsiteOnlyCaption": "Bull Bitcoin 웹사이트에서 구매, 판매, 결제하세요. 지갑은 여기에 그대로 있습니다.",
   "exchangeWebsiteOnlyButton": "거래소 웹사이트로 이동",

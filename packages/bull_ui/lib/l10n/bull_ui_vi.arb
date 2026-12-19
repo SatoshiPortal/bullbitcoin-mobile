@@ -160,5 +160,12 @@
   "sendAvailableAmount": "{amount} khả dụng",
   "sendNext": "Tiếp",
   "sendToOneOfMyWallets": "Gửi đến một ví của tôi",
-  "sendToRecipient": "Đến {recipient}"
+  "sendToRecipient": "Đến {recipient}",
+  "buyAccelerateTitle": "Tăng tốc",
+  "buyAccelerateMessage": "Khoản thanh toán của bạn đang chờ đợt miễn phí tiếp theo. Trả phí mạng để gửi ngay.",
+  "exchangeAccountTitle": "Tài khoản sàn",
+  "exchangeDefaultWalletNotSet": "Chưa đặt",
+  "exchangeDefaultWalletAdd": "Thêm",
+  "exchangeLandingCreateAccount": "Tạo tài khoản",
+  "exchangeKycRetry": "Thử lại"
 }

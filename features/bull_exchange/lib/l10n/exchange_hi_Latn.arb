@@ -21,8 +21,6 @@
   "exchangeAppSettingsValidationWarning": "Save karne se pehle bhaasha aur currency dono set karo.",
   "exchangeAuthErrorMessage": "Koi error aaya, please dobara login karne ki koshish karo.",
   "exchangeBitcoinWalletsTitle": "Default Bitcoin Wallets",
-  "exchangeDefaultWalletNotSet": "Set nahin",
-  "exchangeDefaultWalletAdd": "Jodein",
   "exchangeDefaultWalletDelete": "Yah pata hatayein",
   "exchangeErrorNetwork": "Apna internet connection janchein aur phir se prayas karein.",
   "exchangeErrorSavingPreferences": "Aapki preferences save nahin ho sakin. Kripya dobara koshish karein.",
@@ -305,7 +303,6 @@
   "limitOrdersOpenCount": "{count} khule",
   "exchangeHomeOpen": "Kholen",
   "exchangeDcaHomeCaption": "{amount} {frequency}",
-  "exchangeAccountTitle": "Exchange account",
   "exchangeAccountUserNumber": "User {number}",
   "exchangeAccountVerified": "Verified",
   "exchangeLogOut": "Log out",
@@ -566,9 +563,7 @@
     "description": "Text before countdown timer for payout"
   },
   "buyAccelerateTransaction": "Transaction Tez Karo",
-  "buyAccelerateTitle": "Tez karein",
   "buyAccelerateHeadline": "Jaldi paayen",
-  "buyAccelerateMessage": "Aapka payout agle free batch ka intezaar kar raha hai. Ise abhi bhejne ke liye network fee dein.",
   "buyAcceleratedMessage": "Aapka bitcoin raaste mein hai. Aam taur par lagbhag 10 minute mein confirm ho jaata hai.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
@@ -1254,7 +1249,6 @@
   "exchangeLandingHeadline": "Kharidein\nBechein\nBill bharein",
   "exchangeLandingSubline": "Bitcoin seedhe aapke wallet mein jaata hai.",
   "exchangeLandingSignIn": "Sign in karein",
-  "exchangeLandingCreateAccount": "Account banayein",
   "exchangeWebsiteOnlyHeadline": "Bull\nexchange",
   "exchangeWebsiteOnlyCaption": "Bull Bitcoin website par kharidein, bechein aur pay karein. Aapka wallet yahin rehta hai.",
   "exchangeWebsiteOnlyButton": "Exchange website par jayein",

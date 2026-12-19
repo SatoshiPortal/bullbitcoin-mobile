@@ -373,5 +373,12 @@
   "sendToRecipient": "{recipient}-কে",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "buyAccelerateTitle": "দ্রুত করুন",
+  "buyAccelerateMessage": "আপনার পেআউট পরবর্তী ফ্রি ব্যাচের জন্য অপেক্ষা করছে। এখনই পাঠাতে নেটওয়ার্ক ফি দিন।",
+  "exchangeAccountTitle": "এক্সচেঞ্জ অ্যাকাউন্ট",
+  "exchangeDefaultWalletNotSet": "সেট করা নেই",
+  "exchangeDefaultWalletAdd": "যোগ করুন",
+  "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
+  "exchangeKycRetry": "পুনরায় চেষ্টা করুন"
 }

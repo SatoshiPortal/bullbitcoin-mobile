@@ -8,7 +8,6 @@ final class ExchangeLandingCopy {
   final String subline;
   final String legalDisclaimer;
   final String signIn;
-  final String createAccount;
   final String websiteOnlyHeadline;
   final String unavailableDisclaimer;
   final String websiteOnlyCaption;
@@ -19,7 +18,6 @@ final class ExchangeLandingCopy {
     required this.subline,
     required this.legalDisclaimer,
     required this.signIn,
-    required this.createAccount,
     required this.websiteOnlyHeadline,
     required this.unavailableDisclaimer,
     required this.websiteOnlyCaption,
@@ -33,7 +31,6 @@ final class ExchangeLandingCopy {
       subline: loc.exchangeLandingSubline,
       legalDisclaimer: loc.exchangeLandingDisclaimerLegal,
       signIn: loc.exchangeLandingSignIn,
-      createAccount: loc.exchangeLandingCreateAccount,
       websiteOnlyHeadline: loc.exchangeWebsiteOnlyHeadline,
       unavailableDisclaimer: loc.exchangeLandingDisclaimerNotAvailable,
       websiteOnlyCaption: loc.exchangeWebsiteOnlyCaption,
