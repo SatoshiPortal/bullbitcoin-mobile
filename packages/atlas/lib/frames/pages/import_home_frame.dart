@@ -1,8 +1,11 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../import_fixtures.dart';
 
 class ImportHomeFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -12,38 +15,24 @@ class ImportHomeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const _ImportHomeFixture(),
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      return ImportHomePage(
+        genericActions: [
+          for (final option in importHomeGenericOptions)
+            _action(context, option),
+        ],
+        hardwareActions: [
+          for (final option in importHomeHardwareOptions(variant))
+            _action(context, option),
+        ],
+      );
+    },
   );
-}
 
-class _ImportHomeFixture extends StatelessWidget {
-  const _ImportHomeFixture();
-
-  @override
-  Widget build(BuildContext context) {
-    ImportHomeActionData link(String title, String id) =>
-        (title: title, onTap: () => AtlasLink.open(context, id));
-
-    return ImportHomePage(
-      title: 'Add a new wallet',
-      genericTitle: 'Generic wallets',
-      genericActions: [
-        link('Import Mnemonic', 'import-mnemonic'),
-        link('Import watch-only', 'import-watch-only'),
-      ],
-      hardwareTitle: 'Hardware wallets',
-      hardwareActions: [
-        link('Coldcard Q', 'import-coldcard-q'),
-        link('Coldcard Mk4', 'import-coldcard-mk4'),
-        link('SeedSigner', 'import-seedsigner'),
-        link('Specter', 'import-specter'),
-        link('Krux', 'import-krux'),
-        link('Blockstream Jade', 'import-jade'),
-        link('Foundation Passport', 'import-passport'),
-        link('Keystone', 'import-keystone'),
-        link('Ledger', 'signers-ledger-import'),
-        link('BitBox Nova', 'signers-bitbox-import'),
-      ],
-    );
-  }
+  ImportHomeActionData _action(BuildContext context, ImportHomeOption option) =>
+      (
+        option: option,
+        onTap: () => AtlasLink.open(context, importHomeRoute(option)),
+      );
 }

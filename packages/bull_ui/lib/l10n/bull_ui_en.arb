@@ -1154,5 +1154,135 @@
   "amountHiddenSemantics": "Amount hidden",
   "@amountHiddenSemantics": {
     "description": "Spoken value for a Bitcoin amount masked for privacy."
+  },
+  "importWalletBitBox": "BitBox",
+  "@importWalletBitBox": {
+    "description": "Button label for BitBox02 hardware wallet"
+  },
+  "importWalletBitBoxNova": "BitBox Nova",
+  "@importWalletBitBoxNova": {
+    "description": "Button label for BitBox02 Nova hardware wallet"
+  },
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "@importWalletColdcardMk4": {
+    "description": "Button label for Coldcard Mk4 hardware wallet"
+  },
+  "importWalletColdcardQ": "Coldcard Q",
+  "@importWalletColdcardQ": {
+    "description": "Button label for Coldcard Q hardware wallet"
+  },
+  "importWalletImportMnemonic": "Import Mnemonic",
+  "@importWalletImportMnemonic": {
+    "description": "Button to import wallet from seed phrase"
+  },
+  "importWalletImportWatchOnly": "Import watch-only",
+  "@importWalletImportWatchOnly": {
+    "description": "Button to import watch-only wallet"
+  },
+  "importWalletJade": "Blockstream Jade",
+  "@importWalletJade": {
+    "description": "Button label for Blockstream Jade hardware wallet"
+  },
+  "importWalletKeystone": "Keystone",
+  "@importWalletKeystone": {
+    "description": "Button label for Keystone hardware wallet"
+  },
+  "importWalletKrux": "Krux",
+  "@importWalletKrux": {
+    "description": "Button label for Krux hardware wallet"
+  },
+  "importWalletLedger": "Ledger",
+  "@importWalletLedger": {
+    "description": "Button label for Ledger hardware wallet"
+  },
+  "importWalletPassport": "Foundation Passport",
+  "@importWalletPassport": {
+    "description": "Button label for Foundation Passport hardware wallet"
+  },
+  "importWalletSectionGeneric": "Generic wallets",
+  "@importWalletSectionGeneric": {
+    "description": "Section header for generic wallet types"
+  },
+  "importWalletSectionHardware": "Hardware wallets",
+  "@importWalletSectionHardware": {
+    "description": "Section header for hardware wallet types"
+  },
+  "importWalletSeedSigner": "SeedSigner",
+  "@importWalletSeedSigner": {
+    "description": "Button label for SeedSigner hardware wallet"
+  },
+  "importWalletSpecter": "Specter",
+  "@importWalletSpecter": {
+    "description": "Button label for Specter hardware wallet"
+  },
+  "importWalletTitle": "Add a new wallet",
+  "@importWalletTitle": {
+    "description": "AppBar title for wallet import selection screen"
+  },
+  "importMnemonicScanServerUnavailable": "Couldn't reach a server to check this wallet. You can still import it.",
+  "@importMnemonicScanServerUnavailable": {
+    "description": "ImportMnemonic: scan of one wallet type failed because no Electrum server could be reached; the import stays possible"
+  },
+  "importMnemonicScanTimeout": "The server took too long to check this wallet. You can still import it.",
+  "@importMnemonicScanTimeout": {
+    "description": "ImportMnemonic: scan of one wallet type timed out; the import stays possible"
+  },
+  "importMnemonicScanInvalidMnemonic": "These words could not be checked for this wallet type.",
+  "@importMnemonicScanInvalidMnemonic": {
+    "description": "ImportMnemonic: the words could not be derived to scan one wallet type"
+  },
+  "importMnemonicScanUnavailable": "Balance check unavailable. You can still import this wallet.",
+  "@importMnemonicScanUnavailable": {
+    "description": "ImportMnemonic: generic message when the scan of one wallet type failed for an unexpected reason; the import stays possible"
+  },
+  "importMnemonicUnsupportedScript": "This wallet type is not supported on the selected Bitcoin network.",
+  "@importMnemonicUnsupportedScript": {
+    "description": "Shown when the selected Bitcoin network does not support this wallet script type; retrying the scan cannot enable it."
+  },
+  "importMnemonicBalanceLabel": "Balance: {amount}",
+  "@importMnemonicBalanceLabel": {
+    "description": "ImportMnemonic: Balance label with amount in wallet type card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Continue",
+  "@importMnemonicContinue": {
+    "description": "Button text to proceed after entering mnemonic"
+  },
+  "importMnemonicLegacy": "Legacy",
+  "@importMnemonicLegacy": {
+    "description": "Label for Legacy (BIP44) wallet type"
+  },
+  "importMnemonicNestedSegwit": "Nested Segwit",
+  "@importMnemonicNestedSegwit": {
+    "description": "Label for Nested Segwit (BIP49) wallet type"
+  },
+  "importMnemonicSegwit": "Segwit",
+  "@importMnemonicSegwit": {
+    "description": "Label for Segwit (BIP84) wallet type"
+  },
+  "importMnemonicSelectScriptType": "Import Mnemonic",
+  "@importMnemonicSelectScriptType": {
+    "description": "AppBar title for script type selection"
+  },
+  "importMnemonicSyncMessage": "All three wallet types are syncing and their balance and transactions will appear soon. You can wait until sync completes or proceed to import if you are sure which wallet type you wish to import.",
+  "@importMnemonicSyncMessage": {
+    "description": "Message explaining wallet type syncing process"
+  },
+  "importMnemonicTransactionsLabel": "Transactions: {count}",
+  "@importMnemonicTransactionsLabel": {
+    "description": "ImportMnemonic: Transactions label with count in wallet type card",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
   }
 }

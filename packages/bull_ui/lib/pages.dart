@@ -201,10 +201,10 @@ export 'pages/exchange/exchange_statistics_page.dart'
 export 'pages/import/import_hardware_page.dart'
     show ImportHardwareActionData, ImportHardwarePage;
 export 'pages/import/import_home_page.dart'
-    show ImportHomeActionData, ImportHomePage;
+    show ImportHomeActionData, ImportHomeOption, ImportHomePage;
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
 export 'pages/import/import_script_type_page.dart'
-    show ImportScriptTypeData, ImportScriptTypePage;
+    show ImportScriptScanIssue, ImportScriptTypeData, ImportScriptTypePage;
 export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;

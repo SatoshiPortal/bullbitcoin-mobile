@@ -137,50 +137,12 @@
   "importColdcardConnectTitle": "{deviceName} verbinden",
   "importColdcardInvalidWalletData": "Ungültige Coldcard-Wallet-Daten",
   "importColdcardScanNfcSheetTitle": "Halte dein Telefon direkt an dein {deviceName}, um den Wallet-Deskriptor per NFC zu importieren",
-  "importMnemonicBalanceLabel": "Guthaben: {amount}",
-  "@importMnemonicBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicContinue": "Fortfahren",
   "importMnemonicDuplicateError": "Diese Seedphrase existiert bereits",
   "importMnemonicEmptyLabelError": "Zum Importieren einer Seedphrase ist eine Bezeichnung erforderlich",
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicLegacy": "Legacy",
-  "importMnemonicNestedSegwit": "Nested SegWit",
-  "importMnemonicSegwit": "SegWit",
-  "importMnemonicSelectScriptType": "Seedphrase importieren",
-  "importMnemonicSyncMessage": "Alle drei Wallet-Typen werden synchronisiert und ihr Guthaben sowie Transaktionen werden bald angezeigt. Du kannst warten, bis die Synchronisierung abgeschlossen ist, oder zum Importieren gehen, wenn du sicher bist, welchen Wallet-Typ du importieren willst.",
   "importMnemonicTitle": "Seedphrase importieren",
-  "importMnemonicTransactionsLabel": "Transaktionen: {count}",
-  "@importMnemonicTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "importWalletBitBox": "BitBox02",
-  "importWalletBitBoxNova": "BitBox02 Nova",
-  "importWalletColdcardMk4": "Coldcard Mk4",
-  "importWalletColdcardQ": "Coldcard Q",
-  "importWalletImportMnemonic": "Seedphrase importieren",
-  "importWalletImportWatchOnly": "Watch-Only importieren",
-  "importWalletJade": "Jade",
-  "importWalletKeystone": "Keystone",
-  "importWalletKrux": "Krux",
-  "importWalletLedger": "Ledger",
-  "importWalletPassport": "Foundation Passport",
-  "importWalletSectionGeneric": "Generische Wallets",
-  "importWalletSectionHardware": "Hardware-Wallets",
-  "importWalletSeedSigner": "SeedSigner",
-  "importWalletSpecter": "Specter",
-  "importWalletTitle": "Neue Wallet hinzufügen",
   "importWatchOnlyCopiedToClipboard": "In die Zwischenablage kopiert",
   "importWatchOnlyDescriptor": "Descriptor",
   "importWatchOnlyDisclaimerDescription": "Stell sicher, dass der gewählte Ableitungspfad mit dem übereinstimmt, der den angegebenen xpub erzeugt hat. Überprüfe vor der Verwendung die erste abgeleitete Adresse. Ein falscher Pfad kann zum Verlust von Guthaben führen.",
@@ -205,9 +167,5 @@
   "importWatchOnlyUnknown": "Unbekannt",
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger-Wallet",
-  "retry": "Erneut versuchen",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "scanNfcButton": "NFC scannen"
 }

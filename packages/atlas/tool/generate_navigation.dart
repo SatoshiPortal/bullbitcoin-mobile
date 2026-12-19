@@ -84,6 +84,11 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'goToWalletHome',
     call: 'goNamed',
   ),
+  AtlasNavigationAction.finishImport: (
+    file: 'lib/locator.dart',
+    owner: 'onImported',
+    call: 'goNamed',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});

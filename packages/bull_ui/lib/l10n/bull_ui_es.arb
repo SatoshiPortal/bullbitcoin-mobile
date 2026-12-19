@@ -290,5 +290,52 @@
   "sendReviewSendNetworkFee": "Comisión de red de envío",
   "sendReviewSwapFeeExplanation": "Se descuenta del importe enviado: salen {debit} de {wallet} y la factura recibe {amount}.",
   "sendReviewTotalFee": "Comisión total",
-  "amountHiddenSemantics": "Importe oculto"
+  "amountHiddenSemantics": "Importe oculto",
+  "importWalletBitBox": "BitBox",
+  "importWalletBitBoxNova": "BitBox Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Coldcard Q",
+  "importWalletImportMnemonic": "Importar mnemónica",
+  "importWalletImportWatchOnly": "Importar solo lectura",
+  "importWalletJade": "Blockstream Jade",
+  "importWalletKeystone": "Keystone",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Foundation Passport",
+  "importWalletSectionGeneric": "Billeteras genéricos",
+  "importWalletSectionHardware": "Billeteras hardware",
+  "importWalletSeedSigner": "SeedSigner",
+  "importWalletSpecter": "Specter",
+  "importWalletTitle": "Agregar una billetera nueva",
+  "importMnemonicScanServerUnavailable": "No se pudo conectar con un servidor para comprobar esta billetera. Aun así, puedes importarla.",
+  "importMnemonicScanTimeout": "El servidor tardó demasiado en comprobar esta billetera. Aun así, puedes importarla.",
+  "importMnemonicScanInvalidMnemonic": "No se pudieron comprobar estas palabras para este tipo de billetera.",
+  "importMnemonicScanUnavailable": "No se puede comprobar el saldo. Aun así, puedes importar esta billetera.",
+  "importMnemonicUnsupportedScript": "Este tipo de billetera no es compatible con la red Bitcoin seleccionada.",
+  "importMnemonicBalanceLabel": "Saldo: {amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Continuar",
+  "importMnemonicLegacy": "Legacy",
+  "importMnemonicNestedSegwit": "Nested Segwit",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicSelectScriptType": "Importar mnemónica",
+  "importMnemonicSyncMessage": "Los tres tipos de billetera se están sincronizando y su saldo y transacciones aparecerán pronto. Puede esperar hasta que se complete la sincronización o proceder a importar si está seguro del tipo de billetera que desea importar.",
+  "importMnemonicTransactionsLabel": "Transacciones: {count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Reintentar",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

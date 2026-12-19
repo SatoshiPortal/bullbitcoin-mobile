@@ -128,7 +128,6 @@ const Set<_Violation> _allowedViolations = {
     '_ImportHardwareFixture',
     'private-visual-class',
   ),
-  ('import_home_frame.dart', '_ImportHomeFixture', 'private-visual-class'),
   ('import_mnemonic_frame.dart', 'BullButton', 'bull-composition'),
   ('import_mnemonic_frame.dart', 'BullText', 'bull-composition'),
   ('import_mnemonic_frame.dart', 'Column', 'direct-layout-widget'),
@@ -138,11 +137,6 @@ const Set<_Violation> _allowedViolations = {
   ('import_mnemonic_frame.dart', 'Padding', 'direct-layout-widget'),
   ('import_mnemonic_frame.dart', 'Row', 'direct-layout-widget'),
   ('import_mnemonic_frame.dart', '_MnemonicFixture', 'private-visual-class'),
-  (
-    'import_script_type_frame.dart',
-    '_ScriptTypeFixture',
-    'private-visual-class',
-  ),
   ('import_watch_only_frame.dart', '_WatchOnlyFixture', 'private-visual-class'),
   ('onboarding_physical_recovery_frame.dart', 'BullButton', 'bull-composition'),
   (

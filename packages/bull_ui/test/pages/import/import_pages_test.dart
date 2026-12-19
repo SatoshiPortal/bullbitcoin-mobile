@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show ScriptType;
 
 void main() {
   void testPage(String description, Future<void> Function(WidgetTester) body) {
@@ -39,16 +40,19 @@ void main() {
   testPage('import home names and opens the available options', (tester) async {
     String? opened;
     ImportHomePage page({required bool showHardware}) => ImportHomePage(
-      title: 'Add a new wallet',
-      genericTitle: 'Generic wallets',
       genericActions: [
-        (title: 'Import Mnemonic', onTap: () => opened = 'mnemonic'),
-        (title: 'Import watch-only', onTap: () => opened = 'watch-only'),
+        (option: ImportHomeOption.mnemonic, onTap: () => opened = 'mnemonic'),
+        (
+          option: ImportHomeOption.watchOnly,
+          onTap: () => opened = 'watch-only',
+        ),
       ],
-      hardwareTitle: 'Hardware wallets',
       hardwareActions: [
         if (showHardware)
-          (title: 'Coldcard Q', onTap: () => opened = 'coldcard'),
+          (
+            option: ImportHomeOption.coldcardQ,
+            onTap: () => opened = 'coldcard',
+          ),
       ],
     );
     await pumpPage(tester, page(showHardware: true));
@@ -151,24 +155,22 @@ void main() {
     await pumpPage(
       tester,
       ImportScriptTypePage(
-        title: 'Import Mnemonic',
-        description: 'Choose a wallet type',
-        retryLabel: 'Retry',
-        continueLabel: 'Continue',
         onBack: () {},
         onContinue: null,
         scripts: [
           (
-            title: 'Segwit',
-            summary: const ['Balance: 125000', 'Transactions: 3'],
+            type: ScriptType.bip84,
+            balance: (satoshis: BigInt.from(125000), transactions: 3),
+            issue: null,
             isLoading: false,
             isSelected: true,
             onSelect: () => selected = true,
             onRetry: null,
           ),
           (
-            title: 'Legacy',
-            summary: const ['Could not check balance'],
+            type: ScriptType.bip44,
+            balance: null,
+            issue: ImportScriptScanIssue.unsupported,
             isLoading: false,
             isSelected: false,
             onSelect: () {},
@@ -178,7 +180,12 @@ void main() {
       ),
     );
     expect(find.text('Balance: 125000'), findsOneWidget);
-    expect(find.text('Could not check balance'), findsOneWidget);
+    expect(
+      find.text(
+        'This wallet type is not supported on the selected Bitcoin network.',
+      ),
+      findsOneWidget,
+    );
     expect(
       tester.getSemantics(find.text('Segwit')),
       matchesSemantics(

@@ -186,5 +186,47 @@
   "sendAvailableAmount": "{amount} disponíveis",
   "sendNext": "Seguinte",
   "sendToOneOfMyWallets": "Enviar para uma das minhas carteiras",
-  "sendToRecipient": "Para {recipient}"
+  "sendToRecipient": "Para {recipient}",
+  "importWalletBitBox": "BitBox02",
+  "importWalletBitBoxNova": "BitBox02 Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Cartão de crédito",
+  "importWalletImportMnemonic": "Importação Mnemonic",
+  "importWalletImportWatchOnly": "Importar apenas relógio",
+  "importWalletJade": "Blockstream Jade",
+  "importWalletKeystone": "Chaveiro",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Passaporte da Fundação",
+  "importWalletSectionGeneric": "Carteiras genéricas",
+  "importWalletSectionHardware": "Carteiras de hardware",
+  "importWalletSeedSigner": "Sementes",
+  "importWalletSpecter": "Espectro",
+  "importWalletTitle": "Adicionar uma nova carteira",
+  "importMnemonicBalanceLabel": "Equilíbrio: {amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Continue",
+  "importMnemonicLegacy": "Legado",
+  "importMnemonicNestedSegwit": "Segwit aninhado",
+  "importMnemonicSegwit": "Segwitt",
+  "importMnemonicSelectScriptType": "Importação Mnemonic",
+  "importMnemonicSyncMessage": "Todos os três tipos de carteira estão sincronizando e seus saldos e transações aparecerão em breve. Você pode esperar até que a sincronização complete ou prossiga para importar se você tiver certeza de qual tipo de carteira você deseja importar.",
+  "importMnemonicTransactionsLabel": "Transações: {count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Repito",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

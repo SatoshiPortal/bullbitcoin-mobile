@@ -374,111 +374,14 @@
   "importColdcardConnectTitle": "कनेक्ट {deviceName}",
   "importColdcardInvalidWalletData": "अमान्य कोल्डकार्ड वॉलेट डेटा",
   "importColdcardScanNfcSheetTitle": "वॉलेट descriptor को NFC के ज़रिए आयात करने के लिए अपने {deviceName} को टैप करें",
-  "importMnemonicBalanceLabel": "शेष: {amount}",
-  "@importMnemonicBalanceLabel": {
-    "description": "ImportMnemonic: Balance label with amount in wallet type card",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicContinue": "जारी",
-  "@importMnemonicContinue": {
-    "description": "Button text to proceed after entering mnemonic"
-  },
   "importMnemonicDuplicateError": "यह नेमोनिक पहले से मौजूद है",
   "importMnemonicEmptyLabelError": "मेमोनिक आयात करने के लिए एक लेबल आवश्यक है",
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicLegacy": "विरासत",
-  "@importMnemonicLegacy": {
-    "description": "Label for Legacy (BIP44) wallet type"
-  },
-  "importMnemonicNestedSegwit": "नेस्टेड Segwit",
-  "@importMnemonicNestedSegwit": {
-    "description": "Label for Nested Segwit (BIP49) wallet type"
-  },
-  "importMnemonicSegwit": "Segwit",
-  "@importMnemonicSegwit": {
-    "description": "Label for Segwit (BIP84) wallet type"
-  },
-  "importMnemonicSelectScriptType": "Mnemonic",
-  "@importMnemonicSelectScriptType": {
-    "description": "AppBar title for script type selection"
-  },
-  "importMnemonicSyncMessage": "सभी तीन प्रकार के वॉलेट सिंक होते हैं और उनके शेष और लेनदेन जल्द ही दिखाई देते हैं। यदि आप यह सुनिश्चित करते हैं कि आप किस वॉलेट प्रकार का आयात करना चाहते हैं, तो आप सिंक पूरा होने तक इंतजार कर सकते हैं या आयात करने के लिए आगे बढ़ सकते हैं।।",
-  "@importMnemonicSyncMessage": {
-    "description": "Message explaining wallet type syncing process"
-  },
   "importMnemonicTitle": "Mnemonic",
   "@importMnemonicTitle": {
     "description": "AppBar title for mnemonic import screen"
-  },
-  "importMnemonicTransactionsLabel": "लेनदेन: {count}",
-  "@importMnemonicTransactionsLabel": {
-    "description": "ImportMnemonic: Transactions label with count in wallet type card",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "importWalletBitBox": "बिटबॉक्स02",
-  "importWalletBitBoxNova": "बिटबॉक्स02 Nova",
-  "importWalletColdcardMk4": "कोल्डकार्ड Mk4",
-  "importWalletColdcardQ": "कोल्डकार्ड Q",
-  "@importWalletColdcardQ": {
-    "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "केवल घड़ी आयात करें",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
-  "importWalletJade": "ब्लॉकस्ट्रीम जेड",
-  "@importWalletJade": {
-    "description": "Button label for Blockstream Jade hardware wallet"
-  },
-  "importWalletKeystone": "कीस्टोन",
-  "@importWalletKeystone": {
-    "description": "Button label for Keystone hardware wallet"
-  },
-  "importWalletKrux": "क्रूक्स",
-  "@importWalletKrux": {
-    "description": "Button label for Krux hardware wallet"
-  },
-  "importWalletLedger": "लेजर",
-  "@importWalletLedger": {
-    "description": "Button label for Ledger hardware wallet"
-  },
-  "importWalletPassport": "फाउंडेशन पासपोर्ट",
-  "@importWalletPassport": {
-    "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "जेनेरिक वॉलेट",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "हार्डवेयर वॉलेट",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
-  },
-  "importWalletSeedSigner": "बीजगणक",
-  "@importWalletSeedSigner": {
-    "description": "Button label for SeedSigner hardware wallet"
-  },
-  "importWalletSpecter": "दर्शक",
-  "@importWalletSpecter": {
-    "description": "Button label for Specter hardware wallet"
-  },
-  "importWalletTitle": "एक नया वॉलेट जोड़ें",
-  "@importWalletTitle": {
-    "description": "AppBar title for wallet import selection screen"
   },
   "importWatchOnlyCopiedToClipboard": "कोपिड टू क्लिपबोर्ड",
   "@importWatchOnlyCopiedToClipboard": {
@@ -548,10 +451,6 @@
   "ledgerDefaultWalletLabel": "लेजर वॉलेट",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "retry": "पुनः प्रयास करें",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "scanNfcButton": "एनएफसी स्कैन करें",
   "@scanNfcButton": {

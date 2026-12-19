@@ -135,111 +135,14 @@
   "importColdcardConnectTitle": "Свържи {deviceName}",
   "importColdcardInvalidWalletData": "Невалидни данни за Coldcard портфейл",
   "importColdcardScanNfcSheetTitle": "Докоснете вашия {deviceName}, за да импортирате описателя на портфейла през NFC",
-  "importMnemonicBalanceLabel": "Баланс: {amount}",
-  "@importMnemonicBalanceLabel": {
-    "description": "ImportMnemonic: Balance label with amount in wallet type card",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicContinue": "Продължи",
-  "@importMnemonicContinue": {
-    "description": "Button text to proceed after entering mnemonic"
-  },
   "importMnemonicDuplicateError": "Тази мнемонична фраза вече съществува",
   "importMnemonicEmptyLabelError": "За импортирането на мнемоника е необходим етикет",
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicLegacy": "Класически",
-  "@importMnemonicLegacy": {
-    "description": "Label for Legacy (BIP44) wallet type"
-  },
-  "importMnemonicNestedSegwit": "Вложен SegWit",
-  "@importMnemonicNestedSegwit": {
-    "description": "Label for Nested Segwit (BIP49) wallet type"
-  },
-  "importMnemonicSegwit": "Segwit",
-  "@importMnemonicSegwit": {
-    "description": "Label for Segwit (BIP84) wallet type"
-  },
-  "importMnemonicSelectScriptType": "- Импортирай мнемоника",
-  "@importMnemonicSelectScriptType": {
-    "description": "AppBar title for script type selection"
-  },
-  "importMnemonicSyncMessage": "Всички три типа портфейли се синхронизират и балансът им и транзакциите ще се появят скоро. Можете да изчакате синхронизирането да завърши или да продължите с импортирането, ако сте сигурни кой тип портфейл искате да импортирате.",
-  "@importMnemonicSyncMessage": {
-    "description": "Message explaining wallet type syncing process"
-  },
   "importMnemonicTitle": "- Импортирай мнемоника",
   "@importMnemonicTitle": {
     "description": "AppBar title for mnemonic import screen"
-  },
-  "importMnemonicTransactionsLabel": "Транзакции: {count}",
-  "@importMnemonicTransactionsLabel": {
-    "description": "ImportMnemonic: Transactions label with count in wallet type card",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "importWalletBitBox": "BitBox02",
-  "importWalletBitBoxNova": "BitBox02 Nova",
-  "importWalletColdcardMk4": "Coldcard Mk4",
-  "importWalletColdcardQ": "Coldcard Q",
-  "@importWalletColdcardQ": {
-    "description": "Button label for Coldcard Q hardware wallet"
-  },
-  "importWalletImportMnemonic": "- Импортирай мнемоника",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "- Импортирай само за наблюдение",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
-  "importWalletJade": "Blockstream Jade",
-  "@importWalletJade": {
-    "description": "Button label for Blockstream Jade hardware wallet"
-  },
-  "importWalletKeystone": "Keystone",
-  "@importWalletKeystone": {
-    "description": "Button label for Keystone hardware wallet"
-  },
-  "importWalletKrux": "Krux",
-  "@importWalletKrux": {
-    "description": "Button label for Krux hardware wallet"
-  },
-  "importWalletLedger": "Ledger",
-  "@importWalletLedger": {
-    "description": "Button label for Ledger hardware wallet"
-  },
-  "importWalletPassport": "Foundation Passport",
-  "@importWalletPassport": {
-    "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "- Обикновени портфейли",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "- Хардуерни портфейли",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
-  },
-  "importWalletSeedSigner": "SeedSigner",
-  "@importWalletSeedSigner": {
-    "description": "Button label for SeedSigner hardware wallet"
-  },
-  "importWalletSpecter": "Specter",
-  "@importWalletSpecter": {
-    "description": "Button label for Specter hardware wallet"
-  },
-  "importWalletTitle": "- Добави нов портфейл",
-  "@importWalletTitle": {
-    "description": "AppBar title for wallet import selection screen"
   },
   "importWatchOnlyCopiedToClipboard": "Копирано в клипборда",
   "@importWatchOnlyCopiedToClipboard": {
@@ -307,10 +210,6 @@
   },
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger портфейл",
-  "retry": "Повтори",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "scanNfcButton": "==WEBLATE_PART==\nСканирай NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"

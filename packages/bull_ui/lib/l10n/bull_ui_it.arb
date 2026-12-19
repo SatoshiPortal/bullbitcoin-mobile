@@ -197,5 +197,47 @@
   "sendAvailableAmount": "{amount} disponibili",
   "sendNext": "Avanti",
   "sendToOneOfMyWallets": "Invia a uno dei miei wallet",
-  "sendToRecipient": "A {recipient}"
+  "sendToRecipient": "A {recipient}",
+  "importWalletBitBox": "BitBox02",
+  "importWalletBitBoxNova": "BitBox02 Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Coldcard Q",
+  "importWalletImportMnemonic": "Importazione della mnemonica",
+  "importWalletImportWatchOnly": "Portafoglio in sola lettura (watch-only)",
+  "importWalletJade": "Blockstream Jade",
+  "importWalletKeystone": "Keystone",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Foundation Passport",
+  "importWalletSectionGeneric": "Portafogli generici",
+  "importWalletSectionHardware": "Portafogli hardware",
+  "importWalletSeedSigner": "SeedSigner",
+  "importWalletSpecter": "Specter",
+  "importWalletTitle": "Aggiungi un nuovo portafoglio",
+  "importMnemonicBalanceLabel": "Saldo: {amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Continua",
+  "importMnemonicLegacy": "Legacy",
+  "importMnemonicNestedSegwit": "Segwit annidato",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicSelectScriptType": "Importa frase di recupero",
+  "importMnemonicSyncMessage": "Tutti e tre i tipi di portafoglio si stanno sincronizzando: i saldi e le transazioni appariranno presto. Puoi attendere fino a quando la sincronizzazione sarà completa o procedere all'importazione se sei sicuro del tipo di portafoglio che desideri importare.",
+  "importMnemonicTransactionsLabel": "Transazioni: {count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Riprova",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

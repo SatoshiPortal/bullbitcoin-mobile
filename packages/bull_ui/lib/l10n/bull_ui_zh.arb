@@ -185,5 +185,47 @@
   "sendAvailableAmount": "可用 {amount}",
   "sendNext": "下一步",
   "sendToOneOfMyWallets": "发送到我的某个钱包",
-  "sendToRecipient": "发送至 {recipient}"
+  "sendToRecipient": "发送至 {recipient}",
+  "importWalletBitBox": "BitBox02",
+  "importWalletBitBoxNova": "BitBox02 Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Coldcard Q",
+  "importWalletImportMnemonic": "导入助记词",
+  "importWalletImportWatchOnly": "导入观察钱包",
+  "importWalletJade": "Blockstream Jade",
+  "importWalletKeystone": "Keystone",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Foundation Passport",
+  "importWalletSectionGeneric": "通用钱包",
+  "importWalletSectionHardware": "硬件钱包",
+  "importWalletSeedSigner": "SeedSigner",
+  "importWalletSpecter": "Specter",
+  "importWalletTitle": "添加一个新钱包",
+  "importMnemonicBalanceLabel": "余额:{amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "继续",
+  "importMnemonicLegacy": "遗产",
+  "importMnemonicNestedSegwit": "Nest",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicSelectScriptType": "导入助记词",
+  "importMnemonicSyncMessage": "所有三类隔离墙都是yn,其平衡和交易将很快出现。 如果你确信你希望进口哪条围墙,你可以等到yn完成或着手进口.",
+  "importMnemonicTransactionsLabel": "交易:{count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "学历",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

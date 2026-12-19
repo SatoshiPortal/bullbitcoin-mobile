@@ -291,5 +291,52 @@
   "sendReviewSendNetworkFee": "Frais de réseau d'envoi",
   "sendReviewSwapFeeExplanation": "Prélevés sur le montant envoyé : {debit} quittent {wallet}, la facture reçoit {amount}.",
   "sendReviewTotalFee": "Frais totaux",
-  "amountHiddenSemantics": "Montant masqué"
+  "amountHiddenSemantics": "Montant masqué",
+  "importWalletBitBox": "BitBox02",
+  "importWalletBitBoxNova": "BitBox02 Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Coldcard Q",
+  "importWalletImportMnemonic": "Importer une mnémonique",
+  "importWalletImportWatchOnly": "Importer en lecture seule",
+  "importWalletJade": "Blockstream Jade",
+  "importWalletKeystone": "Keystone",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Foundation Passport",
+  "importWalletSectionGeneric": "Portefeuilles génériques",
+  "importWalletSectionHardware": "Portefeuilles matériels",
+  "importWalletSeedSigner": "SeedSigner",
+  "importWalletSpecter": "Specter",
+  "importWalletTitle": "Ajouter un nouveau portefeuille",
+  "importMnemonicScanServerUnavailable": "Impossible de joindre un serveur pour vérifier ce portefeuille. Vous pouvez quand même l'importer.",
+  "importMnemonicScanTimeout": "Le serveur a mis trop de temps à vérifier ce portefeuille. Vous pouvez quand même l'importer.",
+  "importMnemonicScanInvalidMnemonic": "Ces mots n'ont pas pu être vérifiés pour ce type de portefeuille.",
+  "importMnemonicScanUnavailable": "Vérification du solde indisponible. Vous pouvez quand même importer ce portefeuille.",
+  "importMnemonicUnsupportedScript": "Ce type de portefeuille n’est pas pris en charge sur le réseau Bitcoin sélectionné.",
+  "importMnemonicBalanceLabel": "Solde : {amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Continuer",
+  "importMnemonicLegacy": "Legacy",
+  "importMnemonicNestedSegwit": "Nested Segwit",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicSelectScriptType": "Importer une mnémonique",
+  "importMnemonicSyncMessage": "Les trois types de portefeuilles se synchronisent et leur solde et transactions apparaîtront bientôt. Vous pouvez attendre la fin de la synchronisation ou procéder à l'importation si vous êtes sûr du type de portefeuille que vous souhaitez importer.",
+  "importMnemonicTransactionsLabel": "Transactions : {count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Réessayer",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

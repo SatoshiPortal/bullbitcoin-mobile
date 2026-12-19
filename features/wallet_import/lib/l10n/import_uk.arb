@@ -128,50 +128,12 @@
   "importColdcardConnectTitle": "Підключити {deviceName}",
   "importColdcardInvalidWalletData": "Недійсні дані гаманця Coldcard",
   "importColdcardScanNfcSheetTitle": "Піднесіть {deviceName}, щоб імпортувати дескриптор гаманця через NFC",
-  "importMnemonicBalanceLabel": "Баланс: {amount}",
-  "@importMnemonicBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicContinue": "Продовжити",
   "importMnemonicDuplicateError": "Ця мнемонічна фраза вже існує",
   "importMnemonicEmptyLabelError": "Для імпорту мнемоніки потрібна мітка",
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicLegacy": "Спадщина",
-  "importMnemonicNestedSegwit": "Нескінченний Segwit",
-  "importMnemonicSegwit": "Сегвейт",
-  "importMnemonicSelectScriptType": "Імпортний мнемічний",
-  "importMnemonicSyncMessage": "Усі три типи гаманця є синхронізацією та їх балансом та операціями. Якщо ви впевнені, що тип гаманця ви хочете імпортувати.",
   "importMnemonicTitle": "Імпортний мнемічний",
-  "importMnemonicTransactionsLabel": "{count}",
-  "@importMnemonicTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "importWalletBitBox": "BitBox02",
-  "importWalletBitBoxNova": "BitBox02 Nova",
-  "importWalletColdcardMk4": "Coldcard Mk4",
-  "importWalletColdcardQ": "Холодна картка Q",
-  "importWalletImportMnemonic": "Імпортний мнемічний",
-  "importWalletImportWatchOnly": "Імпорт годинник",
-  "importWalletJade": "Блокстрім Jade",
-  "importWalletKeystone": "Головна",
-  "importWalletKrux": "Кошик",
-  "importWalletLedger": "Клей",
-  "importWalletPassport": "Паспорт Фундації",
-  "importWalletSectionGeneric": "Генетичні гаманці",
-  "importWalletSectionHardware": "Апаратні гаманці",
-  "importWalletSeedSigner": "НасінняСинер",
-  "importWalletSpecter": "Спектр",
-  "importWalletTitle": "Додати новий гаманець",
   "importWatchOnlyCopiedToClipboard": "Скопіювати до буферу",
   "importWatchOnlyDescriptor": "Дескриптор",
   "importWatchOnlyDisclaimerDescription": "Переконайтеся, що шлях деривативації ви обираєтеся відповідати одному, який виготовив даний xpub, перевіривши першу адресу, отриману з гаманця перед використанням. Використання неправильного шляху може призвести до втрати коштів",
@@ -196,9 +158,5 @@
   "importWatchOnlyUnknown": "Невідомо",
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger гаманець",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "scanNfcButton": "Сканер NFC"
 }

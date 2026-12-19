@@ -128,50 +128,12 @@
   "importColdcardConnectTitle": "连接 {deviceName}",
   "importColdcardInvalidWalletData": "无效的 Coldcard 钱包数据",
   "importColdcardScanNfcSheetTitle": "轻触您的 {deviceName} 以通过 NFC 导入钱包描述符",
-  "importMnemonicBalanceLabel": "余额:{amount}",
-  "@importMnemonicBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicContinue": "继续",
   "importMnemonicDuplicateError": "该助记词已存在",
   "importMnemonicEmptyLabelError": "导入助记词需要标签",
   "@importMnemonicEmptyLabelError": {
     "description": "Error message when user tries to import a mnemonic without a label"
   },
-  "importMnemonicLegacy": "遗产",
-  "importMnemonicNestedSegwit": "Nest",
-  "importMnemonicSegwit": "Segwit",
-  "importMnemonicSelectScriptType": "导入助记词",
-  "importMnemonicSyncMessage": "所有三类隔离墙都是yn,其平衡和交易将很快出现。 如果你确信你希望进口哪条围墙,你可以等到yn完成或着手进口.",
   "importMnemonicTitle": "导入助记词",
-  "importMnemonicTransactionsLabel": "交易:{count}",
-  "@importMnemonicTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "importWalletBitBox": "BitBox02",
-  "importWalletBitBoxNova": "BitBox02 Nova",
-  "importWalletColdcardMk4": "Coldcard Mk4",
-  "importWalletColdcardQ": "Coldcard Q",
-  "importWalletImportMnemonic": "导入助记词",
-  "importWalletImportWatchOnly": "导入观察钱包",
-  "importWalletJade": "Blockstream Jade",
-  "importWalletKeystone": "Keystone",
-  "importWalletKrux": "Krux",
-  "importWalletLedger": "Ledger",
-  "importWalletPassport": "Foundation Passport",
-  "importWalletSectionGeneric": "通用钱包",
-  "importWalletSectionHardware": "硬件钱包",
-  "importWalletSeedSigner": "SeedSigner",
-  "importWalletSpecter": "Specter",
-  "importWalletTitle": "添加一个新钱包",
   "importWatchOnlyCopiedToClipboard": "涂料",
   "importWatchOnlyDescriptor": "说明",
   "importWatchOnlyDisclaimerDescription": "• 确保你选择的衍生途径与生产特定共和国的产品相匹配,在使用前核实从隔离墙中得出的第一种地址。 使用错误的道路可能导致资金损失",
@@ -196,9 +158,5 @@
   "importWatchOnlyUnknown": "不详",
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger Wallet",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "scanNfcButton": "页: 1"
 }

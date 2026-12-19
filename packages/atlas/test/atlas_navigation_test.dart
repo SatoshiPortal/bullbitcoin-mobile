@@ -44,6 +44,10 @@ void main() {
       atlasNavigation[AtlasNavigationAction.finishSend]?.kind,
       AtlasNavigationKind.replace,
     );
+    expect(
+      atlasNavigation[AtlasNavigationAction.finishImport]?.kind,
+      AtlasNavigationKind.replace,
+    );
   });
 
   test('navigation generation is deterministic and committed', () {

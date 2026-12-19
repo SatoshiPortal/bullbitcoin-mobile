@@ -189,5 +189,47 @@
   "sendAvailableAmount": "{amount} доступно",
   "sendNext": "Далее",
   "sendToOneOfMyWallets": "Отправить на один из моих кошельков",
-  "sendToRecipient": "Кому: {recipient}"
+  "sendToRecipient": "Кому: {recipient}",
+  "importWalletBitBox": "BitBox02",
+  "importWalletBitBoxNova": "BitBox02 Nova",
+  "importWalletColdcardMk4": "Coldcard Mk4",
+  "importWalletColdcardQ": "Coldcard Q",
+  "importWalletImportMnemonic": "Импорт Mnemonic",
+  "importWalletImportWatchOnly": "Импорт только часов",
+  "importWalletJade": "Жадный блок",
+  "importWalletKeystone": "Keystone",
+  "importWalletKrux": "Krux",
+  "importWalletLedger": "Ledger",
+  "importWalletPassport": "Паспорт",
+  "importWalletSectionGeneric": "Генерические кошельки",
+  "importWalletSectionHardware": "Аппаратные кошельки",
+  "importWalletSeedSigner": "SeedSigner",
+  "importWalletSpecter": "Specter",
+  "importWalletTitle": "Добавить новый кошелек",
+  "importMnemonicBalanceLabel": "Остаток: {amount}",
+  "@importMnemonicBalanceLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importMnemonicContinue": "Продолжить",
+  "importMnemonicLegacy": "Наследие",
+  "importMnemonicNestedSegwit": "Nested Segwit",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicSelectScriptType": "Импорт Mnemonic",
+  "importMnemonicSyncMessage": "Все три типа кошельков синхронизируются, и их баланс и транзакции появятся в ближайшее время. Вы можете подождать, пока синхронизация завершится или приступить к импорту, если вы уверены, какой тип кошелька вы хотите импортировать.",
+  "importMnemonicTransactionsLabel": "Транзакции: {count}",
+  "@importMnemonicTransactionsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  }
 }

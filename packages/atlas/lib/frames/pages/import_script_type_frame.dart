@@ -1,8 +1,10 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show ScriptType;
 
 class ImportScriptTypeFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -12,44 +14,38 @@ class ImportScriptTypeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const _ScriptTypeFixture(),
-  );
-}
-
-class _ScriptTypeFixture extends StatefulWidget {
-  const _ScriptTypeFixture();
-
-  @override
-  State<_ScriptTypeFixture> createState() => _ScriptTypeFixtureState();
-}
-
-class _ScriptTypeFixtureState extends State<_ScriptTypeFixture> {
-  var _selected = 0;
-
-  @override
-  Widget build(BuildContext context) => ImportScriptTypePage(
-    title: 'Import Mnemonic',
-    description: 'All three wallet types are syncing and their balance and transactions will appear soon. You can wait until sync completes or proceed to import if you are sure which wallet type you wish to import.',
-    retryLabel: 'Retry',
-    continueLabel: 'Continue',
-    onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-    onContinue: () => AtlasLink.open(context, 'home-wallet'),
-    scripts: [
-      for (final (index, title) in [
-        'Segwit',
-        'Nested Segwit',
-        'Legacy',
-      ].indexed)
-        (
-          title: title,
-          summary: index == 0
-              ? const ['Balance: 125000', 'Transactions: 3']
-              : const ['Balance: 0', 'Transactions: 0'],
-          isLoading: false,
-          isSelected: _selected == index,
-          onSelect: () => setState(() => _selected = index),
-          onRetry: null,
-        ),
-    ],
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final selected = switch (variant) {
+        'nested-segwit' => ScriptType.bip49,
+        'legacy' => ScriptType.bip44,
+        _ => ScriptType.bip84,
+      };
+      return ImportScriptTypePage(
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-home'),
+        onContinue: () =>
+            AtlasLink.follow(context, AtlasNavigationAction.finishImport),
+        scripts: [
+          for (final (type, target, satoshis, transactions) in const [
+            (ScriptType.bip84, 'segwit', 120000, 3),
+            (ScriptType.bip49, 'nested-segwit', 0, 0),
+            (ScriptType.bip44, 'legacy', 0, 0),
+          ])
+            (
+              type: type,
+              balance: (
+                satoshis: BigInt.from(satoshis),
+                transactions: transactions,
+              ),
+              issue: null,
+              isLoading: false,
+              isSelected: selected == type,
+              onSelect: () =>
+                  AtlasFixtureVariants.select(context, entry.id, target),
+              onRetry: null,
+            ),
+        ],
+      );
+    },
   );
 }
