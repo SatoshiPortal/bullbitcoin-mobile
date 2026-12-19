@@ -4,11 +4,11 @@ publish_to: none
 environment:
   sdk: "3.14.3"
 dependencies:
-  analyzer: 14.7.0
+  analyzer: 14.8.0
   args: ^2.7.0
   crypto: ^3.0.6
   ffi: 2.2.0
-  html: 0.15.7
+  html: 0.15.8
   markdown: 7.4.0
   path: ^1.9.1
   yaml: ^3.1.3
