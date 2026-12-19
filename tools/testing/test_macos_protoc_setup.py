@@ -24,13 +24,13 @@ class MacosProtocSetupTest(unittest.TestCase):
         source, step = self.compiler_step()
         self.assertLess(source.index('Install pinned protobuf compiler'), source.index('Install Flutter and generate sources'))
         for digest in (
-            'e20b5f930e886da85e7402776a4959efb1ed60c57e72794bcade765e67abaa82',
-            'db7e66ff7f9080614d0f5505a6b0ac488cf89a15621b6a361672d1332ec2e14e',
+            '47eb86a5ea0eed207916b81534774ab046036a66c2678cc3c2310c41cda9c2ed',
+            '54960dc0dd71d714d653ec2050bd3f3b0e8393f4c3f174dffc89445e5cee601f',
         ):
             self.assertIn(digest, step)
-        self.assertIn('/v33.1/protoc-33.1-osx-${protoc_arch}.zip', step)
+        self.assertIn('/v37.1/protoc-37.1-osx-${protoc_arch}.zip', step)
         self.assertLess(step.index('shasum -a 256 -c -'), step.index('unzip -q'))
-        self.assertLess(step.index("= 'libprotoc 33.1'"), step.index('>> "$GITHUB_ENV"'))
+        self.assertLess(step.index("= 'libprotoc 37.1'"), step.index('>> "$GITHUB_ENV"'))
         self.assertIn('include/google/protobuf/descriptor.proto', step)
         self.assertEqual(subprocess.run(['bash', '-n'], input=step, text=True, capture_output=True).returncode, 0)
 
