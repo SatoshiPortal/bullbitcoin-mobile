@@ -22,6 +22,9 @@ typedef SupportChatEffects = ({
   Future<Result<List<SupportChatMessageAttachment>, ExchangeSupportChatFailure>>
   Function()
   pickImages,
+  Future<Result<List<SupportChatMessageAttachment>, ExchangeSupportChatFailure>>
+  Function()
+  pickFile,
   Future<Result<SupportChatMessageAttachment, ExchangeSupportChatFailure>>
   Function()
   buildLogs,
@@ -43,6 +46,7 @@ Future<SupportChatEvent?> runSupportChatEffect(
   ),
   ChatNewestShown() => _told(effects.newestShown),
   ChatPickImages() => ChatAttachmentsPicked(await effects.pickImages()),
+  ChatPickFile() => ChatAttachmentsPicked(await effects.pickFile()),
   ChatBuildLogs() => ChatLogsBuilt(await effects.buildLogs()),
   ChatSend(:final localId, :final text, :final attachments) => ChatSendAnswered(
     localId,

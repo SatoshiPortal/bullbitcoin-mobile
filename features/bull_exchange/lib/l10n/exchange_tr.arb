@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "Duyurular yüklenemedi.",
   "exchangeErrorRequestingAccountDeletion": "Hesap silme talebiniz gönderilemedi. Lütfen tekrar deneyin.",
   "exchangeFileUploadStatusUnknown": "Durum bilinmiyor",
-  "exchangeSupportChatAttachFileTooltip": "Dosya ekle",
-  "exchangeSupportChatAttachLogsTooltip": "Günlükleri ekle",
   "exchangeSupportChatSendTooltip": "Mesaj gönder",
   "exchangeSupportChatLogDraft": "Günlüklerim ekte",
   "exchangeSupportChatLoadOlder": "Önceki mesajları yükle",
@@ -1300,5 +1298,12 @@
   "exchangeDepositTitle": "Para yatır",
   "exchangeDepositHow": "Nasıl ödemek istersin?",
   "exchangeSupportLoginHeadline": "Bir insanla konuş",
-  "recipientsCountry": "Ülke"
+  "recipientsCountry": "Ülke",
+  "exchangeSupportChatAttachTooltip": "Ekle",
+  "exchangeSupportChatAttachPhoto": "Fotoğraf ekle",
+  "exchangeSupportChatAttachAppLogs": "Uygulama günlüklerini ekle",
+  "exchangeSupportChatAttachAppLogsHint": "Destek ekibinin sorunu bulmasına yardımcı olur",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Dosya ekle",
+  "exchangeSupportChatAttachmentTooLarge": "Bu dosya çok büyük. Sınır 10 MB."
 }

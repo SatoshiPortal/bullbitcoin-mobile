@@ -724,8 +724,6 @@
   "exchangeErrorLoadingAnnouncements": "Tiedotteita ei voitu ladata.",
   "exchangeErrorRequestingAccountDeletion": "Tilin poistopyyntöäsi ei voitu lähettää. Yritä uudelleen.",
   "exchangeFileUploadStatusUnknown": "Tila tuntematon",
-  "exchangeSupportChatAttachFileTooltip": "Liitä tiedosto",
-  "exchangeSupportChatAttachLogsTooltip": "Liitä lokit",
   "exchangeSupportChatSendTooltip": "Lähetä viesti",
   "exchangeSupportChatLogDraft": "Tässä ovat lokini",
   "exchangeSupportChatLoadOlder": "Lataa aiemmat viestit",
@@ -917,5 +915,12 @@
   "exchangeDepositTitle": "Talleta",
   "exchangeDepositHow": "Miten haluat maksaa?",
   "exchangeSupportLoginHeadline": "Puhu ihmiselle",
-  "recipientsCountry": "Maa"
+  "recipientsCountry": "Maa",
+  "exchangeSupportChatAttachTooltip": "Liitä",
+  "exchangeSupportChatAttachPhoto": "Liitä kuva",
+  "exchangeSupportChatAttachAppLogs": "Liitä sovelluksen lokit",
+  "exchangeSupportChatAttachAppLogsHint": "Auttaa tukea löytämään ongelman",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Liitä tiedosto",
+  "exchangeSupportChatAttachmentTooLarge": "Tiedosto on liian suuri. Enimmäiskoko on 10 Mt."
 }

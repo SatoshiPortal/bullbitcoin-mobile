@@ -398,6 +398,25 @@ void main() {
       );
     });
 
+    test('a file pick shares the picking state with photos', () {
+      final picking = transitionSupportChat(
+        _states[2],
+        const ChatAttachFilePressed(),
+      ).state;
+      expect(picking.composer.attaching, const ChatAttachPicking());
+      expect(
+        transitionSupportChat(picking, const ChatAttachPressed()).effects,
+        isEmpty,
+        reason: 'one picker at a time',
+      );
+      final picked = transitionSupportChat(
+        picking,
+        const ChatAttachmentsPicked(Ok([_att])),
+      ).state;
+      expect(picked.composer.attaching, const ChatAttachIdle());
+      expect(picked.composer.attachments, contains(_att));
+    });
+
     test('send, pick, logs and open start their effect', () {
       expect(
         transitionSupportChat(_states[13], const ChatSendPressed()).effects,
@@ -408,6 +427,13 @@ void main() {
       expect(
         transitionSupportChat(_states[2], const ChatAttachPressed()).effects,
         const [ChatPickImages()],
+      );
+      expect(
+        transitionSupportChat(
+          _states[2],
+          const ChatAttachFilePressed(),
+        ).effects,
+        const [ChatPickFile()],
       );
       expect(
         transitionSupportChat(_states[2], const ChatLogsPressed(_line)).effects,
@@ -558,7 +584,7 @@ List<SupportChatEvent> _answers(SupportChatEffect effect) => switch (effect) {
     ChatPageLoaded(ticket, const Err(_loadFailure)),
   ],
   ChatNewestShown() => [],
-  ChatPickImages() => [
+  ChatPickImages() || ChatPickFile() => [
     const ChatAttachmentsPicked(Ok([_att])),
   ],
   ChatBuildLogs() => [const ChatLogsBuilt(Ok(_logAtt))],

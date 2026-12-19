@@ -383,6 +383,11 @@ final class ChatAttachPressed extends SupportChatEvent {
   const ChatAttachPressed();
 }
 
+final class ChatAttachFilePressed extends SupportChatEvent {
+  const ChatAttachFilePressed();
+}
+
+/// The photos or file the user picked; empty when the picker was dismissed.
 final class ChatAttachmentsPicked extends SupportChatEvent {
   final Result<List<SupportChatMessageAttachment>, ExchangeSupportChatFailure>
   result;
@@ -471,6 +476,16 @@ final class ChatPickImages extends SupportChatEffect {
 
   @override
   int get hashCode => (ChatPickImages).hashCode;
+}
+
+final class ChatPickFile extends SupportChatEffect {
+  const ChatPickFile();
+
+  @override
+  bool operator ==(Object other) => other is ChatPickFile;
+
+  @override
+  int get hashCode => (ChatPickFile).hashCode;
 }
 
 final class ChatBuildLogs extends SupportChatEffect {
@@ -614,6 +629,16 @@ SupportChatNext _composerEvent(SupportChatState state, SupportChatEvent event) {
             composer: composer.copyWith(attaching: const ChatAttachPicking()),
           ),
           const [ChatPickImages()],
+        ),
+        ChatAttachPicking() || ChatAttachBuildingLogs() => StepNext.stay(state),
+      };
+    case ChatAttachFilePressed():
+      return switch (composer.attaching) {
+        ChatAttachIdle() => StepNext(
+          state.copyWith(
+            composer: composer.copyWith(attaching: const ChatAttachPicking()),
+          ),
+          const [ChatPickFile()],
         ),
         ChatAttachPicking() || ChatAttachBuildingLogs() => StepNext.stay(state),
       };

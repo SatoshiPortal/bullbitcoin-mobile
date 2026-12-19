@@ -707,8 +707,6 @@
   "exchangeErrorLoadingAnnouncements": "Չհաջողվեց բեռնել հայտարարությունները։",
   "exchangeErrorRequestingAccountDeletion": "Չհաջողվեց ուղարկել հաշվի ջնջման ձեր հարցումը։ Խնդրում ենք փորձել կրկին։",
   "exchangeFileUploadStatusUnknown": "Կարգավիճակն անհայտ է",
-  "exchangeSupportChatAttachFileTooltip": "Կցել ֆայլ",
-  "exchangeSupportChatAttachLogsTooltip": "Կցել մատյանները",
   "exchangeSupportChatSendTooltip": "Ուղարկել հաղորդագրությունը",
   "exchangeSupportChatLogDraft": "Ահա իմ մատյանները",
   "exchangeSupportChatLoadOlder": "Բեռնել ավելի վաղ հաղորդագրությունները",
@@ -900,5 +898,12 @@
   "exchangeDepositTitle": "Ավանդ",
   "exchangeDepositHow": "Ինչպե՞ս եք ուզում վճարել",
   "exchangeSupportLoginHeadline": "Խոսեք մարդու հետ",
-  "recipientsCountry": "Երկիր"
+  "recipientsCountry": "Երկիր",
+  "exchangeSupportChatAttachTooltip": "Կցել",
+  "exchangeSupportChatAttachPhoto": "Կցել լուսանկար",
+  "exchangeSupportChatAttachAppLogs": "Կցել հավելվածի մատյանները",
+  "exchangeSupportChatAttachAppLogsHint": "Օգնում է աջակցությանը գտնել խնդիրը",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Կցել ֆայլ",
+  "exchangeSupportChatAttachmentTooLarge": "Ֆայլը չափազանց մեծ է։ Առավելագույնը 10 ՄԲ է։"
 }

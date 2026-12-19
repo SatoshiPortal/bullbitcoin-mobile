@@ -707,8 +707,6 @@
   "exchangeErrorLoadingAnnouncements": "განცხადებების ჩატვირთვა ვერ მოხერხდა.",
   "exchangeErrorRequestingAccountDeletion": "თქვენი ანგარიშის წაშლის მოთხოვნის გაგზავნა ვერ მოხერხდა. გთხოვთ, სცადოთ თავიდან.",
   "exchangeFileUploadStatusUnknown": "სტატუსი უცნობია",
-  "exchangeSupportChatAttachFileTooltip": "ფაილის მიმაგრება",
-  "exchangeSupportChatAttachLogsTooltip": "ჟურნალების მიმაგრება",
   "exchangeSupportChatSendTooltip": "შეტყობინების გაგზავნა",
   "exchangeSupportChatLogDraft": "აი ჩემი ჟურნალები",
   "exchangeSupportChatLoadOlder": "ადრინდელი შეტყობინებების ჩატვირთვა",
@@ -900,5 +898,12 @@
   "exchangeDepositTitle": "შემოტანა",
   "exchangeDepositHow": "როგორ გსურთ გადახდა?",
   "exchangeSupportLoginHeadline": "ესაუბრეთ ადამიანს",
-  "recipientsCountry": "ქვეყანა"
+  "recipientsCountry": "ქვეყანა",
+  "exchangeSupportChatAttachTooltip": "მიმაგრება",
+  "exchangeSupportChatAttachPhoto": "ფოტოს მიმაგრება",
+  "exchangeSupportChatAttachAppLogs": "აპის ჟურნალების მიმაგრება",
+  "exchangeSupportChatAttachAppLogsHint": "ეხმარება მხარდაჭერას პრობლემის პოვნაში",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "ფაილის მიმაგრება",
+  "exchangeSupportChatAttachmentTooLarge": "ფაილი ძალიან დიდია. ლიმიტი 10 მბ-ია."
 }

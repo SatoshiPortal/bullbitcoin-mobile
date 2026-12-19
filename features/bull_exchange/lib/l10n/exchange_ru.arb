@@ -724,8 +724,6 @@
   "exchangeErrorLoadingAnnouncements": "Не удалось загрузить объявления.",
   "exchangeErrorRequestingAccountDeletion": "Не удалось отправить запрос на удаление аккаунта. Пожалуйста, попробуйте снова.",
   "exchangeFileUploadStatusUnknown": "Статус неизвестен",
-  "exchangeSupportChatAttachFileTooltip": "Прикрепить файл",
-  "exchangeSupportChatAttachLogsTooltip": "Прикрепить логи",
   "exchangeSupportChatSendTooltip": "Отправить сообщение",
   "exchangeSupportChatLogDraft": "Вот мои логи",
   "exchangeSupportChatLoadOlder": "Загрузить более ранние сообщения",
@@ -917,5 +915,12 @@
   "exchangeDepositTitle": "Пополнить",
   "exchangeDepositHow": "Как вы хотите оплатить?",
   "exchangeSupportLoginHeadline": "Поговорите с человеком",
-  "recipientsCountry": "Страна"
+  "recipientsCountry": "Страна",
+  "exchangeSupportChatAttachTooltip": "Прикрепить",
+  "exchangeSupportChatAttachPhoto": "Прикрепить фото",
+  "exchangeSupportChatAttachAppLogs": "Прикрепить журналы приложения",
+  "exchangeSupportChatAttachAppLogsHint": "Поможет поддержке найти проблему",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Прикрепить файл",
+  "exchangeSupportChatAttachmentTooLarge": "Файл слишком большой. Максимум 10 МБ."
 }

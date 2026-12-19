@@ -1107,8 +1107,6 @@
   "exchangeErrorLoadingAnnouncements": "Oznámení se nepodařilo načíst.",
   "exchangeErrorRequestingAccountDeletion": "Vaši žádost o smazání účtu se nepodařilo odeslat. Zkuste to prosím znovu.",
   "exchangeFileUploadStatusUnknown": "Stav neznámý",
-  "exchangeSupportChatAttachFileTooltip": "Připojit soubor",
-  "exchangeSupportChatAttachLogsTooltip": "Připojit protokoly",
   "exchangeSupportChatSendTooltip": "Odeslat zprávu",
   "exchangeSupportChatLogDraft": "Zde jsou mé protokoly",
   "exchangeSupportChatLoadOlder": "Načíst starší zprávy",
@@ -1300,5 +1298,12 @@
   "exchangeDepositTitle": "Vložit",
   "exchangeDepositHow": "Jak chceš zaplatit?",
   "exchangeSupportLoginHeadline": "Mluv s člověkem",
-  "recipientsCountry": "Země"
+  "recipientsCountry": "Země",
+  "exchangeSupportChatAttachTooltip": "Připojit",
+  "exchangeSupportChatAttachPhoto": "Připojit fotku",
+  "exchangeSupportChatAttachAppLogs": "Připojit protokoly aplikace",
+  "exchangeSupportChatAttachAppLogsHint": "Pomůže podpoře najít problém",
+  "exchangeSupportChatSupportName": "Bull Bitcoin",
+  "exchangeSupportChatAttachFile": "Připojit soubor",
+  "exchangeSupportChatAttachmentTooLarge": "Soubor je příliš velký. Maximum je 10 MB."
 }
