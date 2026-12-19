@@ -324,5 +324,6 @@
   "sendToRecipient": "До {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство."
 }

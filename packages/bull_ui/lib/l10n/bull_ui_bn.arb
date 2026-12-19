@@ -373,5 +373,6 @@
   "sendToRecipient": "{recipient}-কে",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "অন্য ডিভাইস থেকে একটি স্বাক্ষরিত PSBT বা র ট্রান্স্যাকশন পেস্ট বা স্ক্যান করুন।"
 }

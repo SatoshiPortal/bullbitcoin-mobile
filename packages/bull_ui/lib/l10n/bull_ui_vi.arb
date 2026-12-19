@@ -160,5 +160,6 @@
   "sendAvailableAmount": "{amount} khả dụng",
   "sendNext": "Tiếp",
   "sendToOneOfMyWallets": "Gửi đến một ví của tôi",
-  "sendToRecipient": "Đến {recipient}"
+  "sendToRecipient": "Đến {recipient}",
+  "broadcastSignedTxLede": "Dán hoặc quét một PSBT đã ký hoặc giao dịch thô từ thiết bị khác."
 }

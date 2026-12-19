@@ -161,5 +161,6 @@
   "sendAvailableAmount": "{amount} հասանելի",
   "sendNext": "Հաջորդը",
   "sendToOneOfMyWallets": "Ուղարկել իմ դրամապանակներից մեկին",
-  "sendToRecipient": "{recipient}-ին"
+  "sendToRecipient": "{recipient}-ին",
+  "broadcastSignedTxLede": "Փակցրեք կամ սկանավորեք ստորագրված PSBT կամ հում գործարք այլ սարքից։"
 }

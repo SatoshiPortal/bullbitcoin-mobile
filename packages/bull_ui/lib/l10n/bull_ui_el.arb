@@ -369,5 +369,6 @@
   "sendToRecipient": "Προς {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή."
 }

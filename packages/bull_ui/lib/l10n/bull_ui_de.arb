@@ -198,5 +198,6 @@
   "sendAvailableAmount": "{amount} verfügbar",
   "sendNext": "Weiter",
   "sendToOneOfMyWallets": "An eine meiner Wallets senden",
-  "sendToRecipient": "An {recipient}"
+  "sendToRecipient": "An {recipient}",
+  "broadcastSignedTxLede": "Füge eine signierte PSBT oder Rohtransaktion von einem anderen Gerät ein oder scanne sie."
 }

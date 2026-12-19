@@ -185,5 +185,6 @@
   "sendAvailableAmount": "{amount} käytettävissä",
   "sendNext": "Seuraava",
   "sendToOneOfMyWallets": "Lähetä johonkin lompakkooni",
-  "sendToRecipient": "Vastaanottaja {recipient}"
+  "sendToRecipient": "Vastaanottaja {recipient}",
+  "broadcastSignedTxLede": "Liitä tai skannaa allekirjoitettu PSBT tai raakatransaktio toiselta laitteelta."
 }

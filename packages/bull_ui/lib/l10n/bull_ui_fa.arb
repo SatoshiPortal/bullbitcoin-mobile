@@ -370,5 +370,6 @@
   "sendToRecipient": "به {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید."
 }

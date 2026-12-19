@@ -185,5 +185,6 @@
   "sendAvailableAmount": "可用 {amount}",
   "sendNext": "下一步",
   "sendToOneOfMyWallets": "发送到我的某个钱包",
-  "sendToRecipient": "发送至 {recipient}"
+  "sendToRecipient": "发送至 {recipient}",
+  "broadcastSignedTxLede": "粘贴或扫描来自其他设备的已签名 PSBT 或原始交易。"
 }

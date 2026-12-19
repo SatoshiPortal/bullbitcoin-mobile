@@ -189,5 +189,6 @@
   "sendAvailableAmount": "{amount} доступно",
   "sendNext": "Далее",
   "sendToOneOfMyWallets": "Отправить на один из моих кошельков",
-  "sendToRecipient": "Кому: {recipient}"
+  "sendToRecipient": "Кому: {recipient}",
+  "broadcastSignedTxLede": "Вставьте или отсканируйте подписанную PSBT или необработанную транзакцию с другого устройства."
 }

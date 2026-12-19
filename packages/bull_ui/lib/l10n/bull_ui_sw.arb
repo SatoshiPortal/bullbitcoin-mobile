@@ -160,5 +160,6 @@
   "sendAvailableAmount": "{amount} zinapatikana",
   "sendNext": "Endelea",
   "sendToOneOfMyWallets": "Tuma kwenye moja ya pochi zangu",
-  "sendToRecipient": "Kwa {recipient}"
+  "sendToRecipient": "Kwa {recipient}",
+  "broadcastSignedTxLede": "Bandika au changanua PSBT iliyosainiwa au muamala ghafi kutoka kifaa kingine."
 }

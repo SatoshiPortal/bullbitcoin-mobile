@@ -290,5 +290,6 @@
   "sendReviewSendNetworkFee": "Comisión de red de envío",
   "sendReviewSwapFeeExplanation": "Se descuenta del importe enviado: salen {debit} de {wallet} y la factura recibe {amount}.",
   "sendReviewTotalFee": "Comisión total",
-  "amountHiddenSemantics": "Importe oculto"
+  "amountHiddenSemantics": "Importe oculto",
+  "broadcastSignedTxLede": "Pega o escanea una PSBT firmada o una transacción en bruto desde otro dispositivo."
 }

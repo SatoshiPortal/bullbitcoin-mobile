@@ -369,5 +369,6 @@
   "sendToRecipient": "Komu: {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení."
 }

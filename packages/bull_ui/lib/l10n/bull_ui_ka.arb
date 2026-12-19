@@ -169,5 +169,6 @@
   "sendAvailableAmount": "{amount} ხელმისაწვდომია",
   "sendNext": "შემდეგი",
   "sendToOneOfMyWallets": "გაგზავნა ჩემს ერთ-ერთ საფულეში",
-  "sendToRecipient": "ადრესატი: {recipient}"
+  "sendToRecipient": "ადრესატი: {recipient}",
+  "broadcastSignedTxLede": "ჩასვით ან დაასკანერეთ ხელმოწერილი PSBT ან დაუმუშავებელი ტრანზაქცია სხვა მოწყობილობიდან."
 }

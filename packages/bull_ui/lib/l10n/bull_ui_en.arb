@@ -499,11 +499,11 @@
   "@sendSubSatVbyteWarning": {
     "description": "Warning shown under the custom fee input when the user picks a fee rate between 0.1 and 1 sat/vByte"
   },
-  "broadcastSignedTxPageTitle": "Broadcast signed transaction",
+  "broadcastSignedTxPageTitle": "Broadcast a signed transaction",
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
   },
-  "broadcastSignedTxPasteHint": "Paste a PSBT or transaction HEX",
+  "broadcastSignedTxPasteHint": "PSBT or transaction hex",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
   },
@@ -1154,5 +1154,9 @@
   "amountHiddenSemantics": "Amount hidden",
   "@amountHiddenSemantics": {
     "description": "Spoken value for a Bitcoin amount masked for privacy."
+  },
+  "broadcastSignedTxLede": "Paste or scan a signed PSBT or raw transaction from another device.",
+  "@broadcastSignedTxLede": {
+    "description": "One-line explanation under the title of the broadcast signed transaction screen"
   }
 }

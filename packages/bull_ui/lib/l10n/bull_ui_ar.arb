@@ -372,5 +372,6 @@
   "sendToRecipient": "إلى {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر."
 }

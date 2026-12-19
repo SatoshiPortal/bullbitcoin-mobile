@@ -197,5 +197,6 @@
   "sendAvailableAmount": "{amount} disponibili",
   "sendNext": "Avanti",
   "sendToOneOfMyWallets": "Invia a uno dei miei wallet",
-  "sendToRecipient": "A {recipient}"
+  "sendToRecipient": "A {recipient}",
+  "broadcastSignedTxLede": "Incolla o scansiona una PSBT firmata o una transazione grezza da un altro dispositivo."
 }

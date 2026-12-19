@@ -291,5 +291,6 @@
   "sendReviewSendNetworkFee": "Frais de réseau d'envoi",
   "sendReviewSwapFeeExplanation": "Prélevés sur le montant envoyé : {debit} quittent {wallet}, la facture reçoit {amount}.",
   "sendReviewTotalFee": "Frais totaux",
-  "amountHiddenSemantics": "Montant masqué"
+  "amountHiddenSemantics": "Montant masqué",
+  "broadcastSignedTxLede": "Collez ou scannez une PSBT signée ou une transaction brute depuis un autre appareil."
 }

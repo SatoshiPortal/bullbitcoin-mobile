@@ -370,5 +370,6 @@
   "sendToRecipient": "Para {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "Cole ou escaneie uma PSBT assinada ou uma transação bruta de outro dispositivo."
 }

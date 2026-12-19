@@ -369,5 +369,6 @@
   "sendToRecipient": "받는 사람 {recipient}",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요."
 }

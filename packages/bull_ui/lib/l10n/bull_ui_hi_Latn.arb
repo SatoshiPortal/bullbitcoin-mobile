@@ -376,5 +376,6 @@
   "sendToRecipient": "{recipient} ko",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  }
+  },
+  "broadcastSignedTxLede": "Dusre device se signed PSBT ya raw transaction paste ya scan karo."
 }
