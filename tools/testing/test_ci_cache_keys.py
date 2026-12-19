@@ -73,6 +73,8 @@ class CiCacheKeysTest(unittest.TestCase):
         text = ACTION_YML.read_text(encoding="utf-8")
         outputs_block = _extract_block(text, "outputs:")
         for expected in (
+            "fvm-cache-key:",
+            "fvm-cache-hit:",
             "pub-cache-key:",
             "pub-cache-hit:",
             "cargo-cache-key:",
@@ -84,6 +86,9 @@ class CiCacheKeysTest(unittest.TestCase):
         ):
             self.assertIn(expected, outputs_block)
 
+        inputs_block = _extract_block(text, "inputs:")
+        self.assertIn("install-rust:", inputs_block)
+
         rust_env_step = _extract_block(text, "- name: Export pinned Rust toolchain environment")
         self.assertNotIn("codegen-artifact", rust_env_step)
         self.assertIn("make -s rust-versions", rust_env_step)
@@ -91,15 +96,23 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("RUSTUP_TOOLCHAIN=$RUST_VERSION", rust_env_step)
 
         rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
-        # Artifact consumers still re-run the ark, onion and rust_bindings
-        # Native Assets hooks, so the install must not be gated on the artifact.
-        self.assertNotIn("codegen-artifact", rust_step)
+        self.assertIn("inputs.codegen-artifact == '' || inputs.install-rust == 'true'", rust_step)
         self.assertIn('rustup toolchain install "$RUST_VERSION"', rust_step)
         self.assertNotIn("clippy", rust_step)
         self.assertNotIn("rustfmt", rust_step)
 
         fvm_cache_step = _extract_block(text, "- name: Cache Flutter SDK (FVM)")
         self.assertIn("id: fvm-cache", fvm_cache_step)
+        self.assertIn("actions/cache/restore@", fvm_cache_step)
+
+        install_fvm_step = _extract_block(text, "- name: Install FVM")
+        self.assertIn("sha256sum --check --strict", install_fvm_step)
+        self.assertIn("12b0656688450972750cb714fc5e44ed2dbdd6b1c6813ba6ba6fb71841c17fe4", install_fvm_step)
+        self.assertIn("1a53c57842b20c812404044c9efa16065a24e67cbb296c2f64ae339d145b974c", install_fvm_step)
+
+        deps_step = _extract_block(text, "- name: Get dependencies")
+        self.assertIn("fvm flutter pub get --offline --enforce-lockfile", deps_step)
+        self.assertIn("make deps", deps_step)
 
         fvm_check_step = _extract_block(text, "- name: Check Flutter version")
         self.assertIn("steps.fvm-cache.outputs.cache-hit", fvm_check_step)
@@ -143,11 +156,14 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_cache_warmer_reuses_setup_keys_and_guards_saves_on_hit(self):
         text = WARMER_YML.read_text(encoding="utf-8")
+        self.assertNotIn("ubuntu-24.04-arm", text)
+        self.assertNotIn("Free disk space (arm64, inline)", text)
         setup_step = _extract_block(text, "- name: Flutter setup")
         self.assertIn("id: setup", setup_step)
         self.assertIn("cargo-cache: 'true'", setup_step)
 
         for step_header, prefix in (
+            ("- name: Save FVM cache", "fvm-cache"),
             ("- name: Save pub cache", "pub-cache"),
             ("- name: Save Cargo cache", "cargo-cache"),
             ("- name: Save build_runner cache", "buildrunner-cache"),
@@ -198,13 +214,17 @@ class CiCacheKeysTest(unittest.TestCase):
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
+            self.assertNotIn("install-rust:", setup)
             self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", job)
+            self.assertNotIn("--warn-only", job)
 
         payjoin_job = _extract_top_job(text, "integration-payjoin")
         payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
         self.assertIn("codegen-artifact:", payjoin_setup)
         self.assertIn("cargo-cache: 'true'", payjoin_setup)
+        self.assertIn("install-rust: 'true'", payjoin_setup)
         self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
+        self.assertNotIn("--warn-only", payjoin_job)
 
     def test_native_assets_hook_globs_match_across_workflows(self):
         expected = [
