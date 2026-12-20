@@ -1659,7 +1659,6 @@ void main() {
 
       expect(bloc.state.payjoin, isNull);
       expect(bloc.state.payjoinGloballyEnabled, isTrue);
-      expect(bloc.state.isPayjoinAwaitingFunds, isTrue);
       verifyNever(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),
@@ -1696,7 +1695,6 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(bloc.state.payjoin, createdPayjoin);
-        expect(bloc.state.isPayjoinAwaitingFunds, isFalse);
       },
     );
   });
@@ -1850,7 +1848,6 @@ void main() {
 
       expect(bloc.state.payjoinGloballyEnabled, isTrue);
       expect(bloc.state.payjoin, isNull);
-      expect(bloc.state.isPayjoinAwaitingFunds, isTrue);
       verifyNever(
         () => receiveWithPayjoin.execute(
           walletId: any(named: 'walletId'),

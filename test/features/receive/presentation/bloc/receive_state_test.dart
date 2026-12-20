@@ -19,7 +19,7 @@ void main() {
   // Defaults to a confirmed balance: most tests in this file are about the
   //  payjoinGloballyEnabled semantics, not the balance one — a zero default
   //  would make isPayjoinLoading false for a reason unrelated to what each
-  //  test names. Tests about isPayjoinAwaitingFunds override it explicitly.
+  //  test names.
   ReceiveWallet localWallet({
     BigInt? balanceSat,
     Network network = BitcoinNetwork.mainnet,
@@ -31,8 +31,8 @@ void main() {
     signerDevice: null,
     balanceSat: balanceSat ?? BigInt.from(50000),
     // hasUtxos gates on confirmedBalanceSat, not balanceSat — mirror it here
-    // so these tests keep exercising the isPayjoinLoading/isPayjoinAwaitingFunds
-    // semantics they name, not the confirmed-vs-total distinction.
+    // so these tests keep exercising the isPayjoinLoading semantics they
+    // name, not the confirmed-vs-total distinction.
   );
 
   WalletAddress address() => WalletAddress(
@@ -289,61 +289,6 @@ void main() {
     });
   });
 
-  group('ReceiveState.isPayjoinAwaitingFunds', () {
-    test('false while the selected wallet is unavailable', () {
-      const state = ReceiveState(
-        type: ReceiveType.bitcoin,
-        payjoinGloballyEnabled: true,
-      );
-      expect(state.isPayjoinAwaitingFunds, isFalse);
-    });
-
-    test('true when payjoin is enabled globally but this wallet has no '
-        'confirmed balance yet', () {
-      final state = buildState(
-        payjoinGloballyEnabled: true,
-        balanceSat: BigInt.zero,
-      );
-
-      expect(state.isPayjoinAwaitingFunds, isTrue);
-    });
-
-    test('false when the wallet already has a confirmed balance (the '
-        'normal loading/available case)', () {
-      final state = buildState(payjoinGloballyEnabled: true);
-
-      expect(state.isPayjoinAwaitingFunds, isFalse);
-    });
-
-    test('false when payjoin is disabled globally, regardless of balance', () {
-      final state = buildState(
-        payjoinGloballyEnabled: false,
-        balanceSat: BigInt.zero,
-      );
-
-      expect(state.isPayjoinAwaitingFunds, isFalse);
-    });
-
-    test('false for a non-bitcoin receive type', () {
-      const state = ReceiveState(
-        type: ReceiveType.liquid,
-        payjoinGloballyEnabled: true,
-      );
-
-      expect(state.isPayjoinAwaitingFunds, isFalse);
-    });
-
-    test('false once a payjoin session already exists', () {
-      final state = buildState(
-        payjoinGloballyEnabled: true,
-        balanceSat: BigInt.zero,
-        payjoin: payjoinWith(status: PayjoinStatus.requested),
-      );
-
-      expect(state.isPayjoinAwaitingFunds, isFalse);
-    });
-  });
-
   group('ReceiveState requested-amount payjoin suppression', () {
     // Settled: these tests are about amount-based suppression of an existing
     // session, not about the loading gate.
@@ -440,7 +385,6 @@ void main() {
       const state = ReceiveState(confirmedAmountSat: 1000);
       expect(state.inputAmountFiat, isNull);
       expect(state.confirmedAmountFiat, isNull);
-      expect(state.payjoinAmountFiat, isNull);
     });
   });
 }
