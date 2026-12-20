@@ -278,10 +278,6 @@
   "transactionDetailLabelTransferFee": "스왑 수수료",
   "sendReviewOriginalFee": "원래 거래 수수료",
   "sendReviewSenderFee": "보내는 사람의 수수료 부담액",
-  "sendReviewRateUnit": "통계/VB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "주소",
   "viewerAddressTab": "주소",
   "viewerPaymentUriTab": "결제 URI",

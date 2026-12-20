@@ -279,10 +279,6 @@
   "transactionDetailLabelTransferFee": "Taxa de swap",
   "sendReviewOriginalFee": "Taxa da transação original",
   "sendReviewSenderFee": "Parcela da taxa do remetente",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Endereço",
   "viewerAddressTab": "Endereço",
   "viewerPaymentUriTab": "URI de pagamento",

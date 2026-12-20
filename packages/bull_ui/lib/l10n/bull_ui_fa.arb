@@ -279,10 +279,6 @@
   "transactionDetailLabelTransferFee": "هزینه مبادله",
   "sendReviewOriginalFee": "کارمزد تراکنش اولیه",
   "sendReviewSenderFee": "سهم فرستنده از کارمزد",
-  "sendReviewRateUnit": "نشستن/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "آدرس",
   "viewerAddressTab": "آدرس",
   "viewerPaymentUriTab": "نشانی پرداخت",

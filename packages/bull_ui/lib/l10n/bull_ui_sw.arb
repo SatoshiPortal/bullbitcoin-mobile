@@ -124,7 +124,6 @@
   "transactionDetailLabelTransferFee": "Ada ya Swap",
   "sendReviewOriginalFee": "Ada ya muamala wa awali",
   "sendReviewSenderFee": "Sehemu ya ada ya mtumaji",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "Anwani",
   "viewerAddressTab": "Anwani",
   "viewerPaymentUriTab": "URI ya Malipo",

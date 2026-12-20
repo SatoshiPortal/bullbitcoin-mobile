@@ -169,10 +169,6 @@
   "@amountChangeFailed": {
     "description": "Shared Bitcoin amount control."
   },
-  "amountMax": "MAX",
-  "@amountMax": {
-    "description": "Shared Bitcoin amount control."
-  },
   "amountHidden": "**",
   "@amountHidden": {
     "description": "Shared Bitcoin amount control."
@@ -902,10 +898,6 @@
   "sendReviewSenderFee": "Sender’s fee share",
   "@sendReviewSenderFee": {
     "description": "Transaction confirmation: Sender’s fee share"
-  },
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
   },
   "addressViewerTitle": "Address",
   "@addressViewerTitle": {

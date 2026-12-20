@@ -139,7 +139,6 @@
   "transactionDetailLabelTransferFee": "Taxa do swap",
   "sendReviewOriginalFee": "Taxa da transação original",
   "sendReviewSenderFee": "Parcela da taxa do remetente",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "Endereço",
   "viewerAddressTab": "Endereço",
   "viewerPaymentUriTab": "URI de pagamento",
