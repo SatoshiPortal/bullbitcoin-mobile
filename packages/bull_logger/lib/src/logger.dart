@@ -521,7 +521,13 @@ class Logger {
       _emitDirect(
         level: 'SEVERE',
         message: context,
-        error: error.runtimeType.toString(),
+        error: switch (error) {
+          // The OS code helps diagnose a broken log file; the message and the
+          // path are left out.
+          FileSystemException(:final osError?) =>
+            '${error.runtimeType} errno=${osError.errorCode}',
+          _ => error.runtimeType.toString(),
+        },
       );
       if (kDebugMode) debugPrint('[Logger internal] $context: $error');
     } finally {
