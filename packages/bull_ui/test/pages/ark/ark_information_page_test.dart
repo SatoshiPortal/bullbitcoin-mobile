@@ -33,7 +33,10 @@ void main() {
       ),
     );
     expect(find.text('ark.example'), findsOneWidget);
-    expect(find.bySemanticsLabel('Copy Ark server'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Ark server: ark.example.com'),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('Copy Ark server'));
     await tester.pump();
     expect(find.text('Copied'), findsOneWidget);
