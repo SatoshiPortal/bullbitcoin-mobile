@@ -2,6 +2,5 @@
 library;
 
 export 'src/theme/app_colors.dart' show AppColors;
-export 'src/theme/app_theme.dart'
-    show AppTheme, AppThemeType, ThemeEx, WidgetStyles;
+export 'src/theme/app_theme.dart' show AppTheme, AppThemeType, ThemeEx;
 export 'src/theme/device.dart' show Device;
