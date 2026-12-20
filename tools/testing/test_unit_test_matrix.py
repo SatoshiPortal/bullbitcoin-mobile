@@ -70,7 +70,7 @@ class MatrixWorkspace(unittest.TestCase):
             jobs,
             [
                 {
-                    "name": "Unit tests / exchange",
+                    "name": "Unit: exchange",
                     "package": "exchange",
                     "run": True,
                     "shard": 0,
@@ -84,7 +84,7 @@ class MatrixWorkspace(unittest.TestCase):
         self.assertFalse(multi_view)
         self.assertEqual(len(jobs), 1)
         self.assertFalse(jobs[0]["run"])
-        self.assertEqual(jobs[0]["name"], "Unit tests / no impacted test suites")
+        self.assertEqual(jobs[0]["name"], "Unit: none")
 
     def test_selected_member_without_tests_can_still_require_multi_view(self):
         jobs, multi_view = self.jobs(packages="without_tests,sync")
@@ -177,7 +177,7 @@ class MatrixWorkspace(unittest.TestCase):
         self.assertFalse(multi_view)
         self.assertEqual(len(impacted_jobs), 1)
         self.assertFalse(impacted_jobs[0]["run"])
-        self.assertEqual(impacted_jobs[0]["name"], "Unit tests / no impacted test suites")
+        self.assertEqual(impacted_jobs[0]["name"], "Unit: none")
 
 
 class WorkflowContractTest(unittest.TestCase):

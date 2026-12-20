@@ -266,11 +266,16 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_governance_docs_and_android_workflow_invariants(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        self.assertIn("name: CI\n", analyze_text)
+        self.assertIn("name: PR readiness\n", _extract_top_job(analyze_text, "readiness"))
+        self.assertIn("name: All checks\n", _extract_top_job(analyze_text, "ci"))
         pr_block = _extract_block(analyze_text, "pull_request:")
         self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", pr_block)
         self.assertNotIn("labeled", pr_block)
 
         concurrency = _extract_block(analyze_text, "concurrency:")
+        self.assertIn("ci-pr-{0}", concurrency)
+        self.assertIn("ci-dispatch-{0}", concurrency)
         self.assertIn("github.event.pull_request.number", concurrency)
         self.assertIn("github.event_name == 'workflow_dispatch'", concurrency)
         self.assertIn("github.run_id", concurrency)
