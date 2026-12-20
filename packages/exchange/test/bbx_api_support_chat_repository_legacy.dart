@@ -1,10 +1,5 @@
 import 'package:exchange/exchange.dart';
 
-typedef NotAuthenticatedFailure = ExchangeNotAuthenticatedFailure;
-typedef LoadMessagesFailure = ExchangeChatLoadMessagesFailure;
-typedef SendMessageFailure = ExchangeChatSendMessageFailure;
-typedef LoadAttachmentFailure = ExchangeChatLoadAttachmentFailure;
-
 /// What the removed ExchangeSupportChatRepositoryImpl sent and gave for each
 /// case of `bbx_api_support_chat_repository_test.dart`: the requests, and the
 /// value or failure type.
@@ -176,7 +171,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":1,"pageSize":10}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'no result, page 3 of 25': (
     [
@@ -189,7 +184,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":3,"pageSize":25}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'a list error, page null of null': (
     [
@@ -202,7 +197,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":1,"pageSize":10}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'a list error, page 3 of 25': (
     [
@@ -215,7 +210,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":3,"pageSize":25}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'an unreadable message, page null of null': (
     [
@@ -228,7 +223,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":1,"pageSize":10}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'an unreadable message, page 3 of 25': (
     [
@@ -241,7 +236,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":3,"pageSize":25}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'an unreadable attachment, page null of null': (
     [
@@ -254,7 +249,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":1,"pageSize":10}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'an unreadable attachment, page 3 of 25': (
     [
@@ -267,7 +262,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"listMessages","params":{"sortBy":{"id":"createdAt","sort":"desc"},"paginator":{"page":3,"pageSize":25}}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'no user id, page null of null': (
     [
@@ -276,7 +271,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'no user id, page 3 of 25': (
     [
@@ -285,7 +280,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'no summary, page null of null': (
     [
@@ -294,7 +289,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'no summary, page 3 of 25': (
     [
@@ -303,7 +298,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'a summary error, page null of null': (
     [
@@ -312,7 +307,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'a summary error, page 3 of 25': (
     [
@@ -321,7 +316,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    NotAuthenticatedFailure,
+    ExchangeNotAuthenticatedFailure,
   ),
   'an unreadable summary, page null of null': (
     [
@@ -330,7 +325,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'an unreadable summary, page 3 of 25': (
     [
@@ -339,7 +334,7 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
   'no attachments, accepted': (
     [
@@ -357,7 +352,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":null}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'no attachments, not an object': (
     [
@@ -366,7 +361,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":null}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'an empty list, accepted': (
     [
@@ -384,7 +379,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":[]}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'an empty list, not an object': (
     [
@@ -393,7 +388,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":[]}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'attachments, accepted': (
     [
@@ -411,7 +406,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":[{"fileName":"a.png","fileType":"image/png","fileSize":3,"fileData":"AQID"},{"fileName":null,"fileType":null,"fileSize":null,"fileData":""}]}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'attachments, not an object': (
     [
@@ -420,7 +415,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":[{"fileName":"a.png","fileType":"image/png","fileSize":3,"fileData":"AQID"},{"fileName":null,"fileType":null,"fileSize":null,"fileData":""}]}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
   'attachment: a base64 file': (
     [
@@ -549,7 +544,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"getMessageAttachment","params":{"attachmentId":"a-1"}}',
       ),
     ],
-    LoadAttachmentFailure,
+    ExchangeChatLoadAttachmentFailure,
   ),
   'attachment: no result': (
     [
@@ -558,7 +553,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"getMessageAttachment","params":{"attachmentId":"a-1"}}',
       ),
     ],
-    LoadAttachmentFailure,
+    ExchangeChatLoadAttachmentFailure,
   ),
   'attachment: a result that is not an object': (
     [
@@ -567,7 +562,7 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"getMessageAttachment","params":{"attachmentId":"a-1"}}',
       ),
     ],
-    LoadAttachmentFailure,
+    ExchangeChatLoadAttachmentFailure,
   ),
   'attachment: an error': (
     [
@@ -576,10 +571,10 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"getMessageAttachment","params":{"attachmentId":"a-1"}}',
       ),
     ],
-    LoadAttachmentFailure,
+    ExchangeChatLoadAttachmentFailure,
   ),
-  'getMessages signed out': ([], NotAuthenticatedFailure),
-  'getMessages with an unreadable key': ([], LoadMessagesFailure),
+  'getMessages signed out': ([], ExchangeNotAuthenticatedFailure),
+  'getMessages with an unreadable key': ([], ExchangeChatLoadMessagesFailure),
   'getMessages on a timeout': (
     [
       (
@@ -587,10 +582,10 @@ final oldRepository = <String, Object?>{
         '{"id":1,"jsonrpc":"2.0","method":"getUserSummary","params":{}}',
       ),
     ],
-    LoadMessagesFailure,
+    ExchangeChatLoadMessagesFailure,
   ),
-  'sendMessage signed out': ([], NotAuthenticatedFailure),
-  'sendMessage with an unreadable key': ([], SendMessageFailure),
+  'sendMessage signed out': ([], ExchangeNotAuthenticatedFailure),
+  'sendMessage with an unreadable key': ([], ExchangeChatSendMessageFailure),
   'sendMessage on a timeout': (
     [
       (
@@ -598,10 +593,13 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"sendMessageToSupport","params":{"element":{"text":"Hi","source":"BULL Mobile","attachments":null}}}',
       ),
     ],
-    SendMessageFailure,
+    ExchangeChatSendMessageFailure,
   ),
-  'getMessageAttachment signed out': ([], NotAuthenticatedFailure),
-  'getMessageAttachment with an unreadable key': ([], LoadAttachmentFailure),
+  'getMessageAttachment signed out': ([], ExchangeNotAuthenticatedFailure),
+  'getMessageAttachment with an unreadable key': (
+    [],
+    ExchangeChatLoadAttachmentFailure,
+  ),
   'getMessageAttachment on a timeout': (
     [
       (
@@ -609,6 +607,6 @@ final oldRepository = <String, Object?>{
         '{"jsonrpc":"2.0","id":"0","method":"getMessageAttachment","params":{"attachmentId":"a-1"}}',
       ),
     ],
-    LoadAttachmentFailure,
+    ExchangeChatLoadAttachmentFailure,
   ),
 };

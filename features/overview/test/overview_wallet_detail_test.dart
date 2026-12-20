@@ -2,7 +2,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/routes.dart';
 
@@ -119,18 +118,10 @@ void main() {
     expect(find.byType(BullPullableBody), findsNothing);
   });
 
-  testWidgets('owner route preserves name, path and direct wallet id', (
-    tester,
-  ) async {
-    final route = walletDetailRoute(builder: (_, id) => Text('wallet:$id'));
+  test('owner route enum preserves names and paths', () {
     expect(WalletRoute.walletHome.name, 'walletHome');
     expect(WalletRoute.walletHome.path, '/wallet');
-    expect(route.name, 'walletDetail');
-    expect(route.path, '/wallet/:walletId');
-    final router = GoRouter(initialLocation: '/wallet/abc', routes: [route]);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
-    expect(find.text('wallet:abc'), findsOneWidget);
+    expect(WalletRoute.walletDetail.name, 'walletDetail');
+    expect(WalletRoute.walletDetail.path, '/wallet/:walletId');
   });
 }

@@ -42,8 +42,6 @@ typedef _Scan = Future<Result<MnemonicScan, ImportMnemonicScanFailure>>;
 class MockCheckDuplicateMnemonicUsecase extends Mock
     implements CheckDuplicateMnemonicUsecase {}
 
-class MockSettings extends Mock implements Preferences {}
-
 void main() {
   late MockImportWalletUsecase importWallet;
   late MockScanMnemonic scanMnemonic;

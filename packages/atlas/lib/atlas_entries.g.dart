@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'ac31465d28824c7ddaa2274842745a0b28d04d920e49c96e5e9a947cc1e599dd';
+    'd509f1cb3f7026af47f7999cca074de3fbd85f4476e02606d27227689087c5cf';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -401,7 +401,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/wallet/:walletId',
     source: 'lib/overview_router.dart:174',
     status: 'covered',
-    note: 'The constructor at features/overview/lib/routes.dart:14 is a legacy duplicate referenced only by its own test.',
   ),
   AtlasEntry(
     id: 'tools-bip85',
