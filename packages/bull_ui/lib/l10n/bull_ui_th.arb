@@ -119,10 +119,6 @@
     "description": "Button to open camera QR scanner"
   },
   "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxPushTxButton": "กด",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "continueButton": "อ่านต่อ",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -193,10 +189,6 @@
   },
   "consolidationRequiredTitle": "รวมกระเป๋าเงิน",
   "txDetailsLoading": "กำลังโหลด",
-  "sendBroadcastTransaction": "การทําธุรกรรม",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
-  },
   "sendHighFeeWarning": "ค่าแจ้งเตือนสูง",
   "@sendHighFeeWarning": {
     "description": "Warning title for high transaction fees"

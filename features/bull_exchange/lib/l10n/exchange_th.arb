@@ -281,7 +281,6 @@
   "autoBuyUpdateError": "ไม่สามารถอัปเดตการซื้ออัตโนมัติได้ โปรดลองอีกครั้งในภายหลัง",
   "exchangeAuthLoginFailedMessage": "ข้อผิดพลาดเกิดขึ้นโปรดลองบล็อกในอีกครั้ง.",
   "exchangeAuthLoginFailedOkButton": "ตกลง",
-  "exchangeAuthLoginFailedTitle": "เข้าสู่ระบบ",
   "exchangeDcaCancelDialogCancelButton": "ยกเลิก",
   "exchangeDcaCancelDialogConfirmButton": "ใช่",
   "exchangeDcaCancelDialogMessage": "แผนของคุณสั่งซื้อ Bitcoin จะหยุด, และราคาที่กําหนด. เพื่อเริ่มต้น, คุณจะต้องตั้งค่าแผนใหม่.",
