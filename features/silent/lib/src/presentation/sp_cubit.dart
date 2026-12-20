@@ -299,7 +299,7 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _onScanFailed(SilentFailure failure) {
-    log.warning('SpCubit.scan: scan failed: ${failure.logMessage}');
+    log.warning('SpCubit.scan: scan failed: ${failure.runtimeType}');
     emit(state.copyWith(isScanning: false, error: failure));
     // A partial scan may still have updated the stores; refresh so the UI
     // reflects whatever landed before the failure (matches Completed/Stopped).

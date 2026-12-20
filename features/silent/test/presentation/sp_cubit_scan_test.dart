@@ -413,6 +413,42 @@ void main() {
     },
   );
 
+  test(
+    'a scan-failed notification keeps its text out of the persisted logs',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'sp-scanfail-log-',
+      );
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      await cubit.load();
+
+      notifController.add(
+        const SpScanFailed(
+          SilentUnexpected('failed https://sentinel-blindbit.example'),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cubit.state.error, isA<SilentUnexpected>());
+      expect(
+        (cubit.state.error! as SilentUnexpected).logMessage,
+        contains('sentinel-blindbit'),
+      );
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('SpCubit.scan: scan failed: ')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-blindbit')));
+      }
+    },
+  );
+
   test('scanProgress getter returns 0.0 when scan bounds are null', () {
     expect(cubit.state.scanProgress, 0.0);
   });
