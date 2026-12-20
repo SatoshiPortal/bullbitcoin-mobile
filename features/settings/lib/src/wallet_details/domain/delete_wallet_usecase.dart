@@ -85,7 +85,7 @@ class DeleteWalletUsecase {
     if (await _inventory.removeWallet(walletId) case Err()) {
       log.severe(
         message: 'Wallet delete failed reason=storage',
-        error: 'storage',
+        error: const LogLabel('storage'),
         trace: StackTrace.empty,
       );
       return const Err(WalletDetailsUnavailableFailure('inventory'));

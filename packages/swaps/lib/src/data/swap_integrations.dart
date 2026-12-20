@@ -26,7 +26,7 @@ class BullSwapsLog implements swaps.SwapsLog {
       // A String can be a thrown provider message (`throw e.message`), so only
       // a fixed label travels; exception objects reach the reporter as-is.
       error: switch (error) {
-        null => 'swaps',
+        null => const LogLabel('swaps'),
         String() => 'thrown String',
         _ => error,
       },

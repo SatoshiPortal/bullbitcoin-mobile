@@ -348,7 +348,7 @@ void main() {
       expect(lines.join(), isNot(contains('sensitive-sentinel')));
       expect(lines.join(), contains('category=storage'));
       expect(lines.join(), isNot(contains('category=[REDACTED]')));
-      expect(reporter.errors, ['storage']);
+      expect(reporter.errors.map((e) => '$e'), ['storage']);
       sessions.beforeOpen = null;
       expect(await writer.receive(key), isA<Ok>());
       sessions.beforeOpen = () => throw UnrecognizedNativeDescriptorException();

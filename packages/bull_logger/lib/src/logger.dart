@@ -531,12 +531,13 @@ class Logger {
     _ => error.runtimeType.toString(),
   };
 
-  /// The error column of a local severe or shout row. A [String] is kept as
-  /// the call site's own safe label and a [Type] as its name; any other object
-  /// is reduced to [_describeError], never its `toString()`. The reporter still
-  /// receives the original object, which `Report.beforeSend` scrubs.
+  /// The error column of a local severe or shout row. A [LogLabel] is kept as
+  /// the call site's own safe label and a [Type] as its name; anything else,
+  /// including a [String] (a thrown string can quote a provider reply), is
+  /// reduced to [_describeError], never its text. The reporter still receives
+  /// the original object, which `Report.beforeSend` scrubs.
   static String _persistedError(Object error) => switch (error) {
-    String() => error,
+    LogLabel(:final name) => name,
     Type() => error.toString(),
     _ => _describeError(error),
   };
@@ -604,4 +605,18 @@ class Logger {
     );
     return value;
   }
+}
+
+/// A fixed diagnostic label passed as the `error` of a severe or shout call
+/// when there is no exception object, such as `const LogLabel('storage')`. The
+/// logger persists a label verbatim, whereas a plain [String] is reduced to its
+/// type because it can be a thrown provider message. Never build a label from
+/// runtime data.
+final class LogLabel {
+  final String name;
+
+  const LogLabel(this.name);
+
+  @override
+  String toString() => name;
 }
