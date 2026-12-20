@@ -148,17 +148,17 @@ class Amount {
 
 ### A vertical slice, end to end
 
-How the layers hand off on a real read — fetching a wallet's UTXOs:
+How the layers hand off on a read:
 
 ```
-ui  ── user opens a screen that lists coins
- └─ bloc       e.g. SendCubit / SellBloc   holds List<WalletUtxo> in state; no logic
-     └─ usecase  LoadSettingsUsecase.execute()
-                  coordinates, maps failures → FeatureFailure
+ui  ── user opens a screen
+ └─ bloc       <Feature>Cubit / <Feature>Bloc  holds domain entities in state; no logic
+     └─ usecase  <Verb><Noun>Usecase.execute(...)
+                  coordinates, maps failures → <Feature>Failure
          └─ repo  <Noun>Repository.<method>(...)                    [concrete final class in data/, or domain interface → data impl when earned]
              │     merges datasources, maps model → entity          [domain types only at the boundary]
-             ├─ datasource  <Name>Datasource                        → <Noun>Model
-             └─ datasource  SyncFreezesDatasource                   → frozen outpoints (sync)
+             ├─ datasource  <Primary>Datasource                     → <Noun>Model
+             └─ datasource  <Secondary>Datasource                   → external/persisted data
 ```
 
 Calls flow **down**; data flows **up**, transformed once per boundary: **wire model** (datasource) → **domain entity** (repository) → **UI state** (bloc). Each downward arrow is a call into a narrower contract; each upward return crosses exactly one boundary and changes type exactly once. The bloc never sees a `*Model`; the datasource never sees an entity.

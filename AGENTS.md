@@ -157,7 +157,7 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 
 **Classes** — `PascalCase`, matching local quirks:
 
-- **Use cases**: `<Verb><Noun>Usecase` — **lowercase 'case'**, never `UseCase`. Codebase-wide convention (`LoadSettingsUsecase`, `BroadcastBitcoinTransactionUsecase`). Single public entry method **`execute(...)`** (never `call`).
+- **Use cases**: `<Verb><Noun>Usecase` — **lowercase 'case'**, never `UseCase`. Codebase-wide convention (`LoadSettingsUsecase`). Single public entry method **`execute(...)`** (never `call`).
 - **Datasources**: `<Name>Datasource` — **lowercase 's'**, never `DataSource`. Codebase-wide (`BoltzDatasource`).
 - **Repositories**: concrete `final class <Name>Repository` (in `data/`) by default (rule #6). When an abstract contract is earned (cross-member port, ≥ 2 implementations, or external I/O test seam), declare `abstract interface class <Name>Repository` in `domain/repositories/` and name the implementation `<Name>RepositoryImpl` or `<Tech><Name>Repository` in `data/`. Pick the technology prefix when the backing tech is meaningful; use `Impl` when the technology label would be awkward.
 - **Entities & value objects**: bare noun, **no `Entity` suffix** (`Wallet`, `WalletUtxo`, `TransactionOutput`). Legacy outlier `LedgerDeviceEntity` — don't replicate.
