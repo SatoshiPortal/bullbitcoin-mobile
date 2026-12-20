@@ -8,8 +8,4 @@ sealed class AnnouncementsState with _$AnnouncementsState {
     @Default([]) List<Announcement> announcements,
     AnnouncementsFailure? failure,
   }) = _AnnouncementsState;
-
-  /// The section renders only when there's at least one announcement to show;
-  /// the home carousel collapses to nothing otherwise.
-  bool get hasVisibleAnnouncements => announcements.isNotEmpty;
 }
