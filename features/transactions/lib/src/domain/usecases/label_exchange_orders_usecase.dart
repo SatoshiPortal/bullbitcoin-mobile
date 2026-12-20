@@ -91,9 +91,11 @@ class LabelExchangeOrdersUsecase {
           if (existingLabelReferences.add((label.label, label.reference))) {
             labels.add(label);
           }
-        } catch (e) {
+        } catch (e, st) {
           log.warning(
-            '$LabelExchangeOrdersUsecase failed to label exchange order: ${e.runtimeType}',
+            '$LabelExchangeOrdersUsecase failed to label exchange order',
+            error: e.runtimeType,
+            trace: st,
           );
         }
       }
