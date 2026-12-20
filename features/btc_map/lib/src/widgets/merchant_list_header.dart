@@ -1,4 +1,3 @@
-import 'package:btc_map/src/map_types.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,14 +7,13 @@ import 'package:btc_map/src/presentation/map_cubit.dart';
 import 'package:btc_map/src/presentation/map_state.dart';
 
 /// The top of the list sheet: drag handle and search bar, then, once the sheet
-/// is pulled up, the category chips and how many places the list holds.
+/// is pulled up, how many places the list holds.
 class MerchantListHeader extends StatelessWidget {
   const MerchantListHeader({
     super.key,
     required this.state,
     required this.searchFocus,
     required this.isOpen,
-    required this.onCategorySelected,
   });
 
   final MapState state;
@@ -24,7 +22,6 @@ class MerchantListHeader extends StatelessWidget {
   /// Collapsed, only the search field shows; the space under it (above the
   /// home indicator) stays empty.
   final bool isOpen;
-  final ValueChanged<MerchantCategory?> onCategorySelected;
 
   @override
   Widget build(BuildContext context) {

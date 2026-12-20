@@ -3,7 +3,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:btc_map/src/presentation/map_localizations_x.dart';
 import 'package:btc_map/src/presentation/map_cubit.dart';
@@ -95,31 +94,15 @@ class _MapViewState extends State<MapView> {
     ].where((c) => _showsCategory(state, c)).toList();
     await BullBottomSheet.show<void>(
       context: context,
-      child: Builder(
-        builder: (sheetContext) => BullSheetContent(
-          title: context.btcMapLoc.merchantMapFilterTitle,
-          body: BullListGroup(
-            children: [
-              for (final category in categories)
-                BullListRow(
-                  title: category.label(context),
-                  density: BullListRowDensity.compact,
-                  showChevron: false,
-                  trailing: state.category == category
-                      ? BullIcon(
-                          BullIcons.check,
-                          size: 20,
-                          color: sheetContext.bull.primaryText,
-                        )
-                      : null,
-                  onTap: () {
-                    cubit.selectCategory(category);
-                    Navigator.of(sheetContext).pop();
-                  },
-                ),
-            ],
-          ),
-        ),
+      child: BullPickerSheet<MerchantCategory?>(
+        title: context.btcMapLoc.merchantMapFilterTitle,
+        options: categories,
+        isSelected: (category) => state.category == category,
+        label: (category) => category.label(context),
+        onSelected: (sheetContext, category) {
+          cubit.selectCategory(category);
+          Navigator.of(sheetContext).pop();
+        },
       ),
     );
   }
