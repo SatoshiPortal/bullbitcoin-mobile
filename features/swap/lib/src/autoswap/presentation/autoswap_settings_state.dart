@@ -17,7 +17,6 @@ abstract class AutoSwapSettingsState with _$AutoSwapSettingsState {
     AutoSwap? settings,
     BitcoinUnit? bitcoinUnit,
     @Default(false) bool alwaysBlock,
-    @Default(false) bool showInfo,
     @Default([]) List<SwapWallet> availableBitcoinWallets,
     String? selectedBitcoinWalletId,
     @Default(false) bool loadingWallets,

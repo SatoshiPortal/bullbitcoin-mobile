@@ -90,20 +90,12 @@ sealed class TransferState with _$TransferState {
   }) = _TransferState;
   const TransferState._();
 
-  String get displayToCurrencyCode {
-    return '${toWallet?.isLiquid ?? false ? 'L-' : ''}${bitcoinUnit.code}';
-  }
-
   /// [sats] in the display currency, or null without a price.
   String? formattedFiatOf(int sats) {
     final rate = exchangeRate;
     final currency = fiatCurrencyCode;
     if (rate == null || currency == null || currency.isEmpty) return null;
     return FormatAmount.fiat(ConvertAmount.satsToFiat(sats, rate), currency);
-  }
-
-  String get displayFromCurrencyCode {
-    return '${fromWallet?.isLiquid ?? false ? 'L-' : ''}${bitcoinUnit.code}';
   }
 
   SwapLimits? get swapLimits {
@@ -140,11 +132,6 @@ sealed class TransferState with _$TransferState {
     return null;
   }
 
-  int getSwapFeesSat(int fromAmountSat) {
-    final fees = swapFees;
-    return fees?.totalFees(fromAmountSat) ?? 0;
-  }
-
   int get inputAmountSat =>
       Sats.tryParseBitcoin(amount, bitcoinUnit)?.value.toInt() ?? 0;
 
@@ -165,15 +152,6 @@ sealed class TransferState with _$TransferState {
       return liquidAbsoluteFeesSat;
     } else {
       return bitcoinAbsoluteFeesSat;
-    }
-  }
-
-  String get absoluteFeesFormatted {
-    if (absoluteFees == null) return '0';
-    if (bitcoinUnit == BitcoinUnit.sats) {
-      return FormatAmount.sats(absoluteFees!);
-    } else {
-      return FormatAmount.btc(ConvertAmount.satsToBtc(absoluteFees!));
     }
   }
 
@@ -198,11 +176,6 @@ sealed class TransferState with _$TransferState {
       0,
       (previousValue, element) => previousValue + element.amountSat.toInt(),
     );
-  }
-
-  bool get isCoinSelectionValid {
-    if (selectedUtxos.isEmpty) return false;
-    return selectedUtxoTotalSat >= confirmedAmountSat;
   }
 
   int get confirmedAmountSat {
@@ -232,14 +205,6 @@ sealed class TransferState with _$TransferState {
             : bitcoinNetworkFees?.slow;
       case FeeSelection.custom:
         return customFee;
-    }
-  }
-
-  String get formattedSelectedUtxoTotal {
-    if (bitcoinUnit == BitcoinUnit.sats) {
-      return FormatAmount.sats(selectedUtxoTotalSat);
-    } else {
-      return FormatAmount.btc(ConvertAmount.satsToBtc(selectedUtxoTotalSat));
     }
   }
 

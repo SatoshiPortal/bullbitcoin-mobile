@@ -15,10 +15,7 @@ class SwapRestoreState {
     this.error,
   });
 
-  int get storedCount => swaps.where((s) => s.existsLocally).length;
   int get total => swaps.length;
-  bool get allStoredLocally =>
-      swaps.isNotEmpty && swaps.every((s) => s.existsLocally);
 
   /// Swaps the user can act on here: funds locked & unresolved, not yet imported.
   List<RestorableSwap> get recoverableSwaps =>
