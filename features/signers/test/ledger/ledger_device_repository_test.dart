@@ -145,6 +145,10 @@ void main() {
         lines.where((line) => line.contains('Ledger operation failed sw=6985')),
         isNotEmpty,
       );
+      final row = lines
+          .map((line) => line.split('\t'))
+          .singleWhere((cols) => cols[2].contains('Ledger operation failed'));
+      expect(row[3], Exception('x').runtimeType.toString());
       for (final line in lines) {
         expect(line, isNot(contains('sentinel-ledger')));
       }

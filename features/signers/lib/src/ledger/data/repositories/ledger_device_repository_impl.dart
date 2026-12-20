@@ -116,9 +116,10 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
   Future<Result<void, LedgerFailure>> dispose() =>
       _guard(() => _datasource.dispose(), isCleanup: true);
 
-  /// The single try/catch boundary for the ledger domain. Runs [op], logs the
-  /// raw reason, and maps every thrown thing to a typed [LedgerFailure] — no
-  /// raw text ever escapes this method. The `on ...LedgerException` arms map
+  /// The single try/catch boundary for the ledger domain. Runs [op], logs only
+  /// the error type and any APDU status word, and maps every thrown thing to a
+  /// typed [LedgerFailure]; the raw reason stays in [Failure.logMessage] and
+  /// never reaches a log line or the UI. The `on ...LedgerException` arms map
   /// the datasource's semantic signals; the trailing `catch` interprets raw
   /// device/SDK errors (APDU codes) and falls back to a generic failure.
   Future<Result<T, LedgerFailure>> _guard<T>(
