@@ -41,65 +41,67 @@ class BackupHelpSheet extends StatelessWidget {
       heightFactor: 0.75,
       child: BullSheetContent(
         title: copy.title,
-        body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              BullText(
-                copy.losePhysical,
-                style: context.bullType.label.copyWith(height: 1.5),
-                maxLines: 8,
-              ),
-              const Gap(32),
-              BullText(
-                copy.encryptedVault,
-                style: context.bullType.label.copyWith(height: 1.5),
-                maxLines: 16,
-              ),
-              const Gap(12),
-              RichText(
-                text: TextSpan(
-                  style: context.bullType.body,
-                  children: [
-                    TextSpan(
-                      text: copy.physicalRecommendation,
-                      style: context.bullType.caption.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+        close: BullSheetCloseAction(
+          tooltip: copy.closeLabel,
+          onPressed: () => Navigator.pop(context),
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BullText(
+              copy.losePhysical,
+              style: context.bullType.label.copyWith(height: 1.5),
+              maxLines: 8,
+            ),
+            const Gap(32),
+            BullText(
+              copy.encryptedVault,
+              style: context.bullType.label.copyWith(height: 1.5),
+              maxLines: 16,
+            ),
+            const Gap(12),
+            RichText(
+              text: TextSpan(
+                style: context.bullType.body,
+                children: [
+                  TextSpan(
+                    text: copy.physicalRecommendation,
+                    style: context.bullType.caption.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    TextSpan(
-                      text: copy.physicalRecommendationText,
-                      style: context.bullType.caption,
-                    ),
-                  ],
-                ),
+                  ),
+                  TextSpan(
+                    text: copy.physicalRecommendationText,
+                    style: context.bullType.caption,
+                  ),
+                ],
               ),
-              const Gap(12),
-              RichText(
-                text: TextSpan(
-                  style: context.bullType.body,
-                  children: [
-                    TextSpan(
-                      text: copy.encryptedRecommendation,
-                      style: context.bullType.caption.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+            ),
+            const Gap(12),
+            RichText(
+              text: TextSpan(
+                style: context.bullType.body,
+                children: [
+                  TextSpan(
+                    text: copy.encryptedRecommendation,
+                    style: context.bullType.caption.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    TextSpan(
-                      text: copy.encryptedRecommendationText,
-                      style: context.bullType.caption,
-                    ),
-                  ],
-                ),
+                  ),
+                  TextSpan(
+                    text: copy.encryptedRecommendationText,
+                    style: context.bullType.caption,
+                  ),
+                ],
               ),
-              const Gap(12),
-              BullText(
-                copy.moreInfo,
-                style: context.bullType.label.copyWith(height: 1.5),
-              ),
-              const Gap(20),
-            ],
-          ),
+            ),
+            const Gap(12),
+            BullText(
+              copy.moreInfo,
+              style: context.bullType.label.copyWith(height: 1.5),
+            ),
+            const Gap(20),
+          ],
         ),
       ),
     );
