@@ -33,8 +33,9 @@ class WalletHomeTopSection extends StatelessWidget {
   /// Minimum height of the dark area behind the balance.
   static const double _balanceAreaHeight = 208;
 
-  /// Height of the price chart when it replaces the balance.
-  static const double _chartHeight = 224;
+  /// Height of the price chart when it replaces the balance: the Exchange
+  /// home's, which fits the chart's price header and plot without overflow.
+  static const double _chartHeight = 264;
 
   /// Distance from the top of the dark area down to the balance.
   static const double _balanceTopSpacing = 112;

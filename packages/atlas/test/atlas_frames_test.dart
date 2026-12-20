@@ -610,7 +610,6 @@ void main() {
     'tools-fee-source': FeeSourcePage,
     'tools-labels': LabelsPage,
     'tools-map': MerchantMapPage,
-    'tools-price-history': PriceHistoryPage,
     'tools-views': ViewsPage,
     'start-onboarding': OnboardingSplashPage,
     'start-physical-recovery': OnboardingPhysicalRecoveryPage,
@@ -761,7 +760,6 @@ void main() {
     'tools-fee-source': 'Mempool',
     'tools-labels': 'Import labels',
     'tools-map': 'Search places',
-    'tools-price-history': '130,500.00',
   };
 
   testWidgets(
@@ -3500,18 +3498,6 @@ void main() {
       'Online',
     ]);
     expect(find.text('Last checked: 09:43'), findsOneWidget);
-  });
-
-  testWidgets('price history atlas uses app price text and foreground', (
-    tester,
-  ) async {
-    const id = 'tools-price-history';
-    await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    final price = find.text('130,500.00');
-    expect(
-      tester.widget<Text>(price).style?.color,
-      tester.element(price).bull.text,
-    );
   });
 
   testWidgets('logs atlas uses the app row order and severity colors', (

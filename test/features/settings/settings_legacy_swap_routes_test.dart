@@ -24,7 +24,6 @@ void main() {
       addressRoutes: const [],
       exchangeSettingsRoutes: const [],
       backupRoutes: const [],
-      priceRoutes: const [],
       walletRoutes: [
         GoRoute(
           name: 'walletDetailsMarker',

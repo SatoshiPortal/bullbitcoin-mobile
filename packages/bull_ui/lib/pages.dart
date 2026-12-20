@@ -515,7 +515,7 @@ export 'pages/tools/bip85_page.dart' show Bip85Page;
 export 'pages/tools/fee_source_page.dart' show FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;
 export 'pages/tools/merchant_map_page.dart' show MerchantMapPage;
-export 'pages/tools/price_history_page.dart' show PriceHistoryPage;
+export 'pages/tools/price_chart_content.dart' show PriceChartContent;
 export 'src/formatting/chart_price_format.dart' show formatChartPrice;
 export 'src/inputs/picker_choice.dart' show PickerChoice;
 export 'pages/tools/silent/sp_backend_form_section.dart'
