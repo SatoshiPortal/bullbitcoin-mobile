@@ -756,6 +756,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       vtxosEmptyBody: 'Bitcoin you receive shows up here.',
       vtxosBoardToArk: 'Board to Ark',
       vtxos: 'VTXOs',
+      filterTooltip: 'Filter',
     ),
     details: _vtxoDetails
         ? ArkVtxoDetailsPage(
@@ -803,6 +804,30 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     onBack: () => AtlasLink.back(context),
     onBoard: () => AtlasLink.open(context, 'ark-board'),
     onFilter: (index) => setState(() => _filter = index),
+    onOpenFilters: () {
+      final labels = const [
+        'All 1',
+        'Active 0',
+        'Expiring 1',
+        'Expired 0',
+        'Locked 0',
+      ];
+      BullBottomSheet.show<void>(
+        context: context,
+        child: BullSheetContent(
+          title: 'Filter',
+          body: BullSegmented(
+            items: labels.toSet(),
+            initialValue: labels[_filter],
+            onSelected: (label) {
+              final idx = labels.indexOf(label);
+              if (idx >= 0) setState(() => _filter = idx);
+              Navigator.pop(context);
+            },
+          ),
+        ),
+      );
+    },
     onOpen: (_) => setState(() => _vtxoDetails = true),
   );
 }

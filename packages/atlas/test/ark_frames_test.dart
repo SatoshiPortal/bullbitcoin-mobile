@@ -218,6 +218,8 @@ void main() {
       list().filters.map((item) => item.label),
       containsAll(['Active 0', 'Expiring 1']),
     );
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Expiring 1'));
     await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
@@ -264,7 +266,9 @@ void main() {
       );
       expect(anchor.displayValue, id.displayValue);
       expect(anchor.copyValue, id.copyValue);
-      final copyAnchor = find.byTooltip('Copy Anchor point');
+      final copyAnchor = find.bySemanticsLabel(
+        'Anchor point: ${anchor.displayValue}',
+      );
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
