@@ -30,7 +30,7 @@ class CheckServiceStatusUsecase {
         case Ok():
           return const Err(NoDefaultWalletFailure());
         case Err(:final failure):
-          log.warning('status check: ${failure.logMessage}');
+          log.warning('status check: ${failure.runtimeType}');
           return const Err(NetworkUnexpectedFailure());
       }
 
@@ -44,7 +44,7 @@ class CheckServiceStatusUsecase {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to check service status',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
       return const Err(NetworkUnexpectedFailure());
