@@ -17,6 +17,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullThemeX,
         BullButtonSize,
         BullConfirmSheet,
+        BullIcon,
+        BullIcons,
         BullButton,
         BullScreenPrivacyGate,
         BullShapesX,
@@ -236,23 +238,9 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     );
   }
 
-  Future<bool> _showConfirmSheet(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String cancelLabel,
-    required String confirmLabel,
-  }) => BullConfirmSheet.show(
-    context: context,
-    title: title,
-    message: message,
-    cancelLabel: cancelLabel,
-    confirmLabel: confirmLabel,
-  );
-
   Future<void> _showWarningDialog(BuildContext context) async {
-    final confirmed = await _showConfirmSheet(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewSecurityWarningTitle,
       message: context.loc.allSeedViewSecurityWarningMessage,
       cancelLabel: context.loc.cancel,
@@ -267,8 +255,8 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     Secret seed,
   ) async {
-    final confirmed = await _showConfirmSheet(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewDeleteWarningTitle,
       message: context.loc.allSeedViewDeleteWarningMessage,
       cancelLabel: context.loc.cancel,
@@ -283,8 +271,8 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     SwapMasterKeyInfo key,
   ) async {
-    final confirmed = await _showConfirmSheet(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewDeleteSwapMnemonicTitle,
       message: context.loc.allSeedViewDeleteSwapMnemonicMessage,
       cancelLabel: context.loc.cancel,
@@ -327,7 +315,10 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
                 const SizedBox(width: 8),
                 IconButton(
                   tooltip: context.loc.delete,
-                  icon: Icon(Icons.delete_outline, color: context.bull.error),
+                  icon: BullIcon(
+                    BullIcons.deleteOutline,
+                    color: context.bull.error,
+                  ),
                   onPressed: () =>
                       _showDeleteSwapWarningDialog(context, swapKey),
                   constraints: const BoxConstraints(
@@ -432,7 +423,10 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
                   const SizedBox(width: 8),
                   IconButton(
                     tooltip: context.loc.delete,
-                    icon: Icon(Icons.delete_outline, color: context.bull.error),
+                    icon: BullIcon(
+                      BullIcons.deleteOutline,
+                      color: context.bull.error,
+                    ),
                     onPressed: () => _showDeleteWarningDialog(context, seed),
                     constraints: const BoxConstraints(
                       minWidth: 48,
