@@ -31,6 +31,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  lints: ^6.0.0
   path: ^1.9.1
 
 flutter:
