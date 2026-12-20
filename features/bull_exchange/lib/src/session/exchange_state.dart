@@ -244,10 +244,4 @@ extension ExchangeStateSession on ExchangeState {
     ExchangeLoadFailed(:final session) ||
     ExchangeLoaded(:final session) => session,
   };
-
-  /// The loaded summary, only once it is shown.
-  UserSummary? get loadedSummary => switch (this) {
-    ExchangeLoaded(:final summary) => summary,
-    ExchangeSignedOut() || ExchangeLoading() || ExchangeLoadFailed() => null,
-  };
 }
