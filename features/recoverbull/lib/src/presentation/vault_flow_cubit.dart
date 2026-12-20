@@ -445,7 +445,6 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   bool get readFolderAsDataBackup =>
       _folderDataBackup != null && _dataAvailable() && state.restoreDriveData;
   bool get hasPendingFolderSave => _session?.hasPendingFolderSave ?? false;
-  bool get savedToFolder => _savedToFolder;
 
   /// Whether the data backup of this flow belongs to a folder: the vault was
   /// saved there, or recovered from there and the backup followed it.

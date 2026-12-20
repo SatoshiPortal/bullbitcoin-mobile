@@ -1,4 +1,4 @@
-name: Analyze and Test
+name: CI
 
 on:
   pull_request:
@@ -28,14 +28,14 @@ permissions:
 # crates + Flutter SDK + Linux GTK app + integration tests), so don't run stale
 # commits to completion when newer ones are pushed.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('{0}-dispatch-{1}', github.workflow, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.event_name, github.ref) }}
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('ci-dispatch-{0}', github.run_id) || format('ci-{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # After the prechecks, x64 code generation prepares the shared artifact and all
 # x64 check, unit-test and integration jobs consume the generated output.
 jobs:
   classification:
-    name: Detect docs-only PR
+    name: Classify
     runs-on: ubuntu-24.04
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     outputs:
@@ -106,7 +106,7 @@ jobs:
           echo "run_app_checks=${run_app_checks}" >> "$GITHUB_OUTPUT"
 
   action-pins:
-    name: Check action pins
+    name: Action pins
     runs-on: ubuntu-24.04
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     steps:
@@ -169,7 +169,7 @@ jobs:
   prepare-x64:
     needs: [classification, action-pins, readiness]
     if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'true' }}
-    name: Prepare generated code (x64)
+    name: Prepare
     runs-on: ubuntu-24.04
     # A cold build compiles the host Rust hooks before running the generators.
     # Give that work its own deadline so it cannot consume the test budget.
@@ -272,7 +272,7 @@ jobs:
   host-checks:
     needs: [classification, action-pins, readiness]
     if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'true' }}
-    name: Host checks (JVM, governance, tooling)
+    name: Host checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -308,7 +308,7 @@ jobs:
 
   checks-quality:
     needs: prepare-x64
-    name: Static checks / quality
+    name: "Static: quality"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -355,7 +355,7 @@ jobs:
 
   checks-architecture:
     needs: prepare-x64
-    name: Static checks / architecture
+    name: "Static: architecture"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -390,7 +390,7 @@ jobs:
 
   checks-atlas:
     needs: prepare-x64
-    name: Static checks / atlas
+    name: "Static: atlas"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -429,7 +429,7 @@ jobs:
 
   checks-aot:
     needs: prepare-x64
-    name: Static checks / AOT
+    name: "Static: AOT"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -500,7 +500,7 @@ jobs:
   unit-multiview:
     needs: prepare-x64
     if: ${{ !cancelled() && needs.prepare-x64.result == 'success' && needs.prepare-x64.outputs.unit-test-multi-view == 'true' }}
-    name: Unit tests / secrets and sync (multiple views)
+    name: "Unit: multi-view"
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -522,7 +522,7 @@ jobs:
 
   integration-desktop:
     needs: prepare-x64
-    name: Integration tests / Linux desktop
+    name: "Int: desktop"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -569,7 +569,7 @@ jobs:
 
   integration-regtest:
     needs: prepare-x64
-    name: Integration tests / Coins and prices regtest
+    name: "Int: regtest"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -607,20 +607,45 @@ jobs:
 
   integration-payjoin:
     needs: prepare-x64
-    name: Integration tests / Payjoin regtest
+    name: "Int: payjoin"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Load pinned Rust versions
+        run: make -s rust-versions >> "$GITHUB_ENV"
+
+      - name: Restore Payjoin fixture binaries
+        id: payjoin-fixtures-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/payjoin-mailrooms-bin
+            ${{ runner.temp }}/payjoin-peer
+          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
+
+      - name: Check Payjoin fixture binaries
+        id: payjoin-fixtures
+        run: |
+          set -euo pipefail
+          if [[ -x "$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms" && -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]; then
+            echo "needs-build=false" >> "$GITHUB_OUTPUT"
+          else
+            if [[ "${{ steps.payjoin-fixtures-cache.outputs.cache-hit }}" == "true" ]]; then
+              echo "::warning::Payjoin fixture cache hit was incomplete; rebuilding missing binaries"
+            fi
+            echo "needs-build=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Flutter setup
         id: setup
         uses: ./.github/actions/flutter-setup
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
-          cargo-cache: 'true'
-          install-rust: 'true'
+          cargo-cache: ${{ steps.payjoin-fixtures.outputs.needs-build }}
+          install-rust: ${{ steps.payjoin-fixtures.outputs.needs-build }}
 
       - name: Install Linux desktop for integration tests
         run: |
@@ -636,16 +661,8 @@ jobs:
       - name: Prepare Linux desktop build before network isolation
         run: fvm flutter build linux --debug --no-pub
 
-      - name: Restore Payjoin fixture binaries
-        id: payjoin-fixtures-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/payjoin-mailrooms-bin
-            ${{ runner.temp }}/payjoin-peer
-          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
-
       - name: Build missing Payjoin fixture binaries
+        if: ${{ steps.payjoin-fixtures.outputs.needs-build == 'true' }}
         run: |
           set -euo pipefail
           mailrooms_bin="$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms"
@@ -680,7 +697,7 @@ jobs:
         run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
 
   ci:
-    name: CI
+    name: All checks
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
     runs-on: ubuntu-24.04

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:spend/legacy_exceptions.dart';
 import 'package:send/src/payment/domain/usecases/read_send_recipient_amount_usecase.dart';
@@ -52,6 +55,34 @@ void main() {
       usecase.execute(psbtOrPset: 'psbt', swap: _lnSend, walletId: 'w'),
       throwsA(isA<SwapCreationException>()),
     );
+  });
+
+  test('the log keeps the issue name and no amount', () async {
+    final directory = await Directory.systemTemp.createTemp('lockup-log-');
+    addTearDown(() async {
+      await log.flush();
+      log = Logger.replace(directory: Directory.current);
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory);
+    stubSent(50999);
+
+    await expectLater(
+      usecase.execute(psbtOrPset: 'psbt', swap: _lnSend, walletId: 'w'),
+      throwsA(isA<SwapCreationException>()),
+    );
+
+    final lines = await log.readLogs();
+    expect(
+      lines.where(
+        (line) =>
+            line.contains('Failed to verify swap amount (amountMismatch)'),
+      ),
+      isNotEmpty,
+    );
+    for (final line in lines) {
+      expect(line, isNot(contains('50999')));
+    }
   });
 
   test('a refusal names no amount', () async {

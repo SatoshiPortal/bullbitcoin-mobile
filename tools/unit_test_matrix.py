@@ -42,7 +42,7 @@ SHARDED_PACKAGES: Mapping[str, int] = {
 }
 MULTI_VIEW_PACKAGES = frozenset({"secrets", "sync"})
 # `packages/atlas` runs unconditionally via `make atlas-test` in `checks-atlas`,
-# which is required by `CI`; skip duplicating its test suite in `unit-tests`.
+# which is required by `All checks`; skip duplicating its test suite in `unit-tests`.
 STATIC_CHECK_TEST_PACKAGES = frozenset({"atlas"})
 
 
@@ -87,10 +87,10 @@ def build_jobs(
             continue
         shards = SHARDED_PACKAGES.get(package, 1)
         for shard in range(shards):
-            suffix = f" (shard {shard + 1} of {shards})" if shards > 1 else ""
+            suffix = f" ({shard + 1}/{shards})" if shards > 1 else ""
             jobs.append(
                 {
-                    "name": f"Unit tests / {package}{suffix}",
+                    "name": f"Unit: {package}{suffix}",
                     "package": package,
                     "run": True,
                     "shard": shard,
@@ -100,7 +100,7 @@ def build_jobs(
     if not jobs:
         jobs.append(
             {
-                "name": "Unit tests / no impacted test suites",
+                "name": "Unit: none",
                 "package": "",
                 "run": False,
                 "shard": 0,

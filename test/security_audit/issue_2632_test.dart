@@ -34,7 +34,8 @@ void main() {
         cubitSource.indexOf('/// Called when a payment request'),
       );
       expect(load, isNot(contains('error: e.toString()')));
-      expect(load, contains('SendUnexpectedFailure(e.toString())'));
+      expect(load, contains('SendUnexpectedFailure(e.runtimeType.toString())'));
+      expect(load, isNot(contains('SendUnexpectedFailure(e.toString())')));
       expect(
         l10nSource,
         contains(

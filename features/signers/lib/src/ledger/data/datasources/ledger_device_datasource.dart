@@ -454,7 +454,7 @@ class LedgerDeviceDatasource {
       try {
         await _closeConnection(connection, lease);
       } catch (e) {
-        log.warning('Error disconnecting Ledger device', error: e);
+        log.warning('Error disconnecting Ledger device', error: e.runtimeType);
       }
     }
   }

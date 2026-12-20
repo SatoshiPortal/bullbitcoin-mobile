@@ -53,7 +53,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "noteVisibleToSenderNotice": "โน้ตนี้จะแสดงให้ผู้รับ QR หรือใบแจ้งหนี้ของคุณเห็น",
+  "noteVisibleToSenderNotice": "หมายเหตุนี้จะแสดงให้ผู้รับ QR หรือใบแจ้งหนี้ของคุณเห็น",
   "labelsErrorNoteTooLong": "หมายเหตุต้องมีความยาวไม่เกิน {max} ตัวอักษร",
   "labelsErrorNoteForbiddenCharacter": "หมายเหตุไม่สามารถมีอักขระ {character} ได้",
   "labelsErrorFileTooLarge": "ไฟล์นี้ใหญ่เกินไป ไฟล์ป้ายกำกับต้องมีขนาดน้อยกว่า {max}",

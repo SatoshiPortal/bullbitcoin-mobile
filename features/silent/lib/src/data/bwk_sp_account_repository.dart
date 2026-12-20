@@ -148,17 +148,17 @@ class BwkSpAccountRepository
   }
 
   // Single boundary that turns a raw FFI throw into a typed [SilentFailure]. The
-  // raw string is kept only as `logMessage` (logs, never UI).
+  // error type is kept as `logMessage` (logs, never UI); the FFI text can quote backend URLs.
   //
   // bwk-dart returns a typed `SpError` over FRB, so the cases the UI branches
   // on are matched by variant. A non-SpError throw is a genuine surprise
   // (a panic, a codec failure) and collapses to the catch-all.
   SilentFailure _mapFfiError(Object e) => switch (e) {
     SpError_SimulationDrifted(:final detail) => SilentSimulationDrifted(detail),
-    SpError_DisposeTimedOut() => SilentSessionBusy('$e'),
-    SpError_ScannerAlreadyRunning() => SilentScanBusy('$e'),
-    SpError_Other(:final message) => SilentUnexpected(message),
-    _ => SilentUnexpected('$e'),
+    SpError_DisposeTimedOut() => SilentSessionBusy('${e.runtimeType}'),
+    SpError_ScannerAlreadyRunning() => SilentScanBusy('${e.runtimeType}'),
+    SpError_Other() => SilentUnexpected('${e.runtimeType}'),
+    _ => SilentUnexpected('${e.runtimeType}'),
   };
 
   /// The two guards every bwk call goes through: run the body, and turn a
@@ -311,11 +311,15 @@ class BwkSpAccountRepository
       // session establishment. Errors are logged, not fatal.
       unawaited(
         _ffi.startElectrum().catchError((Object e) {
-          log.warning('SpAccountRepository: start electrum failed: $e');
+          log.warning(
+            'SpAccountRepository: start electrum failed: ${e.runtimeType}',
+          );
         }),
       );
     } catch (e) {
-      log.warning('SpAccountRepository: set electrum url failed: $e');
+      log.warning(
+        'SpAccountRepository: set electrum url failed: ${e.runtimeType}',
+      );
     }
     // Prime the notification listener now (single init() per session) so every
     // Rust notification is recorded as soon as the session exists, regardless
@@ -654,7 +658,7 @@ class BwkSpAccountRepository
     try {
       return Ok(await _finalizeSignBroadcast(simulation: simulation));
     } on _BroadcastOutcomeUnknown catch (e) {
-      return Err(SilentBroadcastUncertain('$e'));
+      return Err(SilentBroadcastUncertain(e.message));
     } catch (e) {
       return Err(_mapFfiError(e));
     }
@@ -700,9 +704,13 @@ class BwkSpAccountRepository
       try {
         result = await outcome.future.timeout(SpConfig.broadcastTimeout);
       } on TimeoutException catch (e) {
-        throw _BroadcastOutcomeUnknown('SP broadcast timed out: $e');
+        throw _BroadcastOutcomeUnknown(
+          'SP broadcast timed out: ${e.runtimeType}',
+        );
       } on StateError catch (e) {
-        throw _BroadcastOutcomeUnknown('SP broadcast outcome unknown: $e');
+        throw _BroadcastOutcomeUnknown(
+          'SP broadcast outcome unknown: ${e.runtimeType}',
+        );
       }
       final txid = switch (result) {
         dom.SpBroadcasted(:final txid) => txid,
@@ -818,7 +826,7 @@ class BwkSpAccountRepository
       log.fine('SpAccountRepository: balance read skipped (no session)');
     } catch (e) {
       log.warning(
-        'SpAccountRepository: balance read on notification failed: $e',
+        'SpAccountRepository: balance read on notification failed: ${e.runtimeType}',
       );
     }
   }
@@ -967,7 +975,7 @@ class BwkSpAccountRepository
         unawaited(
           sub.cancel().catchError((Object e) {
             log.warning(
-              'SpAccountRepository.dispose: source cancel failed: $e',
+              'SpAccountRepository.dispose: source cancel failed: ${e.runtimeType}',
             );
           }),
         );
@@ -978,7 +986,7 @@ class BwkSpAccountRepository
         unawaited(
           controller.close().catchError((Object e) {
             log.warning(
-              'SpAccountRepository.dispose: controller close failed: $e',
+              'SpAccountRepository.dispose: controller close failed: ${e.runtimeType}',
             );
           }),
         );

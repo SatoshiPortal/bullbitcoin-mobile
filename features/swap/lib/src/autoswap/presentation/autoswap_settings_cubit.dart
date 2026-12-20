@@ -306,10 +306,6 @@ class AutoSwapSettingsCubit extends Cubit<AutoSwapSettingsState> {
     if (!value) unawaited(updateSettings());
   }
 
-  void onInfoToggleChanged() {
-    emit(state.copyWith(showInfo: !state.showInfo));
-  }
-
   void onAlwaysBlockToggleChanged(bool value) {
     emit(state.copyWith(alwaysBlock: value));
   }

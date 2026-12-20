@@ -56,14 +56,17 @@ abstract final class LedgerBleScanner {
         } catch (error) {
           log.warning(
             'Error cancelling Ledger BLE advertisements',
-            error: error,
+            error: error.runtimeType,
           );
         } finally {
           // This session still owns the scanner until the native stop ends.
           try {
             await UniversalBle.stopScan();
           } catch (error) {
-            log.warning('Error stopping Ledger BLE discovery', error: error);
+            log.warning(
+              'Error stopping Ledger BLE discovery',
+              error: error.runtimeType,
+            );
           }
         }
       }

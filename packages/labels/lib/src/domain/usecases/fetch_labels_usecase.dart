@@ -23,8 +23,12 @@ class FetchLabelsUsecase {
       );
     } catch (e, st) {
       // Keep transaction IDs, addresses and xpubs out of the log message.
-      log.severe(message: 'Failed to fetch labels', error: e, trace: st);
-      return Err(LabelUnexpectedFailure('$e'));
+      log.severe(
+        message: 'Failed to fetch labels',
+        error: e.runtimeType,
+        trace: st,
+      );
+      return Err(LabelUnexpectedFailure('${e.runtimeType}'));
     }
   }
 }

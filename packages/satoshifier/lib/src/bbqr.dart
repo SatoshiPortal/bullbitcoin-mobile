@@ -28,8 +28,6 @@ class Bbqr {
 
   Bbqr();
 
-  bool get isScanningBbqr => parts.isNotEmpty && options != null;
-
   Future<(ScannedTransaction?, Bbqr)> scanTransaction(String payload) async {
     if (!BbqrOptions.isValid(payload)) {
       try {
@@ -38,8 +36,12 @@ class Bbqr {
           ScannedTransaction(format: TxFormat.hex, data: payload, tx: tx),
           this,
         );
-      } catch (e) {
-        log.severe(error: e, trace: StackTrace.current);
+      } catch (e, st) {
+        log.severe(
+          message: 'Failed to decode the scanned transaction',
+          error: e.runtimeType,
+          trace: st,
+        );
         return (null, this);
       }
     } else {

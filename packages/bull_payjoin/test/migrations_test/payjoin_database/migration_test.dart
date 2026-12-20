@@ -3,13 +3,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException, sqlite3;
 import 'package:bull_payjoin/src/data/payjoin_database.dart';
 import 'package:test/test.dart';
 
+import '../../../../../tools/testing/sqlite_test_timing.dart';
 import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
@@ -228,6 +229,11 @@ void main() {
 
   test('two connections reaching the v2 to v3 step together both '
       'open', () async {
+    // Relies on Melos classifying bull_payjoin under --flutter (via sync and
+    // legacy_storage) so flutter_test_config.dart disables the VM profiler.
+    if (Platform.environment['CI'] == 'true') {
+      expect(sqliteTimingSkipReason, isNull, reason: sqliteTimingSkipReason);
+    }
     final directory = await Directory.systemTemp.createTemp('payjoin-v3-');
     addTearDown(() => directory.delete(recursive: true));
     final file = File('${directory.path}/payjoin.sqlite');
@@ -251,16 +257,40 @@ void main() {
     );
     final first = open();
     final second = open();
-    addTearDown(first.close);
-    addTearDown(second.close);
+    try {
+      final evidence = await Future.wait([
+        evidenceByUri(first),
+        evidenceByUri(second),
+      ]);
 
-    final evidence = await Future.wait([
-      evidenceByUri(first),
-      evidenceByUri(second),
-    ]);
+      // Both connections observed schema 2 before either started its migration.
+      expect(barrier.arrivals, 2);
+      const migrated = {
+        'unfinished-with-proposal': 1,
+        'unfinished-without-proposal': 1,
+        'expired': 0,
+        'completed': 0,
+        'aborted': 0,
+      };
+      expect(evidence, [migrated, migrated]);
+    } finally {
+      await first.close();
+      await second.close();
+    }
 
-    // Both connections observed schema 2 before either started its migration.
-    expect(barrier.arrivals, 2);
+    // Verify user_version directly before reopening through Drift so Drift
+    // cannot repair a stale schema version behind the test's back.
+    final raw = sqlite3.open(file.path);
+    try {
+      expect(raw.select('PRAGMA user_version').single.values.single, 3);
+    } finally {
+      raw.close();
+    }
+
+    final reopened = PayjoinDatabase.forTesting(NativeDatabase(file));
+    addTearDown(reopened.close);
+    await verifier.migrateAndValidate(reopened, 3);
+    expect(await reopened.select(reopened.payjoinSenders).get(), hasLength(5));
     const migrated = {
       'unfinished-with-proposal': 1,
       'unfinished-without-proposal': 1,
@@ -268,7 +298,7 @@ void main() {
       'completed': 0,
       'aborted': 0,
     };
-    expect(evidence, [migrated, migrated]);
+    expect(await evidenceByUri(reopened), migrated);
   });
 
   group('network identity', () {

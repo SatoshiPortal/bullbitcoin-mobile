@@ -138,14 +138,6 @@ class ImportWatchOnlyCubit extends Cubit<ImportWatchOnlyState> {
     }
   }
 
-  void onSignerChanged(SignerEntity? value) {
-    if (value == null) return;
-    final wallet = state.watchOnlyWallet;
-    if (wallet == null || wallet.network == BitcoinNetwork.regtest) return;
-    final watchOnlyWallet = wallet.copyWith(signer: value);
-    emit(state.copyWith(watchOnlyWallet: watchOnlyWallet));
-  }
-
   void onSignerDeviceChanged(SignerDevice? device) {
     final entity = state.watchOnlyWallet;
     if (entity is! WatchOnlyDescriptorEntity ||

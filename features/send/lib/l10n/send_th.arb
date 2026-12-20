@@ -201,7 +201,7 @@
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "transactionNoteAddTitle": "บันทึก",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
@@ -316,7 +316,7 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
+  "sendSlowPaymentWarningDescription": "การสวอป Bitcoin จะใช้เวลายืนยัน.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },

@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:logging/logging.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:no_screenshot/no_screenshot.dart';
-
-final _log = Logger('ScreenCaptureProtection');
 
 /// Controls OS-level screen-capture blocking (Android `FLAG_SECURE`, iOS secure
 /// overlay) via the `no_screenshot` plugin.
@@ -151,7 +149,11 @@ class ScreenCaptureProtection {
       _reconcile().then<void>(
         (_) {},
         onError: (Object error, StackTrace trace) {
-          _log.severe('capture blocking was not applied', error, trace);
+          log.severe(
+            message: 'screen_privacy: capture blocking was not applied',
+            error: error.runtimeType,
+            trace: trace,
+          );
         },
       ),
     );
@@ -166,7 +168,9 @@ class ScreenCaptureProtection {
         // iOS, a native failure on Android): not a secret screen's green light.
         final protected = await _noScreenshot.screenshotOff();
         if (!protected) {
-          _log.severe('capture blocking was refused by the platform');
+          log.warning(
+            'screen_privacy: capture blocking was refused by the platform',
+          );
         }
         return protected;
       }
@@ -177,10 +181,12 @@ class ScreenCaptureProtection {
       // otherwise vanish as an unhandled async error. On a secret screen a
       // silent failure means we may be showing the mnemonic without
       // FLAG_SECURE set, so make it loud rather than let it disappear.
-      _log.severe(
-        'failed to ${shouldProtect ? 'enable' : 'disable'} capture blocking',
-        e,
-        st,
+      log.severe(
+        message:
+            'screen_privacy: failed to '
+            '${shouldProtect ? 'enable' : 'disable'} capture blocking',
+        error: e.runtimeType,
+        trace: st,
       );
       return !shouldProtect;
     }

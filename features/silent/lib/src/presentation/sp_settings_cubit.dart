@@ -97,12 +97,6 @@ class SpSettingsCubit extends Cubit<SpSettingsState>
 
   void clearConsole() => emit(state.copyWith(console: const []));
 
-  void setFetchConcurrencyFactor(int factor) =>
-      emit(state.withForm(state.form.applyFetchConcurrencyFactor(factor)));
-
-  void setMatchConcurrencyFactor(int factor) =>
-      emit(state.withForm(state.form.applyMatchConcurrencyFactor(factor)));
-
   Future<void> saveBackendConfig() async {
     if (!state.canSave) return;
     final captured = state;

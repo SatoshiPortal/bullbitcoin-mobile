@@ -1,4 +1,5 @@
 import 'package:bull_ui/pages.dart';
+import 'package:settings/src/domain/usecases/background_preferences_usecase.dart';
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/background_preferences_cubit.dart';
 import 'package:settings/src/presentation/settings_failure_l10n.dart';

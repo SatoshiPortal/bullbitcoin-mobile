@@ -115,11 +115,11 @@ jobs:
               });
               if (action === 'rerun-failed-jobs') {
                 await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: atRun.id });
-                core.info(`Requested reRunWorkflowFailedJobs for Analyze and Test run ${atRun.id} on PR #${number}.`);
+                core.info(`Requested reRunWorkflowFailedJobs for CI run ${atRun.id} on PR #${number}.`);
               } else if (action === 'rerun-workflow') {
                 await github.rest.actions.reRunWorkflow({ owner, repo, run_id: atRun.id });
-                core.info(`Requested reRunWorkflow for Analyze and Test run ${atRun.id} on PR #${number} after issue became unready.`);
+                core.info(`Requested reRunWorkflow for CI run ${atRun.id} on PR #${number} after issue became unready.`);
               } else {
-                core.info(`Analyze and Test run ${atRun.id} on PR #${number} requires no readiness rerun (ready=${result.ready}).`);
+                core.info(`CI run ${atRun.id} on PR #${number} requires no readiness rerun (ready=${result.ready}).`);
               }
             }

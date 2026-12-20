@@ -1393,7 +1393,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       // threshold costs the sender nothing extra (they're still paid
       // normally via the original transaction) while raising the cost of
       // probing our UTXO set to at least a real payment above the
-      // threshold. See PayjoinConstants.defaultMinAmountSat.
+      // threshold, which the loaded policy carries.
       final policy = await _policy.load();
       if (!_isReceiverPermitted(policy, isTrade: model.isTrade)) {
         _log.warning(

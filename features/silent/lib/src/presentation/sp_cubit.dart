@@ -98,7 +98,7 @@ class SpCubit extends Cubit<SpState> {
         // re-subscribe, so the self-heal onDone cannot loop.
         _subscribeToNotifications();
       case Err(:final failure):
-        log.warning('SpCubit.load: ${failure.logMessage}');
+        log.warning('SpCubit.load: ${failure.runtimeType}');
         emit(state.copyWith(isLoading: false, error: failure));
         if (failure is! SilentNotSetUp &&
             failure is! SilentRequiresSuperuser &&
@@ -130,7 +130,7 @@ class SpCubit extends Cubit<SpState> {
   /// get their time first, so the reload shows it.
   Future<void> pullToRefresh() async {
     if (_restampSpPaymentTimesUsecase.execute() case Err(:final failure)) {
-      log.warning('SpCubit.pullToRefresh: restamp: ${failure.logMessage}');
+      log.warning('SpCubit.pullToRefresh: restamp: ${failure.runtimeType}');
     }
     await load();
   }
@@ -152,7 +152,7 @@ class SpCubit extends Cubit<SpState> {
           ),
         );
       case Err(:final failure):
-        log.warning('SpCubit.generateTaprootAddress: ${failure.logMessage}');
+        log.warning('SpCubit.generateTaprootAddress: ${failure.runtimeType}');
         emit(state.copyWith(isGeneratingAddress: false, error: failure));
     }
   }
@@ -189,8 +189,8 @@ class SpCubit extends Cubit<SpState> {
         // Defer per-coin refreshes during a scan to avoid churn; the
         // ScanCompleted case refreshes once when the scan ends.
         if (!state.isScanning) unawaited(_refreshWalletData());
-      case SpBroadcastFailed(:final message):
-        log.warning('SpCubit.broadcast: broadcast failed: $message');
+      case SpBroadcastFailed():
+        log.warning('SpCubit.broadcast: broadcast failed');
       case SpPaymentHistoryUpdated():
       case SpReorg():
         unawaited(_refreshWalletData());
@@ -299,7 +299,7 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _onScanFailed(SilentFailure failure) {
-    log.warning('SpCubit.scan: scan failed: ${failure.logMessage}');
+    log.warning('SpCubit.scan: scan failed: ${failure.runtimeType}');
     emit(state.copyWith(isScanning: false, error: failure));
     // A partial scan may still have updated the stores; refresh so the UI
     // reflects whatever landed before the failure (matches Completed/Stopped).
@@ -427,7 +427,7 @@ class SpCubit extends Cubit<SpState> {
       // watching the SP repository's update stream (SilentBalanceChanged). SP
       // does not push to the wallet bloc.
       case Err(:final failure):
-        log.warning('SpCubit._refreshWalletData: ${failure.logMessage}');
+        log.warning('SpCubit._refreshWalletData: ${failure.runtimeType}');
     }
   }
 
@@ -461,7 +461,7 @@ class SpCubit extends Cubit<SpState> {
       );
       if (isClosed) return;
       if (result case Err(:final failure)) {
-        log.warning('SpCubit.scan: ${failure.logMessage}');
+        log.warning('SpCubit.scan: ${failure.runtimeType}');
         if (failure is SilentScanBusy) {
           emit(state.copyWith(error: failure));
         } else {
@@ -490,7 +490,7 @@ class SpCubit extends Cubit<SpState> {
     // asynchronously and emits ScanStopped/ScanCompleted, at which point
     // `_onNotification` clears `state.isScanning`.
     if (await _stopSpScanUsecase.execute() case Err(:final failure)) {
-      log.warning('SpCubit.stopScan: ${failure.logMessage}');
+      log.warning('SpCubit.stopScan: ${failure.runtimeType}');
       if (!isClosed) emit(state.copyWith(error: failure));
     }
   }
@@ -517,7 +517,7 @@ class SpCubit extends Cubit<SpState> {
         );
         return true;
       case Err(:final failure):
-        log.warning('SpCubit.clearScanState: ${failure.logMessage}');
+        log.warning('SpCubit.clearScanState: ${failure.runtimeType}');
         emit(state.copyWith(error: failure));
         return false;
     }
@@ -527,7 +527,7 @@ class SpCubit extends Cubit<SpState> {
     if (isClosed) return false;
     emit(state.copyWith(isRevoking: true, error: null));
     if (await _revokeSpWalletUsecase.execute() case Err(:final failure)) {
-      log.warning('SpCubit.revokeWallet: ${failure.logMessage}');
+      log.warning('SpCubit.revokeWallet: ${failure.runtimeType}');
       if (isClosed) return false;
       emit(state.copyWith(isRevoking: false, error: failure));
       return false;

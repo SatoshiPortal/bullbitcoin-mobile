@@ -247,7 +247,7 @@ class SqliteDatabase extends $SqliteDatabase {
       } catch (e, s) {
         log.severe(
           message: 'drift onCreate failed',
-          error: e,
+          error: e.runtimeType,
           trace: s,
           category: ReportCategory.migration,
         );

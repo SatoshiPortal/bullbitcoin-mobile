@@ -63,13 +63,6 @@ final class Secrets {
 
   Secrets._(this._databaseKeys, this._scratchDirectory, this._authority);
 
-  /// Seed and database-key namespaces, kept for callers auditing legacy data.
-  /// Owner-scoped keychains use a separate closed set of historical keys.
-  static const reservedKeyPrefixes = {
-    FlutterSecureStorageDatasource.secretNamespace,
-    FlutterSecureStorageDatasource.keyNamespace,
-  };
-
   /// Closed owner-scoped capabilities over unchanged legacy keychain entries.
   SilentPaymentKeychain get silentPaymentKeychain => SilentPaymentKeychain();
   SwapKeychain get swapKeychain => SwapKeychain();

@@ -774,7 +774,7 @@ void _badge(
   for (final metric in path.computeMetrics()) {
     c.drawPath(
       metric.extractPath(0, math.min(metric.length, 80 * q)),
-      _stroke(_alpha(light ? p.background : const Color(0xffffffff), a), 5)
+      _stroke(_alpha(light ? p.background : p.foreground, a), 5)
         ..strokeCap = StrokeCap.square,
     );
   }

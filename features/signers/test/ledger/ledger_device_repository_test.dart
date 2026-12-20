@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:signers/src/signer_device.dart';
 import 'package:signers/src/ledger/data/datasources/ledger_device_datasource.dart';
 import 'package:signers/src/ledger/data/models/ledger_device_model.dart';
@@ -90,7 +93,7 @@ void main() {
     });
 
     test('interprets a raw APDU 6985 device string as rejected-by-user, '
-        'keeping the raw reason for logs only', () async {
+        'keeping only the type and status word', () async {
       when(
         () => datasource.signPsbt(
           any(),
@@ -109,8 +112,50 @@ void main() {
 
       final failure = (result as Err).failure;
       expect(failure, isA<LedgerRejectedByUserFailure>());
-      // The raw reason is retained for logs/Sentry, never rendered by the UI.
+      // Only the error type and status word are retained for logs, never the
+      // raw text, and the UI never renders them.
       expect(failure.logMessage, contains('6985'));
+    });
+
+    test('logs the status word and error type, never the raw text', () async {
+      final directory = await Directory.systemTemp.createTemp('ledger-log-');
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(
+        () => datasource.signPsbt(
+          any(),
+          psbt: any(named: 'psbt'),
+          derivationPath: any(named: 'derivationPath'),
+          scriptType: any(named: 'scriptType'),
+        ),
+      ).thenThrow(Exception('sentinel-ledger xpub 0x6985 rejected'));
+
+      final result = await repository.signPsbt(
+        device,
+        psbt: 'psbt',
+        derivationPath: "m/84'/0'/0'",
+        scriptType: ScriptType.bip84,
+      );
+
+      final logMessage = (result as Err).failure.logMessage;
+      expect(logMessage, contains('6985'));
+      expect(logMessage, isNot(contains('sentinel-ledger')));
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('Ledger operation failed sw=6985')),
+        isNotEmpty,
+      );
+      final row = lines
+          .map((line) => line.split('\t'))
+          .singleWhere((cols) => cols[2].contains('Ledger operation failed'));
+      expect(row[3], Exception('x').runtimeType.toString());
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-ledger')));
+      }
     });
 
     test('does not mistake an unlabelled 4-digit run for an APDU status word, '

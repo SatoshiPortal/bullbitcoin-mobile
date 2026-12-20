@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:mempool/mempool.dart';
 import 'package:mempool/testing.dart';
@@ -8,6 +9,7 @@ import 'package:mempool/src/data/tables/mempool_servers_table.dart';
 import 'package:mempool/src/data/tables/mempool_servers_table.drift.dart';
 
 import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -25,6 +27,7 @@ class TestDatabase extends $TestDatabase {
 class _ServerReads extends QueryInterceptor {
   bool failCustom = false;
   bool failDefault = false;
+  Object failure = Exception('Injected mempool storage read failure');
   int customReads = 0;
   int defaultReads = 0;
 
@@ -42,11 +45,24 @@ class _ServerReads extends QueryInterceptor {
         defaultReads++;
       }
       if (custom ? failCustom : failDefault) {
-        throw Exception('Injected mempool storage read failure');
+        throw failure;
       }
     }
     return executor.runSelect(statement, args);
   }
+}
+
+class _FakeDriftRemoteException implements DriftRemoteException {
+  @override
+  final Object remoteCause;
+
+  @override
+  final StackTrace? remoteStackTrace;
+
+  _FakeDriftRemoteException(this.remoteCause, [this.remoteStackTrace]);
+
+  @override
+  String toString() => remoteCause.toString();
 }
 
 final _customLoadFailure = isA<Err<Uri, MempoolFailure>>().having(
@@ -112,6 +128,88 @@ void main() {
       defaultBase.fold((value) => value.host, (_) => null),
       'public.example.com',
     );
+  });
+
+  test(
+    'a SQLite read failure keeps its parameters out of logs and failures',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('mempool-log-');
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      reads
+        ..failCustom = true
+        ..failure = SqliteException(
+          extendedResultCode: 1555,
+          message: 'constraint failed',
+          causingStatement: 'SELECT * FROM mempool_servers WHERE url = ?',
+          parametersToStatement: ['https://sentinel-host.example'],
+        );
+
+      final result = await mempool.links.transaction(
+        'txid',
+        network: BitcoinNetwork.mainnet,
+      );
+
+      expect(
+        (result as Err<Uri, MempoolFailure>).failure.logMessage,
+        'SqliteException code=19',
+      );
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('Failed to fetch custom mempool')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-host')));
+      }
+    },
+  );
+
+  test('a DriftRemoteException wrapping SqliteException logs its result code without parameters', () async {
+    final directory = await Directory.systemTemp.createTemp('mempool-log-');
+    addTearDown(() async {
+      await log.flush();
+      log = Logger.replace(directory: Directory.current);
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory);
+    reads
+      ..failCustom = true
+      ..failure = _FakeDriftRemoteException(
+        SqliteException(
+          extendedResultCode: 1555,
+          message: 'constraint failed',
+          causingStatement: 'SELECT * FROM mempool_servers WHERE url = ?',
+          parametersToStatement: ['https://sentinel-host.example'],
+        ),
+        StackTrace.current,
+      );
+
+    final result = await mempool.links.transaction(
+      'txid',
+      network: BitcoinNetwork.mainnet,
+    );
+
+    expect(
+      (result as Err<Uri, MempoolFailure>).failure.logMessage,
+      'SqliteException code=19',
+    );
+    final lines = await log.readLogs();
+    expect(
+      lines.where(
+        (line) =>
+            line.contains('Failed to fetch custom mempool') &&
+            line.contains('SqliteException code=19'),
+      ),
+      isNotEmpty,
+    );
+    for (final line in lines) {
+      expect(line, isNot(contains('sentinel-host')));
+    }
   });
 
   for (final network in MempoolSeeds.supportedNetworks) {

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:satoshifier/bbqr.dart';
 
 import 'package:preferences/preferences.dart';
@@ -68,6 +71,41 @@ void main() {
       'cHNidP8BAFICAAAAARERERERERERERERERERERERERERERERERERERERERERAAAAAAD9////'
       'AaCGAQAAAAAAFgAUIiIiIiIiIiIiIiIiIiIiIiIiIiIAAAAAAAEBH2iHAQAAAAAAFgAUMzMz'
       'MzMzMzMzMzMzMzMzMzMzMzMAAA==';
+
+  test(
+    'a pasted input that fails to parse keeps its text out of the logs',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('broadcast-log-');
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      final cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+        prepared: SpendFixtures.preparedBitcoin(
+          unsignedPsbt: psbt,
+          fee: Sats.zero,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.tryParseTransaction('zz-sentinel-paste');
+
+      expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('Pasted input is not a valid')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-paste')));
+      }
+    },
+  );
 
   test('maps signed transaction verification failures', () async {
     final verifier = _MockVerifySignedTxUsecase();

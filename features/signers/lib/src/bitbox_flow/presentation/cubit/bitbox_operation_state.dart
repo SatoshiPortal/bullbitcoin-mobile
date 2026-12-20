@@ -33,8 +33,6 @@ sealed class BitBoxOperationState with _$BitBoxOperationState {
   bool get isProcessing => status == BitBoxOperationStatus.processing;
   bool get isShowingPairingCode =>
       status == BitBoxOperationStatus.showingPairingCode;
-  bool get isWaitingForPassword =>
-      status == BitBoxOperationStatus.waitingForPassword;
   bool get isShowingAddressVerification =>
       status == BitBoxOperationStatus.showingAddressVerification;
   bool get isSuccess => status == BitBoxOperationStatus.success;

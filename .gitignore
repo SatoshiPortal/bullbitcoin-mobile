@@ -1,8 +1,5 @@
 # See https://www.dartlang.org/guides/libraries/private-files
 
-# Zola
-docs/zola/public/
-
 # # Untrack unused platform files (repo-root Flutter runners only — anchored so
 # # these don't also match nested dirs like .devcontainer/macos/)
 /macos/
@@ -65,7 +62,6 @@ untranslated-messages.txt
 *.log
 *.pyc
 *.swp
-.DS_Store
 .atom/
 .build/
 .buildlog/
@@ -85,14 +81,10 @@ migrate_working_dir/
 **/ios/Flutter/.last_build_id
 **/ios/Flutter/Release.xcconfig
 **/ios/Flutter/Debug.xcconfig
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
 **/ephemeral/
-untranslated-messages.txt
 
 # Symbolication related
 app.*.symbols

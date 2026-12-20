@@ -34,9 +34,6 @@ class ExchangeSessionScope extends StatefulWidget {
   static bool hasAccount(BuildContext context) =>
       context.read<ExchangeBloc>().state.session != null;
 
-  static bool watchHasAccount(BuildContext context) =>
-      context.select((ExchangeBloc bloc) => bloc.state.session != null);
-
   static ExchangeDashboardState watchDashboard(BuildContext context) =>
       context.select((ExchangeBloc bloc) => bloc.state);
 

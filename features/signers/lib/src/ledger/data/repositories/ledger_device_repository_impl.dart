@@ -116,11 +116,13 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
   Future<Result<void, LedgerFailure>> dispose() =>
       _guard(() => _datasource.dispose(), isCleanup: true);
 
-  /// The single try/catch boundary for the ledger domain. Runs [op], logs the
-  /// raw reason, and maps every thrown thing to a typed [LedgerFailure] — no
-  /// raw text ever escapes this method. The `on ...LedgerException` arms map
-  /// the datasource's semantic signals; the trailing `catch` interprets raw
-  /// device/SDK errors (APDU codes) and falls back to a generic failure.
+  /// The single try/catch boundary for the ledger domain. Runs [op], logs only
+  /// the error type and any APDU status word, and maps every thrown thing to a
+  /// typed [LedgerFailure]; [Failure.logMessage] holds only the error type and
+  /// status word, so neither a log line nor the UI ever sees the raw text. The
+  /// `on ...LedgerException` arms map the datasource's semantic signals; the
+  /// trailing `catch` interprets raw device/SDK errors (APDU codes) and falls
+  /// back to a generic failure.
   Future<Result<T, LedgerFailure>> _guard<T>(
     Future<T> Function() op, {
     bool isCleanup = false,
@@ -145,36 +147,57 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
       );
     } catch (e, st) {
       final failure = _interpretRawError(e);
+      // The raw error text is dropped here and in the failure's logMessage: it
+      // can quote an xpub, a derivation path or a PSBT chunk. A status word is
+      // a fixed four-character code and is safe to log.
+      final code = _extractApduCode(e.toString());
+      final suffix = code == null ? '' : ' sw=$code';
       if (isCleanup) {
-        log.warning('Ledger cleanup failed', error: e, trace: st);
+        log.warning(
+          'Ledger cleanup failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       } else if (failure is LedgerUnexpectedFailure) {
-        log.severe(message: 'Ledger operation failed', error: e, trace: st);
+        log.severe(
+          message: 'Ledger operation failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       } else {
-        log.warning('Ledger operation failed', error: e, trace: st);
+        log.warning(
+          'Ledger operation failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       }
       return Err(failure);
     }
   }
 
   /// Interprets a raw device/SDK error string into a typed failure by APDU
-  /// status word. The raw reason is carried in [Failure.logMessage] for logs
-  /// only; it is never rendered by the UI.
+  /// status word. [Failure.logMessage] carries only the error type and the
+  /// status word, never the raw text, so it is safe to log; the UI never
+  /// renders it.
   LedgerFailure _interpretRawError(Object error) {
     final raw = error.toString();
+    final code = _extractApduCode(raw);
+    final safe = code == null
+        ? error.runtimeType.toString()
+        : '${error.runtimeType} sw=$code';
 
     // The Ledger SDK reports a busy device as free text, not an APDU code.
-    if (_deviceBusyPattern.hasMatch(raw)) return LedgerDeviceBusyFailure(raw);
+    if (_deviceBusyPattern.hasMatch(raw)) return LedgerDeviceBusyFailure(safe);
 
-    final code = _extractApduCode(raw);
     if (code != null) {
-      if (code == '6985') return LedgerRejectedByUserFailure(raw);
-      if (code == '5515') return LedgerDeviceLockedFailure(raw);
+      if (code == '6985') return LedgerRejectedByUserFailure(safe);
+      if (code == '5515') return LedgerDeviceLockedFailure(safe);
       const appNotOpenCodes = {'6e01', '6a87', '6d02', '6511', '6e00'};
       if (appNotOpenCodes.contains(code)) {
-        return LedgerBitcoinAppNotOpenFailure(raw);
+        return LedgerBitcoinAppNotOpenFailure(safe);
       }
     }
-    return LedgerUnexpectedFailure(raw);
+    return LedgerUnexpectedFailure(safe);
   }
 
   static final RegExp _deviceBusyPattern = RegExp(

@@ -39,7 +39,9 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
       }
       return const Ok(null);
     } catch (e) {
-      return Err(SilentUnexpected('SP backend config save failed: $e'));
+      return Err(
+        SilentUnexpected('SP backend config save failed: ${e.runtimeType}'),
+      );
     }
   }
 
@@ -59,7 +61,9 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
       }
     } catch (e) {
       // A locked keystore must not throw past the repository boundary.
-      return Err(SilentUnexpected('SP backend config read failed: $e'));
+      return Err(
+        SilentUnexpected('SP backend config read failed: ${e.runtimeType}'),
+      );
     }
     if (jsonString == null || jsonString.isEmpty) {
       return const Ok(null);
@@ -74,8 +78,10 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
       );
     } catch (e) {
       // Logged here because the callers that fold this to "no config" cannot.
-      log.warning('SP backend config parse failed: $e');
-      return Err(SilentConfigInvalid('SP backend config parse failed: $e'));
+      log.warning('SP backend config parse failed: ${e.runtimeType}');
+      return Err(
+        SilentConfigInvalid('SP backend config parse failed: ${e.runtimeType}'),
+      );
     }
   }
 
@@ -92,7 +98,9 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
       }
       return const Ok(null);
     } catch (e) {
-      return Err(SilentUnexpected('SP backend config delete failed: $e'));
+      return Err(
+        SilentUnexpected('SP backend config delete failed: ${e.runtimeType}'),
+      );
     }
   }
 }

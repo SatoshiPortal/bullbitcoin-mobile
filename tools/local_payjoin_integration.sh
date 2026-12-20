@@ -29,6 +29,9 @@ name="bull-payjoin-${state##*.}"
 cleanup() {
   local code=$? unmount_status=0 use_sudo=0
   trap - EXIT
+  if ((code != 0)); then
+    dump_isolated_container_diagnostics "$engine" "$state" "$name-mailrooms" "$name-electrs" "$name-bitcoin" || true
+  fi
   for container in "$name-mailrooms" "$name-electrs" "$name-bitcoin"; do
     if "$engine" inspect "$container" >/dev/null 2>&1; then
       "$engine" rm -f "$container" >/dev/null || echo "Could not remove $container" >&2
@@ -106,28 +109,7 @@ for host, port in (("localhost", 8040), ("127.0.0.1", 8041)):
                 raise
             time.sleep(0.25)
 PY
-net_exec python3 - "$expected" <<'PY'
-import hashlib
-import json
-import socket
-import sys
-import time
-
-deadline = time.monotonic() + 90
-while time.monotonic() < deadline:
-    try:
-        with socket.create_connection(("127.0.0.1", 50000), timeout=1) as connection:
-            connection.sendall(b'{"id":1,"method":"blockchain.block.header","params":[110]}\n')
-            reply = json.loads(connection.makefile("rb").readline())
-            header = bytes.fromhex(reply["result"])
-            if len(header) == 80 and hashlib.sha256(hashlib.sha256(header).digest()).digest()[::-1].hex() == sys.argv[1]:
-                break
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    time.sleep(0.5)
-else:
-    raise SystemExit("Electrum did not index the expected regtest block")
-PY
+wait_for_electrs_block "$engine" "$name-bitcoin" "$name-electrs" "$expected" 110 "${ELECTRS_READY_TIMEOUT_SECS:-90}" "${ELECTRS_POLL_INTERVAL_SECS:-0.5}"
 
 test_home="$state/app"
 run_isolated_flutter_test "$test_home" \

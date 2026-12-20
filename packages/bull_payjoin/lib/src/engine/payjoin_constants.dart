@@ -23,7 +23,6 @@ abstract final class PayjoinConstants {
   // 5 s payjoin-cli uses as TRANSIENT_RETRY_DELAY.
   static const directoryMinPollSpacingSec = 5;
   static const defaultExpireAfterSec = 60 * 60 * 24;
-  static const defaultMinAmountSat = 10000;
 
   // Bounds how much of the RECEIVER's own money a sender can push into miner
   // fees. The receiver's mandatory contribution is contributed weight x

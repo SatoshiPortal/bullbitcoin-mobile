@@ -6,7 +6,7 @@ Start with a bug report or feature request before opening implementation work. M
 
 A pull request must use a GitHub-recognized closing reference such as `Closes #123` for at least one open local issue labelled `ready`. Every local issue the pull request claims to close must remain open and carry `ready`. The `no-issue-needed` pull request label is an exemption, as are Dependabot pull requests. Do not apply `ready` automatically from an issue form.
 
-The PR readiness workflow is introduced here, but it is not a required check until a repository administrator validates it with local and fork fixtures and activates the rule. The `PR readiness` check is intentionally distinct from application `CI`. The target ruleset requires these two checks without mandatory approvals or CODEOWNERS; maintainers must therefore inspect any pull request that changes the workflows producing those checks.
+The PR readiness workflow is introduced here, but it is not a required check until a repository administrator validates it with local and fork fixtures and activates the rule. The `PR readiness` check is intentionally distinct from the final `All checks` job of the `CI` workflow. The target ruleset requires these two checks without mandatory approvals or CODEOWNERS; maintainers must therefore inspect any pull request that changes the workflows producing those checks.
 
 ## Positive stale lifecycle
 

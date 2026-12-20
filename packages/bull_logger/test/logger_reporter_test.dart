@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 final class _Reporter implements LoggerReporter {
   final List<String> calls = [];
+  final List<String?> errorMessages = [];
+  final List<Object> exceptions = [];
   final Completer<void> shoutCompletion = Completer<void>();
 
   @override
@@ -17,6 +19,8 @@ final class _Reporter implements LoggerReporter {
     required ReportCategory category,
   }) {
     calls.add('error:$message');
+    errorMessages.add(message);
+    exceptions.add(exception);
   }
 
   @override
@@ -231,5 +235,115 @@ void main() {
     reporter.shoutCompletion.complete();
     await shout;
     expect(completed, isTrue);
+  });
+
+  test(
+    'severe without a message persists the error type, not its text',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('logger-nomsg-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      final reporter = _Reporter();
+      log = Logger.replace(directory: directory, reporter: reporter);
+
+      final error = StateError('sentinel-no-message');
+      log.severe(error: error, trace: StackTrace.current);
+
+      final rows = (await log.readLogs())
+          .map((line) => line.split('\t'))
+          .toList();
+      expect(rows.single[2], 'StateError');
+      // Known limit: the error column still holds the raw error text. Call
+      // sites pass `error: e.runtimeType`; the logger does not rewrite it.
+      expect(rows.single[3], contains('sentinel-no-message'));
+      expect(reporter.errorMessages, [null]);
+      expect(reporter.exceptions.single, same(error));
+    },
+  );
+
+  test('reentrant severe without a message persists the error type', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'logger-reentrant-nomsg-',
+    );
+    final previousDebugPrint = debugPrint;
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    final reporter = _Reporter();
+    log = Logger.replace(directory: directory, reporter: reporter);
+    var reentered = false;
+    debugPrint = (message, {wrapWidth}) {
+      if (reentered || message?.contains('reentrant-trigger') != true) return;
+      reentered = true;
+      log.severe(
+        error: StateError('sentinel-no-message'),
+        trace: StackTrace.current,
+      );
+    };
+
+    log.info('reentrant-trigger');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(reentered, isTrue);
+    expect(reporter.calls, isEmpty);
+    final rows = (await log.readLogs())
+        .map((line) => line.split('\t'))
+        .toList();
+    expect(rows.single[2], 'StateError');
+    // Same known limit as the normal branch: the error column is untouched.
+    expect(rows.single[3], contains('sentinel-no-message'));
+  });
+
+  test('internal logger failures emit only the error type and errno', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-internal-');
+    final previousDebugPrint = debugPrint;
+    final printed = <String>[];
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await directory.delete(recursive: true);
+    });
+    debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
+    log = Logger.replace(directory: directory);
+    // A directory in place of the log file makes creating it fail with a
+    // FileSystemException that quotes the path. The log file is the blocked
+    // target, so the failure row cannot be persisted: this test observes the
+    // debug output instead.
+    final blocked = Directory('${directory.path}/sentinel-internal');
+    final name = log.logsFile.uri.pathSegments.last;
+    await Directory('${blocked.path}/$name').create(recursive: true);
+    log = Logger.replace(directory: blocked);
+
+    await log.ensureLogsExist(writeDiagnosticContext: false);
+    // A later line makes the logger open its sink on the blocked path, and the
+    // pending queue and sink failures are reported through debugPrint too.
+    log.warning('probe');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await log.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    // Nothing printed anywhere may quote the path or the OS message.
+    for (final line in printed) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
+      expect(line, isNot(contains('Cannot open file')));
+    }
+    final emitted = printed.where(
+      (line) =>
+          line.contains('[REENTRANT]') || line.contains('[Logger internal]'),
+    );
+    expect(emitted.where((line) => line.contains('[REENTRANT]')), isNotEmpty);
+    expect(
+      emitted.where((line) => line.contains('[Logger internal]')),
+      isNotEmpty,
+    );
+    for (final line in emitted) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
+      expect(line, contains('FileSystemException errno='));
+    }
   });
 }
