@@ -20,22 +20,18 @@ class ToolsFeeSourceFrame extends StatelessWidget {
         title: 'Fee estimates source',
         onBack: () => AtlasLink.back(context),
         busy: false,
-        defaultLabel: 'Default',
-        defaultOption: 'Mempool',
         caption: 'Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.',
         options: [
           (
             label: 'Mempool',
             description:
                 'Live fee rates from your Mempool server (Wallet › Servers).',
-            icon: BullIcons.showChart,
             selected: !electrum,
             onTap: () => session.electrumFees = false,
           ),
           (
             label: 'Electrum',
             description: 'Fee estimate from your Electrum server.',
-            icon: BullIcons.accountTree,
             selected: electrum,
             onTap: () => session.electrumFees = true,
           ),
