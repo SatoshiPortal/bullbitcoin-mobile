@@ -229,6 +229,8 @@ void main() {
 
   test('two connections reaching the v2 to v3 step together both '
       'open', () async {
+    // Relies on Melos classifying bull_payjoin under --flutter (via sync and
+    // legacy_storage) so flutter_test_config.dart disables the VM profiler.
     if (Platform.environment['CI'] == 'true') {
       expect(sqliteTimingSkipReason, isNull, reason: sqliteTimingSkipReason);
     }

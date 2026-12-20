@@ -11,10 +11,11 @@ redact_integration_secrets() {
 }
 
 dump_isolated_container_diagnostics() {
-  local engine=$1 state_dir=$2 container
+  local engine=$1 state_dir=$2 container bitcoin_container=""
   shift 2
   echo "=== Isolated integration diagnostics ===" >&2
   for container in "$@"; do
+    case "$container" in *-bitcoin) bitcoin_container="$container" ;; esac
     echo "--- container: $container ---" >&2
     local state_out
     if state_out=$("$engine" inspect --format 'status={{.State.Status}} running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}' "$container" 2>&1); then
@@ -30,12 +31,26 @@ dump_isolated_container_diagnostics() {
   if [[ -r "$debug_log" ]]; then
     echo "--- bitcoind debug.log (tail 80) ---" >&2
     tail -n 80 "$debug_log" | redact_integration_secrets >&2 || true
+  elif [[ -n "$bitcoin_container" ]]; then
+    local exec_log
+    if exec_log=$("$engine" exec "$bitcoin_container" tail -n 80 /node/regtest/debug.log 2>/dev/null); then
+      echo "--- bitcoind debug.log via exec (tail 80) ---" >&2
+      printf '%s\n' "$exec_log" | redact_integration_secrets >&2 || true
+    elif [[ -e "$debug_log" ]]; then
+      echo "bitcoind debug.log exists at $debug_log but is not readable" >&2
+    fi
+  elif [[ -e "$debug_log" ]]; then
+    echo "bitcoind debug.log exists at $debug_log but is not readable" >&2
   fi
 }
 
 wait_for_electrs_block() {
   local engine=$1 bitcoin_container=$2 electrs_container=$3 expected_hash=$4
   local height=${5:-110} timeout_secs=${6:-90} poll_secs=${7:-0.5}
+  if [[ ! "$timeout_secs" =~ ^[0-9]+$ ]]; then
+    echo "wait_for_electrs_block: timeout_secs must be a non-negative integer, got '$timeout_secs'" >&2
+    return 2
+  fi
   local probe_script="$_isolated_env_dir/probe_electrs_block.py"
   local start_sec=$SECONDS last_log_sec=$SECONDS attempts=0
   local last_category="none" last_detail="no probe run"

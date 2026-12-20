@@ -717,6 +717,9 @@ if args and args[0] == "logs":
         sys.exit(1)
     print("starting electrs --cookie ci:verysecretcookie")
     sys.exit(0)
+if args and args[0] == "exec":
+    print("container bitcoind debug line -rpcpassword=execsecret")
+    sys.exit(0)
 sys.exit(0)
 """,
             )
@@ -820,6 +823,44 @@ sys.exit(0)
             self.assertEqual(diag_fail.returncode, 0, diag_fail.stderr)
             self.assertIn("inspect failed", diag_fail.stderr)
             self.assertIn("logs unavailable", diag_fail.stderr)
+
+            # Non-integer timeout_secs fails fast with exit code 2
+            bad_timeout = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'set -euo pipefail; source "{ENV_SCRIPT}"; {net_exec_stub}; '
+                    f'wait_for_electrs_block docker btc electrs {"00"*32} 110 1.5 0.02',
+                ],
+                env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(bad_timeout.returncode, 2)
+            self.assertIn("non-negative integer", bad_timeout.stderr)
+
+            # Unreadable host debug.log falls back to container exec and redacts secrets
+            debug_log = state / "node" / "regtest" / "debug.log"
+            mode_file.write_text("timeout", encoding="utf-8")
+            debug_log.chmod(0o000)
+            try:
+                diag_exec = subprocess.run(
+                    [
+                        "bash",
+                        "-c",
+                        f'set -euo pipefail; source "{ENV_SCRIPT}"; '
+                        f'dump_isolated_container_diagnostics docker "{state}" bull-electrs bull-bitcoin',
+                    ],
+                    env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                    text=True,
+                    capture_output=True,
+                )
+            finally:
+                debug_log.chmod(0o644)
+            self.assertEqual(diag_exec.returncode, 0, diag_exec.stderr)
+            self.assertIn("bitcoind debug.log via exec", diag_exec.stderr)
+            self.assertIn("-rpcpassword=<redacted>", diag_exec.stderr)
+            self.assertNotIn("execsecret", diag_exec.stderr)
 
 
 if __name__ == "__main__":
