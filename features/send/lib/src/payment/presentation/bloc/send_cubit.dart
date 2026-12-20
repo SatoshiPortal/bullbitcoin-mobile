@@ -534,7 +534,7 @@ class SendCubit extends Cubit<SendState>
         case Ok(:final value):
           wallets = value;
         case Err(:final failure):
-          log.warning('Failed to load the wallets: ${failure.logMessage}');
+          log.warning('Failed to load the wallets: ${failure.runtimeType}');
           emit(
             state.copyWith(
               failure: SendUnexpectedFailure('wallets: ${failure.runtimeType}'),

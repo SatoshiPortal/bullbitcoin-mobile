@@ -102,8 +102,16 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
         }
       }
     } on Exception catch (e, st) {
-      log.warning('Failed to scan QR transaction', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning(
+        'Failed to scan QR transaction',
+        error: e.runtimeType,
+        trace: st,
+      );
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -160,8 +168,16 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
 
       emit(state.copyWith(pushTxUri: pushTx));
     } on Exception catch (e, st) {
-      log.warning('Failed to scan NFC PushTx tag', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning(
+        'Failed to scan NFC PushTx tag',
+        error: e.runtimeType,
+        trace: st,
+      );
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -178,8 +194,12 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
         throw Exception('Unable to open PushTx URI');
       }
     } catch (e, st) {
-      log.warning('Failed to open PushTx URI', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning('Failed to open PushTx URI', error: e.runtimeType, trace: st);
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -197,7 +217,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
       } on Exception catch (e, st) {
         log.warning(
           'Pasted input is not a valid PSBT or tx',
-          error: e,
+          error: e.runtimeType,
           trace: st,
         );
         emit(state.copyWith(failure: const InvalidTransactionFailure()));
