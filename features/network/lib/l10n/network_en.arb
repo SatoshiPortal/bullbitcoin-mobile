@@ -699,7 +699,6 @@
   "@serverUnencrypted": {
     "description": "Badge on a server row: the connection to the server is not encrypted"
   },
-  "statusCheckRefresh": "Refresh service status",
   "networkSslAutoDetected": "(Auto-detected)",
   "networkDismissError": "Dismiss error",
   "networkServerUrl": "Server URL",
@@ -711,7 +710,6 @@
   "statusCheckMempool": "Mempool",
   "statusCheckTor": "Tor",
   "statusCheckRecoverBull": "RecoverBull",
-  "networkRefreshServers": "Refresh servers",
   "torSettingsOptions": "Settings",
   "@torSettingsOptions": {
     "description": "Section heading for the Tor configuration rows"
