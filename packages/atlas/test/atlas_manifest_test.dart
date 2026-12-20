@@ -50,6 +50,20 @@ void main() {
     );
   });
 
+  test('every manifest `source` still cites the constructor it describes', () {
+    final manifest = loadAtlasManifest(atlasManifestPath);
+    final report = compareManifestSources(routes: _routes, manifest: manifest);
+
+    expect(
+      report.problems,
+      isEmpty,
+      reason:
+          '$atlasManifestRelativePath cites files that no longer declare their '
+          'records:\n'
+          '${report.problems.map((problem) => '- $problem').join('\n')}',
+    );
+  });
+
   test('the scanner expands the collection-for route loops', () {
     // These counts follow the route declarations expanded by the scanner.
     int generated(String marker) => _routes
@@ -154,6 +168,192 @@ void main() {
       );
 
       expect(problems, isEmpty);
+    });
+  });
+
+  group('the source check', () {
+    late Directory root;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('atlas_sources');
+      addTearDown(() => root.deleteSync(recursive: true));
+    });
+
+    void write(String relative, String contents) {
+      File(p.join(root.path, relative))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(contents);
+    }
+
+    AtlasSourceReport check(
+      List<AtlasRouteEntry> routes,
+      List<AtlasManifestEntry> entries,
+    ) => compareManifestSources(
+      routes: routes,
+      manifest: AtlasManifest(entries),
+      rootDirectory: root.path,
+    );
+
+    AtlasRouteEntry route(String name, String path, String source) =>
+        AtlasRouteEntry(kind: 'route', name: name, path: path, source: source);
+
+    AtlasRouteEntry shellAt(String source) =>
+        AtlasRouteEntry(kind: 'shell', name: null, path: null, source: source);
+
+    AtlasManifestEntry record(
+      String id,
+      String name,
+      String path,
+      String source,
+    ) => AtlasManifestEntry(
+      id: id,
+      flow: 'settings',
+      title: id,
+      kind: 'route',
+      name: name,
+      path: path,
+      source: source,
+      status: 'covered',
+      note: null,
+    );
+
+    AtlasManifestEntry shell(String id, String source) => AtlasManifestEntry(
+      id: id,
+      flow: 'shell',
+      title: id,
+      kind: 'shell',
+      name: null,
+      path: null,
+      source: source,
+      status: 'covered',
+      note: null,
+    );
+
+    const twoRoutes = '''
+import 'package:go_router/go_router.dart';
+
+GoRoute first() => GoRoute(name: 'a', path: '/a');
+
+GoRoute second() => GoRoute(name: 'b', path: '/b');
+''';
+
+    const twoShells = '''
+import 'package:go_router/go_router.dart';
+
+ShellRoute root() => ShellRoute(builder: (context, state, child) => child);
+
+ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
+''';
+
+    test('accepts a record whose file and line hold its constructor', () {
+      write('lib/routes.dart', twoRoutes);
+
+      final report = check(
+        [
+          route('a', '/a', 'lib/routes.dart:3'),
+          route('b', '/b', 'lib/routes.dart:5'),
+        ],
+        [
+          record('a', 'a', '/a', 'lib/routes.dart:3'),
+          record('b', 'b', '/b', 'lib/routes.dart:5'),
+        ],
+      );
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('accepts a shifted line and warns about the current one', () {
+      write('lib/routes.dart', twoRoutes);
+
+      final report = check(
+        [
+          route('a', '/a', 'lib/routes.dart:3'),
+          route('b', '/b', 'lib/routes.dart:5'),
+        ],
+        [record('b', 'b', '/b', 'lib/routes.dart:4')],
+      );
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, hasLength(1));
+      expect(report.warnings.single, contains('cites `lib/routes.dart:4`'));
+      expect(report.warnings.single, contains('is now at `lib/routes.dart:5`'));
+      expect(report.warnings.single, contains('advisory'));
+    });
+
+    test('reports a file that no longer exists', () {
+      final report = check(
+        [route('a', '/a', 'lib/routes.dart:3')],
+        [record('a', 'a', '/a', 'lib/gone.dart:3')],
+      );
+
+      expect(report.problems, hasLength(1));
+      expect(report.problems.single, contains('whose file no longer exists'));
+      expect(report.warnings, isEmpty);
+    });
+
+    test('reports a route that moved to another file', () {
+      // The cited file still exists and still declares routes; the record's own
+      // constructor lives in another one.
+      write('lib/old.dart', twoRoutes);
+      write('lib/new.dart', twoRoutes);
+
+      final report = check(
+        [
+          route('a', '/a', 'lib/old.dart:5'),
+          route('b', '/b', 'lib/new.dart:3'),
+        ],
+        [record('b', 'b', '/b', 'lib/old.dart:5')],
+      );
+
+      expect(report.problems, hasLength(1));
+      expect(report.problems.single, contains('does not declare this record'));
+      expect(report.problems.single, contains('`lib/new.dart:3`'));
+      expect(report.warnings, isEmpty);
+    });
+
+    test('accepts shells cited in file order', () {
+      write('lib/router.dart', twoShells);
+
+      final report = check(
+        [shellAt('lib/router.dart:3'), shellAt('lib/router.dart:5')],
+        [
+          shell('root', 'lib/router.dart:3'),
+          shell('tabs', 'lib/router.dart:5'),
+        ],
+      );
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('accepts a shifted shell line and warns about the current one', () {
+      write('lib/router.dart', twoShells);
+
+      final report = check(
+        [shellAt('lib/router.dart:3'), shellAt('lib/router.dart:5')],
+        [
+          shell('root', 'lib/router.dart:4'),
+          shell('tabs', 'lib/router.dart:6'),
+        ],
+      );
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, hasLength(2));
+      expect(report.warnings.first, contains('is now at `lib/router.dart:3`'));
+      expect(report.warnings.last, contains('is now at `lib/router.dart:5`'));
+    });
+
+    test('reports a shell whose file declares no ShellRoute', () {
+      write('lib/router.dart', twoRoutes);
+
+      final report = check(
+        [route('a', '/a', 'lib/router.dart:3')],
+        [shell('root', 'lib/router.dart:3')],
+      );
+
+      expect(report.problems, hasLength(1));
+      expect(report.problems.single, contains('holds 0 ShellRoutes'));
     });
   });
 
