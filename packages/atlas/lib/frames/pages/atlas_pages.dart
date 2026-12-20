@@ -86,7 +86,6 @@ import 'package:atlas/frames/pages/tools_bip85_frame.dart';
 import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
 import 'package:atlas/frames/pages/tools_labels_frame.dart';
 import 'package:atlas/frames/pages/tools_map_frame.dart';
-import 'package:atlas/frames/pages/tools_price_history_frame.dart';
 import 'package:atlas/frames/pages/tools_views_frame.dart';
 import 'package:atlas/frames/pages/transaction_history_frame.dart';
 import 'package:atlas/frames/pages/wallet_detail_frame.dart';
@@ -216,7 +215,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'tools-fee-source': (entry) => ToolsFeeSourceFrame(entry: entry),
   'tools-labels': (entry) => ToolsLabelsFrame(entry: entry),
   'tools-map': (entry) => ToolsMapFrame(entry: entry),
-  'tools-price-history': (entry) => ToolsPriceHistoryFrame(entry: entry),
   'tools-views': (entry) => ToolsViewsFrame(entry: entry),
   'start-onboarding': (entry) => OnboardingStartFrame(entry: entry),
   'start-physical-recovery': (entry) =>

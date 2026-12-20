@@ -252,7 +252,6 @@ class AppRouter {
   }
 
   static List<RouteBase> settingsChildren({
-    required List<RouteBase> priceRoutes,
     required ShortcutsCubit Function() shortcuts,
     required ShortcutsCubit Function() exchangeShortcuts,
     required List<RouteBase> exchangeSettingsRoutes,
@@ -264,7 +263,6 @@ class AppRouter {
     List<RouteBase> addressRoutes = const [],
     RouteBase? seedViewRoute,
   }) => [
-    ...priceRoutes,
     GoRoute(
       name: SettingsRoute.shortcuts.routeName,
       path: SettingsRoute.shortcuts.path,
@@ -585,7 +583,6 @@ class AppRouter {
                   : null,
             ).route,
           ],
-          priceRoutes: locator<BitcoinPriceFeature>().routes,
           walletRoutes: [
             SettingsFeature.walletDetails(
               inventory: locator<SecretsInventory>(),

@@ -10,19 +10,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PriceChartWidget extends StatelessWidget {
-  const PriceChartWidget({
-    super.key,
-    this.foregroundColor,
-    this.selectionColor,
-  });
-
-  final Color? foregroundColor;
-  final Color? selectionColor;
+  const PriceChartWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final foreground = foregroundColor ?? context.bull.onPrimary;
-    final selection = selectionColor ?? context.bull.onTertiary;
+    final foreground = context.bull.onPrimary;
+    final selection = context.bull.onTertiary;
     return BlocListener<BitcoinPriceBloc, BitcoinPriceState>(
       listenWhen: (p, c) => p.failure != c.failure && c.failure != null,
       listener: (context, state) {
@@ -99,7 +92,7 @@ class PriceChartWidget extends StatelessWidget {
                 rates.length - 1,
               );
           // The header reads the selected point; slider semantics also reads its neighbors.
-          return PriceHistoryPage.chartContent(
+          return PriceChartContent(
             points: [
               for (var i = 0; i < rates.length; i++)
                 (

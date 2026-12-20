@@ -638,7 +638,6 @@ void main() {
             .isError,
         false,
       );
-      expect(router.namedLocation('priceHistory'), '/settings/price-history');
       expect(router.namedLocation('swapSettings'), '/swap-settings');
       expect(
         router.namedLocation('autoswapSettings'),

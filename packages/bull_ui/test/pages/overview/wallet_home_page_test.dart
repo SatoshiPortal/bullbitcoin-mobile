@@ -449,8 +449,8 @@ void main() {
             isLoading: false,
             hideAmounts: false,
             showChart: true,
-            chart: PriceHistoryPage.chartContent(
-              points: [
+            chart: PriceChartContent(
+              points: const [
                 (price: 100, label: '', date: ''),
                 (price: 120, label: '', date: 'Dec 2'),
                 (price: 130, label: '130.00', date: 'Dec 3'),

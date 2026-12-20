@@ -1,4 +1,4 @@
-part of 'price_history_page.dart';
+part of 'price_chart_content.dart';
 
 class _PriceDisplay extends StatelessWidget {
   const _PriceDisplay({

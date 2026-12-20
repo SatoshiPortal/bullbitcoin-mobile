@@ -171,10 +171,8 @@ void main() {
     }) async {
       await pump(
         tester,
-        PriceHistoryPage(
-          title: 'Price history',
-          onBack: () {},
-          chart: PriceHistoryPage.chartContent(
+        Scaffold(
+          body: PriceChartContent(
             points: [
               (price: 100, label: '100.00', date: 'Dec 1'),
               (price: middlePrice, label: 'Middle', date: 'Dec 2'),
@@ -226,10 +224,8 @@ void main() {
     final selected = <int>[];
     await pump(
       tester,
-      PriceHistoryPage(
-        title: 'Price history',
-        onBack: () {},
-        chart: PriceHistoryPage.chartContent(
+      Scaffold(
+        body: PriceChartContent(
           points: const [
             (price: 120000, label: '120,000.00', date: 'Dec 1'),
             (price: 130000, label: '130,000.00', date: 'Dec 2'),
