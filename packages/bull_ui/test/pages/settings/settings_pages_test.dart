@@ -97,6 +97,7 @@ void main() {
     await _pump(
       tester,
       SettingsSearchPage(
+        title: 'Settings',
         hint: 'Search settings',
         startTyping: 'Start typing',
         noResults: 'No settings found',
@@ -187,7 +188,17 @@ void main() {
         onAdvanced: () => advanced = true,
       ),
     );
-    expect(find.bySemanticsLabel('Send'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(BullSwitch)),
+      isSemantics(
+        label: 'Send',
+        hasToggledState: true,
+        isToggled: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
     await tester.tap(find.byType(BullSwitch));
     await tester.tap(find.text('Advanced Payjoin Settings'));
     expect((next, advanced), (false, true));
@@ -267,8 +278,6 @@ void main() {
         tester,
         NetworkSettingsPage(
           title: 'Service Status',
-          refreshLabel: 'Refresh service status',
-          onRefresh: () => refreshed = true,
           body: ServiceStatusBody(
             onRefresh: () async => refreshed = true,
             items: const [
@@ -283,10 +292,7 @@ void main() {
       );
       expect(find.bySemanticsLabel('Offline'), findsOneWidget);
       await _checkTargets(tester);
-      final indicator = tester.state<BullRefreshIndicatorState>(
-        find.byType(BullRefreshIndicator),
-      );
-      indicator.requestRefresh();
+      await tester.drag(find.byType(ServiceStatusBody), const Offset(0, 300));
       await tester.pumpAndSettle();
       expect(refreshed, isTrue);
     },
@@ -414,8 +420,6 @@ void main() {
         await pumpThemed(
           NetworkSettingsPage(
             title: 'Service Status',
-            refreshLabel: 'Refresh',
-            onRefresh: () {},
             body: ServiceStatusBody(
               onRefresh: () async {},
               items: const [
@@ -444,8 +448,6 @@ void main() {
         await pumpThemed(
           NetworkSettingsPage(
             title: 'Electrum Server',
-            refreshLabel: 'Refresh',
-            onRefresh: () {},
             busy: false,
             bottom: NetworkServerBottomBar(
               button: NetworkAddServerButton(
@@ -585,8 +587,6 @@ void main() {
                   .copyWith(textScaler: const TextScaler.linear(2.0)),
               child: NetworkSettingsPage(
                 title: 'Service Status',
-                refreshLabel: 'Refresh',
-                onRefresh: () {},
                 body: ServiceStatusBody(
                   onRefresh: () async {},
                   items: const [
@@ -633,8 +633,6 @@ void main() {
       tester,
       const NetworkSettingsPage(
         title: 'Mempool Server',
-        refreshLabel: 'Refresh servers',
-        onRefresh: null,
         body: MempoolServerListContent(
           inUseTitle: 'In use',
           intro: 'Used for fee estimates.',

@@ -67,8 +67,6 @@ void main() {
         wrapWithTheme(
           NetworkSettingsPage(
             title: 'Servers',
-            refreshLabel: 'Refresh servers',
-            onRefresh: null,
             busy: true,
             body: BullPullableBody(
               onRefresh: () => work.future,
