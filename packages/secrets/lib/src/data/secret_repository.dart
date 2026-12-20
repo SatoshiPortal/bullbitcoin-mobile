@@ -282,7 +282,7 @@ class SecretRepository {
         ),
       );
       final id = Deriver.fingerprint.fingerprint(seed);
-      final stored = await _source.fetchSecret(id);
+      final stored = await _source.fetchSecretForLookup(id);
       if (stored == null) return null;
       final existing = await _readOffIsolate(() => _seedOf(stored));
       if (seed.length != existing.length) return null;
