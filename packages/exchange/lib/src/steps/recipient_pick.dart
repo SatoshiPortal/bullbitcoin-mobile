@@ -511,8 +511,8 @@ final class RecipientPickSave extends RecipientPickEffect {
   int get hashCode => Object.hash(RecipientPickSave, attempt);
 }
 
-/// Look for a saved recipient with the account of [details] (same rail and
-/// identity); answer [RecipientPickFound].
+/// Look for a saved recipient matching [details] (same rail and account
+/// details) after an uncertain save; answer [RecipientPickFound].
 final class RecipientPickFind extends RecipientPickEffect {
   final RecipientDetails details;
   final int attempt;
