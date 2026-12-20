@@ -35,7 +35,6 @@
   "recoverbullGoogleDriveDeleteVaultTitle": "Poista holvi",
   "recoverbullGoogleDriveCancelButton": "Peruuta",
   "recoverbullSelectCustomLocationProvider": "Mukautettu sijainti",
-  "recoverbullTorNotStarted": "Tor ei ole käynnissä",
   "recoverbullFailed": "Epäonnistui",
   "recoverbullConnectionFailed": "Yhteys epäonnistui",
   "backupWalletHowToDecideVaultCustomRecommendation": "Mukautettu sijainti: ",
@@ -50,24 +49,10 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "Salasanat eivät täsmää",
   "recoverbullErrorDecryptFailed": "Holvin purku epäonnistui",
-  "recoverbullGoogleDriveErrorExportFailed": "Holvin vienti Google Drivesta epäonnistui",
   "recoverbullTestSuccessDescription": "Pystyt palauttamaan pääsyn kadonneeseen Bitcoin-lompakkoon",
   "recoverbullPasswordRequired": "Salasana on pakollinen",
-  "durationSeconds": "{seconds} sekuntia",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Holvin luominen epäonnistui, ongelma voi olla tiedostossa tai avaimessa",
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull-varmuuskopiotiedosto ei ole kelvollinen",
-  "recoverbullErrorFetchKeyFailed": "Holviavaimen hakeminen palvelimelta epäonnistui",
   "recoverbullEnterToView": "Syötä {inputType} nähdäksesi holviavaimesi.",
   "@recoverbullEnterToView": {
     "placeholders": {
@@ -91,15 +76,11 @@
     }
   },
   "backupWalletHowToDecideVaultCloudSecurity": "Pilvipalveluntarjoajilla, kuten Googlella tai Applella, ei ole pääsyä Bitcoineihisi, koska salausavain on liian vahva. He voivat saada pääsyn vain epätodennäköisessä tilanteessa, jossa he tekevät yhteistyötä avainpalvelimen kanssa (verkkopalvelu, joka tallentaa salausavaimen). Jos avainpalvelin koskaan hakkeroidaan, Bitcoinesi voivat olla vaarassa Google- tai Apple-pilvessä.",
-  "recoverbullErrorVaultNotSet": "Holvi ei ole asetettu",
   "recoverbullTorCantStart": "Tor ei saanut yhteyttä juuri nyt. Yritä uudelleen.",
   "recoverbullDecryptVault": "Pura holvi",
-  "recoverbullErrorSelectVault": "Holvin valinta epäonnistui",
   "recoverbullSettingsUrlMustBeOnion": "URL-osoitteen on päätyttävä .onion",
   "recoverbullServerConfirmTitle": "Holvin palautuspalvelin",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Testi suoritettu onnistuneesti!",
-  "recoverbullGoogleDriveErrorFetchFailed": "Holvien hakeminen Google Drivesta epäonnistui",
   "recoverbullSettingsEdit": "Muokkaa",
   "recoverbullPIN": "PIN",
   "recoverbullSettingsUrlInvalid": "URL ei ole kelvollinen",
@@ -113,42 +94,22 @@
   "recoverbullServerUrlLabel": "Palvelimen URL:",
   "recoverbullTorNetwork": "Tor-verkko",
   "recoverbullSettingsTitle": "RecoverBull-asetukset",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull-palvelin",
   "recoverbullTorOffline": "Internet-yhteyttä ei näytä olevan.",
   "recoverbullServerUsingDefault": "Käytetään oletuspalvelinta",
   "recoverbullTestBackupDescription": "Testataan nyt varmuuskopiosi varmistaaksemme, että kaikki tehtiin oikein.",
-  "recoverbullErrorPasswordNotSet": "Salasanaa ei ole asetettu",
   "recoverbullEncryptedVaultCreated": "Salattu holvi luotu!",
-  "recoverbullErrorRateLimited": "Kutsuja rajoitettu. Yritä uudelleen {retryIn} kuluttua",
-  "@recoverbullErrorRateLimited": {
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullEnterVaultKeyInstead": "Syötä sen sijaan holviavain",
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "Lue lisää RecoverBullista",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Holvin poistaminen Google Drivesta epäonnistui",
   "recoverbullConfirm": "Vahvista",
   "recoverbullWaiting": "Odotetaan",
   "backupWalletHowToDecideVaultMoreInfo": "Lisätietoja osoitteessa recoverbull.com.",
   "recoverbullVaultSelected": "Holvi valittu",
   "recoverbullSettingsCancel": "Peruuta",
   "backupWalletHowToDecideVaultCloudRecommendation": "Google tai Apple -pilvi: ",
-  "durationMinute": "{minutes} minuutti",
-  "@durationMinute": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Yhdistetty",
   "recoverbullGoogleDriveDeleteButton": "Poista",
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Holviavain",
   "recoverbullErrorConnectionFailed": "Yhteyden muodostaminen kohdeavainpalvelimeen epäonnistui. Yritä myöhemmin uudelleen!",
   "recoverbullSelectTakeYourTime": "Varaa aikaa",
@@ -183,74 +144,11 @@
   },
   "recoverbullSelectAppleIcloud": "Apple iCloud",
   "recoverbullServerUnreachableTorOk": "Tor toimii, mutta varmuuskopiopalvelin ei vastannut. Heti ensimmäisen käynnistyksen jälkeen tämä voi kestää hetken.",
-  "durationMinutes": "{minutes} minuuttia",
-  "@durationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Yhdistetään",
   "recoverbullRetry": "Yritä uudelleen",
-  "recoverbullConnectedTorCheckingServer": "Tor-verkkoyhteys avainpalvelimeen avautuu.\nTämä voi kestää jopa minuutin.",
   "recoverbullConnectingTor": "Tor-verkkoyhteys avainpalvelimeen avautuu.\nTämä voi kestää jopa minuutin.",
-  "recoverbullMonitoringDisableCancel": "Peruuta",
-  "recoverbullMonitoringServerUnsupported": "Tämä palvelin ei tue yritysten seurantaa. Voit edelleen varmuuskopioida ja palauttaa holveja.",
-  "recoverbullTemporaryStorageNotice": "Asetuksia ja varmuuskopioiden tarkistusta ei voi tallentaa nyt. Voit silti hyväksyä palvelimen ja palauttaa holvin.",
-  "recoverbullVaultRecoveryTitle": "RecoverBull-holvin palautus",
-  "recoverbullGoogleDriveErrorDisplay": "Virhe: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Puuttuvia bittejä Tor-vastauksesta. Yritä uudelleen, mutta jos ongelma jatkuu, se on joillain laitteilla tunnettu Tor-ongelma.",
-  "recoverbullErrorUnexpected": "Odottamaton virhe, katso lokit",
   "recoverbullUnexpectedError": "Odottamaton virhe",
-  "recoverbullErrorVaultCreatedKeyNotStored": "Epäonnistui: Holvitiedosto luotu mutta avainta ei tallennettu palvelimelle",
-  "recoverbullGoogleDriveErrorGeneric": "Tapahtui virhe. Yritä uudelleen.",
-  "recoverbullGoogleDriveErrorSelectFailed": "Holvin valinta Google Drivesta epäonnistui",
-  "recoverbullSelectRecoverWallet": "Palauta lompakko",
-  "recoverbullSelectVaultSelected": "Holvi valittu",
-  "recoverbullSelectCustomLocation": "Mukautettu sijainti",
-  "recoverbullSelectDriveBackups": "Drive-varmuuskopiot",
-  "recoverbullSelectVaultImportSuccess": "Holvisi tuotiin onnistuneesti",
-  "recoverbullSelectEnterBackupKeyManually": "Syötä varmuuskopioavain manuaalisesti >>",
-  "recoverbullSelectDecryptVault": "Pura holvi",
-  "recoverbullSelectNoBackupsFound": "Varmuuskopioita ei löytynyt",
-  "recoverbullSelectErrorPrefix": "Virhe:",
-  "recoverbullSelectFetchDriveFilesError": "Kaikkien Drive-varmuuskopioiden haku epäonnistui",
-  "recoverbullSelectFileNotSelectedError": "Tiedostoa ei valittu",
-  "recoverbullSelectCustomLocationError": "Tiedoston valinta mukautetusta sijainnista epäonnistui",
-  "recoverbullRecoveryTitle": "RecoverBull-holvin palautus",
-  "recoverbullRecoveryLoadingMessage": "Etsitään saldoa ja transaktioita…",
-  "recoverbullRecoveryBalanceLabel": "Saldo: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullRecoveryTransactionsLabel": "Transaktioita: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryContinueButton": "Jatka",
-  "recoverbullRecoveryErrorWalletExists": "Tämä lompakko on jo olemassa.",
-  "recoverbullRecoveryErrorWalletMismatch": "Toinen oletuslompakko on jo olemassa. Voit asettaa vain yhden oletuslompakon.",
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Paikallisen varmuuskopioavaimen johtaminen epäonnistui.",
-  "recoverbullRecoveryErrorVaultCorrupted": "Valittu varmuuskopiotiedosto on vioittunut.",
-  "recoverbullRecoveryErrorMissingDerivationPath": "Varmuuskopiotiedostosta puuttuu derivointipolku.",
   "recoverbullErrorRejected": "Avainpalvelin hylkäsi pyynnön",
-  "recoverbullErrorServiceUnavailable": "Palvelu ei ole käytettävissä. Tarkista yhteytesi.",
   "recoverbullErrorInvalidVaultFile": "Virheellinen holvitiedosto.",
   "backupKeyWarningMessage": "Varoitus: Ole varovainen, mihin tallennat varmuuskopioavaimen.",
   "backupKeySeparationWarning": "On elintärkeää, ettet tallenna varmuuskopioavainta samaan paikkaan kuin varmuuskopiotiedostoa. Säilytä ne aina eri laitteilla tai eri pilvipalveluissa.",
@@ -334,45 +232,10 @@
   "recoverbullDriveRestoreSkipped": "Avaa Metatietojen varmuuskopiointi ja etsi vastaava kopio valitsemalla Palauta.",
   "recoverbullDriveRestoreWalletDetail": "Lompakkosi on palautettu salatusta holvistasi.",
   "recoverbullDriveBackupChangeNotApplied": "Metatietojen varmuuskopioinnin muutosta ei otettu käyttöön",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Varmuuskopiointipalvelu on kuormittunut",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Varmuuskopioiden seuranta ei ole käytettävissä",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Palvelin rajoitti tilapäisesti pääsyä liian monen epäonnistuneen yrityksen jälkeen. Jos tunnistat ne, odota ja yritä uudelleen; muuten siirrä varat uuteen lompakkoon uudella siemenlauseella, turvaa kaikki varmuuskopiokappaleet ja ota yhteyttä tukeen. Älä koskaan paljasta salaisuutta.",
-  "durationSecond": "{seconds} sekunti",
-  "recoverbullProviderSaveFailed": "Palautusavaimesi on tallennettu, mutta holvitiedostoa ei voitu tallentaa. Yritä tallentaa se uudelleen.",
   "recoverbullTorTimedOut": "Tor ei saanut yhteyttä ajoissa. Verkko saattaa estää Torin tai olla liian hidas.",
   "recoverbullTorStorage": "Tor ei käynnistynyt tässä laitteessa, eikä kyse ole verkko-ongelmasta. Käynnistä Bull uudelleen ja yritä taas.",
-  "recoverbullErrorServiceBusy": "Palvelu on varattu. Yritä myöhemmin uudelleen.",
-  "recoverbullErrorServiceBusyRetryIn": "Palvelu on varattu. Yritä uudelleen {retryIn} kuluttua.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Palvelin ilmoittaa useammista varmuuskopiointiyrityksistä kuin tämä puhelin tai sovellus odotti. Uudelleenasennus, toinen puhelin tai laite, tai oma palautuksesi muualla voi selittää tämän. Jos tunnistat sen, kiireellisiä toimia ei tarvita; muuten pidä sitä mahdollisena tietomurtona ja avaa tiedot.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Varmuuskopiointipalvelu lähestyy tunnisteiden enimmäismäärää. Yritä myöhemmin uudelleen.",
-  "recoverbullReconnecting": "Yhdistetään uudelleen",
-  "recoverbullElapsedSinceStart": "Yrityksen alusta kulunut: {duration}",
-  "recoverbullWaitingForTor": "Odotetaan Tor-yhteyttä",
-  "recoverbullChecking": "Tarkistetaan",
-  "recoverbullReachable": "Tavoitettavissa",
-  "recoverbullUnreachable": "Ei tavoitettavissa",
   "recoverbullMonitoringTitle": "Varmuuskopioiden seuranta",
-  "recoverbullMonitoringEnabled": "Seuraa varmuuskopioita",
-  "recoverbullMonitoringCount": "Seurattuja varmuuskopioita: {count}",
-  "recoverbullMonitoringLastCheck": "Viimeisin onnistunut tarkistus: {date}",
-  "recoverbullMonitoringUncovered": "Yhtään varmuuskopiota ei ole tällä hetkellä katettu.",
-  "recoverbullMonitoringExplanation": "RecoverBull käyttää yhtä yleistä yrityspyyntöä ja suodattaa seuraamasi varmuuskopiot paikallisesti.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Tämä holvi ei kuulu tähän lompakkoon.",
-  "recoverbullMonitoringDisableTitle": "Poistetaanko varmuuskopioiden seuranta käytöstä?",
-  "recoverbullMonitoringDisableWarning": "Seuratut varmuuskopiot unohdetaan. Seurannan uudelleen käyttöönotto ei palauta niitä.",
-  "recoverbullMonitoringDisableConfirm": "Poista käytöstä",
-  "recoverbullAttemptAlertDetailsTitle": "Varmuuskopioiden seurannan tiedot",
-  "recoverbullAttemptAlertReference": "Varmuuskopion viite: {reference}",
-  "recoverbullAttemptAlertAttempts": "Yritykset: {observed} / odotettu: {expected}",
-  "recoverbullAttemptAlertWindow": "Aikaikkuna alkoi: {date}",
-  "recoverbullAttemptAlertAction": "Jos tunnistat nämä yritykset, kiireellisiä toimia ei tarvita. Jos et, pidä tätä mahdollisena tietomurtona: siirrä varat uuteen lompakkoon uudella siemenlauseella, turvaa kaikki varmuuskopiokappaleet ja ota yhteyttä tukeen.",
-  "recoverbullAttemptAlertLockoutGuidance": "Jos tunnistat epäonnistuneet yritykset, odota rajoituksen päättymistä ja yritä uudelleen. Jos et, harkitse siirtämistä: siirrä varat uuteen lompakkoon uudella siemenlauseella, turvaa kaikki varmuuskopiokappaleet ja ota yhteyttä tukeen. Älä koskaan paljasta siementäsi, siemenlausettasi, salasanaa, PIN-koodia tai avainmateriaalia.",
-  "recoverbullAttemptAlertInformational": "Tämä ilmoitus on tiedoksi eikä itsessään osoita tietoturvahäiriötä. Älä koskaan paljasta siementäsi, siemenlausettasi, salasanaa, PIN-koodia tai avainmateriaalia.",
-  "recoverbullErrorTorConnection": "Verkkoyhteyttä ei voitu muodostaa. Yritä uudelleen.",
-  "recoverbullErrorOnionUnavailable": "Avainpalvelinta ei tavoitettu. Yritä myöhemmin uudelleen.",
-  "recoverbullErrorServiceRefused": "Avainpalvelin hylkäsi yhteyden. Yritä myöhemmin uudelleen.",
-  "recoverbullErrorConnectionBudget": "Avainpalvelin vastasi liian hitaasti. Yritä uudelleen.",
-  "recoverbullErrorConnectionUnknown": "Avainpalvelinta ei tavoitettu. Yritä uudelleen.",
   "recoverbullServerCircuitTimeout": "Tor ei saavuttanut varmuuskopiopalvelinta ajoissa.",
   "recoverbullServerTorNetworkUnreachable": "Tor ei saanut rakennettua reittiä verkkonsa kautta.",
   "recoverbullServerOnionUnreachable": "Tor ei löytänyt varmuuskopiopalvelinta. Se voi olla offline tai reitti sinne epäonnistui.",

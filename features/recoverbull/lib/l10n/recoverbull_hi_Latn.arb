@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor shuru nahi hua",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "Fail",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "Passwords match nahi karte",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "Google Drive se vault export karne mein dikkat aayi",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "Aap khoye hue Bitcoin wallet ka access wapas pa sakte ho",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,28 +127,6 @@
   "recoverbullPasswordRequired": "Password zaroori hai",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} second",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Vault creation fail hua, file ya key mein koi dikkat hai",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull backup file valid nahi hai",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "Server se vault key fetch karne mein dikkat aayi",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "Vault key dekhne ke liye apna {inputType} daalo.",
   "@recoverbullEnterToView": {
@@ -199,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "Vault set nahi hai",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "Tor abhi connect nahi ho paaya. Kripya dobara koshish karein.",
   "recoverbullDecryptVault": "Vault decrypt karo",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "Vault select karne mein dikkat aayi",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "URL .onion se khatam hona chahiye",
   "recoverbullServerConfirmTitle": "Vault Recovery Server",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Test kamyabi se poora hua!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "Google Drive se vaults fetch karne mein dikkat aayi",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "Edit Karo",
   "recoverbullPIN": "PIN",
@@ -260,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "RecoverBull Settings",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -271,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "Password set nahi hai",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "Encrypted Vault ban gaya!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "Rate limit aa gayi. {retryIn} mein phir try karo",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "Vault key manually daalo",
   "@recoverbullEnterVaultKeyInstead": {
@@ -294,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "RecoverBull ke baare mein aur jaano",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive se vault delete karne mein dikkat aayi",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "Confirm Karo",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -319,15 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} minute",
-  "@durationMinute": {
-    "description": "Duration format for singular minute",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Connected",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -336,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Vault Key",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -395,15 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "Tor chal raha hai, lekin backup server ne jawab nahi diya. Pehli baar shuru karne ke turant baad ismein thoda samay lag sakta hai.",
-  "durationMinutes": "{minutes} minute",
-  "@durationMinutes": {
-    "description": "Duration format for plural minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Connect Ho Raha Hai",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -412,158 +331,17 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "Tor ke zariye Key Server se connect ho raha hai.\nIsmein ek minute lag sakta hai.",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "Tor ke zariye Key Server se connect ho raha hai.\nIsmein ek minute lag sakta hai.",
-  "recoverbullMonitoringServerUnsupported": "Yeh server prayason ki nigrani ka samarthan nahin karta. Aap ab bhi vault ka backup le sakte hain aur unhein punarsthapit kar sakte hain.",
-  "recoverbullTemporaryStorageNotice": "Abhi settings aur backup satyapan saheje nahin ja sakte. Aap ab bhi server ko manzoori dekar vault ko punarsthapit kar sakte hain.",
-  "recoverbullVaultRecoveryTitle": "RecoverBull vault recovery",
-  "@recoverbullVaultRecoveryTitle": {
-    "description": "Title for recoverbull vault recovery screen"
-  },
-  "recoverbullGoogleDriveErrorDisplay": "Error: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
-  },
-  "recoverbullErrorMissingBytes": "Tor response mein bytes missing hain. Phir try karo. Agar problem bani rahe, toh kuch devices mein Tor ke saath yeh problem hoti hai.",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullErrorUnexpected": "Anayaas error, logs dekhein",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
   },
   "recoverbullUnexpectedError": "Anayaas error",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullErrorVaultCreatedKeyNotStored": "Fail: Vault file ban gayi par key server mein store nahi hui",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "Koi error aaya. Phir se try karo.",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "Google Drive se vault select karne mein dikkat aayi",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
-  },
-  "recoverbullSelectRecoverWallet": "Wallet Recover Karo",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullSelectVaultSelected": "Vault Select Ho Gaya",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectCustomLocation": "Custom Location",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullSelectDriveBackups": "Drive Backups",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
-  "recoverbullSelectVaultImportSuccess": "Aapka vault kamyabi se import hua",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "Backup key manually daalo >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullSelectDecryptVault": "Vault decrypt karo",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
-  },
-  "recoverbullSelectNoBackupsFound": "Koi backup nahi mila",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
-  "recoverbullSelectErrorPrefix": "Error:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullSelectFetchDriveFilesError": "Saare drive backups fetch karne mein dikkat aayi",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullSelectFileNotSelectedError": "File select nahi ki",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullSelectCustomLocationError": "Custom location se file select karne mein dikkat aayi",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullRecoveryTitle": "RecoverBull vault recovery",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryLoadingMessage": "Balance aur transactions dhoondh rahe hain…",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullRecoveryBalanceLabel": "Balance: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullRecoveryTransactionsLabel": "Transactions: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryContinueButton": "Aage Badho",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
-  },
-  "recoverbullRecoveryErrorWalletExists": "Yeh wallet pehle se maujood hai.",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "Ek alag default wallet pehle se maujood hai. Sirf ek hi default wallet ho sakta hai.",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Local backup key derivation fail hua.",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "Select ki gayi backup file kharab hai.",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "Backup file mein derivation path nahi hai.",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
   "recoverbullErrorRejected": "Key Server ne reject kiya",
   "@recoverbullErrorRejected": {
     "description": "Error message when request is rejected by the key server"
-  },
-  "recoverbullErrorServiceUnavailable": "Service unavailable hai. Apna connection check karo.",
-  "@recoverbullErrorServiceUnavailable": {
-    "description": "Error message when key server service is unavailable"
   },
   "recoverbullErrorInvalidVaultFile": "Invalid vault file.",
   "@recoverbullErrorInvalidVaultFile": {
@@ -651,46 +429,10 @@
   "recoverbullDriveRestoreSkipped": "Matching copy dhoondhne ke liye Metadata backup kholein aur Restore chunein.",
   "recoverbullDriveRestoreWalletDetail": "Aapka wallet aapke encrypted vault se restore ho gaya hai.",
   "recoverbullDriveBackupChangeNotApplied": "Metadata backup ka badlav lagu nahi hua",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Backup service par load hai",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Backup monitoring available nahi hai",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Bahut zyada failed attempts ke baad server ne temporarily access limit kar diya hai. Agar aap unhe pehchante hain, to wait karein aur phir try karein; warna naye mnemonic wale naye wallet mein funds move karein, backup ki har copy secure rakhein aur support se contact karein. Koi bhi secret kabhi reveal na karein.",
-  "durationSecond": "{seconds} second",
-  "recoverbullProviderSaveFailed": "Aapki recovery key save ho gayi, lekin Vault file save nahi ho saki. Ise phir se save karne ki koshish karein.",
   "recoverbullTorTimedOut": "Tor ne time par connection poora nahi kiya. Ho sakta hai network Tor ko block kar raha ho, ya bahut slow ho.",
   "recoverbullTorStorage": "Is device par Tor start nahi ho saka, aur yeh network problem nahi hai. Bull restart karein aur phir se try karein.",
-  "recoverbullErrorServiceBusy": "Service busy hai. Kripya baad mein phir se try karein.",
-  "recoverbullErrorServiceBusyRetryIn": "Service busy hai. Kripya {retryIn} mein phir se try karein.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Server is phone ya app ki expectation se zyada backup attempts report kar raha hai. Reinstall, doosra phone ya device, ya kahin aur aapka apna restore iska reason ho sakta hai. Agar aap ise pehchante hain, to koi turant action zaroori nahi; warna ise possible compromise maanein aur details kholein.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Backup service apni identifier capacity ke kareeb pahunch rahi hai. Kripya baad mein phir se try karein.",
-  "recoverbullReconnecting": "Phir se connect ho raha hai",
-  "recoverbullElapsedSinceStart": "Attempt shuru hone se beeta time: {duration}",
-  "recoverbullWaitingForTor": "Tor ka wait",
-  "recoverbullChecking": "Check ho raha hai",
-  "recoverbullReachable": "Reachable",
-  "recoverbullUnreachable": "Unreachable",
   "recoverbullMonitoringTitle": "Backup monitoring",
-  "recoverbullMonitoringEnabled": "Backups monitor karein",
-  "recoverbullMonitoringCount": "Monitor kiye gaye backups: {count}",
-  "recoverbullMonitoringLastCheck": "Aakhri successful check: {date}",
-  "recoverbullMonitoringUncovered": "Abhi koi backup cover nahi hai.",
-  "recoverbullMonitoringExplanation": "RecoverBull ek global attempts request use karta hai aur aapke monitor kiye gaye backups ko locally filter karta hai.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Yeh Vault is wallet ka nahi hai.",
-  "recoverbullMonitoringDisableTitle": "Backup monitoring off karein?",
-  "recoverbullMonitoringDisableWarning": "Aapke monitor kiye gaye backups bhula diye jayenge. Monitoring phir on karne par woh wapas nahi aayenge.",
-  "recoverbullMonitoringDisableCancel": "Cancel",
-  "recoverbullMonitoringDisableConfirm": "Off karein",
-  "recoverbullAttemptAlertDetailsTitle": "Backup monitoring details",
-  "recoverbullAttemptAlertReference": "Backup reference: {reference}",
-  "recoverbullAttemptAlertAttempts": "Attempts: {observed} / expected: {expected}",
-  "recoverbullAttemptAlertWindow": "Window shuru hui: {date}",
-  "recoverbullAttemptAlertAction": "Agar aap in attempts ko pehchante hain, to koi turant action zaroori nahi hai. Agar nahi pehchante, to ise possible compromise maanein: naye mnemonic wale naye wallet mein funds move karein, backup ki har copy secure rakhein aur support se contact karein.",
-  "recoverbullAttemptAlertLockoutGuidance": "Agar aap failed attempts ko pehchante hain, to limit khatam hone tak wait karein aur phir try karein. Agar nahi pehchante, to migration par vichar karein: naye mnemonic wale naye wallet mein funds move karein, backup ki har copy secure rakhein aur support se contact karein. Apna seed, mnemonic, password, PIN ya key material kabhi reveal na karein.",
-  "recoverbullAttemptAlertInformational": "Yeh notification sirf jaankari ke liye hai aur apne aap kisi security incident ka signal nahi deti. Apna seed, mnemonic, password, PIN ya key material kabhi reveal na karein.",
-  "recoverbullErrorTorConnection": "Network connection establish nahi ho saka. Kripya phir se try karein.",
-  "recoverbullErrorOnionUnavailable": "Key server tak nahi pahuncha ja saka. Kripya baad mein phir se try karein.",
-  "recoverbullErrorServiceRefused": "Key server ne connection refuse kar diya. Kripya baad mein phir se try karein.",
-  "recoverbullErrorConnectionBudget": "Key server ne jawab dene mein bahut time liya. Kripya phir se try karein.",
-  "recoverbullErrorConnectionUnknown": "Key server tak nahi pahuncha ja saka. Kripya phir se try karein.",
   "recoverbullServerCircuitTimeout": "Tor time par backup server tak nahi pahuncha.",
   "recoverbullServerTorNetworkUnreachable": "Tor apne network se route nahi bana saka.",
   "recoverbullServerOnionUnreachable": "Tor backup server nahi dhoondh saka. Ho sakta hai woh offline ho, ya us tak ka route fail ho.",
