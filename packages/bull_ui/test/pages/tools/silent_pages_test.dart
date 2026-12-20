@@ -151,26 +151,10 @@ void main() {
     await _pump(
       tester,
       SpSettingsPage(
-        copy: const (
-          title: 'Silent Payments',
-          serversTitle: 'Server settings',
-          serversSubtitle: 'Blindbit and Electrum',
-          minScanTitle: 'Minimum scan amount',
-          autoScanTitle: 'Automatic scanning',
-          scanTitle: 'Scan',
-          headerValidationTitle: 'Header validation',
-          clearTitle: 'Clear scan state',
-          clearSubtitle: 'Keeps payments',
-          consoleTitle: 'Notifications',
-          deleteLabel: 'Delete wallet',
-        ),
-        minScanValue: '500 sats',
-        autoScan: (
-          subtitle: 'Off',
-          enabled: false,
-          onChanged: (value) => autoScan = value,
-        ),
-        headerValidation: (subtitle: 'Valid', tone: BullStatusTone.success),
+        minScanAmountSat: 500,
+        autoScanEnabled: false,
+        onAutoScanChanged: (value) => autoScan = value,
+        headerValidationStatus: SpHeaderValidationDisplay.valid,
         onBack: () {},
         onServers: () => opened.add('servers'),
         onMinScan: () => opened.add('min'),
@@ -188,7 +172,7 @@ void main() {
       'Scan',
       'Header validation',
       'Clear scan state',
-      'Notifications',
+      'Notifications (debug)',
     ]) {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
@@ -196,9 +180,37 @@ void main() {
     expect(opened, ['servers', 'min', 'scan', 'headers', 'clear', 'console']);
     await tester.tap(find.byType(BullSwitch));
     expect(autoScan, isTrue);
-    await tester.ensureVisible(find.text('Delete wallet'));
-    await tester.tap(find.text('Delete wallet'), warnIfMissed: false);
+    await tester.ensureVisible(find.text('Delete Silent Payments wallet'));
+    await tester.tap(
+      find.text('Delete Silent Payments wallet'),
+      warnIfMissed: false,
+    );
     expect(opened, hasLength(6));
+  });
+
+  testWidgets('settings formats Hinglish minimum scan amount with localeName', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SpSettingsPage(
+        minScanAmountSat: 123456,
+        autoScanEnabled: false,
+        onAutoScanChanged: (_) {},
+        headerValidationStatus: SpHeaderValidationDisplay.valid,
+        onBack: () {},
+        onServers: () {},
+        onMinScan: () {},
+        onScan: () {},
+        onHeaderValidation: () {},
+        onClear: () {},
+        onConsole: () {},
+        onDelete: null,
+      ),
+      locale: const Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    );
+    expect(find.textContaining('1,23,456'), findsOneWidget);
+    expect(find.textContaining('123,456'), findsNothing);
   });
 
   _testSemantics('notifications sheet disables an empty clear', (tester) async {

@@ -88,34 +88,6 @@
   "@silentFailureAddressNetworkMismatch": {
     "description": "Silent Payments send failure: SP address network does not match the wallet"
   },
-  "silentScan": "Scan",
-  "@silentScan": {
-    "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
-  },
-  "silentHeaderValidationTitle": "Header validation",
-  "@silentHeaderValidationTitle": {
-    "description": "Silent Payments: header validation screen title"
-  },
-  "silentHeaderValidationReplay": "Checking saved headers",
-  "@silentHeaderValidationReplay": {
-    "description": "Silent Payments: header validation replay phase"
-  },
-  "silentHeaderValidationInitialSync": "Syncing headers",
-  "@silentHeaderValidationInitialSync": {
-    "description": "Silent Payments: header validation initial sync phase"
-  },
-  "silentHeaderValidationValid": "Headers are verified",
-  "@silentHeaderValidationValid": {
-    "description": "Silent Payments: header validation valid state"
-  },
-  "silentHeaderValidationFailed": "Header verification failed",
-  "@silentHeaderValidationFailed": {
-    "description": "Silent Payments: header validation failed state"
-  },
-  "silentHeaderValidationIdle": "Waiting for header validation",
-  "@silentHeaderValidationIdle": {
-    "description": "Silent Payments: header validation idle state"
-  },
   "silentSettingsBackendConfig": "Server settings",
   "@silentSettingsBackendConfig": {
     "description": "Silent Payments: backend config section title"
@@ -147,22 +119,10 @@
   "silentSaveBackendConfigContent": "The wallet will reconnect using the selected servers. Scan progress and receive addresses are kept.",
   "silentMinScanAmount": "Minimum scan amount",
   "silentFailureBackendRollbackFailed": "Could not restore the previous wallet connection. Check the saved server settings before trying again.",
-  "silentMinScanAmountValue": "{amount} sats",
-  "@silentMinScanAmountValue": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "silentMinScanAmountTradeoff": "Lower amounts include smaller payments but can slow scanning. A higher minimum may miss payments below it.",
   "silentMinScanAmountRescan": "To look for earlier payments at a lower minimum, clear scan state and scan from before those payments.",
   "@silentSaveBackendConfigContent": {
     "description": "Silent Payments: save backend config dialog content"
-  },
-  "silentClearScanStateEntry": "Clear scan state",
-  "@silentClearScanStateEntry": {
-    "description": "Silent Payments: clear scan state settings entry"
   },
   "silentClearScanStateTitle": "Clear scan state?",
   "@silentClearScanStateTitle": {
@@ -175,10 +135,6 @@
   "silentClearScanStateSuccess": "Scan state cleared.",
   "@silentClearScanStateSuccess": {
     "description": "Silent Payments: clear scan state success message"
-  },
-  "silentDeleteWalletEntry": "Delete Silent Payments wallet",
-  "@silentDeleteWalletEntry": {
-    "description": "Silent Payments: delete wallet settings entry"
   },
   "silentDeleteWalletTitle": "Delete Silent Payments wallet?",
   "@silentDeleteWalletTitle": {
@@ -216,25 +172,9 @@
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
   },
-  "silentHeaderValidationReconnecting": "Reconnecting",
-  "@silentHeaderValidationReconnecting": {
-    "description": "Shown while a dropped header sync connection is being retried, before it is treated as a real verification failure"
-  },
   "silentScanAutoScanOn": "Automatic scanning is on",
   "@silentScanAutoScanOn": {
     "description": "Shown on the scan screen when the wallet is caught up: further scanning happens on its own, no tap needed"
-  },
-  "silentAutoScanEntry": "Automatic scanning",
-  "@silentAutoScanEntry": {
-    "description": "Settings row with a switch that turns automatic Silent Payments scanning on or off"
-  },
-  "silentAutoScanOffSubtitle": "Off, you start every scan",
-  "@silentAutoScanOffSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is off"
-  },
-  "silentAutoScanOnSubtitle": "On, new blocks are scanned as they arrive",
-  "@silentAutoScanOnSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is on"
   },
   "silentFailureInvalidAddress": "This is not a valid bitcoin or silent payment address.",
   "@silentFailureInvalidAddress": {
@@ -244,10 +184,6 @@
   "@silentFailureBroadcastUncertain": {
     "description": "Silent Payments send failure: the broadcast outcome is unknown, so the user must check before retrying"
   },
-  "silentHeaderValidationInvalidChain": "Electrum server sends a wrong chain",
-  "@silentHeaderValidationInvalidChain": {
-    "description": "SP header card title when the Electrum server serves a chain that contradicts the built-in checkpoint"
-  },
   "silentNetworkName": "Silent Payments",
   "@silentNetworkName": {
     "description": "Transaction details: Silent Payments"
@@ -255,14 +191,6 @@
   "silentDoneButton": "Done",
   "@silentDoneButton": {
     "description": "Silent Payments: closes the server sheet during wallet setup"
-  },
-  "silentServerSettingsSubtitle": "Blindbit and Electrum",
-  "@silentServerSettingsSubtitle": {
-    "description": "Silent Payments settings: subtitle of the Server settings row"
-  },
-  "silentClearScanStateSubtitle": "Keeps payments; rescan from a block you choose",
-  "@silentClearScanStateSubtitle": {
-    "description": "Silent Payments settings: subtitle of the Clear scan state row"
   },
   "silentSatsUnit": "sats",
   "@silentSatsUnit": {
@@ -275,5 +203,9 @@
   "silentSetupTitle": "New Silent Payments wallet",
   "@silentSetupTitle": {
     "description": "Silent Payments: headline of the create wallet screen"
+  },
+  "silentScan": "Scan",
+  "@silentScan": {
+    "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
   }
 }

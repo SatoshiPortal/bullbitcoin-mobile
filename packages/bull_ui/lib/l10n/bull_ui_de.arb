@@ -496,5 +496,15 @@
   "silentElectrumUrlLabel": "Electrum-URL",
   "silentTestingConnection": "Verbindung wird getestet…",
   "silentConnected": "Verbunden",
-  "silentConnectionFailed": "Verbindung fehlgeschlagen"
+  "silentConnectionFailed": "Verbindung fehlgeschlagen",
+  "silentServerSettingsSubtitle": "Blindbit und Electrum",
+  "silentMinScanAmount": "Mindestbetrag für den Scan",
+  "silentMinScanAmountValue": "{amount} Sats",
+  "silentAutoScanEntry": "Automatisches Scannen",
+  "silentAutoScanOnSubtitle": "Ein – neue Blöcke werden beim Eintreffen gescannt",
+  "silentAutoScanOffSubtitle": "Aus – du startest jeden Scan selbst",
+  "silentClearScanStateEntry": "Scanstatus löschen",
+  "silentClearScanStateSubtitle": "Behält die Zahlungen; scannt ab einem Block deiner Wahl neu",
+  "silentNotificationsDebug": "Benachrichtigungen (Debug)",
+  "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen"
 }

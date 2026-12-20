@@ -2375,5 +2375,46 @@
   "silentConnectionFailed": "Connection failed",
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
+  },
+  "silentServerSettingsSubtitle": "Blindbit and Electrum",
+  "@silentServerSettingsSubtitle": {
+    "description": "Silent Payments settings: subtitle of the Server settings row"
+  },
+  "silentMinScanAmount": "Minimum scan amount",
+  "silentMinScanAmountValue": "{amount} sats",
+  "@silentMinScanAmountValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "silentAutoScanEntry": "Automatic scanning",
+  "@silentAutoScanEntry": {
+    "description": "Settings row with a switch that turns automatic Silent Payments scanning on or off"
+  },
+  "silentAutoScanOnSubtitle": "On, new blocks are scanned as they arrive",
+  "@silentAutoScanOnSubtitle": {
+    "description": "Subtitle on the automatic scanning row when the switch is on"
+  },
+  "silentAutoScanOffSubtitle": "Off, you start every scan",
+  "@silentAutoScanOffSubtitle": {
+    "description": "Subtitle on the automatic scanning row when the switch is off"
+  },
+  "silentClearScanStateEntry": "Clear scan state",
+  "@silentClearScanStateEntry": {
+    "description": "Silent Payments: clear scan state settings entry"
+  },
+  "silentClearScanStateSubtitle": "Keeps payments; rescan from a block you choose",
+  "@silentClearScanStateSubtitle": {
+    "description": "Silent Payments settings: subtitle of the Clear scan state row"
+  },
+  "silentNotificationsDebug": "Notifications (debug)",
+  "@silentNotificationsDebug": {
+    "description": "Silent Payments: notifications debug console title"
+  },
+  "silentDeleteWalletEntry": "Delete Silent Payments wallet",
+  "@silentDeleteWalletEntry": {
+    "description": "Silent Payments: delete wallet settings entry"
   }
 }

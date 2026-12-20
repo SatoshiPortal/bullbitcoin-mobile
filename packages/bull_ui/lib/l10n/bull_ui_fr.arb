@@ -594,5 +594,15 @@
   "silentElectrumUrlLabel": "URL d’Electrum",
   "silentTestingConnection": "Test de la connexion…",
   "silentConnected": "Connecté",
-  "silentConnectionFailed": "Échec de la connexion"
+  "silentConnectionFailed": "Échec de la connexion",
+  "silentServerSettingsSubtitle": "Blindbit et Electrum",
+  "silentMinScanAmount": "Montant minimal à détecter",
+  "silentMinScanAmountValue": "{amount} sats",
+  "silentAutoScanEntry": "Analyse automatique",
+  "silentAutoScanOnSubtitle": "Activée. Les nouveaux blocs sont analysés à leur arrivée.",
+  "silentAutoScanOffSubtitle": "Désactivée. Vous lancez chaque analyse.",
+  "silentClearScanStateEntry": "Réinitialiser l’analyse",
+  "silentClearScanStateSubtitle": "Conserve les paiements ; nouvelle analyse depuis le bloc de votre choix",
+  "silentNotificationsDebug": "Notifications (débogage)",
+  "silentDeleteWalletEntry": "Supprimer le portefeuille Silent Payments"
 }

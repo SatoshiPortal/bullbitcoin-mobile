@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 const spDemoBlindbit = 'https://blindbit.example.invalid';
 const spDemoElectrum = 'ssl://electrum.example.invalid:50002';
 
-// Silent's mainnet activation minimum, and the same calendar offsets as
-// scan_start_ticks.dart (144 blocks per day).
+// Silent's mainnet activation minimum, and fixed heights for the Atlas.
 const spDemoMinBirthday = 709632;
 const spDemoTip = 970000;
 const spDemoBlocksBehind = 48;
-const spDemoLastScanned = spDemoTip - spDemoBlocksBehind;
-const spDemoScanAge = Duration(minutes: spDemoBlocksBehind * 10);
+const spDemoLastScanned = 969952;
+const spDemoScanAge = Duration(minutes: 480);
 
 // Public demo strings only, with intentionally invalid checksums.
 const spDemoReusableAddress =
@@ -33,12 +32,7 @@ const List<SpDemoPayment> spDemoPayments = [
     height: spDemoLastScanned,
     age: null,
   ),
-  (
-    id: spDemoTxId,
-    sats: 42000,
-    height: spDemoLastScanned - 12,
-    age: Duration(hours: 2),
-  ),
+  (id: spDemoTxId, sats: 42000, height: 969940, age: Duration(hours: 2)),
 ];
 
 List<SpDemoPayment> spDemoScannedPayments({required bool hasScanned}) =>
@@ -90,15 +84,10 @@ DateTime? spDemoPaymentDate(SpDemoPayment payment, DateTime clock) =>
       null => null,
     };
 
-// Mainnet checkpoint and initial-sync status from Silent's header validator.
+// Mainnet checkpoint and initial-sync progress from Silent's header validator.
 const spDemoHeaderCheckpoint = 969696;
 const spDemoHeaderCurrent = 969957;
-const spDemoHeaderProgress =
-    (spDemoHeaderCurrent - spDemoHeaderCheckpoint) /
-    (spDemoTip - spDemoHeaderCheckpoint);
-const spDemoHeaderStatus = 'Syncing headers';
-const spDemoHeaderProgressLabel = 'Block $spDemoHeaderCurrent / $spDemoTip';
-final spDemoHeaderPercent = '${(spDemoHeaderProgress * 100).round()}%';
+const spDemoHeaderProgress = 0.8585526315789473;
 
 /// The servers as the Atlas shows them: synthetic endpoints, already tested.
 const List<SpServerRowData> spDemoServers = [

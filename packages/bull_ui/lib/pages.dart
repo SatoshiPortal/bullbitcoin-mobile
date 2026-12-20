@@ -557,7 +557,6 @@ export 'pages/tools/silent/sp_settings_page.dart'
     show
         SpMinScanAmountSheet,
         SpNotificationsSheet,
-        SpSettingsCopy,
         SpSettingsNetwork,
         SpSettingsPage;
 export 'pages/tools/silent/sp_setup_page.dart'
