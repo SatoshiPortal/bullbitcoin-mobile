@@ -349,3 +349,55 @@ final class ArkVtxoRowData {
 }
 
 enum ArkVtxoTone { normal, expiring, expired, locked }
+
+/// Shared filter sheet for the VTXOs inventory, used by both the feature view
+/// and the atlas frame.
+class ArkVtxosFilterSheet extends StatelessWidget {
+  final String title;
+  final List<ArkVtxoFilterData> filters;
+  final ValueChanged<int> onSelected;
+
+  const ArkVtxosFilterSheet({
+    super.key,
+    required this.title,
+    required this.filters,
+    required this.onSelected,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required String title,
+    required List<ArkVtxoFilterData> filters,
+    required ValueChanged<int> onSelected,
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: ArkVtxosFilterSheet(
+      title: title,
+      filters: filters,
+      onSelected: onSelected,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final current = filters.firstWhere(
+      (f) => f.selected,
+      orElse: () => filters.first,
+    );
+    return BullSheetContent(
+      title: title,
+      body: BullSegmented(
+        items: {for (final f in filters) f.label},
+        initialValue: current.label,
+        onSelected: (label) {
+          final match = filters.firstWhere(
+            (f) => f.label == label,
+            orElse: () => current,
+          );
+          onSelected(match.index);
+          Navigator.pop(context);
+        },
+      ),
+    );
+  }
+}

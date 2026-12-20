@@ -438,30 +438,13 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         onBoard: widget.onBoard,
         onFilter: (index) =>
             setState(() => _filter = _VtxoFilter.values[index]),
-        onOpenFilters: () {
-          final current = filters.firstWhere(
-            (f) => f.selected,
-            orElse: () => filters.first,
-          );
-          BullBottomSheet.show<void>(
-            context: context,
-            child: BullSheetContent(
-              title: l10n.vtxosFilter,
-              body: BullSegmented(
-                items: {for (final f in filters) f.label},
-                initialValue: current.label,
-                onSelected: (label) {
-                  final match = filters.firstWhere(
-                    (f) => f.label == label,
-                    orElse: () => current,
-                  );
-                  setState(() => _filter = _VtxoFilter.values[match.index]);
-                  Navigator.pop(context);
-                },
-              ),
-            ),
-          );
-        },
+        onOpenFilters: () => ArkVtxosFilterSheet.show(
+          context,
+          title: l10n.vtxosFilter,
+          filters: filters,
+          onSelected: (index) =>
+              setState(() => _filter = _VtxoFilter.values[index]),
+        ),
         onOpen: (id) => _openDetails(snapshot.account, id),
       ),
     );
