@@ -117,7 +117,7 @@ typedef TorStatusData = ({
   String? description,
   TorStatusActionData? action,
   bool showProgress,
-  double? progress,
+  String? progressLabel,
 });
 
 typedef TorRowData = ({String title, String? subtitle, VoidCallback onTap});
@@ -214,10 +214,10 @@ final class TorConnectionStatus extends StatelessWidget {
         ? Row(
             children: [
               const BullLoader.small(),
-              if (data.progress case final p? when p > 0) ...[
+              if (data.progressLabel case final label?) ...[
                 const Gap(BullSpacing.sm),
                 Text(
-                  '${(p.clamp(0.0, 1.0) * 100).round()}%',
+                  label,
                   style: context.bullType.caption.copyWith(
                     color: context.bull.textMuted,
                   ),
