@@ -35,10 +35,6 @@
   "@jadeStep11": {
     "description": "Jade instruction about signed PSBT QR"
   },
-  "bitboxActionPairDeviceProcessing": "연락처",
-  "@bitboxActionPairDeviceProcessing": {
-    "description": "Processing text for pair device"
-  },
   "ledgerButtonNeedHelp": "도움이 필요하십니까?",
   "@ledgerButtonNeedHelp": {
     "description": "Button label to show help/troubleshooting instructions"
@@ -116,17 +112,9 @@
   "@seedsignerStep1": {
     "description": "SeedSigner instruction step 1"
   },
-  "ledgerProcessingSign": "결제 방법",
-  "@ledgerProcessingSign": {
-    "description": "Status message shown while signing transaction with Ledger"
-  },
   "jadeStep6": "   - 장치의 화면 밝기 증가",
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
-  },
-  "ledgerVerifyButton": "연락처",
-  "@ledgerVerifyButton": {
-    "description": "Button label to start address verification on Ledger"
   },
   "kruxStep14": "Bull Bitcoin 지갑은 Krux의 QR 코드를 스캔하도록 요청합니다. 그것을 검사하십시오.",
   "@kruxStep14": {
@@ -181,10 +169,6 @@
   "@bitboxErrorOperationCancelled": {
     "description": "Error when BitBox operation is cancelled"
   },
-  "jadeInstructionsTitle": "블록스트림 제이드 PSBT 관련 기사",
-  "@jadeInstructionsTitle": {
-    "description": "Title for Jade signing instructions modal"
-  },
   "psbtFlowReviewTransaction": "거래가 {device}에서 수입되면 대상 주소와 금액을 검토하십시오.",
   "@psbtFlowReviewTransaction": {
     "description": "Instruction to review transaction details on device",
@@ -197,10 +181,6 @@
   "psbtFlowIncreaseBrightness": "장치의 화면 밝기를 증가",
   "@psbtFlowIncreaseBrightness": {
     "description": "Troubleshooting tip to increase brightness"
-  },
-  "bitboxActionSignTransactionProcessing": "결제 방법",
-  "@bitboxActionSignTransactionProcessing": {
-    "description": "Processing text for sign transaction"
   },
   "ledgerErrorDeviceLocked": "Ledger 장치는 잠겨 있습니다. 기기를 잠금 해제하고 다시 시도하십시오.",
   "@ledgerErrorDeviceLocked": {
@@ -250,10 +230,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "관련 기사",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "BitBox에 설치된 최신 펌웨어가 있습니다.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -294,10 +270,6 @@
   "@bitboxScreenTroubleshootingTitle": {
     "description": "Title for troubleshooting instructions"
   },
-  "kruxStep2": "자주 묻는 질문",
-  "@kruxStep2": {
-    "description": "Krux instruction step 2"
-  },
   "kruxStep5": "Bull 지갑에서 보이는 QR 코드를 스캔",
   "@kruxStep5": {
     "description": "Krux instruction step 5"
@@ -305,10 +277,6 @@
   "seedsignerStep11": "Bull Bitcoin 지갑에서 \"I'm done\"를 클릭하십시오.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
-  },
-  "bitboxErrorConnectionFailed": "BitBox 장치에 연결할 실패. 자주 묻는 질문.",
-  "@bitboxErrorConnectionFailed": {
-    "description": "Error when connection to BitBox device fails"
   },
   "bitboxActionImportWalletProcessingSubtext": "시계 전용 지갑을 설정 ...",
   "@bitboxActionImportWalletProcessingSubtext": {
@@ -370,10 +338,6 @@
         "type": "String"
       }
     }
-  },
-  "ledgerSuccessAddressVerified": "자주 묻는 질문!",
-  "@ledgerSuccessAddressVerified": {
-    "description": "Success snackbar message after address verification"
   },
   "kruxStep10": "거래가 Krux에 수입되면 목적지 주소와 금액을 검토하십시오.",
   "@kruxStep10": {
@@ -451,10 +415,6 @@
   "@bitboxActionImportWalletSuccess": {
     "description": "Success text for import wallet"
   },
-  "ledgerSignButton": "로그인",
-  "@ledgerSignButton": {
-    "description": "Button label to start signing transaction with Ledger"
-  },
   "jadeStep14": "거래는 Bull Bitcoin 지갑에서 수입됩니다.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
@@ -466,10 +426,6 @@
   "ledgerSuccessVerifyDescription": "주소는 Ledger 장치에 확인되었습니다.",
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
-  },
-  "psbtFlowSignTransaction": "로그인",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
   },
   "ledgerConnectingMessage": "{deviceName}에 연결",
   "@ledgerConnectingMessage": {
@@ -496,10 +452,6 @@
   "@psbtFlowTransactionImported": {
     "description": "Confirmation that transaction was imported successfully"
   },
-  "kruxStep4": "본문 바로가기",
-  "@kruxStep4": {
-    "description": "Krux instruction step 4"
-  },
   "bitboxScreenVerifyOnDevice": "BitBox 장치에서 이 주소를 확인",
   "@bitboxScreenVerifyOnDevice": {
     "description": "Instruction to verify address on device"
@@ -523,10 +475,6 @@
   "seedsignerStep6": "   - 위로 빨간색 레이저를 이동하고 QR 부호에 아래로",
   "@seedsignerStep6": {
     "description": "SeedSigner troubleshooting tip 2"
-  },
-  "ledgerHelpStep5": "자주 묻는 질문 Ledger 장치는 최신 펌웨어를 사용하여 Ledger Live 데스크탑 앱을 사용하여 펌웨어를 업데이트 할 수 있습니다.",
-  "@ledgerHelpStep5": {
-    "description": "Fifth troubleshooting step for Ledger connection issues"
   },
   "psbtFlowScanQrShown": "Bull 지갑에서 보이는 QR 코드를 스캔",
   "@psbtFlowScanQrShown": {
@@ -555,10 +503,6 @@
   "bitboxActionUnlockDeviceButton": "비밀번호",
   "@bitboxActionUnlockDeviceButton": {
     "description": "Button text for unlock device"
-  },
-  "ledgerInstructionsAndroidUsb": "자주 묻는 질문 Ledger는 Bitcoin 앱이 열리고 USB를 통해 연결됩니다.",
-  "@ledgerInstructionsAndroidUsb": {
-    "description": "Connection instructions for Android devices (USB only)"
   },
   "bitboxScreenTryAgainButton": "다시 시도",
   "@bitboxScreenTryAgainButton": {
@@ -686,17 +630,9 @@
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
-  "bitboxActionSignTransactionTitle": "로그인",
-  "@bitboxActionSignTransactionTitle": {
-    "description": "Title for sign transaction action"
-  },
   "jadeStep3": "\"Scan QR\" 옵션을 선택하십시오",
   "@jadeStep3": {
     "description": "Jade instruction step 3"
-  },
-  "ledgerWalletTypeSelectTitle": "지갑 선택 제품정보",
-  "@ledgerWalletTypeSelectTitle": {
-    "description": "Title for wallet type selection modal"
   },
   "ledgerImportTitle": "수입 Ledger 지갑",
   "@ledgerImportTitle": {
@@ -750,10 +686,6 @@
   "passportStep4": "문제가 있는 경우:",
   "@passportStep4": {
     "description": "Passport troubleshooting header"
-  },
-  "bitboxActionVerifyAddressButton": "연락처",
-  "@bitboxActionVerifyAddressButton": {
-    "description": "Button text for verify address"
   },
   "bitboxScreenTroubleshootingSubtitle": "첫째로, 당신의 BitBox02 장치는 당신의 전화 USB 항구에 연결됩니다. 장치가 여전히 앱과 연결되지 않는 경우 다음을 시도하십시오",
   "@bitboxScreenTroubleshootingSubtitle": {
@@ -840,10 +772,6 @@
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
-  "bitboxActionSignTransactionButton": "로그인",
-  "@bitboxActionSignTransactionButton": {
-    "description": "Button text for sign transaction"
-  },
   "passportStep9": "여권에 거래를 등록하려면 버튼을 클릭합니다.",
   "@passportStep9": {
     "description": "Passport instruction for signing"
@@ -887,14 +815,6 @@
   "kruxStep1": "Krux 장치에 로그인",
   "@kruxStep1": {
     "description": "Krux instruction step 1"
-  },
-  "bitboxActionVerifyAddressSuccess": "성공 사례",
-  "@bitboxActionVerifyAddressSuccess": {
-    "description": "Success text for verify address"
-  },
-  "bitboxScreenSelectWalletType": "지갑 선택 제품정보",
-  "@bitboxScreenSelectWalletType": {
-    "description": "Title for wallet type selection modal"
   },
   "bitboxScreenManagePermissionsButton": "앱 권한 관리",
   "@bitboxScreenManagePermissionsButton": {
@@ -945,17 +865,9 @@
   "@bitboxScreenNestedSegwitBip49Subtitle": {
     "description": "Subtitle for BIP49 option"
   },
-  "bitboxScreenVerifyAddress": "연락처",
-  "@bitboxScreenVerifyAddress": {
-    "description": "Main text when showing address verification"
-  },
   "bitboxScreenConnectDevice": "BitBox 장치 연결",
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
-  },
-  "ledgerSignTitle": "로그인",
-  "@ledgerSignTitle": {
-    "description": "Title for signing a transaction with Ledger"
   },
   "psbtFlowSignViaNfc": "NFC로 서명",
   "psbtFlowSignViaNfcSheetTitle": "{deviceName} 기기를 태그하여 PSBT를 NFC로 전송하세요",

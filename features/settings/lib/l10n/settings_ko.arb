@@ -14,14 +14,6 @@
   "@translationWarningTitle": {
     "description": "Title for the AI translation warning bottom sheet"
   },
-  "walletDeletionConfirmationCancelButton": "이름 *",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationDeleteButton": "기타 제품",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
   "walletDeletionConfirmationMessage": "이 지갑을 삭제하시겠습니까?",
   "@walletDeletionConfirmationMessage": {
     "description": "Message in the wallet deletion confirmation dialog"
@@ -46,10 +38,6 @@
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
   },
-  "walletDeletionFailedOkButton": "이름 *",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
   "walletDeletionFailedTitle": "실패 삭제",
   "@walletDeletionFailedTitle": {
     "description": "Title for the wallet deletion failed dialog"
@@ -70,10 +58,6 @@
   "@walletDetailsDescriptorLabel": {
     "description": "Label for the wallet descriptor field in wallet details"
   },
-  "walletDetailsNetworkLabel": "회사연혁",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "walletDetailsPubkeyLabel": "스낵 바",
   "@walletDetailsPubkeyLabel": {
     "description": "Label for the public key field in wallet details"
@@ -86,10 +70,6 @@
   "@walletDetailsSignerDeviceNotSupported": {
     "description": "Message displayed when a signer device is not supported"
   },
-  "walletDetailsSignerLabel": "로그인",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
   "walletDetailsUnnamedWalletFallback": "지갑 이름",
   "@walletDetailsUnnamedWalletFallback": {
     "description": "Fallback name displayed for wallets without a specified name"
@@ -98,15 +78,7 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "addressViewAddressesTitle": "이름 *",
-  "@addressViewAddressesTitle": {
-    "description": "Title for the addresses section in wallet options"
-  },
   "copiedToClipboard": "클립보드에 복사되었습니다",
-  "copyDialogButton": "관련 기사",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "globalDefaultBitcoinWalletLabel": "안전한 Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -118,10 +90,6 @@
   "bitcoinSettingsTestnetModeTitle": "Testnet 형태",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
-  },
-  "logSettingsLogsTitle": "제품정보",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
   },
   "currencySettingsDefaultFiatCurrencyLabel": "기본 화폐",
   "@currencySettingsDefaultFiatCurrencyLabel": {
@@ -139,21 +107,9 @@
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
-  "backupSettingsLabelsButton": "회사 소개",
-  "@backupSettingsLabelsButton": {
-    "description": "Button text to manage transaction labels"
-  },
   "settingsDevModeUnderstandButton": "나는 이해",
   "@settingsDevModeUnderstandButton": {
     "description": "Button label to acknowledge developer mode warning"
-  },
-  "settingsCurrencyTitle": "·",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
-  "settingsLanguageTitle": "* 이름",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
   },
   "electrumTestnet": "테스트넷",
   "@electrumTestnet": {
@@ -206,10 +162,6 @@
   "@bitcoinSettingsBroadcastTransactionTitle": {
     "description": "Title for the broadcast transaction option in Bitcoin settings"
   },
-  "settingsThemeTitle": "이름 *",
-  "@settingsThemeTitle": {
-    "description": "Title for the theme selection in app settings"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -221,10 +173,6 @@
   "settingsAppVersionLabel": "앱 버전: ",
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
-  },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "settingsSuperuserModeUnlockedMessage": "Superuser 모드 잠금 해제!",
   "@settingsSuperuserModeUnlockedMessage": {

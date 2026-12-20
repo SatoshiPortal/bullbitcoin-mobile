@@ -13,18 +13,6 @@
   "consolidationSuccessTitle": "통합 시작됨",
   "consolidationSuccessBody": "코인이 합쳐지고 있습니다. 네트워크가 확인되면 완료됩니다.",
   "consolidationDone": "완료",
-  "sendTitle": "지원하다",
-  "@sendTitle": {
-    "description": "Title for the send screen"
-  },
-  "sendAmount": "계정 정보",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
-  },
-  "sendConfirm": "제품정보",
-  "@sendConfirm": {
-    "description": "Button label for confirming a send transaction"
-  },
   "sendAdvancedSettings": "고급 설정",
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
@@ -36,10 +24,6 @@
   "sendPasteAddressOrInvoice": "결제 주소 또는 송장",
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
-  },
-  "exchangeDcaAddressLabelLightning": "연락처",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
   },
   "exchangeDcaAddressLabelBitcoin": "Bitcoin 주소",
   "@exchangeDcaAddressLabelBitcoin": {
@@ -95,21 +79,12 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "replaceByFeeScreenTitle": "결제 방법",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
   "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
   "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
-  "sendCustomFee": "회사 소개",
   "sendEnterRelativeFee": "Sats/vB에 상대적인 요금을 입력하십시오",
   "sendSatsPerVB": "통계/VB",
   "sendBelowMinFeeRateError": "수수료율은 최소 0.1 sat/vB 이상이어야 합니다.",
@@ -121,10 +96,6 @@
   "broadcastSignedTxPasteHint": "PSBT 또는 거래 HEX를 붙여",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxCameraButton": "관련 기사",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
   },
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxPushTxButton": "푸시Tx",
@@ -139,15 +110,7 @@
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "broadcastSignedTxDoneButton": "한국어",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
   "broadcastSignedTxColdcardNfcSheetTitle": "Coldcard를 태그하여 NFC로 서명된 트랜잭션을 받으세요",
-  "sendSending": "제품정보",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
-  },
   "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
   "broadcastSignedTxErrorPsbtFinalization": "서명된 거래를 완료할 수 없습니다. 필요한 모든 서명이 포함되어 있는지 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorInvalidPushTx": "이 태그에서 거래를 읽을 수 없습니다. 다시 스캔해 주세요.",
@@ -232,10 +195,6 @@
   },
   "sendSelfTransfer": "자체 전송",
   "sendPayjoinLabel": "Payjoin",
-  "transactionNoteHint": "* 이름",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "sendCoinControl": "동전 통제",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
@@ -350,14 +309,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "sendAdvancedSettingsSummary": "네트워크 수수료, Replace-by-fee, 여러 수신자, 코인",
   "sendAvailableAmount": "{amount} 사용 가능",
   "sendNext": "다음",
@@ -381,21 +332,9 @@
   "@importWalletKeystone": {
     "description": "Button label for Keystone hardware wallet"
   },
-  "importWalletKrux": "한국어",
-  "@importWalletKrux": {
-    "description": "Button label for Krux hardware wallet"
-  },
-  "importWalletLedger": "연락처",
-  "@importWalletLedger": {
-    "description": "Button label for Ledger hardware wallet"
-  },
   "importWalletPassport": "기초 여권",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSeedSigner": "비밀번호",
-  "@importWalletSeedSigner": {
-    "description": "Button label for SeedSigner hardware wallet"
   },
   "importWalletSpecter": "관련 상품",
   "@importWalletSpecter": {
@@ -419,18 +358,6 @@
   "@importMnemonicContinue": {
     "description": "Button text to proceed after entering mnemonic"
   },
-  "importMnemonicLegacy": "이름 *",
-  "@importMnemonicLegacy": {
-    "description": "Label for Legacy (BIP44) wallet type"
-  },
-  "importMnemonicNestedSegwit": "연락처",
-  "@importMnemonicNestedSegwit": {
-    "description": "Label for Nested Segwit (BIP49) wallet type"
-  },
-  "importMnemonicSegwit": "사이트맵",
-  "@importMnemonicSegwit": {
-    "description": "Label for Segwit (BIP84) wallet type"
-  },
   "importMnemonicSelectScriptType": "수입 Mnemonic",
   "@importMnemonicSelectScriptType": {
     "description": "AppBar title for script type selection"
@@ -448,10 +375,6 @@
       }
     }
   },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "importQrDeviceSpecterStep2": "PIN 입력",
   "@importQrDeviceSpecterStep2": {
     "description": "Specter instruction step 2"
@@ -459,10 +382,6 @@
   "importQrDeviceKruxStep3": "XPUB 클릭 - QR 코드",
   "@importQrDeviceKruxStep3": {
     "description": "Krux instruction step 3"
-  },
-  "importQrDeviceKruxName": "한국어",
-  "@importQrDeviceKruxName": {
-    "description": "Name of Krux device"
   },
   "importQrDeviceJadeStep7": "필요한 경우, \"Options\"를 선택하여 주소 유형 변경",
   "@importQrDeviceJadeStep7": {
@@ -479,10 +398,6 @@
   "importQrDeviceJadeStep5": "옵션 목록에서 \"Wallet\"을 선택하십시오",
   "@importQrDeviceJadeStep5": {
     "description": "Jade instruction step 5"
-  },
-  "importQrDeviceSeedsignerName": "비밀번호",
-  "@importQrDeviceSeedsignerName": {
-    "description": "Name of SeedSigner device"
   },
   "importQrDeviceKruxStep4": "\"오픈 카메라\"버튼을 클릭하십시오",
   "@importQrDeviceKruxStep4": {
@@ -738,10 +653,6 @@
       }
     }
   },
-  "importQrDeviceButtonInstructions": "관련 기사",
-  "@importQrDeviceButtonInstructions": {
-    "description": "ImportQrDevice: Button to show setup instructions"
-  },
   "importQrDeviceJadeStep4": "메인 메뉴에서 \"Options\" 선택",
   "@importQrDeviceJadeStep4": {
     "description": "Jade instruction step 4"
@@ -781,10 +692,6 @@
   "importColdcardMk4Step10": "\"Scan NFC\" 버튼을 클릭하세요",
   "importColdcardMk4Step11": "휴대폰의 NFC를 Coldcard NFC 위에 올려두세요",
   "importColdcardMk4Step12": "완료되었습니다!",
-  "importColdcardButtonInstructions": "관련 기사",
-  "@importColdcardButtonInstructions": {
-    "description": "ImportColdcardQ: Button to show setup instructions"
-  },
   "importColdcardButtonOpenCamera": "카메라 열기",
   "@importColdcardButtonOpenCamera": {
     "description": "ImportColdcardQ: Button to open camera for QR scanning"
@@ -815,13 +722,11 @@
   "exchangeDefaultWalletNotSet": "설정 안 됨",
   "exchangeDefaultWalletAdd": "추가",
   "exchangeLandingCreateAccount": "계정 만들기",
-  "exchangeKycRetry": "이름 *",
   "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요.",
   "importWalletRecoveryPhrase": "복구 문구",
   "importWalletHardware": "하드웨어 지갑",
   "importWalletWatchOnly": "보기 전용",
   "importHardwareDescription": "키는 기기에 그대로 남습니다. Bull은 잔액을 확인하고 기기가 서명할 거래를 준비합니다.",
   "importWatchOnlyInputTitle": "공개 키 또는 디스크립터",
-  "importWatchOnlyAddWallet": "지갑 추가",
-  "importWatchOnlyImport": "제품정보"
+  "importWatchOnlyAddWallet": "지갑 추가"
 }

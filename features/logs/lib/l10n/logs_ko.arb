@@ -1,5 +1,4 @@
 {
-  "logSettingsLogsTitle": "제품정보",
   "logsViewerDeleteButton": "삭제",
   "logsViewerShareButton": "공유",
   "logsExportedMessage": "로그를 성공적으로 내보냈습니다",
@@ -14,9 +13,6 @@
   "logsViewerCancelButton": "취소",
   "logsShareOptionShare": "공유",
   "logsShareOptionExport": "내보내기",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
-  },
   "@copiedToClipboardMessage": {
     "description": "Snackbar confirmation message after copying to clipboard"
   },

@@ -7,14 +7,6 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "broadcastSignedTxCameraButton": "관련 기사",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxDoneButton": "한국어",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
   "broadcastSignedTxPasteHint": "PSBT 또는 거래 HEX를 붙여",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
@@ -27,17 +19,9 @@
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
   },
-  "coreScreensAmountLabel": "계정 정보",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "broadcastSignedTxPushTxButton": "푸시Tx",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
-  },
-  "replaceByFeeScreenTitle": "결제 방법",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
   },
   "replaceByFeeBroadcastButton": "- 연혁",
   "@replaceByFeeBroadcastButton": {
@@ -66,10 +50,6 @@
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "replaceByFeeErrorFeeRateTooLow": "원래 거래에 비해 최소 1 sat/vbyte로 수수료율을 늘릴 필요가 있습니다",
   "@replaceByFeeErrorFeeRateTooLow": {
@@ -131,14 +111,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "transactionNoteHint": "* 이름",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
   "sendBroadcastingTransaction": "거래 방송.",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
@@ -166,10 +138,6 @@
   "sendSwapId": "스왑 ID",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
-  },
-  "receiveNote": "* 이름",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "sendFrom": "내 계정",
   "@sendFrom": {
@@ -205,10 +173,6 @@
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"
   },
-  "sendInsufficientBalance": "충분한 균형",
-  "@sendInsufficientBalance": {
-    "description": "Error message when the wallet has insufficient balance to send"
-  },
   "sendNetworkFees": "네트워크 수수료",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
@@ -217,10 +181,6 @@
   "@sendSwapInitiated": {
     "description": "Title when chain swap begins"
   },
-  "transactionNoteAddTitle": "더 보기",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
   "sendHighFeeWarning": "높은 수수료 경고",
   "@sendHighFeeWarning": {
     "description": "Warning title for high transaction fees"
@@ -228,10 +188,6 @@
   "receiveEnterHere": "이...",
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
-  },
-  "sendDone": "한국어",
-  "@sendDone": {
-    "description": "Button label for completing the send flow"
   },
   "exchangeDcaAddressLabelLiquid": "액체 주소",
   "@exchangeDcaAddressLabelLiquid": {
@@ -279,14 +235,6 @@
   "@sendType": {
     "description": "Label prefix for transaction type field"
   },
-  "settingsCurrencyTitle": "·",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
-  "sendSats": "뚱 베어",
-  "@sendSats": {
-    "description": "Unit label for satoshis"
-  },
   "sendPaymentWillTakeTime": "지불은 시간을 가지고 갈 것입니다",
   "@sendPaymentWillTakeTime": {
     "description": "Title warning of delayed payment"
@@ -307,10 +255,6 @@
   "sendTo": "으로",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "transactionNetworkBitcoin": "비트 코인",
   "@transactionNetworkBitcoin": {
@@ -336,10 +280,6 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
-  "sendTitle": "지원하다",
-  "@sendTitle": {
-    "description": "Title for the send screen"
-  },
   "sendSlowPaymentWarningDescription": "Bitcoin swaps는 확인 시간을 취할 것입니다.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
@@ -360,10 +300,6 @@
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
   },
-  "cancel": "이름 *",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "sendPaymentProcessing": "결제는 처리됩니다. 1 분까지 걸릴 수 있습니다",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
@@ -372,21 +308,9 @@
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
   },
-  "sendCustomFee": "회사 소개",
-  "@sendCustomFee": {
-    "description": "Label for setting a custom transaction fee"
-  },
-  "sendAmount": "계정 정보",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
-  },
   "sendSwapRefundCompleted": "Swap 환불 완료",
   "@sendSwapRefundCompleted": {
     "description": "Title when refund has completed"
-  },
-  "sendSending": "제품정보",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
   },
   "sendErrorConfirmationFailed": "확인 실패",
   "@sendErrorConfirmationFailed": {
@@ -416,33 +340,13 @@
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
   },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
-  "coreWalletTransactionStatusConfirmed": "이름 *",
-  "@coreWalletTransactionStatusConfirmed": {
-    "description": "Display name for confirmed wallet transaction status"
-  },
   "sendErrorBuildFailed": "이 결제를 준비할 수 없습니다. 다시 시도하세요.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendConfirm": "제품정보",
-  "@sendConfirm": {
-    "description": "Button label for confirming a send transaction"
-  },
-  "sendSuccessfullySent": "성공 사례",
-  "@sendSuccessfullySent": {
-    "description": "Title for successful send completion"
-  },
   "sendSwapFailed": "스왑 실패. 환불은 곧 처리됩니다.",
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
-  },
-  "exchangeDcaAddressLabelLightning": "연락처",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
   },
   "sendErrorInsufficientBalanceForPayment": "이 지불을 덮는 충분한 균형",
   "@sendErrorInsufficientBalanceForPayment": {
