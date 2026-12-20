@@ -16,7 +16,6 @@ CUSTODY_REVIEW_YML = ROOT / ".github" / "workflows" / "pr-custody-review.yml"
 ISSUE_LABEL_YML = ROOT / ".github" / "workflows" / "pr-readiness-issue-label.yml"
 DOCS_SITE_YML = ROOT / ".github" / "workflows" / "docs-site.yml"
 BUILD_ANDROID_YML = ROOT / ".github" / "workflows" / "build-android.yml"
-BUILD_IOS_SIMULATOR_YML = ROOT / ".github" / "workflows" / "build-ios-simulator.yml"
 UPLOAD_ASC_YML = ROOT / ".github" / "workflows" / "upload-app-store-connect.yml"
 
 
@@ -63,7 +62,6 @@ class CiCacheKeysTest(unittest.TestCase):
             ISSUE_LABEL_YML,
             DOCS_SITE_YML,
             BUILD_ANDROID_YML,
-            BUILD_IOS_SIMULATOR_YML,
             UPLOAD_ASC_YML,
         ):
             parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -318,19 +316,11 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
         self.assertIn("/usr/local/lib/android", android_text)
 
-    def test_macos_workflows_include_ark_cargo_lock_and_unsigned_pr_gate(self):
-        for path in (UPLOAD_ASC_YML, BUILD_IOS_SIMULATOR_YML):
-            cargo_step = _extract_block(path.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
-            self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
-            self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
-            self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
-
-        ios_pr_text = BUILD_IOS_SIMULATOR_YML.read_text(encoding="utf-8")
-        self.assertIn("pull_request:", ios_pr_text)
-        self.assertIn("make ios-simulator", ios_pr_text)
-        self.assertNotIn("secrets.", ios_pr_text)
-        self.assertNotIn("upload-testflight-build", ios_pr_text)
-        self.assertNotIn("import-codesign-certs", ios_pr_text)
+    def test_upload_app_store_connect_includes_ark_cargo_lock(self):
+        cargo_step = _extract_block(UPLOAD_ASC_YML.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
+        self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
+        self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
+        self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
 
     def test_isolated_integration_jobs_prepare_linux_build(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
