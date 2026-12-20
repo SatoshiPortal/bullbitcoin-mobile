@@ -821,7 +821,11 @@ void main() {
           await tester.tap(find.text('OK'));
           await tester.pumpAndSettle();
           expect(find.text('Any'), findsOneWidget);
-          await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+          await tester.tap(
+            find.byWidgetPredicate(
+              (w) => w is BullButton && w.label == 'Export CSV',
+            ),
+          );
           await tester.pumpAndSettle();
           expect(find.byTooltip('Export CSV'), findsNothing);
         }
