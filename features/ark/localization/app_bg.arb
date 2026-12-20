@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Общи такси",
   "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
   "txDetailsNetworkFee": "Такси за мрежата",
-  "txDetailsFees": "Такси"
+  "txDetailsFees": "Такси",
+  "vtxosFilter": "Филтър"
 }

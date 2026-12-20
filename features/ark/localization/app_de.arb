@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Gesamtgebühren",
   "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
   "txDetailsNetworkFee": "Netzwerkgebühren",
-  "txDetailsFees": "Gebühren"
+  "txDetailsFees": "Gebühren",
+  "vtxosFilter": "Filtern"
 }

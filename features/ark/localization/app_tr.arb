@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
   "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
   "txDetailsNetworkFee": "Network ücretleri",
-  "txDetailsFees": "Ücretler"
+  "txDetailsFees": "Ücretler",
+  "vtxosFilter": "Filtrele"
 }

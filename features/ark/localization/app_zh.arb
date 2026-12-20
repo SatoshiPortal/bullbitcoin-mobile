@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "总费用",
   "txDetailsFeeExplanation": "所示费用属于这笔付款。",
   "txDetailsNetworkFee": "网络费",
-  "txDetailsFees": "手续费"
+  "txDetailsFees": "手续费",
+  "vtxosFilter": "筛选"
 }

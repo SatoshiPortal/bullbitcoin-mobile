@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Загальна вартість",
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
   "txDetailsNetworkFee": "Мережеві збори",
-  "txDetailsFees": "Комісії"
+  "txDetailsFees": "Комісії",
+  "vtxosFilter": "Фільтр"
 }

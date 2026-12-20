@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "ค่าธรรมเนียม",
   "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
   "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
-  "txDetailsFees": "ค่าธรรมเนียม"
+  "txDetailsFees": "ค่าธรรมเนียม",
+  "vtxosFilter": "กรอง"
 }
