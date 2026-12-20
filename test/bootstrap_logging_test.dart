@@ -54,7 +54,7 @@ void main() {
           launch: () => throw StateError('sentinel-bootstrap-secret'),
         ),
       );
-      await reporter.reported.future;
+      await reporter.reported.future.timeout(const Duration(seconds: 5));
       await log.flush();
 
       final lines = await log.readLogs();
