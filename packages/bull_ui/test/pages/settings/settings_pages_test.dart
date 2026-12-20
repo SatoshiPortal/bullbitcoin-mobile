@@ -784,4 +784,47 @@ void main() {
       expect(picked, 'EUR');
     },
   );
+
+  _settingsTest(
+    'settings list row wires status through BullListRow.value flush right',
+    (tester) async {
+      await _pump(
+        tester,
+        SettingsListPage(
+          title: 'App',
+          rows: [
+            SettingsListGroup(
+              rows: [
+                SettingsListRow(
+                  icon: BullIcons.language,
+                  title: 'Language',
+                  status: 'English',
+                  onTap: () {},
+                ),
+                SettingsListRow(
+                  icon: BullIcons.payments,
+                  title: 'Currency',
+                  status: 'USD',
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      final rows = tester.widgetList<BullListRow>(find.byType(BullListRow));
+      expect(rows.map((r) => r.value), orderedEquals(['English', 'USD']));
+      expect(rows.every((r) => r.trailing == null), isTrue);
+      expect(
+        tester.getTopRight(find.text('English')).dx,
+        tester.getTopRight(find.text('USD')).dx,
+      );
+      expect(
+        tester.getTopLeft(find.text('English')).dx,
+        greaterThan(tester.getTopRight(find.text('Language')).dx),
+      );
+      await _checkTargets(tester);
+    },
+  );
 }
