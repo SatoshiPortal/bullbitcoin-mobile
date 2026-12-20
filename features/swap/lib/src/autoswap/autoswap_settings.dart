@@ -9,7 +9,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullKeyboardActions,
-        BullBottomSheet,
         BullButton,
         BullDropdown,
         BullInfoCard,
@@ -20,28 +19,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullText,
         Gap,
         BullTypographyX;
-
-class AutoSwapSettingsBottomSheet extends StatelessWidget {
-  const AutoSwapSettingsBottomSheet({super.key});
-
-  static Future<void> showBottomSheet(
-    BuildContext context, {
-    required AutoSwapSettingsCubit Function() createCubit,
-  }) {
-    return BullBottomSheet.show(
-      context: context,
-      child: BlocProvider<AutoSwapSettingsCubit>(
-        create: (_) => createCubit()..loadSettings(),
-        child: const AutoSwapSettingsBottomSheet(),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const AutoSwapSettingsContent();
-  }
-}
 
 class AutoSwapSettingsContent extends StatefulWidget {
   const AutoSwapSettingsContent({super.key});

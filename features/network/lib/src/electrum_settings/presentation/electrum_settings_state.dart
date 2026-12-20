@@ -37,18 +37,6 @@ sealed class ElectrumSettingsState with _$ElectrumSettingsState {
     return sortedServers;
   }
 
-  bool areAllServersOffline() {
-    final allServers = [...defaultServers, ...customServers];
-
-    if (allServers.isEmpty) {
-      return false;
-    }
-
-    return allServers.every(
-      (server) => server.status == ElectrumServerStatus.offline,
-    );
-  }
-
   bool get activeOnionServersAreOffline {
     final activeServers = customServers.isNotEmpty
         ? customServers

@@ -532,11 +532,6 @@ abstract class SendState with _$SendState {
       : lightningOrder?.order?.payoutAmountSat.toInt() ??
             lightningQuote?.outAmountSat.toInt();
 
-  /// The id the user can quote to support: the Boltz swap id, or the
-  /// exchange order number.
-  String? get lightningSwapReference =>
-      lightningSwap?.id ?? lightningOrder?.order?.orderNumber.toString();
-
   /// The Boltz swap whose lockup this send funds, if any.
   Swap? get boltzSendSwap => lightningSwap ?? chainSwap;
 
@@ -552,22 +547,8 @@ abstract class SendState with _$SendState {
     _ => null,
   };
 
-  double get confirmedSwapAmountBtc =>
-      ConvertAmount.satsToBtc(lightningPayinAmountSat ?? 0);
-
   String get formattedConfirmedAmountBitcoin {
     return FormatAmount.sats(confirmedAmountSat ?? 0);
-  }
-
-  String get formattedSwapAmountBitcoin {
-    final payinAmount = lightningPayinAmountSat;
-    if (bitcoinUnit == null || payinAmount == null) return '';
-
-    if (bitcoinUnit == BitcoinUnit.sats) {
-      return FormatAmount.sats(payinAmount);
-    } else {
-      return FormatAmount.btc(confirmedSwapAmountBtc);
-    }
   }
 
   String get formattedConfirmedAmountFiat {
@@ -608,29 +589,6 @@ abstract class SendState with _$SendState {
       ConvertAmount.satsToFiat(balanceSat, rate),
       inputAmountCurrencyCode,
     );
-  }
-
-  String formattedApproximateBalance() {
-    final balance = selectedWallet?.balanceSat;
-    if (balance == null) return '—';
-
-    final satsBalance = maxAvailableBalanceSat;
-
-    if (inputAmountCurrencyCode == BitcoinUnit.btc.code ||
-        inputAmountCurrencyCode == BitcoinUnit.sats.code) {
-      final rate = exchangeRate;
-      if (rate == null) return '';
-      return FormatAmount.fiat(
-        ConvertAmount.satsToFiat(satsBalance, rate),
-        fiatCurrencyCode,
-      );
-    } else {
-      if (bitcoinUnit == BitcoinUnit.sats) {
-        return FormatAmount.sats(satsBalance);
-      } else {
-        return FormatAmount.btc(ConvertAmount.satsToBtc(satsBalance));
-      }
-    }
   }
 
   String get formattedAbsoluteFees {
@@ -733,17 +691,9 @@ abstract class SendState with _$SendState {
   };
 
   bool get isLightning => sendType == SendType.lightning;
-  bool get isLightningBitcoinSwap =>
-      isLightning && selectedWallet?.network is BitcoinNetwork;
-
   bool get isLnInvoicePaid {
     return lightningOrder?.localStatus == OrderSwapLocalStatus.completed ||
         lightningSwap?.status == SwapStatus.canCoop ||
-        lightningSwap?.status == SwapStatus.completed;
-  }
-
-  bool get isSwapCompleted {
-    return lightningOrder?.localStatus == OrderSwapLocalStatus.completed ||
         lightningSwap?.status == SwapStatus.completed;
   }
 

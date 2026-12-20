@@ -106,14 +106,4 @@ sealed class SpBackendForm with _$SpBackendForm {
   /// The current URL for one backend.
   String urlFor(SpBackendKind kind) =>
       kind == SpBackendKind.blindbit ? blindbitUrl : electrumUrl;
-
-  SpBackendForm applyFetchConcurrencyFactor(int factor) => copyWith(
-    fetchConcurrencyFactor: factor.clamp(1, SpConfig.maxFetchConcurrencyFactor),
-    error: null,
-  );
-
-  SpBackendForm applyMatchConcurrencyFactor(int factor) => copyWith(
-    matchConcurrencyFactor: factor.clamp(1, SpConfig.maxMatchConcurrencyFactor),
-    error: null,
-  );
 }

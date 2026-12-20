@@ -12,13 +12,4 @@ sealed class PriceChartState with _$PriceChartState {
   }) = _PriceChartState;
 
   const PriceChartState._();
-
-  bool get hasPrices => prices.isNotEmpty;
-  PricePoint? get selectedPrice {
-    final index = selectedDataPointIndex;
-    if (index != null && index >= 0 && index < prices.length) {
-      return prices[index];
-    }
-    return prices.isNotEmpty ? prices.last : null;
-  }
 }
