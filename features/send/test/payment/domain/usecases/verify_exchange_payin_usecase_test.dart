@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:send/src/payment/domain/usecases/read_send_recipient_amount_usecase.dart';
@@ -58,6 +61,38 @@ void main() {
         // Its own variant, not the shared build failure: the user is told the
         // order no longer matches, which is actionable (start again).
         expect(failure, isA<SendExchangeOrderMismatchFailure>());
+    }
+  });
+
+  test('keeps the raw error text out of the persisted logs', () async {
+    final directory = await Directory.systemTemp.createTemp('send-payin-log-');
+    addTearDown(() async {
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory);
+    when(
+      () => repository.execute(
+        psbtOrPset: 'pset',
+        address: 'payin-address',
+        walletId: 'wallet-1',
+      ),
+    ).thenThrow(StateError('sentinel payin-address'));
+
+    final result = await usecase.execute(
+      psbtOrPset: 'pset',
+      record: _record(),
+      walletId: 'wallet-1',
+    );
+
+    expect(result, isA<Err<void, SendFailure>>());
+    final lines = await log.readLogs();
+    expect(
+      lines.where((line) => line.contains('Failed to verify')),
+      isNotEmpty,
+    );
+    for (final line in lines) {
+      expect(line, isNot(contains('sentinel')));
     }
   });
 }

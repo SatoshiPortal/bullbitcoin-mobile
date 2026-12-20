@@ -28,10 +28,10 @@ class GetSendExchangeRateUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to read the settings for the send price',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
-      return Err(SendUnexpectedFailure('$e'));
+      return Err(SendUnexpectedFailure('${e.runtimeType}'));
     }
     final code = currencyCode ?? settings.currencyCode;
     final currency = SupportedCurrency.tryFromCode(code);

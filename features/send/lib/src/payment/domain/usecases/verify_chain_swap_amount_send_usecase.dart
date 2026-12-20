@@ -36,7 +36,7 @@ class VerifyChainSwapAmountSendUsecase {
       final error = SwapCreationException(message);
       log.severe(
         message: 'Failed to verify swap amount',
-        error: error,
+        error: error.runtimeType,
         trace: StackTrace.current,
       );
       throw error;

@@ -569,11 +569,11 @@ class SendCubit extends Cubit<SendState>
       await getExchangeRate();
       await loadFees();
     } catch (e) {
-      log.warning('Failed to load wallet rates and fees', error: e);
+      log.warning('Failed to load wallet rates and fees', error: e.runtimeType);
       emit(
         state.copyWith(
           loadingBestWallet: false,
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
         ),
       );
     }
@@ -1795,12 +1795,12 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Unexpected error while confirming the send address',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
       emit(
         state.copyWith(
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
           loadingBestWallet: false,
           creatingSwap: false,
         ),
@@ -2314,10 +2314,14 @@ class SendCubit extends Cubit<SendState>
     } catch (e, st) {
       log.severe(
         message: 'Failed to apply the amount change',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
-      emit(state.copyWith(failure: SendUnexpectedFailure(e.toString())));
+      emit(
+        state.copyWith(
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -2440,7 +2444,7 @@ class SendCubit extends Cubit<SendState>
     } catch (e, st) {
       log.warning(
         'Failed to auto-pick the best wallet; keeping the current selection',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
     } finally {
@@ -3074,10 +3078,14 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Failed to load the wallet utxos for coin control',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
-      emit(state.copyWith(failure: SendUnexpectedFailure(e.toString())));
+      emit(
+        state.copyWith(
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -3952,13 +3960,17 @@ class SendCubit extends Cubit<SendState>
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (isStale()) return false;
       _invalidateSignedTransaction();
-      log.severe(error: e, trace: StackTrace.current);
+      log.severe(
+        message: 'Unexpected failure confirming the send',
+        error: e.runtimeType,
+        trace: st,
+      );
       emit(
         state.copyWith(
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
           buildingTransaction: false,
         ),
       );
@@ -4223,12 +4235,14 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Failed to sign the transaction',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
       emit(
         state.copyWith(
-          failure: SendTransactionConfirmationFailure(logMessage: e.toString()),
+          failure: SendTransactionConfirmationFailure(
+            logMessage: e.runtimeType.toString(),
+          ),
           signingTransaction: false,
         ),
       );
