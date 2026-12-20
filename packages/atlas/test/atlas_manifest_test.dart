@@ -204,12 +204,13 @@ void main() {
       String id,
       String name,
       String path,
-      String source,
-    ) => AtlasManifestEntry(
+      String source, {
+      String kind = 'route',
+    }) => AtlasManifestEntry(
       id: id,
       flow: 'settings',
       title: id,
-      kind: 'route',
+      kind: kind,
       name: name,
       path: path,
       source: source,
@@ -368,6 +369,24 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
       );
       expect(problems, hasLength(1));
       expect(problems.single, contains('must be ordered by flow then path'));
+
+      final report = check(routes, entries);
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('stays silent when only the cited kind is wrong', () {
+      write('lib/routes.dart', twoRoutes);
+      final routes = [route('a', '/a', 'lib/routes.dart:3')];
+      final entries = [
+        record('a', 'a', '/a', 'lib/routes.dart:3', kind: 'redirect_only'),
+      ];
+
+      final problems = compareRouteTable(
+        routes: routes,
+        manifest: AtlasManifest(entries),
+      );
+      expect(problems.first, contains('declares kind `redirect_only`'));
 
       final report = check(routes, entries);
       expect(report.problems, isEmpty);
