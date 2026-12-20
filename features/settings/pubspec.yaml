@@ -48,7 +48,6 @@ dependencies:
   network:
   notifications:
   package_info_plus: ^10.2.2
-  path: ^1.9.1
   preferences:
   primitives:
   provider: ^6.1.5+1
