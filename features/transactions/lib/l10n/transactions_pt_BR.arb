@@ -66,14 +66,6 @@
   "@coreSwapsLnSendExpired": {
     "description": "Status message for expired Lightning send swap"
   },
-  "transactionStatusPaymentRefunded": "Pagamento Reembolsado",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "Pagamento em Progresso",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "buyTitle": "Comprar Bitcoin",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
@@ -434,10 +426,6 @@
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
   },
-  "transactionSwapDescLnSendPaid": "A sua transação em cadeia foi transmitida. Após 1 confirmação, o pagamento Lightning será enviado.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "sellTitle": "Venda de Bitcoin",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
@@ -563,10 +551,6 @@
   "@transactionSwapDescLnReceiveClaimable": {
     "description": "Description for claimable Lightning receive swap"
   },
-  "transactionSwapInfoFailedExpired": "Se você tiver alguma dúvida ou preocupação, entre em contato com o suporte para assistência.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
-  },
   "transactionOrderLabelOriginCedula": "Origem Cedula",
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
@@ -599,10 +583,6 @@
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
   },
-  "transactionSwapDescChainPaid": "A sua transação foi transmitida. Estamos agora à espera que a transação de bloqueio seja confirmada.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
-  },
   "transactionDetailLabelRecipientAddress": "Endereço de destinatário",
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
@@ -615,29 +595,9 @@
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
   },
-  "transactionSwapProgressClaim": "Reivindicação",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
-  },
-  "transactionSwapProgressCompleted": "Completada",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
-  "transactionSwapProgressInitiated": "Iniciado",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
-  },
   "transactionNoteAddTitle": "Adicionar nota",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "transactionSwapProgressInProgress": "Em progresso",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
-  "transactionSwapProgressConfirmed": "Confirmado",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
   },
   "transactionSwapDescLnReceivePending": "A tua troca foi iniciada. Estamos à espera de um pagamento a ser recebido na Rede Lightning.",
   "@transactionSwapDescLnReceivePending": {
@@ -646,14 +606,6 @@
   "transactionPayjoinSendWithout": "Enviar sem pagamento",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionSwapProgressFundsClaimed": "Fundos\nCláusula",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "transactionSwapProgressPaymentMade": "Pagamento\nFeito",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "transactionHistoryTitle": "Histórico de transações",
   "exportTransactionsDescription": "Exporte todas as transações da sua carteira (Bitcoin, Liquid, Lightning e swaps) como arquivo CSV. Filtre opcionalmente por intervalo de datas.",
@@ -679,24 +631,11 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "transactionSwapProgressBroadcasted": "Transmitido",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
-  "transactionSwapProgressInvoicePaid": "Fatura\nPago",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
-  "transactionSwapDescLnReceivePaid": "O pagamento foi recebido! Estamos agora a transmitir a transação em cadeia para a sua carteira.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
-  },
   "viewerTapToCopy": "Toque para copiar",
   "viewerViewInExplorer": "Ver no explorador",
   "transactionViewerTitle": "ID da transação",
   "viewerCopyLink": "Copiar link",
   "recipientsTypeInteracEmail": "Transferência de dinheiro por e-mail",
-  "transactionStatusPayjoinCompleted": "Payjoin concluído",
   "coreSwapsStatusRefunded": "Reembolsado",
   "payViewReceipt": "Ver recibo",
   "transactionFilterWithdraw": "Retirada",
@@ -707,7 +646,6 @@
   "transactionListLoadingFailed": "Não foi possível carregar as transações.",
   "transactionLabelNetworkFees": "Taxas de rede",
   "transactionSwapOpenWithin24h": "Abra o aplicativo em até 24 horas para concluir o seu swap.",
-  "transactionStatusPayjoinAborted": "Payjoin cancelado",
   "transactionDetailLabelPayjoinAborted": "Cancelado",
   "transactionDetailLabelPayjoinFeeContribution": "Contribuição de taxa do Payjoin",
   "transactionPayjoinFeeContributionExplanation": "Um payjoin adiciona uma das suas moedas como entrada extra ao pagamento para melhorar a privacidade. A taxa de mineração dessa entrada adicional é deduzida do valor que você recebe (BIP78).",

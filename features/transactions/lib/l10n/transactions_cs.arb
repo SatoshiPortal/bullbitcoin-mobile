@@ -122,14 +122,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionStatusPaymentRefunded": "Platba vracení peněz",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "Platba v průběhu",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "transactionSwapDescChainFailed": "U vašeho swapu došlo k problému. Pokud vám prostředky nebudou vráceny do 24 hodin, kontaktujte podporu.",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
@@ -157,10 +149,6 @@
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapProgressClaim": "Čeština",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
   },
   "transactionDetailLabelTransferId": "ID převodu",
   "@transactionDetailLabelTransferId": {
@@ -205,10 +193,6 @@
   "coreSwapsLnSendPending": "Swap není dosud iniciován.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapProgressInitiated": "Hledat",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
   },
   "transactionSwapInfoClaimableTransfer": "Swap bude automaticky dokončen během několika sekund. Pokud ne, můžete zkusit ruční uplatnění kliknutím na tlačítko „Zkusit uplatnění swapu znovu“.",
   "@transactionSwapInfoClaimableTransfer": {
@@ -338,17 +322,9 @@
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
   },
-  "transactionSwapProgressFundsClaimed": "Fondy\nReklamace",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "coreSwapsLnReceiveCanCoop": "Swap bude dokončit momentálně.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
-  },
-  "transactionSwapProgressPaymentMade": "Platba\nČeština",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "coreSwapsChainPending": "Swap zatím nebyl zahájen.",
   "@coreSwapsChainPending": {
@@ -425,10 +401,6 @@
   "coreSwapsChainPaid": "Čekáme na potvrzení platby od poskytovatele swapu. Dokončení může chvíli trvat.",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescLnSendPaid": "Vaše on-chain transakce byla vysílána. Po 1 potvrzení bude platba blesku odeslána.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
   },
   "transactionSwapDescChainDefault": "Váš swap probíhá. Tento proces je automatický a jeho dokončení může chvíli trvat.",
   "@transactionSwapDescChainDefault": {
@@ -554,10 +526,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "transactionSwapProgressBroadcasted": "Vysílání",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
   "transactionDetailLabelAddress": "Čeština",
   "@transactionDetailLabelAddress": {
     "description": "Label for address"
@@ -569,10 +537,6 @@
   "transactionDetailLabelPayjoinCreationTime": "Payjoin vytváření času",
   "@transactionDetailLabelPayjoinCreationTime": {
     "description": "Label for payjoin creation time"
-  },
-  "transactionSwapInfoFailedExpired": "Máte-li jakékoli dotazy nebo připomínky, kontaktujte prosím zákaznický servis.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
   },
   "transactionDetailLabelOrderNumber": "Číslo objednávky",
   "transactionDetailLabelPaymentDescription": "Popis platby",
@@ -603,10 +567,6 @@
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
   },
-  "transactionSwapDescChainPaid": "Vaše transakce byla vysílána. Nyní čekáme na uzavření transakce.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
-  },
   "transactionSwapDescLnReceiveFailed": "Byl problém s vaším swapem. Máte-li finanční prostředky vráceny do 24 hodin.",
   "@transactionSwapDescLnReceiveFailed": {
     "description": "Description for failed Lightning receive swap"
@@ -635,17 +595,9 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionSwapProgressInvoicePaid": "Čeština\nZaplaceno",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
   "transactionDetailLabelSwapId": "Změna ID",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceivePaid": "Platba byla přijata! Nyní vysíláme transakci on-chain na peněženku.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionSwapDescLnReceiveClaimable": "Byla potvrzena transakce na řetězci. Nyní prohlašujeme, že finanční prostředky dokončí váš swap.",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -667,21 +619,9 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapProgressCompleted": "Hotovo",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
   "transactionDetailLabelPayjoinCompleted": "Hotovo",
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
-  },
-  "transactionSwapProgressInProgress": "Zpracovávám",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
-  "transactionSwapProgressConfirmed": "Potvrzeno",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
   },
   "transactionStatusInProgress": "Zpracovávám",
   "@transactionStatusInProgress": {
@@ -696,7 +636,6 @@
   "transactionViewerTitle": "ID transakce",
   "viewerCopyLink": "Kopírovat odkaz",
   "recipientsTypeInteracEmail": "Převod peněz e-mailem",
-  "transactionStatusPayjoinCompleted": "Payjoin dokončen",
   "coreSwapsStatusRefunded": "Vráceno",
   "payViewReceipt": "Zobrazit účtenku",
   "transactionFilterWithdraw": "Výběr",
@@ -707,7 +646,6 @@
   "transactionListLoadingFailed": "Transakce se nepodařilo načíst.",
   "transactionLabelNetworkFees": "Síťové poplatky",
   "transactionSwapOpenWithin24h": "Otevřete aplikaci do 24 hodin, abyste dokončili swap.",
-  "transactionStatusPayjoinAborted": "Payjoin přerušen",
   "transactionDetailLabelPayjoinAborted": "Přerušeno",
   "transactionDetailLabelPayjoinFeeContribution": "Příspěvek na poplatek Payjoin",
   "transactionPayjoinFeeContributionExplanation": "Payjoin přidá jednu z vašich mincí jako další vstup do platby, aby se zlepšilo soukromí. Těžební poplatek za tento přidaný vstup se odečte od částky, kterou obdržíte (BIP78).",
