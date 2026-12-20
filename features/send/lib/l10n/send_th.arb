@@ -131,10 +131,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "ค่าธรรมเนียมเครือข่าย",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNoteHint": "หมายเหตุ",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -151,17 +147,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "นี่เป็นค่าธรรมเนียมรวมจากจํานวนเงิน",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "แสดง PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "ราคา",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "เลือก utxos ไม่ได้ครอบคลุมจํานวน",
   "@sendSelectedUtxosInsufficient": {
@@ -174,10 +162,6 @@
   "sendSwapWillTakeTime": "มันจะใช้เวลาในขณะที่ยืนยันยืนยัน",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "เปิดกล้อง",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "รหัส",
   "@sendSwapId": {
@@ -203,10 +187,6 @@
   "sendRecipientAddress": "ที่อยู่อีเมล",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "บัญชี Bitcoin ชําระเงินหรือใบแจ้งหนี้",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -328,10 +308,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "ปรึกษา",
   "@retry": {
     "description": "Generic retry button label"
@@ -452,10 +428,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "การสแกน Bitcoin หรือ QR.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "ยืนยัน",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -475,10 +447,6 @@
   "sendErrorInsufficientBalanceForPayment": "ไม่สูญเสียค่าการชําระเงินนี้",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "จํานวนเงิน",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "bitcoinPriceExchangeRateUnavailable": "ไม่สามารถดึงข้อมูลอัตราแลกเปลี่ยนได้ โปรดลองอีกครั้งในภายหลัง",
   "sendEstimatedDeliveryHours": "ชั่วโมง",

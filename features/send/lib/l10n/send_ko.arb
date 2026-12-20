@@ -131,10 +131,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "네트워크 수수료",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNoteHint": "* 이름",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -151,17 +147,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "전송 금액에서 공제 된 총 수수료입니다",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "PSBT 소개",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "결제하기",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "선택된 utxos는 필요한 금액을 커버하지 않습니다",
   "@sendSelectedUtxosInsufficient": {
@@ -174,10 +162,6 @@
   "sendSwapWillTakeTime": "확인하는 동안 걸릴 것입니다",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "카메라 열기",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "스왑 ID",
   "@sendSwapId": {
@@ -203,10 +187,6 @@
   "sendRecipientAddress": "Recipient의 주소",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "서버 네트워크 요금",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "잘못된 Bitcoin 지불 주소 또는 청구서",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -328,10 +308,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "네트워크 수수료",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "이름 *",
   "@retry": {
     "description": "Generic retry button label"
@@ -452,10 +428,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "Bitcoin 또는 Lightning QR 코드를 스캔하여 Bitcoin으로 지불하십시오.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "제품정보",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -475,10 +447,6 @@
   "sendErrorInsufficientBalanceForPayment": "이 지불을 덮는 충분한 균형",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "결제하기",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "bitcoinPriceExchangeRateUnavailable": "환율을 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
   "sendEstimatedDeliveryHours": "시간",

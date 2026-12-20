@@ -175,14 +175,6 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "sendScanBitcoinQRCode": "Bitcoin ya Lightning QR code scan karo payment ke liye.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
-  "sendOpenTheCamera": "Camera Kholo",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
-  },
   "sendCustomFee": "Custom Fee",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -295,33 +287,9 @@
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "Bhejne ki Raashi",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "Prapt Raashi",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "Bhejne ki Network Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap Fee",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "Yeh bheji gayi raashi se kati gayi kul fee hai",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "Prapt Network Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "Server Network Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendSelfTransfer": "Khud ko transfer",
   "@sendSelfTransfer": {
