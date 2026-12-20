@@ -1162,8 +1162,6 @@ mod tests {
             println!("{:?}\n{:?}\n{:?}", tx.balances, tx.timestamp, tx.height)
         }
         let balances = wallet.balances();
-        // let _address = wallet.address_last_unused();
-        // println!("{:#?}", address);
         println!("{:#?}", balances);
     }
     #[test]
