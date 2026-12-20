@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:bull_ui/pages.dart' show ImportHomePage;
+import 'package:bull_ui/pages.dart' show ImportHomeOption, ImportHomePage;
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,48 +35,44 @@ class ImportWalletView extends StatelessWidget {
           BitcoinNetwork.fromName(network.name),
           NetworkCapability.hardwareWallet,
         );
-    final loc = context.loc;
     return ImportHomePage(
-      title: loc.importWalletTitle,
-      genericTitle: loc.importWalletSectionGeneric,
       genericActions: [
         (
-          title: loc.importWalletImportMnemonic,
+          option: ImportHomeOption.mnemonic,
           onTap: () =>
               context.pushNamed(ImportMnemonicRoute.importMnemonicHome.name),
         ),
         (
-          title: loc.importWalletImportWatchOnly,
+          option: ImportHomeOption.watchOnly,
           onTap: () => ImportNavigation.openWatchOnly(context),
         ),
       ],
-      hardwareTitle: loc.importWalletSectionHardware,
       hardwareActions: [
         if (showHardware) ...[
           (
-            title: loc.importWalletColdcardQ,
+            option: ImportHomeOption.coldcardQ,
             onTap: () =>
                 context.pushNamed(ImportColdcardRoute.importColdcardQ.name),
           ),
           (
-            title: loc.importWalletColdcardMk4,
+            option: ImportHomeOption.coldcardMk4,
             onTap: () =>
                 context.pushNamed(ImportColdcardRoute.importColdcardMk4.name),
           ),
-          for (final (title, device) in [
-            (loc.importWalletSeedSigner, QrImportDevice.seedsigner),
-            (loc.importWalletSpecter, QrImportDevice.specter),
-            (loc.importWalletKrux, QrImportDevice.krux),
-            (loc.importWalletJade, QrImportDevice.jade),
-            (loc.importWalletPassport, QrImportDevice.passport),
-            (loc.importWalletKeystone, QrImportDevice.keystone),
+          for (final (option, device) in const [
+            (ImportHomeOption.seedSigner, QrImportDevice.seedsigner),
+            (ImportHomeOption.specter, QrImportDevice.specter),
+            (ImportHomeOption.krux, QrImportDevice.krux),
+            (ImportHomeOption.jade, QrImportDevice.jade),
+            (ImportHomeOption.passport, QrImportDevice.passport),
+            (ImportHomeOption.keystone, QrImportDevice.keystone),
           ])
             (
-              title: title,
+              option: option,
               onTap: () => ImportNavigation.openQrInstructions(context, device),
             ),
           (
-            title: loc.importWalletLedger,
+            option: ImportHomeOption.ledger,
             onTap: () async {
               final account = await SignersNavigation.importLedger(
                 context,
@@ -91,9 +87,9 @@ class ImportWalletView extends StatelessWidget {
             },
           ),
           (
-            title: Platform.isAndroid
-                ? loc.importWalletBitBox
-                : loc.importWalletBitBoxNova,
+            option: Platform.isAndroid
+                ? ImportHomeOption.bitBox
+                : ImportHomeOption.bitBoxNova,
             onTap: () async {
               final account = await SignersNavigation.importBitBox(
                 context,

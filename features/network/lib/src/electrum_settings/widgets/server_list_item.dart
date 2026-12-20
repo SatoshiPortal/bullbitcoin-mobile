@@ -10,12 +10,14 @@ class ServerListItem extends StatelessWidget {
     super.key,
     required this.server,
     this.isDraggable = false,
+    this.isDefault = false,
     this.disabled = false,
     this.onDelete,
   });
 
   final ElectrumServerViewModel server;
   final bool isDraggable;
+  final bool isDefault;
   final bool disabled;
   final VoidCallback? onDelete;
 
@@ -45,6 +47,7 @@ class ServerListItem extends StatelessWidget {
             ? context.loc.serverEncrypted
             : context.loc.serverUnencrypted,
         encrypted: server.isEncrypted,
+        originLabel: isDefault ? context.loc.networkServerDefault : null,
         showDragHandle: isDraggable,
         disabled: disabled,
         disabledLabel: context.loc.electrumServerNotUsed,

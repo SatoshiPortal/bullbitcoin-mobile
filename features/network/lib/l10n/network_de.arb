@@ -40,17 +40,6 @@
   "torSettingsPortNumber": "Portnummer",
   "electrumReset": "Zurücksetzen",
   "electrumStopGapNegativeError": "Stop-Gap kann nicht negativ sein.",
-  "electrumServerUrlHint": "{network} {environment} Server-URL.",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Server konnten nicht geladen werden.",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -79,7 +68,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Drücken und halten zum Verschieben und Ändern der Priorität)",
+  "electrumDragToReorder": "Halte einen Server gedrückt und ziehe ihn, um seine Priorität zu ändern.",
   "electrumInvalidStopGapError": "Ungültiger Stop Gap-Wert: {value}.",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -102,7 +91,6 @@
   "mempoolCustomServerAdd": "Benutzerdefinierten Server hinzufügen",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Schließen",
-  "electrumBitcoinServerInfo": "Gib die Serveradresse im Format: Host:Port (z.B. example.com:50001) ein.",
   "electrumServerNotUsed": "Nicht verwendet",
   "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
   "torSettingsDescConnecting": "Tor-Verbindung wird aufgebaut",
@@ -116,7 +104,6 @@
     }
   },
   "electrumDeleteServerTitle": "Benutzerdefinierten Server löschen",
-  "electrumPrivacyNoticeTitle": "Datenschutzhinweis",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "Zuletzt überprüft: {time}",
   "@statusCheckLastChecked": {
@@ -166,7 +153,6 @@
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "doneButton": "Fertig",
   "electrumNetworkBitcoin": "Bitcoin",
-  "electrumConfirm": "Bestätigen",
   "electrumInvalidNumberError": "Bitte gib eine gültige Nummer ein.",
   "electrumRetryCount": "Wiederholungen",
   "electrumCustomServers": "Benutzerdefinierter Electrum-Server",
@@ -182,17 +168,13 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Datenschutzhinweis: Mit deiner eigenen Node wird sichergestellt, dass kein Dritter deine IP-Adresse mit deinen Transaktionen verknüpfen kann.",
   "torSettingsTitle": "Tor-Einstellungen",
   "electrumEnableSsl": "SSL aktivieren",
   "torSettingsPortValidationRange": "Port muss zwischen 1 und 65535 sein",
   "electrumTimeoutEmptyError": "Timeout kann nicht leer sein.",
-  "electrumPrivacyNoticeContent2": "Allerdings werden diese Informationen Bull Bitcoin bekannt, wenn du Transaktionen über Mempool anzeigst, indem du auf deine Transaktions-ID oder Empfänger-Detailseite tippst.",
   "torSettingsDescConnected": "Tor-Proxy läuft und ist bereit",
   "torSettingsDescDisconnected": "Tor-Proxy läuft nicht",
-  "electrumPrivacyNoticeSave": "Speichern",
   "save": "Speichern",
-  "electrumPrivacyNoticeCancel": "Abbrechen",
   "electrumCancel": "Abbrechen",
   "torSettingsSaveButton": "Speichern",
   "electrumUnknownError": "Es ist ein Fehler aufgetreten.",
@@ -283,5 +265,10 @@
   "onionUnreachable": "Nicht erreichbar",
   "onionEditServer": "Server bearbeiten",
   "onionUseDefault": "Bull-Bitcoin-Standardserver verwenden",
-  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut."
+  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut.",
+  "networkServersInUse": "In Verwendung",
+  "networkServerDefault": "Standard",
+  "electrumServersIntro": "Deine Wallet synchronisiert über diese Server. Füge deinen eigenen hinzu, um nicht auf unsere angewiesen zu sein.",
+  "electrumStopGapDescription": "Leere Adressen, die vor dem Stopp geprüft werden",
+  "electrumServerAddressHint": "host:port, z. B. example.com:50001"
 }

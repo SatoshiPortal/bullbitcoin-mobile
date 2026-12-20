@@ -136,33 +136,31 @@ class PayjoinDisclaimerContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final textTheme = context.bullType;
+    final typography = context.bullType;
+    final paragraph = typography.body.copyWith(color: colors.textSecondary);
+    // Prototype `.dialog`: a display heading, two body paragraphs and one
+    // full-width primary action.
     return PopScope(
       canPop: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: textTheme.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(color: colors.text),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: typography.sheetTitle.copyWith(color: colors.text),
+            ),
           ),
-          const Gap(8),
-          Text(
-            privacyGainExplanation,
-            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-          ),
-          const Gap(12),
-          Text(
-            directoryLeakExplanation,
-            style: textTheme.body.copyWith(color: colors.onSurfaceVariant),
-          ),
-          const Gap(20),
+          const Gap(BullSpacing.xs),
+          Text(privacyGainExplanation, style: paragraph),
+          const Gap(BullSpacing.xs),
+          Text(directoryLeakExplanation, style: paragraph),
+          const Gap(BullSpacing.page),
           BullButton.primary(
-            size: BullButtonSize.small,
             label: okLabel,
+            uppercase: true,
             onPressed: onAccept,
           ),
         ],

@@ -430,9 +430,13 @@
   "walletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
   "copiedToClipboard": "Zkopírováno do schránky",
   "coreSwapsStatusCompleted": "Hotovo",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Čeká na zpracování",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Obnovit",
   "swapRescueCreatedLabel": "Vytvořeno",
   "swapRescueIdLabel": "ID swapu",

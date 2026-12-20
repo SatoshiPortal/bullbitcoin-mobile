@@ -127,7 +127,9 @@
   "walletLoadFailed": "თქვენი საფულეების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
   "coreSwapsStatusCompleted": "დასრულებულია",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "მოლოდინში",
   "swapRescueButton": "აღდგენა",
   "swapRescueCreatedLabel": "შექმნილია",

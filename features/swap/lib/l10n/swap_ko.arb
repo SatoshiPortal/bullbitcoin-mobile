@@ -430,9 +430,13 @@
   "walletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
   "copiedToClipboard": "클립보드에 복사되었습니다",
   "coreSwapsStatusCompleted": "지원하다",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "관련 기사",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "복구",
   "swapRescueCreatedLabel": "생성일",
   "swapRescueIdLabel": "스왑 ID",

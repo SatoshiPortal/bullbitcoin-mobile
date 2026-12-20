@@ -120,7 +120,6 @@ void main() {
               fail('Unexpected Exchange Quick Actions resolution'),
           shortcuts: () =>
               throw StateError('Quick Actions resolved during mount'),
-          priceRoutes: [_marker('price')],
           exchangeSettingsRoutes: exchange.settingsRoutes,
           swapRecoveryRoutes: [
             GoRoute(
@@ -169,7 +168,6 @@ void main() {
             ('appSettings', 'app-settings'),
             ('about', 'about'),
             ('experimental', 'experimental-settings'),
-            ('price', 'price'),
             ('quickActions', 'quick-actions'),
             ('exchangeQuickActions', 'exchange-quick-actions'),
             if (optional) ('defaultWallets', 'exchange-bitcoin-wallets'),
@@ -222,7 +220,6 @@ void main() {
         resolutions++;
         return owner.shortcuts;
       },
-      priceRoutes: [],
       exchangeSettingsRoutes: [],
       swapRecoveryRoutes: [],
       accessRoutes: [],

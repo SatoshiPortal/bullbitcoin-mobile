@@ -430,9 +430,13 @@
   "walletLoadFailed": "Δεν ήταν δυνατή η φόρτωση των πορτοφολιών σας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "coreSwapsStatusCompleted": "Πλήρης",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pending",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Επαναφορά",
   "swapRescueCreatedLabel": "Δημιουργήθηκε",
   "swapRescueIdLabel": "Swap ID",

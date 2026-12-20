@@ -433,9 +433,13 @@
   "walletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "coreSwapsStatusCompleted": "Poora Ho Gaya",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Baaki Hai",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Restore Karo",
   "swapRescueCreatedLabel": "Banaya Gaya",
   "swapRescueIdLabel": "Swap ID",

@@ -1,18 +1,32 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/feedback/nfc_polling_animation.dart';
 
+enum ColdcardImportModel {
+  q('Coldcard Q'),
+  mk4('Coldcard Mk4');
+
+  final String displayName;
+
+  const ColdcardImportModel(this.displayName);
+}
+
 sealed class NfcSessionPrompt {
   const NfcSessionPrompt();
 
   const factory NfcSessionPrompt.custom(String title) = _CustomPrompt;
   const factory NfcSessionPrompt.signedColdcardTransaction() =
       _SignedColdcardTransactionPrompt;
+  const factory NfcSessionPrompt.importColdcard(ColdcardImportModel model) =
+      _ImportColdcardPrompt;
 
   String localizedTitle(BuildContext context) => switch (this) {
     _CustomPrompt(:final title) => title,
     _SignedColdcardTransactionPrompt() => BullUiLocalizations.of(
       context,
     ).broadcastSignedTxColdcardNfcSheetTitle,
+    _ImportColdcardPrompt(:final model) => BullUiLocalizations.of(
+      context,
+    ).importColdcardScanNfcSheetTitle(model.displayName),
   };
 }
 
@@ -23,6 +37,12 @@ final class _CustomPrompt extends NfcSessionPrompt {
 
 final class _SignedColdcardTransactionPrompt extends NfcSessionPrompt {
   const _SignedColdcardTransactionPrompt();
+}
+
+final class _ImportColdcardPrompt extends NfcSessionPrompt {
+  final ColdcardImportModel model;
+
+  const _ImportColdcardPrompt(this.model);
 }
 
 /// The in-place NFC reader, distinct from the PushTx scanner route.

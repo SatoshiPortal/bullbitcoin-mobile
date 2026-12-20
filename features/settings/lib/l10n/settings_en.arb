@@ -383,7 +383,7 @@
   "@settingsPayjoinMinAmountTitle": {
     "description": "Title of the payjoin minimum receive amount field"
   },
-  "settingsPayjoinMinAmountDescription": "Payjoin is declined below this amount, and the payment is received normally instead.",
+  "settingsPayjoinMinAmountDescription": "Below this, payments are received normally",
   "@settingsPayjoinMinAmountDescription": {
     "description": "Explanation under the payjoin minimum receive amount field"
   },
@@ -627,7 +627,7 @@
   "@settingsPayjoinSellLabel": {
     "description": "Payjoin switch for paying sell and bill-payment orders"
   },
-  "settingsPayjoinExpireMinutesDescription": "How long a payjoin session stays open before falling back to a normal payment.",
+  "settingsPayjoinExpireMinutesDescription": "How long a payjoin stays open before a normal payment",
   "@settingsPayjoinExpireMinutesDescription": {
     "description": "Explanation next to the payjoin session expiry field, entered in minutes"
   },

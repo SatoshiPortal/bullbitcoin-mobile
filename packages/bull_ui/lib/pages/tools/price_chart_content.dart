@@ -6,31 +6,39 @@ import 'package:material_ui/material_ui.dart';
 
 part 'price_chart.dart';
 
-class PriceHistoryPage extends StatelessWidget {
-  const PriceHistoryPage({
+/// The price above its history plot, laid out for a home's header: the
+/// caller sizes it and paints the backdrop behind it.
+class PriceChartContent extends StatelessWidget {
+  const PriceChartContent({
     super.key,
-    required this.title,
-    required this.onBack,
-    required this.chart,
+    required this.points,
+    required this.selectedIndex,
+    required this.semanticLabel,
+    required this.currency,
+    required this.currencyFlag,
+    required this.currencyLabel,
+    required this.currencies,
+    required this.foreground,
+    required this.selection,
+    required this.onSelect,
+    required this.onCurrencyChanged,
   });
 
-  final String title;
-  final VoidCallback onBack;
-  final Widget chart;
+  final List<({double price, String label, String date})> points;
+  final int? selectedIndex;
+  final String semanticLabel;
+  final String currency;
+  final String currencyFlag;
+  final String currencyLabel;
+  final List<PickerChoice<String>> currencies;
+  final Color foreground;
+  final Color selection;
+  final ValueChanged<int> onSelect;
+  final ValueChanged<String> onCurrencyChanged;
 
-  static Widget chartContent({
-    required List<({double price, String label, String date})> points,
-    required int? selectedIndex,
-    required String semanticLabel,
-    required String currency,
-    required String currencyFlag,
-    required String currencyLabel,
-    required List<PickerChoice<String>> currencies,
-    required Color foreground,
-    required Color selection,
-    required ValueChanged<int> onSelect,
-    required ValueChanged<String> onCurrencyChanged,
-  }) {
+  @override
+  Widget build(BuildContext context) {
+    final selectedIndex = this.selectedIndex;
     if (points.isEmpty) return const SizedBox.shrink();
     final displayed = selectedIndex != null && selectedIndex < points.length
         ? points[selectedIndex]
@@ -73,28 +81,4 @@ class PriceHistoryPage extends StatelessWidget {
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context) => BullScaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          BullTopBar(title: title, onBack: onBack),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: Container(
-                  color: context.bull.background,
-                  height: constraints.maxHeight < 320
-                      ? 320
-                      : constraints.maxHeight,
-                  child: chart,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

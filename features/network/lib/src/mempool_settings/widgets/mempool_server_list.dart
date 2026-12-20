@@ -16,11 +16,14 @@ class MempoolServerList extends StatelessWidget {
         final defaultServer = state.defaultServer;
         final customServer = state.customServer;
         return MempoolServerListContent(
+          inUseTitle: context.loc.networkServersInUse,
+          intro: context.loc.mempoolCustomServerInfoDescription,
           defaultTitle: context.loc.mempoolSettingsDefaultServer,
           defaultServer: defaultServer == null
               ? null
               : MempoolServerItem(
                   row: defaultServer,
+                  isDefault: true,
                   disabled: customServer != null,
                 ),
           customTitle: context.loc.mempoolSettingsCustomServer,

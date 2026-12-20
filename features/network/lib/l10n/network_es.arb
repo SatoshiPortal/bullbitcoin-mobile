@@ -16,17 +16,6 @@
   "electrumAdvancedOptions": "Opciones avanzadas",
   "electrumAddCustomServer": "Agregar servidor personalizado",
   "electrumCloseTooltip": "Cerrar",
-  "electrumServerUrlHint": "URL del servidor {network} {environment}",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "electrumEmptyFieldError": "Este campo no puede estar vacío",
@@ -35,7 +24,6 @@
   "electrumEnableSsl": "Activar SSL",
   "electrumProtocolError": "No incluya el protocolo (ssl:// o tcp://).",
   "electrumFormatError": "Use el formato host:puerto (p. ej., ejemplo.com:50001)",
-  "electrumBitcoinServerInfo": "Ingrese la dirección del servidor en el formato: host:puerto (p. ej., ejemplo.com:50001)",
   "electrumStopGap": "Intervalo de parada",
   "electrumTimeout": "Tiempo de espera (segundos)",
   "electrumRetryCount": "Número de reintentos",
@@ -101,7 +89,6 @@
   "electrumSaveFailedError": "Error al guardar las opciones avanzadas",
   "electrumUnknownError": "Ocurrió un error",
   "electrumReset": "Restablecer",
-  "electrumConfirm": "Confirmar",
   "electrumDeleteServerTitle": "Eliminar servidor personalizado",
   "electrumDeletePrivacyNotice": "Aviso de privacidad:\n\nUsar su propio nodo garantiza que ningún tercero pueda vincular su dirección IP con sus transacciones. Al eliminar su último servidor personalizado, se conectará a un servidor BullBitcoin.\n",
   "electrumDeleteConfirmation": "¿Está seguro de que desea eliminar este servidor?\n\n{serverUrl}",
@@ -117,7 +104,7 @@
   "electrumDefaultServers": "Servidores predeterminados",
   "electrumDefaultServersInfo": "Para proteger su privacidad, los servidores predeterminados no se utilizan cuando se configuran servidores personalizados.",
   "electrumCustomServers": "Servidores personalizados",
-  "electrumDragToReorder": "(Mantenga presionado para arrastrar y cambiar la prioridad)",
+  "electrumDragToReorder": "Mantenga presionado un servidor y arrástrelo para cambiar su prioridad.",
   "electrumLoadFailedError": "Error al cargar los servidores",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -152,11 +139,6 @@
   },
   "electrumServerAlreadyExists": "Este servidor ya existe",
   "electrumServerUnreachable": "El servidor no está disponible. Comprueba la dirección e inténtalo de nuevo.",
-  "electrumPrivacyNoticeTitle": "Aviso de privacidad",
-  "electrumPrivacyNoticeContent1": "Aviso de privacidad: El uso de su propio nodo garantiza que ningún tercero pueda vincular su dirección IP con sus transacciones.",
-  "electrumPrivacyNoticeContent2": "Sin embargo, si visualiza transacciones a través de mempool haciendo clic en su ID de transacción o en la página de Detalles del destinatario, esta información será conocida por BullBitcoin.",
-  "electrumPrivacyNoticeCancel": "Cancelar",
-  "electrumPrivacyNoticeSave": "Guardar",
   "electrumServerNotUsed": "No utilizado",
   "electrumServerOnline": "En línea",
   "electrumServerOffline": "Fuera de línea",
@@ -299,5 +281,10 @@
   "onionUnreachable": "Inaccesible",
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar el servidor predeterminado de Bull Bitcoin",
-  "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo."
+  "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo.",
+  "networkServersInUse": "En uso",
+  "networkServerDefault": "Predeterminado",
+  "electrumServersIntro": "Tu billetera se sincroniza a través de estos servidores. Añade el tuyo para no depender de los nuestros.",
+  "electrumStopGapDescription": "Direcciones vacías comprobadas antes de detenerse",
+  "electrumServerAddressHint": "host:port, p. ej. example.com:50001"
 }

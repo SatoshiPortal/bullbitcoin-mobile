@@ -16,17 +16,6 @@
   "electrumAdvancedOptions": "Lisäasetukset",
   "electrumAddCustomServer": "Lisää oma palvelin",
   "electrumCloseTooltip": "Sulje",
-  "electrumServerUrlHint": "{network} {environment} -palvelimen URL",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "electrumEmptyFieldError": "Tämä kenttä ei voi olla tyhjä",
@@ -35,7 +24,6 @@
   "electrumEnableSsl": "Ota SSL käyttöön",
   "electrumProtocolError": "Älä sisällytä protokollaa (ssl:// tai tcp://).",
   "electrumFormatError": "Käytä muotoa host:port (esim. example.com:50001)",
-  "electrumBitcoinServerInfo": "Anna palvelinosoite muodossa host:port (esim. example.com:50001)",
   "electrumStopGap": "Stop Gap",
   "electrumTimeout": "Aikakatkaisu (sekuntia)",
   "electrumRetryCount": "Uusintayritysten määrä",
@@ -101,7 +89,6 @@
   "electrumSaveFailedError": "Lisäasetusten tallennus epäonnistui",
   "electrumUnknownError": "Tapahtui virhe",
   "electrumReset": "Palauta oletukset",
-  "electrumConfirm": "Vahvista",
   "electrumDeleteServerTitle": "Poista oma palvelin",
   "electrumDeletePrivacyNotice": "Tietosuoja-ilmoitus:\n\nOman solmun käyttäminen varmistaa, ettei kolmas osapuoli voi yhdistää IP-osoitettasi transaktioihisi. Poistamalla viimeisen oman palvelimesi muodostat yhteyden BullBitcoin-palvelimeen.\n",
   "electrumDeleteConfirmation": "Haluatko varmasti poistaa tämän palvelimen?\n\n{serverUrl}",
@@ -117,7 +104,7 @@
   "electrumDefaultServers": "Oletuspalvelimet",
   "electrumDefaultServersInfo": "Yksityisyytesi suojaamiseksi oletuspalvelimia ei käytetä, kun omia palvelimia on määritetty.",
   "electrumCustomServers": "Omat palvelimet",
-  "electrumDragToReorder": "(Pitkä painallus, raahaa ja muuta prioriteettia)",
+  "electrumDragToReorder": "Paina palvelinta pitkään ja vedä sitä muuttaaksesi sen prioriteettia.",
   "electrumLoadFailedError": "Palvelinten lataus epäonnistui",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -152,11 +139,6 @@
   },
   "electrumServerAlreadyExists": "Tämä palvelin on jo olemassa",
   "electrumServerUnreachable": "Palvelimeen ei saada yhteyttä. Tarkista osoite ja yritä uudelleen.",
-  "electrumPrivacyNoticeTitle": "Tietosuoja-ilmoitus",
-  "electrumPrivacyNoticeContent1": "Tietosuoja-ilmoitus: Oman solmun käyttäminen varmistaa, ettei kolmas osapuoli voi yhdistää IP-osoitettasi transaktioihisi.",
-  "electrumPrivacyNoticeContent2": "Jos kuitenkin tarkastelet transaktioita mempoolin kautta napsauttamalla transaktio-ID tai vastaanottajan tietoja, tämä tieto tulee BullBitcoinin tietoon.",
-  "electrumPrivacyNoticeCancel": "Peruuta",
-  "electrumPrivacyNoticeSave": "Tallenna",
   "electrumServerNotUsed": "Ei käytössä",
   "electrumServerOnline": "Käytössä",
   "electrumServerOffline": "Poissa käytöstä",
@@ -267,5 +249,10 @@
   "onionUnreachable": "Ei tavoitettavissa",
   "onionEditServer": "Muokkaa palvelinta",
   "onionUseDefault": "Käytä Bull Bitcoinin oletuspalvelinta",
-  "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen."
+  "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen.",
+  "networkServersInUse": "Käytössä",
+  "networkServerDefault": "Oletus",
+  "electrumServersIntro": "Lompakkosi synkronoituu näiden palvelimien kautta. Lisää oma palvelimesi, niin et ole riippuvainen meidän palvelimistamme.",
+  "electrumStopGapDescription": "Tyhjät osoitteet, jotka tarkistetaan ennen pysähtymistä",
+  "electrumServerAddressHint": "host:port, esim. example.com:50001"
 }

@@ -84,7 +84,7 @@ void main() {
     );
 
     expect(find.byType(BroadcastSignedTxPage), findsOneWidget);
-    expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+    expect(find.text('PSBT or transaction hex'), findsOneWidget);
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       SystemChannels.platform,

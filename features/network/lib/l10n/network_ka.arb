@@ -1,9 +1,5 @@
 {
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
-  "electrumPrivacyNoticeSave": "შენახვა",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "save": "შენახვა",
   "@save": {
     "description": "Generic save button label"
@@ -11,10 +7,6 @@
   "torSettingsSaveButton": "შენახვა",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumConfirm": "დადასტურებულია",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
   },
   "electrumStopGapHighWarning": "მაღალი stop gap მნიშვნელობები მნიშვნელოვნად ზრდის სინქრონიზაციის დროს. დატოვეთ აპლიკაცია წინა პლანზე გახსნილი სანამ სინქრონიზაცია არ დასრულდება — ფონურ რეჟიმში გადაყვანამ შესაძლოა შეაჩეროს იგი.",
   "electrumServerUnreachable": "სერვერი მიუწვდომელია. შეამოწმეთ მისამართი და სცადეთ თავიდან.",
@@ -54,7 +46,6 @@
   "electrumAdvancedOptions": "დამატებითი პარამეტრები",
   "electrumAddCustomServer": "მორგებული სერვერის დამატება",
   "electrumCloseTooltip": "დახურვა",
-  "electrumServerUrlHint": "{network} {environment} სერვერის URL",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "electrumEmptyFieldError": "ეს ველი ცარიელი ვერ იქნება",
@@ -63,7 +54,6 @@
   "electrumEnableSsl": "SSL-ის ჩართვა",
   "electrumProtocolError": "არ შეიყვანოთ პროტოკოლი (ssl:// ან tcp://).",
   "electrumFormatError": "გამოიყენეთ host:port ფორმატი (მაგ., example.com:50001)",
-  "electrumBitcoinServerInfo": "შეიყვანეთ სერვერის მისამართი ფორმატში: host:port (მაგ., example.com:50001)",
   "electrumStopGap": "Stop Gap",
   "electrumTimeout": "დროის ლიმიტი (წამები)",
   "electrumRetryCount": "ხელახლა ცდის რაოდენობა",
@@ -92,16 +82,12 @@
   "electrumDefaultServers": "ნაგულისხმევი სერვერები",
   "electrumDefaultServersInfo": "თქვენი კონფიდენციალურობის დასაცავად, ნაგულისხმევი სერვერები არ გამოიყენება, როცა მორგებული სერვერებია მითითებული.",
   "electrumCustomServers": "მორგებული სერვერები",
-  "electrumDragToReorder": "(პრიორიტეტის შესაცვლელად ჩავარდნით გადაათრიეთ)",
+  "electrumDragToReorder": "ხანგრძლივად დააჭირეთ სერვერს, შემდეგ გადაათრიეთ პრიორიტეტის შესაცვლელად.",
   "electrumLoadFailedError": "სერვერების ჩატვირთვა ვერ მოხერხდა",
   "electrumSavePriorityFailedError": "სერვერის პრიორიტეტის შენახვა ვერ მოხერხდა",
   "electrumAddFailedError": "მორგებული სერვერის დამატება ვერ მოხერხდა",
   "electrumDeleteFailedError": "მორგებული სერვერის წაშლა ვერ მოხერხდა",
   "electrumServerAlreadyExists": "ეს სერვერი უკვე არსებობს",
-  "electrumPrivacyNoticeTitle": "კონფიდენციალურობის შეტყობინება",
-  "electrumPrivacyNoticeContent1": "კონფიდენციალურობის შეტყობინება: საკუთარი კვანძის გამოყენება უზრუნველყოფს, რომ მესამე მხარემ ვერ დააკავშიროს თქვენი IP მისამართი თქვენს ტრანზაქციებთან.",
-  "electrumPrivacyNoticeContent2": "თუმცა, თუ ტრანზაქციებს ნახავთ mempool-ის მეშვეობით, ტრანზაქციის ID-ზე ან მიმღების დეტალების გვერდზე დაჭერით, ეს ინფორმაცია ცნობილი გახდება BullBitcoin-ისთვის.",
-  "electrumPrivacyNoticeCancel": "გაუქმება",
   "electrumServerNotUsed": "არ გამოიყენება",
   "electrumServerOnline": "ხაზზეა",
   "electrumServerOffline": "ხაზგარეშეა",
@@ -174,5 +160,10 @@
   "onionUnreachable": "მიუწვდომელია",
   "onionEditServer": "სერვერის შეცვლა",
   "onionUseDefault": "Bull Bitcoin-ის ნაგულისხმევი სერვერის გამოყენება",
-  "onionEditFailed": "შეიყვანე სწორი .onion მისამართი და სცადე ხელახლა."
+  "onionEditFailed": "შეიყვანე სწორი .onion მისამართი და სცადე ხელახლა.",
+  "networkServersInUse": "გამოიყენება",
+  "networkServerDefault": "ნაგულისხმევი",
+  "electrumServersIntro": "თქვენი საფულე ამ სერვერების მეშვეობით სინქრონიზდება. დაამატეთ საკუთარი, რომ ჩვენსაზე არ იყოთ დამოკიდებული.",
+  "electrumStopGapDescription": "ცარიელი მისამართები, რომლებიც გაჩერებამდე მოწმდება",
+  "electrumServerAddressHint": "host:port, მაგ. example.com:50001"
 }

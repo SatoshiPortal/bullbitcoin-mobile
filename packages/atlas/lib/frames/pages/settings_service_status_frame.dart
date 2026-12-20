@@ -26,7 +26,6 @@ class _SettingsServiceStatusFrameState
     entry: widget.entry,
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) => NetworkSettingsPage(
-        compactHeader: true,
         title: 'Status',
         refreshLabel: 'Refresh service status',
         onRefresh: () => indicator.currentState?.requestRefresh(),

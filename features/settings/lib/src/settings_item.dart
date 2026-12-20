@@ -755,7 +755,7 @@ List<SettingsItem> buildSettingsItems({
         isSuperuser: true,
       ),
     // One row either way: it offers to create the SP wallet until there is one,
-    // then opens its settings.
+    // then opens the wallet.
     if (silentEnabled &&
         SilentAvailability.visible(environment, isSuperuser, isDevModeEnabled))
       SettingsItem(
@@ -769,7 +769,7 @@ List<SettingsItem> buildSettingsItems({
         keywords: [silent.silentSettingsTitle, silent.silentSetupTitle],
         icon: Icons.visibility_off_outlined,
         open: (context) async {
-          await SilentNavigation.openSettings(
+          await SilentNavigation.openFromSettings(
             context,
             isSetUp: isSpWalletSetup,
           );

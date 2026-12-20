@@ -35,6 +35,10 @@ abstract final class BullSizes {
   /// Standard single-line text input height.
   static const double input = 52;
 
+  /// Width of a short value field set beside its row label, wide enough for
+  /// eight digits and a unit.
+  static const double inlineField = 136;
+
   /// Box and glyph for a guidance heading.
   static const double guidanceIconBox = 52;
   static const double guidanceIcon = 22;

@@ -145,18 +145,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerUrlHint": "{network} {environment} Server URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -188,10 +176,6 @@
   "electrumFormatError": "host:port format use karo (jaise, example.com:50001)",
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
-  },
-  "electrumBitcoinServerInfo": "Server address is format mein enter karo: host:port (jaise, example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
   },
   "electrumStopGap": "Stop Gap",
   "@electrumStopGap": {
@@ -306,10 +290,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumConfirm": "Confirm",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumDeleteServerTitle": "Custom Server Delete Karo",
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
@@ -347,7 +327,7 @@
   "@electrumCustomServers": {
     "description": "Section header for custom servers list"
   },
-  "electrumDragToReorder": "(Priority badalne ke liye long press karke drag karo)",
+  "electrumDragToReorder": "Kisi server ko dabakar rakho, phir uski priority badalne ke liye use drag karo.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -371,26 +351,6 @@
   "electrumServerUnreachable": "Server tak nahi pahuncha ja saka. Pata jaanchein aur punah prayas karein.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumPrivacyNoticeTitle": "Privacy Notice",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
-  },
-  "electrumPrivacyNoticeContent1": "Privacy Notice: Apna node use karna ensure karta hai ki koi third party aapke IP address ko aapke transactions se link nahi kar sakta.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeContent2": "Lekin, agar aap apne Transaction ID ya Recipient Details page par click karke mempool se transactions dekhte hain, toh ye information BullBitcoin ko pata chalegi.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
-  },
-  "electrumPrivacyNoticeCancel": "Cancel",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
-  "electrumPrivacyNoticeSave": "Save",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
   },
   "electrumServerNotUsed": "Use Nahi Ho Raha",
   "@electrumServerNotUsed": {
@@ -561,5 +521,10 @@
   "onionUnreachable": "Pahunch nahi hai",
   "onionEditServer": "Server badlein",
   "onionUseDefault": "Bull Bitcoin ka default server use karein",
-  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein."
+  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein.",
+  "networkServersInUse": "Use mein",
+  "networkServerDefault": "Default",
+  "electrumServersIntro": "Aapka wallet in servers ke zariye sync hota hai. Hamare servers par nirbhar na rehne ke liye apna server jodein.",
+  "electrumStopGapDescription": "Rukne se pehle check kiye jaane wale khaali addresses",
+  "electrumServerAddressHint": "host:port, jaise example.com:50001"
 }

@@ -13,4 +13,25 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.widget<Text>(find.text(pasted)).maxLines, 1);
   });
+
+  testWidgets('a multiline field is taller and keeps a 48dp paste target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Center(
+          child: BullPasteInput(
+            text: '',
+            hint: 'PSBT or transaction hex',
+            multiline: true,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(BullPasteInput)).height, 96);
+    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
 }

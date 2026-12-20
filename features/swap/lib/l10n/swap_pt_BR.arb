@@ -430,9 +430,13 @@
   "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
   "copiedToClipboard": "Copiado para a área de transferência",
   "coreSwapsStatusCompleted": "Completada",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pendente",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Restaurar",
   "swapRescueCreatedLabel": "Criado em",
   "swapRescueIdLabel": "ID do swap",

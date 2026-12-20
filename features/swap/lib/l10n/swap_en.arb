@@ -675,61 +675,122 @@
     "description": "Bitcoin spend refused only because another wallet operation, usually a sync, holds the wallet. Retrying shortly works; it says nothing about previous payments."
   },
   "copiedToClipboard": "Copied to clipboard",
-  "@copiedToClipboard": {"description": "Generic toast message after copying a value to the clipboard"},
+  "@copiedToClipboard": {
+    "description": "Generic toast message after copying a value to the clipboard"
+  },
   "coreSwapsStatusCompleted": "Completed",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pending",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Restore",
-  "@swapRescueButton": {"description": "Button that re-imports the swap and resumes it"},
+  "@swapRescueButton": {
+    "description": "Button that re-imports the swap and resumes it"
+  },
   "swapRescueCreatedLabel": "Created",
-  "@swapRescueCreatedLabel": {"description": "Detail row label for when the swap was created"},
+  "@swapRescueCreatedLabel": {
+    "description": "Detail row label for when the swap was created"
+  },
   "swapRescueIdLabel": "Swap ID",
-  "@swapRescueIdLabel": {"description": "Detail row label for the swap id"},
+  "@swapRescueIdLabel": {
+    "description": "Detail row label for the swap id"
+  },
   "swapRescueRouteLabel": "Route",
-  "@swapRescueRouteLabel": {"description": "Detail row label for the swap from/to assets"},
+  "@swapRescueRouteLabel": {
+    "description": "Detail row label for the swap from/to assets"
+  },
   "swapRescueStatusLabel": "Status",
-  "@swapRescueStatusLabel": {"description": "Detail row label for the swap status"},
+  "@swapRescueStatusLabel": {
+    "description": "Detail row label for the swap status"
+  },
   "swapRescueSuccess": "Swap restored — it will now resume",
-  "@swapRescueSuccess": {"description": "Confirmation shown after a swap is rescued"},
+  "@swapRescueSuccess": {
+    "description": "Confirmation shown after a swap is rescued"
+  },
   "swapRescueTitle": "Recover swap",
-  "@swapRescueTitle": {"description": "Title of the swap rescue details page"},
+  "@swapRescueTitle": {
+    "description": "Title of the swap rescue details page"
+  },
   "swapRescueTypeLabel": "Type",
-  "@swapRescueTypeLabel": {"description": "Detail row label for the swap type"},
+  "@swapRescueTypeLabel": {
+    "description": "Detail row label for the swap type"
+  },
   "swapRescueWalletHint": "Select a wallet",
-  "@swapRescueWalletHint": {"description": "Placeholder for the rescue wallet picker"},
+  "@swapRescueWalletHint": {
+    "description": "Placeholder for the rescue wallet picker"
+  },
   "swapRescueWalletLabel": "Restore to wallet",
-  "@swapRescueWalletLabel": {"description": "Label above the wallet picker on the rescue page"},
+  "@swapRescueWalletLabel": {
+    "description": "Label above the wallet picker on the rescue page"
+  },
   "swapRestoreActionable": "{count, plural, =0{No swaps to recover} =1{You can attempt recovering 1 swap. It may already be in a terminal status.} other{You can attempt recovering {count} swaps. Note, some of them may already be in a terminal status.}}",
-  "@swapRestoreActionable": {"description": "Header count of restorable swaps with locked, unresolved funds", "placeholders": {"count": {"type": "int"}}},
+  "@swapRestoreActionable": {
+    "description": "Header count of restorable swaps with locked, unresolved funds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "swapRestoreAllSection": "All swaps",
-  "@swapRestoreAllSection": {"description": "Section header for the remaining (non-recoverable) swaps"},
+  "@swapRestoreAllSection": {
+    "description": "Section header for the remaining (non-recoverable) swaps"
+  },
   "swapRestoreFailed": "Couldn't restore swaps",
-  "@swapRestoreFailed": {"description": "Error message when restoring swaps fails"},
+  "@swapRestoreFailed": {
+    "description": "Error message when restoring swaps fails"
+  },
   "swapRestoreKindCrossChain": "Cross-chain",
-  "@swapRestoreKindCrossChain": {"description": "Label for a chain swap in the restore list"},
+  "@swapRestoreKindCrossChain": {
+    "description": "Label for a chain swap in the restore list"
+  },
   "swapRestoreKindLightningReceive": "Lightning Receive",
-  "@swapRestoreKindLightningReceive": {"description": "Label for a reverse (Lightning to on-chain) swap in the restore list"},
+  "@swapRestoreKindLightningReceive": {
+    "description": "Label for a reverse (Lightning to on-chain) swap in the restore list"
+  },
   "swapRestoreKindLightningSend": "Lightning Send",
-  "@swapRestoreKindLightningSend": {"description": "Label for a submarine (on-chain to Lightning) swap in the restore list"},
+  "@swapRestoreKindLightningSend": {
+    "description": "Label for a submarine (on-chain to Lightning) swap in the restore list"
+  },
   "swapRestoreNoSwaps": "No swaps found to restore",
-  "@swapRestoreNoSwaps": {"description": "Empty state when the restore endpoint returns no swaps"},
+  "@swapRestoreNoSwaps": {
+    "description": "Empty state when the restore endpoint returns no swaps"
+  },
   "swapRestoreRecoverableSection": "Recoverable",
-  "@swapRestoreRecoverableSection": {"description": "Section header for swaps that can be recovered (tappable)"},
+  "@swapRestoreRecoverableSection": {
+    "description": "Section header for swaps that can be recovered (tappable)"
+  },
   "swapRestoreTitle": "Swap Restore",
-  "@swapRestoreTitle": {"description": "Title for the swap restore settings page"},
+  "@swapRestoreTitle": {
+    "description": "Title for the swap restore settings page"
+  },
   "swapsFailureMasterKeyUnavailable": "This wallet cannot restore swaps: no bitcoin seed is available to derive the swap key.",
-  "@swapsFailureMasterKeyUnavailable": {"description": "Rescue failure: watch-only or hardware-only wallet"},
+  "@swapsFailureMasterKeyUnavailable": {
+    "description": "Rescue failure: watch-only or hardware-only wallet"
+  },
   "swapsFailureNetwork": "Could not reach any server. Check your connection and try again.",
-  "@swapsFailureNetwork": {"description": "Rescue failure: no server reachable"},
+  "@swapsFailureNetwork": {
+    "description": "Rescue failure: no server reachable"
+  },
   "swapsFailureNotRestorable": "This swap could not be rebuilt from the server. Contact support with your swap ID.",
-  "@swapsFailureNotRestorable": {"description": "Rescue failure: restore endpoint could not rebuild the swap"},
+  "@swapsFailureNotRestorable": {
+    "description": "Rescue failure: restore endpoint could not rebuild the swap"
+  },
   "swapsFailureRefundNotFinal": "The refund is not spendable yet (timelock). Try again later.",
-  "@swapsFailureRefundNotFinal": {"description": "Rescue failure: refund timelock not passed"},
+  "@swapsFailureRefundNotFinal": {
+    "description": "Rescue failure: refund timelock not passed"
+  },
   "swapsFailureUnexpected": "Something went wrong with the swap. Please try again.",
-  "@swapsFailureUnexpected": {"description": "Rescue failure: generic catch-all, never shows raw details"},
+  "@swapsFailureUnexpected": {
+    "description": "Rescue failure: generic catch-all, never shows raw details"
+  },
   "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
-  "@walletLoadFailed": {"description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."},
+  "@walletLoadFailed": {
+    "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
+  },
   "swapHomeInProgress": "Swap in progress",
   "@swapHomeInProgress": {
     "description": "Subtitle of the home card for a swap that is still in progress"

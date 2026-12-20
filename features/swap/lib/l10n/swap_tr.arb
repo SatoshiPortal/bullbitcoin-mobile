@@ -430,9 +430,13 @@
   "walletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "copiedToClipboard": "Panoya kopyalandı",
   "coreSwapsStatusCompleted": "Tamamlandı",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pending",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Geri Yükle",
   "swapRescueCreatedLabel": "Oluşturulma",
   "swapRescueIdLabel": "Takas ID",
