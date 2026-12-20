@@ -60,7 +60,7 @@ void main() {
     expect(find.text('42,000 sats'), findsOneWidget);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
-    final rowAction = find.bySemanticsLabel('Inspect outpoint');
+    final rowAction = find.bySemanticsLabel(RegExp('Inspect outpoint'));
     expect(
       tester.getSemantics(rowAction),
       isSemantics(isButton: true, hasTapAction: true),
