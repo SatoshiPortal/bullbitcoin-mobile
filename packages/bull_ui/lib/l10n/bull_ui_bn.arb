@@ -377,14 +377,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Mnemonic আমদানি",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "- শুধুমাত্র পর্যবেক্ষণ ওয়ালেট আমদানি করুন",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -404,14 +396,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "- সাধারণ ওয়ালেটসমূহ",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "- হার্ডওয়্যার ওয়ালেটসমূহ",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -815,10 +799,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Mnemonic আমদানি",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "এই ওয়ালেটটি ইতিমধ্যে আমদানি করা হয়েছে।",
   "importWatchOnlyErrorImportFailed": "আমরা এই ওয়াচ-অনলি ওয়ালেটটি ইম্পোর্ট করতে পারিনি। অনুগ্রহ করে বিবরণ পরীক্ষা করে আবার চেষ্টা করুন।",
   "importWatchOnlyErrorInvalidFormat": "এটি একটি বৈধ পাবলিক কী বা ডেসক্রিপ্টর বলে মনে হচ্ছে না। আপনি যা পেস্ট করেছেন তা আবার পরীক্ষা করুন।",
@@ -833,10 +813,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "- শুধুমাত্র পর্যবেক্ষণ ওয়ালেট আমদানি করুন",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "দ্রুত করুন",
   "buyAccelerateMessage": "আপনার পেআউট পরবর্তী ফ্রি ব্যাচের জন্য অপেক্ষা করছে। এখনই পাঠাতে নেটওয়ার্ক ফি দিন।",
   "exchangeAccountTitle": "এক্সচেঞ্জ অ্যাকাউন্ট",
@@ -844,5 +820,12 @@
   "exchangeDefaultWalletAdd": "যোগ করুন",
   "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
   "exchangeKycRetry": "পুনরায় চেষ্টা করুন",
-  "broadcastSignedTxLede": "অন্য ডিভাইস থেকে একটি স্বাক্ষরিত PSBT বা র ট্রান্স্যাকশন পেস্ট বা স্ক্যান করুন।"
+  "broadcastSignedTxLede": "অন্য ডিভাইস থেকে একটি স্বাক্ষরিত PSBT বা র ট্রান্স্যাকশন পেস্ট বা স্ক্যান করুন।",
+  "importWalletRecoveryPhrase": "পুনরুদ্ধারের বাক্যাংশ",
+  "importWalletHardware": "হার্ডওয়্যার ওয়ালেট",
+  "importWalletWatchOnly": "শুধুমাত্র পর্যবেক্ষণ",
+  "importHardwareDescription": "আপনার কীগুলো ডিভাইসেই থাকে। Bull ব্যালেন্স দেখে এবং ডিভাইসের স্বাক্ষরের জন্য লেনদেন প্রস্তুত করে।",
+  "importWatchOnlyInputTitle": "পাবলিক কী বা ডেসক্রিপ্টর",
+  "importWatchOnlyAddWallet": "ওয়ালেট যোগ করুন",
+  "importWatchOnlyImport": "আমদানি করুন"
 }

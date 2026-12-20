@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'd509f1cb3f7026af47f7999cca074de3fbd85f4476e02606d27227689087c5cf';
+    'f46df424401e1b55da950194ac630bcec41c8a3d3395b5b614ae76d9d6a3f5ae';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -903,6 +903,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'importColdcardQ',
     path: '/import-coldcard-q',
     source: 'features/wallet_import/lib/src/coldcard_routes.dart:17',
+    status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'import-hardware',
+    flow: 'import',
+    title: 'Import hardware wallet',
+    kind: 'route',
+    name: 'importHardware',
+    path: '/import-hardware',
+    source: 'features/wallet_import/lib/src/import_feature.dart:110',
     status: 'covered',
   ),
   AtlasEntry(

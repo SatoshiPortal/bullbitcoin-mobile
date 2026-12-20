@@ -320,10 +320,6 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "ledgerWalletTypeLabel": "Wallet Type:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "keystoneStep6": "   - Μετακινήστε το κόκκινο λέιζερ πάνω από τον κωδικό QR",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
@@ -728,6 +724,7 @@
     "description": "Error when connection type is not initialized"
   },
   "ledgerErrorPermissionDenied": "Απαιτούνται άδειες Bluetooth για τη σύνδεση με συσκευές Ledger.",
+  "ledgerErrorBluetoothUnavailable": "Το Bluetooth δεν είναι διαθέσιμο. Ενεργοποιήστε το Bluetooth και δοκιμάστε ξανά.",
   "ledgerErrorNoDevicesFound": "Δεν βρέθηκαν συσκευές Ledger. Βεβαιωθείτε ότι η συσκευή σας είναι ενεργοποιημένη και το Bluetooth ενεργό.",
   "ledgerErrorMultipleDevicesFound": "Βρέθηκαν πολλές συσκευές Ledger. Βεβαιωθείτε ότι υπάρχει μόνο μία συσκευή κοντά.",
   "ledgerErrorDeviceNotFound": "Η συσκευή Ledger δεν βρέθηκε.",
@@ -770,10 +767,6 @@
   "jadeStep12": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "Wallet Type:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "Μόλις η συναλλαγή εισαχθεί στο διαβατήριό σας, επανεξετάζετε τη διεύθυνση προορισμού και το ποσό.",
   "@passportStep8": {

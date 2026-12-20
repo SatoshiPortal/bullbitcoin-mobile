@@ -55,20 +55,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "विस्तारित सार्वजनिक कुंजी",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "आयात",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "लेबल",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "नेटवर्क: Bitcoin मेननेट",
-  "importWatchOnlyNetworkBitcoinTestnet": "नेटवर्क: Bitcoin टेस्टनेट",
   "importWatchOnlyRequired": "आवश्यक",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -76,10 +66,6 @@
   "importWatchOnlySigningDevice": "हस्ताक्षर उपकरण",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "प्रकार",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "अज्ञात",
   "@importWatchOnlyUnknown": {
@@ -89,5 +75,13 @@
   "ledgerDefaultWalletLabel": "लेजर वॉलेट",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "वॉलेट का नाम",
+  "importWatchOnlyKeyType": "कुंजी का प्रकार",
+  "importWatchOnlyValid": "मान्य",
+  "importWatchOnlyNetwork": "नेटवर्क",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "स्क्रिप्ट का प्रकार",
+  "importWatchOnlyShowAsXpub": "xpub के रूप में दिखाएँ"
 }

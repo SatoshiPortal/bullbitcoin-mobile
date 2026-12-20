@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Genişletilmiş Halk Anahtar Anahtar Anahtar Anahtar",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "İthalat",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Label",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Ağ: Bitcoin ana ağı",
-  "importWatchOnlyNetworkBitcoinTestnet": "Ağ: Bitcoin test ağı",
   "importWatchOnlyRequired": "Gerekli",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "Tipi",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Bilinmeyen",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "Cüzdan adı",
+  "importWatchOnlyKeyType": "Anahtar türü",
+  "importWatchOnlyValid": "Geçerli",
+  "importWatchOnlyNetwork": "Ağ",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Script türü",
+  "importWatchOnlyShowAsXpub": "xpub olarak göster"
 }

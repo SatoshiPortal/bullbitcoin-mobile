@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/pages/import_hardware_frame.dart';
+import 'package:atlas/frames/pages/import_hardware_list_frame.dart';
 import 'package:atlas/frames/pages/import_home_frame.dart';
 import 'package:atlas/frames/pages/import_mnemonic_frame.dart';
 import 'package:atlas/frames/pages/import_script_type_frame.dart';
@@ -19,6 +20,9 @@ void main() {
     )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
   });
   final entry = atlasEntries.singleWhere((entry) => entry.id == 'import-home');
+  final hardwareEntry = atlasEntries.singleWhere(
+    (entry) => entry.id == 'import-hardware',
+  );
 
   for (final locale in BullUiLocalizations.supportedLocales) {
     for (final theme in AppThemeType.values) {
@@ -28,7 +32,7 @@ void main() {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        for (final variant in ['ios', 'android', 'no-hardware']) {
+        for (final variant in ['with-hardware', 'no-hardware']) {
           await tester.pumpWidget(
             MaterialApp(
               key: ValueKey(variant),
@@ -54,23 +58,54 @@ void main() {
                 ? TextDirection.rtl
                 : TextDirection.ltr,
           );
-          expect(find.text(loc.importWalletTitle), findsOneWidget);
-          expect(find.text(loc.importWalletImportMnemonic), findsOneWidget);
-          expect(find.text(loc.importWalletImportWatchOnly), findsOneWidget);
           expect(
-            find.text(loc.importWalletSectionHardware),
+            find.text(loc.importWalletTitle.toUpperCase()),
+            findsOneWidget,
+          );
+          expect(find.text(loc.importWalletRecoveryPhrase), findsOneWidget);
+          expect(find.text(loc.importWalletWatchOnly), findsOneWidget);
+          expect(
+            find.text(loc.importWalletHardware),
             variant == 'no-hardware' ? findsNothing : findsOneWidget,
           );
-          if (variant != 'no-hardware') {
-            await tester.scrollUntilVisible(
-              find.text(
-                variant == 'android'
-                    ? loc.importWalletBitBox
-                    : loc.importWalletBitBoxNova,
+          expect(tester.takeException(), isNull, reason: variant);
+        }
+      });
+
+      testWidgets('$locale $theme renders the Import hardware list variants', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        for (final variant in ['ios', 'android']) {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: ValueKey(variant),
+              theme: AppTheme.themeData(theme),
+              locale: locale,
+              localizationsDelegates: bullUiLocalizationsDelegates,
+              supportedLocales: BullUiLocalizations.supportedLocales,
+              home: AtlasFixtureSelection(
+                values: {hardwareEntry.id: variant},
+                onSelected: (_, _) {},
+                child: ImportHardwareListFrame(entry: hardwareEntry),
               ),
-              150,
-            );
-          }
+            ),
+          );
+          await tester.pump();
+          final finder = find.byType(ImportHardwareListPage);
+          final context = tester.element(finder);
+          final loc = BullUiLocalizations.of(context);
+          expect(find.text(loc.importHardwareDescription), findsOneWidget);
+          await tester.scrollUntilVisible(
+            find.text(
+              variant == 'android'
+                  ? loc.importWalletBitBox
+                  : loc.importWalletBitBoxNova,
+            ),
+            150,
+          );
           expect(tester.takeException(), isNull, reason: variant);
         }
       });
@@ -135,9 +170,9 @@ void main() {
     for (final text in texts) {
       expect(
         RegExp(r'^\d{1,2}$').hasMatch(text) ||
-            text == loc.importMnemonicTitle.toUpperCase() ||
-            text == loc.importMnemonicContinue.toUpperCase() ||
-            text == loc.importMnemonicContinue,
+            text == loc.importWalletRecoveryPhrase.toUpperCase() ||
+            text == loc.importWatchOnlyImport.toUpperCase() ||
+            text == loc.importWatchOnlyImport,
         isTrue,
         reason: text,
       );

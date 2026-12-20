@@ -3,7 +3,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/signers_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class SignersBitBoxFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -45,80 +44,77 @@ class SignersBitBoxFrame extends StatelessWidget {
       SignerFixtureAction.sign => 'Sign Transaction',
       SignerFixtureAction.verify => 'Verify Address on BitBox',
     };
-    final (headline, detail, icon) = switch (fixture.phase) {
+    final (headline, detail) = switch (fixture.phase) {
       SignerFixturePhase.initial => (
         'Connect Your BitBox Device',
         'Make sure your BitBox is unlocked and connected via USB.',
-        Icons.usb,
       ),
       SignerFixturePhase.scanning => (
         'Scanning for Devices',
         'Looking for your BitBox device…',
-        Icons.search,
       ),
       SignerFixturePhase.connecting => (
         'Connecting to BitBox',
         'Establishing secure connection…',
-        Icons.link,
       ),
       SignerFixturePhase.processing => switch (action) {
         SignerFixtureAction.importWallet => (
           'Importing Wallet',
           'Setting up your watch-only wallet…',
-          Icons.sync,
         ),
         SignerFixtureAction.sign => (
           'Signing Transaction',
           'Please confirm the transaction on your BitBox device…',
-          Icons.sync,
         ),
         SignerFixtureAction.verify => (
           'Showing address on BitBox…',
           'Please confirm the address on your BitBox device.',
-          Icons.sync,
         ),
       },
       SignerFixturePhase.password => (
         'Enter Password',
         'Please enter your password on the BitBox device to continue.',
-        Icons.lock,
       ),
       SignerFixturePhase.pairing => (
         'Pairing Code',
         'Verify this code matches your BitBox screen, then confirm on the device.',
-        Icons.security,
       ),
       SignerFixturePhase.verifyAddress => (
         'Verify Address',
         'Compare this address with your BitBox screen',
-        Icons.verified_user,
       ),
       SignerFixturePhase.success => switch (action) {
         SignerFixtureAction.importWallet => (
           'Wallet Imported Successfully',
           'Your BitBox wallet has been imported successfully.',
-          Icons.check_circle,
         ),
         SignerFixtureAction.sign => (
           'Transaction Signed Successfully',
           'Your transaction has been signed successfully.',
-          Icons.check_circle,
         ),
         SignerFixtureAction.verify => (
           'Address Verified Successfully',
           'The address has been verified on your BitBox device.',
-          Icons.check_circle,
         ),
       },
       SignerFixturePhase.error => (
         '$title Failed',
         'No BitBox devices found. Make sure your device is powered on and connected via USB.',
-        Icons.error,
       ),
     };
     return BitBoxActionPage(
-      copy: SignerActionCopy(title: title, headline: headline, detail: detail),
-      icon: icon,
+      copy: SignerActionCopy(
+        title: title,
+        headline: 'Connect Your BitBox Device',
+        detail: 'Make sure your BitBox is unlocked and connected via USB.',
+      ),
+      status: fixture.initial ? null : (title: headline, detail: detail),
+      stage: switch (fixture.phase) {
+        SignerFixturePhase.initial => SignerActionStage.idle,
+        SignerFixturePhase.success => SignerActionStage.success,
+        SignerFixturePhase.error => SignerActionStage.failure,
+        _ => SignerActionStage.busy,
+      },
       address: fixture.phase == SignerFixturePhase.verifyAddress
           ? (
               label: 'Address to verify:',

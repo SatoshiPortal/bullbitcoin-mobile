@@ -374,14 +374,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Importação Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Importar apenas relógio",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -401,14 +393,6 @@
   "importWalletPassport": "Passaporte da Fundação",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Carteiras genéricas",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Carteiras de hardware",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "Sementes",
   "@importWalletSeedSigner": {
@@ -812,10 +796,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Importação Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Esta carteira já foi importada.",
   "importWatchOnlyErrorImportFailed": "Não foi possível importar esta carteira somente leitura. Verifique os detalhes e tente novamente.",
   "importWatchOnlyErrorInvalidFormat": "Isto não parece uma chave pública ou um descritor válido. Verifique o que você colou.",
@@ -830,10 +810,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Importar apenas relógio",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Acelerar",
   "buyAccelerateMessage": "Seu pagamento aguarda o próximo lote gratuito. Pague a taxa de rede para enviá-lo agora.",
   "exchangeAccountTitle": "Conta da exchange",
@@ -841,5 +817,12 @@
   "exchangeDefaultWalletAdd": "Adicionar",
   "exchangeLandingCreateAccount": "Criar conta",
   "exchangeKycRetry": "Repito",
-  "broadcastSignedTxLede": "Cole ou escaneie uma PSBT assinada ou uma transação bruta de outro dispositivo."
+  "broadcastSignedTxLede": "Cole ou escaneie uma PSBT assinada ou uma transação bruta de outro dispositivo.",
+  "importWalletRecoveryPhrase": "Frase de recuperação",
+  "importWalletHardware": "Carteira de hardware",
+  "importWalletWatchOnly": "Somente leitura",
+  "importHardwareDescription": "Suas chaves ficam no dispositivo. A Bull acompanha o saldo e prepara as transações para o dispositivo assinar.",
+  "importWatchOnlyInputTitle": "Chave pública ou descritor",
+  "importWatchOnlyAddWallet": "Adicionar carteira",
+  "importWatchOnlyImport": "Importação"
 }

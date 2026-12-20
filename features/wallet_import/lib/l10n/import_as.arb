@@ -51,20 +51,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Extended Public Key",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "আমদানি কৰক",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "লেবেল",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "নেটৱৰ্ক: Bitcoin মূল নেটৱৰ্ক",
-  "importWatchOnlyNetworkBitcoinTestnet": "নেটৱৰ্ক: Bitcoin পৰীক্ষামূলক নেটৱৰ্ক",
   "importWatchOnlyRequired": "প্ৰয়োজনীয়",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -72,10 +62,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "ধৰণ",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "অজ্ঞাত",
   "@importWatchOnlyUnknown": {
@@ -85,5 +71,13 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "Wallet-ৰ নাম",
+  "importWatchOnlyKeyType": "কীৰ ধৰণ",
+  "importWatchOnlyValid": "বৈধ",
+  "importWatchOnlyNetwork": "নেটৱৰ্ক",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "স্ক্ৰিপ্টৰ ধৰণ",
+  "importWatchOnlyShowAsXpub": "xpub হিচাপে দেখুৱাওক"
 }

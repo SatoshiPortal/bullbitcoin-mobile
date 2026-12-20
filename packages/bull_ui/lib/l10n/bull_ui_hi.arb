@@ -377,14 +377,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "केवल घड़ी आयात करें",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "ब्लॉकस्ट्रीम जेड",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -404,14 +396,6 @@
   "importWalletPassport": "फाउंडेशन पासपोर्ट",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "जेनेरिक वॉलेट",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "हार्डवेयर वॉलेट",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "बीजगणक",
   "@importWalletSeedSigner": {
@@ -815,10 +799,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "यह वॉलेट पहले से इम्पोर्ट किया गया है।",
   "importWatchOnlyErrorImportFailed": "हम इस वॉच-ओनली वॉलेट को इम्पोर्ट नहीं कर सके। कृपया जानकारी जाँचें और फिर से कोशिश करें।",
   "importWatchOnlyErrorInvalidFormat": "यह एक मान्य पब्लिक की या डिस्क्रिप्टर नहीं लगता। आपने जो पेस्ट किया है उसे दोबारा जाँच लें।",
@@ -833,10 +813,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "केवल घड़ी आयात करें",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "तेज़ करें",
   "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
   "exchangeAccountTitle": "एक्सचेंज खाता",
@@ -844,5 +820,12 @@
   "exchangeDefaultWalletAdd": "जोड़ें",
   "exchangeLandingCreateAccount": "खाता बनाएँ",
   "exchangeKycRetry": "पुनः प्रयास करें",
-  "broadcastSignedTxLede": "किसी दूसरे डिवाइस से हस्ताक्षरित PSBT या रॉ लेनदेन पेस्ट या स्कैन करें।"
+  "broadcastSignedTxLede": "किसी दूसरे डिवाइस से हस्ताक्षरित PSBT या रॉ लेनदेन पेस्ट या स्कैन करें।",
+  "importWalletRecoveryPhrase": "पुनर्प्राप्ति वाक्यांश",
+  "importWalletHardware": "हार्डवेयर वॉलेट",
+  "importWalletWatchOnly": "केवल देखने के लिए",
+  "importHardwareDescription": "आपकी कुंजियाँ डिवाइस पर ही रहती हैं। Bull बैलेंस देखता है और डिवाइस के हस्ताक्षर के लिए लेन-देन तैयार करता है।",
+  "importWatchOnlyInputTitle": "सार्वजनिक कुंजी या डिस्क्रिप्टर",
+  "importWatchOnlyAddWallet": "वॉलेट जोड़ें",
+  "importWatchOnlyImport": "आयात"
 }

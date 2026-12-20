@@ -31,10 +31,73 @@ class LedgerDeviceDatasource {
   int _generation = 0;
   _ConnectionLease? _connectionLease;
   Future<void> Function()? _cancelScan;
+  void Function()? _abandonBluetoothWait;
+
+  /// How long to wait for an unknown Bluetooth state (the iOS permission
+  /// prompt) to settle before giving up.
+  @visibleForTesting
+  Duration bluetoothSettleTimeout = const Duration(seconds: 30);
 
   // USB owns a process-wide handle; BLE owns one handle per device ID.
   // Keep leases until outstanding opens and late disconnects complete.
   static final _connectionLeases = <String, Object>{};
+
+  /// Resolves the Bluetooth state before scanning. On iOS the first query
+  /// shows the system permission prompt and the state stays unknown until the
+  /// user answers it, so an unsettled state is awaited rather than failed.
+  /// A state that never settles, or a wait abandoned by a newer scan or a
+  /// disconnect, ends as "device not found": nothing shows Bluetooth is off.
+  Future<void> _ensureBluetoothReady(int generation) async {
+    var state = await UniversalBle.getBluetoothAvailabilityState();
+    if (_isUnsettled(state)) {
+      final settled = await _awaitSettledBluetooth();
+      if (settled == null) throw const DeviceNotFoundLedgerException();
+      state = settled;
+    }
+    if (generation != _generation) {
+      throw const DeviceNotFoundLedgerException();
+    }
+    switch (state) {
+      case AvailabilityState.poweredOn:
+        return;
+      case AvailabilityState.unauthorized:
+        throw const PermissionDeniedLedgerException();
+      case AvailabilityState.poweredOff || AvailabilityState.unsupported:
+        throw const BluetoothUnavailableLedgerException();
+      case AvailabilityState.unknown || AvailabilityState.resetting:
+        throw const DeviceNotFoundLedgerException();
+    }
+  }
+
+  static bool _isUnsettled(AvailabilityState state) =>
+      state == AvailabilityState.unknown ||
+      state == AvailabilityState.resetting;
+
+  /// Waits for a settled state; null when it times out or [dispose] or a
+  /// disconnect abandons the wait.
+  Future<AvailabilityState?> _awaitSettledBluetooth() {
+    final settled = Completer<AvailabilityState?>();
+    void finish(AvailabilityState? state) {
+      if (!settled.isCompleted) settled.complete(state);
+    }
+
+    final subscription = UniversalBle.availabilityStream.listen((state) {
+      if (!_isUnsettled(state)) finish(state);
+    });
+    final timer = Timer(bluetoothSettleTimeout, () {
+      log.warning('Ledger Bluetooth availability wait timed out');
+      finish(null);
+    });
+    void abandon() => finish(null);
+    _abandonBluetoothWait = abandon;
+    return settled.future.whenComplete(() async {
+      timer.cancel();
+      if (identical(_abandonBluetoothWait, abandon)) {
+        _abandonBluetoothWait = null;
+      }
+      await subscription.cancel();
+    });
+  }
 
   Future<List<LedgerDeviceModel>> scanDevices({
     Duration scanDuration = const Duration(seconds: 60),
@@ -64,12 +127,7 @@ class LedgerDeviceDatasource {
         }
       }
 
-      final bleState = await UniversalBle.getBluetoothAvailabilityState();
-      final bleIsEnabled = bleState == AvailabilityState.poweredOn;
-
-      if (!bleIsEnabled) {
-        throw const PermissionDeniedLedgerException();
-      }
+      await _ensureBluetoothReady(generation);
     }
 
     if (generation != _generation) {
@@ -383,6 +441,7 @@ class LedgerDeviceDatasource {
 
   Future<void> disconnectConnection(LedgerDeviceModel device) async {
     _generation++;
+    _abandonBluetoothWait?.call();
     await _disconnectCurrentConnection();
   }
 
@@ -402,6 +461,7 @@ class LedgerDeviceDatasource {
 
   Future<void> dispose() async {
     _generation++;
+    _abandonBluetoothWait?.call();
     _cachedDevice = null;
     _ledgerBle = null;
     _ledgerUsb = null;

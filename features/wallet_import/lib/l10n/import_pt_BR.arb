@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Público estendido Chaveiro",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "Importação",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Etiqueta",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Rede: rede principal do Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Rede: rede de teste do Bitcoin",
   "importWatchOnlyRequired": "Requisitos",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "Dispositivo de assinatura",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "Tipo",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Desconhecido",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "Carteira de Ledger",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "Nome da carteira",
+  "importWatchOnlyKeyType": "Tipo de chave",
+  "importWatchOnlyValid": "Válida",
+  "importWatchOnlyNetwork": "Rede",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Tipo de script",
+  "importWatchOnlyShowAsXpub": "Mostrar como xpub"
 }

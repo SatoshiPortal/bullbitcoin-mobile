@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AtlasFixtureVariants {
   static const labels = {
     'import-home': {
-      'ios': 'iOS with hardware',
-      'android': 'Android with hardware',
+      'with-hardware': 'With hardware',
       'no-hardware': 'Without hardware',
     },
+    'import-hardware': {'ios': 'iOS', 'android': 'Android'},
     'import-watch-only': {
       'empty': 'Empty',
       'invalid-format': 'Invalid format error',

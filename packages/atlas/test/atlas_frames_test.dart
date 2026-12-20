@@ -539,6 +539,7 @@ void main() {
     'send-replace-by-fee': ReplaceByFeePage,
     'import-coldcard-mk4': ImportHardwarePage,
     'import-coldcard-q': ImportHardwarePage,
+    'import-hardware': ImportHardwareListPage,
     'import-home': ImportHomePage,
     'import-jade': ImportHardwarePage,
     'import-keystone': ImportHardwarePage,
@@ -689,22 +690,28 @@ void main() {
   ) async {
     const id = 'signers-bitbox-verify';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    expect(find.text('Connect Your BitBox Device'), findsOneWidget);
+    expect(find.text('CONNECT YOUR BITBOX DEVICE'), findsOneWidget);
     final start = tester.widget<BullButton>(find.byType(BullButton).first);
     expect(start.label, 'Verify Address');
     expect(start.disabled, isTrue);
 
+    // A busy phase animates its progress bar, so the frame never settles.
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
     await tester.tap(find.text('Initial'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pairing code'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('DEMO 0000'), findsOneWidget);
     expect(_location(tester), '/bitbox-verify-address');
 
-    await tester.tap(find.text('Pairing code'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pairing code').last);
+    await settle();
     await tester.tap(find.text('Address verification'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('Address to verify:'), findsOneWidget);
     expect(_location(tester), '/bitbox-verify-address');
   });
@@ -1253,8 +1260,22 @@ void main() {
   });
 
   const importHomeLinks = {
-    'Import Mnemonic': 'import-mnemonic',
-    'Import watch-only': 'import-watch-only',
+    'Recovery phrase': 'import-mnemonic',
+    'Hardware wallet': 'import-hardware',
+    'Watch-only': 'import-watch-only',
+  };
+
+  for (final MapEntry(key: label, value: id) in importHomeLinks.entries) {
+    testWidgets('import home links $label to $id', (tester) async {
+      await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf(id).path);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  const importHardwareLinks = {
     'Coldcard Q': 'import-coldcard-q',
     'Coldcard Mk4': 'import-coldcard-mk4',
     'SeedSigner': 'import-seedsigner',
@@ -1267,9 +1288,12 @@ void main() {
     'BitBox Nova': 'signers-bitbox-import',
   };
 
-  for (final MapEntry(key: label, value: id) in importHomeLinks.entries) {
-    testWidgets('import home links $label to $id', (tester) async {
-      await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
+  for (final MapEntry(key: label, value: id) in importHardwareLinks.entries) {
+    testWidgets('hardware list links $label to $id', (tester) async {
+      await pumpFrame(
+        tester,
+        frameOf('import-hardware')(entryOf('import-hardware')),
+      );
       final option = find.text(label);
       await tester.scrollUntilVisible(option, 150);
       await tester.tap(option);
@@ -1286,11 +1310,11 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
-    await tester.tap(find.text('Import Mnemonic'));
+    await tester.tap(find.text('Recovery phrase'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-mnemonic-home');
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/select-script-type');
     expect(find.text('Segwit'), findsOneWidget);
@@ -1299,7 +1323,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-mnemonic-home');
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -1312,14 +1336,14 @@ void main() {
     tester,
   ) async {
     await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
-    await tester.tap(find.text('Import watch-only'));
+    await tester.tap(find.text('Watch-only'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scan QR'));
+    await tester.tap(find.byTooltip('Scan QR'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-watch-only');
     expect(tester.takeException(), isNull);
@@ -1338,7 +1362,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-jade');
     expect(tester.takeException(), isNull);

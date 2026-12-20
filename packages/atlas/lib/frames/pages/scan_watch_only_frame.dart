@@ -15,12 +15,11 @@ class ScanWatchOnlyFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ScanWatchOnlyPage(
-      closeIcon: Icons.cancel_outlined,
       // The native ZXing reader is not part of the atlas.
       scanner: AtlasQrPreview(
         preview: ColoredBox(color: context.bull.onSurfaceFixed),
       ),
-      onClose: () =>
+      onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'import-watch-only'),
     ),
   );

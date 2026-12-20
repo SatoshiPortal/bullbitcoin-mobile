@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "الجمهور الموسع المفتاح",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "الواردات",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Label",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "الشبكة: شبكة Bitcoin الرئيسية",
-  "importWatchOnlyNetworkBitcoinTestnet": "الشبكة: شبكة Bitcoin التجريبية",
   "importWatchOnlyRequired": "المطلوبة",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "جهاز التوقيع",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "النوع",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "غير معروف",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "اسم المحفظة",
+  "importWatchOnlyKeyType": "نوع المفتاح",
+  "importWatchOnlyValid": "صالح",
+  "importWatchOnlyNetwork": "الشبكة",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "نوع السكربت",
+  "importWatchOnlyShowAsXpub": "عرض كـ xpub"
 }

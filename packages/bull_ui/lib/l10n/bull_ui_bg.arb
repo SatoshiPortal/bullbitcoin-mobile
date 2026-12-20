@@ -328,14 +328,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "- Импортирай мнемоника",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "- Импортирай само за наблюдение",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -355,14 +347,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "- Обикновени портфейли",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "- Хардуерни портфейли",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -531,10 +515,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "- Импортирай мнемоника",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Този портфейл вече е импортиран.",
   "importWatchOnlyErrorImportFailed": "Не успяхме да импортираме този портфейл само за наблюдение. Моля, проверете данните и опитайте отново.",
   "importWatchOnlyErrorInvalidFormat": "Това не изглежда като валиден публичен ключ или дескриптор. Проверете какво поставихте.",
@@ -549,10 +529,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "- Импортирай само за наблюдение",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Ускоряване",
   "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
   "exchangeAccountTitle": "Профил в борсата",
@@ -560,5 +536,12 @@
   "exchangeDefaultWalletAdd": "Добави",
   "exchangeLandingCreateAccount": "Създай акаунт",
   "exchangeKycRetry": "Повтори",
-  "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство."
+  "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство.",
+  "importWalletRecoveryPhrase": "Фраза за възстановяване",
+  "importWalletHardware": "Хардуерен портфейл",
+  "importWalletWatchOnly": "Само за наблюдение",
+  "importHardwareDescription": "Ключовете ви остават на устройството. Bull следи баланса и подготвя транзакциите, които то подписва.",
+  "importWatchOnlyInputTitle": "Публичен ключ или дескриптор",
+  "importWatchOnlyAddWallet": "Добави портфейл",
+  "importWatchOnlyImport": "Импортирай"
 }

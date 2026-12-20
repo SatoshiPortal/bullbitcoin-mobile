@@ -373,14 +373,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "수입 Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "가져오기 watch-only",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "블록스트림 옥",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -400,14 +392,6 @@
   "importWalletPassport": "기초 여권",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "일반 지갑",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "하드웨어 지갑",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "비밀번호",
   "@importWalletSeedSigner": {
@@ -811,10 +795,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "수입 Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "이 지갑은 이미 가져왔습니다.",
   "importWatchOnlyErrorImportFailed": "이 조회 전용 지갑을 가져올 수 없습니다. 정보를 확인한 후 다시 시도하세요.",
   "importWatchOnlyErrorInvalidFormat": "유효한 공개 키나 디스크립터가 아닌 것 같습니다. 붙여넣은 내용을 다시 확인하세요.",
@@ -829,10 +809,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "가져오기 watch-only",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "가속",
   "buyAccelerateMessage": "지급이 다음 무료 배치를 기다리고 있습니다. 지금 보내려면 네트워크 수수료를 내세요.",
   "exchangeAccountTitle": "거래소 계정",
@@ -840,5 +816,12 @@
   "exchangeDefaultWalletAdd": "추가",
   "exchangeLandingCreateAccount": "계정 만들기",
   "exchangeKycRetry": "이름 *",
-  "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요."
+  "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요.",
+  "importWalletRecoveryPhrase": "복구 문구",
+  "importWalletHardware": "하드웨어 지갑",
+  "importWalletWatchOnly": "보기 전용",
+  "importHardwareDescription": "키는 기기에 그대로 남습니다. Bull은 잔액을 확인하고 기기가 서명할 거래를 준비합니다.",
+  "importWatchOnlyInputTitle": "공개 키 또는 디스크립터",
+  "importWatchOnlyAddWallet": "지갑 추가",
+  "importWatchOnlyImport": "제품정보"
 }

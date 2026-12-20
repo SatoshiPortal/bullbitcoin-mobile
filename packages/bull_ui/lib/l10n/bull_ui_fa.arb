@@ -374,14 +374,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "واردات Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "واردات تنها",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -401,14 +393,6 @@
   "importWalletPassport": "پایه گذرنامه",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "کیف پول های Generic",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "کیف های سخت افزاری",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "Seedsigner",
   "@importWalletSeedSigner": {
@@ -812,10 +796,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "واردات Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "این کیف پول قبلاً وارد شده است.",
   "importWatchOnlyErrorImportFailed": "نتوانستیم این کیف پول فقط‌مشاهده را وارد کنیم. لطفاً جزئیات را بررسی کرده و دوباره تلاش کنید.",
   "importWatchOnlyErrorInvalidFormat": "این به نظر یک کلید عمومی یا توصیف‌گر معتبر نمی‌رسد. آنچه را چسبانده‌اید دوباره بررسی کنید.",
@@ -830,10 +810,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "واردات تنها",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "تسریع",
   "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
   "exchangeAccountTitle": "حساب صرافی",
@@ -841,5 +817,12 @@
   "exchangeDefaultWalletAdd": "افزودن",
   "exchangeLandingCreateAccount": "ایجاد حساب",
   "exchangeKycRetry": "Retry",
-  "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید."
+  "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید.",
+  "importWalletRecoveryPhrase": "عبارت بازیابی",
+  "importWalletHardware": "کیف پول سخت‌افزاری",
+  "importWalletWatchOnly": "فقط مشاهده",
+  "importHardwareDescription": "کلیدهای شما روی دستگاه می‌مانند. Bull موجودی را زیر نظر دارد و تراکنش‌ها را برای امضای دستگاه آماده می‌کند.",
+  "importWatchOnlyInputTitle": "کلید عمومی یا توصیف‌گر",
+  "importWatchOnlyAddWallet": "افزودن کیف پول",
+  "importWatchOnlyImport": "واردات"
 }

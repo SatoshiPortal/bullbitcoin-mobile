@@ -1,6 +1,9 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ScanWatchOnlyPage;
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:bull_ui/pages.dart'
+    show
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ScanWatchOnlyPage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:scanning/scanning.dart';
@@ -26,10 +29,27 @@ class _ScanWatchOnlyViewState extends State<ScanWatchOnlyView> {
   String _scanned = '';
   bool _handled = false;
 
+  ImportHardwareDevice? _hardwareDevice(SignerDevice? device) =>
+      switch (device) {
+        SignerDevice.coldcardQ => ImportHardwareDevice.coldcardQ,
+        SignerDevice.coldcardMk4 => ImportHardwareDevice.coldcardMk4,
+        SignerDevice.jade => ImportHardwareDevice.jade,
+        SignerDevice.keystone => ImportHardwareDevice.keystone,
+        SignerDevice.krux => ImportHardwareDevice.krux,
+        SignerDevice.passport => ImportHardwareDevice.passport,
+        SignerDevice.seedsigner => ImportHardwareDevice.seedSigner,
+        SignerDevice.specter => ImportHardwareDevice.specter,
+        _ => null,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final hardwareDevice = _hardwareDevice(widget.signerDevice);
     return ScanWatchOnlyPage(
-      closeIcon: CupertinoIcons.xmark_circle,
+      device: hardwareDevice,
+      onInstructions: hardwareDevice == null
+          ? null
+          : () => ImportHardwareInstructionsSheet.show(context, hardwareDevice),
       scanner: QrScannerWidget(
         scanDelay: widget.signerDevice?.supportedQrType == QrType.urqr
             ? const Duration(milliseconds: 10)
@@ -68,7 +88,7 @@ class _ScanWatchOnlyViewState extends State<ScanWatchOnlyView> {
         Clipboard.setData(ClipboardData(text: _scanned));
         showCopiedSnackBar(context);
       },
-      onClose: context.pop,
+      onBack: context.pop,
     );
   }
 }

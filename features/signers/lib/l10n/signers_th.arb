@@ -350,10 +350,6 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "ledgerWalletTypeLabel": "ประเภทข้อความ:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "keystoneStep6": "   - เลื่อนเลเซอร์สีแดงและปิดรหัส QR",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
@@ -792,6 +788,7 @@
     "description": "Error when connection type is not initialized"
   },
   "ledgerErrorPermissionDenied": "ต้องมีสิทธิ์ Bluetooth เพื่อเชื่อมต่อกับอุปกรณ์ Ledger",
+  "ledgerErrorBluetoothUnavailable": "ไม่สามารถใช้งาน Bluetooth ได้ กรุณาเปิด Bluetooth แล้วลองใหม่อีกครั้ง",
   "ledgerErrorNoDevicesFound": "ไม่พบอุปกรณ์ Ledger โปรดตรวจสอบว่าอุปกรณ์ของคุณเปิดอยู่และเปิดใช้งาน Bluetooth แล้ว",
   "ledgerErrorMultipleDevicesFound": "พบอุปกรณ์ Ledger หลายเครื่อง โปรดตรวจสอบว่ามีอุปกรณ์เพียงเครื่องเดียวอยู่ใกล้ๆ",
   "ledgerErrorDeviceNotFound": "ไม่พบอุปกรณ์ Ledger",
@@ -834,10 +831,6 @@
   "jadeStep12": "คลิก \"ฉันทํา\" ในกระเป๋าเงิน Bitcoin.",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "ประเภทข้อความ:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "เมื่อการทําธุรกรรมนําเข้าในหนังสือเดินทางของคุณตรวจสอบที่อยู่และจํานวนเงิน.",
   "@passportStep8": {

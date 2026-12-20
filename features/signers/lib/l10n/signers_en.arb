@@ -241,10 +241,6 @@
   "@bitboxScreenVerifyOnDevice": {
     "description": "Instruction to verify address on device"
   },
-  "bitboxScreenWalletTypeLabel": "Wallet Type:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
-  },
   "bitboxScreenSelectWalletType": "Select Wallet Type",
   "@bitboxScreenSelectWalletType": {
     "description": "Title for wallet type selection modal"
@@ -1018,6 +1014,10 @@
   "@ledgerErrorPermissionDenied": {
     "description": "Error message when Bluetooth permissions are denied for Ledger"
   },
+  "ledgerErrorBluetoothUnavailable": "Bluetooth is unavailable. Turn on Bluetooth and try again.",
+  "@ledgerErrorBluetoothUnavailable": {
+    "description": "Error shown when Bluetooth is turned off while connecting to a Ledger"
+  },
   "ledgerErrorNoDevicesFound": "No Ledger devices found. Make sure your device is powered on and has Bluetooth enabled.",
   "@ledgerErrorNoDevicesFound": {
     "description": "Error message when no Ledger devices are found during scan"
@@ -1089,10 +1089,6 @@
   "ledgerVerifyAddressLabel": "Address to verify:",
   "@ledgerVerifyAddressLabel": {
     "description": "Label for the address being verified on Ledger"
-  },
-  "ledgerWalletTypeLabel": "Wallet Type:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
   },
   "ledgerWalletTypeSegwit": "Segwit (BIP84)",
   "@ledgerWalletTypeSegwit": {

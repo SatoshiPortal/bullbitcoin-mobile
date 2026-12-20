@@ -11,7 +11,6 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:wallet_import/wallet_import.dart' show ImportLocalizations;
-import 'package:wallet_import/generated/l10n/import_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -74,9 +73,7 @@ void main() {
               .thenAnswer((_) async => Ok(Environment.mainnet));
         }
         for (var attempt = 0; attempt < 2; attempt++) {
-          final button = find.text(
-            ImportLocalizationsEn().importWatchOnlyImport,
-          );
+          final button = find.text(bullLoc.importWatchOnlyAddWallet);
           await tester.ensureVisible(button);
           await tester.tap(button);
           await tester.pumpAndSettle();

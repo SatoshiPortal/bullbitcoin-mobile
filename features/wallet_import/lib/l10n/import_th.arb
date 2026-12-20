@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "ขยายสาธารณะ คีย์",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "การนําเข้า",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "ป้ายฉลาก",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "เครือข่าย: เครือข่ายหลักของ Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "เครือข่าย: เครือข่ายทดสอบของ Bitcoin",
   "importWatchOnlyRequired": "ข้อกําหนดที่จําเป็น",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "ตรวจสอบอุปกรณ์",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "ประเภท",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "เป็นที่รู้จัก",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "จอแสดงผล LED",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "ชื่อกระเป๋าสตางค์",
+  "importWatchOnlyKeyType": "ประเภทกุญแจ",
+  "importWatchOnlyValid": "ถูกต้อง",
+  "importWatchOnlyNetwork": "เครือข่าย",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "ประเภทสคริปต์",
+  "importWatchOnlyShowAsXpub": "แสดงเป็น xpub"
 }

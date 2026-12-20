@@ -626,10 +626,6 @@
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
   },
-  "bitboxScreenWalletTypeLabel": "Тип на портфейла:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
-  },
   "passportStep8": "След като транзакцията бъде импортирана във вашето устройство Passport, прегледайте адреса на получателя и сумата.",
   "@passportStep8": {
     "description": "Passport instruction for reviewing transaction"
@@ -799,6 +795,7 @@
   "ledgerScanningMessage": "Търсене на близки Ledger устройства...",
   "ledgerConnectingSubtext": "Установяване на защитена връзка...",
   "ledgerErrorPermissionDenied": "За свързване с устройства Ledger са необходими разрешения за Bluetooth.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth не е достъпен. Включете Bluetooth и опитайте отново.",
   "ledgerErrorNoDevicesFound": "Не са намерени устройства Ledger. Уверете се, че устройството ви е включено и Bluetooth е активиран.",
   "ledgerErrorMultipleDevicesFound": "Намерени са няколко устройства Ledger. Моля, уверете се, че наблизо има само едно устройство.",
   "ledgerErrorDeviceNotFound": "Устройството Ledger не е намерено.",
@@ -817,7 +814,6 @@
   "ledgerButtonManagePermissions": "Управление на разрешенията на приложението",
   "ledgerButtonNeedHelp": "Нуждаете се от помощ?",
   "ledgerVerifyAddressLabel": "Адрес за потвърждение:",
-  "ledgerWalletTypeLabel": "Тип портфейл:",
   "ledgerWalletTypeSegwit": "Segwit (BIP84)",
   "ledgerWalletTypeSegwitDescription": "Native SegWit - Препоръчително",
   "ledgerWalletTypeNestedSegwit": "Nested Segwit (BIP49)",

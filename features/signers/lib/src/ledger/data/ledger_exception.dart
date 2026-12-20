@@ -14,6 +14,11 @@ final class PermissionDeniedLedgerException extends LedgerException {
   const PermissionDeniedLedgerException();
 }
 
+/// Bluetooth is switched off or not available on this device.
+final class BluetoothUnavailableLedgerException extends LedgerException {
+  const BluetoothUnavailableLedgerException();
+}
+
 final class DeviceNotFoundLedgerException extends LedgerException {
   const DeviceNotFoundLedgerException();
 }

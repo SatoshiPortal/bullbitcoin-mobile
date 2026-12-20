@@ -88,29 +88,34 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a Bluetooth Ledger shows the searching icon while it scans', (
+  const dualInstructions =
+      'Make sure your Ledger is unlocked with the Bitcoin app opened and '
+      'Bluetooth enabled.';
+  const usbInstructions =
+      'Make sure your Ledger is unlocked with the Bitcoin app opened and '
+      'connect it via USB.';
+
+  testWidgets('a Bluetooth Ledger asks for Bluetooth while it scans', (
     tester,
   ) async {
     await startScanning(tester, SignerDevice.ledgerNanoX);
-    expect(find.byIcon(Icons.bluetooth_searching), findsOneWidget);
-    expect(find.byIcon(Icons.usb), findsNothing);
+    expect(find.text(dualInstructions), findsOneWidget);
+    expect(find.text(usbInstructions), findsNothing);
+    expect(find.text('Scanning for Devices'), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a USB-only Ledger shows the USB icon while it scans', (
-    tester,
-  ) async {
+  testWidgets('a USB-only Ledger asks for USB while it scans', (tester) async {
     await startScanning(tester, SignerDevice.ledgerNanoSPlus);
-    expect(find.byIcon(Icons.usb), findsOneWidget);
-    expect(find.byIcon(Icons.bluetooth_searching), findsNothing);
+    expect(find.text(usbInstructions), findsOneWidget);
+    expect(find.text(dualInstructions), findsNothing);
+    expect(find.text('Scanning for Devices'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final (transport, icon, other) in [
-    (LedgerConnectionType.usb, Icons.usb, Icons.bluetooth_searching),
-    (LedgerConnectionType.ble, Icons.bluetooth_searching, Icons.usb),
-  ]) {
-    testWidgets('a Nano X connecting over ${transport.name} shows its icon', (
+  for (final transport in LedgerConnectionType.values) {
+    testWidgets('a Nano X connecting over ${transport.name} is named', (
       tester,
     ) async {
       await startScanning(tester, SignerDevice.ledgerNanoX);
@@ -125,9 +130,39 @@ void main() {
         ]),
       );
       await tester.pump();
-      expect(find.textContaining('Nano X'), findsOneWidget);
-      expect(find.byIcon(icon), findsOneWidget);
-      expect(find.byIcon(other), findsNothing);
+      expect(find.text('Connecting to Nano X'), findsOneWidget);
+      expect(find.text('Scanning for Devices'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final (failure, message, buttons) in [
+    (
+      const LedgerPermissionDeniedFailure() as LedgerFailure,
+      'Bluetooth permissions are required to connect to Ledger devices.',
+      ['Manage App Permissions', 'Try Again'],
+    ),
+    (
+      const LedgerBluetoothUnavailableFailure(),
+      'Bluetooth is unavailable. Turn on Bluetooth and try again.',
+      ['Try Again'],
+    ),
+  ]) {
+    testWidgets('${failure.runtimeType} is explained on the page', (
+      tester,
+    ) async {
+      await startScanning(tester, SignerDevice.ledgerNanoX);
+      scanResult.complete(Err(failure));
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(find.byType(BullNotice), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Scanning for Devices'), findsNothing);
+      for (final label in buttons) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+      final manage = find.bySemanticsLabel('Manage App Permissions');
+      expect(manage, buttons.length == 2 ? findsOneWidget : findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   }

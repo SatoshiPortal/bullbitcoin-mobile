@@ -1,41 +1,39 @@
 import 'package:bull_ui/pages.dart';
 
-const importHomeGenericOptions = [
-  ImportHomeOption.mnemonic,
-  ImportHomeOption.watchOnly,
-];
-
 const _commonHardwareOptions = [
-  ImportHomeOption.coldcardQ,
-  ImportHomeOption.coldcardMk4,
-  ImportHomeOption.seedSigner,
-  ImportHomeOption.specter,
-  ImportHomeOption.krux,
-  ImportHomeOption.jade,
-  ImportHomeOption.passport,
-  ImportHomeOption.keystone,
-  ImportHomeOption.ledger,
+  ImportHardwareListOption.coldcardQ,
+  ImportHardwareListOption.coldcardMk4,
+  ImportHardwareListOption.seedSigner,
+  ImportHardwareListOption.specter,
+  ImportHardwareListOption.krux,
+  ImportHardwareListOption.jade,
+  ImportHardwareListOption.passport,
+  ImportHardwareListOption.keystone,
+  ImportHardwareListOption.ledger,
 ];
 
-List<ImportHomeOption> importHomeHardwareOptions(String variant) =>
+List<ImportHardwareListOption> importHardwareListOptions(String variant) =>
     switch (variant) {
-      'android' => const [..._commonHardwareOptions, ImportHomeOption.bitBox],
-      'no-hardware' => const [],
-      _ => const [..._commonHardwareOptions, ImportHomeOption.bitBoxNova],
+      'android' => const [
+        ..._commonHardwareOptions,
+        ImportHardwareListOption.bitBox,
+      ],
+      _ => const [
+        ..._commonHardwareOptions,
+        ImportHardwareListOption.bitBoxNova,
+      ],
     };
 
-String importHomeRoute(ImportHomeOption option) => switch (option) {
-  ImportHomeOption.mnemonic => 'import-mnemonic',
-  ImportHomeOption.watchOnly => 'import-watch-only',
-  ImportHomeOption.coldcardQ => 'import-coldcard-q',
-  ImportHomeOption.coldcardMk4 => 'import-coldcard-mk4',
-  ImportHomeOption.seedSigner => 'import-seedsigner',
-  ImportHomeOption.specter => 'import-specter',
-  ImportHomeOption.krux => 'import-krux',
-  ImportHomeOption.jade => 'import-jade',
-  ImportHomeOption.passport => 'import-passport',
-  ImportHomeOption.keystone => 'import-keystone',
-  ImportHomeOption.ledger => 'signers-ledger-import',
-  ImportHomeOption.bitBox ||
-  ImportHomeOption.bitBoxNova => 'signers-bitbox-import',
+String importHardwareRoute(ImportHardwareListOption option) => switch (option) {
+  ImportHardwareListOption.coldcardQ => 'import-coldcard-q',
+  ImportHardwareListOption.coldcardMk4 => 'import-coldcard-mk4',
+  ImportHardwareListOption.seedSigner => 'import-seedsigner',
+  ImportHardwareListOption.specter => 'import-specter',
+  ImportHardwareListOption.krux => 'import-krux',
+  ImportHardwareListOption.jade => 'import-jade',
+  ImportHardwareListOption.passport => 'import-passport',
+  ImportHardwareListOption.keystone => 'import-keystone',
+  ImportHardwareListOption.ledger => 'signers-ledger-import',
+  ImportHardwareListOption.bitBox ||
+  ImportHardwareListOption.bitBoxNova => 'signers-bitbox-import',
 };

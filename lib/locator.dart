@@ -38,8 +38,6 @@ import 'package:swaps/swaps.dart'
     show BoltzSwaps, SwapStartup, Swaps, SwapStore;
 import 'package:secrets/storage.dart';
 import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
-import 'package:material_ui/material_ui.dart' show AssetImage;
-import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:wallet_import/setup.dart';
 import 'package:labels/labels.dart';
 import 'package:electrum/electrum.dart';
@@ -792,7 +790,6 @@ class AppLocator {
           context.goNamed(WalletRoute.walletHome.name);
         },
         onExit: (context) => context.goNamed(WalletRoute.walletHome.name),
-        qrIllustration: AssetImage(Assets.misc.qRPlaceholder.path),
       ),
     );
 

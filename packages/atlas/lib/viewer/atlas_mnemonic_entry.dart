@@ -56,7 +56,7 @@ class AtlasMnemonicEntry extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: BullButton.primary(
-            label: BullUiLocalizations.of(context).importMnemonicContinue,
+            label: BullUiLocalizations.of(context).importWatchOnlyImport,
             onPressed: onContinue,
           ),
         ),

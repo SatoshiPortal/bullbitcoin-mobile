@@ -1,7 +1,6 @@
 import 'package:electrum/setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:provisioning/provisioning.dart';
@@ -78,15 +77,15 @@ void main() {
       networkOf: (_) => null,
       onImported: (_) => fail('unused'),
       onExit: (_) => fail('unused'),
-      qrIllustration: const AssetImage('unused.png'),
     );
 
     final routes = _namedRoutes(feature.routes).toList();
-    expect(routes, hasLength(7 + QrImportDevice.values.length));
+    expect(routes, hasLength(8 + QrImportDevice.values.length));
     expect(
       {for (final route in routes) route.name: route.path},
       {
         'importWalletHome': '/import-wallet-home',
+        'importHardware': '/import-hardware',
         'importMnemonicHome': '/import-mnemonic-home',
         'selectScriptType': '/select-script-type',
         'import': '/import-watch-only',

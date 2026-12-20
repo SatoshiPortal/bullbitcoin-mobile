@@ -26,6 +26,7 @@ class ImportWatchOnlyRouter {
           return ImportWatchOnlyView(
             createCubit: () => createCubit(watchOnlyWallet),
             onImported: onImported,
+            signerDeviceLocked: request?.input.signerDevice != null,
           );
         },
       ),

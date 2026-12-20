@@ -29,6 +29,7 @@ import 'package:atlas/frames/pages/exchange_security_frame.dart';
 import 'package:atlas/frames/pages/exchange_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_statistics_frame.dart';
 import 'package:atlas/frames/pages/import_hardware_frame.dart';
+import 'package:atlas/frames/pages/import_hardware_list_frame.dart';
 import 'package:atlas/frames/pages/import_home_frame.dart';
 import 'package:atlas/frames/pages/import_mnemonic_frame.dart';
 import 'package:atlas/frames/pages/import_script_type_frame.dart';
@@ -143,6 +144,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'accounts-coins': (entry) => CoinsFrame(entry: entry),
   'import-coldcard-mk4': (entry) => ImportHardwareFrame(entry: entry),
   'import-coldcard-q': (entry) => ImportHardwareFrame(entry: entry),
+  'import-hardware': (entry) => ImportHardwareListFrame(entry: entry),
   'import-home': (entry) => ImportHomeFrame(entry: entry),
   'import-jade': (entry) => ImportHardwareFrame(entry: entry),
   'import-keystone': (entry) => ImportHardwareFrame(entry: entry),

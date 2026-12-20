@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Rozšířená veřejnost Čeština",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "Čeština",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Čeština",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Síť: hlavní síť Bitcoinu",
-  "importWatchOnlyNetworkBitcoinTestnet": "Síť: testovací síť Bitcoinu",
   "importWatchOnlyRequired": "Vyžadováno",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "Signing zařízení",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "Typ",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Čeština",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "Ledger Peněženka",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "Název peněženky",
+  "importWatchOnlyKeyType": "Typ klíče",
+  "importWatchOnlyValid": "Platný",
+  "importWatchOnlyNetwork": "Síť",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Typ skriptu",
+  "importWatchOnlyShowAsXpub": "Zobrazit jako xpub"
 }

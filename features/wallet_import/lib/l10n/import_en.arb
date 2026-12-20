@@ -163,25 +163,9 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Extended Public Key",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "Import",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Label",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
-  },
-  "importWatchOnlyNetworkBitcoinMainnet": "Network: Bitcoin Mainnet",
-  "@importWatchOnlyNetworkBitcoinMainnet": {
-    "description": "Bitcoin mainnet label shown when reviewing a watch-only wallet"
-  },
-  "importWatchOnlyNetworkBitcoinTestnet": "Network: Bitcoin Testnet",
-  "@importWatchOnlyNetworkBitcoinTestnet": {
-    "description": "Bitcoin testnet label shown when reviewing a watch-only wallet"
   },
   "importWatchOnlyRequired": "Required",
   "@importWatchOnlyRequired": {
@@ -190,10 +174,6 @@
   "importWatchOnlySigningDevice": "Signing Device",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "Type",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "Unknown",
   "@importWatchOnlyUnknown": {
@@ -210,5 +190,37 @@
   "parentCustodyMetadataUnavailable": "Wallet security records are missing or damaged. This action was stopped to protect your seed. Contact support before trying again.",
   "@parentCustodyMetadataUnavailable": {
     "description": "Refusal to import or delete a seed when durable parent custody state is missing or corrupt; never recreate it automatically."
+  },
+  "importMnemonicWalletName": "Wallet name",
+  "@importMnemonicWalletName": {
+    "description": "Recovery phrase import: heading of the field that names the wallet"
+  },
+  "importWatchOnlyKeyType": "Key type",
+  "@importWatchOnlyKeyType": {
+    "description": "Watch-only import: caption of the kind of key that was pasted (xpub, zpub, descriptor)"
+  },
+  "importWatchOnlyValid": "Valid",
+  "@importWatchOnlyValid": {
+    "description": "Watch-only import: badge confirming the pasted key was understood"
+  },
+  "importWatchOnlyNetwork": "Network",
+  "@importWatchOnlyNetwork": {
+    "description": "Watch-only import: caption of the Bitcoin network the key belongs to"
+  },
+  "importWatchOnlyMainnet": "Mainnet",
+  "@importWatchOnlyMainnet": {
+    "description": "Watch-only import: the Bitcoin main network"
+  },
+  "importWatchOnlyTestnet": "Testnet",
+  "@importWatchOnlyTestnet": {
+    "description": "Watch-only import: the Bitcoin test network"
+  },
+  "importWatchOnlyScriptType": "Script type",
+  "@importWatchOnlyScriptType": {
+    "description": "Watch-only import: caption of the wallet's script type (for example Native SegWit)"
+  },
+  "importWatchOnlyShowAsXpub": "Show as xpub",
+  "@importWatchOnlyShowAsXpub": {
+    "description": "Watch-only import: link that shows the pasted key converted to an xpub"
   }
 }

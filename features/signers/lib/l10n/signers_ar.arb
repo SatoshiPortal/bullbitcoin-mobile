@@ -338,10 +338,6 @@
   "@keystoneStep2": {
     "description": "Keystone instruction step 2"
   },
-  "ledgerWalletTypeLabel": "نوع الجدار:",
-  "@ledgerWalletTypeLabel": {
-    "description": "Label for wallet type/script type selection"
-  },
   "keystoneStep6": "   - حرك الليزر الأحمر فوق و أسفل على رمز QR",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
@@ -756,6 +752,7 @@
     "description": "Error when connection type is not initialized"
   },
   "ledgerErrorPermissionDenied": "أذونات البلوتوث مطلوبة للاتصال بأجهزة Ledger.",
+  "ledgerErrorBluetoothUnavailable": "البلوتوث غير متاح. فعّل البلوتوث وحاول مرة أخرى.",
   "ledgerErrorNoDevicesFound": "لم يتم العثور على أجهزة Ledger. تأكد من أن جهازك قيد التشغيل وأن البلوتوث مُفعّل.",
   "ledgerErrorMultipleDevicesFound": "تم العثور على عدة أجهزة Ledger. يرجى التأكد من وجود جهاز واحد فقط بالقرب منك.",
   "ledgerErrorDeviceNotFound": "لم يتم العثور على جهاز Ledger.",
@@ -798,10 +795,6 @@
   "jadeStep12": "قم بلعق \"أنا انتهيت\" في محفظة \"بول بيتكين\".",
   "@jadeStep12": {
     "description": "Jade instruction to return to app"
-  },
-  "bitboxScreenWalletTypeLabel": "نوع الجدار:",
-  "@bitboxScreenWalletTypeLabel": {
-    "description": "Label for wallet type selector"
   },
   "passportStep8": "بمجرد أن يتم استيراد الصفقة في جواز سفرك، استعراض عنوان المقصد والمبلغ.",
   "@passportStep8": {

@@ -1,111 +1,74 @@
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullTabMenuVerticalButton,
-        BullText,
-        BullTypographyX,
-        BullUiLocalizations,
-        Gap;
+import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum ImportHomeOption {
-  mnemonic,
-  watchOnly,
-  coldcardQ,
-  coldcardMk4,
-  seedSigner,
-  specter,
-  krux,
-  jade,
-  passport,
-  keystone,
-  ledger,
-  bitBox,
-  bitBoxNova;
-
-  String _label(BullUiLocalizations loc) => switch (this) {
-    mnemonic => loc.importWalletImportMnemonic,
-    watchOnly => loc.importWalletImportWatchOnly,
-    coldcardQ => loc.importWalletColdcardQ,
-    coldcardMk4 => loc.importWalletColdcardMk4,
-    seedSigner => loc.importWalletSeedSigner,
-    specter => loc.importWalletSpecter,
-    krux => loc.importWalletKrux,
-    jade => loc.importWalletJade,
-    passport => loc.importWalletPassport,
-    keystone => loc.importWalletKeystone,
-    ledger => loc.importWalletLedger,
-    bitBox => loc.importWalletBitBox,
-    bitBoxNova => loc.importWalletBitBoxNova,
-  };
-}
-
-typedef ImportHomeActionData = ({ImportHomeOption option, VoidCallback onTap});
-
+/// The "Add a wallet" choice (`i-add`): a recovery phrase, a hardware wallet
+/// or a watch-only key, each a row that opens its own flow.
+///
+/// A null [onHardware] hides the hardware row, for networks without hardware
+/// wallet support.
 class ImportHomePage extends StatelessWidget {
-  final List<ImportHomeActionData> genericActions;
-  final List<ImportHomeActionData> hardwareActions;
+  final VoidCallback onBack;
+  final VoidCallback onRecoveryPhrase;
+  final VoidCallback? onHardware;
+  final VoidCallback onWatchOnly;
 
   const ImportHomePage({
     super.key,
-    required this.genericActions,
-    required this.hardwareActions,
+    required this.onBack,
+    required this.onRecoveryPhrase,
+    required this.onHardware,
+    required this.onWatchOnly,
   });
 
   @override
   Widget build(BuildContext context) {
     final loc = BullUiLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(loc.importWalletTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              const Gap(16),
-              ..._section(
-                context,
-                loc.importWalletSectionGeneric,
-                genericActions,
-              ),
-              if (hardwareActions.isNotEmpty)
-                Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    const Gap(24),
-                    ..._section(
-                      context,
-                      loc.importWalletSectionHardware,
-                      hardwareActions,
-                    ),
-                  ],
+    final title = loc.importWalletTitle;
+    return BullPageShell(
+      onBack: onBack,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.xs),
+          // Shown uppercase, announced in its original casing.
+          Semantics(
+            header: true,
+            label: title,
+            child: ExcludeSemantics(
+              child: Text(
+                title.toUpperCase(),
+                style: context.bullType.pageTitle.copyWith(
+                  color: context.bull.text,
                 ),
+              ),
+            ),
+          ),
+          const Gap(BullSpacing.lg),
+          BullListGroup(
+            children: [
+              BullListRow(
+                density: BullListRowDensity.tall,
+                leading: const BullIconBox(icon: Icons.edit_outlined),
+                title: loc.importWalletRecoveryPhrase,
+                onTap: onRecoveryPhrase,
+              ),
+              if (onHardware case final onHardware?)
+                BullListRow(
+                  density: BullListRowDensity.tall,
+                  leading: const BullIconBox(icon: Icons.smartphone_outlined),
+                  title: loc.importWalletHardware,
+                  onTap: onHardware,
+                ),
+              BullListRow(
+                density: BullListRowDensity.tall,
+                leading: const BullIconBox(icon: Icons.visibility_outlined),
+                title: loc.importWalletWatchOnly,
+                onTap: onWatchOnly,
+              ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
-
-  List<Widget> _section(
-    BuildContext context,
-    String title,
-    List<ImportHomeActionData> actions,
-  ) => [
-    Semantics(
-      header: true,
-      child: BullText(
-        title,
-        style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      ),
-    ),
-    const Gap(12),
-    for (final (index, action) in actions.indexed) ...[
-      if (index != 0) const Gap(16),
-      BullTabMenuVerticalButton(
-        title: action.option._label(BullUiLocalizations.of(context)),
-        onTap: action.onTap,
-      ),
-    ],
-  ];
 }

@@ -63,51 +63,49 @@ class ImportWatchOnlyCubit extends Cubit<ImportWatchOnlyState> {
     );
   }
 
+  /// Imports the wallet once: taps while an import runs, or after it
+  /// succeeded, are ignored.
   Future<void> import() async {
-    emit(state.copyWith(failure: null));
+    if (state.importing || state.imported) return;
+    emit(state.copyWith(failure: null, importing: true));
+    final failure = await _importWallet();
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        importing: false,
+        imported: failure == null,
+        failure: failure,
+      ),
+    );
+  }
 
+  Future<ImportWatchOnlyFailure?> _importWallet() async {
     final wallet = state.watchOnlyWallet;
-    if (wallet == null) {
-      emit(state.copyWith(failure: const NoWalletSelectedFailure()));
-      return;
-    }
-    if (wallet.label.isEmpty) {
-      emit(state.copyWith(failure: const LabelRequiredFailure()));
-      return;
-    }
+    if (wallet == null) return const NoWalletSelectedFailure();
+    if (wallet.label.isEmpty) return const LabelRequiredFailure();
     final network = await _readNetworkUsecase.execute();
-    if (isClosed) return;
-    final NetworkEnv environment;
     switch (network) {
-      case Ok(:final value):
-        environment = value;
-      case Err(:final failure):
-        emit(state.copyWith(failure: failure));
-        return;
-    }
-    if (wallet.network.env != environment) {
-      emit(state.copyWith(failure: const NetworkMismatchFailure()));
-      return;
-    }
-
-    final Result<void, ImportWatchOnlyFailure> result;
-    if (wallet is WatchOnlyDescriptorEntity) {
-      result = await _importWatchOnlyDescriptorUsecase.execute(
-        watchOnlyDescriptor: wallet,
-      );
-    } else if (wallet is WatchOnlyXpubEntity) {
-      result = await _importWatchOnlyXpubUsecase.execute(watchOnlyXpub: wallet);
-    } else {
-      return;
-    }
-
-    if (isClosed) return;
-    switch (result) {
+      case Ok(:final value) when wallet.network.env != value:
+        return const NetworkMismatchFailure();
       case Ok():
-        emit(state.copyWith(imported: true));
+        break;
       case Err(:final failure):
-        emit(state.copyWith(failure: failure));
+        return failure;
     }
+
+    final result = switch (wallet) {
+      WatchOnlyDescriptorEntity() =>
+        await _importWatchOnlyDescriptorUsecase.execute(
+          watchOnlyDescriptor: wallet,
+        ),
+      WatchOnlyXpubEntity() => await _importWatchOnlyXpubUsecase.execute(
+        watchOnlyXpub: wallet,
+      ),
+    };
+    return switch (result) {
+      Ok() => null,
+      Err(:final failure) => failure,
+    };
   }
 
   Future<void> parsePastedInput(String input) async {

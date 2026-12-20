@@ -8,6 +8,7 @@ import 'package:signers/signers.dart';
 import 'package:signers/src/ledger/data/datasources/ledger_device_datasource.dart';
 import 'package:signers/src/ledger/data/datasources/ledger_ble_scanner.dart';
 import 'package:signers/src/ledger/data/ledger_exception.dart';
+import 'package:signers/src/ledger/data/models/ledger_device_model.dart';
 
 class _BlePlatform extends Mock implements UniversalBlePlatform {
   OnScanResult? callback;
@@ -25,8 +26,66 @@ class _BlePlatform extends Mock implements UniversalBlePlatform {
   }
 }
 
+class _AvailabilityPlatform extends _BlePlatform {
+  final availability = StreamController<AvailabilityState>.broadcast();
+
+  @override
+  Stream<AvailabilityState> get availabilityStream => availability.stream;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('Bluetooth availability before a Ledger scan', () {
+    late _AvailabilityPlatform platform;
+    late LedgerDeviceDatasource datasource;
+
+    setUp(() {
+      platform = _AvailabilityPlatform();
+      when(() => platform.hasAddressDeviceIds).thenReturn(true);
+      when(() => platform.getBluetoothAvailabilityState())
+          .thenAnswer((_) async => AvailabilityState.unknown);
+      UniversalBle.setInstance(platform);
+      UniversalBle.queueType = QueueType.none;
+      datasource = LedgerDeviceDatasource();
+    });
+
+    tearDown(() async {
+      await datasource.dispose();
+      await platform.availability.close();
+      await platform.advertisements.close();
+    });
+
+    Future<List<LedgerDeviceModel>> scan() => datasource.scanDevices(
+      scanDuration: const Duration(milliseconds: 100),
+      deviceType: SignerDevice.ledgerNanoX,
+    );
+
+    test('a state that never settles is not reported as Bluetooth off', () {
+      datasource.bluetoothSettleTimeout = const Duration(milliseconds: 50);
+      return expectLater(scan(), throwsA(isA<DeviceNotFoundLedgerException>()));
+    });
+
+    test('Bluetooth turned off while settling is reported as off', () async {
+      final result = expectLater(
+        scan(),
+        throwsA(isA<BluetoothUnavailableLedgerException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      platform.availability.add(AvailabilityState.poweredOff);
+      await result;
+    });
+
+    test('dispose abandons the wait at once', () async {
+      final result = expectLater(
+        scan(),
+        throwsA(isA<DeviceNotFoundLedgerException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await datasource.dispose();
+      await result.timeout(const Duration(seconds: 1));
+    });
+  });
+
   test(
     'replacement waits for native BLE stop and survives the old scan deadline',
     () async {

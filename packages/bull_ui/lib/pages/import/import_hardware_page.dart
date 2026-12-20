@@ -1,15 +1,5 @@
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullButtonSize,
-        BullInfoCard,
-        BullInstructionsSheet,
-        BullText,
-        BullThemeX,
-        BullTypographyX,
-        BullUiLocalizations,
-        Gap;
-import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../send/nfc_session_sheet.dart' show ColdcardImportModel;
 
@@ -28,6 +18,9 @@ enum ImportHardwareDevice {
     coldcardMk4 => ColdcardImportModel.mk4,
     _ => null,
   };
+
+  String localizedName(BuildContext context) =>
+      _name(BullUiLocalizations.of(context));
 
   String _name(BullUiLocalizations loc) => switch (this) {
     coldcardQ => ColdcardImportModel.q.displayName,
@@ -175,25 +168,30 @@ abstract final class ImportHardwareInstructionsSheet {
   }
 }
 
-enum ImportHardwareAction { camera, nfc, instructions }
+enum ImportHardwareAction { camera, nfc }
 
 typedef ImportHardwareActionData = ({
   ImportHardwareAction action,
   VoidCallback onPressed,
 });
 
+/// One hardware device's import screen (`i-hw-coldcard`): what to do on the
+/// device, a link to the step-by-step instructions, and the scan actions
+/// pinned at the bottom.
 class ImportHardwarePage extends StatelessWidget {
   final ImportHardwareDevice device;
-  final ImageProvider<Object> illustration;
-  final Size layoutSize;
-  final List<ImportHardwareActionData> actions;
+  final VoidCallback onInstructions;
+  final ImportHardwareActionData primary;
+  final ImportHardwareActionData? secondary;
+  final VoidCallback onBack;
 
   const ImportHardwarePage({
     super.key,
     required this.device,
-    required this.illustration,
-    required this.layoutSize,
-    required this.actions,
+    required this.onInstructions,
+    required this.primary,
+    required this.onBack,
+    this.secondary,
   });
 
   @override
@@ -201,62 +199,90 @@ class ImportHardwarePage extends StatelessWidget {
     final loc = BullUiLocalizations.of(context);
     final coldcard = device.coldcard != null;
     final name = device._name(loc);
-    final title = coldcard
+    final headline = coldcard
         ? loc.importColdcardConnectTitle(name)
         : loc.importQrDeviceTitle(name);
     final description = coldcard
         ? loc.importColdcardConnectDescription(name)
         : loc.importQrDeviceScanPrompt(name);
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: layoutSize.width * 0.05),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            BullText(
-              description,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
+    final instructionsLabel = coldcard
+        ? loc.importColdcardButtonInstructions
+        : loc.importQrDeviceButtonInstructions;
+    String actionLabel(ImportHardwareAction action) => switch (action) {
+      ImportHardwareAction.camera =>
+        coldcard
+            ? loc.importColdcardButtonOpenCamera
+            : loc.importQrDeviceButtonOpenCamera,
+      ImportHardwareAction.nfc => loc.scanNfcButton,
+    };
+    IconData? actionIcon(ImportHardwareAction action) => switch (action) {
+      ImportHardwareAction.camera => Icons.qr_code_scanner,
+      ImportHardwareAction.nfc => null,
+    };
+    return BullPageShell(
+      title: name,
+      onBack: onBack,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.lg),
+          // Shown uppercase, announced in its original casing.
+          Semantics(
+            header: true,
+            label: headline,
+            child: ExcludeSemantics(
+              child: Text(
+                headline.toUpperCase(),
+                style: context.bullType.pageTitle.copyWith(
+                  color: context.bull.text,
+                ),
               ),
-              textAlign: .center,
-              maxLines: 2,
             ),
-            if (device == ImportHardwareDevice.jade) ...[
-              Gap(layoutSize.height * 0.03),
-              BullInfoCard(
-                description: loc.importQrDeviceJadeFirmwareWarning,
-                tagColor: context.bull.warning,
-                bgColor: context.bull.warningContainer,
-              ),
-            ],
-            Gap(layoutSize.height * 0.05),
-            Image(image: illustration, height: 200, width: 200),
-            Gap(layoutSize.height * 0.05),
-            Column(
-              children: [
-                for (final (index, action) in actions.indexed) ...[
-                  if (index != 0) Gap(layoutSize.height * 0.02),
-                  BullButton.secondary(
-                    size: BullButtonSize.small,
-                    label: switch (action.action) {
-                      ImportHardwareAction.camera =>
-                        coldcard
-                            ? loc.importColdcardButtonOpenCamera
-                            : loc.importQrDeviceButtonOpenCamera,
-                      ImportHardwareAction.nfc => loc.scanNfcButton,
-                      ImportHardwareAction.instructions =>
-                        coldcard
-                            ? loc.importColdcardButtonInstructions
-                            : loc.importQrDeviceButtonInstructions,
-                    },
-                    onPressed: action.onPressed,
-                  ),
-                ],
-              ],
+          ),
+          const Gap(BullSpacing.xs),
+          Text(
+            description,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+          if (device == ImportHardwareDevice.jade) ...[
+            const Gap(BullSpacing.md),
+            BullNotice(
+              body: loc.importQrDeviceJadeFirmwareWarning,
+              tone: BullNoticeTone.warning,
             ),
           ],
-        ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: BullTextLink(
+              text: instructionsLabel,
+              onTap: onInstructions,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const Gap(BullSpacing.xs),
+          BullButton.ink(
+            label: actionLabel(primary.action),
+            iconData: actionIcon(primary.action),
+            iconFirst: true,
+            onPressed: primary.onPressed,
+          ),
+          if (secondary case final action?) ...[
+            const Gap(BullSpacing.xs),
+            BullButton.secondary(
+              label: actionLabel(action.action),
+              iconData: actionIcon(action.action),
+              iconFirst: true,
+              onPressed: action.onPressed,
+            ),
+          ],
+        ],
       ),
     );
   }

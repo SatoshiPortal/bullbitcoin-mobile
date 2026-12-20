@@ -1177,14 +1177,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Import watch-only",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -1204,14 +1196,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic wallets",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware wallets",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -1740,10 +1724,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "This wallet is already imported.",
   "@importWatchOnlyErrorAlreadyExists": {
     "description": "Shown when the user tries to import a watch-only wallet that already exists"
@@ -1776,10 +1756,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Import watch-only",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Accelerate",
   "@buyAccelerateTitle": {
     "description": "Top bar of the screen that pays the network fee to send a batched buy payout now"
@@ -1811,5 +1787,33 @@
   "broadcastSignedTxLede": "Paste or scan a signed PSBT or raw transaction from another device.",
   "@broadcastSignedTxLede": {
     "description": "One-line explanation under the title of the broadcast signed transaction screen"
+  },
+  "importWalletRecoveryPhrase": "Recovery phrase",
+  "@importWalletRecoveryPhrase": {
+    "description": "Add a wallet: row that opens the recovery phrase import"
+  },
+  "importWalletHardware": "Hardware wallet",
+  "@importWalletHardware": {
+    "description": "Add a wallet: row and screen title for hardware wallets"
+  },
+  "importWalletWatchOnly": "Watch-only",
+  "@importWalletWatchOnly": {
+    "description": "Add a wallet: row and screen title for a watch-only wallet"
+  },
+  "importHardwareDescription": "Your keys stay on the device. Bull watches the balance and prepares transactions for it to sign.",
+  "@importHardwareDescription": {
+    "description": "Hardware wallet list: one sentence on what importing a hardware wallet means"
+  },
+  "importWatchOnlyInputTitle": "Public key or descriptor",
+  "@importWatchOnlyInputTitle": {
+    "description": "Watch-only import: heading above the pasted public key or descriptor"
+  },
+  "importWatchOnlyAddWallet": "Add wallet",
+  "@importWatchOnlyAddWallet": {
+    "description": "Watch-only import: button that adds the wallet"
+  },
+  "importWatchOnlyImport": "Import",
+  "@importWatchOnlyImport": {
+    "description": "Button label to import watch-only wallet"
   }
 }

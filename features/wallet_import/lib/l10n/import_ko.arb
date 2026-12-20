@@ -54,20 +54,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "회사 소개 이름 *",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "제품정보",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "이름 *",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "네트워크: 비트코인 메인넷",
-  "importWatchOnlyNetworkBitcoinTestnet": "네트워크: 비트코인 테스트넷",
   "importWatchOnlyRequired": "견적 요청",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -75,10 +65,6 @@
   "importWatchOnlySigningDevice": "관련 제품",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyType": "제품정보",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
   },
   "importWatchOnlyUnknown": "이름 *",
   "@importWatchOnlyUnknown": {
@@ -88,5 +74,13 @@
   "ledgerDefaultWalletLabel": "Ledger 지갑",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  }
+  },
+  "importMnemonicWalletName": "지갑 이름",
+  "importWatchOnlyKeyType": "키 유형",
+  "importWatchOnlyValid": "유효",
+  "importWatchOnlyNetwork": "네트워크",
+  "importWatchOnlyMainnet": "메인넷",
+  "importWatchOnlyTestnet": "테스트넷",
+  "importWatchOnlyScriptType": "스크립트 유형",
+  "importWatchOnlyShowAsXpub": "xpub로 보기"
 }

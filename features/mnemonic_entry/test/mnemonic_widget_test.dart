@@ -5,7 +5,7 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullLabeledTextInput,
+        BullInputText,
         BullMnemonicKeyboard,
         BullSegmented,
         BullTypography;
@@ -198,27 +198,16 @@ Future<void> submit(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// The color of the index badge of field [index] - the widget that answers "is this word acceptable". The badge is the nearest decorated box around its label inside that field, whatever its size.
-Color? badgeColor(WidgetTester tester, int index) {
-  final displayIndex = index + 1;
-  final label = displayIndex < 10 ? '0$displayIndex' : '$displayIndex';
-  final badge = tester.widget<Container>(
-    find
-        .ancestor(
-          of: find.descendant(
-            of: find.byType(MnemonicWord).at(index),
-            matching: find.text(label),
-          ),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Container && widget.decoration is BoxDecoration,
-          ),
-        )
-        .first,
-  );
-  final decoration = badge.decoration;
-  return decoration is BoxDecoration ? decoration.color : null;
-}
+/// The colour of the position number of field [index] - the widget that answers "is this word acceptable".
+Color? badgeColor(WidgetTester tester, int index) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byType(MnemonicWord).at(index),
+        matching: find.text('${index + 1}'),
+      ),
+    )
+    .style
+    ?.color;
 
 void main() {
   group('MnemonicWidget', () {
@@ -518,15 +507,15 @@ void main() {
       expect(title.style?.height, caption.height);
     });
 
-    testWidgets('word fields are compact and read at body size', (
+    testWidgets('word rows are hairline rows that read at body size', (
       tester,
     ) async {
       await pumpWidget(tester, onSubmit: (_) {});
       final first = tester.getRect(find.byType(MnemonicWord).at(0));
       final second = tester.getRect(find.byType(MnemonicWord).at(1));
       final right = tester.getRect(find.byType(MnemonicWord).at(6));
-      expect(first.height, 40);
-      expect(second.top - first.bottom, 8);
+      expect(first.height, 42);
+      expect(second.top - first.bottom, 0);
       expect(right.left - first.right, 16);
       final word = find.descendant(
         of: find.byType(MnemonicWord).first,
@@ -534,12 +523,13 @@ void main() {
       );
       final body = BullTypography.standard.body;
       final wordStyle = tester.widget<TextField>(word).style;
-      final badgeStyle = tester.widget<Text>(find.text('01')).style;
+      final numberStyle = tester.widget<Text>(find.text('1')).style;
       expect(wordStyle?.fontSize, body.fontSize);
-      expect(wordStyle?.height, body.height);
-      expect(badgeStyle?.fontSize, body.fontSize);
-      expect(badgeStyle?.height, body.height);
-      expect(badgeStyle?.fontWeight, FontWeight.w700);
+      expect(wordStyle?.fontWeight, FontWeight.w600);
+      expect(
+        numberStyle?.fontSize,
+        BullTypography.standard.compactHeading.fontSize,
+      );
     });
 
     testWidgets('a typed word keeps the field at its resting height', (
@@ -559,14 +549,19 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpWidget(tester, onSubmit: (_) {});
       final field = tester.getRect(find.byType(MnemonicWord).first);
-      final badge = tester.getRect(find.text('01'));
+      final badge = tester.getRect(
+        find.descendant(
+          of: find.byType(MnemonicWord).first,
+          matching: find.text('1'),
+        ),
+      );
       final text = tester.getRect(
         find.descendant(
           of: find.byType(MnemonicWord).first,
           matching: find.byType(EditableText),
         ),
       );
-      expect(field.height, greaterThan(40));
+      expect(field.height, greaterThan(42));
       for (final inner in [badge, text]) {
         expect(inner.top, greaterThanOrEqualTo(field.top));
         expect(inner.bottom, lessThanOrEqualTo(field.bottom));
@@ -920,7 +915,7 @@ void main() {
       // The hardening is opt-in: ordinary text still types normally.
       final field = tester.widget<TextField>(
         find.descendant(
-          of: find.byType(BullLabeledTextInput),
+          of: find.byType(BullInputText),
           matching: find.byType(TextField),
         ),
       );
@@ -1300,7 +1295,7 @@ void main() {
       await pumpWidget(tester, onSubmit: (_) {});
 
       await typeWord(tester, 0, 'ab');
-      expect(badgeColor(tester, 0), testBullTheme.onSurface);
+      expect(badgeColor(tester, 0), testBullTheme.textMuted);
 
       await focusField(tester, 1);
       expect(badgeColor(tester, 0), testBullTheme.error);

@@ -33,7 +33,7 @@ const signerFixtureAddress = 'bc1qfixtureaddressonly';
 /// action on the initial page is deliberately unavailable.
 class SignerFixture extends StatefulWidget {
   final List<SignerFixturePhase> phases;
-  final List<BullSelectableListItem> walletTypes;
+  final List<({String value, String title, String subtitle})> walletTypes;
   final Widget Function(BuildContext context, SignerFixtureState fixture)
   builder;
 
@@ -65,10 +65,16 @@ class SignerFixtureState extends State<SignerFixture> {
     _ => null,
   };
 
-  SignerWalletType get walletType => (
-    label: 'Wallet Type:',
-    value: widget.walletTypes[_walletType].title,
-    onPressed: _pickWalletType,
+  SignerWalletTypeData get walletType => (
+    label: 'Select Wallet Type',
+    selected: widget.walletTypes[_walletType].value,
+    options: widget.walletTypes,
+    onSelected: (value) {
+      final index = widget.walletTypes.indexWhere(
+        (item) => item.value == value,
+      );
+      if (index >= 0) setState(() => _walletType = index);
+    },
   );
 
   SignerActionControl? help({
@@ -87,23 +93,6 @@ class SignerFixtureState extends State<SignerFixture> {
           ),
         )
       : null;
-
-  Future<void> _pickWalletType() async {
-    final selected = await BullBottomSheet.show<String>(
-      context: context,
-      child: SignerWalletTypeSheet(
-        title: 'Select Wallet Type',
-        selectedValue: widget.walletTypes[_walletType].value,
-        items: widget.walletTypes,
-        onSelected: Navigator.of(context).pop<String>,
-      ),
-    );
-    if (!mounted || selected == null) return;
-    final index = widget.walletTypes.indexWhere(
-      (item) => item.value == selected,
-    );
-    if (index >= 0) setState(() => _walletType = index);
-  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -140,16 +129,14 @@ class SignerFixtureState extends State<SignerFixture> {
 }
 
 const signerWalletTypes = [
-  BullSelectableListItem(
+  (
     value: 'bip84',
     title: 'Segwit (BIP84)',
-    subtitle1: 'Native SegWit - Recommended',
-    subtitle2: '',
+    subtitle: 'Native SegWit - Recommended',
   ),
-  BullSelectableListItem(
+  (
     value: 'bip49',
     title: 'Nested Segwit (BIP49)',
-    subtitle1: 'P2WPKH-nested-in-P2SH',
-    subtitle2: '',
+    subtitle: 'P2WPKH-nested-in-P2SH',
   ),
 ];

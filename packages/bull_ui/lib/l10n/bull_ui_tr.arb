@@ -373,14 +373,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Import Mnemonik",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Import watch-sadece",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -400,14 +392,6 @@
   "importWalletPassport": "Vakıf Pasaportu",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Genric cüzdanlar",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Donanım cüzdanları",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -811,10 +795,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Import Mnemonik",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Bu cüzdan zaten içe aktarıldı.",
   "importWatchOnlyErrorImportFailed": "Bu yalnızca-izleme cüzdanını içe aktaramadık. Lütfen bilgileri kontrol edip tekrar deneyin.",
   "importWatchOnlyErrorInvalidFormat": "Bu, geçerli bir genel anahtar veya tanımlayıcı gibi görünmüyor. Yapıştırdığınızı tekrar kontrol edin.",
@@ -829,10 +809,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Import watch-sadece",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Hızlandır",
   "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
   "exchangeAccountTitle": "Borsa hesabı",
@@ -840,5 +816,12 @@
   "exchangeDefaultWalletAdd": "Ekle",
   "exchangeLandingCreateAccount": "Hesap oluştur",
   "exchangeKycRetry": "Retry",
-  "broadcastSignedTxLede": "Başka bir cihazdan imzalı bir PSBT veya ham işlem yapıştırın ya da tarayın."
+  "broadcastSignedTxLede": "Başka bir cihazdan imzalı bir PSBT veya ham işlem yapıştırın ya da tarayın.",
+  "importWalletRecoveryPhrase": "Kurtarma ifadesi",
+  "importWalletHardware": "Donanım cüzdanı",
+  "importWalletWatchOnly": "Yalnızca izleme",
+  "importHardwareDescription": "Anahtarlarınız cihazda kalır. Bull bakiyeyi izler ve cihazın imzalaması için işlemleri hazırlar.",
+  "importWatchOnlyInputTitle": "Açık anahtar veya tanımlayıcı",
+  "importWatchOnlyAddWallet": "Cüzdan ekle",
+  "importWatchOnlyImport": "İthalat"
 }

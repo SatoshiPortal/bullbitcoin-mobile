@@ -207,6 +207,11 @@ export 'pages/exchange/exchange_statistics_page.dart'
         ExchangeStatisticsCopy,
         ExchangeStatisticsData,
         ExchangeStatisticsPage;
+export 'pages/import/import_hardware_list_page.dart'
+    show
+        ImportHardwareDeviceData,
+        ImportHardwareListOption,
+        ImportHardwareListPage;
 export 'pages/import/import_hardware_page.dart'
     show
         ImportHardwareAction,
@@ -214,13 +219,16 @@ export 'pages/import/import_hardware_page.dart'
         ImportHardwareDevice,
         ImportHardwareInstructionsSheet,
         ImportHardwarePage;
-export 'pages/import/import_home_page.dart'
-    show ImportHomeActionData, ImportHomeOption, ImportHomePage;
+export 'pages/import/import_home_page.dart' show ImportHomePage;
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
 export 'pages/import/import_script_type_page.dart'
     show ImportScriptScanIssue, ImportScriptTypeData, ImportScriptTypePage;
 export 'pages/import/import_watch_only_page.dart'
-    show ImportWatchOnlyIssue, ImportWatchOnlyPage;
+    show
+        ImportWatchOnlyDetails,
+        ImportWatchOnlyFact,
+        ImportWatchOnlyIssue,
+        ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/swap_advanced_options_content.dart'
@@ -392,8 +400,9 @@ export 'pages/signers/signer_action_layout.dart'
     show
         SignerActionControl,
         SignerActionCopy,
-        SignerWalletType,
-        SignerWalletTypeSheet;
+        SignerActionStage,
+        SignerActionStatus,
+        SignerWalletTypeData;
 export 'pages/send/replace_by_fee_page.dart'
     show
         ReplaceByFeeCustomFeeData,

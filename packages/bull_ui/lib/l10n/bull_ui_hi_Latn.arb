@@ -380,14 +380,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Mnemonic Import Karo",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Watch-only import karo",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -407,14 +399,6 @@
   "importWalletPassport": "Foundation Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic wallets",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware wallets",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -818,10 +802,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Mnemonic Import Karo",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Yah wallet pahle se import kiya gaya hai.",
   "importWatchOnlyErrorImportFailed": "Hum is watch-only wallet ko import nahi kar sake. Kripya jaankari jaanchein aur phir se koshish karein.",
   "importWatchOnlyErrorInvalidFormat": "Yeh valid public key ya descriptor nahi lagta. Aapne jo paste kiya hai use dobara jaanch lein.",
@@ -836,10 +816,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Watch-only import karo",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Tez karein",
   "buyAccelerateMessage": "Aapka payout agle free batch ka intezaar kar raha hai. Ise abhi bhejne ke liye network fee dein.",
   "exchangeAccountTitle": "Exchange account",
@@ -847,5 +823,12 @@
   "exchangeDefaultWalletAdd": "Jodein",
   "exchangeLandingCreateAccount": "Account banayein",
   "exchangeKycRetry": "Dobara Try Karo",
-  "broadcastSignedTxLede": "Dusre device se signed PSBT ya raw transaction paste ya scan karo."
+  "broadcastSignedTxLede": "Dusre device se signed PSBT ya raw transaction paste ya scan karo.",
+  "importWalletRecoveryPhrase": "Wallet wapas paane ke shabd",
+  "importWalletHardware": "Hardware wallet",
+  "importWalletWatchOnly": "Watch-only",
+  "importHardwareDescription": "Aapki keys device par hi rehti hain. Bull balance dekhta hai aur device ke sign karne ke liye transactions taiyaar karta hai.",
+  "importWatchOnlyInputTitle": "Public key ya descriptor",
+  "importWatchOnlyAddWallet": "Wallet add karo",
+  "importWatchOnlyImport": "Import Karo"
 }

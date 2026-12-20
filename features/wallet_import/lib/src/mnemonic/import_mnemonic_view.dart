@@ -4,6 +4,7 @@ import 'package:screen_privacy/screen_privacy.dart';
 import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:bull_ui/pages.dart' show ImportMnemonicPage;
 import 'package:mnemonic_entry/mnemonic_entry.dart';
+import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';
 import 'package:wallet_import/src/presentation/mnemonic/import_mnemonic_failure_l10n.dart';
 import 'package:wallet_import/src/presentation/mnemonic/state.dart';
@@ -47,7 +48,8 @@ class _ImportMnemonicViewState extends State<ImportMnemonicView>
           entry: MnemonicWidget(
             initialLength: bip39.MnemonicLength.words12,
             onSubmit: context.read<ImportMnemonicCubit>().updateMnemonic,
-            submitLabel: BullUiLocalizations.of(context).importMnemonicContinue,
+            submitLabel: BullUiLocalizations.of(context).importWatchOnlyImport,
+            labelTitle: context.loc.importMnemonicWalletName,
             externalError: state.failure?.toTranslated(context),
           ),
         ),

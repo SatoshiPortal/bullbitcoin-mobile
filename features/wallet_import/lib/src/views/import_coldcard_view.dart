@@ -8,12 +8,12 @@ import 'package:bull_ui/pages.dart'
         ImportHardwarePage,
         NfcSessionPrompt;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
-import 'package:bull_ui/app_theme.dart' show Device;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:scanning/scanning.dart';
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/domain/watch_only_input.dart';
 import 'package:primitives/primitives.dart' show Ok;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 
@@ -24,13 +24,8 @@ class ImportColdcardView extends StatelessWidget {
   };
 
   final SignerDevice signerDevice;
-  final ImageProvider<Object> qrIllustration;
 
-  factory ImportColdcardView({
-    Key? key,
-    required SignerDevice signerDevice,
-    required ImageProvider<Object> qrIllustration,
-  }) {
+  factory ImportColdcardView({Key? key, required SignerDevice signerDevice}) {
     if (!_supportedDevices.contains(signerDevice)) {
       throw ArgumentError.value(
         signerDevice,
@@ -39,18 +34,10 @@ class ImportColdcardView extends StatelessWidget {
       );
     }
 
-    return ImportColdcardView._(
-      key: key,
-      signerDevice: signerDevice,
-      qrIllustration: qrIllustration,
-    );
+    return ImportColdcardView._(key: key, signerDevice: signerDevice);
   }
 
-  const ImportColdcardView._({
-    super.key,
-    required this.signerDevice,
-    required this.qrIllustration,
-  });
+  const ImportColdcardView._({super.key, required this.signerDevice});
 
   Future<void> _handleNfcData(BuildContext context, String payload) async {
     final wallet = await WatchOnlyInput.parse(
@@ -78,33 +65,28 @@ class ImportColdcardView extends StatelessWidget {
 
     return ImportHardwarePage(
       device: device,
-      layoutSize: Device.screen,
-      illustration: qrIllustration,
-      actions: [
-        if (isQ)
-          (
-            action: ImportHardwareAction.camera,
-            onPressed: () => ImportNavigation.openWatchOnlyScanner(
-              context,
-              device: signerDevice,
-            ),
+      onBack: context.pop,
+      onInstructions: () =>
+          ImportHardwareInstructionsSheet.show(context, device),
+      primary: (
+        action: ImportHardwareAction.nfc,
+        onPressed: () => NfcBottomSheet.showReadNfc(
+          context: context,
+          prompt: NfcSessionPrompt.importColdcard(
+            isQ ? ColdcardImportModel.q : ColdcardImportModel.mk4,
           ),
-        (
-          action: ImportHardwareAction.nfc,
-          onPressed: () => NfcBottomSheet.showReadNfc(
-            context: context,
-            prompt: NfcSessionPrompt.importColdcard(
-              isQ ? ColdcardImportModel.q : ColdcardImportModel.mk4,
-            ),
-            onDataReceived: (payload) => _handleNfcData(context, payload),
-          ),
+          onDataReceived: (payload) => _handleNfcData(context, payload),
         ),
-        (
-          action: ImportHardwareAction.instructions,
-          onPressed: () =>
-              ImportHardwareInstructionsSheet.show(context, device),
-        ),
-      ],
+      ),
+      secondary: isQ
+          ? (
+              action: ImportHardwareAction.camera,
+              onPressed: () => ImportNavigation.openWatchOnlyScanner(
+                context,
+                device: signerDevice,
+              ),
+            )
+          : null,
     );
   }
 }

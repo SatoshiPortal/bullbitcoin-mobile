@@ -373,14 +373,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "นําเข้า Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "การนําเข้า",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "บล็อก",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -400,14 +392,6 @@
   "importWalletPassport": "หนังสือเดินทาง",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "กระเป๋าเงิน",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "ฮาร์ดแวร์",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "เมล็ด",
   "@importWalletSeedSigner": {
@@ -811,10 +795,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "นําเข้า Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "นำเข้ากระเป๋าเงินนี้แล้ว",
   "importWatchOnlyErrorImportFailed": "เราไม่สามารถนำเข้ากระเป๋าเงินแบบดูอย่างเดียวนี้ได้ กรุณาตรวจสอบรายละเอียดแล้วลองอีกครั้ง",
   "importWatchOnlyErrorInvalidFormat": "นี่ดูเหมือนจะไม่ใช่กุญแจสาธารณะหรือดิสคริปเตอร์ที่ถูกต้อง กรุณาตรวจสอบสิ่งที่คุณวางอีกครั้ง",
@@ -829,10 +809,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "การนําเข้า",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "เร่งความเร็ว",
   "buyAccelerateMessage": "การจ่ายของคุณกำลังรอรอบฟรีถัดไป จ่ายค่าธรรมเนียมเครือข่ายเพื่อส่งตอนนี้",
   "exchangeAccountTitle": "บัญชี exchange",
@@ -840,5 +816,12 @@
   "exchangeDefaultWalletAdd": "เพิ่ม",
   "exchangeLandingCreateAccount": "สร้างบัญชี",
   "exchangeKycRetry": "ปรึกษา",
-  "broadcastSignedTxLede": "วางหรือสแกน PSBT ที่ลงนามแล้วหรือธุรกรรมดิบจากอุปกรณ์อื่น"
+  "broadcastSignedTxLede": "วางหรือสแกน PSBT ที่ลงนามแล้วหรือธุรกรรมดิบจากอุปกรณ์อื่น",
+  "importWalletRecoveryPhrase": "วลีกู้คืน",
+  "importWalletHardware": "กระเป๋าสตางค์ฮาร์ดแวร์",
+  "importWalletWatchOnly": "ดูอย่างเดียว",
+  "importHardwareDescription": "กุญแจของคุณอยู่บนอุปกรณ์เท่านั้น Bull คอยดูยอดคงเหลือและเตรียมธุรกรรมให้อุปกรณ์ลงนาม",
+  "importWatchOnlyInputTitle": "กุญแจสาธารณะหรือ descriptor",
+  "importWatchOnlyAddWallet": "เพิ่มกระเป๋าสตางค์",
+  "importWatchOnlyImport": "การนําเข้า"
 }

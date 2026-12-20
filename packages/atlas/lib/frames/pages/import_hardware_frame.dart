@@ -22,34 +22,29 @@ ImportHardwarePage _page(BuildContext context, String id) {
     throw ArgumentError.value(id, 'id', 'Unknown import device');
   }
   final coldcard = device.coldcard;
+  final ImportHardwareActionData camera = (
+    action: ImportHardwareAction.camera,
+    onPressed: () => AtlasLink.open(context, 'import-watch-only-scan'),
+  );
   return ImportHardwarePage(
     device: device,
-    illustration: const AssetImage('assets/import/QR-Placeholder.png'),
-    layoutSize: MediaQuery.sizeOf(context),
-    actions: [
-      if (device != ImportHardwareDevice.coldcardMk4)
-        (
-          action: ImportHardwareAction.camera,
-          onPressed: () => AtlasLink.open(context, 'import-watch-only-scan'),
-        ),
-      if (coldcard != null)
-        (
-          action: ImportHardwareAction.nfc,
-          onPressed: () => AtlasLink.follow(
-            context,
-            AtlasNavigationAction.readImportColdcardNfc,
-            onOverlay: () => NfcSessionSheet.show(
+    onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-hardware'),
+    onInstructions: () => ImportHardwareInstructionsSheet.show(context, device),
+    primary: coldcard != null
+        ? (
+            action: ImportHardwareAction.nfc,
+            onPressed: () => AtlasLink.follow(
               context,
-              prompt: NfcSessionPrompt.importColdcard(coldcard),
-              scanner: const NfcSessionPolling(),
+              AtlasNavigationAction.readImportColdcardNfc,
+              onOverlay: () => NfcSessionSheet.show(
+                context,
+                prompt: NfcSessionPrompt.importColdcard(coldcard),
+                scanner: const NfcSessionPolling(),
+              ),
             ),
-          ),
-        ),
-      (
-        action: ImportHardwareAction.instructions,
-        onPressed: () => ImportHardwareInstructionsSheet.show(context, device),
-      ),
-    ],
+          )
+        : camera,
+    secondary: device == ImportHardwareDevice.coldcardQ ? camera : null,
   );
 }
 

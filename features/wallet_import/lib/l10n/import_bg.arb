@@ -51,20 +51,10 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyExtendedPublicKey": "Разширен публичен ключ",
-  "@importWatchOnlyExtendedPublicKey": {
-    "description": "Label for extended public key (xpub/ypub/zpub) display"
-  },
-  "importWatchOnlyImport": "Импортирай",
-  "@importWatchOnlyImport": {
-    "description": "Button label to import watch-only wallet"
-  },
   "importWatchOnlyLabel": "Етикет",
   "@importWatchOnlyLabel": {
     "description": "Label for wallet name/label input field"
   },
-  "importWatchOnlyNetworkBitcoinMainnet": "Мрежа: основна мрежа на Bitcoin",
-  "importWatchOnlyNetworkBitcoinTestnet": "Мрежа: тестова мрежа на Bitcoin",
   "importWatchOnlyRequired": "Задължително",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -73,14 +63,18 @@
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
   },
-  "importWatchOnlyType": "Тип",
-  "@importWatchOnlyType": {
-    "description": "Label for wallet script type field"
-  },
   "importWatchOnlyUnknown": "Неизвестно",
   "@importWatchOnlyUnknown": {
     "description": "Default value when signing device is unknown"
   },
   "importWatchOnlyXpubLabel": "XPUB",
-  "ledgerDefaultWalletLabel": "Ledger портфейл"
+  "ledgerDefaultWalletLabel": "Ledger портфейл",
+  "importMnemonicWalletName": "Име на портфейла",
+  "importWatchOnlyKeyType": "Тип ключ",
+  "importWatchOnlyValid": "Валиден",
+  "importWatchOnlyNetwork": "Мрежа",
+  "importWatchOnlyMainnet": "Mainnet",
+  "importWatchOnlyTestnet": "Testnet",
+  "importWatchOnlyScriptType": "Тип скрипт",
+  "importWatchOnlyShowAsXpub": "Покажи като xpub"
 }

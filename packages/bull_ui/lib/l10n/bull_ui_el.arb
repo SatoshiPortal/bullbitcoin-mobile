@@ -373,14 +373,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Εισαγωγή Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Εισαγωγή ρολόι μόνο",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -400,14 +392,6 @@
   "importWalletPassport": "Ίδρυμα Passport",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generic πορτοφόλια",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware πορτοφόλια",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -811,10 +795,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Εισαγωγή Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Αυτό το πορτοφόλι έχει ήδη εισαχθεί.",
   "importWatchOnlyErrorImportFailed": "Δεν μπορέσαμε να εισαγάγουμε αυτό το πορτοφόλι μόνο για παρακολούθηση. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.",
   "importWatchOnlyErrorInvalidFormat": "Αυτό δεν μοιάζει με έγκυρο δημόσιο κλειδί ή descriptor. Ελέγξτε ξανά αυτό που επικολλήσατε.",
@@ -829,10 +809,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Εισαγωγή ρολόι μόνο",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Επιτάχυνση",
   "buyAccelerateMessage": "Η πληρωμή σου περιμένει την επόμενη δωρεάν παρτίδα. Πλήρωσε το τέλος δικτύου για να σταλεί τώρα.",
   "exchangeAccountTitle": "Λογαριασμός ανταλλακτηρίου",
@@ -840,5 +816,12 @@
   "exchangeDefaultWalletAdd": "Προσθήκη",
   "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
   "exchangeKycRetry": "Retry",
-  "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή."
+  "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή.",
+  "importWalletRecoveryPhrase": "Φράση ανάκτησης",
+  "importWalletHardware": "Hardware πορτοφόλι",
+  "importWalletWatchOnly": "Μόνο παρακολούθηση",
+  "importHardwareDescription": "Τα κλειδιά σας μένουν στη συσκευή. Το Bull παρακολουθεί το υπόλοιπο και ετοιμάζει τις συναλλαγές για να τις υπογράψει η συσκευή.",
+  "importWatchOnlyInputTitle": "Δημόσιο κλειδί ή descriptor",
+  "importWatchOnlyAddWallet": "Προσθήκη πορτοφολιού",
+  "importWatchOnlyImport": "Εισαγόμενη εισαγωγή"
 }

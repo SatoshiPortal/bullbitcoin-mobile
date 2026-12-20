@@ -373,14 +373,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "Importovat hodinky pouze",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blokstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -400,14 +392,6 @@
   "importWalletPassport": "Nadace pas",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "Generické peněženky",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "Hardware peněženky",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "Čeština",
   "@importWalletSeedSigner": {
@@ -811,10 +795,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "Tato peněženka již byla importována.",
   "importWatchOnlyErrorImportFailed": "Tuto peněženku pouze pro sledování se nepodařilo importovat. Zkontrolujte údaje a zkuste to znovu.",
   "importWatchOnlyErrorInvalidFormat": "Tohle nevypadá jako platný veřejný klíč nebo deskriptor. Zkontrolujte, co jste vložili.",
@@ -829,10 +809,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "Importovat hodinky pouze",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "Zrychlit",
   "buyAccelerateMessage": "Tvoje výplata čeká na další bezplatnou dávku. Zaplať síťový poplatek a odešli ji hned.",
   "exchangeAccountTitle": "Účet na burze",
@@ -840,5 +816,12 @@
   "exchangeDefaultWalletAdd": "Přidat",
   "exchangeLandingCreateAccount": "Vytvořit účet",
   "exchangeKycRetry": "Hledat",
-  "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení."
+  "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení.",
+  "importWalletRecoveryPhrase": "Fráze pro obnovení",
+  "importWalletHardware": "Hardwarová peněženka",
+  "importWalletWatchOnly": "Pouze pro sledování",
+  "importHardwareDescription": "Vaše klíče zůstávají v zařízení. Bull sleduje zůstatek a připravuje transakce, které zařízení podepíše.",
+  "importWatchOnlyInputTitle": "Veřejný klíč nebo deskriptor",
+  "importWatchOnlyAddWallet": "Přidat peněženku",
+  "importWatchOnlyImport": "Čeština"
 }

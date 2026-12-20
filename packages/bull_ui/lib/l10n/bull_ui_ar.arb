@@ -376,14 +376,6 @@
   "@importWalletColdcardQ": {
     "description": "Button label for Coldcard Q hardware wallet"
   },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
-  "importWalletImportWatchOnly": "مراقبة الاستيراد فقط",
-  "@importWalletImportWatchOnly": {
-    "description": "Button to import watch-only wallet"
-  },
   "importWalletJade": "Blockstream Jade",
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
@@ -403,14 +395,6 @@
   "importWalletPassport": "المؤسسة",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSectionGeneric": "المحافظ العامة",
-  "@importWalletSectionGeneric": {
-    "description": "Section header for generic wallet types"
-  },
-  "importWalletSectionHardware": "محفظات المعدات",
-  "@importWalletSectionHardware": {
-    "description": "Section header for hardware wallet types"
   },
   "importWalletSeedSigner": "SeedSigner",
   "@importWalletSeedSigner": {
@@ -814,10 +798,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "importMnemonicTitle": "Import Mnemonic",
-  "@importMnemonicTitle": {
-    "description": "AppBar title for mnemonic import screen"
-  },
   "importWatchOnlyErrorAlreadyExists": "هذه المحفظة مستوردة بالفعل.",
   "importWatchOnlyErrorImportFailed": "تعذّر علينا استيراد هذه المحفظة للعرض فقط. يُرجى التحقق من التفاصيل والمحاولة مرة أخرى.",
   "importWatchOnlyErrorInvalidFormat": "لا يبدو هذا مفتاحًا عامًا أو واصفًا صالحًا. تحقق مجددًا مما لصقته.",
@@ -832,10 +812,6 @@
   "@importWatchOnlyScanQR": {
     "description": "Button to scan QR code for watch-only import"
   },
-  "importWatchOnlyTitle": "مراقبة الاستيراد فقط",
-  "@importWatchOnlyTitle": {
-    "description": "AppBar title for watch-only import screen"
-  },
   "buyAccelerateTitle": "تسريع",
   "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
   "exchangeAccountTitle": "حساب المنصة",
@@ -843,5 +819,12 @@
   "exchangeDefaultWalletAdd": "إضافة",
   "exchangeLandingCreateAccount": "إنشاء حساب",
   "exchangeKycRetry": "Retry",
-  "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر."
+  "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر.",
+  "importWalletRecoveryPhrase": "عبارة الاسترداد",
+  "importWalletHardware": "محفظة عتاد",
+  "importWalletWatchOnly": "للمراقبة فقط",
+  "importHardwareDescription": "تبقى مفاتيحك على الجهاز. يراقب Bull الرصيد ويجهّز المعاملات ليوقّعها الجهاز.",
+  "importWatchOnlyInputTitle": "مفتاح عام أو واصف",
+  "importWatchOnlyAddWallet": "إضافة المحفظة",
+  "importWatchOnlyImport": "الواردات"
 }
