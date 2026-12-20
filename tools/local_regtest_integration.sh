@@ -13,6 +13,9 @@ name="bull-local-${state##*.}"
 cleanup() {
   local code=$? unmount_status=0
   trap - EXIT
+  if ((code != 0)); then
+    dump_isolated_container_diagnostics "$engine" "$state" "$name-electrs" "$name-bitcoin" || true
+  fi
   for container in "$name-electrs" "$name-bitcoin"; do
     if "$engine" inspect "$container" >/dev/null 2>&1; then
       "$engine" rm -f "$container" >/dev/null || echo "Could not remove $container" >&2
@@ -65,28 +68,7 @@ net_exec() {
     sudo nsenter -t "$pid" -n -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups "$@"
   fi
 }
-net_exec python3 - "$expected" <<'PY'
-import hashlib
-import json
-import socket
-import sys
-import time
-
-deadline = time.monotonic() + 90
-while time.monotonic() < deadline:
-    try:
-        with socket.create_connection(("127.0.0.1", 50000), timeout=1) as connection:
-            connection.sendall(b'{"id":1,"method":"blockchain.block.header","params":[110]}\n')
-            reply = json.loads(connection.makefile("rb").readline())
-            header = bytes.fromhex(reply["result"])
-            if len(header) == 80 and hashlib.sha256(hashlib.sha256(header).digest()).digest()[::-1].hex() == sys.argv[1]:
-                break
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    time.sleep(0.5)
-else:
-    raise SystemExit("Electrum did not index the expected regtest block")
-PY
+wait_for_electrs_block "$engine" "$name-bitcoin" "$name-electrs" "$expected" 110 "${ELECTRS_READY_TIMEOUT_SECS:-90}" "${ELECTRS_POLL_INTERVAL_SECS:-0.5}"
 
 for test in integration_test/coins_test.dart integration_test/exchange_rate_test.dart; do
   test_home="$state/$(basename "$test" .dart)"
