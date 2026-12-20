@@ -4,8 +4,6 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart' show PaintingBinding;
 
-import '../theme/payment_animation_palette.dart';
-
 /// The frame the diagrams live in (the four corner brackets), in the
 /// 336 × 696 canvas space. Labels never leave it.
 const paymentFrame = Rect.fromLTRB(34, 170, 302, 470);
@@ -74,18 +72,13 @@ double paymentTextWidth(String text, double size) {
   if (cached != null) return cached;
   final paragraph =
       (ParagraphBuilder(
-              ParagraphStyle(
-                fontFamily: _textWidthFont,
-                fontSize: size,
-                fontWeight: FontWeight.w700,
-                maxLines: 1,
-              ),
-            )
-            ..pushStyle(
-              TextStyle(color: PaymentAnimationPalette.standard.foreground),
-            )
-            ..addText(text.toUpperCase()))
-          .build()
+          ParagraphStyle(
+            fontFamily: _textWidthFont,
+            fontSize: size,
+            fontWeight: FontWeight.w700,
+            maxLines: 1,
+          ),
+        )..addText(text.toUpperCase())).build()
         ..layout(const ParagraphConstraints(width: double.infinity));
   final width = paragraph.longestLine;
   // Only the width is kept: the paragraph owns native memory.
