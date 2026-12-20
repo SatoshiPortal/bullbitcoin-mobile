@@ -56,12 +56,16 @@ class ImportLabelsUsecase {
       //
       //  Logged, not carried: the message names the offending reference, and
       //  that can be an xpub.
-      log.warning('Labels import rejected an entry', error: e, trace: st);
+      log.warning(
+        'Labels import rejected an entry',
+        error: e.runtimeType,
+        trace: st,
+      );
       return const Err(LabelsFileInvalidEntryFailure());
     } on Object catch (e, st) {
       // warning, not severe: severe uploads to the crash reporter, and a
       // parse error over a labels file can quote the user's own notes.
-      log.warning('Failed to import labels', error: e, trace: st);
+      log.warning('Failed to import labels', error: e.runtimeType, trace: st);
       return const Err(LabelUnexpectedFailure());
     }
   }
