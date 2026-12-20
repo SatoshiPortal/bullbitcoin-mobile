@@ -36,7 +36,7 @@ class SpCoinsFrame extends StatelessWidget {
               statusColor: accent,
               statusLabel: 'Unspent',
               onTap: () {},
-              tapLabel: 'View outpoint',
+              tapLabel: null,
             ),
         ],
       );
