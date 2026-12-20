@@ -701,11 +701,6 @@ class _VaultProviderSelectionViewState
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  if (state.busy)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: BullSpacing.sm),
-                      child: BullLoader.small(),
-                    ),
                   Padding(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: BullSpacing.page,

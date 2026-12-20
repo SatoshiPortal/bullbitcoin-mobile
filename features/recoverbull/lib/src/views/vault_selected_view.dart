@@ -67,10 +67,20 @@ class VaultSelectedView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        BullText(
-                          vault.id,
-                          style: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w500,
+                        BullTextLink(
+                          text: vault.id,
+                          onTap: () => unawaited(
+                            BullBottomSheet.show<void>(
+                              context: context,
+                              child: BullIdentifierSheet(
+                                title: context.loc.recoverbullVaultSelected,
+                                value: vault.id,
+                                copyLabel: MaterialLocalizations.of(context)
+                                    .copyButtonLabel,
+                                copiedMessage: MaterialLocalizations.of(context)
+                                    .copyButtonLabel,
+                              ),
+                            ),
                           ),
                         ),
                         const Gap(16),
@@ -102,6 +112,7 @@ class VaultSelectedView extends StatelessWidget {
                   ),
                   child: BullButton.primary(
                     label: context.loc.recoverbullDecryptVault,
+                    uppercase: true,
                     onPressed: (vault == null || state.busy)
                         ? null
                         : () => Navigator.of(context).push(
@@ -121,7 +132,7 @@ class VaultSelectedView extends StatelessWidget {
   }
 }
 
-/// Every vault found on Google Drive; tap to choose, long-press to export or delete.
+/// Every vault found on Google Drive; tap to choose, or open the menu to export or delete.
 class DriveVaultsListView extends StatefulWidget {
   const DriveVaultsListView({super.key});
 
@@ -181,6 +192,7 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
               children: [
                 BullButton.secondary(
                   size: BullButtonSize.small,
+                  uppercase: true,
                   label: sheet.loc.recoverbullGoogleDriveExportButton,
                   onPressed: () {
                     Navigator.of(sheet).pop();
@@ -265,6 +277,7 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
                                 title: file.name,
                                 subtitle: DateFormat('MMM dd, yyyy · HH:mm')
                                     .format(file.createdTime.toLocal()),
+                                tapLabel: file.name,
                                 onTap: state.busy ? null : () => _select(file),
                                 showChevron: false,
                                 trailing: IconButton(
