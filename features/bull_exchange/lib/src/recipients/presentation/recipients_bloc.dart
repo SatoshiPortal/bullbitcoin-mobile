@@ -344,10 +344,7 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
       AddRecipientParams(recipientDetails: event.recipient.toInput()),
     )) {
       case Ok(:final value):
-        log.fine(
-          'Successfully added recipient with ID: '
-          '${value.recipient.recipientId}',
-        );
+        log.fine('Recipient added');
         final hookFailure = await _runSelectionHook(
           RecipientViewModel(value.recipient),
           isNew: true,
