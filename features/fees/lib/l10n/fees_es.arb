@@ -26,6 +26,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Seleccionar comisión de red",
   "sendSubSatVbyteWarning": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse y podrían no propagarse a todos los nodos.",
-  "feeSourceCaption": "Solo para Bitcoin. Las comisiones de Liquid son fijas; Regtest siempre usa Electrum.",
-  "mempoolDefault": "Predeterminado"
+  "feeSourceCaption": "Solo para Bitcoin. Las comisiones de Liquid son fijas; Regtest siempre usa Electrum."
 }

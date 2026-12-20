@@ -22,6 +22,5 @@
   "electrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
   "mempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Դրամապանակ › Սերվերներ).",
   "feeSourceCaption": "Միայն բիթքոինի համար։ Liquid-ի վճարները հաստատուն են, իսկ Regtest-ը միշտ օգտագործում է Electrum։",
-  "mempoolDefault": "Լռելյայն",
   "settingsTitle": "Վճարի գնահատման աղբյուր"
 }
