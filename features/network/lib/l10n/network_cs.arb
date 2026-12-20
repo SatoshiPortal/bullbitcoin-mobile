@@ -20,10 +20,6 @@
   "@electrumTitle": {
     "description": "AppBar title for Electrum settings screen"
   },
-  "save": "Čeština",
-  "@save": {
-    "description": "Generic save button label"
-  },
   "electrumTimeoutWarning": "Váš časout ({timeoutValue} sekundy) je nižší než doporučená hodnota ({recommended} sekundy) pro tento Stop Gap.",
   "@electrumTimeoutWarning": {
     "description": "Warning message when timeout is too low for the configured Stop Gap",
@@ -36,25 +32,13 @@
       }
     }
   },
-  "electrumNetworkLiquid": "Čeština",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
-  },
   "electrumEmptyFieldError": "Toto pole nelze vyprázdnit",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
   },
-  "electrumServerOnline": "Přihlášení",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
-  },
   "torSettingsStatusConnected": "Tor je připraven",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
-  },
-  "statusCheckUnknown": "Čeština",
-  "@statusCheckUnknown": {
-    "description": "Status text when service status is unknown"
   },
   "mempoolCustomServerBottomSheetDescription": "Zadejte adresu URL vašeho vlastního serveru mempool. Server bude validován před uložením.",
   "@mempoolCustomServerBottomSheetDescription": {
@@ -75,10 +59,6 @@
   "torSettingsPortValidationEmpty": "Zadejte číslo portu",
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
-  },
-  "statusCheckOffline": "Čeština",
-  "@statusCheckOffline": {
-    "description": "Status text when a service is offline"
   },
   "mempoolCustomServerDeleteMessage": "Přejete si skutečně odstranit tento vlastní server mempool? Výchozí server bude používán místo.",
   "@mempoolCustomServerDeleteMessage": {
@@ -101,10 +81,6 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "Čeština",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
   "electrumStopGapNegativeError": "Stop Gap nemůže být negativní",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
@@ -117,10 +93,6 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "electrumCancel": "Hledat",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
   "mempoolCustomServerDeleteTitle": "Odstranit vlastní server?",
   "@mempoolCustomServerDeleteTitle": {
     "description": "Title for delete custom server confirmation dialog"
@@ -128,10 +100,6 @@
   "electrumStopGap": "Stop Gap",
   "@electrumStopGap": {
     "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumServerOffline": "Čeština",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "electrumStopGapTooHighError": "Stop Gap se zdá být příliš vysoká. (Max. {maxStopGap})",
   "@electrumStopGapTooHighError": {
@@ -173,25 +141,13 @@
       }
     }
   },
-  "delete": "Čeština",
-  "@delete": {
-    "description": "Generic delete button label"
-  },
   "mempoolSettingsDefaultServer": "Výchozí server",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "electrumTestnet": "Čeština",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
-  },
   "mempoolCustomServerAdd": "Přidat vlastní server",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
-  },
-  "statusCheckOnline": "Přihlášení",
-  "@statusCheckOnline": {
-    "description": "Status text when a service is online"
   },
   "electrumServerNotUsed": "Není používáno",
   "@electrumServerNotUsed": {
@@ -220,10 +176,6 @@
   "torSettingsSaveButton": "Uložit",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumMainnet": "Čeština",
-  "@electrumMainnet": {
-    "description": "Mainnet environment label"
   },
   "statusCheckLastChecked": "Poslední kontrola: {time}",
   "@statusCheckLastChecked": {
@@ -263,10 +215,6 @@
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
   },
-  "cancel": "Hledat",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "electrumDefaultServersInfo": "Chcete-li chránit vaše soukromí, výchozí servery se nepoužívají při konfiguraci vlastních serverů.",
   "@electrumDefaultServersInfo": {
     "description": "Info message explaining default servers behavior"
@@ -303,10 +251,6 @@
   "@electrumDeletePrivacyNotice": {
     "description": "Privacy notice shown when deleting last custom server"
   },
-  "electrumDelete": "Čeština",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
   "statusCheckTitle": "Stav",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -314,14 +258,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumNetworkBitcoin": "Čeština",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
   },
   "electrumInvalidNumberError": "Zadejte platný číslo",
   "@electrumInvalidNumberError": {

@@ -16,7 +16,6 @@
   "exchangeAppSettingsEmailNotificationsDescription": "Získejte upozornění na e-mail pro objednávky a aktualizace účtů",
   "exchangeAppSettingsEmailNotificationsLabel": "Emailová upozornění",
   "exchangeAppSettingsPreferredLanguageLabel": "Výborný jazyk",
-  "exchangeAppSettingsSaveButton": "Čeština",
   "exchangeAppSettingsSaveSuccessMessage": "Nastavení uložené úspěšně",
   "exchangeAppSettingsValidationWarning": "Před uložením prosím nastavte jazykové a měnové preference.",
   "exchangeAuthErrorMessage": "Chyba nastala, zkuste se znovu přihlásit.",
@@ -24,7 +23,6 @@
   "exchangeDefaultWalletDelete": "Smazat tuto adresu",
   "exchangeErrorNetwork": "Zkontrolujte připojení k internetu a zkuste to znovu.",
   "exchangeErrorSavingPreferences": "Vaše předvolby se nepodařilo uložit. Zkuste to prosím znovu.",
-  "exchangeFileUploadButton": "Čeština",
   "exchangeFileUploadDocumentTitle": "Nahrát libovolný dokument",
   "exchangeFileUploadInstructions": "Pokud potřebujete zaslat jakékoli jiné dokumenty, nahrát je zde.",
   "exchangeFileUploadStatusAccepted": "Přijmout",
@@ -50,7 +48,6 @@
   "exchangeSettingsErrorLoadingUploadStatus": "Stav vašeho nahrání se nepodařilo načíst. Zkuste to prosím znovu.",
   "exchangeSettingsErrorUploadingDocument": "Dokument se nepodařilo nahrát. Zkuste to prosím znovu.",
   "exchangeSettingsRecipientsTitle": "Příjemci",
-  "exchangeSettingsReferralsTitle": "Čeština",
   "exchangeSettingsSecuritySettingsTitle": "Zabezpečení",
   "exchangeSettingsTransactionsTitle": "Transakce",
   "exchangeStatisticsAsOf": "Jak {date}",
@@ -79,7 +76,6 @@
   "exchangeSupportChatYesterday": "Včera",
   "exchangeSupportLoginChatRequired": "Pro získání lidské podpory se musíte nejprve přihlásit ke svému účtu Bull Bitcoin. Je to zcela zdarma a není vyžadováno žádné KYC, pouze e-mailová adresa.",
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
-  "retry": "Hledat",
   "settingsAppSettingsTitle": "Předvolby",
   "settingsAccountSettingsTitle": "Nastavení účtu",
   "settingsErrorSavingSetting": "Toto nastavení se nepodařilo uložit. Zkuste to prosím znovu.",
@@ -103,7 +99,6 @@
   "fundExchangeCrIbanCrcPaymentDescriptionHelp": "Váš převodový kód.",
   "fundExchangeLabelBankAccountCountry": "Bankovní účet",
   "fundExchangeLabelTransitNumber": "Číslo přechodu",
-  "fundExchangeLabelMemo": "Čeština",
   "fundExchangeBankTransferWireTitle": "Bankovní převod (vodič)",
   "fundExchangeWarningTactic5": "Zeptají se, aby poslal Bitcoin na jinou platformu",
   "fundExchangeETransferLabelEmail": "Odeslat E-převod k tomuto e-mailu",
@@ -111,7 +106,6 @@
   "fundExchangeWarningTactic1": "Jsou slibné výnosy z investic",
   "fundExchangeETransferTitle": "E-Transfer detaily",
   "fundExchangeMethodBankTransferWire": "Bankovní převod (Wire nebo EFT)",
-  "fundExchangeJurisdictionCostaRica": "🇨🇷 Čeština Čeština",
   "fundExchangeContinueButton": "Pokračovat",
   "fundExchangeCrIbanUsdRecipientNameHelp": "Použijte naše oficiální firemní jméno. Nepoužívejte \"Bull Bitcoin\".",
   "fundExchangeArsBankTransferTitle": "Bankovní převod",
@@ -119,7 +113,6 @@
   "fundExchangeCrIbanUsdLabelIban": "Číslo účtu IBAN (pouze USA dolarů)",
   "fundExchangeInfoTransferCode": "Při platbě je nutné přidat kód převodu jako „oddělování“ nebo „zrada“.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "Popis platby",
-  "fundExchangeCrIbanCrcDescriptionEnd": "Čeština Fondy budou přidány do zůstatku na účtu.",
   "fundExchangeETransferLabelSecretQuestion": "Tajná otázka",
   "fundExchangeHelpBeneficiaryName": "Použijte naše oficiální firemní jméno. Nepoužívejte \"Bull Bitcoin\".",
   "fundExchangeWarningTactic7": "Řekně, že se nemusíte obávat této varování",
@@ -138,7 +131,6 @@
   "fundExchangeBankTransferSubtitle": "Odeslání bankovního převodu z vašeho bankovního účtu",
   "fundExchangeMethodOnlineBillPayment": "Online platba za účet",
   "fundExchangeWarningConfirmation": "Potvrzuji, že jsem se zeptal koupit Bitcoin někoho jiného.",
-  "fundExchangeLabelCvu": "ČEŠTINA",
   "fundExchangeLabelRecipientName": "Název příjemce",
   "fundExchangeCostaRicaMethodSinpeTitle": "SINPE Móvil",
   "fundExchangeCostaRicaMethodIbanUsdSubtitle": "Převod prostředků na americký dolar (USD)",
@@ -147,7 +139,6 @@
   "fundExchangeCrIbanUsdLabelCedulaJuridica": "Cédula Jurídica",
   "fundExchangeSpeiTitle": "SPEI přenos",
   "fundExchangeRegularSepaInfo": "Používejte pouze pro transakce nad €20,000. Pro menší transakce použijte možnost Instant SEPA.",
-  "fundExchangeDoneButton": "Čeština",
   "fundExchangeMethodOnlineBillPaymentSubtitle": "Pomalu možnost, ale lze provést prostřednictvím internetového bankovnictví (3-4 pracovních dnů)",
   "fundExchangeLabelBankAccountDetails": "Detaily bankovního účtu",
   "fundExchangeCrIbanUsdPaymentDescriptionHelp": "Váš převodový kód.",
@@ -167,7 +158,6 @@
   "fundExchangeCrIbanCrcLabelIban": "Číslo účtu IBAN (pouze jen)",
   "fundExchangeOnlineBillPaymentDescription": "Jakákoli částka, kterou odešlete prostřednictvím platebního příkazu vaší banky pomocí níže uvedených informací, bude připsána na zůstatek na účtu Bull Bitcoin během 3-4 pracovních dnů.",
   "fundExchangeETransferDescription": "Jakákoli částka, kterou odesíláte z vaší banky prostřednictvím e-mailu E-Transfer pomocí níže uvedených informací, bude připsána na zůstatek na účtu Bull Bitcoin během několika minut.",
-  "fundExchangeLabelClabe": "ČEŠTINA",
   "fundExchangeCostaRicaMethodIbanUsdTitle": "IBAN Kostarika (USD)",
   "fundExchangeCanadaPostQrCodeLabel": "Loadhub QR kód",
   "fundExchangeSinpeLabelRecipientName": "Název příjemce",
@@ -202,7 +192,6 @@
   "fundExchangeLabelRoutingNumber": "Číslo směrování",
   "fundExchangeCrIbanUsdLabelPaymentDescription": "Popis platby",
   "fundExchangeInfoBeneficiaryNameLeonod": "Název příjemce by měl být LEONOD. Máte-li něco jiného, vaše platba bude odmítnuta.",
-  "doneButton": "Čeština",
   "fundExchangeCostaRicaMethodIbanCrcSubtitle": "Převod prostředků v Kostarické Colón (CRC)",
   "fundExchangeCanadaPostStep3": "V Řekněte pokladně částku, kterou chcete načíst",
   "fundExchangeLabelIban": "Číslo účtu IBAN",
@@ -216,7 +205,6 @@
   "fundExchangeCanadaPostTitle": "V hotovosti nebo debetní v Kanadě Post",
   "fundExchangeOnlineBillPaymentTitle": "Online platba za účet",
   "fundExchangeHelpTransferCode": "Přidejte to jako důvod pro přenos",
-  "fundExchangeCrIbanUsdDescriptionEnd": "Čeština Fondy budou přidány do zůstatku na účtu.",
   "fundExchangeRestrictedTitle": "Financování není k dispozici",
   "fundExchangeRestrictedMessage": "Financování není pro váš účet k dispozici. Pro více informací kontaktujte podporu.",
   "fundExchangeWarningTitle": "Podívejte se na podvodníky",
@@ -253,14 +241,11 @@
   "fundExchangeOnlineBillPaymentLabelAccountNumber": "Přidejte to jako číslo účtu",
   "exchangeAmountInputValidationInvalid": "Neplatné množství",
   "exchangeAmountOverBalance": "Více než tvůj zůstatek {amount}",
-  "save": "Čeština",
   "exchangeBitcoinWalletsDescription": "Nastavte výchozí peněženky adresy pro automatické výběry Bitcoin.",
   "exchangeBitcoinWalletsEnterAddressHint": "Zadejte adresu",
   "exchangeDcaAddressLabelLiquid": "Liquid adresa",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin adresa",
-  "delete": "Čeština",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin adresa",
-  "cancel": "Hledat",
   "exchangeBitcoinWalletsSaveSuccess": "Peněženka adresa úspěšně zachránila",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid adresa",
   "exchangeBitcoinWalletsLightningAddressLabel": "Blesk (LN adresa)",
@@ -290,15 +275,11 @@
   "autoBuyGetStarted": "Začít",
   "autoBuyUpdateError": "Automatický nákup se nepodařilo aktualizovat. Zkuste to prosím později.",
   "exchangeAuthLoginFailedMessage": "Chyba nastala, zkuste se znovu přihlásit.",
-  "exchangeAuthLoginFailedOkButton": "ČEŠTINA",
-  "exchangeAuthLoginFailedTitle": "Přihlášení",
   "settingsScreenTitle": "Nastavení",
-  "exchangeDcaCancelDialogCancelButton": "Hledat",
   "exchangeDcaCancelDialogConfirmButton": "Ano, deaktivovat",
   "exchangeDcaCancelDialogMessage": "Váš opakovaný plán nákupu Bitcoin se zastaví a naplánované nákupy skončí. Chcete-li restartovat, budete muset nastavit nový plán.",
   "exchangeHomeDepositButton": "Vklad",
   "exchangeKycCardSubtitle": "Chcete-li odstranit limity transakce",
-  "exchangeHomeWithdrawButton": "Čeština",
   "exchangeHomeBalanceLabel": "Zůstatek na burze",
   "autoBuyHomeCaption": "Nakupuje při každém vkladu",
   "limitOrdersNoneOpen": "Žádné otevřené",
@@ -309,8 +290,6 @@
   "exchangeAccountVerified": "Ověřeno",
   "exchangeLogOut": "Odhlásit se",
   "exchangeLogOutTitle": "Odhlásit se z burzy?",
-  "exchangeKycLevelLimited": "Čeština",
-  "exchangeKycLevelLight": "Čeština",
   "exchangeKycCardTitle": "Kompletní KYC",
   "exchangeDcaCancelDialogTitle": "Zrušit nákup Bitcoinu?",
   "transactionHistoryTitle": "Historie transakcí",
@@ -461,7 +440,6 @@
   "recipientsVirtualIbanActivatedTitle": "Důvěrný SEPA aktivován",
   "recipientsVirtualIbanActivatedDescription": "Nyní můžete svůj osobní virtuální IBAN používat k soukromým výběrům peněz.",
   "recipientsVirtualIbanCopied": "Připojil se do schránky",
-  "recipientsVirtualIbanDone": "Čeština",
   "recipientsVirtualIbanRecipientName": "Název příjemce",
   "recipientsVirtualIbanIbanLabel": "Číslo virtuálního účtu IBAN",
   "recipientsVirtualIbanCountry": "Bankovní účet",
@@ -547,10 +525,6 @@
   },
   "buyPayoutMethodLiquid": "L-BTC na Liquid",
   "buyPayoutMethodBitcoin": "BTC na blockchainu Bitcoin",
-  "dcaConfirmNetworkLiquid": "Čeština",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "Minimální 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -571,10 +545,6 @@
   "@dcaNetworkValidationError": {
     "description": "Form validation error when no network is selected"
   },
-  "dcaWalletTypeBitcoin": "Čeština",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
-  },
   "buyConfirmationTime": "Doba potvrzení",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
@@ -584,10 +554,6 @@
   "buyAcceleratedMessage": "Tvůj bitcoin je na cestě. Obvykle se potvrdí asi za 10 minut.",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
-  },
-  "buyMax": "Čeština",
-  "@buyMax": {
-    "description": "Button to fill maximum amount"
   },
   "buyInputTitle": "Koupit Bitcoin",
   "@buyInputTitle": {
@@ -616,9 +582,6 @@
   "dcaEnterLightningAddressLabel": "Zadejte adresu blesku",
   "@dcaEnterLightningAddressLabel": {
     "description": "Label for Lightning address text input field"
-  },
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "buyInputCompleteKyc": "Kompletní KYC",
   "@buyInputCompleteKyc": {
@@ -679,10 +642,6 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "dcaConfirmNetwork": "Čeština",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
   "buyConfirmYouPay": "Platit",
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
@@ -722,13 +681,6 @@
   "@buyNetworkFeeExplanation": {
     "description": "Explanation of network fees for express withdrawal"
   },
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
-  "dcaConfirmNetworkBitcoin": "Čeština",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "Hodinově",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -749,10 +701,6 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "Čeština",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Sada opakování nákupu",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
@@ -768,10 +716,6 @@
   "sellAdvancedOptions": "Pokročilé možnosti",
   "@sellAdvancedOptions": {
     "description": "Title for advanced options bottom sheet"
-  },
-  "paySinpeBeneficiario": "Čeština",
-  "@paySinpeBeneficiario": {
-    "description": "Label for beneficiary in SINPE details"
   },
   "payInstantPayments": "Okamžité platby",
   "@payInstantPayments": {
@@ -793,10 +737,6 @@
   "@payPayFromWallet": {
     "description": "Label for wallet used for payment"
   },
-  "sellEurBalance": "Kč Čeština",
-  "@sellEurBalance": {
-    "description": "Display text for EUR balance payout method"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -805,17 +745,9 @@
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
   },
-  "paySinpeOrigen": "Čeština",
-  "@paySinpeOrigen": {
-    "description": "Label for origin in SINPE details"
-  },
   "payRecipientType": "Typ příjemce",
   "@payRecipientType": {
     "description": "Label for recipient type"
-  },
-  "sellCadBalance": "Čeština Čeština",
-  "@sellCadBalance": {
-    "description": "Display text for CAD balance payout method"
   },
   "sellArsBalance": "ARS Bilance",
   "@sellArsBalance": {
@@ -829,10 +761,6 @@
   "@sellBalanceWillBeCredited": {
     "description": "Information about balance crediting"
   },
-  "copyDialogButton": "Čeština",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "payQrCode": "QR kód",
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
@@ -845,10 +773,6 @@
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
   },
-  "sellDone": "Čeština",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
-  },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
     "description": "Option for Bitcoin on-chain payment"
@@ -857,13 +781,9 @@
   "@payFeePriority": {
     "description": "Label for fee priority selection"
   },
-  "payTitle": "Čeština",
   "payToRecipient": "Zaplatit: {name}",
   "payMessageOptional": "Zpráva pro příjemce (nepovinné)",
   "payNext": "Další",
-  "@payTitle": {
-    "description": "Screen title for pay feature"
-  },
   "sellQrCode": "QR kód",
   "@sellQrCode": {
     "description": "Title for QR code bottom sheet"
@@ -880,14 +800,6 @@
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
   },
-  "sellMxnBalance": "Čeština Čeština",
-  "@sellMxnBalance": {
-    "description": "Display text for MXN balance payout method"
-  },
-  "sellCopBalance": "Čeština Čeština",
-  "@sellCopBalance": {
-    "description": "Display text for COP balance payout method"
-  },
   "sellKycPendingDescription": "Musíte dokončit ověření totožnosti nejprve",
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
@@ -899,17 +811,9 @@
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
-  "sellFastest": "Čeština",
-  "@sellFastest": {
-    "description": "Display text for fastest fee option"
-  },
   "payCopyInvoice": "Kopírovat fakturu",
   "@payCopyInvoice": {
     "description": "Button text to copy invoice to clipboard"
-  },
-  "sellCrcBalance": "Čeština Čeština",
-  "@sellCrcBalance": {
-    "description": "Display text for CRC balance payout method"
   },
   "paySelectCoinsManually": "Vyberte mince ručně",
   "@paySelectCoinsManually": {
@@ -922,10 +826,6 @@
   "sellTitle": "Prodej Bitcoin",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
-  },
-  "sellUsdBalance": "Kč Čeština",
-  "@sellUsdBalance": {
-    "description": "Display text for USD balance payout method"
   },
   "sellKycPendingTitle": "KYC ID Ověřování",
   "@sellKycPendingTitle": {
@@ -967,10 +867,6 @@
   "@payNotAvailable": {
     "description": "Placeholder for unavailable information"
   },
-  "payFastest": "Čeština",
-  "@payFastest": {
-    "description": "Display text for fastest fee option"
-  },
   "sellLiquidNetwork": "Tekutý síť",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
@@ -982,10 +878,6 @@
   "sellOrderNumber": "Číslo objednávky",
   "@sellOrderNumber": {
     "description": "Label for order number"
-  },
-  "payDone": "Čeština",
-  "@payDone": {
-    "description": "Button to close bottom sheet"
   },
   "payAdvancedSettings": "Pokročilé nastavení",
   "@payAdvancedSettings": {

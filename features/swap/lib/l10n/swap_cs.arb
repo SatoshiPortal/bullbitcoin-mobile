@@ -1,10 +1,6 @@
 {
   "retry": "Zkusit znovu",
   "@@locale": "cs",
-  "save": "Čeština",
-  "@save": {
-    "description": "Generic save button label"
-  },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -106,10 +102,6 @@
   "@autoswapRecipientWalletRequired": {
     "description": "Required field indicator asterisk"
   },
-  "autoswapSaveButton": "Čeština",
-  "@autoswapSaveButton": {
-    "description": "Save button label at bottom of settings sheet"
-  },
   "autoswapSelectWalletError": "Vyberte příjemce Bitcoin peněženku",
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
@@ -166,10 +158,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "coreScreensFromLabel": "Odhlásit se",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
   "coreScreensInternalTransfer": "Interní swap",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
@@ -209,10 +197,6 @@
   "coreScreensTransferIdLabel": "ID swapu",
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "globalDefaultBitcoinWalletLabel": "Bezpečné Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
@@ -268,10 +252,6 @@
   "@swapAmountLabel": {
     "description": "Label for amount input section"
   },
-  "swapAmountPlaceholder": "V",
-  "@swapAmountPlaceholder": {
-    "description": "Placeholder for amount input fields"
-  },
   "swapAvailableBalance": "Dostupné vyvážení",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -314,10 +294,6 @@
   "@swapExternalTransferLabel": {
     "description": "Label for external transfer toggle"
   },
-  "swapFromLabel": "Odhlásit se",
-  "@swapFromLabel": {
-    "description": "Label for source wallet dropdown"
-  },
   "swapInfoDescription": "Swapujte Bitcoin snadno mezi svými peněženkami. Pro každodenní výdaje držte prostředky pouze v peněžence pro okamžité platby.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -326,10 +302,6 @@
   "swapInternalTransferTitle": "Interní swap",
   "@swapInternalTransferTitle": {
     "description": "AppBar title on the amount entry page"
-  },
-  "swapMaxButton": "ČEŠTINA",
-  "@swapMaxButton": {
-    "description": "Button to use maximum available balance"
   },
   "swapReceiveExactAmountLabel": "Získejte přesné množství",
   "@swapReceiveExactAmountLabel": {
@@ -394,17 +366,9 @@
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
   },
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
-  },
   "transactionNetworkLightning": "Blesk",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "transactionStatusSwapExpired": "Swap vypršel",
   "@transactionStatusSwapExpired": {

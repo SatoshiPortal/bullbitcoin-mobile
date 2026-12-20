@@ -3,25 +3,9 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "broadcastSignedTxNfcTitle": "ČEŠTINA",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
-  "broadcastSignedTxCameraButton": "Čeština",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "broadcastSignedTxDoneButton": "Čeština",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
   "broadcastSignedTxPasteHint": "Vložte PSBT nebo transakci HEX",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
-  },
-  "broadcastSignedTxBroadcast": "Čeština",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
   },
   "broadcastSignedTxPageTitle": "Vysílání podepsané transakce",
   "@broadcastSignedTxPageTitle": {
@@ -31,33 +15,17 @@
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
   },
-  "broadcastSignedTxPushTxButton": "Čeština",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "replaceByFeeScreenTitle": "Nahradit poplatek",
   "@replaceByFeeScreenTitle": {
     "description": "Screen title for replace by fee feature"
-  },
-  "replaceByFeeBroadcastButton": "Čeština",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
   },
   "coreScreensNetworkFeesLabel": "Síťové poplatky",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "replaceByFeeFastestTitle": "Čeština",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
-  },
   "replaceByFeeOriginalTransactionTitle": "Původní transakce",
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
-  },
-  "coreScreensFromLabel": "Odhlásit se",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "Odhadováno doručení ~ 10 minut",
   "@replaceByFeeFastestDescription": {
@@ -66,10 +34,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "replaceByFeeErrorFeeRateTooLow": "Musíte zvýšit poplatek minimálně 1 sat/vbyte ve srovnání s původní transakcí",
   "@replaceByFeeErrorFeeRateTooLow": {
@@ -131,14 +95,6 @@
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "settingsCurrencyTitle": "Čeština",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
-  "swapMax": "ČEŠTINA",
-  "@swapMax": {
-    "description": "MAX button label"
-  },
   "transactionNoteHint": "Poznámka",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -178,10 +134,6 @@
   "receiveNote": "Poznámka",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "sendFrom": "Odhlásit se",
-  "@sendFrom": {
-    "description": "Label for the sender/source in a transaction"
   },
   "sendErrorAmountBelowMinimum": "Množství pod minimálním limitem výměny: {minLimit} seděly",
   "@sendErrorAmountBelowMinimum": {
@@ -237,10 +189,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "sendDone": "Čeština",
-  "@sendDone": {
-    "description": "Button label for completing the send flow"
-  },
   "exchangeDcaAddressLabelLiquid": "Liquid adresa",
   "@exchangeDcaAddressLabelLiquid": {
     "description": "Label for Liquid address in DCA settings"
@@ -275,10 +223,6 @@
   "@sendErrorHardwareWalletCannotSwap": {
     "description": "Error when user tries to continue a swap send with a Bitcoin hardware wallet"
   },
-  "addressViewBalance": "Čeština",
-  "@addressViewBalance": {
-    "description": "Label for address balance"
-  },
   "sendReplaceByFeeActivated": "Nahradit aktivovaný",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -286,10 +230,6 @@
   "sendType": "Typ: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
-  },
-  "sendSats": "čeština",
-  "@sendSats": {
-    "description": "Unit label for satoshis"
   },
   "sendPaymentWillTakeTime": "Platba bude trvat čas",
   "@sendPaymentWillTakeTime": {
@@ -311,14 +251,6 @@
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "retry": "Hledat",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "sendBroadcastTransaction": "Vysílání transakcí",
   "@sendBroadcastTransaction": {
@@ -364,10 +296,6 @@
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
   },
-  "cancel": "Hledat",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "sendPaymentProcessing": "Platba je zpracována. Může trvat až minutu",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
@@ -412,17 +340,9 @@
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
   },
-  "sendErrorAmountBelowSwapLimits": "Výše uvedené limity pro výměnu",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
   "sendCoinControl": "Kontrola mincí",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "sendErrorBuildFailed": "Tuto platbu nebylo možné připravit. Zkuste to prosím znovu.",
   "@sendErrorBuildFailed": {

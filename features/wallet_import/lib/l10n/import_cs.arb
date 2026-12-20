@@ -11,10 +11,6 @@
   "@requiredHint": {
     "description": "Placeholder hint for required label field"
   },
-  "passphraseLabel": "Čeština",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
-  },
   "submitButton": "Odeslat",
   "@submitButton": {
     "description": "Default button label to submit mnemonic"
@@ -42,10 +38,6 @@
   "@importWatchOnlyCopiedToClipboard": {
     "description": "Snackbar message shown when QR code content is copied"
   },
-  "importWatchOnlyDescriptor": "Čeština",
-  "@importWatchOnlyDescriptor": {
-    "description": "Label for descriptor import method"
-  },
   "importWatchOnlyDisclaimerDescription": "Ujistěte se, že derivační cesta, kterou si vyberete, odpovídá ten, který produkoval daný xpub ověřením první adresy odvozenou z peněženky před použitím. Použití špatné cesty může vést ke ztrátě prostředků",
   "@importWatchOnlyDisclaimerDescription": {
     "description": "Description explaining derivation path matching requirement"
@@ -54,10 +46,6 @@
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
   },
-  "importWatchOnlyLabel": "Čeština",
-  "@importWatchOnlyLabel": {
-    "description": "Label for wallet name/label input field"
-  },
   "importWatchOnlyRequired": "Vyžadováno",
   "@importWatchOnlyRequired": {
     "description": "Placeholder hint for required input fields"
@@ -65,10 +53,6 @@
   "importWatchOnlySigningDevice": "Signing zařízení",
   "@importWatchOnlySigningDevice": {
     "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyUnknown": "Čeština",
-  "@importWatchOnlyUnknown": {
-    "description": "Default value when signing device is unknown"
   },
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger Peněženka",

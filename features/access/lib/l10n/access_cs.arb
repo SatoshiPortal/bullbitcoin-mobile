@@ -52,12 +52,8 @@
   "@pinCodeBackupRequiredWarning": {
     "description": "Warning shown when user tries to set a PIN without having tested their wallet backup"
   },
-  "appUnlockButton": "Čeština",
   "appUnlockPinCheckError": "Nelze načíst nastavení zabezpečení. Restartujte prosím aplikaci.",
   "appUnlockPinVerifyError": "Nelze ověřit váš PIN. Zkuste to prosím znovu.",
-  "@appUnlockButton": {
-    "description": "Button label to unlock the app"
-  },
   "pinCodeManageTitle": "Správa zabezpečení PIN",
   "@pinCodeManageTitle": {
     "description": "Header title for PIN management section"

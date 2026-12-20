@@ -14,14 +14,6 @@
   "@translationWarningContributeButton": {
     "description": "Button to open GitHub repository for translations"
   },
-  "walletDeletionConfirmationCancelButton": "Hledat",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationDeleteButton": "Čeština",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
   "walletDeletionConfirmationMessage": "Přejete-li si tuto peněženku odstranit?",
   "@walletDeletionConfirmationMessage": {
     "description": "Message in the wallet deletion confirmation dialog"
@@ -46,10 +38,6 @@
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
   },
-  "walletDeletionFailedOkButton": "ČEŠTINA",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
   "walletDeletionFailedTitle": "Smazat",
   "@walletDeletionFailedTitle": {
     "description": "Title for the wallet deletion failed dialog"
@@ -66,18 +54,6 @@
   "@walletDetailsDerivationPathLabel": {
     "description": "Label for the derivation path field in wallet details"
   },
-  "walletDetailsDescriptorLabel": "Čeština",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "Čeština",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Čeština",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
   "walletDetailsSignerDeviceLabel": "Signer zařízení",
   "@walletDetailsSignerDeviceLabel": {
     "description": "Label for the signer device field in wallet details"
@@ -85,10 +61,6 @@
   "walletDetailsSignerDeviceNotSupported": "Bez podpory",
   "@walletDetailsSignerDeviceNotSupported": {
     "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDetailsSignerLabel": "Čeština",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
   },
   "walletDetailsUnnamedWalletFallback": "Unnamed Peněženka",
   "@walletDetailsUnnamedWalletFallback": {
@@ -103,10 +75,6 @@
     "description": "Title for the addresses section in wallet options"
   },
   "copiedToClipboard": "Zkopírováno do schránky",
-  "copyDialogButton": "Čeština",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "globalDefaultBitcoinWalletLabel": "Bezpečné Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -123,10 +91,6 @@
   "@settingsSecurityPinTitle": {
     "description": "Title for the security PIN section in the settings menu"
   },
-  "settingsCurrencyTitle": "Čeština",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
   "settingsAppSettingsTitle": "Nastavení aplikace",
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
@@ -138,14 +102,6 @@
   "settingsAppVersionLabel": "Verze aplikace: ",
   "@settingsAppVersionLabel": {
     "description": "Label displayed before the app version number in settings"
-  },
-  "settingsLanguageTitle": "Čeština",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
-  },
-  "settingsThemeTitle": "Čeština",
-  "@settingsThemeTitle": {
-    "description": "Title for the theme selection in app settings"
   },
   "settingsDevModeWarningTitle": "Režim Dev",
   "@settingsDevModeWarningTitle": {
@@ -171,10 +127,6 @@
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
   },
-  "logSettingsLogsTitle": "Přihlášení",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
-  },
   "currencySettingsDefaultFiatCurrencyLabel": "Výchozí fiat měna",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
@@ -191,10 +143,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "electrumTestnet": "Čeština",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
-  },
   "settingsExchangeSettingsTitle": "Nastavení výměny",
   "@settingsExchangeSettingsTitle": {
     "description": "Title for the exchange settings section in the settings menu"
@@ -209,14 +157,6 @@
   "@appSettingsDevModeTitle": {
     "description": "Title for the developer mode toggle in app settings"
   },
-  "electrumMainnet": "Čeština",
-  "@electrumMainnet": {
-    "description": "Mainnet environment label"
-  },
-  "onboardingBullBitcoin": "Čeština",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
-  },
   "transactionHistoryTitle": "Historie transakcí",
   "allSeedViewTitle": "Semena Viewer",
   "@allSeedViewTitle": {
@@ -229,10 +169,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "bitcoinSettingsBip85EntropiesTitle": "BIP85 determinační entropies",
   "@bitcoinSettingsBip85EntropiesTitle": {
