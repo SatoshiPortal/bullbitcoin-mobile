@@ -347,7 +347,7 @@ class Logger {
     if (_isLogging) {
       _emitDirect(
         level: 'SEVERE',
-        message: message ?? error.toString(),
+        message: message ?? error.runtimeType.toString(),
         error: error.toString(),
         trace: trace.toString(),
       );
@@ -355,7 +355,7 @@ class Logger {
     }
 
     try {
-      logger.severe(message ?? error.toString(), error, trace);
+      logger.severe(message ?? error.runtimeType.toString(), error, trace);
     } catch (e) {
       if (kDebugMode) debugPrint('[logger.severe failed] $e');
     }
@@ -518,7 +518,11 @@ class Logger {
 
     _handlingLoggerFailure = true;
     try {
-      _emitDirect(level: 'SEVERE', message: context, error: error.toString());
+      _emitDirect(
+        level: 'SEVERE',
+        message: context,
+        error: error.runtimeType.toString(),
+      );
       if (kDebugMode) debugPrint('[Logger internal] $context: $error');
     } finally {
       _handlingLoggerFailure = false;
