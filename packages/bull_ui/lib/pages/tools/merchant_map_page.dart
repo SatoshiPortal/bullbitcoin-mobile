@@ -12,6 +12,9 @@ class MerchantMapPage extends StatelessWidget {
     this.blockingFailure,
     this.retryLabel,
     this.onRetry,
+    this.onFilter,
+    this.filterTooltip,
+    this.filterActive = false,
   });
 
   final String title;
@@ -22,53 +25,65 @@ class MerchantMapPage extends StatelessWidget {
   final String? blockingFailure;
   final String? retryLabel;
   final VoidCallback? onRetry;
+  final VoidCallback? onFilter;
+  final String? filterTooltip;
+  final bool filterActive;
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    appBar: AppBar(
-      forceMaterialTransparency: true,
-      automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(title: title, onBack: onBack),
-    ),
-    body: Stack(
-      children: [
-        map,
-        Align(
-          alignment: Alignment.topCenter,
-          child: BullFadingLinearProgress(
-            trigger: syncing,
-            backgroundColor: context.bull.surface,
-            foregroundColor: context.bull.primary,
-          ),
+  Widget build(BuildContext context) {
+    final retry = retryLabel;
+    return BullScaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(
+          title: title,
+          onBack: onBack,
+          trailing: syncing && onFilter == null
+              ? const BullLoader.small()
+              : null,
+          onAction: onFilter,
+          actionIcon: onFilter == null ? null : BullIcons.tune,
+          actionTooltip: onFilter == null ? null : (filterTooltip ?? title),
+          actionBadge: filterActive,
         ),
-        if (blockingFailure case final message?)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  BullInfoCard(
-                    description: message,
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
-                  ),
-                  const Gap(16),
-                  if (retryLabel case final label?)
-                    BullButton.primary(
-                      size: BullButtonSize.small,
-                      key: const ValueKey('merchant-map-retry'),
-                      label: label,
-                      onPressed: onRetry,
-                    ),
-                ],
-              ),
+      ),
+      body: Stack(
+        children: [
+          map,
+          if (syncing && onFilter != null)
+            const Positioned(
+              top: BullSpacing.xs,
+              left: 0,
+              right: 0,
+              child: Center(child: BullLoader.small()),
             ),
-          )
-        else
-          merchantList,
-      ],
-    ),
-  );
+          if (blockingFailure case final message?)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(BullSpacing.page),
+                  child: BullNotice(
+                    body: message,
+                    tone: BullNoticeTone.ink,
+                    action: retry == null
+                        ? null
+                        : BullButton.primary(
+                            size: BullButtonSize.small,
+                            uppercase: true,
+                            key: const ValueKey('merchant-map-retry'),
+                            label: retry,
+                            onPressed: onRetry,
+                          ),
+                  ),
+                ),
+              ),
+            )
+          else
+            merchantList,
+        ],
+      ),
+    );
+  }
 }

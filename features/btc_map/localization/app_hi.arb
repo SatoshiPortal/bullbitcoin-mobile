@@ -48,5 +48,7 @@
   "merchantMapWebsite": "वेबसाइट",
   "merchantMapZoomInForMore": "{total} में से सबसे नज़दीकी {shown} दिखाए जा रहे हैं। बाकी देखने के लिए ज़ूम इन करें।",
   "merchantMapZoomInToSeeNearby": "आस-पास की जगहें देखने के लिए मैप पर ज़ूम इन करें",
-  "merchantMapLinkFailed": "यह लिंक नहीं खुल सका"
+  "merchantMapLinkFailed": "यह लिंक नहीं खुल सका",
+  "merchantMapFilterTitle": "स्थान फ़िल्टर करें",
+  "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें"
 }

@@ -48,5 +48,7 @@
   "merchantMapWebsite": "ওয়েবসাইট",
   "merchantMapZoomInForMore": "{total}টির মধ্যে নিকটতম {shown}টি দেখানো হচ্ছে। বাকিগুলো দেখতে জুম ইন করুন।",
   "merchantMapZoomInToSeeNearby": "কাছাকাছি স্থান দেখতে ম্যাপে জুম ইন করুন",
-  "merchantMapLinkFailed": "এই লিংকটি খোলা যায়নি"
+  "merchantMapLinkFailed": "এই লিংকটি খোলা যায়নি",
+  "merchantMapFilterTitle": "স্থান ফিল্টার করুন",
+  "merchantMapFilterTooltip": "বিভাগ অনুযায়ী স্থান ফিল্টার করুন"
 }
