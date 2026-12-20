@@ -322,7 +322,6 @@ entries:
     path: '/wallet/:walletId'
     source: 'lib/overview_router.dart:174'
     status: 'covered'
-    note: 'The constructor at features/overview/lib/routes.dart:14 is a legacy duplicate referenced only by its own test.'
   - id: 'tools-bip85'
     flow: 'tools'
     title: 'BIP85'
