@@ -270,7 +270,7 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
                   color: context.bull.secondary,
                 ),
                 wordBuilder: (context, number, word) =>
-                    _RecoveryPhraseWord(number: number, word: word),
+                    RecoveryPhraseWord(number: number, word: word),
                 // Two columns, numbered down each: the widgets come back
                 // in order and carry no word this layer can read.
                 layoutBuilder: (context, words) => Column(
@@ -429,8 +429,13 @@ class _WarningItem extends StatelessWidget {
   );
 }
 
-class _RecoveryPhraseWord extends StatelessWidget {
-  const _RecoveryPhraseWord({required this.number, required this.word});
+@visibleForTesting
+class RecoveryPhraseWord extends StatelessWidget {
+  const RecoveryPhraseWord({
+    super.key,
+    required this.number,
+    required this.word,
+  });
 
   final int number;
 
