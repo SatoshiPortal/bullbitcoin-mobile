@@ -27,32 +27,17 @@ class SpCoinsFrame extends StatelessWidget {
           for (final payment in spDemoScannedPayments(
             hasScanned: demo.silentHasScanned,
           ))
-            () {
-              final outpoint = '${payment.id}:0';
-              final truncated = StringFormatting.truncateMiddle(
-                outpoint,
-                head: 10,
-                tail: 8,
-                placeholder: '…',
-              );
-              final amount = FormatAmount.sats(payment.sats);
-              return (
-                amount: amount,
-                subtitle: '$truncated · Block ${payment.height}',
-                badge: SpBadge(label: 'SP', color: accent),
-                statusIcon: BullIcons.checkCircle,
-                statusColor: accent,
-                statusLabel: 'Unspent',
-                onTap: () => BullIdentifierSheet.show(
-                  context,
-                  title: 'Coins',
-                  value: outpoint,
-                  copyLabel: 'Copy',
-                  copiedMessage: 'Copied to clipboard',
-                ),
-                tapLabel: 'View outpoint $truncated, $amount',
-              );
-            }(),
+            (
+              amount: FormatAmount.sats(payment.sats),
+              subtitle:
+                  '${StringFormatting.truncateMiddle('${payment.id}:0', head: 10, tail: 8, placeholder: '…')} · Block ${payment.height}',
+              badge: SpBadge(label: 'SP', color: accent),
+              statusIcon: BullIcons.checkCircle,
+              statusColor: accent,
+              statusLabel: 'Unspent',
+              onTap: () {},
+              tapLabel: 'View outpoint',
+            ),
         ],
       );
     },
