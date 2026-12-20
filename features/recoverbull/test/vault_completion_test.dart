@@ -381,7 +381,11 @@ void main() {
 
   Future<void> Function() continueDrive(WidgetTester tester) {
     final callback = tester
-        .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
+        .widget<BullButton>(
+          find.byWidgetPredicate(
+            (w) => w is BullButton && w.label == 'Continue',
+          ),
+        )
         .onPressed;
     if (callback is Future<void> Function()) return callback;
     fail('Expected asynchronous Continue callback');
@@ -966,7 +970,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final next = find.widgetWithText(BullButton, 'Continue');
+    final next = find.byWidgetPredicate(
+      (w) => w is BullButton && w.label == 'Continue',
+    );
     expect(tester.widget<BullButton>(next).disabled, isTrue);
     bool? selected(String title) => tester
         .widget<BullBackupOptionCard>(
@@ -998,7 +1004,18 @@ void main() {
     double y(String text) => tester.getTopLeft(find.text(text).first).dy;
     expect(y('Custom location'), lessThan(y('How to decide?')));
     expect(y('How to decide?'), lessThan(y('Also back up my data')));
-    expect(y('Also back up my data'), lessThan(y('Continue')));
+    expect(
+      y('Also back up my data'),
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byWidgetPredicate(
+                (w) => w is BullButton && w.label == 'Continue',
+              ),
+            )
+            .dy,
+      ),
+    );
     await tester.tap(find.text('Custom location'));
     await tester.pumpAndSettle();
     expect(selected('Google Drive'), isFalse);
@@ -1086,7 +1103,11 @@ void main() {
         folder ? findsOneWidget : findsNothing,
       );
       if (elsewhere) {
-        await tester.tap(find.text('Continue'));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BullButton && w.label == 'Continue',
+          ),
+        );
         await tester.pumpAndSettle();
         expect(drive.connections, 1);
         expect(drive.stores, 0);
@@ -1112,7 +1133,11 @@ void main() {
         final completed = cubit.stream.firstWhere(
           (state) => state.driveBackup == DriveVaultDataBackup.pending,
         );
-        await tester.tap(find.text('Continue'));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BullButton && w.label == 'Continue',
+          ),
+        );
         await completed;
       });
       expect(cubit.state.completion, isNotNull);
@@ -1230,7 +1255,11 @@ void main() {
     await tester.tap(find.text('Custom location'));
     await tester.pumpAndSettle();
     final save = tester
-        .widget<BullButton>(find.widgetWithText(BullButton, 'Continue'))
+        .widget<BullButton>(
+          find.byWidgetPredicate(
+            (w) => w is BullButton && w.label == 'Continue',
+          ),
+        )
         .onPressed;
     if (save is! Future<void> Function()) {
       fail('Expected an asynchronous save callback');
@@ -1411,7 +1440,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(files.calls, 0);
       await tester.runAsync(() async {
-        await tester.tap(find.text('Continue'));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BullButton && w.label == 'Continue',
+          ),
+        );
         await files.started.future;
         files.pending.complete(result);
         // Wait for the real flow result, not a fabricated cubit state.

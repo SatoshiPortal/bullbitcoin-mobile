@@ -481,5 +481,6 @@
   "recoverbullChooseAnotherFolderCopy": "เลือกสำเนาอื่น",
   "recoverbullFolderRestoringData": "กำลังกู้คืนข้อมูลจากโฟลเดอร์นี้…",
   "recoverbullChangeFolderVault": "เปลี่ยน",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน {location}"
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ป้ายกำกับ} other{{labels} ป้าย}} และ {walletNames, plural, one{ชื่อกระเป๋าสตางค์ {walletNames} ใบ} other{{walletNames} ชื่อกระเป๋าสตางค์}} จากสำเนาล่าสุดใน {location}",
+  "recoverbullMoreActions": "การดำเนินการเพิ่มเติม"
 }

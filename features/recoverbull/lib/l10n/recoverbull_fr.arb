@@ -296,5 +296,6 @@
   "recoverbullChooseAnotherFolderCopy": "Choisir une autre copie",
   "recoverbullFolderRestoringData": "Restauration des données depuis ce dossier…",
   "recoverbullChangeFolderVault": "Changer",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} étiquette} other{{labels} étiquettes}} et {walletNames, plural, one{{walletNames} nom de portefeuille} other{{walletNames} noms de portefeuilles}}, à partir de la dernière copie dans {location}.",
+  "recoverbullMoreActions": "Plus d'actions"
 }

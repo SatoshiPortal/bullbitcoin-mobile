@@ -4,7 +4,7 @@ import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullIcons, BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';
@@ -115,7 +115,7 @@ class BackupSettingsView extends StatelessWidget {
                               context,
                             );
                             return SettingsListRow(
-                              icon: Icons.cloud_sync_outlined,
+                              icon: BullIcons.cloudSync,
                               title: copy.backupSettingsMetadataTitle,
                               status: summary?.status,
                               subtitle: summary?.detail,

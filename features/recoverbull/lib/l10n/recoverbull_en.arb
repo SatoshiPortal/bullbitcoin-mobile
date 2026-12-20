@@ -902,5 +902,9 @@
   "recoverbullChooseAnotherFolderCopy": "Choose another copy",
   "recoverbullFolderRestoringData": "Restoring data from this folder…",
   "recoverbullChangeFolderVault": "Change",
-  "@recoverbullOpenVaultFile": {}
+  "@recoverbullOpenVaultFile": {},
+  "recoverbullMoreActions": "More actions",
+  "@recoverbullMoreActions": {
+    "description": "Tooltip for the button that opens more actions for a vault backup"
+  }
 }

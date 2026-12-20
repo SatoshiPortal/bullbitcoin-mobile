@@ -289,5 +289,6 @@
   "recoverbullChooseAnotherFolderCopy": "Вибрати іншу копію",
   "recoverbullFolderRestoringData": "Відновлення даних із цієї папки…",
   "recoverbullChangeFolderVault": "Змінити",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикетка} other{{labels} етикетки}} і {walletNames, plural, one{{walletNames} назва гаманця} other{{walletNames} назви гаманців}}, з останньої копії в {location}.",
+  "recoverbullMoreActions": "Більше дій"
 }

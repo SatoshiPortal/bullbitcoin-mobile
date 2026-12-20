@@ -240,5 +240,6 @@
   "recoverbullChooseAnotherFolderCopy": "Chọn bản sao khác",
   "recoverbullFolderRestoringData": "Đang khôi phục dữ liệu từ thư mục này…",
   "recoverbullChangeFolderVault": "Thay đổi",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} nhãn} other{{labels} nhãn}} và {walletNames, plural, one{{walletNames} tên ví} other{{walletNames} tên ví}}, từ bản sao mới nhất trong {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} nhãn} other{{labels} nhãn}} và {walletNames, plural, one{{walletNames} tên ví} other{{walletNames} tên ví}}, từ bản sao mới nhất trong {location}.",
+  "recoverbullMoreActions": "Thêm hành động"
 }

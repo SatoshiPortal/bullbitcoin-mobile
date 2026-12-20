@@ -1,6 +1,5 @@
 import 'package:backups/backups.dart';
 import 'package:backups/testing.dart';
-import 'package:bull_ui/bull_ui.dart' show BullBackupOptionCard;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -71,10 +70,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final physical = find.ancestor(
-        of: find.text(_copy.physical.title),
-        matching: find.byType(BullBackupOptionCard),
-      );
+      final physical = find.bySemanticsLabel(RegExp(_copy.physical.title));
       await tester.tap(physical);
       expect(selected.last, mode);
       await tester.tap(find.text(_copy.helpLabel));
