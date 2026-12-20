@@ -41,7 +41,7 @@ class AppBlocObserver extends BlocObserver {
       // Type only: the raw error can carry a full API response body.
       log.severe(
         message: 'Error in bloc ${bloc.runtimeType}',
-        error: error.runtimeType,
+        error: error,
         trace: stackTrace,
       );
     }

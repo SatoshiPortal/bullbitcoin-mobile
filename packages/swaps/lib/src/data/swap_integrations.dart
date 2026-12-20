@@ -23,7 +23,7 @@ class BullSwapsLog implements swaps.SwapsLog {
     log.warning(message);
     log.severe(
       message: 'SWAPS: engine failure',
-      error: error?.runtimeType ?? 'swaps',
+      error: error ?? 'swaps',
       trace: trace ?? StackTrace.current,
     );
   }

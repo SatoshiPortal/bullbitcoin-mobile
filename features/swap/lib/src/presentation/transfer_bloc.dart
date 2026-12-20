@@ -977,7 +977,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         if (generation != _transactionGeneration) return;
         log.severe(
           message: '[Transfer] swap creation failed (${e.runtimeType})',
-          error: e.runtimeType,
+          error: e,
           trace: StackTrace.current,
         );
         final swapCreationException = _isInsufficientFundsException(e)
@@ -1924,7 +1924,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     } catch (e) {
       log.severe(
         message: 'Error loading UTXOs',
-        error: e.runtimeType,
+        error: e,
         trace: StackTrace.current,
       );
     }
@@ -2538,7 +2538,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       if (generation != _transactionGeneration) return;
       log.severe(
         message: 'Error rebuilding transaction',
-        error: e.runtimeType,
+        error: e,
         trace: StackTrace.current,
       );
       emit(
@@ -2905,7 +2905,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
     } catch (e) {
       log.severe(
         message: 'Error getting max amount sat in transfer bloc',
-        error: e.runtimeType,
+        error: e,
         trace: StackTrace.current,
       );
       return null;

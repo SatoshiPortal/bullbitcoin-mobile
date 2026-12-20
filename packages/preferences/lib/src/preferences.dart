@@ -194,7 +194,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (error, trace) {
       log.severe(
         message: 'Failed to persist amount input preference',
-        error: error.runtimeType,
+        error: error,
         trace: trace,
       );
       return Err(
@@ -294,7 +294,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setEnvironment',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -325,7 +325,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setBitcoinUnit',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -347,7 +347,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setLanguage',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -368,7 +368,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setCurrency',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -397,7 +397,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setHideAmounts',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -419,7 +419,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setIsSuperuser',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -439,7 +439,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setIsDevMode',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -462,7 +462,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setTorProxy',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -484,7 +484,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setTorTransportMode',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -506,7 +506,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setLastSuccessfulTorTransport',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -530,7 +530,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setThemeMode',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -551,7 +551,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setErrorReportingEnabled',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -572,7 +572,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Error-reporting consent saved but the boot mirror is stale',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
     }
@@ -594,7 +594,7 @@ class Preferences implements domain.SettingsRepository {
       log.severe(
         message:
             'Failed to persist settings: setScreenCaptureProtectionEnabled',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(
@@ -618,7 +618,7 @@ class Preferences implements domain.SettingsRepository {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to persist settings: setShowPaymentAnimations',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(

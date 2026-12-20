@@ -50,7 +50,7 @@ class GetReceiveSettingsUsecase {
       // to log, the diagnostic must still exist.
       log.severe(
         message: 'Failed to read settings for receive',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(ReceiveUnexpectedFailure(e.toString()));

@@ -170,7 +170,7 @@ class _ExchangeKycViewState extends State<ExchangeKycView> {
             } catch (e) {
               log.severe(
                 message: 'Error checking Flutter view readiness',
-                error: e.runtimeType,
+                error: e,
                 trace: StackTrace.current,
               );
               await _controller.reload(); // fallback in case of JS failure
