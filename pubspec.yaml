@@ -119,22 +119,18 @@ dependencies:
   fees_feature:
   swap_feature:
   legacy_rescue:
-  physical_backup_verification:
-  cupertino_ui: ^1.1.6
   material_ui: ^1.11.0
   flutter:
     sdk: flutter
   secrets:
   bull_payjoin:
   bull_pricer:
-  bbx_api:
   bull_exchange:
   exchange:
   novlang:
   btc_map:
   bull_ui:
   primitives:
-  file_system:
   background_tasks:
   notifications:
   flutter_local_notifications: ^23.0.2
@@ -156,84 +152,57 @@ dependencies:
   shortcuts:
   flutter_bloc: ^9.1.1
   get_it: ^9.1.1
-  flutter_svg: ^2.4.0
   go_router: ^18.1.4
   path_provider: ^2.1.5
   shared_preferences: ^2.3.0
-  shared_preferences_platform_interface: ^2.4.2
-  decimal: ^3.2.4
-  clock: ^1.1.2
-  dio: ^5.9.0
-  timeago: ^3.7.1
   flutter_native_splash: ^2.4.7
   url_launcher: ^6.3.2
   image_picker: ^1.1.2
   rust_bindings:
-  boltz_stream:
   bitbox_transport:
-  freezed_annotation: ^3.1.0
-  convert: ^3.1.2
   crypto: ^3.0.7
-  synchronized: ^3.4.0
-  json_annotation: ^4.12.0
   flutter_localizations:
     sdk: flutter
   intl: any
-  # Unicode NFD, so settings search can fold diacritics away: a French user
-  # typing "securite" has to find "Sécurité". Already resolved in the tree as a
-  # transitive dependency; declared here because we now import it directly.
-  unorm_dart: ^0.3.2
-  bip85_entropy: ^1.0.2
-  # 2.2.0 is a floor, not a convenience: below it the encoder emitted
-  # `amount=1e-8` for sub-100-sat amounts (invalid BIP21) and the decoder
-  # rewrote the payjoin fragment separator `-` into the legacy `+` while
-  # uppercasing the whole pj endpoint.
-  bip21_uri: ^2.2.0
-  bip32_keys: ^3.1.1
-  bip39_mnemonic: ^4.1.0
-  bs58check: ^1.0.2
-  gif: ^2.3.0
-  custom_sliding_segmented_control: ^2.0.0
-  shimmer: ^4.0.0
   flutter_zxing: ^3.1.1
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.10.10
   webview_flutter_wkwebview: ^3.23.4
-  async: ^2.11.0
   drift: ^2.35.4
   sqlite3: ^3.5.2
   package_info_plus: ^10.2.2
-  bolt11_decoder:
-    git:
-      url: https://github.com/SatoshiPortal/dart_bolt11_decoder
-      ref: 109aefa203909b9b9274020f4b7b7e368eb7c3d0
   satoshifier:
   flutter_nfc_kit: ^3.6.1
-  ndef: ^0.4.0
   permission_handler: ^13.0.2
+  workmanager: ^0.10.10
+  path: ^1.9.1
+  lints: ^6.0.0
+  sentry_flutter: ^10.7.0
+  transactions:
+
+dev_dependencies:
+  physical_backup_verification:
+  bbx_api:
+  file_system:
+  shared_preferences_platform_interface: ^2.4.2
+  clock: ^1.1.2
+  dio: ^5.9.0
+  convert: ^3.1.2
+  unorm_dart: ^0.3.2
+  bip85_entropy: ^1.0.2
+  bip32_keys: ^3.1.1
+  bip39_mnemonic: ^4.1.0
+  gif: ^2.3.0
   cbor: ^6.3.7
   ur:
     git:
       url: https://github.com/bukata-sa/bc-ur-dart.git
       ref: 5738f70d0ec3d50977ac3dd01fed62939600238b
-  bitcoin_base: ^8.0.0
-  socks5_proxy: ^2.1.1
-  meta: ^1.17.0
-  workmanager: ^0.10.10
-  path: ^1.9.1
-  lints: ^6.0.0
-  bloc_concurrency: ^0.3.0
-  web_socket_channel: ^3.0.3
-  sentry_flutter: ^10.7.0
-  transactions:
-
-dev_dependencies:
   file_picker: ^13.3.3
   # Parse import, conditional export and part directives in the shell boundary test.
   analyzer: ^13.0.0
   build_runner: ^2.10.4
   fake_async: ^1.3.3
-  flutter_lints: ^6.0.0
   freezed: ^4.0.0
   flutter_test:
     sdk: flutter

@@ -10,7 +10,6 @@ environment:
 
 dependencies:
   material_ui: ^1.11.0
-  cupertino_ui: ^1.1.6
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -27,8 +26,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
-  mocktail: ^1.0.4
 
 flutter:
   uses-material-design: true

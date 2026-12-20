@@ -17,7 +17,6 @@ dependencies:
   bull_pricer:
   bull_ui:
   coins:
-  decimal: ^3.2.4
   dio: ^5.9.0
   electrum:
   fees:
