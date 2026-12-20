@@ -163,8 +163,10 @@ class _PayjoinAdvancedSettingsViewState
         onChanged: _onExpireChanged,
       ),
       serversTitle: loc.settingsPayjoinServersTitle,
+      // Authority keeps a non-default port; the path follows when a server has one.
       servers: [
-        for (final server in PayjoinConstants.serverUrls) server.toString(),
+        for (final server in PayjoinConstants.serverUrls)
+          '${server.authority}${server.path == '/' ? '' : server.path}',
       ],
     );
   }
