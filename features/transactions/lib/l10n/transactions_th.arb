@@ -170,7 +170,7 @@
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
   },
-  "transactionNoteAddTitle": "บันทึก",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
@@ -358,7 +358,7 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "บันทึก",
+  "transactionDetailAddNote": "เพิ่มหมายเหตุ",
   "@transactionDetailAddNote": {
     "description": "Button label to add a note to a transaction"
   },
@@ -599,7 +599,7 @@
   "@transactionSwapDescLnReceiveClaimable": {
     "description": "Description for claimable Lightning receive swap"
   },
-  "transactionNotesLabel": "บันทึก",
+  "transactionNotesLabel": "หมายเหตุธุรกรรม",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
   },

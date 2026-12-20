@@ -434,7 +434,7 @@
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
   },
-  "transactionNoteAddTitle": "บันทึก",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
