@@ -75,7 +75,10 @@ void main() {
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
         locale: const Locale('en'),
-        localizationsDelegates: BtcMapLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          BullUiLocalizations.delegate,
+          ...BtcMapLocalizations.localizationsDelegates,
+        ],
         supportedLocales: BtcMapLocalizations.supportedLocales,
         home: BlocProvider.value(value: cubit, child: const MapView()),
       ),
@@ -85,15 +88,17 @@ void main() {
   }
 
   testWidgets(
-    'filter action opens sheet, hides empty categories when zoomed in, and selects category',
+    'filter action opens BullPickerSheet, exposes selection semantics, hides empty categories when zoomed in, and selects category',
     (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
       final cubit = await pump(tester);
       addTearDown(cubit.close);
 
       await tester.tap(find.byTooltip('Filter places by category'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BullSheetContent), findsOne);
+      expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
       expect(find.text('Filter places'), findsOne);
       expect(find.text('All'), findsOne);
       expect(find.text('Coffee'), findsOne);
@@ -101,11 +106,51 @@ void main() {
       // No restaurant in view when zoomed in.
       expect(find.text('Restaurants'), findsNothing);
 
+      expect(
+        tester.getSemantics(find.widgetWithText(BullPickerRow, 'All')),
+        matchesSemantics(
+          label: 'All',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.widgetWithText(BullPickerRow, 'Hotels')),
+        matchesSemantics(
+          label: 'Hotels',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: false,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+
       await tester.tap(find.text('Hotels'));
       await tester.pumpAndSettle();
 
       expect(cubit.state.category, MerchantCategory.hotels);
-      expect(find.byType(BullSheetContent), findsNothing);
+      expect(find.byType(BullPickerSheet<MerchantCategory?>), findsNothing);
     },
   );
+
+  testWidgets('zoomed out, filter sheet offers every category', (tester) async {
+    final cubit = await pump(tester);
+    addTearDown(cubit.close);
+
+    cubit.viewportChanged(GeoBounds(south: -5, west: -5, north: 5, east: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filter places by category'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
+    expect(find.text('All'), findsOne);
+    expect(find.text('Coffee'), findsOne);
+    expect(find.text('Hotels'), findsOne);
+    expect(find.text('Restaurants'), findsOne);
+  });
 }
