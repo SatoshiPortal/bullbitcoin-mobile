@@ -75,28 +75,25 @@ class ReceiveAmountField extends StatelessWidget {
 /// (prototype `r-btc-more`): a row that opens [ReceiveAmountRequestSheet].
 class ReceiveAmountRequestRow extends StatelessWidget {
   final int? sats;
-  final String addLabel;
-  final String optionalLabel;
-  final String editLabel;
   final VoidCallback? onTap;
 
   const ReceiveAmountRequestRow({
     super.key,
     required this.sats,
-    required this.addLabel,
-    required this.optionalLabel,
-    required this.editLabel,
     required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context) => BullAmountRequestField(
-    sats: sats,
-    addLabel: addLabel,
-    optionalLabel: optionalLabel,
-    editLabel: editLabel,
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullAmountRequestField(
+      sats: sats,
+      addLabel: loc.receiveAddAmount,
+      optionalLabel: loc.receiveOptional,
+      editLabel: loc.receiveEdit,
+      onTap: onTap,
+    );
+  }
 }
 
 /// Where the amount to request is typed (prototype `r-options`): a title,
@@ -109,46 +106,48 @@ class ReceiveAmountRequestSheet extends StatelessWidget {
         child: child,
       );
 
-  final String title;
   final Widget amountInput;
-  final String doneLabel;
   final VoidCallback onDone;
 
   const ReceiveAmountRequestSheet({
     super.key,
-    required this.title,
     required this.amountInput,
-    required this.doneLabel,
     required this.onDone,
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.page,
-      BullSpacing.xs,
-      BullSpacing.page,
-      BullSpacing.lg,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: context.bullType.sheetTitle),
-        ),
-        const Gap(BullSpacing.md),
-        amountInput,
-        const Gap(BullSpacing.md),
-        BullButton.primary(
-          label: doneLabel,
-          uppercase: true,
-          onPressed: onDone,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xs,
+        BullSpacing.page,
+        BullSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              loc.receiveRequestAmount,
+              style: context.bullType.sheetTitle,
+            ),
+          ),
+          const Gap(BullSpacing.md),
+          amountInput,
+          const Gap(BullSpacing.md),
+          BullButton.primary(
+            label: loc.receiveDone,
+            uppercase: true,
+            onPressed: onDone,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class ReceiveInvoicePreview extends StatelessWidget {

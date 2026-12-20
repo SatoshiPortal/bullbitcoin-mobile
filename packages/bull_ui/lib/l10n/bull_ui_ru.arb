@@ -419,5 +419,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Сколько вы хотите получить?",
   "receiveContinue": "Продолжить",
-  "receiveMoreOptions": "Другие параметры"
+  "receiveMoreOptions": "Другие параметры",
+  "receiveNewAddress": "Новый адрес",
+  "receiveAddressNumber": "Адрес №{index}",
+  "receiveAddAmount": "Добавить сумму",
+  "receiveEdit": "Изменить",
+  "receiveRequestAmount": "Запросить сумму",
+  "receiveDone": "Готово"
 }

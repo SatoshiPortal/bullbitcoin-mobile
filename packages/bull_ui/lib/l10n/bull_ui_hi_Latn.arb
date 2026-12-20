@@ -940,5 +940,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "Aur vikalp"
+  "receiveMoreOptions": "Aur vikalp",
+  "receiveNewAddress": "Naya pata",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Address #{index}",
+  "receiveAddAmount": "Amount jodein",
+  "receiveEdit": "Edit karein",
+  "receiveRequestAmount": "Amount request karein",
+  "receiveDone": "Ho gaya"
 }

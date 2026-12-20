@@ -61,12 +61,8 @@
   "detailsViewInExplorer": "Посмотреть в обозревателе",
   "receiveCopyAddress": "Копировать адрес",
   "receiveCopyInvoice": "Копировать счёт",
-  "receiveAddressNumber": "Адрес №{index}",
   "receiveFewerOptions": "Меньше параметров",
   "receiveEdit": "Изменить",
   "receiveSwapId": "ID свопа",
-  "receiveAddAmount": "Добавить сумму",
-  "receiveRequestAmount": "Запросить сумму",
-  "receiveDone": "Готово",
   "receiveQrCode": "QR-код"
 }

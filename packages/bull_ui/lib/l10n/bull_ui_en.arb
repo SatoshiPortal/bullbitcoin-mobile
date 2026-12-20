@@ -2599,5 +2599,54 @@
   "receivePayjoinOn": "Payjoin on",
   "@receivePayjoinOn": {},
   "receiveMessage": "Message",
-  "@receiveMessage": {}
+  "@receiveMessage": {},
+  "receiveInto": "Receive into",
+  "@receiveInto": {},
+  "receiveRecipientMessage": "Message to the recipient",
+  "@receiveRecipientMessage": {},
+  "receiveRecipientMessageHint": "Optional, visible to the payer",
+  "@receiveRecipientMessageHint": {},
+  "receiveNewAddress": "New address",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Address #{index}",
+  "@receiveAddressNumber": {
+    "description": "Which receive address of the wallet is shown, by its index",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "receivePayjoinQrBadge": "Payjoin",
+  "@receivePayjoinQrBadge": {
+    "description": "Short badge shown on the receive QR code corner when the address advertises a payjoin endpoint, signalling the sender may propose a payjoin."
+  },
+  "receivePayjoinAppliesGlobally": "Applies to all your receives",
+  "@receivePayjoinAppliesGlobally": {},
+  "receivePayjoinStartsWithFunds": "Starts once this wallet has funds",
+  "@receivePayjoinStartsWithFunds": {},
+  "receivePayjoinNotUsedForAmount": "Payjoin is not used for this amount",
+  "@receivePayjoinNotUsedForAmount": {},
+  "receivePayjoinSettings": "Payjoin settings",
+  "@receivePayjoinSettings": {},
+  "receiveAddAmount": "Add an amount",
+  "@receiveAddAmount": {
+    "description": "Row in More options that opens the amount to request"
+  },
+  "receiveOptional": "Optional",
+  "@receiveOptional": {},
+  "receiveEdit": "Edit",
+  "@receiveEdit": {
+    "description": "Short visible label of the action that edits the requested amount"
+  },
+  "receiveRequestAmount": "Request an amount",
+  "@receiveRequestAmount": {
+    "description": "Title of the sheet where the amount to request is entered"
+  },
+  "receiveDone": "Done",
+  "@receiveDone": {
+    "description": "Closes the amount sheet once the amount is entered"
+  }
 }

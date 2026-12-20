@@ -409,5 +409,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Kuinka paljon haluat vastaanottaa?",
   "receiveContinue": "Jatka",
-  "receiveMoreOptions": "Lisää vaihtoehtoja"
+  "receiveMoreOptions": "Lisää vaihtoehtoja",
+  "receiveNewAddress": "Uusi osoite",
+  "receiveAddressNumber": "Osoite #{index}",
+  "receiveAddAmount": "Lisää summa",
+  "receiveEdit": "Muokkaa",
+  "receiveRequestAmount": "Pyydä summaa",
+  "receiveDone": "Valmis"
 }

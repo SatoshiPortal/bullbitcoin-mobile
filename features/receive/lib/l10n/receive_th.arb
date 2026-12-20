@@ -123,12 +123,8 @@
   "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
   "receiveCopyAddress": "คัดลอกที่อยู่",
   "receiveCopyInvoice": "คัดลอกใบแจ้งหนี้",
-  "receiveAddressNumber": "ที่อยู่ #{index}",
   "receiveFewerOptions": "ตัวเลือกน้อยลง",
   "receiveEdit": "แก้ไข",
   "receiveSwapId": "รหัสสวอป",
-  "receiveAddAmount": "เพิ่มจำนวน",
-  "receiveRequestAmount": "ขอจำนวนเงิน",
-  "receiveDone": "เสร็จสิ้น",
   "receiveQrCode": "คิวอาร์โค้ด"
 }

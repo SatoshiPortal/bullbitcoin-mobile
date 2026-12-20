@@ -425,5 +425,12 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Quanto vuoi ricevere?",
   "receiveContinue": "Continua",
-  "receiveMoreOptions": "Altre opzioni"
+  "receiveMoreOptions": "Altre opzioni",
+  "receiveNewAddress": "Nuovo indirizzo",
+  "receiveAddressNumber": "Indirizzo n. {index}",
+  "receivePayjoinQrBadge": "Payjoin",
+  "receiveAddAmount": "Aggiungi un importo",
+  "receiveEdit": "Modifica",
+  "receiveRequestAmount": "Richiedi un importo",
+  "receiveDone": "Fatto"
 }

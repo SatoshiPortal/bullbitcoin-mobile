@@ -313,6 +313,7 @@ export 'pages/receive/receive_advanced_settings_sheet.dart'
         ReceiveAdvancedSettingsSheet,
         ReceiveWalletChoice,
         ReceiveNewAddressTile,
+        ReceivePayjoinSubtitle,
         ReceivePayjoinTile,
         ReceiveWalletField,
         ReceiveAddressNumberRow;

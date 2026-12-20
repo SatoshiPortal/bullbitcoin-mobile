@@ -893,5 +893,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "ตัวเลือกเพิ่มเติม"
+  "receiveMoreOptions": "ตัวเลือกเพิ่มเติม",
+  "receiveNewAddress": "ที่อยู่ใหม่",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "ที่อยู่ #{index}",
+  "receiveAddAmount": "เพิ่มจำนวน",
+  "receiveEdit": "แก้ไข",
+  "receiveRequestAmount": "ขอจำนวนเงิน",
+  "receiveDone": "เสร็จสิ้น"
 }

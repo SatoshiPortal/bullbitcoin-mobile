@@ -44,12 +44,8 @@
   "detailsViewInExplorer": "Xem trong trình duyệt",
   "receiveCopyAddress": "Sao chép địa chỉ",
   "receiveCopyInvoice": "Sao chép hóa đơn",
-  "receiveAddressNumber": "Địa chỉ #{index}",
   "receiveFewerOptions": "Ít tùy chọn hơn",
   "receiveEdit": "Sửa",
   "receiveSwapId": "Mã swap",
-  "receiveAddAmount": "Thêm số tiền",
-  "receiveRequestAmount": "Yêu cầu số tiền",
-  "receiveDone": "Xong",
   "receiveQrCode": "Mã QR"
 }

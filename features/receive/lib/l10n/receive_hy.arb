@@ -44,12 +44,8 @@
   "detailsViewInExplorer": "Դիտել հետախույզում",
   "receiveCopyAddress": "Պատճենել հասցեն",
   "receiveCopyInvoice": "Պատճենել հաշիվը",
-  "receiveAddressNumber": "Հասցե #{index}",
   "receiveFewerOptions": "Ավելի քիչ ընտրանքներ",
   "receiveEdit": "Խմբագրել",
   "receiveSwapId": "Swap-ի ID",
-  "receiveAddAmount": "Ավելացնել գումար",
-  "receiveRequestAmount": "Պահանջել գումար",
-  "receiveDone": "Պատրաստ է",
   "receiveQrCode": "QR կոդ"
 }

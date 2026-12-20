@@ -135,12 +135,8 @@
   "detailsViewInExplorer": "عرض في المستكشف",
   "receiveCopyAddress": "نسخ العنوان",
   "receiveCopyInvoice": "نسخ الفاتورة",
-  "receiveAddressNumber": "العنوان #{index}",
   "receiveFewerOptions": "خيارات أقل",
   "receiveEdit": "تعديل",
   "receiveSwapId": "معرّف المبادلة",
-  "receiveAddAmount": "أضف مبلغًا",
-  "receiveRequestAmount": "اطلب مبلغًا",
-  "receiveDone": "تم",
   "receiveQrCode": "رمز QR"
 }

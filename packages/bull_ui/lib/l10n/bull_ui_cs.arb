@@ -784,5 +784,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "Další možnosti"
+  "receiveMoreOptions": "Další možnosti",
+  "receiveNewAddress": "Nová adresa",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Adresa č. {index}",
+  "receiveAddAmount": "Přidat částku",
+  "receiveEdit": "Upravit",
+  "receiveRequestAmount": "Požádat o částku",
+  "receiveDone": "Hotovo"
 }

@@ -359,5 +359,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "რამდენის მიღება გსურთ?",
   "receiveContinue": "გაგრძელება",
-  "receiveMoreOptions": "მეტი პარამეტრი"
+  "receiveMoreOptions": "მეტი პარამეტრი",
+  "receiveNewAddress": "ახალი მისამართი",
+  "receiveAddressNumber": "მისამართი #{index}",
+  "receiveAddAmount": "თანხის დამატება",
+  "receiveEdit": "რედაქტირება",
+  "receiveRequestAmount": "თანხის მოთხოვნა",
+  "receiveDone": "მზადაა"
 }

@@ -416,5 +416,11 @@
   "receiveLiquid": "Líquido",
   "receiveAmountPrompt": "Quanto quer receber?",
   "receiveContinue": "Continue",
-  "receiveMoreOptions": "Mais opções"
+  "receiveMoreOptions": "Mais opções",
+  "receiveNewAddress": "Novo endereço",
+  "receiveAddressNumber": "Endereço n.º {index}",
+  "receiveAddAmount": "Adicionar um montante",
+  "receiveEdit": "Editar",
+  "receiveRequestAmount": "Pedir um montante",
+  "receiveDone": "Concluído"
 }

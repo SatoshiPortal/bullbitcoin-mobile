@@ -131,12 +131,8 @@
   "detailsViewInExplorer": "Gezginde görüntüle",
   "receiveCopyAddress": "Adresi kopyala",
   "receiveCopyInvoice": "Faturayı kopyala",
-  "receiveAddressNumber": "Adres #{index}",
   "receiveFewerOptions": "Daha az seçenek",
   "receiveEdit": "Düzenle",
   "receiveSwapId": "Swap kimliği",
-  "receiveAddAmount": "Tutar ekle",
-  "receiveRequestAmount": "Tutar iste",
-  "receiveDone": "Tamam",
   "receiveQrCode": "QR kodu"
 }

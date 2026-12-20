@@ -129,13 +129,10 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     final path = state.wallet?.derivationPath;
     final chain = address?.keyChain == Keychain.internal ? '1' : '0';
     return ReceiveAddressNumberRow(
-      title: address == null
-          ? null
-          : context.loc.receiveAddressNumber(address.index),
+      addressIndex: address?.index,
       path: address == null || path == null
           ? null
           : '$path/$chain/${address.index}',
-      newAddressLabel: context.loc.receiveNewAddress,
       onNewAddress: _newAddress,
     );
   }
@@ -154,18 +151,14 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
       },
       child: ReceiveAdvancedSettingsSheet(
         inline: inline,
-        title: context.loc.receiveAdvancedSettings,
         onClose: () => Navigator.of(context).pop(),
         wallet: state.advancedOptions.showWalletPicker
             ? ReceiveWalletChoice(
-                title: context.loc.receiveInto,
                 label: wallet?.displayLabel(context),
                 signsLocally: wallet?.signsLocally == true,
                 onPick: () => _pickWallet(state),
               )
             : null,
-        messageLabel: context.loc.receiveRecipientMessage,
-        messageHint: context.loc.receiveRecipientMessageHint,
         message: _message,
         messageFocus: _messageFocus,
         messageReadOnly: state.creatingSwap,
@@ -186,7 +179,6 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
             : inline
             ? _addressRow(state)
             : ReceiveNewAddressTile(
-                title: context.loc.receiveNewAddress,
                 address: StringFormatting.truncateMiddle(
                   state.addressOrInvoiceOnly,
                 ),
@@ -241,7 +233,6 @@ class ReceiveWalletPickerField extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return ReceiveWalletField(
-      caption: context.loc.receiveInto,
       label: wallet.displayLabel(context),
       onPick: () => pickReceiveWallet(context, state),
     );

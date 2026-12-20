@@ -52,12 +52,8 @@
   "detailsViewInExplorer": "在浏览器中查看",
   "receiveCopyAddress": "复制地址",
   "receiveCopyInvoice": "复制发票",
-  "receiveAddressNumber": "地址 #{index}",
   "receiveFewerOptions": "收起选项",
   "receiveEdit": "编辑",
   "receiveSwapId": "兑换 ID",
-  "receiveAddAmount": "添加金额",
-  "receiveRequestAmount": "请求金额",
-  "receiveDone": "完成",
   "receiveQrCode": "二维码"
 }

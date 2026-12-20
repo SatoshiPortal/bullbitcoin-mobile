@@ -87,12 +87,8 @@
   "detailsViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক",
   "receiveCopyAddress": "ঠিকনা কপি কৰক",
   "receiveCopyInvoice": "ইনভইচ কপি কৰক",
-  "receiveAddressNumber": "ঠিকনা #{index}",
   "receiveFewerOptions": "কম বিকল্প",
   "receiveEdit": "সম্পাদনা",
   "receiveSwapId": "ছুৱেপ আইডি",
-  "receiveAddAmount": "এটা পৰিমাণ যোগ কৰক",
-  "receiveRequestAmount": "এটা পৰিমাণ অনুৰোধ কৰক",
-  "receiveDone": "হ'ল",
   "receiveQrCode": "QR ক'ড"
 }

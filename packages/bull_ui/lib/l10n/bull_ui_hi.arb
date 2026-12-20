@@ -937,5 +937,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "अधिक विकल्प"
+  "receiveMoreOptions": "अधिक विकल्प",
+  "receiveNewAddress": "नया पता",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "पता #{index}",
+  "receiveAddAmount": "राशि जोड़ें",
+  "receiveEdit": "संपादित करें",
+  "receiveRequestAmount": "राशि का अनुरोध करें",
+  "receiveDone": "हो गया"
 }

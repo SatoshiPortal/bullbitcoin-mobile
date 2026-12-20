@@ -62,12 +62,8 @@
   "detailsViewInExplorer": "Näytä selaimessa",
   "receiveCopyAddress": "Kopioi osoite",
   "receiveCopyInvoice": "Kopioi lasku",
-  "receiveAddressNumber": "Osoite #{index}",
   "receiveFewerOptions": "Vähemmän vaihtoehtoja",
   "receiveEdit": "Muokkaa",
   "receiveSwapId": "Swapin tunnus",
-  "receiveAddAmount": "Lisää summa",
-  "receiveRequestAmount": "Pyydä summaa",
-  "receiveDone": "Valmis",
   "receiveQrCode": "QR-koodi"
 }

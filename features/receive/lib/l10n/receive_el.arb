@@ -135,12 +135,8 @@
   "detailsViewInExplorer": "Προβολή στον εξερευνητή",
   "receiveCopyAddress": "Αντιγραφή διεύθυνσης",
   "receiveCopyInvoice": "Αντιγραφή τιμολογίου",
-  "receiveAddressNumber": "Διεύθυνση #{index}",
   "receiveFewerOptions": "Λιγότερες επιλογές",
   "receiveEdit": "Επεξεργασία",
   "receiveSwapId": "Αναγνωριστικό swap",
-  "receiveAddAmount": "Πρόσθεσε ποσό",
-  "receiveRequestAmount": "Ζήτησε ποσό",
-  "receiveDone": "Τέλος",
   "receiveQrCode": "Κωδικός QR"
 }

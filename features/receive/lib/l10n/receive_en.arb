@@ -179,10 +179,6 @@
   "@settingsPayjoinDisclaimerTitle": {
     "description": "Title of the one-time payjoin disclaimer pop-up (also reachable from the payjoin settings screen)."
   },
-  "receivePayjoinQrBadge": "Payjoin",
-  "@receivePayjoinQrBadge": {
-    "description": "Short badge shown on the receive QR code corner when the address advertises a payjoin endpoint, signalling the sender may propose a payjoin."
-  },
   "swapErrorRateLimited": "Too many requests. Please wait {seconds} seconds and try again.",
   "@swapErrorRateLimited": {
     "description": "Error shown when the swap provider rate limits a request",
@@ -212,12 +208,8 @@
   "@copiedToClipboard": {
     "description": "Generic toast message after copying a value to the clipboard"
   },
-  "receiveAdvancedSettings": "Advanced settings",
-  "@receiveAdvancedSettings": {},
   "receiveInto": "Receive into",
   "@receiveInto": {},
-  "receiveRecipientMessage": "Message to the recipient",
-  "@receiveRecipientMessage": {},
   "receiveOptional": "Optional",
   "@receiveOptional": {},
   "receiveFees": "Fees",
@@ -226,22 +218,12 @@
   "@receiveYouReceive": {},
   "receiveMessage": "Message",
   "@receiveMessage": {},
-  "receivePayjoinAppliesGlobally": "Applies to all your receives",
-  "@receivePayjoinAppliesGlobally": {},
-  "receivePayjoinStartsWithFunds": "Starts once this wallet has funds",
-  "@receivePayjoinStartsWithFunds": {},
-  "receivePayjoinNotUsedForAmount": "Payjoin is not used for this amount",
-  "@receivePayjoinNotUsedForAmount": {},
-  "receivePayjoinSettings": "Payjoin settings",
-  "@receivePayjoinSettings": {},
   "receiveQrCode": "QR code",
   "@receiveQrCode": {
     "description": "Names the receive QR for screen readers"
   },
   "receiveEditAmount": "Edit amount",
   "@receiveEditAmount": {},
-  "receiveRecipientMessageHint": "Optional, visible to the payer",
-  "@receiveRecipientMessageHint": {},
   "receiveVerifyBitbox": "Verify on BitBox",
   "@receiveVerifyBitbox": {},
   "receiveFeeDetails": "Fee details",
@@ -298,15 +280,6 @@
   "@receiveCopyInvoice": {
     "description": "Copies the Lightning invoice"
   },
-  "receiveAddressNumber": "Address #{index}",
-  "@receiveAddressNumber": {
-    "description": "Which receive address of the wallet is shown, by its index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "receiveFewerOptions": "Fewer options",
   "@receiveFewerOptions": {
     "description": "Folds the receive options back once they are open"
@@ -318,17 +291,5 @@
   "receiveSwapId": "Swap ID",
   "@receiveSwapId": {
     "description": "Label of the swap identifier in the fee details"
-  },
-  "receiveAddAmount": "Add an amount",
-  "@receiveAddAmount": {
-    "description": "Row in More options that opens the amount to request"
-  },
-  "receiveRequestAmount": "Request an amount",
-  "@receiveRequestAmount": {
-    "description": "Title of the sheet where the amount to request is entered"
-  },
-  "receiveDone": "Done",
-  "@receiveDone": {
-    "description": "Closes the amount sheet once the amount is entered"
   }
 }

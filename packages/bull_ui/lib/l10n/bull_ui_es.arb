@@ -640,5 +640,20 @@
   "receiveAdvancedSettings": "Ajustes avanzados",
   "receiveMoreOptions": "Más opciones",
   "receivePayjoinOn": "Payjoin activado",
-  "receiveMessage": "Mensaje"
+  "receiveMessage": "Mensaje",
+  "receiveInto": "Recibir en",
+  "receiveRecipientMessage": "Mensaje para el destinatario",
+  "receiveRecipientMessageHint": "Opcional, visible para quien paga",
+  "receiveNewAddress": "Nueva dirección",
+  "receiveAddressNumber": "Dirección n.º {index}",
+  "receivePayjoinQrBadge": "Payjoin",
+  "receivePayjoinAppliesGlobally": "Se aplica a todos los pagos que recibes",
+  "receivePayjoinStartsWithFunds": "Se activa cuando esta billetera tiene fondos",
+  "receivePayjoinNotUsedForAmount": "Payjoin no se usa para este monto",
+  "receivePayjoinSettings": "Ajustes de Payjoin",
+  "receiveAddAmount": "Añadir un monto",
+  "receiveOptional": "Opcional",
+  "receiveEdit": "Editar",
+  "receiveRequestAmount": "Solicitar un monto",
+  "receiveDone": "Listo"
 }

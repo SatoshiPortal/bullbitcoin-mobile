@@ -647,5 +647,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "Още опции"
+  "receiveMoreOptions": "Още опции",
+  "receiveNewAddress": "Нов адрес",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Адрес #{index}",
+  "receiveAddAmount": "Добави сума",
+  "receiveEdit": "Редактирай",
+  "receiveRequestAmount": "Поискай сума",
+  "receiveDone": "Готово"
 }

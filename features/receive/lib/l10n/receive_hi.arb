@@ -136,12 +136,8 @@
   "detailsViewInExplorer": "एक्सप्लोरर में देखें",
   "receiveCopyAddress": "पता कॉपी करें",
   "receiveCopyInvoice": "इनवॉइस कॉपी करें",
-  "receiveAddressNumber": "पता #{index}",
   "receiveFewerOptions": "कम विकल्प",
   "receiveEdit": "संपादित करें",
   "receiveSwapId": "स्वैप आईडी",
-  "receiveAddAmount": "राशि जोड़ें",
-  "receiveRequestAmount": "राशि का अनुरोध करें",
-  "receiveDone": "हो गया",
   "receiveQrCode": "QR कोड"
 }

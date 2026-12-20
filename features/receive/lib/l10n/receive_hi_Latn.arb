@@ -136,12 +136,8 @@
   "detailsViewInExplorer": "Explorer mein dekho",
   "receiveCopyAddress": "Address copy karein",
   "receiveCopyInvoice": "Invoice copy karein",
-  "receiveAddressNumber": "Address #{index}",
   "receiveFewerOptions": "Kam vikalp",
   "receiveEdit": "Edit karein",
   "receiveSwapId": "Swap ID",
-  "receiveAddAmount": "Amount jodein",
-  "receiveRequestAmount": "Amount request karein",
-  "receiveDone": "Ho gaya",
   "receiveQrCode": "QR code"
 }

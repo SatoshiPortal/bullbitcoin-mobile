@@ -136,12 +136,8 @@
   "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন",
   "receiveCopyAddress": "ঠিকানা কপি করুন",
   "receiveCopyInvoice": "ইনভয়েস কপি করুন",
-  "receiveAddressNumber": "ঠিকানা #{index}",
   "receiveFewerOptions": "কম বিকল্প",
   "receiveEdit": "সম্পাদনা",
   "receiveSwapId": "সোয়াপ আইডি",
-  "receiveAddAmount": "একটি পরিমাণ যোগ করুন",
-  "receiveRequestAmount": "একটি পরিমাণ অনুরোধ করুন",
-  "receiveDone": "সম্পন্ন",
   "receiveQrCode": "QR কোড"
 }

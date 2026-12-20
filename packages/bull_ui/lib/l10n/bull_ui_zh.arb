@@ -384,5 +384,11 @@
   "receiveLiquid": "流动资金",
   "receiveAmountPrompt": "您想收多少？",
   "receiveContinue": "继续",
-  "receiveMoreOptions": "更多选项"
+  "receiveMoreOptions": "更多选项",
+  "receiveNewAddress": "新地址",
+  "receiveAddressNumber": "地址 #{index}",
+  "receiveAddAmount": "添加金额",
+  "receiveEdit": "编辑",
+  "receiveRequestAmount": "请求金额",
+  "receiveDone": "完成"
 }

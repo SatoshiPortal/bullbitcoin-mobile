@@ -350,5 +350,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Unataka kupokea kiasi gani?",
   "receiveContinue": "Endelea",
-  "receiveMoreOptions": "Chaguo zaidi"
+  "receiveMoreOptions": "Chaguo zaidi",
+  "receiveNewAddress": "Anwani mpya",
+  "receiveAddressNumber": "Anwani #{index}",
+  "receiveAddAmount": "Ongeza kiasi",
+  "receiveEdit": "Hariri",
+  "receiveRequestAmount": "Omba kiasi",
+  "receiveDone": "Imekamilika"
 }

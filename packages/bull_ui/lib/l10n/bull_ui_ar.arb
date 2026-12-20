@@ -930,5 +930,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "خيارات إضافية"
+  "receiveMoreOptions": "خيارات إضافية",
+  "receiveNewAddress": "العنوان الجديد",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "العنوان #{index}",
+  "receiveAddAmount": "أضف مبلغًا",
+  "receiveEdit": "تعديل",
+  "receiveRequestAmount": "اطلب مبلغًا",
+  "receiveDone": "تم"
 }

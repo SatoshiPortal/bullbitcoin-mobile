@@ -115,12 +115,8 @@
   "detailsViewInExplorer": "Zobrazit v prohlížeči",
   "receiveCopyAddress": "Kopírovat adresu",
   "receiveCopyInvoice": "Kopírovat fakturu",
-  "receiveAddressNumber": "Adresa č. {index}",
   "receiveFewerOptions": "Méně možností",
   "receiveEdit": "Upravit",
   "receiveSwapId": "ID swapu",
-  "receiveAddAmount": "Přidat částku",
-  "receiveRequestAmount": "Požádat o částku",
-  "receiveDone": "Hotovo",
   "receiveQrCode": "QR kód"
 }

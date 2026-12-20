@@ -835,5 +835,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "আপুনি কিমান গ্ৰহণ কৰিব বিচাৰে?",
   "receiveContinue": "অব্যাহত ৰাখক",
-  "receiveMoreOptions": "অধিক বিকল্প"
+  "receiveMoreOptions": "অধিক বিকল্প",
+  "receiveNewAddress": "নতুন ঠিকনা",
+  "receiveAddressNumber": "ঠিকনা #{index}",
+  "receiveAddAmount": "এটা পৰিমাণ যোগ কৰক",
+  "receiveEdit": "সম্পাদনা",
+  "receiveRequestAmount": "এটা পৰিমাণ অনুৰোধ কৰক",
+  "receiveDone": "হ'ল"
 }

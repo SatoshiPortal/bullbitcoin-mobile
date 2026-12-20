@@ -934,5 +934,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "گزینه‌های بیشتر"
+  "receiveMoreOptions": "گزینه‌های بیشتر",
+  "receiveNewAddress": "آدرس جدید",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "آدرس #{index}",
+  "receiveAddAmount": "افزودن مبلغ",
+  "receiveEdit": "ویرایش",
+  "receiveRequestAmount": "درخواست مبلغ",
+  "receiveDone": "تمام"
 }

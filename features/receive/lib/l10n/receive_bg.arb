@@ -129,12 +129,8 @@
   "detailsViewInExplorer": "Виж в експлорър",
   "receiveCopyAddress": "Копирай адреса",
   "receiveCopyInvoice": "Копирай фактурата",
-  "receiveAddressNumber": "Адрес #{index}",
   "receiveFewerOptions": "По-малко опции",
   "receiveEdit": "Редактирай",
   "receiveSwapId": "ID на суапа",
-  "receiveAddAmount": "Добави сума",
-  "receiveRequestAmount": "Поискай сума",
-  "receiveDone": "Готово",
   "receiveQrCode": "QR код"
 }

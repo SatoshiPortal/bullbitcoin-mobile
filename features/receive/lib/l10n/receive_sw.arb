@@ -44,12 +44,8 @@
   "detailsViewInExplorer": "Tazama kwenye kivinjari",
   "receiveCopyAddress": "Nakili anwani",
   "receiveCopyInvoice": "Nakili ankara",
-  "receiveAddressNumber": "Anwani #{index}",
   "receiveFewerOptions": "Chaguo chache",
   "receiveEdit": "Hariri",
   "receiveSwapId": "Kitambulisho cha swap",
-  "receiveAddAmount": "Ongeza kiasi",
-  "receiveRequestAmount": "Omba kiasi",
-  "receiveDone": "Imekamilika",
   "receiveQrCode": "Msimbo wa QR"
 }

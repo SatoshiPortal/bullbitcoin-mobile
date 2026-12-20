@@ -357,5 +357,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Որքա՞ն եք ուզում ստանալ",
   "receiveContinue": "Շարունակել",
-  "receiveMoreOptions": "Լրացուցիչ ընտրանքներ"
+  "receiveMoreOptions": "Լրացուցիչ ընտրանքներ",
+  "receiveNewAddress": "Նոր հասցե",
+  "receiveAddressNumber": "Հասցե #{index}",
+  "receiveAddAmount": "Ավելացնել գումար",
+  "receiveEdit": "Խմբագրել",
+  "receiveRequestAmount": "Պահանջել գումար",
+  "receiveDone": "Պատրաստ է"
 }

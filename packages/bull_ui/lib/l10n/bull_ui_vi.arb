@@ -350,5 +350,11 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Bạn muốn nhận bao nhiêu?",
   "receiveContinue": "Tiếp tục",
-  "receiveMoreOptions": "Tùy chọn khác"
+  "receiveMoreOptions": "Tùy chọn khác",
+  "receiveNewAddress": "Địa chỉ mới",
+  "receiveAddressNumber": "Địa chỉ #{index}",
+  "receiveAddAmount": "Thêm số tiền",
+  "receiveEdit": "Sửa",
+  "receiveRequestAmount": "Yêu cầu số tiền",
+  "receiveDone": "Xong"
 }

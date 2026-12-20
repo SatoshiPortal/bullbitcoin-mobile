@@ -56,7 +56,6 @@
   "receiveErrorAddressUnavailable": "Non è stato possibile preparare un indirizzo di ricezione. Riprova.",
   "receiveErrorBroadcastOriginal": "Non è stato possibile trasmettere la transazione. Controlla la connessione a Internet e riprova.",
   "copiedToClipboard": "Copiato negli appunti",
-  "receivePayjoinQrBadge": "Payjoin",
   "swapErrorRateLimited": "Troppe richieste. Attendi {seconds} secondi e riprova.",
   "swapErrorRouteUnavailable": "Lo swap da {fromNetwork} a {toNetwork} non è disponibile.",
   "swapErrorRouteUnavailableGeneric": "Questo swap non è disponibile.",
@@ -67,12 +66,8 @@
   "detailsViewInExplorer": "Visualizza nell'explorer",
   "receiveCopyAddress": "Copia indirizzo",
   "receiveCopyInvoice": "Copia fattura",
-  "receiveAddressNumber": "Indirizzo n. {index}",
   "receiveFewerOptions": "Meno opzioni",
   "receiveEdit": "Modifica",
   "receiveSwapId": "ID dello swap",
-  "receiveAddAmount": "Aggiungi un importo",
-  "receiveRequestAmount": "Richiedi un importo",
-  "receiveDone": "Fatto",
   "receiveQrCode": "Codice QR"
 }

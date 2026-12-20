@@ -61,12 +61,8 @@
   "detailsViewInExplorer": "Ver no explorador",
   "receiveCopyAddress": "Copiar endereço",
   "receiveCopyInvoice": "Copiar fatura",
-  "receiveAddressNumber": "Endereço n.º {index}",
   "receiveFewerOptions": "Menos opções",
   "receiveEdit": "Editar",
   "receiveSwapId": "ID do swap",
-  "receiveAddAmount": "Adicionar um montante",
-  "receiveRequestAmount": "Pedir um montante",
-  "receiveDone": "Concluído",
   "receiveQrCode": "Código QR"
 }

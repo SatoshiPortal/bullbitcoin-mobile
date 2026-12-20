@@ -135,12 +135,8 @@
   "detailsViewInExplorer": "مشاهده در اکسپلورر",
   "receiveCopyAddress": "کپی آدرس",
   "receiveCopyInvoice": "کپی صورتحساب",
-  "receiveAddressNumber": "آدرس #{index}",
   "receiveFewerOptions": "گزینه‌های کمتر",
   "receiveEdit": "ویرایش",
   "receiveSwapId": "شناسه سواپ",
-  "receiveAddAmount": "افزودن مبلغ",
-  "receiveRequestAmount": "درخواست مبلغ",
-  "receiveDone": "تمام",
   "receiveQrCode": "کد QR"
 }

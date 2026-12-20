@@ -927,5 +927,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "Περισσότερες επιλογές"
+  "receiveMoreOptions": "Περισσότερες επιλογές",
+  "receiveNewAddress": "Νέα διεύθυνση",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Διεύθυνση #{index}",
+  "receiveAddAmount": "Πρόσθεσε ποσό",
+  "receiveEdit": "Επεξεργασία",
+  "receiveRequestAmount": "Ζήτησε ποσό",
+  "receiveDone": "Τέλος"
 }

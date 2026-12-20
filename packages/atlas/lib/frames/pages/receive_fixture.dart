@@ -292,10 +292,7 @@ class _ReceiveSettingsSheetFixtureState
     final payjoin = widget.showPayjoin ? AtlasPayjoinScope.of(context) : null;
     return ReceiveAdvancedSettingsSheet(
       inline: widget.inline,
-      title: 'Advanced settings',
       onClose: () => Navigator.of(context).pop(),
-      messageLabel: 'Message to the recipient',
-      messageHint: 'Optional, visible to the payer',
       message: _message,
       messageFocus: _focus,
       messageReadOnly: false,
@@ -310,25 +307,21 @@ class _ReceiveSettingsSheetFixtureState
           ? null
           : ReceivePayjoinTile(
               topGap: 0,
-              title: 'Payjoin',
-              subtitle: 'Applies to all your receives',
+              subtitle: ReceivePayjoinSubtitle.global,
               enabled: payjoin.receiveEnabled,
               onChanged: (value) => payjoin.setReceiveEnabled(context, value),
-              longPressHint: 'Payjoin settings',
               onLongPress: widget.onOpenPayjoinSettings,
             ),
       newAddress: switch (_address) {
         final _? when widget.inline => ReceiveAddressNumberRow(
-          title: 'Address #1',
+          addressIndex: 1,
           path: "m/84'/0'/0'/0/1",
-          newAddressLabel: 'New address',
           onNewAddress: () {
             setState(() => _address = widget.onNewAddress?.call());
             showReceiveCopiedMessage(context, 'New address');
           },
         ),
         final address? => ReceiveNewAddressTile(
-          title: 'New address',
           address: StringFormatting.truncateMiddle(address),
           onTap: () {
             setState(() => _address = widget.onNewAddress?.call());
@@ -493,14 +486,10 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
           listenable: _confirmedSats,
           builder: (context, _) => ReceiveAmountRequestRow(
             sats: _confirmedSats.value,
-            addLabel: 'Add amount',
-            optionalLabel: 'Optional',
-            editLabel: 'Edit',
             onTap: () => ReceiveAmountRequestSheet.show(
               context,
               child: Builder(
                 builder: (sheetContext) => ReceiveAmountRequestSheet(
-                  title: 'Request an amount',
                   amountInput: ReceiveAmountField(
                     controller: _amount,
                     readOnly: false,
@@ -512,7 +501,6 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
                     onEntryChanged: _updateAmount,
                     showCurrencyMenu: false,
                   ),
-                  doneLabel: 'Done',
                   onDone: () => Navigator.of(sheetContext).pop(),
                 ),
               ),

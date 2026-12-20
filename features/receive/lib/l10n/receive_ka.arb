@@ -44,12 +44,8 @@
   "detailsViewInExplorer": "Დათვალიერება ექსპლორერში",
   "receiveCopyAddress": "მისამართის კოპირება",
   "receiveCopyInvoice": "ინვოისის კოპირება",
-  "receiveAddressNumber": "მისამართი #{index}",
   "receiveFewerOptions": "ნაკლები პარამეტრი",
   "receiveEdit": "რედაქტირება",
   "receiveSwapId": "სვოპის ID",
-  "receiveAddAmount": "თანხის დამატება",
-  "receiveRequestAmount": "თანხის მოთხოვნა",
-  "receiveDone": "მზადაა",
   "receiveQrCode": "QR კოდი"
 }

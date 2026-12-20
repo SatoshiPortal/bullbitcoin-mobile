@@ -923,5 +923,14 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "receiveMoreOptions": "Daha fazla seçenek"
+  "receiveMoreOptions": "Daha fazla seçenek",
+  "receiveNewAddress": "Yeni adres",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Adres #{index}",
+  "receiveAddAmount": "Tutar ekle",
+  "receiveEdit": "Düzenle",
+  "receiveRequestAmount": "Tutar iste",
+  "receiveDone": "Tamam"
 }

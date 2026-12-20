@@ -51,12 +51,8 @@
   "detailsViewInExplorer": "Переглянути в оглядачі",
   "receiveCopyAddress": "Копіювати адресу",
   "receiveCopyInvoice": "Копіювати рахунок",
-  "receiveAddressNumber": "Адреса №{index}",
   "receiveFewerOptions": "Менше параметрів",
   "receiveEdit": "Змінити",
   "receiveSwapId": "ID свопу",
-  "receiveAddAmount": "Додати суму",
-  "receiveRequestAmount": "Запросити суму",
-  "receiveDone": "Готово",
   "receiveQrCode": "QR-код"
 }

@@ -103,12 +103,8 @@
   "detailsViewInExplorer": "탐색기에서 보기",
   "receiveCopyAddress": "주소 복사",
   "receiveCopyInvoice": "인보이스 복사",
-  "receiveAddressNumber": "주소 #{index}",
   "receiveFewerOptions": "옵션 접기",
   "receiveEdit": "편집",
   "receiveSwapId": "스왑 ID",
-  "receiveAddAmount": "금액 추가",
-  "receiveRequestAmount": "금액 요청",
-  "receiveDone": "완료",
   "receiveQrCode": "QR 코드"
 }

@@ -652,5 +652,20 @@
   "receiveAdvancedSettings": "Paramètres avancés",
   "receiveMoreOptions": "Plus d'options",
   "receivePayjoinOn": "Payjoin activé",
-  "receiveMessage": "Message"
+  "receiveMessage": "Message",
+  "receiveInto": "Recevoir dans",
+  "receiveRecipientMessage": "Message au destinataire",
+  "receiveRecipientMessageHint": "Facultatif, visible par le payeur",
+  "receiveNewAddress": "Nouvelle adresse",
+  "receiveAddressNumber": "Adresse n° {index}",
+  "receivePayjoinQrBadge": "Payjoin",
+  "receivePayjoinAppliesGlobally": "S’applique à toutes vos réceptions",
+  "receivePayjoinStartsWithFunds": "Démarre lorsque ce portefeuille est approvisionné",
+  "receivePayjoinNotUsedForAmount": "Payjoin n’est pas utilisé pour ce montant",
+  "receivePayjoinSettings": "Paramètres Payjoin",
+  "receiveAddAmount": "Ajouter un montant",
+  "receiveOptional": "Facultatif",
+  "receiveEdit": "Modifier",
+  "receiveRequestAmount": "Demander un montant",
+  "receiveDone": "Terminé"
 }

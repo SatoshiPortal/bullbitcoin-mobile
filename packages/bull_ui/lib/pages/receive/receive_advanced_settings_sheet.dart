@@ -51,11 +51,8 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
         child: child,
       );
 
-  final String title;
   final VoidCallback onClose;
   final Widget? wallet;
-  final String messageLabel;
-  final String messageHint;
   final TextEditingController message;
   final FocusNode messageFocus;
   final bool messageReadOnly;
@@ -72,11 +69,8 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
 
   const ReceiveAdvancedSettingsSheet({
     super.key,
-    required this.title,
     required this.onClose,
     this.wallet,
-    required this.messageLabel,
-    required this.messageHint,
     required this.message,
     required this.messageFocus,
     required this.messageReadOnly,
@@ -91,11 +85,15 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    final messageLabel = loc.receiveRecipientMessage;
+    final messageHint = loc.receiveRecipientMessageHint;
     final fields = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!inline) BullTopBar(title: title, onAction: onClose),
+        if (!inline)
+          BullTopBar(title: loc.receiveAdvancedSettings, onAction: onClose),
         if (!inline)
           if (wallet case final slot?) ...[slot, const Gap(16)],
         if (!inline)
@@ -156,54 +154,57 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
 }
 
 class ReceiveWalletChoice extends StatelessWidget {
-  final String title;
   final String? label;
   final bool signsLocally;
   final VoidCallback onPick;
 
   const ReceiveWalletChoice({
     super.key,
-    required this.title,
     required this.label,
     required this.signsLocally,
     required this.onPick,
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _ReceiveSettingsHeading(
-        icon: BullIcons.accountBalanceWallet,
-        title: title,
-      ),
-      if (label case final walletLabel?)
-        BullBorderedTile(
-          padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-          backgroundColor: context.appColors.surface,
-          onTap: onPick,
-          child: Row(
-            children: [
-              Container(
-                width: 4,
-                height: 48,
-                color: signsLocally
-                    ? context.appColors.onTertiary
-                    : context.appColors.secondary,
-              ),
-              const Gap(12),
-              Expanded(child: Text(walletLabel, style: context.bullType.body)),
-              const Gap(8),
-              BullFieldAction(
-                label: title,
-                icon: BullIcons.expandMore,
-                onPressed: onPick,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final title = BullUiLocalizations.of(context).receiveInto;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ReceiveSettingsHeading(
+          icon: BullIcons.accountBalanceWallet,
+          title: title,
         ),
-    ],
-  );
+        if (label case final walletLabel?)
+          BullBorderedTile(
+            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+            backgroundColor: context.appColors.surface,
+            onTap: onPick,
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 48,
+                  color: signsLocally
+                      ? context.appColors.onTertiary
+                      : context.appColors.secondary,
+                ),
+                const Gap(12),
+                Expanded(
+                  child: Text(walletLabel, style: context.bullType.body),
+                ),
+                const Gap(8),
+                BullFieldAction(
+                  label: title,
+                  icon: BullIcons.expandMore,
+                  onPressed: onPick,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _ReceiveSettingsHeading extends StatelessWidget {
@@ -229,13 +230,11 @@ class _ReceiveSettingsHeading extends StatelessWidget {
 }
 
 class ReceiveNewAddressTile extends StatelessWidget {
-  final String title;
   final String address;
   final VoidCallback onTap;
 
   const ReceiveNewAddressTile({
     super.key,
-    required this.title,
     required this.address,
     required this.onTap,
   });
@@ -244,18 +243,18 @@ class ReceiveNewAddressTile extends StatelessWidget {
   Widget build(BuildContext context) => BullSettingsEntryItem(
     icon: BullIcons.sync,
     contentPadding: EdgeInsets.zero,
-    title: title,
+    title: BullUiLocalizations.of(context).receiveNewAddress,
     trailing: const SizedBox.shrink(),
     subtitle: address,
     onTap: onTap,
   );
 }
 
+enum ReceivePayjoinSubtitle { awaitingFunds, belowMinimum, global }
+
 class ReceivePayjoinTile extends StatelessWidget {
   final double topGap;
-  final String title;
-  final String subtitle;
-  final String? longPressHint;
+  final ReceivePayjoinSubtitle subtitle;
   final VoidCallback? onLongPress;
   final bool enabled;
   final ValueChanged<bool>? onChanged;
@@ -263,45 +262,51 @@ class ReceivePayjoinTile extends StatelessWidget {
   const ReceivePayjoinTile({
     super.key,
     required this.topGap,
-    required this.title,
     required this.subtitle,
-    this.longPressHint,
     this.onLongPress,
     required this.enabled,
     this.onChanged,
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: topGap),
-    child: Semantics(
-      onLongPressHint: onLongPress == null ? null : longPressHint,
-      child: BullSettingsEntryItem(
-        icon: BullIcons.privacy,
-        contentPadding: EdgeInsets.zero,
-        title: title,
-        subtitle: subtitle,
-        onLongPress: onLongPress,
-        trailing: SizedBox(
-          width: 52,
-          height: 48,
-          child: BullSwitch(value: enabled, onChanged: onChanged),
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    final subtitleText = switch (subtitle) {
+      ReceivePayjoinSubtitle.awaitingFunds => loc.receivePayjoinStartsWithFunds,
+      ReceivePayjoinSubtitle.belowMinimum => loc.receivePayjoinNotUsedForAmount,
+      ReceivePayjoinSubtitle.global => loc.receivePayjoinAppliesGlobally,
+    };
+    return Padding(
+      padding: EdgeInsets.only(top: topGap),
+      child: Semantics(
+        onLongPressHint: onLongPress == null
+            ? null
+            : loc.receivePayjoinSettings,
+        child: BullSettingsEntryItem(
+          icon: BullIcons.privacy,
+          contentPadding: EdgeInsets.zero,
+          title: loc.receivePayjoinQrBadge,
+          subtitle: subtitleText,
+          onLongPress: onLongPress,
+          trailing: SizedBox(
+            width: 52,
+            height: 48,
+            child: BullSwitch(value: enabled, onChanged: onChanged),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The wallet that receives, above the QR when there is a choice (prototype
 /// `r-btc-multi`): a field that opens the wallet list.
 class ReceiveWalletField extends StatelessWidget {
-  final String caption;
   final String label;
   final VoidCallback onPick;
 
   const ReceiveWalletField({
     super.key,
-    required this.caption,
     required this.label,
     required this.onPick,
   });
@@ -309,6 +314,7 @@ class ReceiveWalletField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final caption = BullUiLocalizations.of(context).receiveInto;
     return Semantics(
       button: true,
       label: caption,
@@ -352,57 +358,58 @@ class ReceiveWalletField extends StatelessWidget {
 /// The shown address by its number and derivation path, with a New address
 /// action (prototype `r-btc-more`).
 class ReceiveAddressNumberRow extends StatelessWidget {
-  final String? title;
+  final int? addressIndex;
   final String? path;
-  final String newAddressLabel;
   final VoidCallback onNewAddress;
 
   const ReceiveAddressNumberRow({
     super.key,
-    required this.title,
+    required this.addressIndex,
     required this.path,
-    required this.newAddressLabel,
     required this.onNewAddress,
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (title case final text?)
-                Text(
-                  text,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (addressIndex case final index?)
+                  Text(
+                    loc.receiveAddressNumber(index),
+                    style: context.bullType.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              if (path case final derivation?)
-                Text(
-                  derivation,
-                  style: BullAddressGrid.style(
-                    context,
-                    compact: true,
-                  ).copyWith(height: 1.4, color: context.appColors.textMuted),
-                ),
-            ],
+                if (path case final derivation?)
+                  Text(
+                    derivation,
+                    style: BullAddressGrid.style(
+                      context,
+                      compact: true,
+                    ).copyWith(height: 1.4, color: context.appColors.textMuted),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const Gap(BullSpacing.xs),
-        BullButton.secondary(
-          label: newAddressLabel,
-          iconData: BullIcons.sync,
-          iconFirst: true,
-          compact: true,
-          size: BullButtonSize.small,
-          uppercase: true,
-          onPressed: onNewAddress,
-        ),
-      ],
-    ),
-  );
+          const Gap(BullSpacing.xs),
+          BullButton.secondary(
+            label: loc.receiveNewAddress,
+            iconData: BullIcons.sync,
+            iconFirst: true,
+            compact: true,
+            size: BullButtonSize.small,
+            uppercase: true,
+            onPressed: onNewAddress,
+          ),
+        ],
+      ),
+    );
+  }
 }

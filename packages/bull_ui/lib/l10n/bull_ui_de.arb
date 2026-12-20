@@ -533,5 +533,12 @@
   "receiveLiquid": "Liquid",
   "receiveAmountPrompt": "Wie viel möchtest du empfangen?",
   "receiveContinue": "Fortfahren",
-  "receiveMoreOptions": "Weitere Optionen"
+  "receiveMoreOptions": "Weitere Optionen",
+  "receiveNewAddress": "Neue Adresse",
+  "receiveAddressNumber": "Adresse #{index}",
+  "receivePayjoinQrBadge": "Payjoin",
+  "receiveAddAmount": "Betrag hinzufügen",
+  "receiveEdit": "Bearbeiten",
+  "receiveRequestAmount": "Betrag anfordern",
+  "receiveDone": "Fertig"
 }

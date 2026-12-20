@@ -391,5 +391,11 @@
   "receiveLiquid": "Рідина",
   "receiveAmountPrompt": "Скільки ви хочете отримати?",
   "receiveContinue": "Продовжити",
-  "receiveMoreOptions": "Інші параметри"
+  "receiveMoreOptions": "Інші параметри",
+  "receiveNewAddress": "Нова адреса",
+  "receiveAddressNumber": "Адреса №{index}",
+  "receiveAddAmount": "Додати суму",
+  "receiveEdit": "Змінити",
+  "receiveRequestAmount": "Запросити суму",
+  "receiveDone": "Готово"
 }
