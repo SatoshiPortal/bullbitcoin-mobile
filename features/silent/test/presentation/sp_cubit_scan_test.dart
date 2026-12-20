@@ -396,6 +396,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp('sp-stop-log-');
       addTearDown(() async {
         await log.flush();
+        log = Logger.replace(directory: Directory.current);
         await directory.delete(recursive: true);
       });
       log = Logger.replace(directory: directory);
@@ -426,6 +427,7 @@ void main() {
       );
       addTearDown(() async {
         await log.flush();
+        log = Logger.replace(directory: Directory.current);
         await directory.delete(recursive: true);
       });
       log = Logger.replace(directory: directory);
@@ -461,6 +463,7 @@ void main() {
     final directory = await Directory.systemTemp.createTemp('sp-load-log-');
     addTearDown(() async {
       await log.flush();
+      log = Logger.replace(directory: Directory.current);
       await directory.delete(recursive: true);
     });
     log = Logger.replace(directory: directory);

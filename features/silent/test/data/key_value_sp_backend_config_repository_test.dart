@@ -91,6 +91,7 @@ void main() {
         );
         addTearDown(() async {
           await log.flush();
+          log = Logger.replace(directory: Directory.current);
           await directory.delete(recursive: true);
         });
         log = Logger.replace(directory: directory);
