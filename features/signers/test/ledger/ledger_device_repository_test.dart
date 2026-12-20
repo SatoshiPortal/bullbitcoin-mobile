@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:signers/src/signer_device.dart';
 import 'package:signers/src/ledger/data/datasources/ledger_device_datasource.dart';
 import 'package:signers/src/ledger/data/models/ledger_device_model.dart';
@@ -111,6 +114,40 @@ void main() {
       expect(failure, isA<LedgerRejectedByUserFailure>());
       // The raw reason is retained for logs/Sentry, never rendered by the UI.
       expect(failure.logMessage, contains('6985'));
+    });
+
+    test('logs the status word and error type, never the raw text', () async {
+      final directory = await Directory.systemTemp.createTemp('ledger-log-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(
+        () => datasource.signPsbt(
+          any(),
+          psbt: any(named: 'psbt'),
+          derivationPath: any(named: 'derivationPath'),
+          scriptType: any(named: 'scriptType'),
+        ),
+      ).thenThrow(Exception('sentinel-ledger xpub 0x6985 rejected'));
+
+      final result = await repository.signPsbt(
+        device,
+        psbt: 'psbt',
+        derivationPath: "m/84'/0'/0'",
+        scriptType: ScriptType.bip84,
+      );
+
+      expect((result as Err).failure.logMessage, contains('6985'));
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('Ledger operation failed sw=6985')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-ledger')));
+      }
     });
 
     test('does not mistake an unlabelled 4-digit run for an APDU status word, '

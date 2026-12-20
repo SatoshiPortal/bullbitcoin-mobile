@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:signers/src/bitbox/data/datasources/bitbox_device_datasource.dart';
 import 'package:signers/src/bitbox/data/models/bitbox_device_model.dart';
 import 'package:signers/src/bitbox/data/repositories/bitbox_device_repository_impl.dart';
@@ -51,6 +54,30 @@ void main() {
         expect((result as Err).failure, isA<BitBoxUnexpectedFailure>());
       },
     );
+
+    test('keeps the raw error text out of the persisted logs', () async {
+      final directory = await Directory.systemTemp.createTemp('bitbox-log-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(() => datasource.getMasterFingerprint(any()))
+          .thenThrow(StateError('sentinel-bitbox xpub'));
+
+      final result = await repository.getMasterFingerprint(_device);
+
+      final failure = (result as Err).failure;
+      expect(failure.logMessage, 'StateError');
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('BitBox operation failed')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-bitbox')));
+      }
+    });
 
     test('passes through a semantic BitBoxFailure unchanged', () async {
       when(() => datasource.getMasterFingerprint(any()))

@@ -55,7 +55,7 @@ class BitBoxDeviceDatasource {
         scanSucceeded = true;
       } on Exception catch (e) {
         lastScanError = e;
-        log.fine('BitBox USB scan attempt failed', error: e);
+        log.fine('BitBox USB scan attempt failed', error: e.runtimeType);
       }
 
       if (usbScanSessionId != _usbScanSessionId) {
@@ -494,7 +494,7 @@ class BitBoxDeviceDatasource {
     try {
       await _disconnectDevice(device.serialNumber, device.connectionType);
     } catch (e) {
-      log.warning('Error disconnecting BitBox device', error: e);
+      log.warning('Error disconnecting BitBox device', error: e.runtimeType);
     } finally {
       if (_connectedDevice?.serialNumber == device.serialNumber) {
         _connectedDevice = null;

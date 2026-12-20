@@ -145,12 +145,29 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
       );
     } catch (e, st) {
       final failure = _interpretRawError(e);
+      // The raw error text stays in the failure's logMessage only: it can
+      // quote an xpub, a derivation path or a PSBT chunk. A status word is a
+      // fixed four-character code and is safe to log.
+      final code = _extractApduCode(e.toString());
+      final suffix = code == null ? '' : ' sw=$code';
       if (isCleanup) {
-        log.warning('Ledger cleanup failed', error: e, trace: st);
+        log.warning(
+          'Ledger cleanup failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       } else if (failure is LedgerUnexpectedFailure) {
-        log.severe(message: 'Ledger operation failed', error: e, trace: st);
+        log.severe(
+          message: 'Ledger operation failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       } else {
-        log.warning('Ledger operation failed', error: e, trace: st);
+        log.warning(
+          'Ledger operation failed$suffix',
+          error: e.runtimeType,
+          trace: st,
+        );
       }
       return Err(failure);
     }
