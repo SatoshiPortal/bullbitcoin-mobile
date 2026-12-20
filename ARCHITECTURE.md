@@ -114,7 +114,7 @@ When an abstract contract is earned:
 
 A `datasource` wraps exactly one external system (Drift, BDK, an Electrum socket, an HTTP API), is stateless, and is a **private member of its repository** — bloc and UI can never reach it directly ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer): *"the service is a private member, so that the UI layer can't bypass the repository"*).
 
-- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. For example, `BoltzDatasource` returns `SwapModel`s, never domain `Swap` entities.
+- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. For example, `BoltzDatasource.swapUpdatesStream` emits `SwapModel` records, never domain `Swap` entities.
 - **Never:** combine two systems, decide policy, cache across calls, or map to a domain entity. One datasource never imports another.
 - **Smell:** a datasource returning a domain entity; a datasource calling another datasource.
 
