@@ -9,6 +9,7 @@ library;
 
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import 'atlas_paths.dart';
@@ -78,9 +79,9 @@ final class AtlasManifestEntry {
   /// `/settings/logs` for a constructor that writes `path: 'logs'`.
   final String? path;
 
-  /// `file:line` of the constructor. Informational: matching uses [name] and
-  /// [path] (or the shell's file and order), so a shifted line does not fail
-  /// the guard.
+  /// `file:line` of the constructor. Matching uses [name] and [path] (or the
+  /// shell's file and order); [compareManifestSources] separately fails when
+  /// the cited line no longer holds the constructor this record describes.
   final String source;
 
   /// One of [atlasStatuses].
@@ -281,6 +282,129 @@ List<String> compareRouteTable({
   _compareShells(manifestShells, routes, manifestPath, problems);
   return problems;
 }
+
+/// Checks that every record's `source` still designates what the record
+/// describes.
+///
+/// A record cites the `file:line` of the constructor it describes. That
+/// pointer is not part of the identity the rest of the comparison uses — a
+/// route is matched by name and path, a shell by file and order — so it rots
+/// silently as soon as code above the constructor moves, and the atlas then
+/// sends a reviewer to a line that declares something else. This check reads
+/// the filesystem and the scan: the cited file must exist, the cited line must
+/// hold a constructor, and that constructor must be the record's own route, or
+/// the `ShellRoute` its position in the file names.
+///
+/// Returns an empty list when every source resolves, otherwise one actionable
+/// sentence per problem. [rootDirectory] defaults to the repository root;
+/// [manifestPath] only shapes the messages.
+List<String> compareManifestSources({
+  required List<AtlasRouteEntry> routes,
+  required AtlasManifest manifest,
+  String manifestPath = atlasManifestRelativePath,
+  String? rootDirectory,
+}) {
+  final problems = <String>[];
+  final root = rootDirectory ?? atlasRepositoryRoot;
+
+  final bySource = <String, List<AtlasRouteEntry>>{};
+  for (final route in routes) {
+    bySource.putIfAbsent(route.source, () => []).add(route);
+  }
+  final declaredPaths = _DeclaredPaths.of([
+    for (final route in routes)
+      if (route.kind != 'shell') route,
+  ]);
+  final shellsByFile = <String, List<AtlasRouteEntry>>{};
+  for (final route in routes) {
+    if (route.kind != 'shell') continue;
+    shellsByFile.putIfAbsent(_fileOf(route.source), () => []).add(route);
+  }
+  for (final shells in shellsByFile.values) {
+    shells.sort((a, b) => _compareSources(a.source, b.source));
+  }
+
+  // The constructors that describe [entry], wherever they are.
+  List<AtlasRouteEntry> describing(AtlasManifestEntry entry) => [
+    for (final route in routes)
+      if (route.kind == entry.kind &&
+          (route.name ?? '') == (entry.name ?? '') &&
+          declaredPaths.matches(entry.path, route.path))
+        route,
+  ];
+
+  final shellOrdinals = <String, int>{};
+  for (final entry in manifest.entries) {
+    final file = _fileOf(entry.source);
+    if (!File(p.join(root, file)).existsSync()) {
+      problems.add(
+        '$manifestPath entry `${entry.id}` cites `${entry.source}`, whose file '
+        'no longer exists. Point it at the file that declares the '
+        '${_kindLabel(entry.kind)} now, or remove the entry if the route is '
+        'gone.',
+      );
+      continue;
+    }
+    if (entry.kind == 'shell') {
+      final ordinal = shellOrdinals.update(
+        file,
+        (value) => value + 1,
+        ifAbsent: () => 0,
+      );
+      final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
+      // A missing shell is reported by the shell comparison; with no shell to
+      // compare against, the file exists but declares none.
+      if (ordinal >= shells.length) continue;
+      final shell = shells[ordinal];
+      if (shell.source == entry.source) continue;
+      problems.add(
+        '$manifestPath shell entry `${entry.id}` cites `${entry.source}`, but '
+        'the ShellRoute it describes is the one at `${shell.source}`: a shell '
+        'is matched by its file and order of appearance, so its source must '
+        'name that constructor.',
+      );
+      continue;
+    }
+    final here = bySource[entry.source] ?? const <AtlasRouteEntry>[];
+    if (here.isEmpty) {
+      final elsewhere = describing(entry);
+      final hint = elsewhere.isEmpty
+          ? 'The record describes ${_describe(entry.name, entry.path)}, which '
+                'the code does not declare at all.'
+          : 'The constructor it describes is at '
+                '${elsewhere.map((route) => '`${route.source}`').join(', ')}.';
+      problems.add(
+        '$manifestPath entry `${entry.id}` cites `${entry.source}`, which is '
+        'not a ${_kindLabel(entry.kind)} constructor line. $hint Refresh the '
+        'source, or remove the entry if the route is gone.',
+      );
+      continue;
+    }
+    final resolved = here.any(
+      (route) =>
+          route.kind == entry.kind &&
+          (route.name ?? '') == (entry.name ?? '') &&
+          declaredPaths.matches(entry.path, route.path),
+    );
+    if (resolved) continue;
+    problems.add(
+      '$manifestPath entry `${entry.id}` cites `${entry.source}`, which '
+      'declares ${here.map((route) => _routeLabel(route)).join(' and ')}, not '
+      'this record (${_describe(entry.name, entry.path)}). Point it at the '
+      'constructor the record describes.',
+    );
+  }
+  return problems;
+}
+
+String _kindLabel(String kind) => switch (kind) {
+  'shell' => 'ShellRoute',
+  'redirect_only' => 'redirect-only GoRoute',
+  _ => 'GoRoute',
+};
+
+String _routeLabel(AtlasRouteEntry route) =>
+    '${_kindLabel(route.kind)} ${_describe(route.name, route.path)}';
 
 /// The paths the scanned table declares, in the two shapes it writes them.
 ///

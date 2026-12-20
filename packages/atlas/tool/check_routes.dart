@@ -31,6 +31,7 @@ void main() {
   final manifest = AtlasManifest.tryLoad(atlasManifestPath, problems);
   if (manifest != null) {
     problems.addAll(compareRouteTable(routes: routes, manifest: manifest));
+    problems.addAll(compareManifestSources(routes: routes, manifest: manifest));
   }
 
   if (problems.isEmpty) {
@@ -55,7 +56,8 @@ void main() {
   }
   stderr.writeln(
     '\nThe routing table is enumerated from every GoRoute/ShellRoute '
-    'constructor under the repository root lib/ and features/. See '
+    'constructor under the repository root lib/ and features/, and every '
+    'manifest `source` must still cite the constructor it describes. See '
     'packages/atlas/README.md.',
   );
   exitCode = 1;

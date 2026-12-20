@@ -48,7 +48,7 @@ surfacing dead route definitions.
 | `kind` | `route` (has `builder`/`pageBuilder`), `redirect_only` (redirect only), `shell`. |
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
 | `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
-| `source` | `file:line` of the constructor. Informational: matching uses `name`/`path` (routes) or file and order (shells), so a shifted line does not fail the check. |
+| `source` | `file:line` of the constructor. Matching uses `name`/`path` (routes) or file and order (shells); the check separately fails when that file is gone or the line no longer holds the constructor the record describes, so a pointer that rots when code above it moves is caught even though it is not what matches the record. |
 | `status` | `covered` (a screen with a frame or linked preview), `placeholder` (an entry not yet presented, such as a flow shell), `excluded` (cannot be presented; a `note` is then required). |
 | `note` | The limits of a preview, why an entry is a placeholder or excluded, or what a shell hosts. |
 
@@ -65,18 +65,22 @@ are matched by file and order of appearance within that file, because a
 2. Run `make atlas-check`. It fails with one line per missing entry, naming the
    route, its path and its source.
 3. Add the record under the right flow, with the full mounted path, a stable
-   `id`, a title, and a `status`/`note` if the atlas cannot present it as a
-   plain screen.
+   `id`, a title, the constructor's `file:line` as `source`, and a
+   `status`/`note` if the atlas cannot present it as a plain screen.
 4. Run `make atlas-check` again. It passes when the table and the manifest
    agree in both directions.
 
 The check also fails when a manifest record no longer has a constructor, when
-an `id` is duplicated, when a flow/kind/status is unknown, when an `excluded`
-entry has no `note`, and when the file is not ordered by flow then path.
+its `source` cites a file that is gone or a line that does not hold that
+constructor — a route is matched by name and path, a shell by file and order, so
+nothing else would notice code moving above it — when an `id` is duplicated,
+when a flow/kind/status is unknown, when an `excluded` entry has no `note`, and
+when the file is not ordered by flow then path.
 
 To watch it fail: delete any entry and run the check (it reports the route
-without a record), or add a fabricated record (it reports a record without a
-route), then restore the file.
+without a record), add a fabricated record (it reports a record without a
+route), or edit a record's `source` line number and run the check (it names the
+constructor the record describes), then restore the file.
 
 ## Limits of the scan
 
