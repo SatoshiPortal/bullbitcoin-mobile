@@ -3,6 +3,7 @@ import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullCopyValue,
         BullDetailsTable,
         BullDetailsTableItem,
         BullInfoBar,
@@ -67,7 +68,7 @@ ArkSnapshot view({
 );
 
 Finder row(String id) => find.byKey(ValueKey('vtxo-details-$id'));
-Finder renewButton() => find.widgetWithText(BullButton, 'Renew');
+Finder renewButton() => find.widgetWithText(BullButton, 'RENEW');
 BullButton renew(WidgetTester tester) =>
     tester.widget<BullButton>(renewButton());
 
@@ -100,6 +101,11 @@ Future<void> open(WidgetTester tester, String id) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> openFilters(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Filter'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final other = ArkAccountId(
     parent: account().parent,
@@ -123,10 +129,13 @@ void main() {
       ),
       calls,
     );
-    expect(find.text('Total in Ark'), findsOneWidget);
+    expect(find.textContaining('Total in Ark'), findsOneWidget);
     // The expired VTXO is not counted as funds in Ark.
-    expect(find.text('3,300 sats'), findsOneWidget);
-    expect(find.text('3 VTXOs · Next expiry in ~3 days'), findsOneWidget);
+    expect(find.text('3,300 SATS'), findsOneWidget);
+    expect(
+      find.textContaining('3 VTXOs · Next expiry in ~3 days'),
+      findsOneWidget,
+    );
     expect(find.text('Expires in ~13 days'), findsOneWidget);
     expect(find.text('Expiring · in ~3 days'), findsOneWidget);
     expect(find.text('Expired'), findsWidgets);
@@ -148,9 +157,14 @@ void main() {
       ),
       [],
     );
-    expect(find.text('2,000 sats'), findsNWidgets(2)); // Total and its row.
+    expect(find.text('2,000 SATS'), findsOneWidget);
+    expect(find.text('2,000 sats'), findsOneWidget);
     expect(find.text('19,670 sats'), findsNothing);
-    expect(find.text('1 VTXO · Next expiry in ~13 days'), findsOneWidget);
+    expect(
+      find.textContaining('1 VTXO · Next expiry in ~13 days'),
+      findsOneWidget,
+    );
+    await openFilters(tester);
     expect(find.textContaining('Locked 0'), findsOneWidget);
   });
 
@@ -191,7 +205,7 @@ void main() {
       ),
       [],
     );
-    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('UNAVAILABLE'), findsOneWidget);
     expect(find.text('1,234 sats'), findsNWidgets(2));
   });
 
@@ -210,7 +224,10 @@ void main() {
       ),
       [],
     );
+    // A VTXO in a round is locked like any other until the round ends.
+    expect(find.text('Locked'), findsNWidgets(2));
     // The spent VTXO is history and never counted.
+    await openFilters(tester);
     for (final label in [
       'All 5',
       'Active 1',
@@ -220,8 +237,6 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    // A VTXO in a round is locked like any other until the round ends.
-    expect(find.text('Locked'), findsNWidgets(2));
     await tester.tap(find.text('Locked 2'));
     await tester.pumpAndSettle();
     expect(row('locked'), findsOneWidget);
@@ -235,19 +250,21 @@ void main() {
       view(stale: true, values: [coin('old', expiry: 100)]),
       [],
     );
-    expect(find.text('Expired 0'), findsOneWidget);
-    expect(find.text('Active 0'), findsOneWidget);
     expect(find.text('Spendable'), findsOneWidget);
     expect(
       find.text('Last observed data. Refresh before reviewing a payment.'),
       findsOneWidget,
     );
+    await openFilters(tester);
+    expect(find.text('Expired 0'), findsOneWidget);
+    expect(find.text('Active 0'), findsOneWidget);
   });
 
   testWidgets('a filter with no match never implies an empty inventory', (
     tester,
   ) async {
     await paint(tester, view(), []);
+    await openFilters(tester);
     await tester.tap(find.text('Locked 0'));
     await tester.pumpAndSettle();
     expect(find.text('No locked VTXOs.'), findsOneWidget);
@@ -279,7 +296,7 @@ void main() {
           ),
         )
         .singleWhere((item) => item.label == 'VTXO ID');
-    expect(idRow.copyValue, id);
+    expect((idRow.displayWidget as BullCopyValue).value, id);
     expect(
       find.text(
         'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
@@ -308,6 +325,7 @@ void main() {
     );
     expect(row('live'), findsOneWidget);
     expect(row('gone'), findsNothing);
+    await openFilters(tester);
     expect(find.text('All 1'), findsOneWidget);
   });
 
@@ -332,8 +350,11 @@ void main() {
       [],
     );
     expect(find.text('Locked'), findsOneWidget);
+    await openFilters(tester);
     expect(find.text('Locked 1'), findsOneWidget);
     expect(find.text('Active 0'), findsOneWidget);
+    await tester.tapAt(const Offset(1, 1));
+    await tester.pumpAndSettle();
     await tester.tap(row('renewed'));
     await tester.pumpAndSettle();
     expect(find.text('Locked'), findsWidgets);
@@ -346,7 +367,7 @@ void main() {
           .displayValue,
       'Locked',
     );
-    expect(find.widgetWithText(BullButton, 'Renew'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'RENEW'), findsNothing);
   });
 
   testWidgets('a started renewal returns to all the VTXOs', (tester) async {
@@ -360,7 +381,7 @@ void main() {
     await tester.tap(row('due'));
     await tester.pumpAndSettle();
     expect(_barTitle('VTXO details'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'Renew'));
+    await tester.tap(find.widgetWithText(BullButton, 'RENEW'));
     await tester.pumpAndSettle();
     expect(calls, [
       ['due'],
@@ -373,7 +394,7 @@ void main() {
     await paint(tester, view(values: [coin('due', expiry: 150)]), []);
     await tester.tap(row('due'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'Renew'));
+    await tester.tap(find.widgetWithText(BullButton, 'RENEW'));
     await tester.pumpAndSettle();
     expect(_barTitle('VTXO details'), findsOneWidget);
   });
@@ -402,6 +423,7 @@ void main() {
     expect(row('live'), findsOneWidget);
     expect(row('exited'), findsNothing);
     expect(row('exiting'), findsNothing);
+    await openFilters(tester);
     expect(find.text('All 1'), findsOneWidget);
   });
 
@@ -494,7 +516,7 @@ void main() {
     final oldRenew = renew(tester).onPressed;
     await paint(tester, view(owner: other), calls);
     expect(_barTitle('VTXO details'), findsNothing);
-    expect(find.text('Total in Ark'), findsOneWidget);
+    expect(find.textContaining('Total in Ark'), findsOneWidget);
     oldRenew();
     oldOpen?.call();
     await tester.pumpAndSettle();
@@ -528,11 +550,11 @@ void main() {
     await navigator.maybePop();
     await tester.pumpAndSettle();
     expect(_barTitle('VTXO details'), findsNothing);
-    expect(find.text('Total in Ark'), findsOneWidget);
+    expect(find.textContaining('Total in Ark'), findsOneWidget);
     await open(tester, 'shared');
     tester.widget<BullTopBar>(find.byType(BullTopBar)).onBack?.call();
     await tester.pumpAndSettle();
-    expect(find.text('Total in Ark'), findsOneWidget);
+    expect(find.textContaining('Total in Ark'), findsOneWidget);
   });
 
   testWidgets('only a current complete empty inventory displays empty', (
@@ -580,7 +602,7 @@ void main() {
     expect(find.text('Unavailable'), findsNothing);
     expect(find.byType(BullInfoBar), findsNothing);
     expect(find.text('Locked'), findsOneWidget);
-    expect(find.text('2,468 sats'), findsOneWidget);
+    expect(find.text('2,468 SATS'), findsOneWidget);
   });
 
   testWidgets('the empty state sits in the middle of the space under filters', (
@@ -596,7 +618,10 @@ void main() {
         .evaluate()
         .map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))
         .reduce((a, b) => a.height >= b.height ? a : b);
-    expect(area.top, greaterThan(tester.getRect(find.text('All 0')).bottom));
+    expect(
+      area.top,
+      greaterThanOrEqualTo(tester.getRect(find.byTooltip('Filter')).bottom),
+    );
     expect(content.center.dy, moreOrLessEquals(area.center.dy, epsilon: 1));
   });
 }

@@ -32,7 +32,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullAmountScope,
         BullAmountSnapshot,
-        BullSettingsEntryItem,
+        BullListRow,
         BullSwitch;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,9 +261,7 @@ Future<void> frame(WidgetTester tester) async {
 BullButton button(WidgetTester tester, String label) =>
     tester.widget<BullButton>(find.widgetWithText(BullButton, label));
 void openAccount(WidgetTester tester) => tester
-    .widget<BullSettingsEntryItem>(
-      find.widgetWithText(BullSettingsEntryItem, 'Ark wallet'),
-    )
+    .widget<BullListRow>(find.widgetWithText(BullListRow, 'Ark wallet'))
     .onTap
     ?.call();
 T page<T extends Widget>(WidgetTester tester) =>
@@ -634,7 +632,7 @@ void main() {
       expect(r.client.calls.where((c) => c == 'quote'), isEmpty);
       final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.quoteReply = quote;
-      button(tester, 'Renew').onPressed();
+      button(tester, 'RENEW').onPressed();
       await tester.pump();
       expect(find.byType(ArkRenewSheet), findsOneWidget);
       expect(find.byType(ArkOperationReviewView), findsNothing);
@@ -667,7 +665,7 @@ void main() {
     await openDetails(tester, r);
     final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
     r.client.quoteReply = quote;
-    button(tester, 'Renew').onPressed();
+    button(tester, 'RENEW').onPressed();
     await tester.pump();
     quote.complete(Ok(renewalOf('v')));
     await frame(tester);
@@ -689,7 +687,7 @@ void main() {
     await openDetails(tester, r);
     final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
     r.client.quoteReply = quote;
-    button(tester, 'Renew').onPressed();
+    button(tester, 'RENEW').onPressed();
     await tester.pump();
     quote.complete(Ok(renewalOf('other')));
     await frame(tester);
@@ -706,7 +704,7 @@ void main() {
       await openDetails(tester, r);
       final reply = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.quoteReply = reply;
-      button(tester, 'Renew').onPressed();
+      button(tester, 'RENEW').onPressed();
       await tester.pump();
       final owner = page<ArkRenewSheet>(tester).cubit;
       r.feature.invalidate();
@@ -919,7 +917,7 @@ void main() {
       await tester.tap(find.byType(BullSwitch));
       await frame(tester);
       expect(r.client.calls, isEmpty);
-      await tester.tap(find.text('I understand'));
+      await tester.tap(find.text('I UNDERSTAND'));
       await frame(tester);
       expect(r.client.calls, ['create']);
       expect(r.preferences.enabled, true);

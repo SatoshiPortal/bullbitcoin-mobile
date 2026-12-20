@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:bull_ui/pages.dart' show ArkExitSteps, ArkExitStepState;
+import 'package:bull_ui/pages.dart'
+    show ArkExitSteps, ArkExitStepState, ArkExitsPage;
 import 'package:bull_ark/src/views/ark_exits_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -9,7 +10,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
-        BullBadge,
         BullIdentifierSheet,
         BullPaymentPhase,
         BullPaymentTransition,
@@ -141,7 +141,7 @@ void main() {
       ),
     );
     await openDetail(tester);
-    expect(find.byTooltip('Refresh'), findsOneWidget);
+    expect(find.byTooltip('Refresh'), findsNothing);
     final body = find.byType(BullPullableBody);
     expect(body, findsOneWidget);
     final pull = tester.widget<BullPullableBody>(body);
@@ -149,9 +149,6 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
     await tester.pumpAndSettle();
     expect(refreshes, 1);
-    await tester.tap(find.byTooltip('Refresh'));
-    await tester.pumpAndSettle();
-    expect(refreshes, 2);
   });
 
   testWidgets('exit rows open a detail view without advancing anything', (
@@ -958,8 +955,10 @@ void main() {
           app(Harness(view(rows: rows)).screen, language: language),
         );
         final statuses = tester
-            .widgetList<BullBadge>(find.byType(BullBadge))
-            .map((badge) => badge.label)
+            .widget<ArkExitsPage>(find.byType(ArkExitsPage))
+            .data
+            .rows
+            .map((row) => row.status)
             .toSet();
         expect(
           statuses,
