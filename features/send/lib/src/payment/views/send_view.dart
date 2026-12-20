@@ -93,7 +93,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullStackAction,
         BullPaymentPhase,
         BullPickerItem,
-        BullSegmented,
         BullSnackBar,
         BullText,
         BullTopBar,
@@ -2067,29 +2066,6 @@ class SendAmountConfirmButton extends StatelessWidget {
               }
               cubit.onAmountConfirmed();
             },
-    );
-  }
-}
-
-class NetworkDisplay extends StatelessWidget {
-  const NetworkDisplay({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final sendType = context.select<SendCubit, SendType>(
-      (cubit) => cubit.state.sendType,
-    );
-
-    return AnimatedOpacity(
-      opacity: 0.5,
-      duration: const Duration(milliseconds: 200),
-      child: IgnorePointer(
-        child: BullSegmented(
-          items: SendType.values.map((e) => e.displayName).toSet(),
-          onSelected: (c) {},
-          initialValue: sendType.displayName,
-        ),
-      ),
     );
   }
 }
