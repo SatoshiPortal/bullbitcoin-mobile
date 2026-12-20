@@ -512,7 +512,7 @@ final class RecipientPickSave extends RecipientPickEffect {
 }
 
 /// Look for a saved recipient with the account of [details] (same rail and
-/// identity, see `recipientIdentity`); answer [RecipientPickFound].
+/// identity); answer [RecipientPickFound].
 final class RecipientPickFind extends RecipientPickEffect {
   final RecipientDetails details;
   final int attempt;
