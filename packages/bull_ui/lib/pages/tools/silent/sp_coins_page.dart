@@ -9,6 +9,7 @@ typedef SpCoinRowData = ({
   Color statusColor,
   String statusLabel,
   VoidCallback? onTap,
+  String? tapLabel,
 });
 
 class SpBadge extends StatelessWidget {
@@ -76,6 +77,7 @@ class SpCoinsPage extends StatelessWidget {
                   value: coin.amount,
                   showChevron: false,
                   onTap: coin.onTap,
+                  tapLabel: coin.tapLabel,
                   trailing: Tooltip(
                     message: coin.statusLabel,
                     child: BullIcon(

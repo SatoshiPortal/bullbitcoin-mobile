@@ -69,6 +69,7 @@ class SpCoinsView extends StatelessWidget {
         copyLabel: context.silentLoc.copyDialogButton,
         copiedMessage: context.silentLoc.copiedToClipboard,
       ),
+      tapLabel: context.silentLoc.viewerTapToCopy,
     );
   }
 }

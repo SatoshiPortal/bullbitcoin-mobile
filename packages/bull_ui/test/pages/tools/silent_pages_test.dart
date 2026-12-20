@@ -36,20 +36,22 @@ void main() {
     tester,
   ) async {
     var backs = 0;
+    var taps = 0;
     await _pump(
       tester,
       SpCoinsPage(
         title: 'Coins',
         emptyLabel: 'No coins yet',
-        coins: const [
+        coins: [
           (
             amount: '42,000 sats',
             subtitle: 'Demo outpoint · Block 900001',
-            badge: Text('SP'),
+            badge: const Text('SP'),
             statusIcon: Icons.check_circle,
             statusColor: Colors.green,
             statusLabel: 'Unspent',
-            onTap: null,
+            onTap: () => taps++,
+            tapLabel: 'Inspect outpoint',
           ),
         ],
         onBack: () => backs++,
@@ -58,6 +60,13 @@ void main() {
     expect(find.text('42,000 sats'), findsOneWidget);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
+    final rowAction = find.bySemanticsLabel('Inspect outpoint');
+    expect(
+      tester.getSemantics(rowAction),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    await tester.tap(rowAction);
+    expect(taps, 1);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
