@@ -119,21 +119,18 @@ dependencies:
   fees_feature:
   swap_feature:
   legacy_rescue:
-  physical_backup_verification:
   material_ui: ^1.11.0
   flutter:
     sdk: flutter
   secrets:
   bull_payjoin:
   bull_pricer:
-  bbx_api:
   bull_exchange:
   exchange:
   novlang:
   btc_map:
   bull_ui:
   primitives:
-  file_system:
   background_tasks:
   notifications:
   flutter_local_notifications: ^23.0.2
@@ -158,15 +155,11 @@ dependencies:
   go_router: ^18.1.4
   path_provider: ^2.1.5
   shared_preferences: ^2.3.0
-  shared_preferences_platform_interface: ^2.4.2
-  clock: ^1.1.2
-  dio: ^5.9.0
   flutter_native_splash: ^2.4.7
   url_launcher: ^6.3.2
   image_picker: ^1.1.2
   rust_bindings:
   bitbox_transport:
-  convert: ^3.1.2
   crypto: ^3.0.7
   flutter_localizations:
     sdk: flutter
@@ -174,15 +167,10 @@ dependencies:
   # Unicode NFD, so settings search can fold diacritics away: a French user
   # typing "securite" has to find "Sécurité". Already resolved in the tree as a
   # transitive dependency; declared here because we now import it directly.
-  unorm_dart: ^0.3.2
-  bip85_entropy: ^1.0.2
   # 2.2.0 is a floor, not a convenience: below it the encoder emitted
   # `amount=1e-8` for sub-100-sat amounts (invalid BIP21) and the decoder
   # rewrote the payjoin fragment separator `-` into the legacy `+` while
   # uppercasing the whole pj endpoint.
-  bip32_keys: ^3.1.1
-  bip39_mnemonic: ^4.1.0
-  gif: ^2.3.0
   flutter_zxing: ^3.1.1
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.10.10
@@ -193,11 +181,6 @@ dependencies:
   satoshifier:
   flutter_nfc_kit: ^3.6.1
   permission_handler: ^13.0.2
-  cbor: ^6.3.7
-  ur:
-    git:
-      url: https://github.com/bukata-sa/bc-ur-dart.git
-      ref: 5738f70d0ec3d50977ac3dd01fed62939600238b
   workmanager: ^0.10.10
   path: ^1.9.1
   lints: ^6.0.0
@@ -205,6 +188,23 @@ dependencies:
   transactions:
 
 dev_dependencies:
+  physical_backup_verification:
+  bbx_api:
+  file_system:
+  shared_preferences_platform_interface: ^2.4.2
+  clock: ^1.1.2
+  dio: ^5.9.0
+  convert: ^3.1.2
+  unorm_dart: ^0.3.2
+  bip85_entropy: ^1.0.2
+  bip32_keys: ^3.1.1
+  bip39_mnemonic: ^4.1.0
+  gif: ^2.3.0
+  cbor: ^6.3.7
+  ur:
+    git:
+      url: https://github.com/bukata-sa/bc-ur-dart.git
+      ref: 5738f70d0ec3d50977ac3dd01fed62939600238b
   file_picker: ^13.3.3
   # Parse import, conditional export and part directives in the shell boundary test.
   analyzer: ^13.0.0

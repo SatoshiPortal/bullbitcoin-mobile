@@ -163,7 +163,7 @@ packages:
     source: hosted
     version: "2.0.0"
   bip32_keys:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: bip32_keys
       sha256: "40f3bcdbb6dac449d95405d58aa203706a917a27eca76cea10b54715aebd53c6"
@@ -171,7 +171,7 @@ packages:
     source: hosted
     version: "3.1.4"
   bip39_mnemonic:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: bip39_mnemonic
       sha256: "0fe4ac6c9f2e5b3fb65783371c806007acbcfb66590f4121f577adf5e4523f96"
@@ -179,7 +179,7 @@ packages:
     source: hosted
     version: "4.1.0"
   bip85_entropy:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: bip85_entropy
       sha256: "1a0a2467831d25d3a0ce5740397daa67105c5b50795e3783c29bc377c7c9371f"
@@ -372,7 +372,7 @@ packages:
     source: hosted
     version: "0.3.6"
   cbor:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: cbor
       sha256: "5439fbf755377fa1492cffc124c3f92e4911ff883daecbbda0549612a6cd5ee5"
@@ -428,7 +428,7 @@ packages:
     source: hosted
     version: "0.6.0"
   clock:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: clock
       sha256: e51d50bca3217c9a9fa2b41a30e4a38971133f5f9ec7a3d57bae095007f1d28e
@@ -492,7 +492,7 @@ packages:
     source: hosted
     version: "1.0.2"
   convert:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: convert
       sha256: b30acd5944035672bc15c6b7a8b47d773e41e2f17de064350988c5d02adb1c68
@@ -636,7 +636,7 @@ packages:
     source: hosted
     version: "0.4.1"
   dio:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: dio
       sha256: "852ec3b48cc431ac04fff978413c541502b67ffc3e26921e74e3d994694192c1"
@@ -1042,7 +1042,7 @@ packages:
     source: hosted
     version: "9.3.0"
   gif:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: gif
       sha256: ade95694f1471da737922806818ffade2814d1d7f8d10af38ebcf36ace012bc0
@@ -1952,7 +1952,7 @@ packages:
     source: hosted
     version: "2.4.1"
   shared_preferences_platform_interface:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: shared_preferences_platform_interface
       sha256: "649dc798a33931919ea356c4305c2d1f81619ea6e92244070b520187b5140ef9"
@@ -2253,7 +2253,7 @@ packages:
     source: hosted
     version: "1.1.0"
   unorm_dart:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: unorm_dart
       sha256: aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8
@@ -2269,7 +2269,7 @@ packages:
     source: hosted
     version: "0.7.0"
   ur:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       path: "."
       ref: "5738f70d0ec3d50977ac3dd01fed62939600238b"
