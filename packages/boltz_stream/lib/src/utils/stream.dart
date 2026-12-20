@@ -4,9 +4,6 @@ import 'dart:convert';
 import 'package:rust_bindings/boltz.dart';
 import 'package:web_socket_channel/io.dart';
 
-final String mainnetBaseUrl = 'api.boltz.exchange/v2';
-final String testnetBaseUrl = 'api.testnet.boltz.exchange/v2';
-
 class BoltzWebSocket {
   IOWebSocketChannel? channel;
   StreamController<SwapStreamStatus>? _broadcastController;
