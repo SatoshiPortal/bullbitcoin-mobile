@@ -16,7 +16,6 @@
   "backupSettingsStartBackup": "Aloita varmuuskopiointi",
   "backupSettingsViewVaultKey": "Holvin avain",
   "backupSettingsLabelsButton": "Tunnisteet",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. Varmuuskopiointi on ehdottoman tärkeää.",
   "backupWalletEncryptedVaultTitle": "Salattu holvi",
   "backupWalletEncryptedVaultDescription": "Anonyymi varmuuskopio vahvalla salauksella pilvessä.",

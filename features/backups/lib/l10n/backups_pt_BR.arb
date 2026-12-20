@@ -40,10 +40,6 @@
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
   },
-  "backupSettingsRecoverBullSettings": "Recuperação",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupSettingsTested": "Testado",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"

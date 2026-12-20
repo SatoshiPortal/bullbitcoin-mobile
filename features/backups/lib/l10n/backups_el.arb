@@ -16,10 +16,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletEncryptedVaultTitle": "Αποκρυπτωμένο θησαυροφυλάκιο",
   "@backupWalletEncryptedVaultTitle": {
     "description": "Title for encrypted vault backup option"

@@ -18,7 +18,6 @@
   "backupSettingsStartBackup": "Démarrer la sauvegarde",
   "backupSettingsViewVaultKey": "Clé du coffre-fort",
   "backupSettingsLabelsButton": "Étiquettes",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Sans sauvegarde, vous finirez par perdre l'accès à votre argent. Il est absolument essentiel d'effectuer une sauvegarde.",
   "backupWalletEncryptedVaultTitle": "Coffre-fort chiffré",
   "backupWalletEncryptedVaultDescription": "Sauvegarde anonyme avec chiffrement robuste utilisant votre cloud.",

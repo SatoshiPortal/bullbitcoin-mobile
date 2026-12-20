@@ -17,7 +17,6 @@
   "backupSettingsStartBackup": "სარეზერვო ასლის დაწყება",
   "backupSettingsViewVaultKey": "საცავის გასაღები",
   "backupSettingsLabelsButton": "ლეიბლები",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "სარეზერვო ასლის გარეშე საბოლოო ჯამში დაკარგავთ წვდომას თქვენს ფულზე. სარეზერვო ასლის შექმნა კრიტიკულად მნიშვნელოვანია.",
   "backupWalletEncryptedVaultTitle": "დაშიფრული საცავი",
   "backupWalletEncryptedVaultDescription": "ანონიმური სარეზერვო ასლი ძლიერი დაშიფვრით, თქვენი ღრუბლოვანი საცავის გამოყენებით.",
