@@ -340,7 +340,6 @@ final class _TorProxySheetState extends State<TorProxySheet> {
         const Gap(BullSpacing.xs),
         BullTextLink(
           text: widget.learnAboutOrbotLabel,
-          uppercase: true,
           bold: true,
           onTap: widget.onLearnAboutOrbot,
         ),
