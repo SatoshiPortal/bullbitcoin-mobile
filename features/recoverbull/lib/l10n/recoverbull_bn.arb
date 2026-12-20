@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "অন্য একটি কপি বেছে নিন",
   "recoverbullFolderRestoringData": "এই ফোল্ডার থেকে ডেটা পুনরুদ্ধার হচ্ছে…",
   "recoverbullChangeFolderVault": "বদলান",
-  "recoverbullRestoreCounts": "{location}-এর সাম্প্রতিক কপি থেকে {labels, plural, one{{labels} লেবেল} other{{labels} লেবেল}} এবং {walletNames, plural, one{{walletNames}টি মানিব্যাগের নাম} other{{walletNames}টি ওয়ালেটের নাম}}।"
+  "recoverbullRestoreCounts": "{location}-এর সাম্প্রতিক কপি থেকে {labels, plural, one{{labels} লেবেল} other{{labels} লেবেল}} এবং {walletNames, plural, one{{walletNames}টি মানিব্যাগের নাম} other{{walletNames}টি ওয়ালেটের নাম}}।",
+  "recoverbullMoreActions": "আরও কাজ"
 }

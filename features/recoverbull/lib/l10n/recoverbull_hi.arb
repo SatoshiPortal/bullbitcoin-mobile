@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "दूसरी प्रति चुनें",
   "recoverbullFolderRestoringData": "इस फ़ोल्डर से डेटा बहाल हो रहा है…",
   "recoverbullChangeFolderVault": "बदलें",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, {location} की नवीनतम प्रति से।"
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} लेबल} other{{labels} लेबल}} और {walletNames, plural, one{{walletNames} बटुए का नाम} other{{walletNames} बटुए के नाम}}, {location} की नवीनतम प्रति से।",
+  "recoverbullMoreActions": "अधिक क्रियाएँ"
 }

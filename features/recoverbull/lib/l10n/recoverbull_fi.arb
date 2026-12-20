@@ -296,5 +296,6 @@
   "recoverbullChooseAnotherFolderCopy": "Valitse toinen kopio",
   "recoverbullFolderRestoringData": "Palautetaan tietoja tästä kansiosta…",
   "recoverbullChangeFolderVault": "Vaihda",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta sijainnissa {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiketti} other{{labels} etikettiä}} ja {walletNames, plural, one{{walletNames} lompakon nimi} other{{walletNames} lompakon nimeä}}, uusimmasta kopiosta sijainnissa {location}.",
+  "recoverbullMoreActions": "Lisää toimintoja"
 }

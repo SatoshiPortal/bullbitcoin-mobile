@@ -683,6 +683,8 @@ class _VaultProviderSelectionViewState
                         padding: const EdgeInsets.all(BullSpacing.page),
                         child: BullButton.primary(
                           label: context.loc.recoverbullContinue,
+                          loading: state.busy,
+                          uppercase: true,
                           onPressed:
                               _provider == null || state.busy || _pickingFolder
                               ? null
@@ -699,12 +701,11 @@ class _VaultProviderSelectionViewState
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  BullFadingLinearProgress(
-                    trigger: state.busy,
-                    backgroundColor: context.bull.surface,
-                    foregroundColor: context.bull.primary,
-                    height: 2,
-                  ),
+                  if (state.busy)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: BullSpacing.sm),
+                      child: BullLoader.small(),
+                    ),
                   Padding(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: BullSpacing.page,

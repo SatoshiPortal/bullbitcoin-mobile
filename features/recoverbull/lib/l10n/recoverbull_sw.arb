@@ -240,5 +240,6 @@
   "recoverbullChooseAnotherFolderCopy": "Chagua nakala nyingine",
   "recoverbullFolderRestoringData": "Inarejesha data kutoka kwenye folda hii…",
   "recoverbullChangeFolderVault": "Badilisha",
-  "recoverbullRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{Lebo {labels}} other{Lebo {labels}}} na {walletNames, plural, one{{walletNames} jina la pochi} other{{walletNames} majina ya pochi}}, kutoka nakala mpya zaidi katika {location}.",
+  "recoverbullMoreActions": "Vitendo zaidi"
 }
