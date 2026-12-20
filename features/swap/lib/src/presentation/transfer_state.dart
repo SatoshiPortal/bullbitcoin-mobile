@@ -115,23 +115,6 @@ sealed class TransferState with _$TransferState {
     return null;
   }
 
-  SwapFees? get swapFees {
-    if (sendToExternal) {
-      if (fromWallet?.isLiquid == false) {
-        return btcToLbtcSwapLimitsAndFees?.$2;
-      } else if (fromWallet?.isLiquid == true) {
-        return lbtcToBtcSwapLimitsAndFees?.$2;
-      }
-    } else {
-      if (fromWallet?.isLiquid == false && toWallet?.isLiquid == true) {
-        return btcToLbtcSwapLimitsAndFees?.$2;
-      } else if (fromWallet?.isLiquid == true && toWallet?.isLiquid == false) {
-        return lbtcToBtcSwapLimitsAndFees?.$2;
-      }
-    }
-    return null;
-  }
-
   int get inputAmountSat =>
       Sats.tryParseBitcoin(amount, bitcoinUnit)?.value.toInt() ?? 0;
 
