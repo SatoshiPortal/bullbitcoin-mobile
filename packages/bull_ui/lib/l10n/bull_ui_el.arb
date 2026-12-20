@@ -905,5 +905,27 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Προεπιλεγμένο νόμισμα fiat",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "receiveTitle": "Παραλαβή",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Υγρό",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "Πόσα θέλεις να λάβεις;",
+  "receiveContinue": "Συνεχίστε να συνεχίζετε",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "Περισσότερες επιλογές"
 }

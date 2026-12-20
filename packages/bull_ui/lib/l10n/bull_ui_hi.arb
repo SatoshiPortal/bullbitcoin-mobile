@@ -915,5 +915,27 @@
   "silentDurationMonths": "{count, plural, one{{count} महीना} other{{count} महीने}}",
   "silentDurationWeeks": "{count, plural, one{{count} सप्ताह} other{{count} सप्ताह}}",
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
-  "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}"
+  "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
+  "receiveTitle": "प्राप्त करें",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Liquid",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "आप कितना प्राप्त करना चाहते हैं?",
+  "receiveContinue": "जारी रखें",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "अधिक विकल्प"
 }

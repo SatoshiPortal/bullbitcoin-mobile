@@ -62,17 +62,19 @@ void main() {
     var copied = 0;
     var advanced = 0;
     var back = 0;
-    String? selected;
+    ReceiveNetworkMethod? selected;
     await _pump(
       tester,
       ReceiveScaffoldPage(
-        title: 'Receive',
         onBack: () => back++,
         loading: false,
         networkSelection: ReceiveNetworkPage(
-          labels: const {'Bitcoin', 'Lightning'},
-          selectedLabel: 'Bitcoin',
-          onSelected: (label) => selected = label,
+          methods: const {
+            ReceiveNetworkMethod.bitcoin,
+            ReceiveNetworkMethod.lightning,
+          },
+          selected: ReceiveNetworkMethod.bitcoin,
+          onSelected: (method) => selected = method,
         ),
         child: ReceiveQrPage(
           isLightning: false,
@@ -125,7 +127,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Lightning'));
     await tester.tap(find.byTooltip('Back'));
     await tester.tap(find.bySemanticsLabel('Advanced settings'));
-    expect((selected, back, advanced), ('Lightning', 1, 1));
+    expect((selected, back, advanced), (ReceiveNetworkMethod.lightning, 1, 1));
 
     // As in transaction details, a tap on the address opens its sheet; a
     // long press copies it. There are no copy buttons on the page.
@@ -190,7 +192,6 @@ void main() {
     await _pump(
       tester,
       ReceiveScaffoldPage(
-        title: 'Receive',
         onBack: () {},
         loading: false,
         networkSelection: const SizedBox.shrink(),
@@ -244,12 +245,14 @@ void main() {
     await _pump(
       tester,
       ReceiveScaffoldPage(
-        title: 'Receive',
         onBack: () {},
         loading: false,
         networkSelection: ReceiveNetworkPage(
-          labels: const {'Lightning', 'Liquid'},
-          selectedLabel: 'Liquid',
+          methods: const {
+            ReceiveNetworkMethod.lightning,
+            ReceiveNetworkMethod.liquid,
+          },
+          selected: ReceiveNetworkMethod.liquid,
           onSelected: (_) {},
         ),
         child: ReceiveQrPage(

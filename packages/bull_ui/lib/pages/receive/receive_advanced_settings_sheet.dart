@@ -2,8 +2,9 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 class ReceiveAdvancedSettingsTile extends StatelessWidget {
-  final String label;
-  final String summary;
+  final String? walletLabel;
+  final bool payjoinOn;
+  final bool hasMessage;
   final VoidCallback onPressed;
 
   /// A "More options" link (prototype `r-btc-more`) instead of a settings
@@ -12,24 +13,34 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
 
   const ReceiveAdvancedSettingsTile({
     super.key,
-    required this.label,
-    required this.summary,
+    this.walletLabel,
+    this.payjoinOn = false,
+    this.hasMessage = false,
     required this.onPressed,
     this.link = false,
   });
 
   @override
-  Widget build(BuildContext context) => link
-      ? BullMoreOptionsLink(
-          label: label,
-          summary: summary,
-          onPressed: onPressed,
-        )
-      : BullSettingsEntryTile(
-          label: label,
-          summary: summary,
-          onPressed: onPressed,
-        );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    final label = link ? loc.receiveMoreOptions : loc.receiveAdvancedSettings;
+    final summary = [
+      if (walletLabel case final wallet? when wallet.isNotEmpty) wallet,
+      if (payjoinOn) loc.receivePayjoinOn,
+      if (hasMessage) loc.receiveMessage,
+    ].join(' · ');
+    return link
+        ? BullMoreOptionsLink(
+            label: label,
+            summary: summary,
+            onPressed: onPressed,
+          )
+        : BullSettingsEntryTile(
+            label: label,
+            summary: summary,
+            onPressed: onPressed,
+          );
+  }
 }
 
 class ReceiveAdvancedSettingsSheet extends StatelessWidget {

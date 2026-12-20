@@ -828,5 +828,12 @@
   "silentDurationMonths": "{count, plural, one{{count} মাহ} other{{count} মাহ}}",
   "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
-  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}"
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
+  "receiveTitle": "গ্ৰহণ কৰক",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "আপুনি কিমান গ্ৰহণ কৰিব বিচাৰে?",
+  "receiveContinue": "অব্যাহত ৰাখক",
+  "receiveMoreOptions": "অধিক বিকল্প"
 }

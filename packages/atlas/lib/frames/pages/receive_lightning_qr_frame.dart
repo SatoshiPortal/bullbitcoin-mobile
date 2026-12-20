@@ -39,7 +39,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
 
     return receiveFixtureScaffold(
       context,
-      method: 'Lightning',
+      method: ReceiveNetworkMethod.lightning,
       entryWallet: draft.entryWallet,
       backEntryId: 'receive-lightning',
       child: ReceiveQrPage(

@@ -19,12 +19,9 @@
   "receiveNetworkFee": "Fee",
   "receiveVerifyAddressError": "无法验证地址：缺少钱包或者地址信息",
   "receiveTotalFee": "共计",
-  "receiveLiquid": "流动资金",
   "receiveTransferFee": "Swap 费用",
   "globalDefaultLiquidWalletLabel": "经常付款",
   "payNetworkError": "网络错误。 请再次审判",
-  "receiveTitle": "收 款",
-  "receiveLightning": "照明",
   "amountLabel": "数额",
   "receiveFeeExplanation": "这笔费用将从所付数额中扣除",
   "oopsSomethingWentWrong": "Oops! 某些错误",
@@ -37,7 +34,6 @@
       }
     }
   },
-  "receiveContinue": "继续",
   "viewerTapToCopy": "点击复制",
   "invoiceViewerTitle": "发票",
   "bitcoinPriceExchangeRateUnavailable": "汇率不可用。请稍后重试。",
@@ -56,7 +52,6 @@
   "detailsViewInExplorer": "在浏览器中查看",
   "receiveCopyAddress": "复制地址",
   "receiveCopyInvoice": "复制发票",
-  "receiveAmountPrompt": "您想收多少？",
   "receiveAddressNumber": "地址 #{index}",
   "receiveFewerOptions": "收起选项",
   "receiveEdit": "编辑",

@@ -23,13 +23,9 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "receiveTotalFee": "Итого",
   "closeDialogButton": "Закрыть",
-  "receiveLiquid": "Liquid",
   "receiveTransferFee": "Комиссия за своп",
   "globalDefaultLiquidWalletLabel": "Мгновенные платежи",
   "payNetworkError": "Сетевая ошибка. Пожалуйста, попробуйте еще раз",
-  "receiveTitle": "Получить",
-  "receiveLightning": "Освещение",
-  "receiveBitcoin": "Bitcoin",
   "receiveVerifyAddressLedger": "Проверка Адреса на Ledger",
   "amountLabel": "Сумма",
   "receiveFeeExplanation": "Эта плата будет вычтена из суммы, отправленной",
@@ -43,7 +39,6 @@
       }
     }
   },
-  "receiveContinue": "Продолжить",
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -66,7 +61,6 @@
   "detailsViewInExplorer": "Посмотреть в обозревателе",
   "receiveCopyAddress": "Копировать адрес",
   "receiveCopyInvoice": "Копировать счёт",
-  "receiveAmountPrompt": "Сколько вы хотите получить?",
   "receiveAddressNumber": "Адрес №{index}",
   "receiveFewerOptions": "Меньше параметров",
   "receiveEdit": "Изменить",

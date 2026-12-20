@@ -789,5 +789,15 @@
   "currencySettingsDefaultFiatCurrencyLabel": "기본 화폐",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "receiveBitcoin": "비트 코인",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveAmountPrompt": "얼마를 받으시겠어요?",
+  "receiveContinue": "계속하기",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "더 많은 옵션"
 }

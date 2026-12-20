@@ -68,10 +68,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveLightning": "Blesk",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
   "receiveVerifyAddressLedger": "Ověřit adresu na Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
@@ -97,10 +93,6 @@
       }
     }
   },
-  "receiveContinue": "Pokračovat",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "closeDialogButton": "Zavřít",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
@@ -123,7 +115,6 @@
   "detailsViewInExplorer": "Zobrazit v prohlížeči",
   "receiveCopyAddress": "Kopírovat adresu",
   "receiveCopyInvoice": "Kopírovat fakturu",
-  "receiveAmountPrompt": "Kolik chceš přijmout?",
   "receiveAddressNumber": "Adresa č. {index}",
   "receiveFewerOptions": "Méně možností",
   "receiveEdit": "Upravit",

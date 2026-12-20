@@ -918,5 +918,27 @@
   "silentDurationMonths": "{count, plural, one{{count} mahina} other{{count} mahine}}",
   "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
-  "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}"
+  "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
+  "receiveTitle": "Prapt Karo",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Liquid",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "Aap kitna receive karna chahte hain?",
+  "receiveContinue": "Aage Badho",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "Aur vikalp"
 }

@@ -26,22 +26,13 @@ class ReceiveAdvancedSettingsLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
-    final summary = state.advancedOptions.summary
-        .map(
-          (part) => switch (part) {
-            ReceiveAdvancedSummaryPart.wallet =>
-              state.wallet?.displayLabel(context) ?? '',
-            ReceiveAdvancedSummaryPart.payjoin => context.loc.receivePayjoinOn,
-            ReceiveAdvancedSummaryPart.message => context.loc.receiveMessage,
-          },
-        )
-        .where((item) => item.isNotEmpty)
-        .join(' · ');
+    final summary = state.advancedOptions.summary;
     return ReceiveAdvancedSettingsTile(
-      label: tile
-          ? context.loc.receiveAdvancedSettings
-          : context.loc.receiveMoreOptions,
-      summary: summary,
+      walletLabel: summary.contains(ReceiveAdvancedSummaryPart.wallet)
+          ? state.wallet?.displayLabel(context)
+          : null,
+      payjoinOn: summary.contains(ReceiveAdvancedSummaryPart.payjoin),
+      hasMessage: summary.contains(ReceiveAdvancedSummaryPart.message),
       link: !tile,
       onPressed: () => ReceiveAdvancedSettings.show(
         context,

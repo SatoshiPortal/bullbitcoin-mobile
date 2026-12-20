@@ -1553,13 +1553,17 @@ void main() {
     (tester) async {
       final entry = entryOf('home-wallet');
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      Set<String> methods() => tester
+      Set<ReceiveNetworkMethod> methods() => tester
           .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-          .labels;
+          .methods;
 
       await tester.tap(find.text('Receive'));
       await tester.pumpAndSettle();
-      const allMethods = {'Bitcoin', 'Lightning', 'Liquid'};
+      const allMethods = {
+        ReceiveNetworkMethod.bitcoin,
+        ReceiveNetworkMethod.lightning,
+        ReceiveNetworkMethod.liquid,
+      };
       expect(_location(tester), '/receive/bitcoin');
       expect(methods(), allMethods);
       await tester.tap(find.text('LIGHTNING'));
@@ -1694,8 +1698,10 @@ void main() {
     expect(_location(tester), '/receive/bitcoin');
     expect(find.byType(ReceiveQrPage), findsOneWidget);
     expect(
-      tester.widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage)).labels,
-      {'Bitcoin', 'Lightning'},
+      tester
+          .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
+          .methods,
+      {ReceiveNetworkMethod.bitcoin, ReceiveNetworkMethod.lightning},
     );
     GoRouter.of(tester.element(find.byType(ReceiveQrPage))).pop();
     await tester.pumpAndSettle();
@@ -1761,7 +1767,7 @@ void main() {
         final network = tester.widget<ReceiveNetworkPage>(
           find.byType(ReceiveNetworkPage),
         );
-        expect(network.labels, {'Bitcoin'});
+        expect(network.methods, {ReceiveNetworkMethod.bitcoin});
         final qr = tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
         expect(
           qr.addressText,
@@ -1779,8 +1785,8 @@ void main() {
         expect(
           tester
               .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-              .labels,
-          {'Lightning', 'Liquid'},
+              .methods,
+          {ReceiveNetworkMethod.lightning, ReceiveNetworkMethod.liquid},
         );
         await tester.enterText(find.byType(EditableText), '25000');
         await tester.pumpAndSettle();
@@ -1790,8 +1796,8 @@ void main() {
         expect(
           tester
               .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-              .labels,
-          {'Lightning', 'Liquid'},
+              .methods,
+          {ReceiveNetworkMethod.lightning, ReceiveNetworkMethod.liquid},
         );
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();

@@ -875,5 +875,23 @@
   "currencySettingsDefaultFiatCurrencyLabel": "เปลี่ยนสกุลเงิน",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "ฟ้าผ่า",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "ของเหลว",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "คุณต้องการรับเท่าไร?",
+  "receiveContinue": "อ่านต่อ",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "ตัวเลือกเพิ่มเติม"
 }

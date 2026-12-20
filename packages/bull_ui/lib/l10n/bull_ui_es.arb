@@ -624,5 +624,21 @@
   "silentClearScanStateEntry": "Borrar el estado del escaneo",
   "silentClearScanStateSubtitle": "Conserva los pagos; vuelve a escanear desde el bloque que elijas",
   "silentNotificationsDebug": "Notificaciones (depuración)",
-  "silentDeleteWalletEntry": "Eliminar billetera Silent Payments"
+  "silentDeleteWalletEntry": "Eliminar billetera Silent Payments",
+  "receiveTitle": "Recibir",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Líquido",
+  "receiveAmountPrompt": "¿Cuánto quieres recibir?",
+  "receiveLimits": "Mín. {min} sats · Máx. {max} sats",
+  "receiveBelowMinimum": "Introduce al menos {min} sats",
+  "receiveAboveMaximum": "Introduce como máximo {max} sats",
+  "receiveArrivesAsLiquid": "Se recibe en L-BTC en la red Liquid.",
+  "receiveCreatingInvoice": "Creando factura…",
+  "receiveCreateInvoice": "Crear factura",
+  "receiveContinue": "Continuar",
+  "receiveAdvancedSettings": "Ajustes avanzados",
+  "receiveMoreOptions": "Más opciones",
+  "receivePayjoinOn": "Payjoin activado",
+  "receiveMessage": "Mensaje"
 }

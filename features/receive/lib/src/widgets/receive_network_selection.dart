@@ -1,5 +1,4 @@
 import 'package:primitives/primitives.dart' as primitives;
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:receive/src/domain/extensions/wallet_receive_extensions.dart';
 import 'package:receive/src/receive_router.dart';
@@ -27,33 +26,30 @@ class ReceiveNetworkSelection extends StatelessWidget {
         wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
 
     return ReceiveNetworkPage(
-      labels: {for (final type in availableNetworks) _label(context, type)},
-      selectedLabel: _label(context, defaultNetwork),
-      onSelected: (label) {
-        final type = availableNetworks.firstWhere(
-          (t) => _label(context, t) == label,
-        );
+      methods: {for (final type in availableNetworks) _method(type)},
+      selected: _method(defaultNetwork),
+      onSelected: (method) {
         // Replace the receive page in place: `go` would rebuild the stack
         // from this location alone and drop the hub under the receiver, so
         // the next system back would leave the app instead of returning home.
-        context.replaceNamed(_route(type).name, extra: wallet);
+        context.replaceNamed(_route(method).name, extra: wallet);
       },
     );
   }
 
-  static ReceiveRoute _route(ReceiveNetworkType type) {
-    return switch (type) {
-      ReceiveNetworkType.bitcoin => ReceiveRoute.receiveBitcoin,
-      ReceiveNetworkType.lightning => ReceiveRoute.receiveLightning,
-      ReceiveNetworkType.liquid => ReceiveRoute.receiveLiquid,
+  static ReceiveRoute _route(ReceiveNetworkMethod method) {
+    return switch (method) {
+      ReceiveNetworkMethod.bitcoin => ReceiveRoute.receiveBitcoin,
+      ReceiveNetworkMethod.lightning => ReceiveRoute.receiveLightning,
+      ReceiveNetworkMethod.liquid => ReceiveRoute.receiveLiquid,
     };
   }
 
-  String _label(BuildContext context, ReceiveNetworkType type) {
+  static ReceiveNetworkMethod _method(ReceiveNetworkType type) {
     return switch (type) {
-      ReceiveNetworkType.bitcoin => context.loc.receiveBitcoin,
-      ReceiveNetworkType.lightning => context.loc.receiveLightning,
-      ReceiveNetworkType.liquid => context.loc.receiveLiquid,
+      ReceiveNetworkType.bitcoin => ReceiveNetworkMethod.bitcoin,
+      ReceiveNetworkType.lightning => ReceiveNetworkMethod.lightning,
+      ReceiveNetworkType.liquid => ReceiveNetworkMethod.liquid,
     };
   }
 }

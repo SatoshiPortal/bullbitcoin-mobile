@@ -247,15 +247,12 @@ pages/receive_fixture.dart	TextEditingController	fixture-logic
 pages/receive_fixture.dart	ValueNotifier	fixture-logic
 pages/receive_fixture.dart	addLabel	fixture-logic
 pages/receive_fixture.dart	addressLabel	fixture-logic
-pages/receive_fixture.dart	amountLabel	fixture-logic
-pages/receive_fixture.dart	continueLabel	fixture-logic
 pages/receive_fixture.dart	copyAddressLabel	fixture-logic
 pages/receive_fixture.dart	copyLabel	fixture-logic
 pages/receive_fixture.dart	doneLabel	fixture-logic
 pages/receive_fixture.dart	editLabel	fixture-logic
 pages/receive_fixture.dart	explorerLabel	fixture-logic
 pages/receive_fixture.dart	fewerOptionsLabel	fixture-logic
-pages/receive_fixture.dart	label	fixture-logic
 pages/receive_fixture.dart	messageLabel	fixture-logic
 pages/receive_fixture.dart	moreOptionsLabel	fixture-logic
 pages/receive_fixture.dart	newAddressLabel	fixture-logic

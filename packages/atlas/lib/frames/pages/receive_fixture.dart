@@ -46,24 +46,22 @@ ReceiveAmountData receiveFixtureAmount(int sats) => (
 
 Widget receiveFixtureScaffold(
   BuildContext context, {
-  required String method,
+  required ReceiveNetworkMethod method,
   required ReceiveEntryWallet entryWallet,
   required String backEntryId,
   required Widget child,
 }) => ReceiveScaffoldPage(
-  title: 'Receive',
   onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
   loading: false,
   networkSelection: ReceiveNetworkPage(
-    labels: entryWallet.methods,
-    selectedLabel: method,
-    onSelected: (label) {
-      if (label == method) return;
-      final entry = switch (label) {
-        'Bitcoin' => 'receive-bitcoin',
-        'Lightning' => 'receive-lightning',
-        'Liquid' => 'receive-liquid',
-        _ => throw StateError('Unknown receive method: $label'),
+    methods: entryWallet.methods,
+    selected: method,
+    onSelected: (selected) {
+      if (selected == method) return;
+      final entry = switch (selected) {
+        ReceiveNetworkMethod.bitcoin => 'receive-bitcoin',
+        ReceiveNetworkMethod.lightning => 'receive-lightning',
+        ReceiveNetworkMethod.liquid => 'receive-liquid',
       };
       context.replace(AtlasLink.locationOf(entry), extra: entryWallet);
     },
@@ -102,11 +100,21 @@ class ReceiveEntryWallet {
       ? (signsLocally ? 'receive-lightning' : 'receive-liquid')
       : 'receive-bitcoin';
 
-  Set<String> get methods => unselected
-      ? {'Bitcoin', 'Lightning', 'Liquid'}
+  Set<ReceiveNetworkMethod> get methods => unselected
+      ? {
+          ReceiveNetworkMethod.bitcoin,
+          ReceiveNetworkMethod.lightning,
+          ReceiveNetworkMethod.liquid,
+        }
       : liquid
-      ? {if (signsLocally) 'Lightning', 'Liquid'}
-      : {'Bitcoin', if (signsLocally) 'Lightning'};
+      ? {
+          if (signsLocally) ReceiveNetworkMethod.lightning,
+          ReceiveNetworkMethod.liquid,
+        }
+      : {
+          ReceiveNetworkMethod.bitcoin,
+          if (signsLocally) ReceiveNetworkMethod.lightning,
+        };
 
   bool get allowsPayjoin => !liquid && signsLocally;
 }
@@ -146,11 +154,10 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
         : ReceiveEntryWallet.instant;
     return receiveFixtureScaffold(
       context,
-      method: 'Lightning',
+      method: ReceiveNetworkMethod.lightning,
       entryWallet: entryWallet,
       backEntryId: 'home-wallet',
       child: ReceiveAmountPage(
-        amountLabel: 'Amount',
         amountInput: ReceiveAmountField(
           controller: _amount,
           readOnly: false,
@@ -164,21 +171,20 @@ class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
                 : null;
           }),
         ),
-        limits: 'Min 1,000 sats · Max 1,000,000 sats',
+        limits: (min: _min, max: _max),
         limitWarning: switch (sats) {
-          final int value when value < _min => 'Enter at least 1,000 sats',
+          final int value when value < _min =>
+            ReceiveAmountLimitWarning.belowMinimum,
           final int value when value > _max =>
-            'Enter no more than 1,000,000 sats',
+            ReceiveAmountLimitWarning.aboveMaximum,
           _ => null,
         },
-        settlement: entryWallet.liquid || entryWallet.unselected
-            ? 'Arrives as L-BTC on Liquid.'
-            : null,
+        arrivesAsLiquid: entryWallet.liquid || entryWallet.unselected,
         advancedSettings: ReceiveSettingsFixture(
           note: _note,
           onMessageChanged: (message) => setState(() => _note = message),
         ),
-        continueLabel: 'Create invoice',
+        action: ReceiveAmountAction.createInvoice,
         onContinue: sats != null && sats >= _min && sats <= _max
             ? () {
                 context.push(
@@ -210,12 +216,8 @@ class ReceiveSettingsFixture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ReceiveAdvancedSettingsTile(
-    label: 'Advanced settings',
-    summary: [
-      if (showPayjoin && AtlasPayjoinScope.of(context).receiveEnabled)
-        'Payjoin on',
-      if (note.isNotEmpty) 'Message',
-    ].join(' · '),
+    payjoinOn: showPayjoin && AtlasPayjoinScope.of(context).receiveEnabled,
+    hasMessage: note.isNotEmpty,
     onPressed: () => ReceiveAdvancedSettingsSheet.show(
       context,
       child: ReceiveSettingsSheetFixture(
@@ -462,7 +464,9 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
 
     return receiveFixtureScaffold(
       context,
-      method: liquid ? 'Liquid' : 'Bitcoin',
+      method: liquid
+          ? ReceiveNetworkMethod.liquid
+          : ReceiveNetworkMethod.bitcoin,
       entryWallet: wallet,
       backEntryId: 'home-wallet',
       child: ReceiveQrPage(

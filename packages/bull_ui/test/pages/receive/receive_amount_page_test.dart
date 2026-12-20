@@ -17,10 +17,9 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     // The prompt is a section heading above the amount.
     expect(
-      tester.getSemantics(find.text('AMOUNT')),
-      isSemantics(label: 'AMOUNT', isHeader: true),
+      tester.getSemantics(find.text('HOW MUCH DO YOU WANT TO RECEIVE?')),
+      isSemantics(label: 'HOW MUCH DO YOU WANT TO RECEIVE?', isHeader: true),
     );
-    expect(find.text('Min 1,000 sats · Max 1,000,000 sats'), findsOneWidget);
     expect(find.text('Arrives as L-BTC on Liquid.'), findsOneWidget);
     expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
     expect(
@@ -49,10 +48,11 @@ void main() {
     await _pumpAmount(
       tester,
       sats: '50',
-      limitWarning: 'Enter at least 1,000 sats',
+      limitWarning: ReceiveAmountLimitWarning.belowMinimum,
       failure: 'Could not prepare an invoice.',
     );
     expect(find.text('Enter at least 1,000 sats'), findsOneWidget);
+    expect(find.text('Min 1,000 sats · Max 1,000,000 sats'), findsOneWidget);
     expect(find.text('Could not prepare an invoice.'), findsOneWidget);
     final create = find.bySemanticsLabel('Create invoice');
     expect(
@@ -60,7 +60,7 @@ void main() {
       isSemantics(label: 'Create invoice', isButton: true, isEnabled: false),
     );
 
-    await _pumpAmount(tester, continueLabel: 'Creating invoice…');
+    await _pumpAmount(tester, action: ReceiveAmountAction.creatingInvoice);
     expect(find.bySemanticsLabel('Create invoice'), findsNothing);
     final pending = find.bySemanticsLabel('Creating invoice…');
     expect(
@@ -73,9 +73,9 @@ void main() {
 Future<void> _pumpAmount(
   WidgetTester tester, {
   String sats = '25000',
-  String continueLabel = 'Create invoice',
+  ReceiveAmountAction action = ReceiveAmountAction.createInvoice,
   VoidCallback? onContinue,
-  String? limitWarning,
+  ReceiveAmountLimitWarning? limitWarning,
   String? failure,
 }) async {
   final amount = TextEditingController(text: sats);
@@ -91,31 +91,31 @@ Future<void> _pumpAmount(
       ),
       localizationsDelegates: bullUiLocalizationsDelegates,
       home: ReceiveScaffoldPage(
-        title: 'Receive',
         onBack: () {},
         loading: false,
         networkSelection: ReceiveNetworkPage(
-          labels: const {'Lightning', 'Liquid'},
-          selectedLabel: 'Lightning',
+          methods: const {
+            ReceiveNetworkMethod.lightning,
+            ReceiveNetworkMethod.liquid,
+          },
+          selected: ReceiveNetworkMethod.lightning,
           onSelected: (_) {},
         ),
         child: ReceiveAmountPage(
-          amountLabel: 'Amount',
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: amount,
             hero: true,
           ),
-          limits: 'Min 1,000 sats · Max 1,000,000 sats',
+          limits: (min: 1000, max: 1000000),
           limitWarning: limitWarning,
-          settlement: 'Arrives as L-BTC on Liquid.',
+          arrivesAsLiquid: true,
           failure: failure,
-          advancedSettings: BullSettingsEntryTile(
-            label: 'Advanced settings',
-            summary: 'Instant Payments Wallet',
+          advancedSettings: ReceiveAdvancedSettingsTile(
+            walletLabel: 'Instant Payments Wallet',
             onPressed: () {},
           ),
-          continueLabel: continueLabel,
+          action: action,
           onContinue: onContinue,
         ),
       ),

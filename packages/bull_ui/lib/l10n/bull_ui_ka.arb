@@ -352,5 +352,12 @@
   "transactionListYesterday": "გუშინ",
   "silentPaymentSourceSp": "ჩუმი გადახდა",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა"
+  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
+  "receiveTitle": "მიღება",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "რამდენის მიღება გსურთ?",
+  "receiveContinue": "გაგრძელება",
+  "receiveMoreOptions": "მეტი პარამეტრი"
 }

@@ -412,5 +412,12 @@
   "silentDurationMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
   "silentDurationWeeks": "{count, plural, one{{count} неделю} few{{count} недели} many{{count} недель} other{{count} недели}}",
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
-  "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}"
+  "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
+  "receiveTitle": "Получить",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Освещение",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "Сколько вы хотите получить?",
+  "receiveContinue": "Продолжить",
+  "receiveMoreOptions": "Другие параметры"
 }

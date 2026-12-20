@@ -76,29 +76,13 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "receiveLiquid": "Líquido",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "payNetworkError": "Erro de rede. Por favor, tente novamente",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveTitle": "Receber",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
   "receiveTransferFee": "Taxa de swap",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
-  },
-  "receiveLightning": "Luz",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "globalDefaultLiquidWalletLabel": "Pagamentos imediatos",
   "@globalDefaultLiquidWalletLabel": {
@@ -124,10 +108,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveContinue": "Continue",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
   },
   "amountLabel": "Montante",
   "@amountLabel": {
@@ -155,7 +135,6 @@
   "detailsViewInExplorer": "Ver no explorador",
   "receiveCopyAddress": "Copiar endereço",
   "receiveCopyInvoice": "Copiar fatura",
-  "receiveAmountPrompt": "Quanto você quer receber?",
   "receiveAddressNumber": "Endereço nº {index}",
   "receiveFewerOptions": "Menos opções",
   "receiveEdit": "Editar",

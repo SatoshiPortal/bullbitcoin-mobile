@@ -76,10 +76,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "receiveLiquid": "مایع",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveTransferFee": "هزینه مبادله",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
@@ -91,18 +87,6 @@
   "payNetworkError": "خطای شبکه لطفا دوباره امتحان کنید",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "دریافت کننده",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "رعد و برق",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "بررسی آدرس در Ledger",
   "@receiveVerifyAddressLedger": {
@@ -133,10 +117,6 @@
       }
     }
   },
-  "receiveContinue": "ادامه",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "viewerTapToCopy": "برای کپی ضربه بزنید",
   "invoiceViewerTitle": "صورتحساب",
   "bitcoinPriceExchangeRateUnavailable": "نرخ ارز در دسترس نیست. لطفاً بعداً دوباره امتحان کنید.",
@@ -155,7 +135,6 @@
   "detailsViewInExplorer": "مشاهده در اکسپلورر",
   "receiveCopyAddress": "کپی آدرس",
   "receiveCopyInvoice": "کپی صورتحساب",
-  "receiveAmountPrompt": "چقدر می‌خواهید دریافت کنید؟",
   "receiveAddressNumber": "آدرس #{index}",
   "receiveFewerOptions": "گزینه‌های کمتر",
   "receiveEdit": "ویرایش",

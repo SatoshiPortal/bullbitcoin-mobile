@@ -385,5 +385,11 @@
   "silentDurationMonths": "{count, plural, one{{count} місяць} few{{count} місяці} many{{count} місяців} other{{count} місяця}}",
   "silentDurationWeeks": "{count, plural, one{{count} тиждень} few{{count} тижні} many{{count} тижнів} other{{count} тижня}}",
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
-  "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}"
+  "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
+  "receiveTitle": "Отримати",
+  "receiveLightning": "Освітлення",
+  "receiveLiquid": "Рідина",
+  "receiveAmountPrompt": "Скільки ви хочете отримати?",
+  "receiveContinue": "Продовжити",
+  "receiveMoreOptions": "Інші параметри"
 }

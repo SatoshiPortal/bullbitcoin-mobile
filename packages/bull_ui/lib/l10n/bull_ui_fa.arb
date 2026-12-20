@@ -912,5 +912,27 @@
   "silentDurationMonths": "{count, plural, one{{count} ماه} other{{count} ماه}}",
   "silentDurationWeeks": "{count, plural, one{{count} هفته} other{{count} هفته}}",
   "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
-  "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}"
+  "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
+  "receiveTitle": "دریافت کننده",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "رعد و برق",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "مایع",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "چقدر می‌خواهید دریافت کنید؟",
+  "receiveContinue": "ادامه",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "گزینه‌های بیشتر"
 }

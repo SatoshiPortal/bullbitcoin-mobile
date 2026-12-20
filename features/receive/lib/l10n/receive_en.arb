@@ -4,22 +4,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receiveTitle": "Receive",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
-  },
-  "receiveLightning": "Lightning",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveLiquid": "Liquid",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveLiquidRiskDisclosureLabel": "Payments will be converted to Liquid L-BTC (not BTC). Learn more.",
   "@receiveLiquidRiskDisclosureLabel": {
     "description": "Small link label opening the Liquid Bitcoin risk disclosure on the Lightning receive screen"
@@ -39,10 +23,6 @@
   "receiveNewAddress": "New address",
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
-  },
-  "receiveContinue": "Continue",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
   },
   "receiveErrorAmountAboveProtocolLimit": "Amount is above the maximum possible Bitcoin amount of {max}",
   "@receiveErrorAmountAboveProtocolLimit": {
@@ -246,52 +226,17 @@
   "@receiveYouReceive": {},
   "receiveMessage": "Message",
   "@receiveMessage": {},
-  "receiveCreateInvoice": "Create invoice",
-  "@receiveCreateInvoice": {},
-  "receiveCreatingInvoice": "Creating invoice…",
-  "@receiveCreatingInvoice": {},
   "receivePayjoinAppliesGlobally": "Applies to all your receives",
   "@receivePayjoinAppliesGlobally": {},
   "receivePayjoinStartsWithFunds": "Starts once this wallet has funds",
   "@receivePayjoinStartsWithFunds": {},
   "receivePayjoinNotUsedForAmount": "Payjoin is not used for this amount",
   "@receivePayjoinNotUsedForAmount": {},
-  "receivePayjoinOn": "Payjoin on",
-  "@receivePayjoinOn": {},
   "receivePayjoinSettings": "Payjoin settings",
   "@receivePayjoinSettings": {},
-  "receiveArrivesAsLiquid": "Arrives as L-BTC on Liquid.",
-  "@receiveArrivesAsLiquid": {},
   "receiveQrCode": "QR code",
   "@receiveQrCode": {
     "description": "Names the receive QR for screen readers"
-  },
-  "receiveLimits": "Min {min} sats · Max {max} sats",
-  "@receiveLimits": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveBelowMinimum": "Enter at least {min} sats",
-  "@receiveBelowMinimum": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveAboveMaximum": "Enter no more than {max} sats",
-  "@receiveAboveMaximum": {
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
   },
   "receiveEditAmount": "Edit amount",
   "@receiveEditAmount": {},
@@ -352,10 +297,6 @@
   "receiveCopyInvoice": "Copy invoice",
   "@receiveCopyInvoice": {
     "description": "Copies the Lightning invoice"
-  },
-  "receiveAmountPrompt": "How much do you want to receive?",
-  "@receiveAmountPrompt": {
-    "description": "Heading above the amount to receive"
   },
   "receiveAddressNumber": "Address #{index}",
   "@receiveAddressNumber": {

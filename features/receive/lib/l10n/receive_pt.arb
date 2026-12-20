@@ -23,13 +23,9 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "receiveTotalFee": "Taxa total",
   "closeDialogButton": "Fechar",
-  "receiveLiquid": "Líquido",
   "receiveTransferFee": "Taxa de swap",
   "globalDefaultLiquidWalletLabel": "Pagamentos imediatos",
   "payNetworkError": "Erro de rede. Por favor, tente novamente",
-  "receiveTitle": "Receber",
-  "receiveLightning": "Luz",
-  "receiveBitcoin": "Bitcoin",
   "receiveVerifyAddressLedger": "Verificar endereço no Ledger",
   "amountLabel": "Montante",
   "receiveFeeExplanation": "Esta taxa será deduzida do montante enviado",
@@ -43,7 +39,6 @@
       }
     }
   },
-  "receiveContinue": "Continue",
   "retry": "Repito",
   "@retry": {
     "description": "Generic retry button label"
@@ -66,7 +61,6 @@
   "detailsViewInExplorer": "Ver no explorador",
   "receiveCopyAddress": "Copiar endereço",
   "receiveCopyInvoice": "Copiar fatura",
-  "receiveAmountPrompt": "Quanto quer receber?",
   "receiveAddressNumber": "Endereço n.º {index}",
   "receiveFewerOptions": "Menos opções",
   "receiveEdit": "Editar",

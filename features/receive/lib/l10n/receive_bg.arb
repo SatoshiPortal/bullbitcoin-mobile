@@ -73,10 +73,6 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "receiveLiquid": "Liquid",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveTransferFee": "Такса за обмен",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
@@ -88,18 +84,6 @@
   "payNetworkError": "Грешка в мрежата. Моля, опитайте отново.",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "Получаване",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "Лайтнинг мрежа",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Биткойн",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Потвърдете адреса на Ledger",
   "@receiveVerifyAddressLedger": {
@@ -126,10 +110,6 @@
       }
     }
   },
-  "receiveContinue": "Продължи",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "appStartupErrorMessage": "Приложението не успя да стартира. Опитайте да го затворите напълно и да го рестартирате. Ако грешката продължи, свържете се с поддръжка и споделете логовете си.",
   "viewerTapToCopy": "Натиснете за копиране",
   "invoiceViewerTitle": "Фактура",
@@ -149,7 +129,6 @@
   "detailsViewInExplorer": "Виж в експлорър",
   "receiveCopyAddress": "Копирай адреса",
   "receiveCopyInvoice": "Копирай фактурата",
-  "receiveAmountPrompt": "Колко искаш да получиш?",
   "receiveAddressNumber": "Адрес #{index}",
   "receiveFewerOptions": "По-малко опции",
   "receiveEdit": "Редактирай",

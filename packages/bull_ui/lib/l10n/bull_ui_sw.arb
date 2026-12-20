@@ -343,5 +343,12 @@
   "transactionListYesterday": "Jana",
   "silentPaymentSourceSp": "Malipo kimya",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi"
+  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
+  "receiveTitle": "Pokea",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "Unataka kupokea kiasi gani?",
+  "receiveContinue": "Endelea",
+  "receiveMoreOptions": "Chaguo zaidi"
 }

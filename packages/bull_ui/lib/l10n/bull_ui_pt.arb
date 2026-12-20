@@ -409,5 +409,12 @@
   "silentDurationMonths": "{count, plural, one{{count} mês} other{{count} meses}}",
   "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
   "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
-  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}"
+  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
+  "receiveTitle": "Receber",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Luz",
+  "receiveLiquid": "Líquido",
+  "receiveAmountPrompt": "Quanto quer receber?",
+  "receiveContinue": "Continue",
+  "receiveMoreOptions": "Mais opções"
 }

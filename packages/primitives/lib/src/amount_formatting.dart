@@ -3,6 +3,9 @@ import 'package:primitives/src/amount_conversions.dart';
 import 'package:primitives/src/bitcoin_unit.dart' show BitcoinUnit;
 
 class FormatAmount {
+  static String decimal(int value, {String? locale}) =>
+      NumberFormat.decimalPattern(locale).format(value);
+
   static String sats(int satsAmount, {String? locale}) {
     final currencyFormatter = NumberFormat.currency(
       locale: locale,

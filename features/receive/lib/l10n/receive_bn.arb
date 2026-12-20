@@ -77,10 +77,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "receiveLiquid": "Liquid",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveTransferFee": "সোয়াপ ফি",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
@@ -92,18 +88,6 @@
   "payNetworkError": "নেটওয়ার্ক ত্রুটি। অনুগ্রহ করে আবার চেষ্টা করুন",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "গ্রহণ করুন",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "Lightning",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Ledger-এ ঠিকানা যাচাই করুন",
   "@receiveVerifyAddressLedger": {
@@ -134,10 +118,6 @@
       }
     }
   },
-  "receiveContinue": "চালিয়ে যান",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "viewerTapToCopy": "কপি করতে ট্যাপ করুন",
   "invoiceViewerTitle": "চালান",
   "bitcoinPriceExchangeRateUnavailable": "বিনিময় হার অনুপলব্ধ। পরে আবার চেষ্টা করুন।",
@@ -156,7 +136,6 @@
   "detailsViewInExplorer": "এক্সপ্লোরারে দেখুন",
   "receiveCopyAddress": "ঠিকানা কপি করুন",
   "receiveCopyInvoice": "ইনভয়েস কপি করুন",
-  "receiveAmountPrompt": "আপনি কত গ্রহণ করতে চান?",
   "receiveAddressNumber": "ঠিকানা #{index}",
   "receiveFewerOptions": "কম বিকল্প",
   "receiveEdit": "সম্পাদনা",

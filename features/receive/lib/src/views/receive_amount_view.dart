@@ -1,6 +1,4 @@
-import 'package:intl/intl.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
@@ -35,9 +33,7 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
-    final loc = context.loc;
     final limits = state.swapLimits;
-    final numbers = NumberFormat.decimalPattern(loc.localeName);
     final showLimits = state.lightningLimits.requiresBounds && limits != null;
     final outsideLimits =
         state.isInputAmountBelowLimit || state.isInputAmountAboveLimit;
@@ -54,8 +50,8 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
             state.inputAmount.isNotEmpty &&
             outsideLimits
         ? (state.isInputAmountBelowLimit
-              ? loc.receiveBelowMinimum(numbers.format(limits.min))
-              : loc.receiveAboveMaximum(numbers.format(limits.max)))
+              ? ReceiveAmountLimitWarning.belowMinimum
+              : ReceiveAmountLimitWarning.aboveMaximum)
         : null;
     return BlocListener<ReceiveBloc, ReceiveState>(
       listenWhen: (previous, current) =>
@@ -73,28 +69,19 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
         widget.onContinueNavigation?.call() ?? context.pop();
       },
       child: ReceiveAmountPage(
-        amountLabel: loc.receiveAmountPrompt,
         amountInput: ReceiveAmountInput(focusNode: _amountNode, hero: true),
-        // Prototype `r-ln-amount`: the bounds show with the warning only.
-        limits: limitWarning != null && limits != null
-            ? loc.receiveLimits(
-                numbers.format(limits.min),
-                numbers.format(limits.max),
-              )
-            : null,
+        limits: limits == null ? null : (min: limits.min, max: limits.max),
         limitWarning: limitWarning,
-        settlement: state.wallet?.isLiquid == true
-            ? loc.receiveArrivesAsLiquid
-            : null,
+        arrivesAsLiquid: state.wallet?.isLiquid == true,
         failure: failure?.toTranslated(context),
         advancedSettings: ReceiveAdvancedSettingsLink(
           openPayjoinSettings: widget.openPayjoinSettings,
         ),
-        continueLabel: state.creatingSwap
-            ? loc.receiveCreatingInvoice
+        action: state.creatingSwap
+            ? ReceiveAmountAction.creatingInvoice
             : state.isLightning
-            ? loc.receiveCreateInvoice
-            : loc.receiveContinue,
+            ? ReceiveAmountAction.createInvoice
+            : ReceiveAmountAction.continueFlow,
         onContinue: !valid || state.creatingSwap || state.hasAmountInputFailure
             ? null
             : () {

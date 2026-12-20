@@ -378,5 +378,11 @@
   "transactionListYesterday": "昨天",
   "silentPaymentSourceSp": "静默支付",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币"
+  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
+  "receiveTitle": "收 款",
+  "receiveLightning": "照明",
+  "receiveLiquid": "流动资金",
+  "receiveAmountPrompt": "您想收多少？",
+  "receiveContinue": "继续",
+  "receiveMoreOptions": "更多选项"
 }

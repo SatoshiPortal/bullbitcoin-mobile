@@ -2532,5 +2532,72 @@
   "silentDeleteWalletEntry": "Delete Silent Payments wallet",
   "@silentDeleteWalletEntry": {
     "description": "Silent Payments: delete wallet settings entry"
-  }
+  },
+  "receiveTitle": "Receive",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Liquid",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "How much do you want to receive?",
+  "@receiveAmountPrompt": {
+    "description": "Heading above the amount to receive"
+  },
+  "receiveLimits": "Min {min} sats · Max {max} sats",
+  "@receiveLimits": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveBelowMinimum": "Enter at least {min} sats",
+  "@receiveBelowMinimum": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveAboveMaximum": "Enter no more than {max} sats",
+  "@receiveAboveMaximum": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveArrivesAsLiquid": "Arrives as L-BTC on Liquid.",
+  "@receiveArrivesAsLiquid": {},
+  "receiveCreatingInvoice": "Creating invoice…",
+  "@receiveCreatingInvoice": {},
+  "receiveCreateInvoice": "Create invoice",
+  "@receiveCreateInvoice": {},
+  "receiveContinue": "Continue",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveAdvancedSettings": "Advanced settings",
+  "@receiveAdvancedSettings": {},
+  "receiveMoreOptions": "More options",
+  "@receiveMoreOptions": {
+    "description": "Opens the less used receive options: receiving wallet, message, payjoin and a new address"
+  },
+  "receivePayjoinOn": "Payjoin on",
+  "@receivePayjoinOn": {},
+  "receiveMessage": "Message",
+  "@receiveMessage": {}
 }

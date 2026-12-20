@@ -343,5 +343,12 @@
   "transactionListYesterday": "Hôm qua",
   "silentPaymentSourceSp": "Thanh toán im lặng",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định"
+  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
+  "receiveTitle": "Nhận",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "Bạn muốn nhận bao nhiêu?",
+  "receiveContinue": "Tiếp tục",
+  "receiveMoreOptions": "Tùy chọn khác"
 }

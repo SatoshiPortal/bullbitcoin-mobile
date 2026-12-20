@@ -22,13 +22,9 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "receiveTotalFee": "Gesamtgebühren",
   "closeDialogButton": "Schließen",
-  "receiveLiquid": "Liquid",
   "receiveTransferFee": "Swap-Gebühr",
   "globalDefaultLiquidWalletLabel": "Sofortzahlungen",
   "payNetworkError": "Netzwerkfehler. Bitte versuche es erneut.",
-  "receiveTitle": "Empfangen",
-  "receiveLightning": "Lightning",
-  "receiveBitcoin": "Bitcoin",
   "receiveVerifyAddressLedger": "Bitte überprüfe die Adresse auf dem Ledger.",
   "amountLabel": "Betrag",
   "receiveFeeExplanation": "Diese Gebühr wird vom gesendeten Betrag abgezogen",
@@ -42,7 +38,6 @@
       }
     }
   },
-  "receiveContinue": "Fortfahren",
   "okButton": "OK",
   "retry": "Erneut versuchen",
   "@retry": {
@@ -72,7 +67,6 @@
   "detailsViewInExplorer": "Im Explorer anzeigen",
   "receiveCopyAddress": "Adresse kopieren",
   "receiveCopyInvoice": "Rechnung kopieren",
-  "receiveAmountPrompt": "Wie viel möchtest du empfangen?",
   "receiveAddressNumber": "Adresse #{index}",
   "receiveFewerOptions": "Weniger Optionen",
   "receiveEdit": "Bearbeiten",

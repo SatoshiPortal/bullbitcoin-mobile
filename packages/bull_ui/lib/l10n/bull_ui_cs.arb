@@ -774,5 +774,15 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Výchozí fiat měna",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "receiveLightning": "Blesk",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveAmountPrompt": "Kolik chceš přijmout?",
+  "receiveContinue": "Pokračovat",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "Další možnosti"
 }

@@ -76,10 +76,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "receiveLiquid": "Υγρό",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveTransferFee": "Τέλος ανταλλαγής",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
@@ -91,18 +87,6 @@
   "payNetworkError": "Σφάλμα δικτύου. Παρακαλώ δοκιμάστε ξανά",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "Παραλαβή",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "Lightning",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressLedger": {
@@ -129,10 +113,6 @@
       }
     }
   },
-  "receiveContinue": "Συνεχίστε να συνεχίζετε",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -155,7 +135,6 @@
   "detailsViewInExplorer": "Προβολή στον εξερευνητή",
   "receiveCopyAddress": "Αντιγραφή διεύθυνσης",
   "receiveCopyInvoice": "Αντιγραφή τιμολογίου",
-  "receiveAmountPrompt": "Πόσα θέλεις να λάβεις;",
   "receiveAddressNumber": "Διεύθυνση #{index}",
   "receiveFewerOptions": "Λιγότερες επιλογές",
   "receiveEdit": "Επεξεργασία",

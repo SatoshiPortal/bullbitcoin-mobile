@@ -526,5 +526,12 @@
   "silentClearScanStateEntry": "Scanstatus löschen",
   "silentClearScanStateSubtitle": "Behält die Zahlungen; scannt ab einem Block deiner Wahl neu",
   "silentNotificationsDebug": "Benachrichtigungen (Debug)",
-  "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen"
+  "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen",
+  "receiveTitle": "Empfangen",
+  "receiveBitcoin": "Bitcoin",
+  "receiveLightning": "Lightning",
+  "receiveLiquid": "Liquid",
+  "receiveAmountPrompt": "Wie viel möchtest du empfangen?",
+  "receiveContinue": "Fortfahren",
+  "receiveMoreOptions": "Weitere Optionen"
 }

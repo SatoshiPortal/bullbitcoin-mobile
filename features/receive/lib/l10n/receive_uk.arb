@@ -1,7 +1,4 @@
 {
-  "receiveTitle": "Отримати",
-  "receiveLightning": "Освітлення",
-  "receiveLiquid": "Рідина",
   "receiveAddress": "Отримати адресу",
   "receiveTotalFee": "Всього Фе",
   "receiveNewAddress": "Нова адреса",
@@ -11,7 +8,6 @@
   "receiveVerifyAddressLedger": "Перевірити адресу на Ledger",
   "transactionNetworkLightning": "Освітлення",
   "transactionNetworkLiquid": "Рідина",
-  "receiveContinue": "Продовжити",
   "globalDefaultLiquidWalletLabel": "Миттєві платежі",
   "receiveInvoice": "Блискавка Invoice",
   "appStartupErrorMessage": "Не вдалося запустити застосунок. Спробуйте повністю його закрити та перезапустити. Якщо помилка повторюється, зверніться до підтримки та поділіться логами.",
@@ -55,7 +51,6 @@
   "detailsViewInExplorer": "Переглянути в оглядачі",
   "receiveCopyAddress": "Копіювати адресу",
   "receiveCopyInvoice": "Копіювати рахунок",
-  "receiveAmountPrompt": "Скільки ви хочете отримати?",
   "receiveAddressNumber": "Адреса №{index}",
   "receiveFewerOptions": "Менше параметрів",
   "receiveEdit": "Змінити",

@@ -76,10 +76,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "receiveLiquid": "سائل",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "receiveTransferFee": "رسوم المبادلة",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
@@ -91,18 +87,6 @@
   "payNetworkError": "خطأ الشبكة حاول مرة أخرى",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "الاستلام",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "البرق",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Bitcoin",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressLedger": {
@@ -133,10 +117,6 @@
       }
     }
   },
-  "receiveContinue": "استمر",
-  "@receiveContinue": {
-    "description": "Button label for continuing in the receive flow"
-  },
   "viewerTapToCopy": "انقر للنسخ",
   "invoiceViewerTitle": "فاتورة",
   "bitcoinPriceExchangeRateUnavailable": "سعر الصرف غير متاح. يرجى المحاولة مرة أخرى لاحقاً.",
@@ -155,7 +135,6 @@
   "detailsViewInExplorer": "عرض في المستكشف",
   "receiveCopyAddress": "نسخ العنوان",
   "receiveCopyInvoice": "نسخ الفاتورة",
-  "receiveAmountPrompt": "كم تريد أن تستلم؟",
   "receiveAddressNumber": "العنوان #{index}",
   "receiveFewerOptions": "خيارات أقل",
   "receiveEdit": "تعديل",
