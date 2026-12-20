@@ -6,14 +6,8 @@
   "onboardingRecoverWallet": "Відновлення гаманця",
   "continueButton": "Продовжити",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "walletSetupErrorTryAgain": "Щось пішло не так під час налаштування вашого гаманця. Будь ласка, спробуйте ще раз.",
   "onboardingBackupVerificationError": "Ваш гаманець було відновлено, але не вдалося завершити перевірку резервної копії. Будь ласка, спробуйте ще раз.",
-  "electrumMainnet": "Головна",
-  "electrumTestnet": "Тестування",
   "networkFeatureUnavailable": "Ця функція недоступна у вибраній мережі.",
   "receiveLiquid": "Рідина",
   "walletDeletionErrorWalletNotFound": "Гаманець ви намагаєтеся видалити не існує.",

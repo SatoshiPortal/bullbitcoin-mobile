@@ -9,10 +9,6 @@
     "description": "Placeholder hint for passphrase field"
   },
   "recipientsInfoLabel": "라벨",
-  "requiredHint": "견적 요청",
-  "@requiredHint": {
-    "description": "Placeholder hint for required label field"
-  },
   "submitButton": "제출하기",
   "@submitButton": {
     "description": "Default button label to submit mnemonic"

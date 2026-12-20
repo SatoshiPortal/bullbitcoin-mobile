@@ -24,7 +24,6 @@
   "statusCheckUnknown": "Невідомо",
   "mempoolCustomServerBottomSheetDescription": "Введіть URL-адресу вашого користувацького сервера mempool. Сервер буде дійсний до економії.",
   "electrumAddCustomServer": "Додати користувальницький сервер",
-  "mempoolSettingsTitle": "Статус на сервери",
   "torSettingsConnectionStatus": "Підключення",
   "torSettingsPortValidationEmpty": "Будь ласка, введіть номер порту",
   "statusCheckOffline": "Оффлайн",
@@ -39,7 +38,6 @@
     }
   },
   "torSettingsPortNumber": "Номер порту",
-  "electrumReset": "Зареєструватися",
   "electrumStopGapNegativeError": "Стоп Gap не може бути негативним",
   "electrumLoadFailedError": "Переміщені на серверах навантаження",
   "@electrumLoadFailedError": {
@@ -50,7 +48,6 @@
     }
   },
   "electrumAdvancedOptions": "Додаткові параметри",
-  "electrumCancel": "Зареєструватися",
   "mempoolCustomServerDeleteTitle": "Видалити користувальницький сервер?",
   "electrumStopGap": "Зупинити Gap",
   "electrumServerOffline": "Оффлайн",
@@ -88,8 +85,6 @@
     }
   },
   "delete": "Видалення",
-  "mempoolSettingsDefaultServer": "Статус на сервери",
-  "electrumTestnet": "Тестування",
   "mempoolCustomServerAdd": "Додати користувальницький сервер",
   "statusCheckOnline": "Інтернет",
   "electrumCloseTooltip": "Закрити",
@@ -107,7 +102,6 @@
   },
   "electrumDeleteServerTitle": "Видалити користувальницький сервер",
   "torSettingsSaveButton": "Зберегти",
-  "electrumMainnet": "Головна",
   "statusCheckLastChecked": "Останнє повідомлення: {time}",
   "@statusCheckLastChecked": {
     "placeholders": {
@@ -133,10 +127,8 @@
     }
   },
   "electrumUnknownError": "Помилки",
-  "electrumDefaultServers": "Статус на сервери",
   "mempoolCustomServerUrlEmpty": "Введіть URL-адресу сервера",
   "electrumFormatError": "Використовуйте хост:порт формат (наприклад, приклад.com:50001)",
-  "cancel": "Зареєструватися",
   "electrumDefaultServersInfo": "Щоб захистити конфіденційність, сервери за замовчуванням не використовуються при налаштуванні користувацьких серверів.",
   "electrumProtocolError": "Не містить протоколу (ssl:// або tcp://).",
   "torSettingsProxyPort": "Порт SOCKS5",
@@ -157,10 +149,8 @@
   "statusCheckTitle": "Стан",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "doneButton": "Сонце",
-  "electrumNetworkBitcoin": "Bitcoin у USD",
   "electrumInvalidNumberError": "Введіть дійсний номер",
   "electrumRetryCount": "Птиця графа",
-  "electrumCustomServers": "Статус на сервери",
   "electrumTimeout": "Розклад (секунди)",
   "electrumSaveFailedError": "Не вдалося зберегти розширені параметри",
   "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися.",

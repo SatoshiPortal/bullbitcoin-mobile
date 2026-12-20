@@ -7,10 +7,6 @@
   "@importWatchOnlySelectDerivation": {
     "description": "Title for bottom sheet to select wallet derivation type"
   },
-  "requiredHint": "견적 요청",
-  "@requiredHint": {
-    "description": "Placeholder hint for required label field"
-  },
   "passphraseLabel": "패스phrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
@@ -53,22 +49,6 @@
   "importWatchOnlyDisclaimerTitle": "Derivation 경로 경고",
   "@importWatchOnlyDisclaimerTitle": {
     "description": "Title for derivation path warning disclaimer"
-  },
-  "importWatchOnlyLabel": "이름 *",
-  "@importWatchOnlyLabel": {
-    "description": "Label for wallet name/label input field"
-  },
-  "importWatchOnlyRequired": "견적 요청",
-  "@importWatchOnlyRequired": {
-    "description": "Placeholder hint for required input fields"
-  },
-  "importWatchOnlySigningDevice": "관련 제품",
-  "@importWatchOnlySigningDevice": {
-    "description": "Label for signing device selection field"
-  },
-  "importWatchOnlyUnknown": "이름 *",
-  "@importWatchOnlyUnknown": {
-    "description": "Default value when signing device is unknown"
   },
   "importWatchOnlyXpubLabel": "XPUB",
   "ledgerDefaultWalletLabel": "Ledger 지갑",

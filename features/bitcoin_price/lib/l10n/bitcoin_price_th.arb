@@ -11,10 +11,6 @@
   "@priceChartFetchingHistory": {
     "description": "Message shown while fetching price history when no local data is available"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

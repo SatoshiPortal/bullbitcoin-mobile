@@ -1,11 +1,6 @@
 {
   "allSeedViewSecurityWarningMessage": "Відображення слів насіння є ризиком безпеки. Будь-який, хто бачить ваше слово насіння, може отримати доступ до ваших коштів. Переконайтеся, що ви перебуваєте в приватному місці і що ніхто не може бачити ваш екран.",
-  "cancel": "Зареєструватися",
   "allSeedViewLoadingMessage": "Це може зайняти деякий час для завантаження, якщо у вас є багато насіння на цьому пристрої.",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "allSeedViewNoSeedsFound": "Не знайдено насіння.",
   "allSeedViewSecurityWarningTitle": "Попередження про безпеку",

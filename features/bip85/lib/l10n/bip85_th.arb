@@ -8,10 +8,6 @@
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "bip85Title": "BIP85 การกําหนดข้อมูล",
   "@bip85Title": {
     "description": "AppBar title for BIP85 entropy derivation screen"

@@ -27,10 +27,6 @@
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
   },
-  "coreScreensAmountLabel": "$",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "broadcastSignedTxPushTxButton": "PushTx",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
@@ -375,10 +371,6 @@
   "sendCustomFee": "Özel Ücretler",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
-  },
-  "sendAmount": "$",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
   },
   "sendSwapRefundCompleted": "Swap Refund Tamamlandı",
   "@sendSwapRefundCompleted": {

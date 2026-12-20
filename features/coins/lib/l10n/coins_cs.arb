@@ -20,10 +20,6 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "cancel": "Hledat",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "typeLabel": "Typ: ",
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
@@ -35,10 +31,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "amountRequestedLabel": "Požadovaná částka: {amount}",
   "@amountRequestedLabel": {

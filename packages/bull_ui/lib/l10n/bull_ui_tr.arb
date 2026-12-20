@@ -17,10 +17,6 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "sendAmount": "$",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
-  },
   "sendConfirm": "Onay Onay Onay Onaylandı",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"

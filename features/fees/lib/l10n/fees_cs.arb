@@ -1,6 +1,4 @@
 {
-  "retry": "Hledat",
-  "doneButton": "Čeština",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Absolutní poplatky",
   "sendBelowMinFeeRateError": "Poplatek musí být alespoň 0,1 sat/vB.",
@@ -15,7 +13,6 @@
   "sendEstimatedDeliveryHoursToDays": "hodiny do dnů",
   "sendFastFee": "Rychlý",
   "sendRelativeFees": "Relativní poplatky",
-  "sendSats": "čeština",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Vyberte poplatek za síť",
   "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly.",

@@ -1,9 +1,5 @@
 {
   "oopsSomethingWentWrong": "Oops! 某些错误",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "merchantMapAccepts": "接受",
   "merchantMapAddress": "地址",
   "merchantMapCategoryAll": "全部",

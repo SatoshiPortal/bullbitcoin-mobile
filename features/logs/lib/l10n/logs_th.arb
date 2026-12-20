@@ -1,5 +1,4 @@
 {
-  "logSettingsLogsTitle": "เข้าสู่ระบบ",
   "logsViewerDeleteButton": "ลบ",
   "logsViewerShareButton": "แชร์",
   "logsExportedMessage": "ส่งออกบันทึกสำเร็จแล้ว",
@@ -14,9 +13,6 @@
   "logsViewerCancelButton": "ยกเลิก",
   "logsShareOptionShare": "แชร์",
   "logsShareOptionExport": "ส่งออก",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
-  },
   "@copiedToClipboardMessage": {
     "description": "Snackbar confirmation message after copying to clipboard"
   },

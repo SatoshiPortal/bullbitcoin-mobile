@@ -40,10 +40,6 @@
   "@transactionListToday": {
     "description": "Date label for today's transactions"
   },
-  "amountLabel": "$",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

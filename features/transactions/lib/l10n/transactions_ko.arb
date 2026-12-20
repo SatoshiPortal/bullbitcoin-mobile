@@ -10,14 +10,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "transactionNoteHint": "* 이름",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
-  "transactionLabelPreimage": "제품정보",
-  "@transactionLabelPreimage": {
-    "description": "Label for preimage in Lightning swap details"
-  },
   "coreSwapsChainCanCoop": "스왑이 곧 완료됩니다.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
@@ -42,10 +34,6 @@
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
   },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
   "transactionDetailLabelSwapFees": "Swap 수수료",
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
@@ -61,10 +49,6 @@
   "transactionFilterBuy": "구매하기",
   "@transactionFilterBuy": {
     "description": "Filter option to show only buy orders"
-  },
-  "coreWalletTransactionStatusPending": "관련 기사",
-  "@coreWalletTransactionStatusPending": {
-    "description": "Display name for pending wallet transaction status"
   },
   "transactionDetailLabelTransferStatus": "이체 상태",
   "@transactionDetailLabelTransferStatus": {
@@ -102,10 +86,6 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "비트코인",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "이체 ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
@@ -118,21 +98,9 @@
   "@transactionDetailLabelAmountReceived": {
     "description": "Label for amount received"
   },
-  "transactionLabelReceiveAmount": "결제하기",
-  "@transactionLabelReceiveAmount": {
-    "description": "Label for receive amount in swap details"
-  },
   "coreSwapsLnSendPaid": "청구서는 결제 후 지불됩니다.",
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
-  },
-  "transactionDetailAccelerate": "회사연혁",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
-  },
-  "transactionDetailLabelPayjoinExpired": "구매하기",
-  "@transactionDetailLabelPayjoinExpired": {
-    "description": "Payjoin expired status"
   },
   "transactionSwapDescLnSendCompleted": "번개 결제가 성공적으로 전송되었습니다! 지금 스왑이 완료됩니다.",
   "@transactionSwapDescLnSendCompleted": {
@@ -166,26 +134,6 @@
   "@transactionSwapInfoClaimableTransfer": {
     "description": "Additional info for claimable transfers"
   },
-  "transactionDetailLabelRefunded": "결제하기",
-  "@transactionDetailLabelRefunded": {
-    "description": "Label for refunded status"
-  },
-  "transactionNoteAddTitle": "더 보기",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
-  "transactionDetailLabelPayjoinCompleted": "지원하다",
-  "@transactionDetailLabelPayjoinCompleted": {
-    "description": "Payjoin completed status"
-  },
-  "transactionDetailLabelCreatedAt": "계정 만들기",
-  "@transactionDetailLabelCreatedAt": {
-    "description": "Label for creation time"
-  },
-  "transactionLabelSendAmount": "결제하기",
-  "@transactionLabelSendAmount": {
-    "description": "Label for send amount in swap details"
-  },
   "transactionLabelReceiveNetworkFee": "네트워크 수수료",
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
@@ -202,10 +150,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "이름 *",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Swap이 완료되었습니다.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -221,14 +165,6 @@
   "transactionDetailLabelExchangeRate": "환율",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "비트코인",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
-  },
-  "coreSwapsStatusPending": "관련 기사",
-  "@coreSwapsStatusPending": {
-    "description": "Display name for pending swap status"
   },
   "transactionDetailLabelToWallet": "지갑에",
   "@transactionDetailLabelToWallet": {
@@ -366,10 +302,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "더 보기",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
   "transactionDetailLabelPayinMethod": "Payin 방법",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
@@ -434,10 +366,6 @@
   "@transactionSwapInfoRefundableSwap": {
     "description": "Additional info for refundable swaps"
   },
-  "transactionDetailLabelAddressNotes": "회사 소개",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
   "transactionOrderLabelReferenceNumber": "참고 번호",
   "@transactionOrderLabelReferenceNumber": {
     "description": "Label for reference number in order details"
@@ -449,10 +377,6 @@
   "transactionFeesDeductedFrom": "이 요금은 전송된 금액에서 공제됩니다",
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
-  },
-  "transactionStatusPending": "관련 기사",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
   },
   "transactionLabelSendNetworkFees": "네트워크 수수료",
   "@transactionLabelSendNetworkFees": {
@@ -470,25 +394,9 @@
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
   },
-  "coreSwapsStatusFailed": "뚱 베어",
-  "@coreSwapsStatusFailed": {
-    "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "구매하기",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
   "transactionSwapInfoChainDelay": "온체인 스왑은 블록체인 확인 시간 때문에 완료까지 시간이 걸릴 수 있습니다.",
   "@transactionSwapInfoChainDelay": {
     "description": "Additional info about chain transfer delays"
-  },
-  "sellTitle": "비트코인",
-  "@sellTitle": {
-    "description": "AppBar title for sell screen"
-  },
-  "transactionListToday": "으로",
-  "@transactionListToday": {
-    "description": "Date label for today's transactions"
   },
   "transactionDetailLabelSwapStatus": "Swap 상태",
   "@transactionDetailLabelSwapStatus": {
@@ -526,10 +434,6 @@
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
   },
-  "transactionDetailLabelAddress": "이름 *",
-  "@transactionDetailLabelAddress": {
-    "description": "Label for address"
-  },
   "coreSwapsLnReceivePending": "스왑은 아직 초기화되지 않습니다.",
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
@@ -537,14 +441,6 @@
   "transactionDetailLabelPayjoinCreationTime": "Payjoin 생성 시간",
   "@transactionDetailLabelPayjoinCreationTime": {
     "description": "Label for payjoin creation time"
-  },
-  "coreSwapsStatusExpired": "구매하기",
-  "@coreSwapsStatusExpired": {
-    "description": "Display name for expired swap status"
-  },
-  "coreSwapsLnReceiveExpired": "구매하기.",
-  "@coreSwapsLnReceiveExpired": {
-    "description": "Status message for expired Lightning receive swap"
   },
   "transactionDetailLabelOrderNumber": "주문 번호",
   "transactionDetailLabelPaymentDescription": "결제 설명",
@@ -571,18 +467,6 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
-  "coreSwapsStatusCompleted": "지원하다",
-  "@coreSwapsStatusCompleted": {
-    "description": "Display name for completed swap status"
-  },
-  "coreWalletTransactionStatusConfirmed": "이름 *",
-  "@coreWalletTransactionStatusConfirmed": {
-    "description": "Display name for confirmed wallet transaction status"
-  },
   "transactionStatusSwapFailed": "스왑 실패",
   "@transactionStatusSwapFailed": {
     "description": "Status label for failed swaps"
@@ -599,10 +483,6 @@
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionFilterSend": "지원하다",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "Swap은 청구 될 준비가되어 있습니다.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
@@ -610,10 +490,6 @@
   "transactionDetailTitle": "거래내역",
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"
-  },
-  "transactionDetailLabelCompletedAt": "관련 기사",
-  "@transactionDetailLabelCompletedAt": {
-    "description": "Label for completion time"
   },
   "transactionDetailLabelSwapId": "스왑 ID",
   "@transactionDetailLabelSwapId": {
@@ -626,10 +502,6 @@
   "transactionNotesLabel": "거래 노트",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
-  },
-  "transactionDetailLabelRecipientAddress": "자주 묻는 질문",
-  "@transactionDetailLabelRecipientAddress": {
-    "description": "Label for recipient address"
   },
   "viewerTapToCopy": "복사하려면 탭하세요",
   "viewerViewInExplorer": "탐색기에서 보기",
@@ -672,10 +544,8 @@
   "txDetailsRefund": "환불",
   "txDetailsLightningReceive": "Lightning 받기",
   "txDetailsShare": "공유",
-  "txDetailsCopy": "관련 기사",
   "txDetailsSave": "저장",
   "txDetailsLoading": "불러오는 중",
-  "txDetailsLightningInvoice": "연락처",
   "txDetailsTotalFees": "총 수수료",
   "txDetailsStatusTitle": "거래 상태",
   "txDetailsDate": "날짜",

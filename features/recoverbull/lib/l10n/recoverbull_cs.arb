@@ -74,10 +74,6 @@
   "@recoverbullGoogleDriveDeleteVaultTitle": {
     "description": "Title for delete vault confirmation dialog"
   },
-  "recoverbullGoogleDriveCancelButton": "Hledat",
-  "@recoverbullGoogleDriveCancelButton": {
-    "description": "Cancel button text for delete confirmation dialog"
-  },
   "recoverbullSelectCustomLocationProvider": "Vlastní umístění",
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
@@ -180,10 +176,6 @@
     "description": "Success title after completing backup test"
   },
   "recoverbullSettingsEdit": "Upravit",
-  "recoverbullPIN": "ČEŠTINA",
-  "@recoverbullPIN": {
-    "description": "Label for PIN input type"
-  },
   "recoverbullSettingsUrlInvalid": "URL není platná",
   "recoverbullCheckingConnection": "Kontrola spojení pro obnoveníBull",
   "@recoverbullCheckingConnection": {
@@ -196,10 +188,6 @@
   "recoverbullGoBackEdit": "<< Přejděte zpět a upravte",
   "@recoverbullGoBackEdit": {
     "description": "Button text to return to previous screen for editing"
-  },
-  "recoverbullGoogleDriveExportButton": "Čeština",
-  "@recoverbullGoogleDriveExportButton": {
-    "description": "Export button text for vault backup"
   },
   "recoverbullSeeMoreVaults": "Zobrazit více klenbami",
   "@recoverbullSeeMoreVaults": {
@@ -260,10 +248,6 @@
   "recoverbullConnected": "Připojeno",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
-  },
-  "recoverbullGoogleDriveDeleteButton": "Čeština",
-  "@recoverbullGoogleDriveDeleteButton": {
-    "description": "Delete button text for vault backup"
   },
   "recoverbullVaultKey": "Vault klíč",
   "@recoverbullVaultKey": {
@@ -326,10 +310,6 @@
   "recoverbullConnecting": "Připojení",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
-  },
-  "recoverbullRetry": "Hledat",
-  "@recoverbullRetry": {
-    "description": "Button text to retry failed operation"
   },
   "recoverbullConnectingTor": "Připojení k Key Serveru přes Tor.\nTo může trvat až minutu.",
   "recoverbullErrorInvalidVaultFile": "Neplatný klenba soubor.",

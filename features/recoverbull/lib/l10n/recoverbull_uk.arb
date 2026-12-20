@@ -9,7 +9,6 @@
   "recoverbullPasswordTooShort": "Пароль має бути принаймні 6 символів",
   "recoverbullSecureBackup": "Забезпечити резервну копію",
   "backupWalletHowToDecideVaultCloudRecommendationText": "ви хочете переконатися, що ви ніколи не втратите доступ до файлу за замовчуванням, навіть якщо ви втратите ваші пристрої.",
-  "recoverbullPassword": "Логін",
   "recoverbullReenterRequired": "Завантажити {inputType}",
   "@recoverbullReenterRequired": {
     "placeholders": {
@@ -19,7 +18,6 @@
     }
   },
   "backupWalletHowToDecideVaultCustomRecommendationText": "ви впевнені, що ви не втратите файл за замовчуванням і він все ще буде доступний, якщо ви втратите свій телефон.",
-  "recoverbullSelectGoogleDrive": "Українська",
   "recoverbullEnterInput": "{inputType}",
   "@recoverbullEnterInput": {
     "placeholders": {
@@ -33,7 +31,6 @@
   "recoverbullSettingsKeyServerUrl": "URL сервера ключів",
   "recoverbullKeyServer": "Статус на сервери ",
   "recoverbullGoogleDriveDeleteVaultTitle": "Видалити Vault",
-  "recoverbullGoogleDriveCancelButton": "Зареєструватися",
   "recoverbullSelectCustomLocationProvider": "Місцезнаходження",
   "recoverbullFailed": "В'язниця",
   "recoverbullConnectionFailed": "Підключення не вдалося",
@@ -92,9 +89,7 @@
   "recoverbullServerCustomWarning": "Ви використовуєте власний сервер RecoverBull. Переконайтеся, що ви довіряєте цьому серверу.",
   "recoverbullTestRecovery": "Відновлення даних",
   "recoverbullServerUrlLabel": "URL сервера:",
-  "recoverbullTorNetwork": "Веб-сайт",
   "recoverbullSettingsTitle": "Налаштування RecoverBull",
-  "recoverbullRecoverBullServer": "Статус на сервери",
   "recoverbullTorOffline": "Схоже, інтернет-з'єднання відсутнє.",
   "recoverbullServerUsingDefault": "Використовується сервер за замовчуванням",
   "recoverbullTestBackupDescription": "Тепер перевірте вашу резервну копію, щоб переконатися, що все було зроблено належним чином.",
@@ -130,7 +125,6 @@
     }
   },
   "recoverbullSettingsUrlMustBeHttp": "URL має бути HTTP",
-  "recoverbullGotIt": "Про нас",
   "recoverbullPasswordTooCommon": "Цей пароль занадто поширений. Будь ласка, оберіть інший",
   "recoverbullServerTorNotice": "Ми підключимося до цього сервера через Tor",
   "backupWalletHowToDecideVaultCustomLocation": "Зручне розташування може бути набагато більш безпечною, в залежності від місця розташування, яку ви обираєте. Ви також повинні переконатися, що не втратити файл резервного копіювання або втратити пристрій, на якому зберігаються файли резервного копіювання.",
@@ -145,7 +139,6 @@
   "recoverbullSelectAppleIcloud": "Яблуко iCloud",
   "recoverbullServerUnreachableTorOk": "Tor працює, але сервер резервних копій не відповів. Одразу після першого запуску це може зайняти трохи часу.",
   "recoverbullConnecting": "Підключення",
-  "recoverbullRetry": "Птиця",
   "recoverbullConnectingTor": "Підключення до Key Server над Tor.\nЦе може прийняти до хвилини.",
   "recoverbullErrorInvalidVaultFile": "Недійсний файл схову.",
   "recoverbullUnexpectedError": "Несподівана помилка",

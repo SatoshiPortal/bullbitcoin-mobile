@@ -108,10 +108,6 @@
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
   },
-  "amountLabel": "$",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "receiveFeeExplanation": "Bu ücret gönderilen miktardan silinecektir",
   "@receiveFeeExplanation": {
     "description": "Explanation that fees are deducted from the sent amount"

@@ -9,7 +9,6 @@
     }
   },
   "systemLabelAutoSwap": "Auto Swap",
-  "systemLabelSwaps": "蒸汽",
   "systemLabelExchangeBuy": "1. 采购",
   "systemLabelExchangeSell": "Sell",
   "labelDeleteFailed": "不可删除“{label}”。 请再次审判.",

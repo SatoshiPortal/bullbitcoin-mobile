@@ -1,23 +1,7 @@
 {
-  "addressViewNoAddressesFound": "자주 묻는 질문",
-  "@addressViewNoAddressesFound": {
-    "description": "Empty state message when no addresses are available"
-  },
-  "okButton": "이름 *",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
-  },
   "addressViewBalance": "(주)",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddressesTitle": "이름 *",
-  "@addressViewAddressesTitle": {
-    "description": "Title for the addresses section in wallet options"
-  },
-  "addressCardUsedLabel": "제품 정보",
-  "@addressCardUsedLabel": {
-    "description": "Label indicating an address has been used"
   },
   "addressViewChangeAddressesComingSoon": "곧 업데이트",
   "@addressViewChangeAddressesComingSoon": {
@@ -26,10 +10,6 @@
   "addressCardBalanceLabel": "균형: ",
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
-  },
-  "addressCardUnusedLabel": "한국어",
-  "@addressCardUnusedLabel": {
-    "description": "Label indicating an address has not been used"
   },
   "addressCardIndexLabel": "색인: ",
   "@addressCardIndexLabel": {
@@ -42,10 +22,6 @@
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "addressViewReceiveType": "이름 *",
-  "@addressViewReceiveType": {
-    "description": "Address type label for external/receive addresses"
   },
   "addressViewChangeAddressesDescription": "표시 지갑 변경사항",
   "@addressViewChangeAddressesDescription": {
@@ -71,10 +47,6 @@
   "exchangeDcaAddressLabelLiquid": "액체 주소",
   "@exchangeDcaAddressLabelLiquid": {
     "description": "Label for Liquid address in DCA settings"
-  },
-  "exchangeDcaAddressLabelLightning": "연락처",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
   },
   "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요."
 }

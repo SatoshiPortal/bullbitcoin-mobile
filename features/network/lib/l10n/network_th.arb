@@ -177,14 +177,6 @@
   "@delete": {
     "description": "Generic delete button label"
   },
-  "mempoolSettingsDefaultServer": "เพิ่มเซิร์ฟเวอร์",
-  "@mempoolSettingsDefaultServer": {
-    "description": "Label for default mempool server section"
-  },
-  "electrumTestnet": "การทดสอบ",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
-  },
   "mempoolCustomServerAdd": "เพิ่มเซิร์ฟเวอร์ที่กําหนดเอง",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
@@ -254,10 +246,6 @@
   "electrumUnknownError": "ข้อผิดพลาดเกิดขึ้น",
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
-  },
-  "electrumDefaultServers": "เพิ่มเซิร์ฟเวอร์",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
   },
   "mempoolCustomServerUrlEmpty": "กรุณาป้อนเซิร์ฟเวอร์",
   "@mempoolCustomServerUrlEmpty": {

@@ -1,5 +1,4 @@
 {
-  "logSettingsLogsTitle": "Přihlášení",
   "logsViewerDeleteButton": "Smazat",
   "logsViewerShareButton": "Sdílet",
   "logsExportedMessage": "Záznamy byly úspěšně exportovány",
@@ -14,9 +13,6 @@
   "logsViewerCancelButton": "Zrušit",
   "logsShareOptionShare": "Sdílet",
   "logsShareOptionExport": "Exportovat",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
-  },
   "@copiedToClipboardMessage": {
     "description": "Snackbar confirmation message after copying to clipboard"
   },

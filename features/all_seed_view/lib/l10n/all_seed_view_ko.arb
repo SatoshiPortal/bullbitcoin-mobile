@@ -3,17 +3,9 @@
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
   },
-  "cancel": "이름 *",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "allSeedViewLoadingMessage": "이 장치에서 많은 씨앗이 있으면로드하는 동안이 걸릴 수 있습니다.",
   "@allSeedViewLoadingMessage": {
     "description": "Loading message shown while fetching seeds"
-  },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
@@ -52,10 +44,6 @@
   "allSeedViewDeleteWarningMessage": "씨앗을 삭제하는 것은 불가능한 행동입니다. 이 씨앗 또는 관련 지갑의 백업을 완전히 배수 한 경우에만 이것을하십시오.",
   "@allSeedViewDeleteWarningMessage": {
     "description": "Warning message about deleting a seed"
-  },
-  "delete": "기타 제품",
-  "@delete": {
-    "description": "Generic delete button label"
   },
   "allSeedViewErrorDelete": "시드를 삭제하지 못했습니다. 다시 시도해 주세요.",
   "@allSeedViewErrorDelete": {

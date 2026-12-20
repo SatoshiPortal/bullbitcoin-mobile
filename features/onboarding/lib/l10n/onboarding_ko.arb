@@ -4,10 +4,6 @@
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "onboardingRecover": "읽기",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
@@ -33,7 +29,6 @@
   "electrumMainnet": "메인넷",
   "electrumTestnet": "테스트넷",
   "networkFeatureUnavailable": "선택한 네트워크에서는 이 기능을 사용할 수 없습니다.",
-  "receiveLiquid": "제품정보",
   "walletDeletionErrorWalletNotFound": "삭제하려고 하는 지갑은 존재하지 않습니다.",
   "walletDetailsWalletFingerprintLabel": "지갑 지문",
   "walletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",

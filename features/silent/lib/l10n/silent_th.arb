@@ -12,10 +12,6 @@
   "@delete": {
     "description": "Generic delete button label"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "transactionListLoadingTransactions": "โหลดการทําธุรกรรม ...",
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"

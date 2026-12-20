@@ -40,11 +40,8 @@
       }
     }
   },
-  "ledgerVerifyTitle": "更正",
-  "seedsignerStep1": "页: 1",
   "ledgerProcessingSign": "签署交易",
   "jadeStep6": "   - 提高你的器具的亮度",
-  "ledgerVerifyButton": "更正",
   "kruxStep14": "土木板将请你扫描Krux的QR代码。 缩略语.",
   "passportStep12": "推土墙将请你扫描有关护照的QR代码。 缩略语.",
   "bitboxScreenEnterPasswordSubtext": "请进入您关于Bibox装置的密码,以便继续使用.",
@@ -127,7 +124,6 @@
   "kruxStep10": "一旦交易在Krux进口,审查目的地地址和数额.",
   "bitboxErrorHandshakeFailed": "未能建立安全的联系。 请再次审判.",
   "keystoneStep8": "一旦交易在贵金石进口,审查目的地地址和数额.",
-  "psbtFlowSpecterTitle": "专栏",
   "bitboxErrorDeviceNotFound": "BBox装置没有发现.",
   "ledgerScanningMessage": "寻找附近的液化装置......",
   "bitboxScreenNestedSegwitBip49": "Nest子(BIP49)",
@@ -241,7 +237,6 @@
     }
   },
   "passportStep4": "如果你遇到麻烦,就会:",
-  "bitboxActionVerifyAddressButton": "更正",
   "bitboxScreenTroubleshootingSubtitle": "首先,确保您的Box02型装置与您的USB港口连接。 如果您的装置仍然无法与器相连接,则试图:",
   "bitboxScreenAddressToVerify": "地址:",
   "bitboxErrorPermissionDenied": "要求允许使用USBox仪器.",
@@ -302,7 +297,6 @@
   "seedsignerStep4": "如果你遇到麻烦,就会:",
   "ledgerButtonTryAgain": "再次",
   "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
-  "bitboxScreenVerifyAddress": "更正",
   "bitboxScreenConnectDevice": "3. 连接比比奥人",
   "ledgerSignTitle": "交易",
   "psbtFlowSignViaNfc": "通过 NFC 签名",

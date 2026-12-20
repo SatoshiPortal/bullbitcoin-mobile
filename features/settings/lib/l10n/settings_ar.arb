@@ -226,10 +226,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "settingsSuperuserModeUnlockedMessage": "!",
-  "@settingsSuperuserModeUnlockedMessage": {
-    "description": "Message shown when superuser mode is enabled"
-  },
   "settingsScreenTitle": "الترتيبات",
   "@settingsScreenTitle": {
     "description": "The title of the settings screen"

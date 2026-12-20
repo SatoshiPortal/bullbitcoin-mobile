@@ -45,10 +45,6 @@
   "@allSeedViewIUnderstandButton": {
     "description": "Button label to acknowledge security warning"
   },
-  "allSeedViewDeleteWarningTitle": "!",
-  "@allSeedViewDeleteWarningTitle": {
-    "description": "Title for delete seed warning dialog"
-  },
   "allSeedViewDeleteWarningMessage": "إزالة البذور عمل لا رجعة فيه فقط أفعل هذا إذا كنت قد حصلت على دعم لهذه البذور أو المحافظ المرتبطة بها تم صرفها بالكامل.",
   "@allSeedViewDeleteWarningMessage": {
     "description": "Warning message about deleting a seed"

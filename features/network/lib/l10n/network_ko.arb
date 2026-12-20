@@ -20,10 +20,6 @@
   "@electrumTitle": {
     "description": "AppBar title for Electrum settings screen"
   },
-  "save": "제품 정보",
-  "@save": {
-    "description": "Generic save button label"
-  },
   "electrumTimeoutWarning": "타임 아웃 ({timeoutValue} 초)은 권장 값 ({recommended} 초)보다 낮습니다.",
   "@electrumTimeoutWarning": {
     "description": "Warning message when timeout is too low for the configured Stop Gap",
@@ -36,25 +32,13 @@
       }
     }
   },
-  "electrumNetworkLiquid": "제품정보",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
-  },
   "electrumEmptyFieldError": "이 분야는 비어있을 수 없습니다",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
   },
-  "electrumServerOnline": "- 한국어",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
-  },
   "torSettingsStatusConnected": "Tor가 준비되었습니다",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
-  },
-  "statusCheckUnknown": "이름 *",
-  "@statusCheckUnknown": {
-    "description": "Status text when service status is unknown"
   },
   "mempoolCustomServerBottomSheetDescription": "사용자 정의 mempool 서버의 URL을 입력하십시오. 서버는 저장하기 전에 유효합니다.",
   "@mempoolCustomServerBottomSheetDescription": {
@@ -101,10 +85,6 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "지원하다",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
   "electrumStopGapNegativeError": "Gap를 멈추지 않을 수 없습니다",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
@@ -117,17 +97,9 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "electrumCancel": "이름 *",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
   "mempoolCustomServerDeleteTitle": "사용자 정의 서버 삭제?",
   "@mempoolCustomServerDeleteTitle": {
     "description": "Title for delete custom server confirmation dialog"
-  },
-  "electrumStopGap": "공지사항",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
   },
   "electrumServerOffline": "옵션 정보",
   "@electrumServerOffline": {
@@ -173,10 +145,6 @@
       }
     }
   },
-  "delete": "기타 제품",
-  "@delete": {
-    "description": "Generic delete button label"
-  },
   "mempoolSettingsDefaultServer": "기본 서버",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
@@ -189,25 +157,9 @@
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
   },
-  "statusCheckOnline": "- 한국어",
-  "@statusCheckOnline": {
-    "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "뚱 베어",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
-  "electrumServerNotUsed": "이름 *",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
   "electrumRetryCountEmptyError": "Retry Count는 비어있을 수 없습니다",
   "@electrumRetryCountEmptyError": {
     "description": "Validation error for empty Retry Count field"
-  },
-  "torSettingsDescConnecting": "회사연혁 Tor 연결",
-  "@torSettingsDescConnecting": {
-    "description": "Description when Tor is connecting"
   },
   "torSettingsPortValidationInvalid": "유효한 번호를 입력하세요",
   "@torSettingsPortValidationInvalid": {
@@ -216,10 +168,6 @@
   "electrumDeleteFailedError": "사용자 정의 서버 삭제 실패",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
-  },
-  "electrumDeleteServerTitle": "사용자 정의 서버",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
   },
   "torSettingsSaveButton": "저장",
   "@torSettingsSaveButton": {
@@ -267,10 +215,6 @@
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
   },
-  "cancel": "이름 *",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "electrumDefaultServersInfo": "개인 정보를 보호하려면, 기본 서버는 사용자 지정 서버가 구성될 때 사용되지 않습니다.",
   "@electrumDefaultServersInfo": {
     "description": "Info message explaining default servers behavior"
@@ -307,10 +251,6 @@
   "@electrumDeletePrivacyNotice": {
     "description": "Privacy notice shown when deleting last custom server"
   },
-  "electrumDelete": "기타 제품",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
   "statusCheckTitle": "상태",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -318,10 +258,6 @@
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "electrumNetworkBitcoin": "비트 코인",
   "@electrumNetworkBitcoin": {
