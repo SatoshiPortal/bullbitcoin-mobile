@@ -512,8 +512,6 @@ class Logger {
     );
   }
 
-  /// Logs internal logger failures without calling severe() (which would
-  /// risk recursion if the logger itself is broken).
   /// An error reduced to safe metadata for diagnostics: its type, plus the OS
   /// error code for a [FileSystemException]. Never the message or the path,
   /// which can quote the log directory or the failing payload.
@@ -523,6 +521,8 @@ class Logger {
     _ => error.runtimeType.toString(),
   };
 
+  /// Logs internal logger failures without calling severe() (which would
+  /// risk recursion if the logger itself is broken).
   void _reportLoggerFailure(String context, Object error) {
     final safe = _describeError(error);
     if (_handlingLoggerFailure) {
