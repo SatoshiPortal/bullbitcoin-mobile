@@ -42,10 +42,6 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
-      refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy
-          ? null
-          : () => _indicator.currentState?.requestRefresh(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,

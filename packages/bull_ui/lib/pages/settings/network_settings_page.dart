@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'settings_list_page.dart';
 
 /// Shared chrome for the Electrum and Mempool server lists and service status:
-/// the Field Manual top bar with a refresh action and, while [busy], a 3 px
-/// progress line on its bottom edge.
+/// the Field Manual top bar with pull-to-refresh scope and, while [busy], a
+/// small [BullLoader] on its bottom edge.
 class NetworkSettingsPage extends StatelessWidget {
   final String title;
-  final String refreshLabel;
-  final VoidCallback? onRefresh;
   final bool? busy;
   final Widget body;
   final Widget? bottom;
@@ -19,8 +17,6 @@ class NetworkSettingsPage extends StatelessWidget {
   const NetworkSettingsPage({
     super.key,
     required this.title,
-    required this.refreshLabel,
-    required this.onRefresh,
     required this.body,
     this.busy,
     this.bottom,
@@ -42,8 +38,6 @@ class NetworkSettingsPage extends StatelessWidget {
 
 class _NetworkSettingsBar extends StatelessWidget
     implements PreferredSizeWidget {
-  static const double _progressHeight = 3;
-
   final SettingsPageBar bar;
   final bool? busy;
 
@@ -55,19 +49,15 @@ class _NetworkSettingsBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     if (busy != true) return bar;
-    // The line lies over the bar's bottom gap: the body keeps its place and a
-    // pull-to-refresh line lands on the same edge.
     return Stack(
       fit: StackFit.expand,
       children: [
         bar,
-        Align(
+        const Align(
           alignment: Alignment.bottomCenter,
-          child: BullFadingLinearProgress(
-            height: _progressHeight,
-            trigger: true,
-            backgroundColor: context.bull.surface,
-            foregroundColor: context.bull.primary,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: BullSpacing.xxs),
+            child: BullLoader.small(),
           ),
         ),
       ],
@@ -187,38 +177,17 @@ class ServiceStatusRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
-      child: Row(
-        children: [
-          BullStatusDot(
-            tone: switch (indicator) {
-              ServiceIndicator.online => BullStatusTone.success,
-              ServiceIndicator.offline => BullStatusTone.error,
-              ServiceIndicator.muted => BullStatusTone.neutral,
-            },
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: BullText(
-              label,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              color: context.bull.text,
-            ),
-          ),
-          const SizedBox(width: 12),
-          BullText(
-            status,
-            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-            color: context.bull.textMuted,
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => BullListRow(
+    leading: BullStatusDot(
+      tone: switch (indicator) {
+        ServiceIndicator.online => BullStatusTone.success,
+        ServiceIndicator.offline => BullStatusTone.error,
+        ServiceIndicator.muted => BullStatusTone.neutral,
+      },
     ),
+    title: label,
+    value: status,
+    density: BullListRowDensity.compact,
   );
 }
 

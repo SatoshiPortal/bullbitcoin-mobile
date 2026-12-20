@@ -44,7 +44,7 @@ class NetworkOnionHint extends StatelessWidget {
       BullListGroup(
         children: [
           BullListRow(
-            leading: BullIcon(Icons.vpn_lock, color: context.bull.text),
+            leading: BullIcon(BullIcons.vpnLock, color: context.bull.text),
             title: title,
             onTap: onOpenTor,
           ),

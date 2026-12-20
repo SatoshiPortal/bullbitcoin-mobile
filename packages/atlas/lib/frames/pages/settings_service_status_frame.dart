@@ -27,8 +27,6 @@ class _SettingsServiceStatusFrameState
     builder: (context) => StatefulBuilder(
       builder: (context, setPageState) => NetworkSettingsPage(
         title: 'Status',
-        refreshLabel: 'Refresh service status',
-        onRefresh: () => indicator.currentState?.requestRefresh(),
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         body: ServiceStatusBody(
           indicatorKey: indicator,
