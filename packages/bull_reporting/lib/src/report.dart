@@ -199,7 +199,16 @@ class Report {
     options.beforeSend = (event, hint) {
       if (!Report.consent) return null;
 
-      event.exceptions?.forEach((e) => e.value = null);
+      // The Flutter SDK's platform-exception processor copies
+      // `PlatformException.message` into `mechanism.data` before this runs.
+      // Keep the code, drop the free text.
+      event.exceptions?.forEach((e) {
+        e.value = null;
+        final mechanism = e.mechanism;
+        if (mechanism != null && mechanism.data.containsKey('message')) {
+          mechanism.data = {...mechanism.data}..remove('message');
+        }
+      });
       // Keep only the install UUID we set ourselves; drop anything else
       // (ip_address, username, geo, …) that could appear on `event.user`.
       final uid = event.user?.id;

@@ -42,6 +42,39 @@ void main() {
   );
 
   test(
+    'beforeSend drops exception text and platform exception messages',
+    () async {
+      final options = SentryFlutterOptions();
+      Report.configureSentryOptions(
+        options,
+        dsn: 'https://public@example.invalid/1',
+      );
+      Report.consent = true;
+      addTearDown(() => Report.consent = false);
+      final event = SentryEvent(
+        exceptions: [
+          SentryException(
+            type: 'PlatformException',
+            value: 'sentinel-value',
+            mechanism: Mechanism(
+              type: 'platformException',
+              data: {'code': 'ERR', 'message': 'sentinel-message'},
+            ),
+          ),
+        ],
+      );
+
+      final sent = await options.beforeSend?.call(event, Hint());
+
+      final exception = sent?.exceptions?.single;
+      expect(exception?.value, isNull);
+      expect(exception?.mechanism?.data, isNot(contains('message')));
+      expect(exception?.mechanism?.data['code'], 'ERR');
+      expect(sent?.toJson().toString(), isNot(contains('sentinel')));
+    },
+  );
+
+  test(
     'refresh updates the live gate without accessing the boot mirror',
     () async {
       Report.consent = true;
