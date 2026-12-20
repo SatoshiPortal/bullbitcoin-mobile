@@ -166,9 +166,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
   }
 
-  Future<void> toggleTestnetMode(bool active) =>
-      selectNetwork(active ? Environment.testnet : Environment.mainnet);
-
   Future<void> selectNetwork(Environment environment) async {
     final result = await _setEnvironmentUsecase.execute(environment);
     if (result case Err(:final failure)) {

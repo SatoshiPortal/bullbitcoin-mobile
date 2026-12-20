@@ -103,13 +103,6 @@ class Settings {
     await cubit.toggleHideAmounts(!(settings.hideAmounts ?? true));
   }
 
-  static Future<void> setAmountsHidden(BuildContext context, bool hide) async {
-    final cubit = context.read<SettingsCubit>();
-    final settings = cubit.state.storedSettings;
-    if (settings == null) return;
-    await cubit.toggleHideAmounts(hide);
-  }
-
   static Future<void> changeDisplayCurrency(
     BuildContext context,
     String currencyCode,
@@ -121,7 +114,6 @@ class Settings {
   }) => _AmountPreferencesBinder(navigatorKey: navigatorKey, child: child);
 
   final SetPayjoinEnabledUsecase _setPayjoinEnabledUsecase;
-  final WatchPayjoinPolicyUsecase _watchPayjoinPolicyUsecase;
   final SettingsCubit Function() _createCubit;
   final BackgroundPreferencesUsecase _backgroundPreferences;
   final SetEnvironmentUsecase _setEnvironment;
@@ -135,7 +127,6 @@ class Settings {
 
   Settings._(
     this._setPayjoinEnabledUsecase,
-    this._watchPayjoinPolicyUsecase,
     this._createCubit,
     this._backgroundPreferences,
     this._setEnvironment,
@@ -180,7 +171,6 @@ class Settings {
     final setSuperuser = SetIsSuperuserUsecase(settingsRepository: preferences);
     return Settings._(
       setPayjoinEnabled,
-      watchPayjoinPolicy,
       () => SettingsCubit(
         loadPreferencesUsecase: LoadSettingsUsecase(preferences),
         setEnvironmentUsecase: setEnvironment,
@@ -329,9 +319,6 @@ class Settings {
         builder: builder,
       );
 
-  static Language? languageOf(BuildContext context) =>
-      context.select((SettingsCubit cubit) => cubit.state.language);
-
   static Future<void> changeLanguage(BuildContext context, Language language) =>
       context.read<SettingsCubit>().changeLanguage(language);
 
@@ -409,22 +396,4 @@ class Settings {
     enabled,
     requestConsent: requestConsent,
   );
-
-  Stream<({bool receiveEnabled, int minimumAmountSat})>
-  watchPayjoinReceivePolicy() {
-    return _watchPayjoinPolicyUsecase.execute().map(
-      (policy) => (
-        receiveEnabled: policy.receiveEnabled,
-        minimumAmountSat: policy.minimumAmount.value.toInt(),
-      ),
-    );
-  }
-
-  Stream<int> watchPayjoinMinAmount() => watchPayjoinReceivePolicy()
-      .map((policy) => policy.minimumAmountSat)
-      .distinct();
-
-  Stream<bool> watchPayjoinReceiveEnabled() => watchPayjoinReceivePolicy()
-      .map((policy) => policy.receiveEnabled)
-      .distinct();
 }
