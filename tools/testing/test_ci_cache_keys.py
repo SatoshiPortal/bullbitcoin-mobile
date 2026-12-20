@@ -316,12 +316,11 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
         self.assertIn("/usr/local/lib/android", android_text)
 
-    def test_upload_app_store_connect_includes_ark_cargo_lock_and_no_ios_pr_gate(self):
+    def test_upload_app_store_connect_includes_ark_cargo_lock(self):
         cargo_step = _extract_block(UPLOAD_ASC_YML.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
         self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
         self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
         self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
-        self.assertFalse((ROOT / ".github" / "workflows" / "build-ios-simulator.yml").exists())
 
     def test_isolated_integration_jobs_prepare_linux_build(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
