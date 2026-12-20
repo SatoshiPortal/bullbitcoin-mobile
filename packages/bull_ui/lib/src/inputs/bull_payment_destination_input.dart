@@ -1,5 +1,6 @@
 import '../buttons/bull_field_action.dart';
 import '../buttons/bull_inline_buttons.dart';
+import '../layout/bull_attached_card.dart';
 import '../theme/bull_icon.dart';
 
 import 'package:bull_ui/src/buttons/bull_button.dart';
@@ -17,6 +18,8 @@ class BullPaymentDestinationInput extends StatefulWidget {
     required this.onChanged,
     this.onCommitted,
     this.label,
+    this.inlineLabel,
+    this.attachTop = false,
     required this.hint,
     required this.pasteLabel,
     required this.scanLabel,
@@ -32,7 +35,8 @@ class BullPaymentDestinationInput extends StatefulWidget {
     this.removeLabel,
     this.keyboardType = TextInputType.text,
     this.enabled = true,
-  }) : assert(onRemove == null || removeLabel != null);
+  }) : assert(onRemove == null || removeLabel != null),
+       assert(label == null || inlineLabel == null);
 
   final String value;
   final ValueChanged<String> onChanged;
@@ -43,6 +47,14 @@ class BullPaymentDestinationInput extends StatefulWidget {
   /// still report at once.
   final ValueChanged<String>? onCommitted;
   final String? label;
+
+  /// Optional short direction label (e.g. `To`) rendered uppercase inside the
+  /// field on the leading edge, matching [BullTransferPairCard].
+  final String? inlineLabel;
+
+  /// Connects cleanly under a top-attached card (such as [BullTransferPairCard]
+  /// with `attachBottom: true`) using a top hairline and bottom-only corners.
+  final bool attachTop;
   final String hint;
   final String pasteLabel;
   final String scanLabel;
@@ -196,82 +208,77 @@ class _BullPaymentDestinationInputState
     final messageStyle = context.bullType.label.copyWith(
       fontWeight: FontWeight.w400,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.label != null || widget.onRemove != null) ...[
-          Row(
-            children: [
-              Expanded(
-                child: ExcludeSemantics(
-                  excluding: !valid,
-                  child: Text(
-                    widget.label ?? '',
-                    style: context.bullType.body.copyWith(color: colors.text),
+    final prefixLabel = widget.inlineLabel;
+    final borderColor = error == null ? colors.border : colors.error;
+    final prefixWidth = MediaQuery.textScalerOf(context)
+        .scale(BullAttachedCard.directionLabelWidth);
+    final leadingPrefix = prefixLabel == null
+        ? null
+        : Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+            child: SizedBox(
+              width: prefixWidth,
+              child: ExcludeSemantics(
+                excluding: !valid,
+                child: Text(
+                  prefixLabel.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.bullType.sectionLabel.copyWith(
+                    color: colors.textMuted,
                   ),
                 ),
               ),
-              if (widget.onRemove != null)
-                BullFieldAction(
-                  label: widget.removeLabel ?? widget.clearLabel,
-                  onPressed: widget.enabled ? widget.onRemove : null,
-                  icon: Icons.close,
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-        ],
-        Container(
-          height: 56,
-          decoration: BoxDecoration(
-            // Fields share the card white (prototype `.field`).
-            color: colors.cardBackground,
-            borderRadius: BorderRadius.circular(context.bullShapes.input),
-            border: Border.all(
-              color: error == null ? colors.border : colors.error,
             ),
-          ),
-          child: valid
-              ? Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            DefaultTextStyle(
-                              style: context.bullType.body.copyWith(
-                                color: colors.text,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              child: IgnorePointer(
-                                ignoring: !widget.enabled,
-                                child: widget.validAddress ?? const SizedBox(),
-                              ),
-                            ),
-                            if (widget.kind case final kind?)
-                              Text(
-                                kind,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: messageStyle.copyWith(
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                          ],
+          );
+    final fieldBody = valid
+        ? Row(
+            children: [
+              ?leadingPrefix,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: leadingPrefix == null ? 16 : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      DefaultTextStyle(
+                        style: context.bullType.body.copyWith(
+                          color: colors.text,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        child: IgnorePointer(
+                          ignoring: !widget.enabled,
+                          child: widget.validAddress ?? const SizedBox(),
                         ),
                       ),
-                    ),
-                    _clearButton(context),
-                    const SizedBox(width: 4),
-                  ],
-                )
-              : Semantics(
-                  label: widget.label ?? widget.hint,
-                  hint: widget.label == null || widget.label == widget.hint
+                      if (widget.kind case final kind?)
+                        Text(
+                          kind,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: messageStyle.copyWith(color: colors.textMuted),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              _clearButton(context),
+              const SizedBox(width: 4),
+            ],
+          )
+        : Row(
+            children: [
+              ?leadingPrefix,
+              Expanded(
+                child: Semantics(
+                  label: widget.label ?? prefixLabel ?? widget.hint,
+                  hint:
+                      (widget.label ?? prefixLabel) == null ||
+                          (widget.label ?? prefixLabel) == widget.hint
                       ? null
                       : widget.hint,
                   child: TextField(
@@ -296,6 +303,8 @@ class _BullPaymentDestinationInputState
                       hint: ExcludeSemantics(
                         child: Text(
                           widget.hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: context.bullType.body.copyWith(
                             color: colors.textMuted,
                           ),
@@ -304,19 +313,74 @@ class _BullPaymentDestinationInputState
                       suffixIcon: _controller.text.isEmpty
                           ? null
                           : Padding(
-                              padding: const EdgeInsets.only(right: 4),
+                              padding: const EdgeInsetsDirectional.only(end: 4),
                               child: _clearButton(context),
                             ),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
+                      contentPadding: EdgeInsetsDirectional.fromSTEB(
+                        leadingPrefix == null ? 16 : 0,
+                        16,
+                        16,
+                        16,
                       ),
                       isDense: true,
                     ),
                   ),
                 ),
-        ),
+              ),
+            ],
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if ((widget.label != null && prefixLabel == null) ||
+            widget.onRemove != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: ExcludeSemantics(
+                  excluding: !valid,
+                  child: Text(
+                    widget.label ?? '',
+                    style: context.bullType.body.copyWith(color: colors.text),
+                  ),
+                ),
+              ),
+              if (widget.onRemove != null)
+                BullFieldAction(
+                  label: widget.removeLabel ?? widget.clearLabel,
+                  onPressed: widget.enabled ? widget.onRemove : null,
+                  icon: Icons.close,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.attachTop)
+          BullAttachedCard(
+            backgroundColor: colors.cardBackground,
+            borderColor: borderColor,
+            topHairlineColor: error == null
+                ? colors.outlineVariant
+                : colors.error,
+            radius: context.bullShapes.input,
+            attachTop: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 62),
+              child: fieldBody,
+            ),
+          )
+        else
+          Container(
+            height: 56,
+            decoration: BoxDecoration(
+              // Fields share the card white (prototype `.field`).
+              color: colors.cardBackground,
+              borderRadius: BorderRadius.circular(context.bullShapes.input),
+              border: Border.all(color: borderColor),
+            ),
+            child: fieldBody,
+          ),
         if (error case final error?) ...[
           const SizedBox(height: 8),
           Text(error, style: messageStyle.copyWith(color: colors.error)),

@@ -286,6 +286,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
       !_showMax && !_composing && (_raw.isEmpty || _sats != null);
   bool get _canRecoverBitcoin => !_composing && _missingPrice;
   bool get _missingPrice => _fiatCurrency != null && _price?.hasPrice != true;
+  bool get _priceLoading => _missingPrice && _price?.loading == true;
   String get _shown => _display.text.isNotEmpty
       ? _display.text
       : _showMax && (widget.maxLoading || widget.maxAmountSat == null)
@@ -913,7 +914,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
   Widget build(BuildContext context) {
     final l10n = BullUiLocalizations.of(context);
     final equivalent = _equivalent;
-    final error = _missingPrice ? l10n.amountPriceUnavailable : widget.error;
+    final error = _missingPrice && !_priceLoading
+        ? l10n.amountPriceUnavailable
+        : widget.error;
     final amount = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
