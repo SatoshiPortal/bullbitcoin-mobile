@@ -422,7 +422,7 @@
   "@transactionSwapInfoRefundableSwap": {
     "description": "Additional info for refundable swaps"
   },
-  "transactionDetailLabelAddressNotes": "ที่อยู่",
+  "transactionDetailLabelAddressNotes": "หมายเหตุที่อยู่",
   "@transactionDetailLabelAddressNotes": {
     "description": "Label for address notes"
   },
