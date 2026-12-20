@@ -53,7 +53,7 @@ class AddRecipientUsecase {
     } on Object catch (e, st) {
       log.warning(
         'Recipient details rejected by the domain',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
       return const Err(RecipientsSaveFailure());

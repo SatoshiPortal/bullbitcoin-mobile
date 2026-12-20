@@ -28,10 +28,10 @@ class AttachmentPickerRepositoryImpl implements AttachmentPickerRepository {
     } catch (e, st) {
       log.warning(
         'Failed to pick support chat attachments',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
-      return Err(PickFilesFailure('$e'));
+      return Err(PickFilesFailure('${e.runtimeType}'));
     }
   }
 
