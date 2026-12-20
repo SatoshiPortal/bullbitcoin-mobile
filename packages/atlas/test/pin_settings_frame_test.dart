@@ -48,7 +48,7 @@ void main() {
         GoRouter.of(tester.element(find.byType(PinSettingsPage))),
         same(router),
       );
-      await tap('Create PIN');
+      await tap('CREATE PIN');
       expect(find.text('Create new pin'), findsOneWidget);
       expect(
         find.descendant(
@@ -79,7 +79,7 @@ void main() {
         await tester.tapAt(position);
         await tester.pumpAndSettle();
       }
-      await tap('Continue');
+      await tap('CONTINUE');
       expect(find.text('Confirm new pin'), findsOneWidget);
       expect(
         find.descendant(
@@ -95,7 +95,7 @@ void main() {
         await tester.tapAt(position);
         await tester.pumpAndSettle();
       }
-      await tap('Confirm');
+      await tap('CONFIRM');
       expect(location(), AtlasLink.locationOf('settings-app'));
       expect(find.byType(SettingsListPage), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));

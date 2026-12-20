@@ -752,9 +752,9 @@ void main() {
   const backupToolFixtures = {
     'backup-settings': 'MONEY BACKUP',
     'backup-encrypted-vault': 'Create Vault',
-    'backup-seed-viewer': 'Show Seeds',
+    'backup-seed-viewer': 'SHOW SEEDS',
     'backup-physical-test': 'Store it somewhere safe.',
-    'tools-bip85': 'Next HEX',
+    'tools-bip85': 'NEXT HEX',
     'tools-fee-source': 'Mempool',
     'tools-labels': 'Import labels',
     'tools-map': 'Search places',
@@ -3185,7 +3185,7 @@ void main() {
       await tester.tap(find.text(digit));
       await tester.pump();
     }
-    await tester.tap(find.text('Unlock'));
+    await tester.tap(find.text('UNLOCK'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
