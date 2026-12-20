@@ -395,7 +395,7 @@ class GetTransactionsUsecase {
     } catch (e, stackTrace) {
       log.severe(
         message: 'Failed to fetch transactions',
-        error: e.runtimeType,
+        error: e,
         trace: stackTrace,
       );
       // Returned, never thrown: both callers switch on the result and have no

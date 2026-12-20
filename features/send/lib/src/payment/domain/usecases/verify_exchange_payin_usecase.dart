@@ -46,7 +46,7 @@ class VerifyExchangePayinUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to verify Exchange payin',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(

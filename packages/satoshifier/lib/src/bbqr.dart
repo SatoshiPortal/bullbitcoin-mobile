@@ -39,7 +39,7 @@ class Bbqr {
       } catch (e, st) {
         log.severe(
           message: 'Failed to decode the scanned transaction',
-          error: e.runtimeType,
+          error: e,
           trace: st,
         );
         return (null, this);

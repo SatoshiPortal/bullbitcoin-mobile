@@ -109,7 +109,7 @@ class CreateSendSwapUsecase {
     } catch (error, st) {
       log.severe(
         message: 'Failed to create the send swap',
-        error: error.runtimeType,
+        error: error,
         trace: st,
       );
       return Err(SendSwapCreationFailure(error.runtimeType.toString()));

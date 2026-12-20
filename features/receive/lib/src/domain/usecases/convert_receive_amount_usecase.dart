@@ -42,7 +42,7 @@ class ConvertReceiveAmountUsecase {
       // to log, the diagnostic must still exist.
       log.severe(
         message: 'Failed to read the settings for the receive price',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(ReceiveUnexpectedFailure(e.toString()));

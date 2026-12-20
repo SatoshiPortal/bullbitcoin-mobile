@@ -5,10 +5,20 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+final class _LeakyError implements Exception {
+  final String text;
+
+  _LeakyError(this.text);
+
+  @override
+  String toString() => 'LeakyError: $text';
+}
+
 final class _Reporter implements LoggerReporter {
   final List<String> calls = [];
   final List<String?> errorMessages = [];
   final List<Object> exceptions = [];
+  final List<Object?> shoutExceptions = [];
   final Completer<void> shoutCompletion = Completer<void>();
 
   @override
@@ -31,6 +41,7 @@ final class _Reporter implements LoggerReporter {
     ReportCategory? category,
   }) async {
     calls.add('shout:$message');
+    shoutExceptions.add(exception);
     await shoutCompletion.future;
   }
 }
@@ -255,9 +266,7 @@ void main() {
           .map((line) => line.split('\t'))
           .toList();
       expect(rows.single[2], 'StateError');
-      // Known limit: the error column still holds the raw error text. Call
-      // sites pass `error: e.runtimeType`; the logger does not rewrite it.
-      expect(rows.single[3], contains('sentinel-no-message'));
+      expect(rows.single[3], 'StateError');
       expect(reporter.errorMessages, [null]);
       expect(reporter.exceptions.single, same(error));
     },
@@ -294,8 +303,78 @@ void main() {
         .map((line) => line.split('\t'))
         .toList();
     expect(rows.single[2], 'StateError');
-    // Same known limit as the normal branch: the error column is untouched.
-    expect(rows.single[3], contains('sentinel-no-message'));
+    expect(rows.single[3], 'StateError');
+  });
+
+  test('severe and shout persist only the error type, reporter gets the '
+      'original object', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-safe-');
+    addTearDown(() async {
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    final reporter = _Reporter();
+    reporter.shoutCompletion.complete();
+    log = Logger.replace(directory: directory, reporter: reporter);
+
+    final error = _LeakyError('sentinel-leak');
+    log.severe(message: 'safe-severe', error: error, trace: StackTrace.current);
+    await log.shout(message: 'safe-shout', error: error);
+    log.severe(
+      message: 'safe-string',
+      error: 'code=7',
+      trace: StackTrace.current,
+    );
+    log.severe(
+      message: 'safe-type',
+      error: FormatException,
+      trace: StackTrace.current,
+    );
+
+    final rows = (await log.readLogs())
+        .map((line) => line.split('\t'))
+        .where((row) => row[2].startsWith('safe-'))
+        .toList();
+    expect(rows.map((row) => row[3]), [
+      '_LeakyError',
+      '_LeakyError',
+      'code=7',
+      'FormatException',
+    ]);
+    for (final row in rows) {
+      expect(row.join('\t'), isNot(contains('sentinel-leak')));
+    }
+    expect(reporter.exceptions.first, same(error));
+    expect(reporter.shoutExceptions.single, same(error));
+  });
+
+  test('reentrant severe and shout persist only the error type', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-re-safe-');
+    final previousDebugPrint = debugPrint;
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory, reporter: _Reporter());
+    var reentered = false;
+    debugPrint = (message, {wrapWidth}) {
+      if (reentered || message?.contains('reentrant-trigger') != true) return;
+      reentered = true;
+      final error = _LeakyError('sentinel-leak');
+      log.severe(message: 're-severe', error: error, trace: StackTrace.current);
+      unawaited(log.shout(message: 're-shout', error: error));
+    };
+
+    log.info('reentrant-trigger');
+    await Future<void>.delayed(Duration.zero);
+
+    final rows = (await log.readLogs()).map((l) => l.split('\t')).toList();
+    expect(rows.map((row) => row[3]), ['_LeakyError', '_LeakyError']);
+    expect(
+      rows.map((row) => row.join()).join(),
+      isNot(contains('sentinel-leak')),
+    );
   });
 
   test('internal logger failures emit only the error type and errno', () async {

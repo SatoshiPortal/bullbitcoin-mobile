@@ -28,7 +28,7 @@ class GetSendExchangeRateUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to read the settings for the send price',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(SendUnexpectedFailure('${e.runtimeType}'));

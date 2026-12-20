@@ -380,7 +380,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
           for (final rejected in value.rejected) {
             log.severe(
               message: 'Error parsing order element',
-              error: rejected.runtimeType.toString(),
+              error: rejected,
               trace: StackTrace.current,
             );
           }
