@@ -68,14 +68,14 @@ void main() {
     expect(find.text('Start typing'), findsOneWidget);
     await tester.enterText(find.byKey(_searchField), 'anonymous');
     await tester.pump();
-    expect(find.text('Settings → Network → Tor'), findsOneWidget);
+    expect(find.text('Settings › Network › Tor'), findsOneWidget);
     await tester.tap(find.text('Tor'));
     await tester.pumpAndSettle();
     expect(find.text('Tor destination'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Settings → Network → Tor'), findsOneWidget);
+    expect(find.text('Settings › Network › Tor'), findsOneWidget);
     expect(find.text('anonymous'), findsOneWidget);
   });
 

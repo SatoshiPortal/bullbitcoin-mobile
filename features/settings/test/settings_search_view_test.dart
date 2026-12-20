@@ -75,7 +75,7 @@ void main() {
     await tester.pump();
     expect(find.text('Tor Settings'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Clear'));
+    await tester.tap(find.byTooltip('Clear text'));
     await tester.pump();
 
     expect(find.text('Tor Settings'), findsNothing);
@@ -92,7 +92,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.bySemanticsLabel('Clear'), findsNothing);
+    expect(find.byTooltip('Clear text'), findsNothing);
 
     await tester.enterText(
       find.byKey(const Key('settings-search-field')),
@@ -100,7 +100,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+    expect(find.byTooltip('Clear text'), findsOneWidget);
   });
 
   testWidgets('a result opens over the search, which back returns to', (
