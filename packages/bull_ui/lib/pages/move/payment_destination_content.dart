@@ -46,7 +46,11 @@ class PaymentDestinationContent extends StatelessWidget {
   Widget build(BuildContext context) => BullPaymentDestinationInput(
     value: value,
     label: label,
-    inlineLabel: inlineLabel,
+    inlineLabel:
+        inlineLabel ??
+        (attachTop && label == null
+            ? BullUiLocalizations.of(context).sendTo
+            : null),
     attachTop: attachTop,
     hint: hint,
     enabled: enabled,

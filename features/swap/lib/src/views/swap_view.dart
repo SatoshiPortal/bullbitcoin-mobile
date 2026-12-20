@@ -87,16 +87,15 @@ class SwapPageState extends State<SwapView> {
         initializing: state.isStarting,
         loading: state.isCreatingSwap,
         transferMode: (
-          internalLabel: copy.swapSegmentInternal,
-          externalLabel: copy.swapSegmentExternal,
           value: state.sendToExternal,
           onChanged: (value) =>
               bloc.add(TransferEvent.sendToExternalToggled(value)),
         ),
-        wallets: const SwapWalletPair(),
-        externalDestination: state.sendToExternal
-            ? const SwapExternalAddressInput()
-            : null,
+        wallets: SwapWalletPair(
+          externalDestination: state.sendToExternal
+              ? const SwapExternalAddressInput()
+              : null,
+        ),
         amount: SwapAmountInput(
           amountController: _amountController,
           focusNode: _amountNode,

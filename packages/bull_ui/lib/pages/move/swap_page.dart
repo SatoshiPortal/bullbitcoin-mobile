@@ -55,15 +55,8 @@ class SwapPage extends StatelessWidget {
   final bool initializing;
   final bool loading;
   final GlobalKey<FormState>? formKey;
-  final ({
-    String internalLabel,
-    String externalLabel,
-    bool value,
-    ValueChanged<bool>? onChanged,
-  })
-  transferMode;
+  final ({bool value, ValueChanged<bool>? onChanged}) transferMode;
   final Widget wallets;
-  final Widget? externalDestination;
   final Widget amount;
   final Widget balance;
   final Widget? consolidation;
@@ -83,7 +76,6 @@ class SwapPage extends StatelessWidget {
     this.formKey,
     required this.transferMode,
     required this.wallets,
-    this.externalDestination,
     required this.amount,
     required this.balance,
     this.consolidation,
@@ -178,10 +170,9 @@ class SwapPage extends StatelessWidget {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.stretch,
                                             children: [
-                                              _modeSelector(),
+                                              _modeSelector(context),
                                               const Gap(BullSpacing.sm),
                                               wallets,
-                                              ?externalDestination,
                                             ],
                                           ),
                                           Padding(
@@ -241,7 +232,8 @@ class SwapPage extends StatelessWidget {
     );
   }
 
-  Widget _modeSelector() {
+  Widget _modeSelector(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
     final selected = transferMode.value ? _externalSegment : _internalSegment;
     final onChanged = transferMode.onChanged;
     return BullSegmented(
@@ -254,8 +246,8 @@ class SwapPage extends StatelessWidget {
           ? {transferMode.value ? _internalSegment : _externalSegment}
           : const {},
       labelBuilder: (item) => item == _externalSegment
-          ? transferMode.externalLabel
-          : transferMode.internalLabel,
+          ? copy.swapSegmentExternal
+          : copy.swapSegmentInternal,
       onSelected: (item) {
         if (item != selected) onChanged?.call(item == _externalSegment);
       },
@@ -289,12 +281,13 @@ class SwapPage extends StatelessWidget {
 /// Interactive `FROM` / optional `TO` wallet pair card backed by
 /// [BullTransferPairCard] and [showBullPickerItemsSheet].
 class SwapWalletPairField<T> extends StatelessWidget {
-  final String fromLabel;
+  final String? fromLabel;
   final T? selectedFrom;
   final List<SwapWalletOption<T>> fromWallets;
   final String fromRequiredMessage;
   final ValueChanged<T> onFromChanged;
 
+  final bool showTo;
   final String? toLabel;
   final T? selectedTo;
   final List<SwapWalletOption<T>> toWallets;
@@ -304,15 +297,16 @@ class SwapWalletPairField<T> extends StatelessWidget {
   final String? switchTooltip;
   final VoidCallback? onSwitch;
   final bool loading;
-  final bool attachBottom;
+  final Widget? attachedDestination;
 
   const SwapWalletPairField({
     super.key,
-    required this.fromLabel,
+    this.fromLabel,
     required this.selectedFrom,
     required this.fromWallets,
     required this.fromRequiredMessage,
     required this.onFromChanged,
+    this.showTo = true,
     this.toLabel,
     this.selectedTo,
     this.toWallets = const [],
@@ -321,7 +315,7 @@ class SwapWalletPairField<T> extends StatelessWidget {
     this.switchTooltip,
     this.onSwitch,
     this.loading = false,
-    this.attachBottom = false,
+    this.attachedDestination,
   });
 
   SwapWalletOption<T>? _find(List<SwapWalletOption<T>> list, T? value) {
@@ -359,15 +353,23 @@ class SwapWalletPairField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    final sourceLabel = fromLabel ?? copy.sendFrom;
     final fromOption = _find(fromWallets, selectedFrom);
-    final destinationLabel = toLabel;
+    final destinationLabel = showTo ? (toLabel ?? copy.sendTo) : null;
     final onDestinationChanged = onToChanged;
     final toOption = destinationLabel == null
         ? null
         : _find(toWallets, selectedTo);
+    final attached = attachedDestination;
 
     return FormField<void>(
-      key: ValueKey((fromOption?.value, toOption?.value, destinationLabel)),
+      key: ValueKey((
+        fromOption?.value,
+        toOption?.value,
+        destinationLabel,
+        attached != null,
+      )),
       validator: (_) {
         if (fromOption == null) return fromRequiredMessage;
         if (destinationLabel != null && toOption == null) {
@@ -375,47 +377,75 @@ class SwapWalletPairField<T> extends StatelessWidget {
         }
         return null;
       },
-      builder: (field) => BullTransferPairCard(
-        loading: loading,
-        attachBottom: attachBottom,
-        errorText: field.errorText,
-        from: BullTransferParty(
-          directionLabel: fromLabel,
-          name: fromOption?.label,
-          balance: fromOption?.balance,
-          badge: fromOption?.badge,
-          placeholder: fromRequiredMessage,
-          onTap: fromWallets.isEmpty
+      builder: (field) {
+        final card = BullTransferPairCard(
+          loading: loading,
+          attachBottom: attached != null,
+          errorText: field.errorText,
+          from: BullTransferParty(
+            directionLabel: sourceLabel,
+            name: fromOption?.label,
+            balance: fromOption?.balance,
+            badge: fromOption?.badge,
+            placeholder: fromRequiredMessage,
+            onTap: fromWallets.isEmpty
+                ? null
+                : () => _pick(
+                    context,
+                    title: sourceLabel,
+                    options: fromWallets,
+                    current: selectedFrom,
+                    onPicked: onFromChanged,
+                  ),
+          ),
+          to: destinationLabel == null
               ? null
-              : () => _pick(
-                  context,
-                  title: fromLabel,
-                  options: fromWallets,
-                  current: selectedFrom,
-                  onPicked: onFromChanged,
+              : BullTransferParty(
+                  directionLabel: destinationLabel,
+                  name: toOption?.label,
+                  balance: toOption?.balance,
+                  badge: toOption?.badge,
+                  placeholder: toRequiredMessage,
+                  onTap: onDestinationChanged == null || toWallets.isEmpty
+                      ? null
+                      : () => _pick(
+                          context,
+                          title: destinationLabel,
+                          options: toWallets,
+                          current: selectedTo,
+                          onPicked: onDestinationChanged,
+                        ),
                 ),
-        ),
-        to: destinationLabel == null
-            ? null
-            : BullTransferParty(
-                directionLabel: destinationLabel,
-                name: toOption?.label,
-                balance: toOption?.balance,
-                badge: toOption?.badge,
-                placeholder: toRequiredMessage,
-                onTap: onDestinationChanged == null || toWallets.isEmpty
-                    ? null
-                    : () => _pick(
-                        context,
-                        title: destinationLabel,
-                        options: toWallets,
-                        current: selectedTo,
-                        onPicked: onDestinationChanged,
-                      ),
+          switchTooltip: switchTooltip,
+          onSwitch: onSwitch,
+        );
+        if (attached == null) return card;
+        final error = field.errorText;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            card,
+            attached,
+            if (error != null) ...[
+              const Gap(BullSpacing.xxs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: context.bull.error,
+                    ),
+                  ),
+                ),
               ),
-        switchTooltip: switchTooltip,
-        onSwitch: onSwitch,
-      ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

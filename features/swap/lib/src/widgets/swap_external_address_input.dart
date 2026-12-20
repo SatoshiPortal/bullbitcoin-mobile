@@ -21,7 +21,6 @@ class _SwapExternalAddressInputState extends State<SwapExternalAddressInput> {
     final state = context.watch<TransferBloc>().state;
     return PaymentDestinationField(
       value: _rawInput ?? state.externalAddress,
-      inlineLabel: context.swapCopyForLocale.swapToLabel,
       attachTop: true,
       hint: context.swapCopyForLocale.swapExternalAddressHint,
       acceptedTypes: {

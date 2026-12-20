@@ -5,7 +5,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, bullUiLocalizationsDelegate;
+    show BullInlineTextButton, bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,9 +49,12 @@ void main() {
           ),
         ),
       );
-      final action = find.byType(BullButton);
+      final action = find.byType(BullInlineTextButton);
       final enabled = max != null && max > 0;
-      expect(tester.widget<BullButton>(action).disabled, !enabled);
+      expect(
+        tester.widget<BullInlineTextButton>(action).onPressed == null,
+        !enabled,
+      );
       await tester.tap(action, warnIfMissed: false);
       if (enabled) {
         verify(() => bloc.add(const TransferEvent.maxSelected())).called(1);

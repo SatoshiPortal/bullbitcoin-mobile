@@ -543,14 +543,6 @@
   "@swapReverseDirectionTooltip": {
     "description": "Accessible name of the Swap button that exchanges the source and destination wallets"
   },
-  "swapSegmentExternal": "External",
-  "@swapSegmentExternal": {
-    "description": "Short segment label for swapping to an external wallet address"
-  },
-  "swapSegmentInternal": "Internal",
-  "@swapSegmentInternal": {
-    "description": "Short segment label for swapping between the user's own wallets"
-  },
   "swapSubtractFeesLabel": "Subtract fees from amount",
   "@swapSubtractFeesLabel": {
     "description": "Label when receive exact amount toggle is off"

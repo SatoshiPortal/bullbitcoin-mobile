@@ -180,8 +180,6 @@ class _SwapFrameState extends State<SwapFrame> {
           doneLabel: 'Done',
           loading: _busy,
           transferMode: (
-            internalLabel: 'Internal',
-            externalLabel: 'External',
             value: _external,
             onChanged: (value) => refresh(() {
               _external = value;
@@ -191,15 +189,13 @@ class _SwapFrameState extends State<SwapFrame> {
             }),
           ),
           wallets: SwapWalletPairField<String>(
-            attachBottom: _external,
-            fromLabel: 'From',
             selectedFrom: _from,
             fromWallets: _wallets,
             fromRequiredMessage: 'Please select a wallet to swap from',
             onFromChanged: (value) => refresh(() {
               if (value != _from) _reverse();
             }),
-            toLabel: _external ? null : 'To',
+            showTo: !_external,
             selectedTo: _external ? null : _to,
             toWallets: _external ? const [] : _wallets,
             toRequiredMessage: _external
@@ -212,46 +208,45 @@ class _SwapFrameState extends State<SwapFrame> {
                   }),
             switchTooltip: _external ? null : 'Reverse direction',
             onSwitch: _external ? null : () => refresh(_reverse),
-          ),
-          externalDestination: _external
-              ? PaymentDestinationContent(
-                  value: _address,
-                  label: null,
-                  inlineLabel: 'To',
-                  attachTop: true,
-                  hint: 'Enter external wallet address',
-                  enabled: true,
-                  keyboardType: TextInputType.text,
-                  onChanged: (value) => refresh(() {
-                    _address = value;
-                    _creationError = null;
-                  }),
-                  pasteLabel: MaterialLocalizations.of(context)
-                      .pasteButtonLabel,
-                  scanLabel: 'Scan',
-                  clearLabel: 'Clear',
-                  onPaste: () {},
-                  onScan: () {},
-                  onClear: () => refresh(() => _address = ''),
-                  validAddress: recognized
-                      ? ReceiveAddressText(
-                          normalizedAddress,
-                          style: context.bullType.body,
-                          onOpen: () =>
-                              _openAddress(context, normalizedAddress),
-                          onCopy: () => copyWithFeedback(
-                            context,
+            attachedDestination: _external
+                ? PaymentDestinationContent(
+                    value: _address,
+                    label: null,
+                    attachTop: true,
+                    hint: 'Enter external wallet address',
+                    enabled: true,
+                    keyboardType: TextInputType.text,
+                    onChanged: (value) => refresh(() {
+                      _address = value;
+                      _creationError = null;
+                    }),
+                    pasteLabel: MaterialLocalizations.of(context)
+                        .pasteButtonLabel,
+                    scanLabel: 'Scan',
+                    clearLabel: 'Clear',
+                    onPaste: () {},
+                    onScan: () {},
+                    onClear: () => refresh(() => _address = ''),
+                    validAddress: recognized
+                        ? ReceiveAddressText(
                             normalizedAddress,
-                            'Copied to clipboard',
-                          ),
-                        )
-                      : null,
-                  kind: recognized ? addressKind : null,
-                  error: normalizedAddress.isEmpty || recognized
-                      ? null
-                      : 'Please enter a valid $addressKind',
-                )
-              : null,
+                            style: context.bullType.body,
+                            onOpen: () =>
+                                _openAddress(context, normalizedAddress),
+                            onCopy: () => copyWithFeedback(
+                              context,
+                              normalizedAddress,
+                              'Copied to clipboard',
+                            ),
+                          )
+                        : null,
+                    kind: recognized ? addressKind : null,
+                    error: normalizedAddress.isEmpty || recognized
+                        ? null
+                        : 'Please enter a valid $addressKind',
+                  )
+                : null,
+          ),
           amount: SwapAmountField(
             canonicalUnit: BitcoinUnit.sats,
             amountController: _amount,

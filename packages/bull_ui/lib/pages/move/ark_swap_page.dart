@@ -19,8 +19,6 @@ class ArkSwapPage extends StatelessWidget {
 
   final String title;
   final VoidCallback onBack;
-  final String internalLabel;
-  final String externalLabel;
   final VoidCallback? onExternal;
   final Widget wallets;
   final Widget amount;
@@ -34,8 +32,6 @@ class ArkSwapPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    required this.internalLabel,
-    required this.externalLabel,
     this.onExternal,
     required this.wallets,
     required this.amount,
@@ -50,6 +46,7 @@ class ArkSwapPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
+    final copy = BullUiLocalizations.of(context);
     final openExternal = onExternal;
 
     return BullScaffold(
@@ -128,8 +125,8 @@ class ArkSwapPage extends StatelessWidget {
                                                 : const {},
                                             labelBuilder: (item) =>
                                                 item == _externalSegment
-                                                ? externalLabel
-                                                : internalLabel,
+                                                ? copy.swapSegmentExternal
+                                                : copy.swapSegmentInternal,
                                             onSelected: (item) {
                                               if (item == _externalSegment) {
                                                 openExternal?.call();

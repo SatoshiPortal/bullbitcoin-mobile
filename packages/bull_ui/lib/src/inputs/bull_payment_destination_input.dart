@@ -231,6 +231,55 @@ class _BullPaymentDestinationInputState
               ),
             ),
           );
+    final editableField = Semantics(
+      label: widget.label ?? prefixLabel ?? widget.hint,
+      hint:
+          (widget.label ?? prefixLabel) == null ||
+              (widget.label ?? prefixLabel) == widget.hint
+          ? null
+          : widget.hint,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        enabled: widget.enabled,
+        onChanged: widget.onCommitted == null ? widget.onChanged : _onTyped,
+        onSubmitted: widget.onCommitted == null
+            ? null
+            : (_) => _focus.unfocus(),
+        keyboardType: widget.keyboardType,
+        autocorrect: false,
+        enableSuggestions: false,
+        smartQuotesType: SmartQuotesType.disabled,
+        smartDashesType: SmartDashesType.disabled,
+        textCapitalization: TextCapitalization.none,
+        maxLines: 1,
+        style: context.bullType.body.copyWith(color: colors.text),
+        decoration: InputDecoration(
+          hint: ExcludeSemantics(
+            child: Text(
+              widget.hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.bullType.body.copyWith(color: colors.textMuted),
+            ),
+          ),
+          suffixIcon: _controller.text.isEmpty
+              ? null
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: _clearButton(context),
+                ),
+          border: InputBorder.none,
+          contentPadding: EdgeInsetsDirectional.fromSTEB(
+            leadingPrefix == null ? 16 : 0,
+            16,
+            16,
+            16,
+          ),
+          isDense: true,
+        ),
+      ),
+    );
     final fieldBody = valid
         ? Row(
             children: [
@@ -270,64 +319,12 @@ class _BullPaymentDestinationInputState
               const SizedBox(width: 4),
             ],
           )
+        : leadingPrefix == null
+        ? editableField
         : Row(
             children: [
-              ?leadingPrefix,
-              Expanded(
-                child: Semantics(
-                  label: widget.label ?? prefixLabel ?? widget.hint,
-                  hint:
-                      (widget.label ?? prefixLabel) == null ||
-                          (widget.label ?? prefixLabel) == widget.hint
-                      ? null
-                      : widget.hint,
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focus,
-                    enabled: widget.enabled,
-                    onChanged: widget.onCommitted == null
-                        ? widget.onChanged
-                        : _onTyped,
-                    onSubmitted: widget.onCommitted == null
-                        ? null
-                        : (_) => _focus.unfocus(),
-                    keyboardType: widget.keyboardType,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    smartDashesType: SmartDashesType.disabled,
-                    textCapitalization: TextCapitalization.none,
-                    maxLines: 1,
-                    style: context.bullType.body.copyWith(color: colors.text),
-                    decoration: InputDecoration(
-                      hint: ExcludeSemantics(
-                        child: Text(
-                          widget.hint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.bullType.body.copyWith(
-                            color: colors.textMuted,
-                          ),
-                        ),
-                      ),
-                      suffixIcon: _controller.text.isEmpty
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 4),
-                              child: _clearButton(context),
-                            ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsetsDirectional.fromSTEB(
-                        leadingPrefix == null ? 16 : 0,
-                        16,
-                        16,
-                        16,
-                      ),
-                      isDense: true,
-                    ),
-                  ),
-                ),
-              ),
+              leadingPrefix,
+              Expanded(child: editableField),
             ],
           );
     return Column(

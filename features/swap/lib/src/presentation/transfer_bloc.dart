@@ -342,6 +342,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
         }
       }
       final amountQuotes = initialQuotes ?? state.amountQuotes;
+      final needsQuoteFallback = quotesUsecase != null && initialQuotes == null;
       // Set the bitcoin network fees and liquid network fees already here,
       //  since they are needed for the rest of the initialization steps, like
       //  calculating the max amount.
@@ -356,8 +357,17 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           fiatCurrencyCode: settings.currencyCode,
           exchangeRate: exchangeRate,
           amountQuotes: amountQuotes,
+          isLoadingAmountQuotes: needsQuoteFallback && amountQuotes.isEmpty,
         ),
       );
+      if (quotesUsecase != null) {
+        if (needsQuoteFallback && !isClosed) {
+          add(const TransferAmountQuotesRequested());
+        }
+        _amountQuoteTimer ??= Timer.periodic(const Duration(minutes: 1), (_) {
+          if (!isClosed) add(const TransferAmountQuotesRequested());
+        });
+      }
 
       final maxAmountSat = fromWallet != null
           ? await getMaxAmountSat(fromWallet)
@@ -366,14 +376,6 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       emit(state.copyWith(maxAmountSat: maxAmountSat));
       await _loadSwapRoute(emit);
       await _resumePendingTransfer(emit);
-      if (quotesUsecase != null) {
-        if (initialQuotes == null && !isClosed) {
-          add(const TransferAmountQuotesRequested());
-        }
-        _amountQuoteTimer ??= Timer.periodic(const Duration(minutes: 1), (_) {
-          if (!isClosed) add(const TransferAmountQuotesRequested());
-        });
-      }
     } catch (e) {
       emit(state.copyWith(startError: SwapUnexpectedFailure(e.toString())));
     } finally {
@@ -648,15 +650,34 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
   ) async {
     final quotes = _getSwapAmountQuotesUsecase;
     if (quotes == null || _amountIsFrozen) {
+      if (state.isLoadingAmountQuotes) {
+        emit(state.copyWith(isLoadingAmountQuotes: false));
+      }
       return;
     }
-    final result = await quotes.execute();
-    if (emit.isDone || _amountIsFrozen) return;
-    switch (result) {
-      case Ok(:final value):
-        emit(state.copyWith(amountQuotes: value));
-      case Err():
-        emit(state.copyWith(amountQuotes: const {}));
+    if (state.amountQuotes.isEmpty && !state.isLoadingAmountQuotes) {
+      emit(state.copyWith(isLoadingAmountQuotes: true));
+    }
+    try {
+      final result = await quotes.execute();
+      if (emit.isDone || _amountIsFrozen) return;
+      switch (result) {
+        case Ok(:final value):
+          emit(
+            state.copyWith(amountQuotes: value, isLoadingAmountQuotes: false),
+          );
+        case Err():
+          emit(
+            state.copyWith(
+              amountQuotes: const {},
+              isLoadingAmountQuotes: false,
+            ),
+          );
+      }
+    } finally {
+      if (!emit.isDone && state.isLoadingAmountQuotes) {
+        emit(state.copyWith(isLoadingAmountQuotes: false));
+      }
     }
   }
 

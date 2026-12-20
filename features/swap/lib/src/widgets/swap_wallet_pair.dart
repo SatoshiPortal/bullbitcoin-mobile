@@ -9,7 +9,9 @@ import '../presentation/transfer_bloc.dart';
 import '../swap_l10n.dart';
 
 class SwapWalletPair extends StatelessWidget {
-  const SwapWalletPair({super.key});
+  final Widget? externalDestination;
+
+  const SwapWalletPair({super.key, this.externalDestination});
 
   BullWalletBadgeKind _badgeFor(SwapWallet wallet) {
     if (wallet.isLiquid) return BullWalletBadgeKind.liquid;
@@ -68,7 +70,7 @@ class SwapWalletPair extends StatelessWidget {
 
     return SwapWalletPairField<SwapWallet>(
       loading: isStarting,
-      attachBottom: sendToExternal,
+      attachedDestination: sendToExternal ? externalDestination : null,
       fromLabel: copy.swapFromLabel,
       selectedFrom: from,
       fromWallets: fromWallets,
@@ -79,6 +81,7 @@ class SwapWalletPair extends StatelessWidget {
           bloc.add(TransferWalletsChanged(fromWallet: value, toWallet: target));
         }
       },
+      showTo: !sendToExternal,
       toLabel: sendToExternal ? null : copy.swapToLabel,
       selectedTo: sendToExternal ? null : to,
       toWallets: toWallets,

@@ -167,8 +167,6 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     return ArkSwapPage(
       title: copy.swapTransferTitle,
       onBack: () => Navigator.pop(context),
-      internalLabel: copy.swapSegmentInternal,
-      externalLabel: copy.swapSegmentExternal,
       onExternal: widget.busy ? null : widget.onExternal,
       wallets: BullTransferPairCard(
         from: BullTransferParty(

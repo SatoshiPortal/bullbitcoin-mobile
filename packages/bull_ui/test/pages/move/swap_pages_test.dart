@@ -90,12 +90,7 @@ void main() {
     Widget page(VoidCallback? onContinue) => SwapPage(
       title: 'Swap',
       doneLabel: 'Done',
-      transferMode: const (
-        internalLabel: 'Internal',
-        externalLabel: 'External',
-        value: false,
-        onChanged: null,
-      ),
+      transferMode: const (value: false, onChanged: null),
       wallets: const Column(
         children: [Text('Bitcoin wallet'), Text('Liquid wallet')],
       ),
@@ -127,12 +122,7 @@ void main() {
           title: 'Swap',
           doneLabel: 'Done',
           initializing: true,
-          transferMode: (
-            internalLabel: 'Internal',
-            externalLabel: 'External',
-            value: false,
-            onChanged: null,
-          ),
+          transferMode: (value: false, onChanged: null),
           wallets: SizedBox.shrink(),
           amount: Text('Price unavailable'),
           balance: Text('Available balance …'),
@@ -144,6 +134,45 @@ void main() {
     expect(find.text('Price unavailable'), findsNothing);
     expect(find.text('Available balance …'), findsNothing);
   });
+
+  testPage(
+    'SwapWalletPairField surfaces validation below attached destination',
+    (tester) async {
+      final formKey = GlobalKey<FormState>();
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: Form(
+              key: formKey,
+              child: SwapWalletPairField<String>(
+                selectedFrom: null,
+                fromWallets: const [],
+                fromRequiredMessage: 'Select a source wallet',
+                onFromChanged: (_) {},
+                showTo: false,
+                attachedDestination: const Text(
+                  'Attached external destination',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(formKey.currentState?.validate(), isFalse);
+      await tester.pump();
+      final destination = find.text('Attached external destination');
+      final error = find.text('Select a source wallet');
+      expect(error, findsWidgets);
+      final errorBelow = find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.liveRegion == true,
+      );
+      expect(errorBelow, findsOneWidget);
+      expect(
+        tester.getTopLeft(errorBelow).dy,
+        greaterThan(tester.getTopLeft(destination).dy),
+      );
+    },
+  );
 
   testPage('BullAmountInput does not flash Price unavailable while loading', (
     tester,
@@ -192,8 +221,6 @@ void main() {
         ArkSwapPage(
           title: 'Swap',
           onBack: () {},
-          internalLabel: 'Internal',
-          externalLabel: 'External',
           wallets: const Column(
             children: [Text('Bitcoin wallet'), Text('Ark')],
           ),
