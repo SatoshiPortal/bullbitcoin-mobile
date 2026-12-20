@@ -112,10 +112,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "importColdcardInstructionsStep10": "Nastavení kompletní",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
   "transactionSwapDescLnSendPending": "Vaše výměna byla zahájena. Vysíláme transakci on-chain, aby zamknout vaše prostředky.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
@@ -155,10 +151,6 @@
   "coreSwapsChainCanCoop": "Swap bude brzy dokončen.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "importColdcardInstructionsStep2": "Zadejte pasphrase, pokud je to použitelné",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
   },
   "satsSuffix": " čeština",
   "@satsSuffix": {
@@ -289,10 +281,6 @@
   "@customLocationTitle": {
     "description": "Title for custom location screen"
   },
-  "transactionFilterBuy": "Koupit",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "approximateFiatPrefix": "Čeština",
   "@approximateFiatPrefix": {
     "description": "Prefix indicating approximate fiat equivalent value"
@@ -304,10 +292,6 @@
   "transactionDetailLabelTransferStatus": "Stav swapu",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q Pokyny",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
   },
   "sendVerifyOnDevice": "Ověřit zařízení",
   "@sendVerifyOnDevice": {
@@ -729,10 +713,6 @@
   "@howToDecideBackupText1": {
     "description": "First paragraph explaining backup method decision"
   },
-  "coldcardStep13": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na studené kartě. Skenovat.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
   "rbfSatsPerVbyte": "sats/vB",
   "@rbfSatsPerVbyte": {
     "description": "Unit label for fee rate input"
@@ -886,10 +866,6 @@
       }
     }
   },
-  "coldcardStep5": "Máte-li potíže skenování:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
   "transactionDetailTransferProgress": "Průběh swapu",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
@@ -945,10 +921,6 @@
   "@coreScreensFeeDeductionExplanation": {
     "description": "Explanation text for fee deduction"
   },
-  "coldcardStep12": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "autoswapAlwaysBlockDisabledInfo": "Když je vypnuto, budete mít možnost povolit automatický swap, který je zablokován kvůli vysokým poplatkům",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
@@ -997,10 +969,6 @@
   "recoverWalletButton": "Obnovit peněženku",
   "@recoverWalletButton": {
     "description": "Button label to recover wallet"
-  },
-  "coldcardStep6": "   - Zvýšení jasu obrazovky ve vašem zařízení",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
   },
   "swapValidationInsufficientBalance": "Nedostatečná rovnováha",
   "@swapValidationInsufficientBalance": {
@@ -1130,10 +1098,6 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "importColdcardInstructionsStep9": "Zadejte \"Label\" pro vaši peněženku studené karty Q a klepněte na \"Import\"",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
   "backupSettingsExportVault": "Export Vault",
   "@backupSettingsExportVault": {
     "description": "Button text to export encrypted vault file"
@@ -1237,10 +1201,6 @@
   "sendDone": "Čeština",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "importColdcardInstructionsStep1": "Přihlaste se do zařízení Coldcard Q",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
   },
   "receiveLightningInvoice": "Blesková faktura",
   "@receiveLightningInvoice": {
@@ -1413,10 +1373,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "importColdcardInvalidQR": "Neplatný Coldcard QR kód",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
   "testBackupTranscribe": "Čeština",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
@@ -1461,10 +1417,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "importColdcardInstructionsStep6": "Zvolte \"Bull Bitcoin\" jako možnost exportu",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
   "swapValidationSelectToWallet": "Vyberte prosím peněženku, do které se má swap provést",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
@@ -1472,10 +1424,6 @@
   "receiveWaitForSenderToFinish": "Počkejte na odesílateli k dokončení transakce payjoin",
   "@receiveWaitForSenderToFinish": {
     "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "importColdcardInstructionsStep5": "Zvolte \"Export Peněženka\"",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
   },
   "coreSwapsStatusPending": "Čeká na zpracování",
   "@coreSwapsStatusPending": {
@@ -1558,10 +1506,6 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "transactionDetailLabelPayinStatus": "Stav Payin",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
   "hwPassport": "Nadace pas",
   "@hwPassport": {
     "description": "Name of Foundation Passport hardware wallet"
@@ -1614,10 +1558,6 @@
   "@sendSats": {
     "description": "Unit label for satoshis"
   },
-  "coldcardStep7": "   - Přesunout červený laser nahoru a dolů přes QR kód",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
   "transactionSwapDescChainRefundable": "Swap bude vrácen. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
@@ -1629,10 +1569,6 @@
   "receivePaymentNormally": "Přijímejte platbu normálně",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   - Zkuste přesunout zařízení zpět trochu trochu",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "BitBox Peněženka",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1777,10 +1713,6 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Skenujte QR kód zobrazený na vaší studené kartě Q",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
   "sendSelectedCoins": "{count} mince vybrané",
   "@sendSelectedCoins": {
     "description": "Label showing number of UTXOs selected",
@@ -1871,14 +1803,6 @@
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
   },
-  "transactionFilterPayjoin": "Čeština",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "psbtFlowColdcardTitle": "Coldcard Q Pokyny",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
   "cancelButton": "Hledat",
   "@cancelButton": {
     "description": "Button to cancel logout action"
@@ -1967,10 +1891,6 @@
   "@sendTypeSend": {
     "description": "Send type name for Bitcoin/Liquid transactions"
   },
-  "transactionSwapProgressFundsClaimed": "Fondy\nReklamace",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "receiveGenerationFailed": "Vygeneroval {type}",
   "@receiveGenerationFailed": {
     "description": "Error when address/invoice generation fails",
@@ -1984,17 +1904,9 @@
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
   },
-  "transactionSwapProgressPaymentMade": "Platba\nČeština",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
   "coreSwapsChainPending": "Swap zatím nebyl zahájen.",
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
-  },
-  "coldcardStep9": "Jakmile je transakce importována ve vaší studené kartě, zkontrolujte cílovou adresu a částku.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
   },
   "enterBackupKeyManuallyDescription": "Pokud jste exportovali záložní klíč a zachránili jej v seperate poloze sami, můžete jej zadat ručně zde. V opačném případě přejděte zpět na předchozí obrazovku.",
   "@enterBackupKeyManuallyDescription": {
@@ -2040,10 +1952,6 @@
   "@sendFrozenCoin": {
     "description": "Status for manually frozen UTXO"
   },
-  "importColdcardInstructionsStep4": "Ověřte, zda je váš firmware aktualizován na verzi 1.3.4Q",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
   "lastBackupTestLabel": "Poslední test zálohování: {date}",
   "@lastBackupTestLabel": {
     "description": "Label showing the date of the last backup test",
@@ -2073,14 +1981,6 @@
   "autoswapMaxFee": "Max. poplatek za swap",
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
-  },
-  "coldcardStep3": "Zvolte možnost \"Scan libovolný QR kód\"",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "Transakce bude dovážena v peněžence Bull Bitcoin.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
   },
   "passwordTooCommonError": "Toto {pinOrPassword} je příliš časté. Prosím vyberte jiný.",
   "@passwordTooCommonError": {
@@ -2252,10 +2152,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "coldcardStep1": "Přihlaste se k zařízení Coldcard Q",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
   "testBackupGoogleDriveSignIn": "Budete muset zaregistrovat do Disku Google",
   "@testBackupGoogleDriveSignIn": {
     "description": "Progress screen title when fetching from Google Drive"
@@ -2336,10 +2232,6 @@
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
   },
-  "transactionLabelServerNetworkFees": "Server Síťové poplatky",
-  "@transactionLabelServerNetworkFees": {
-    "description": "Label for server network fees in swap details"
-  },
   "sendReceive": "Čeština",
   "@sendReceive": {
     "description": "Label for receive transaction type"
@@ -2405,10 +2297,6 @@
   "backupKeyExampleWarning": "Například pokud používáte Disk Google pro záložní soubor, nepoužívejte Disk Google pro váš záložní klíč.",
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
-  },
-  "importColdcardInstructionsStep3": "Přejděte na \"Advanced/Tools\"",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
   },
   "appStartupErrorTitle": "Chyba spuštění",
   "@appStartupErrorTitle": {
@@ -2478,10 +2366,6 @@
   "@physicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "transactionOrderLabelOriginName": "Název původu",
-  "@transactionOrderLabelOriginName": {
-    "description": "Label for origin name in fiat payment order"
-  },
   "globalDefaultLiquidWalletLabel": "Okamžité platby",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
@@ -2497,10 +2381,6 @@
   "fundExchangeMethodInstantSepa": "Okamžitý a standardní SEPA převod",
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
-  },
-  "importColdcardTitle": "Připojte studenou kartu V",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
   },
   "allSeedViewDeleteWarningMessage": "Deleting semeno je nevratná akce. Teprve v případě, že máte zajištěné zálohy nebo související peněženky byly plně vyčerpány.",
   "@allSeedViewDeleteWarningMessage": {
@@ -2579,10 +2459,6 @@
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "importColdcardDescription": "Import peněženky popisovač QR kód z vaší studené karty Q",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
   "backupSettingsSecurityWarning": "Bezpečnostní upozornění",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
@@ -2603,18 +2479,6 @@
   "receivePayjoinInProgress": "Payjoin v průběhu",
   "@receivePayjoinInProgress": {
     "description": "Status message when a payjoin transaction is in progress"
-  },
-  "transactionDetailLabelAddressNotes": "Poznámky k adresám",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q Pokyny",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "transactionOrderLabelReferenceNumber": "Referenční číslo",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
   },
   "backupWalletHowToDecide": "Jak se rozhodnout?",
   "@backupWalletHowToDecide": {
@@ -2679,10 +2543,6 @@
   "importQrDeviceScanning": "Skenování...",
   "@importQrDeviceScanning": {
     "description": "Status while scanning QR code"
-  },
-  "transactionLabelSendNetworkFees": "Odeslat poplatky",
-  "@transactionLabelSendNetworkFees": {
-    "description": "Label for send network fees in swap details"
   },
   "backupWalletChooseVaultLocationTitle": "Vyberte umístění klenby",
   "@backupWalletChooseVaultLocationTitle": {
@@ -2944,10 +2804,6 @@
   "@backupWalletVaultProviderGoogleDrive": {
     "description": "Name of Google Drive vault provider option"
   },
-  "bitboxCubitDeviceNotFound": "Nalezeno žádné zařízení BitBox. Připojte zařízení a zkuste to znovu.",
-  "@bitboxCubitDeviceNotFound": {
-    "description": "Error interpretation for device not found"
-  },
   "transactionDetailLabelTransferFees": "Poplatky za swap",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
@@ -3000,10 +2856,6 @@
   "testBackupErrorWalletMismatch": "Zálohování neodpovídá stávající peněženky",
   "@testBackupErrorWalletMismatch": {
     "description": "Error when backup doesn't match current wallet"
-  },
-  "coldcardStep4": "Skenovat QR kód zobrazený v peněžence Bull",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
   },
   "sendInvoicePaid": "Placené faktury",
   "@sendInvoicePaid": {
@@ -3084,10 +2936,6 @@
   "@quickAndEasyTag": {
     "description": "Tag for quick and easy options"
   },
-  "coldcardStep10": "Klikněte na tlačítka pro přihlášení do Vaší studené karty.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
   "sendErrorAmountBelowSwapLimits": "Výše uvedené limity pro výměnu",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
@@ -3157,10 +3005,6 @@
   "savingToDevice": "Ukládání do zařízení.",
   "@savingToDevice": {
     "description": "Message shown when saving to device"
-  },
-  "transactionDetailLabelPayoutAmount": "Výplatní částka",
-  "@transactionDetailLabelPayoutAmount": {
-    "description": "Label for payout amount"
   },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "bip85NoDefaultWalletError": "Nebyla nalezena výchozí peněženka Bitcoin. Nastavte prosím výchozí peněženku a zkuste to znovu.",
@@ -3303,10 +3147,6 @@
   "@decryptVaultButton": {
     "description": "Button label to decrypt vault"
   },
-  "importColdcardInstructionsStep7": "Na mobilním zařízení klepněte na \"open camera\"",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
   "testBackupStoreItSafe": "Uchovávejte někde v bezpečí.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
@@ -3343,10 +3183,6 @@
   "addressViewReceiveType": "Čeština",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "coldcardStep11": "Čeština Q vám ukáže vlastní QR kód.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
   },
   "swapDoNotUninstallWarning": "Neodinstalovávejte aplikaci, dokud se swap nedokončí!",
   "@swapDoNotUninstallWarning": {
@@ -3492,10 +3328,6 @@
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
   },
-  "coldcardStep2": "Přidejte pasfrase, pokud máte jeden (volitelně)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
   "autoswapInfoDismissButton": "Já to, ne ukázat znovu",
   "@autoswapInfoDismissButton": {
     "description": "Primary button to dismiss autoswap info permanently"
@@ -3563,10 +3395,6 @@
   "testBackupSuccessMessage": "Jste schopni obnovit přístup k ztracené Bitcoin peněženku",
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
-  },
-  "transactionDetailLabelOrderStatus": "Stav zakázky",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
   },
   "mempoolCustomServerDelete": "Čeština",
   "@mempoolCustomServerDelete": {
@@ -3836,10 +3664,6 @@
   "@broadcastSignedTxBroadcasting": {
     "description": "Loading message while broadcasting"
   },
-  "receivePayjoinActivated": "Aktivace Payjoin",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "chooseVaultLocationTitle": "Vyberte umístění klenby",
   "@chooseVaultLocationTitle": {
     "description": "Title for choose vault location screen"
@@ -3884,10 +3708,6 @@
   "testBackupPhysicalBackupTitle": "Fyzická záloha",
   "@testBackupPhysicalBackupTitle": {
     "description": "Title for physical backup option card"
-  },
-  "coldcardStep15": "Nyní je připraveno k vysílání! Jakmile kliknete na vysílání, bude transakce zveřejněna na Bitcoin síti a prostředky budou odeslány.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "comingSoonDefaultMessage": "Tato funkce je v současné době k dispozici podle vývoje a bude k dispozici brzy.",
   "@comingSoonDefaultMessage": {
@@ -4216,7 +4036,6 @@
   "logsExportedMessage": "Záznamy byly úspěšně exportovány",
   "logsExportFailedMessage": "Export záznamů se nezdařil",
   "mempoolServerStatusUnknown": "Neznámý",
-  "receivePayjoinNoUtxos": "Nejprve přijměte prostředky, abyste to mohli povolit.\nK použití payjoin jsou potřeba UTXO.",
   "receiveLiquidRiskDisclosureLabel": "Platby budou převedeny na Liquid L-BTC (nikoli BTC). Více informací.",
   "walletLiquidRiskDisclosureLabel": "Tyto prostředky jsou Liquid L-BTC (nikoli BTC). Více informací.",
   "liquidRiskDisclosureSemanticLabel": "Otevřít upozornění na rizika Liquid Bitcoin",
@@ -4308,74 +4127,6 @@
   "notificationsTitle": "Oznámení",
   "openSystemSettings": "Otevřít nastavení systému",
   "sendErrorInvoiceExpiryTooShort": "Platnost této faktury vyprší příliš brzy. Požádejte příjemce o novou fakturu.",
-  "walletDetailsUnnamedWalletFallback": "Unnamed Peněženka",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "Deleting peněženka...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDeletionFailedOkButton": "ČEŠTINA",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "Typ adresy",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "Smazat",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "Hledat",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "Odstranit Peněženka",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "Derivační cesta",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "Bez podpory",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "Neúspěšné odstranění peněženky, zkuste to znovu.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsSignerLabel": "Čeština",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "Čeština",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "Přejete-li si tuto peněženku odstranit?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "Čeština",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "Signer zařízení",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Čeština",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "Čeština",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "Zadejte nebo naskenujte platnou hodnotu {type}.",
   "exchangeAccessSignIn": "Přihlásit se nebo vytvořit účet",
   "networkFeatureUnavailable": "Tato funkce není ve vybrané síti dostupná.",

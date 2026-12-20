@@ -3,10 +3,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "importColdcardInstructionsStep10": "การตั้งค่าที่สมบูรณ์",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
   "transactionSwapDescLnSendPending": "บันทึกของคุณได้รับการเริ่มต้น เราออกอากาศในการทําธุรกรรมของโซ่เพื่อล็อคเงินของคุณ.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
@@ -46,10 +42,6 @@
   "coreSwapsChainCanCoop": "Swap จะเสร็จสมบูรณ์ในอีกไม่ช้า",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "importColdcardInstructionsStep2": "ใส่ข้อความ",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
   },
   "satsSuffix": " นอน",
   "@satsSuffix": {
@@ -184,10 +176,6 @@
   "@customLocationTitle": {
     "description": "Title for custom location screen"
   },
-  "transactionFilterBuy": "ซื้อ",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "approximateFiatPrefix": "~",
   "@approximateFiatPrefix": {
     "description": "Prefix indicating approximate fiat equivalent value"
@@ -199,10 +187,6 @@
   "transactionDetailLabelTransferStatus": "สถานะ Swap",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
-  },
-  "importColdcardInstructionsTitle": "คําแนะนํา",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
   },
   "sendVerifyOnDevice": "ตรวจสอบอุปกรณ์",
   "@sendVerifyOnDevice": {
@@ -640,10 +624,6 @@
   "@howToDecideBackupText1": {
     "description": "First paragraph explaining backup method decision"
   },
-  "coldcardStep13": "กระเป๋าเงิน Bitcoin จะขอให้คุณสแกนรหัส QR บนการ์ดเย็น การสแกน.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
   "rbfSatsPerVbyte": "เบาะ / VB",
   "@rbfSatsPerVbyte": {
     "description": "Unit label for fee rate input"
@@ -797,10 +777,6 @@
       }
     }
   },
-  "coldcardStep5": "หากคุณมีปัญหา:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
   "receiveConfirmed": "ยืนยัน",
   "@receiveConfirmed": {
     "description": "Status when fully confirmed"
@@ -864,10 +840,6 @@
   "@coreScreensFeeDeductionExplanation": {
     "description": "Explanation text for fee deduction"
   },
-  "coldcardStep12": "คลิก \"ฉันทํา\" ในกระเป๋าเงิน Bitcoin.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "autoswapAlwaysBlockDisabledInfo": "เมื่อปิดใช้งาน คุณจะได้รับตัวเลือกให้อนุญาต Auto Swap ที่ถูกบล็อกเนื่องจากค่าธรรมเนียมสูง",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
@@ -916,10 +888,6 @@
   "recoverWalletButton": "การกู้คืนกระเป๋าสตางค์",
   "@recoverWalletButton": {
     "description": "Button label to recover wallet"
-  },
-  "coldcardStep6": "   - เพิ่มความสว่างบนหน้าจอของคุณ",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
   },
   "swapValidationInsufficientBalance": "สมดุล",
   "@swapValidationInsufficientBalance": {
@@ -1053,10 +1021,6 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "importColdcardInstructionsStep9": "ป้อน 'Label'' สําหรับกระเป๋าเงินเย็นและแตะ \"Import\"",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
   "backupSettingsExportVault": "การส่งออก",
   "@backupSettingsExportVault": {
     "description": "Button text to export encrypted vault file"
@@ -1130,10 +1094,6 @@
   "@receiveLiquidConfirmationMessage": {
     "description": "Message indicating quick confirmation time for Liquid transactions"
   },
-  "transactionDetailLabelPayjoinCompleted": "สมบูรณ์",
-  "@transactionDetailLabelPayjoinCompleted": {
-    "description": "Payjoin completed status"
-  },
   "backupInstruction3": "วิธีใด ๆ กับการเข้าถึง 12 คําสํารองข้อมูลของคุณสามารถขโมย Bitcoin ของคุณ ซ่อน.",
   "@backupInstruction3": {
     "description": "Third backup instruction warning about backup security"
@@ -1177,10 +1137,6 @@
   "sendDone": "อย่าลืม",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "importColdcardInstructionsStep1": "ลงชื่อเข้าใช้อุปกรณ์ของคุณเย็น",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
   },
   "receiveLightningInvoice": "ใบแจ้งหนี้",
   "@receiveLightningInvoice": {
@@ -1365,10 +1321,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "importColdcardInvalidQR": "ในรหัสไร้สาย",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
   "testBackupTranscribe": "สําเนา",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
@@ -1417,10 +1369,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "importColdcardInstructionsStep6": "เลือก \"Bull Bitcoin\" เป็นตัวเลือกการส่งออก",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
   "swapValidationSelectToWallet": "โปรดเลือกกระเป๋าเงินปลายทางที่จะSwap ไป",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
@@ -1428,10 +1376,6 @@
   "receiveWaitForSenderToFinish": "รอให้การส่งชําระเงิน",
   "@receiveWaitForSenderToFinish": {
     "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "importColdcardInstructionsStep5": "เลือก \"ส่งออกกระเป๋าสตางค์\"",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
   },
   "pinStatusCheckingDescription": "ตรวจสอบสถานะ PIN",
   "@pinStatusCheckingDescription": {
@@ -1526,10 +1470,6 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "transactionDetailLabelPayinStatus": "สถานะการชําระเงิน",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
   "hwPassport": "หนังสือเดินทาง",
   "@hwPassport": {
     "description": "Name of Foundation Passport hardware wallet"
@@ -1590,10 +1530,6 @@
   "@sendSats": {
     "description": "Unit label for satoshis"
   },
-  "coldcardStep7": "   - เลื่อนเลเซอร์สีแดงและปิดรหัส QR",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
   "transactionSwapDescChainRefundable": "Swap จะได้รับการคืนเงิน เงินของคุณจะถูกคืนเข้ากระเป๋าเงินโดยอัตโนมัติ",
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
@@ -1605,10 +1541,6 @@
   "receivePaymentNormally": "รับการชําระเงิน",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   - ลองย้ายอุปกรณ์ของคุณกลับเล็กน้อย",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "เหรียญ",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1765,10 +1697,6 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "การสแกนรหัส QR ที่แสดงบนการ์ดเย็น",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
   "sendSelectedCoins": "{count} เหรียญที่เลือก",
   "@sendSelectedCoins": {
     "description": "Label showing number of UTXOs selected",
@@ -1858,14 +1786,6 @@
   "sendErrorInsufficientBalanceForSwap": "จํานวนเงินเพียงพอที่จะจ่ายสัญญาณนี้ผ่านของเหลวและไม่สามารถชําระเงินผ่านทาง Bitcoin.",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
-  },
-  "transactionFilterPayjoin": "ชําระเงิน",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "psbtFlowColdcardTitle": "คําแนะนํา",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
   },
   "cancelButton": "ยกเลิก",
   "@cancelButton": {
@@ -1959,10 +1879,6 @@
   "@sendTypeSend": {
     "description": "Send type name for Bitcoin/Liquid transactions"
   },
-  "transactionSwapProgressFundsClaimed": "เงินทุน\nการเรียกร้อง",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "receiveGenerationFailed": "จัดเรียงสร้าง {type}",
   "@receiveGenerationFailed": {
     "description": "Error when address/invoice generation fails",
@@ -1980,17 +1896,9 @@
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
   },
-  "transactionSwapProgressPaymentMade": "การชําระเงิน\nผลิตจาก",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
   "coreSwapsChainPending": "Swap ยังไม่ได้เริ่มต้น",
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
-  },
-  "coldcardStep9": "เมื่อการทําธุรกรรมนําเข้าในบัตรเย็นของคุณตรวจสอบที่อยู่และจํานวนเงิน.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
   },
   "enterBackupKeyManuallyDescription": "ถ้าคุณส่งออกการสํารองข้อมูลของคุณและบันทึกไว้ในตําแหน่งที่แยกโดยตัวคุณเองคุณสามารถป้อนมัน มิฉะนั้นกลับไปที่หน้าจอก่อนหน้านี้.",
   "@enterBackupKeyManuallyDescription": {
@@ -2040,10 +1948,6 @@
   "@sendFrozenCoin": {
     "description": "Status for manually frozen UTXO"
   },
-  "importColdcardInstructionsStep4": "ระบุเฟิร์มแวร์ของคุณอัปเดตเวอร์ชัน 1.3.4Q",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
   "lastBackupTestLabel": "ทดสอบการสํารองข้อมูล: {date}",
   "@lastBackupTestLabel": {
     "description": "Label showing the date of the last backup test",
@@ -2073,14 +1977,6 @@
   "autoswapMaxFee": "ค่าธรรมเนียม Swap สูงสุด",
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
-  },
-  "coldcardStep3": "เลือก \"รหัส QR)",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "การทําธุรกรรมจะถูกนําเข้าในกระเป๋าสตางค์ Bitcoin.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
   },
   "passwordTooCommonError": "นี่ {pinOrPassword} เหมือนกัน เลือกรายการที่แตกต่างกัน.",
   "@passwordTooCommonError": {
@@ -2269,10 +2165,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "coldcardStep1": "เข้าสู่ระบบอุปกรณ์ของคุณเย็น",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
   "translationWarningDismissButton": "ดู",
   "@translationWarningDismissButton": {
     "description": "Button to dismiss the translation warning"
@@ -2284,10 +2176,6 @@
   "sendTransactionSignedLedger": "การทําธุรกรรมที่ประสบความสําเร็จกับ Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
-  },
-  "bitboxErrorInvalidMagicBytes": "รูปแบบ PSBT ตรวจจับ.",
-  "@bitboxErrorInvalidMagicBytes": {
-    "description": "Error when PSBT has invalid magic bytes"
   },
   "testBackupErrorNoMnemonic": "ไม่มีการโหลด",
   "@testBackupErrorNoMnemonic": {
@@ -2369,10 +2257,6 @@
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
   },
-  "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
-  "@transactionLabelServerNetworkFees": {
-    "description": "Label for server network fees in swap details"
-  },
   "sendReceive": "ลงทะเบียน",
   "@sendReceive": {
     "description": "Label for receive transaction type"
@@ -2438,10 +2322,6 @@
   "backupKeyExampleWarning": "ตัวอย่างเช่นถ้าคุณใช้ Google Drive สําหรับไฟล์การสํารองข้อมูลของคุณไม่ได้ใช้ Google Drive สําหรับการสํารองข้อมูลของคุณ.",
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
-  },
-  "importColdcardInstructionsStep3": "ไปที่ \"ขั้นสูง / ขั้นสูง\"",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
   },
   "appStartupErrorTitle": "ข้อผิดพลาด",
   "@appStartupErrorTitle": {
@@ -2515,10 +2395,6 @@
   "@physicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "transactionOrderLabelOriginName": "ชื่อ",
-  "@transactionOrderLabelOriginName": {
-    "description": "Label for origin name in fiat payment order"
-  },
   "globalDefaultLiquidWalletLabel": "การชําระเงินทันที",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
@@ -2534,10 +2410,6 @@
   "fundExchangeMethodInstantSepa": "โอน SEPA แบบทันทีและปกติ",
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
-  },
-  "importColdcardTitle": "เชื่อมต่อ ถาม",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
   },
   "pinStatusProcessing": "การประมวลผลการประมวลผล",
   "@pinStatusProcessing": {
@@ -2620,10 +2492,6 @@
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "importColdcardDescription": "นําเข้าและส่งออกรหัส QR จากรหัสของคุณเย็น Qcard",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
   "backupSettingsSecurityWarning": "คําเตือน",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
@@ -2648,18 +2516,6 @@
   "pinButtonRemove": "ลบรหัสผ่าน",
   "@pinButtonRemove": {
     "description": "Button label to delete existing PIN"
-  },
-  "transactionDetailLabelAddressNotes": "ที่อยู่",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
-  "coldcardInstructionsTitle": "คําแนะนํา",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "transactionOrderLabelReferenceNumber": "หมายเลขอ้างอิง",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
   },
   "backupWalletHowToDecide": "วิธีการตัดสินใจ?",
   "@backupWalletHowToDecide": {
@@ -2993,10 +2849,6 @@
   "@backupWalletVaultProviderGoogleDrive": {
     "description": "Name of Google Drive vault provider option"
   },
-  "bitboxCubitDeviceNotFound": "ไม่มีโทรศัพท์มือถือ กรุณาเชื่อมต่ออุปกรณ์และลองอีกครั้ง.",
-  "@bitboxCubitDeviceNotFound": {
-    "description": "Error interpretation for device not found"
-  },
   "swapContinue": "อ่านต่อ",
   "@swapContinue": {
     "description": "Continue button on swap amount screen"
@@ -3061,10 +2913,6 @@
   "testBackupErrorWalletMismatch": "การสํารองข้อมูลไม่ได้ตรงกับกระเป๋าสตางค์ที่มีอยู่",
   "@testBackupErrorWalletMismatch": {
     "description": "Error when backup doesn't match current wallet"
-  },
-  "coldcardStep4": "สแกนรหัส QR จะแสดงในกระเป๋าเงิน",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
   },
   "sendInvoicePaid": "พิธีการศุลกากร",
   "@sendInvoicePaid": {
@@ -3153,10 +3001,6 @@
   "@quickAndEasyTag": {
     "description": "Tag for quick and easy options"
   },
-  "coldcardStep10": "คลิกที่ปุ่มไปยังการทําธุรกรรมบนช่องเย็นของคุณ.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
   "sendErrorAmountBelowSwapLimits": "ปริมาณด้านล่าง",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
@@ -3226,10 +3070,6 @@
   "savingToDevice": "ประหยัดพลังงานของคุณ.",
   "@savingToDevice": {
     "description": "Message shown when saving to device"
-  },
-  "transactionDetailLabelPayoutAmount": "จํานวนเงิน",
-  "@transactionDetailLabelPayoutAmount": {
-    "description": "Label for payout amount"
   },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "bip85NoDefaultWalletError": "ไม่พบกระเป๋าสตางค์ Bitcoin เริ่มต้น โปรดตั้งค่ากระเป๋าสตางค์เริ่มต้นแล้วลองอีกครั้ง",
@@ -3380,10 +3220,6 @@
   "@decryptVaultButton": {
     "description": "Button label to decrypt vault"
   },
-  "importColdcardInstructionsStep7": "บนโทรศัพท์มือถือของคุณแตะ \"เปิดกล้อง\"",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
   "testBackupStoreItSafe": "ร้านค้าออนไลน์.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
@@ -3420,10 +3256,6 @@
   "addressViewReceiveType": "ลงทะเบียน",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "coldcardStep11": "ที่จอดรถ ถามแล้วจะแสดงรหัส QR.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
   },
   "swapDoNotUninstallWarning": "อย่าถอนการติดตั้งแอปจนกว่า Swap จะเสร็จสมบูรณ์!",
   "@swapDoNotUninstallWarning": {
@@ -3589,10 +3421,6 @@
   "@pinButtonConfirm": {
     "description": "Button label to submit confirmed PIN"
   },
-  "coldcardStep2": "เพิ่มข้อความ",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
   "coreWalletTransactionStatusConfirmed": "ยืนยัน",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -3672,10 +3500,6 @@
   "testBackupSuccessMessage": "คุณสามารถกู้คืนการเข้าถึงกระเป๋าสตางค์ Bitcoin",
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
-  },
-  "transactionDetailLabelOrderStatus": "ข้อมูล",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
   },
   "mempoolCustomServerDelete": "ลบ",
   "@mempoolCustomServerDelete": {
@@ -3957,10 +3781,6 @@
   "@broadcastSignedTxBroadcasting": {
     "description": "Loading message while broadcasting"
   },
-  "receivePayjoinActivated": "ชําระเงิน",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "chooseVaultLocationTitle": "เลือกสถานที่",
   "@chooseVaultLocationTitle": {
     "description": "Title for choose vault location screen"
@@ -4005,10 +3825,6 @@
   "testBackupPhysicalBackupTitle": "การสํารองข้อมูลทางกายภาพ",
   "@testBackupPhysicalBackupTitle": {
     "description": "Title for physical backup option card"
-  },
-  "coldcardStep15": "ตอนนี้พร้อมที่จะออกอากาศ! ทันทีที่คุณคลิกออกอากาศ, การทําธุรกรรมจะตีพิมพ์บนเครือข่าย Bitcoin และเงินจะส่ง.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "comingSoonDefaultMessage": "คุณลักษณะนี้เป็นหนึ่งในการพัฒนาและจะได้รับได้ทันที.",
   "@comingSoonDefaultMessage": {
@@ -4216,7 +4032,6 @@
   "logsExportedMessage": "ส่งออกบันทึกสำเร็จแล้ว",
   "logsExportFailedMessage": "ส่งออกบันทึกไม่สำเร็จ",
   "mempoolServerStatusUnknown": "ไม่ทราบ",
-  "receivePayjoinNoUtxos": "รับเงินก่อนเพื่อเปิดใช้งาน\nต้องมี UTXO จึงจะใช้ payjoin ได้",
   "receiveLiquidRiskDisclosureLabel": "การชำระเงินจะถูกแปลงเป็น Liquid L-BTC (ไม่ใช่ BTC) เรียนรู้เพิ่มเติม",
   "walletLiquidRiskDisclosureLabel": "เงินจำนวนนี้เป็น Liquid L-BTC (ไม่ใช่ BTC) เรียนรู้เพิ่มเติม",
   "liquidRiskDisclosureSemanticLabel": "เปิดคำชี้แจงความเสี่ยงของ Liquid Bitcoin",
@@ -4312,74 +4127,6 @@
   "notificationsTitle": "การแจ้งเตือน",
   "openSystemSettings": "เปิดการตั้งค่าระบบ",
   "sendErrorInvoiceExpiryTooShort": "ใบแจ้งหนี้นี้จะหมดอายุเร็วเกินไป โปรดขอใบแจ้งหนี้ใหม่จากผู้รับ",
-  "walletDeletionFailedOkButton": "ตกลง",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "ที่อยู่",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "ลบ",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "ยกเลิก",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "ลบกระเป๋าสตางค์",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "กฎระเบียบ",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "ไม่สนับสนุน",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "ค้นหากระเป๋าสตางค์โปรดลองอีกครั้ง.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "ชื่อข้อความ",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "ข้อความ ...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "ลงทะเบียน",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "ลบ",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "คุณต้องลบกระเป๋าสตางค์นี้?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "ข้อความ",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "อุปกรณ์",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "หน้าแรก",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "เครือข่ายเครือข่าย",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง",
   "exchangeAccessSignIn": "เข้าสู่ระบบหรือสร้างบัญชี",
   "networkFeatureUnavailable": "ฟีเจอร์นี้ไม่พร้อมใช้งานบนเครือข่ายที่เลือก",

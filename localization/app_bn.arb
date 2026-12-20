@@ -8,10 +8,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "importColdcardInstructionsStep10": "সেটআপ সম্পন্ন",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
   "transactionSwapDescLnSendPending": "আপনার সোয়াপ শুরু হয়েছে। আপনার তহবিল লক করতে আমরা ব্লকচেইন ট্রান্স্যাকশন প্রচার করছি।",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
@@ -47,10 +43,6 @@
   "coreSwapsChainCanCoop": "সোয়াপ এখনই সম্পন্ন হবে।",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "importColdcardInstructionsStep2": "যদি প্রযোজ্য হয়, একটি পাসফ্রেজ দিন",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
   },
   "satsSuffix": " সাটস",
   "@satsSuffix": {
@@ -181,10 +173,6 @@
   "@customLocationTitle": {
     "description": "Title for custom location screen"
   },
-  "transactionFilterBuy": "ক্রয়",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "approximateFiatPrefix": "~",
   "@approximateFiatPrefix": {
     "description": "Prefix indicating approximate fiat equivalent value"
@@ -196,10 +184,6 @@
   "transactionDetailLabelTransferStatus": "সোয়াপের অবস্থা",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q নির্দেশনা",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
   },
   "sendVerifyOnDevice": "ডিভাইসে যাচাই করুন",
   "@sendVerifyOnDevice": {
@@ -629,10 +613,6 @@
   "@howToDecideBackupText1": {
     "description": "First paragraph explaining backup method decision"
   },
-  "coldcardStep13": "বুল বিটকয়েন ওয়ালেট আপনাকে Coldcard-এ থাকা QR কোডটি স্ক্যান করতে বলবে। এটি স্ক্যান করুন।",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
   "rbfSatsPerVbyte": "sats/vB",
   "@rbfSatsPerVbyte": {
     "description": "Unit label for fee rate input"
@@ -786,10 +766,6 @@
       }
     }
   },
-  "coldcardStep5": "স্ক্যান করতে সমস্যা হলে:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
   "receiveConfirmed": "নিশ্চিত।",
   "@receiveConfirmed": {
     "description": "Status when fully confirmed"
@@ -853,10 +829,6 @@
   "@coreScreensFeeDeductionExplanation": {
     "description": "Explanation text for fee deduction"
   },
-  "coldcardStep12": "Bull Bitcoin ওয়ালেট-এ \"আমি শেষ করেছি\" ক্লিক করুন",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "autoswapAlwaysBlockDisabledInfo": "বন্ধ থাকলে, উচ্চ ফির কারণে ব্লক হওয়া একটি অটো-সোয়াপ অনুমোদন করার সুযোগ আপনাকে দেওয়া হবে",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
@@ -896,10 +868,6 @@
   "recoverWalletButton": "ওয়ালেট পুনরুদ্ধার করুন",
   "@recoverWalletButton": {
     "description": "Button label to recover wallet"
-  },
-  "coldcardStep6": "   - আপনার ডিভাইসের স্ক্রিন উজ্জ্বলতা বাড়ান",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
   },
   "swapValidationInsufficientBalance": "পর্যাপ্ত ব্যালেন্স নেই",
   "@swapValidationInsufficientBalance": {
@@ -1033,10 +1001,6 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "importColdcardInstructionsStep9": "Coldcard Q ওয়ালেটের জন্য একটি 'লেবেল' দিন এবং 'Import' ট্যাপ করুন",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
   "backupSettingsExportVault": "ভল্ট রপ্তানি",
   "@backupSettingsExportVault": {
     "description": "Button text to export encrypted vault file"
@@ -1109,10 +1073,6 @@
   "@receiveLiquidConfirmationMessage": {
     "description": "Message indicating quick confirmation time for Liquid transactions"
   },
-  "transactionDetailLabelPayjoinCompleted": "সমাপ্ত",
-  "@transactionDetailLabelPayjoinCompleted": {
-    "description": "Payjoin completed status"
-  },
   "backupInstruction3": "আপনার ১২-শব্দের ব্যাকআপে প্রবেশাধিকার যার কাছে থাকবে, সে আপনার বিটকয়েন চুরি করতে পারে। এটিকে ভালোভাবে লুকিয়ে রাখুন।",
   "@backupInstruction3": {
     "description": "Third backup instruction warning about backup security"
@@ -1156,10 +1116,6 @@
   "sendDone": "সম্পন্ন",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "importColdcardInstructionsStep1": "আপনার Coldcard Q ডিভাইসে লগ ইন করুন",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
   },
   "receiveLightningInvoice": "Lightning ইনভয়েস",
   "@receiveLightningInvoice": {
@@ -1340,10 +1296,6 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "importColdcardInvalidQR": "অবৈধ Coldcard QR কোড",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
   "testBackupTranscribe": "লিপিবদ্ধ করুন।",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
@@ -1392,10 +1344,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "importColdcardInstructionsStep6": "রপ্তানি বিকল্প হিসেবে “Bull Bitcoin” বেছে নিন",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
   "swapValidationSelectToWallet": "অনুগ্রহ করে যে ওয়ালেটে সোয়াপ করবেন তা নির্বাচন করুন",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
@@ -1403,10 +1351,6 @@
   "receiveWaitForSenderToFinish": "প্রেরককে payjoin লেনদেন সম্পন্ন করার জন্য অপেক্ষা করুন",
   "@receiveWaitForSenderToFinish": {
     "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "importColdcardInstructionsStep5": "“রপ্তানি ওয়ালেট” নির্বাচন করুন",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
   },
   "pinStatusCheckingDescription": "পিন অবস্থা যাচাই করা হচ্ছে",
   "@pinStatusCheckingDescription": {
@@ -1497,10 +1441,6 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "transactionDetailLabelPayinStatus": "Payin অবস্থা",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
   "hwPassport": "Foundation Passport",
   "@hwPassport": {
     "description": "Name of Foundation Passport hardware wallet"
@@ -1561,10 +1501,6 @@
   "@sendSats": {
     "description": "Unit label for satoshis"
   },
-  "coldcardStep7": "   - QR কোডের ওপর-নিচে লাল লেজারটি নড়ান",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
   "transactionSwapDescChainRefundable": "সোয়াপটি ফেরত দেওয়া হবে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
@@ -1576,10 +1512,6 @@
   "receivePaymentNormally": "স্বাভাবিকভাবে পেমেন্ট গ্রহণ করুন",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   - আপনার ডিভাইসটি একটু পিছিয়ে দিন",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "বিটবক্স ওয়ালেট",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1732,10 +1664,6 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Coldcard Q-এ প্রদর্শিত QR কোড স্ক্যান করুন",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
   "sendSelectedCoins": "{count} কয়েন নির্বাচিত",
   "@sendSelectedCoins": {
     "description": "Label showing number of UTXOs selected",
@@ -1825,14 +1753,6 @@
   "sendErrorInsufficientBalanceForSwap": "Liquid-এর মাধ্যমে এই স্যুইপটি পরিশোধ করার জন্য পর্যাপ্ত ব্যালেন্স নেই এবং Bitcoin-এর মাধ্যমে পরিশোধ করার জন্য স্যুইপ সীমার মধ্যে নয়।",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "psbtFlowColdcardTitle": "Coldcard Q নির্দেশনা",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
   },
   "cancelButton": "বাতিল",
   "@cancelButton": {
@@ -1947,10 +1867,6 @@
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
   },
-  "coldcardStep9": "আপনার Coldcard-এ ট্রান্স্যাকশনটি ইমপোর্ট হওয়ার পরে, গন্তব্য ঠিকানা এবং পরিমাণটি পর্যালোচনা করুন।",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
   "enterBackupKeyManuallyDescription": "যদি আপনি আপনার ব্যাকআপ চাবিটি экспорт করে নিজে একটি আলাদা স্থানে সংরক্ষণ করেন, তাহলে এখানে এটি নিজে লিখে দিতে পারেন। অন্যথায়, পূর্বের স্ক্রীন-এ ফিরে যান।",
   "@enterBackupKeyManuallyDescription": {
     "description": "Description for entering backup key manually"
@@ -1999,10 +1915,6 @@
   "@sendFrozenCoin": {
     "description": "Status for manually frozen UTXO"
   },
-  "importColdcardInstructionsStep4": "আপনার ফার্মওয়্যার 1.3.4Q সংস্করণে আপডেট হয়েছে কিনা নিশ্চিত করুন",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
   "lastBackupTestLabel": "শেষ ব্যাকআপ পরীক্ষাটি: {date}",
   "@lastBackupTestLabel": {
     "description": "Label showing the date of the last backup test",
@@ -2032,14 +1944,6 @@
   "autoswapMaxFee": "সর্বোচ্চ সোয়াপ ফি",
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
-  },
-  "coldcardStep3": "'Scan any QR code' অপশন নির্বাচন করুন",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "লেনদেনটি Bull Bitcoin ওয়ালেটে ইমপোর্ট হবে।",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
   },
   "passwordTooCommonError": "এই {pinOrPassword}টি খুব সাধারণ। অনুগ্রহ করে একটি ভিন্নটি বেছে নিন।",
   "@passwordTooCommonError": {
@@ -2220,10 +2124,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "coldcardStep1": "আপনার Coldcard Q ডিভাইসে লগইন করুন।",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
   "translationWarningDismissButton": "বুঝলাম",
   "@translationWarningDismissButton": {
     "description": "Button to dismiss the translation warning"
@@ -2316,10 +2216,6 @@
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
   },
-  "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
-  "@transactionLabelServerNetworkFees": {
-    "description": "Label for server network fees in swap details"
-  },
   "sendReceive": "গ্রহণ করুন",
   "@sendReceive": {
     "description": "Label for receive transaction type"
@@ -2385,10 +2281,6 @@
   "backupKeyExampleWarning": "উদাহরণস্বরূপ, যদি আপনি আপনার ব্যাকআপ ফাইলের জন্য Google Drive ব্যবহার করেন, তবে ব্যাকআপ কী-এর জন্য Google Drive ব্যবহার করবেন না।",
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
-  },
-  "importColdcardInstructionsStep3": "উন্নত/সরঞ্জাম-এ যান",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
   },
   "appStartupErrorTitle": "স্টার্টআপ ত্রুটি",
   "@appStartupErrorTitle": {
@@ -2458,10 +2350,6 @@
   "@physicalBackupDescription": {
     "description": "Description of physical backup method"
   },
-  "transactionOrderLabelOriginName": "উৎপত্তির নাম",
-  "@transactionOrderLabelOriginName": {
-    "description": "Label for origin name in fiat payment order"
-  },
   "globalDefaultLiquidWalletLabel": "তাত্ক্ষণিক লেনদেন",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
@@ -2477,10 +2365,6 @@
   "fundExchangeMethodInstantSepa": "তাৎক্ষণিক ও সাধারণ SEPA ট্রান্সফার",
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
-  },
-  "importColdcardTitle": "কোল্ডকার্ড Q-এ সংযোগ করুন",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
   },
   "pinStatusProcessing": "প্রক্রিয়াকরণ চলছে",
   "@pinStatusProcessing": {
@@ -2561,10 +2445,6 @@
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "importColdcardDescription": "আপনার Coldcard Q থেকে ওয়ালেট ডেসক্রিপ্টর QR কোড ইমপোর্ট করুন",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
   "backupSettingsSecurityWarning": "নিরাপত্তা সতর্কতা\n==WEBLATE_PART==",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
@@ -2589,18 +2469,6 @@
   "pinButtonRemove": "নিরাপত্তা পিন মুছে ফেলুন",
   "@pinButtonRemove": {
     "description": "Button label to delete existing PIN"
-  },
-  "transactionDetailLabelAddressNotes": "ঠিকানার নোট",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q নির্দেশনা",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "transactionOrderLabelReferenceNumber": "রেফারেন্স নম্বর",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
   },
   "backupWalletHowToDecide": "==WEBLATE_PART==\nকীভাবে সিদ্ধান্ত নেবেন?",
   "@backupWalletHowToDecide": {
@@ -2934,10 +2802,6 @@
   "@backupWalletVaultProviderGoogleDrive": {
     "description": "Name of Google Drive vault provider option"
   },
-  "bitboxCubitDeviceNotFound": "কোন বিটবক্স ডিভাইস পাওয়া যায়নি। অনুগ্রহ করে আপনার ডিভাইসটি সংযোগ করুন এবং আবার চেষ্টা করুন।",
-  "@bitboxCubitDeviceNotFound": {
-    "description": "Error interpretation for device not found"
-  },
   "swapContinue": "চালিয়ে যান",
   "@swapContinue": {
     "description": "Continue button on swap amount screen"
@@ -3002,10 +2866,6 @@
   "testBackupErrorWalletMismatch": "ব্যাকআপ বর্তমান ওয়ালেটটির সাথে মিলে না।",
   "@testBackupErrorWalletMismatch": {
     "description": "Error when backup doesn't match current wallet"
-  },
-  "coldcardStep4": "Bull Bitcoin ওয়ালেট-এ প্রদর্শিত QR কোড স্ক্যান করুন",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
   },
   "sendInvoicePaid": "চালান পরিশোধ হয়েছে",
   "@sendInvoicePaid": {
@@ -3090,10 +2950,6 @@
   "@quickAndEasyTag": {
     "description": "Tag for quick and easy options"
   },
-  "coldcardStep10": "আপনার Coldcard-এ ট্রান্স্যাকশনটি সাইন করতে বোতামগুলোতে ক্লিক করুন।",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
   "sendErrorAmountBelowSwapLimits": "পরিমাণ স্যুইপ সীমার নিচে",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
@@ -3163,10 +3019,6 @@
   "savingToDevice": "আপনার ডিভাইসে সংরক্ষণ হচ্ছে।",
   "@savingToDevice": {
     "description": "Message shown when saving to device"
-  },
-  "transactionDetailLabelPayoutAmount": "পাওআউট পরিমাণ",
-  "@transactionDetailLabelPayoutAmount": {
-    "description": "Label for payout amount"
   },
   "oopsSomethingWentWrong": "ওহ! কিছু ভুল হয়েছে",
   "bip85NoDefaultWalletError": "কোনো ডিফল্ট Bitcoin ওয়ালেট পাওয়া যায়নি। অনুগ্রহ করে একটি ডিফল্ট ওয়ালেট সেট করুন এবং আবার চেষ্টা করুন।",
@@ -3317,10 +3169,6 @@
   "@decryptVaultButton": {
     "description": "Button label to decrypt vault"
   },
-  "importColdcardInstructionsStep7": "আপনার মোবাইলে \"ক্যামেরা চালু করুন\" ট্যাপ করুন",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
   "testBackupStoreItSafe": "এটি নিরাপদ জায়গায় সংরক্ষণ করুন।",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
@@ -3357,10 +3205,6 @@
   "addressViewReceiveType": "গ্রহণ করুন",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "coldcardStep11": "তারপর Coldcard Q আপনার নিজস্ব QR কোড দেখাবে।",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
   },
   "swapDoNotUninstallWarning": "সোয়াপ সম্পূর্ণ না হওয়া পর্যন্ত অ্যাপটি আনইনস্টল করবেন না!",
   "@swapDoNotUninstallWarning": {
@@ -3526,10 +3370,6 @@
   "@pinButtonConfirm": {
     "description": "Button label to submit confirmed PIN"
   },
-  "coldcardStep2": "যদি আপনার একটি পাসফ্রেজ থাকে তবে যোগ করুন (ঐচ্ছিক)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
@@ -3609,10 +3449,6 @@
   "testBackupSuccessMessage": "আপনি হারিয়ে যাওয়া বিটকয়েন ওয়ালেটের অ্যাক্সেস পুনরুদ্ধার করতে সক্ষম",
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
-  },
-  "transactionDetailLabelOrderStatus": "আদেশ অবস্থা",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
   },
   "mempoolCustomServerDelete": "মুছুন",
   "@mempoolCustomServerDelete": {
@@ -3890,10 +3726,6 @@
   "@broadcastSignedTxBroadcasting": {
     "description": "Loading message while broadcasting"
   },
-  "receivePayjoinActivated": "Payjoin সক্রিয় হয়েছে",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "chooseVaultLocationTitle": "ভল্ট লোকেশন বেছে নিন",
   "@chooseVaultLocationTitle": {
     "description": "Title for choose vault location screen"
@@ -3938,10 +3770,6 @@
   "testBackupPhysicalBackupTitle": "শারীরিক ব্যাকআপ",
   "@testBackupPhysicalBackupTitle": {
     "description": "Title for physical backup option card"
-  },
-  "coldcardStep15": "এটি এখন ব্রডকাস্ট করার জন্য প্রস্তুত! ব্রডকাস্ট ক্লিক করলে লেনদেনটি বিটকয়েন নেটওয়ার্কে প্রকাশিত হবে এবং তহবিল পাঠিয়ে দেওয়া হবে।",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "comingSoonDefaultMessage": "এই বৈশিষ্ট্যটি বর্তমানে উন্নয়নাধীন এবং শীঘ্রই উপলব্ধ হবে।",
   "@comingSoonDefaultMessage": {
@@ -4096,48 +3924,6 @@
   "@appInitErrorDetailsToggle": {
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
-  "recoverbullBalance": "ব্যালেন্স: {balance}",
-  "@recoverbullBalance": {
-    "description": "Label showing wallet balance during vault recovery",
-    "placeholders": {
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullVaultRecovery": "ভল্ট পুনরুদ্ধার",
-  "@recoverbullVaultRecovery": {
-    "description": "Screen title for vault recovery process"
-  },
-  "recoverbullTransactions": "লেনদেন: {count}",
-  "@recoverbullTransactions": {
-    "description": "Label showing transaction count during vault recovery",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullErrorCheckStatusFailed": "ভল্টের অবস্থা যাচাই করতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorCheckStatusFailed": {
-    "description": "Error message when vault status check fails"
-  },
-  "recoverbullErrorInvalidFlow": "অবৈধ প্রবাহ",
-  "@recoverbullErrorInvalidFlow": {
-    "description": "Error message for invalid operation flow"
-  },
-  "recoverbullErrorRecoveryFailed": "ভল্ট পুনরুদ্ধার করতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorRecoveryFailed": {
-    "description": "Error message when vault recovery fails"
-  },
-  "recoverbullLookingForBalance": "ব্যালেন্স এবং লেনদেন খুঁজছি…",
-  "@recoverbullLookingForBalance": {
-    "description": "Loading message while scanning wallet"
-  },
-  "recoverbullErrorDecryptedVaultNotSet": "ডিক্রিপ্ট করা ভল্ট সেট করা হয়নি",
-  "@recoverbullErrorDecryptedVaultNotSet": {
-    "description": "Error when attempting operation without decrypted vault"
-  },
   "mempoolServerStatusUnknown": "অজানা",
   "transactionNoteHint": "নোট",
   "@transactionNoteHint": {
@@ -4242,10 +4028,6 @@
   "@statusScreenContinue": {
     "description": "Button text to proceed to next step"
   },
-  "errorReportingProgramDescription": "আমাদের ত্রুটি রিপোর্টিং প্রোগ্রামে অংশ নিয়ে Bull Bitcoin উন্নত করতে সাহায্য করুন। এটি সরাসরি আমাদের সবার জন্য Bull Bitcoin আরও ভালো করতে সাহায্য করে।\n\nসক্রিয় থাকলে, অ্যাপে সমস্যা হলে আমরা স্বয়ংক্রিয়ভাবে ত্রুটি রিপোর্ট পাঠাই। এই তথ্য বিশ্বজুড়ে আমাদের ব্যবহারকারীদের জন্য কী ঘটছে তা বুঝতে এবং সেই অনুযায়ী সমাধান করতে সাহায্য করে।\n\nআমরা এই তথ্য কোনো তৃতীয় পক্ষের সাথে শেয়ার করি না। আমরা আমাদের নিজস্ব সেলফ-হোস্টেড ব্যাকএন্ড সার্ভারের সাথে Sentry-র ওপেন-সোর্স ক্লায়েন্ট ব্যবহার করি।",
-  "@errorReportingProgramDescription": {
-    "description": "Description of the error reporting program"
-  },
   "coreScreensResolvingInputs": "লেনদেনের ইনপুট সমাধান করা হচ্ছে...",
   "coreScreensFeeRateLabel": "ফি রেট",
   "coreScreensFeeRateValue": "{rate} sat/vB",
@@ -4303,7 +4085,6 @@
   "logsShareOptionExport": "এক্সপোর্ট করুন",
   "logsExportedMessage": "লগ সফলভাবে এক্সপোর্ট হয়েছে",
   "logsExportFailedMessage": "লগ এক্সপোর্ট করতে ব্যর্থ হয়েছে",
-  "receivePayjoinNoUtxos": "এটি সক্রিয় করতে প্রথমে তহবিল গ্রহণ করুন।\nPayjoin ব্যবহার করতে UTXO প্রয়োজন।",
   "receiveLiquidRiskDisclosureLabel": "পেমেন্ট Liquid L-BTC-এ রূপান্তরিত হবে (BTC নয়)। আরও জানুন।",
   "walletLiquidRiskDisclosureLabel": "এই তহবিল Liquid L-BTC (BTC নয়)। আরও জানুন।",
   "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin ঝুঁকি প্রকাশ খুলুন",
@@ -4386,74 +4167,6 @@
   "notificationsTitle": "বিজ্ঞপ্তি",
   "openSystemSettings": "সিস্টেম সেটিংস খুলুন",
   "sendErrorInvoiceExpiryTooShort": "এই চালানের মেয়াদ খুব শিগগিরই শেষ হবে। প্রাপকের কাছে নতুন একটি চালান চান।",
-  "walletDeletionFailedOkButton": "ঠিক আছে",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "ঠিকানার ধরন",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "মোছা ব্যর্থ হয়েছে",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "বাতিল করুন",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "ওয়ালেট মুছুন",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "ডেরিভেশন পাথ",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "সমর্থিত নয়",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "ওয়ালেট মুছে ফেলতে ব্যর্থ হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "নামহীন ওয়ালেট",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "ওয়ালেট মুছে ফেলা হচ্ছে...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "স্বাক্ষরকারী",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "মুছুন",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "আপনি কি নিশ্চিতভাবে এই ওয়ালেট মুছতে চান?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "ডেসক্রিপ্টর",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "স্বাক্ষরকারী ডিভাইস",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "নেটওয়ার্ক",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "একটি বৈধ {type} লিখুন বা স্ক্যান করুন।",
   "exchangeAccessSignIn": "সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন",
   "importQrDevicePassportStep10": "BULL Wallet অ্যাপে, ডিরিভেশন অপশন হিসেবে \"Segwit (BIP84)\" নির্বাচন করুন",

@@ -218,7 +218,6 @@
   "receiveAddLabel": "লেবেল যোগ কৰক",
   "receiveNote": "টোকা",
   "receiveSave": "সংৰক্ষণ কৰক",
-  "receivePayjoinActivated": "Payjoin সক্ৰিয় কৰা হৈছে",
   "receiveLightningInvoice": "Lightning invoice",
   "receiveAddress": "গ্ৰহণ ঠিকনা",
   "receiveNoteLabel": "টোকা",
@@ -2368,10 +2367,6 @@
   "@psbtImDone": {
     "description": "Button text to proceed after signing transaction on hardware device"
   },
-  "psbtFlowColdcardTitle": "Coldcard Q নিৰ্দেশনা",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
   "hwConnectTitle": "Hardware Wallet সংযোগ কৰক",
   "@hwConnectTitle": {
     "description": "AppBar title for hardware wallet selection screen"
@@ -2443,70 +2438,6 @@
   "connectHardwareWalletSeedSigner": "SeedSigner",
   "@connectHardwareWalletSeedSigner": {
     "description": "SeedSigner hardware wallet option"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q নিৰ্দেশনা",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "coldcardStep1": "আপোনাৰ Coldcard Q ডিভাইচত লগিন কৰক",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
-  "coldcardStep2": "যদি আপোনাৰ কাছফ্ৰেজ আছে তেন্তে যোগ কৰক (ঐচ্ছিক)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
-  "coldcardStep3": "\"Scan any QR code\" বিকল্পটো বাছনি কৰক",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep4": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
-  "coldcardStep5": "স্কেন কৰিবলৈ সমস্যা হ'লে:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
-  "coldcardStep6": "   - আপোনাৰ ডিভাইচৰ স্ক্ৰীনৰ উজ্জ্বলতা বঢ়াওক",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
-  "coldcardStep7": "   - QR code ৰ ওপৰেদি ৰঙা লেজাৰটো ওপৰ-তললৈ লৰাওক",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
-  "coldcardStep8": "   - আপোনাৰ ডিভাইচটো অলপ আঁতৰাই চেষ্টা কৰক",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
-  },
-  "coldcardStep9": "আপোনাৰ Coldcard ত লেনদেনটো আমদানি হোৱাৰ পিছত, গন্তব্য ঠিকনা আৰু পৰিমাণ পৰীক্ষা কৰক।",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
-  "coldcardStep10": "আপোনাৰ Coldcard ত লেনদেনত স্বাক্ষৰ কৰিবলৈ বুটামবোৰ ক্লিক কৰক।",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
-  "coldcardStep11": "Coldcard Q এ তেতিয়া আপোনাক নিজৰ QR code দেখুৱাব।",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
-  },
-  "coldcardStep12": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
-  "coldcardStep13": "Bull Bitcoin wallet এ আপোনাক Coldcard ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
-  "coldcardStep14": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
-  },
-  "coldcardStep15": "এতিয়া প্ৰচাৰ কৰিবলৈ সাজু! আপুনি প্ৰচাৰ ক্লিক কৰামাত্ৰে, লেনদেনটো Bitcoin নেটৱৰ্কত প্ৰকাশিত হ'ব আৰু পুঁজিবোৰ পঠোৱা হ'ব।",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "importWalletConnectHardware": "Hardware Wallet সংযোগ কৰক",
   "@importWalletConnectHardware": {
@@ -2740,10 +2671,6 @@
   "@importQrDeviceImport": {
     "description": "Button to confirm import from QR device"
   },
-  "importColdcardTitle": "Coldcard Q সংযোগ কৰক",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
-  },
   "importColdcardScanPrompt": "আপোনাৰ Coldcard Q ৰ পৰা QR code স্কেন কৰক",
   "@importColdcardScanPrompt": {
     "description": "Instruction to scan Coldcard QR"
@@ -2767,58 +2694,6 @@
   "importColdcardError": "Coldcard আমদানি কৰিবলৈ ব্যৰ্থ হৈছে",
   "@importColdcardError": {
     "description": "Error message"
-  },
-  "importColdcardInvalidQR": "অবৈধ Coldcard QR code",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
-  "importColdcardDescription": "আপোনাৰ Coldcard Q ৰ পৰা wallet descriptor QR code আমদানি কৰক",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q নিৰ্দেশনা",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
-  "importColdcardInstructionsStep1": "আপোনাৰ Coldcard Q ডিভাইচত লগইন কৰক",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
-  },
-  "importColdcardInstructionsStep2": "প্ৰযোজ্য হ'লে এটা passphrase দিয়ক",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
-  },
-  "importColdcardInstructionsStep3": "\"Advanced/Tools\" লৈ নেভিগেট কৰক",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
-  "importColdcardInstructionsStep4": "নিশ্চিত কৰক যে আপোনাৰ firmware সংস্কৰণ 1.3.4Q লৈ আপডেট কৰা হৈছে",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
-  "importColdcardInstructionsStep5": "\"Export Wallet\" বাছনি কৰক",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
-  "importColdcardInstructionsStep6": "export বিকল্প হিচাপে \"Bull Bitcoin\" বাছনি কৰক",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
-  "importColdcardInstructionsStep7": "আপোনাৰ মোবাইল ডিভাইচত, \"open camera\" টেপ কৰক",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
-  "importColdcardInstructionsStep8": "আপোনাৰ Coldcard Q ত প্ৰদৰ্শিত QR code স্কেন কৰক",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
-  "importColdcardInstructionsStep9": "আপোনাৰ Coldcard Q wallet ৰ বাবে এটা 'Label' দিয়ক আৰু \"Import\" টেপ কৰক",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
-  "importColdcardInstructionsStep10": "ছেটআপ সম্পন্ন",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
   },
   "exchangeAuthErrorMessage": "এটা ত্ৰুটি ঘটিছে, অনুগ্ৰহ কৰি পুনৰ লগইন কৰিবলৈ চেষ্টা কৰক।",
   "@exchangeAuthErrorMessage": {
@@ -3249,7 +3124,6 @@
   "logsShareOptionExport": "ৰপ্তানি কৰক",
   "logsExportedMessage": "লগসমূহ সফলভাৱে ৰপ্তানি কৰা হৈছে",
   "logsExportFailedMessage": "লগ ৰপ্তানি কৰিবলৈ বিফল হৈছে",
-  "receivePayjoinNoUtxos": "ইয়াক সক্ষম কৰিবলৈ প্ৰথমে পুঁজি গ্ৰহণ কৰক।\npayjoin ব্যৱহাৰ কৰিবলৈ UTXO প্ৰয়োজন।",
   "receiveLiquidRiskDisclosureLabel": "পৰিশোধবোৰ Liquid L-BTC (BTC নহয়) লৈ ৰূপান্তৰিত কৰা হ'ব। অধিক জানক।",
   "walletLiquidRiskDisclosureLabel": "এই পুঁজিবোৰ Liquid L-BTC (BTC নহয়)। অধিক জানক।",
   "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin জোখাম সম্পৰ্কীয় প্ৰকাশ খোলক",

@@ -152,10 +152,6 @@
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
   },
-  "importColdcardInstructionsTitle": "Instruções do Coldcard Q",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
   "sendFreezeCoin": "Moeda de congelamento",
   "@sendFreezeCoin": {
     "description": "Action to prevent UTXO from being spent"
@@ -175,10 +171,6 @@
   "transactionDetailLabelTransferStatus": "Status do swap",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
-  },
-  "transactionFilterBuy": "Comprar",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "sendVerifyOnDevice": "Verificar no dispositivo",
   "@sendVerifyOnDevice": {
@@ -269,10 +261,6 @@
   "sendSelectAmount": "Selecione o valor",
   "@sendSelectAmount": {
     "description": "Label for selecting the amount to send"
-  },
-  "transactionStatusPaymentInProgress": "Pagamento em Progresso",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
   },
   "receiveSelectNetwork": "Selecione Rede",
   "@receiveSelectNetwork": {
@@ -609,10 +597,6 @@
   "@testBackupChooseVaultLocation": {
     "description": "AppBar title for encrypted vault provider selection screen"
   },
-  "coldcardStep13": "A carteira Bull Bitcoin irá pedir-lhe para digitalizar o código QR no Coldcard. Analisa-o.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
   "sendUnfreezeCoin": "Moeda de Congelação",
   "@sendUnfreezeCoin": {
     "description": "Action to allow spending frozen UTXO"
@@ -793,10 +777,6 @@
   "@vaultSuccessfullyImported": {
     "description": "Message shown when vault is imported successfully"
   },
-  "coldcardStep5": "Se você tiver problemas de digitalização:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
   "importWalletConnectHardware": "Conecte a carteira de hardware",
   "@importWalletConnectHardware": {
     "description": "Button to connect hardware wallet"
@@ -833,10 +813,6 @@
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
   },
-  "coldcardStep12": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "testBackupGoogleDrivePrivacyPart2": "não terá ",
   "@testBackupGoogleDrivePrivacyPart2": {
     "description": "Second part (emphasized) of privacy message"
@@ -869,10 +845,6 @@
   "@swapValidationInsufficientBalance": {
     "description": "Validation error when amount exceeds wallet balance"
   },
-  "coldcardStep6": "   - Aumente o brilho da tela em seu dispositivo",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
   "sendNetworkFees": "Taxas de rede",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
@@ -892,10 +864,6 @@
   "backupWalletPhysicalBackupTag": "Trustless (ter o seu tempo)",
   "@backupWalletPhysicalBackupTag": {
     "description": "Tag indicating difficulty and trust model for physical backup"
-  },
-  "importColdcardButtonPurchase": "Dispositivo de compra",
-  "@importColdcardButtonPurchase": {
-    "description": "ImportColdcardQ: Button to navigate to Coinkite store"
   },
   "pleaseWaitFetching": "Por favor, espere enquanto buscamos seu arquivo de backup.",
   "@pleaseWaitFetching": {
@@ -1187,10 +1155,6 @@
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
   },
-  "importColdcardInvalidQR": "Código QR inválido",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
   "transactionSwapDescChainExpired": "Este swap expirou. Seus fundos serão devolvidos automaticamente à sua carteira.",
   "@transactionSwapDescChainExpired": {
     "description": "Description for expired chain swap"
@@ -1234,10 +1198,6 @@
   "transactionDetailLabelExchangeRate": "Taxa de câmbio",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "sendEstimatedDelivery": "Entrega estimada ~ ",
-  "@sendEstimatedDelivery": {
-    "description": "Label prefix for estimated delivery time"
   },
   "testBackupRetrieveVaultDescription": "Teste para garantir que você pode recuperar seu cofre criptografado.",
   "@testBackupRetrieveVaultDescription": {
@@ -1367,10 +1327,6 @@
   "swapProgressCompleted": "Swap concluído",
   "@swapProgressCompleted": {
     "description": "Completed transfer status"
-  },
-  "coldcardStep7": "   - Mover o laser vermelho para cima e para baixo sobre o código QR",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
   },
   "coreScreensReceiveAmountLabel": "Receber valor",
   "@coreScreensReceiveAmountLabel": {
@@ -1511,10 +1467,6 @@
   "autoswapSave": "Salvar",
   "@autoswapSave": {
     "description": "Save button label"
-  },
-  "coldcardStep8": "   - Tente mover seu dispositivo para trás um pouco",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "backupWalletGoogleDrivePrivacyMessage1": "Esta informação ",
   "@backupWalletGoogleDrivePrivacyMessage1": {
@@ -1754,10 +1706,6 @@
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "psbtFlowColdcardTitle": "Instruções do Coldcard Q",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
   "testBackupTitle": "Teste o backup da sua carteira",
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
@@ -1789,10 +1737,6 @@
   "logoutButton": "Logotipo",
   "@logoutButton": {
     "description": "Button to confirm logout action"
-  },
-  "coldcardStep14": "A transação será importada na carteira Bull Bitcoin.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
   },
   "physicalBackupTag": "Trustless (ter o seu tempo)",
   "@physicalBackupTag": {
@@ -1958,21 +1902,9 @@
   "@advancedOptionsTitle": {
     "description": "Bottom sheet header/title for advanced sending options"
   },
-  "coldcardStep3": "Selecione \"Scan any QR code\" opção",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep1": "Faça login no seu dispositivo Coldcard Q",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
   "translationWarningDismissButton": "Consegui",
   "@translationWarningDismissButton": {
     "description": "Button to dismiss the translation warning"
-  },
-  "coldcardStep9": "Uma vez que a transação é importada em seu Coldcard, revise o endereço de destino e o valor.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
   },
   "electrumMainnet": "Principal",
   "@electrumMainnet": {
@@ -2121,10 +2053,6 @@
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
-  "transactionDetailLabelBitcoinTxId": "ID de transação de Bitcoin",
-  "@transactionDetailLabelBitcoinTxId": {
-    "description": "Label for Bitcoin transaction ID"
-  },
   "pinStatusProcessing": "Processamento",
   "@pinStatusProcessing": {
     "description": "Status screen title during PIN save/delete operations"
@@ -2132,10 +2060,6 @@
   "confirmLogoutMessage": "Tem a certeza de que deseja fazer login na sua conta Bull Bitcoin? Você precisará fazer login novamente para acessar recursos de troca.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
-  },
-  "importColdcardTitle": "Conecte o Coldcard Q",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
   },
   "confirmButtonLabel": "Confirmação",
   "@confirmButtonLabel": {
@@ -2260,10 +2184,6 @@
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
   },
-  "transactionOrderLabelReferenceNumber": "Número de referência",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
-  },
   "receiveLightning": "Luz",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
@@ -2384,10 +2304,6 @@
   "@recoverWalletScreenTitle": {
     "description": "Title for recover wallet screen"
   },
-  "transactionDetailLabelPayoutMethod": "Método de pagamento",
-  "@transactionDetailLabelPayoutMethod": {
-    "description": "Label for payout method"
-  },
   "testBackupLastBackupTest": "Último teste de backup: {timestamp}",
   "@testBackupLastBackupTest": {
     "description": "Shows timestamp of last physical backup test",
@@ -2424,10 +2340,6 @@
   "globalDefaultLiquidWalletLabel": "Pagamentos imediatos",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "transactionFilterSell": "Venda",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "addressViewCopyAddress": "Endereço de cópia",
   "@addressViewCopyAddress": {
@@ -2518,10 +2430,6 @@
       }
     }
   },
-  "coldcardInstructionsTitle": "Instruções do Coldcard Q",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
   "backupWalletHowToDecide": "Como decidir?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
@@ -2561,10 +2469,6 @@
   "receiveInvoiceExpired": "Fatura expirada",
   "@receiveInvoiceExpired": {
     "description": "Status when invoice is no longer valid"
-  },
-  "importColdcardDescription": "Importar o código QR do descritor da carteira do seu Coldcard Q",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
   },
   "loadingBackupFile": "Carregando arquivo de backup...",
   "@loadingBackupFile": {
@@ -2679,10 +2583,6 @@
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
   },
-  "coldcardStep4": "Digitalizar o código QR mostrado na carteira Bull",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
   "googleDrivePrivacyMessage": "O Google irá pedir-lhe para partilhar informações pessoais com este aplicativo.",
   "@googleDrivePrivacyMessage": {
     "description": "Message about Google requesting personal information"
@@ -2796,11 +2696,6 @@
   "@sendSubmarineSwap": {
     "description": "Feature to swap on-chain to Lightning"
   },
-  "transactionDetailLabelOrderNumber": "Número de ordem",
-  "transactionDetailLabelPaymentDescription": "Descrição do pagamento",
-  "@transactionDetailLabelOrderNumber": {
-    "description": "Label for order number"
-  },
   "appStartupContactSupportButton": "Suporte de contato",
   "@appStartupContactSupportButton": {
     "description": "Button label to contact support when app startup fails"
@@ -2895,10 +2790,6 @@
         "example": "PIN"
       }
     }
-  },
-  "coldcardStep2": "Adicionar uma senha se você tiver um (opcional)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
   },
   "receiveBitcoinTransactionWillTakeTime": "Bitcoin transação levará um tempo para confirmar.",
   "@receiveBitcoinTransactionWillTakeTime": {
@@ -3096,10 +2987,6 @@
   "@coreSwapsActionRefund": {
     "description": "Action label for refunding a swap"
   },
-  "coldcardStep10": "Clique nos botões para assinar a transação no seu Coldcard.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
   "coreSwapsActionClaim": "Reivindicação",
   "@coreSwapsActionClaim": {
     "description": "Action label for claiming a swap"
@@ -3288,10 +3175,6 @@
       }
     }
   },
-  "receivePayjoinActivated": "Payjoin ativado",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "googleAppleCloudRecommendation": "Google ou Nuvem da Apple: ",
   "@googleAppleCloudRecommendation": {
     "description": "Bold label for Google/Apple cloud recommendation"
@@ -3413,10 +3296,6 @@
       }
     }
   },
-  "coldcardStep11": "O Coldcard Q irá então mostrar-lhe o seu próprio código QR.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
-  },
   "sellRateExpired": "A taxa de câmbio expirou. Refrescando...",
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
@@ -3444,10 +3323,6 @@
   "testBackupGoogleDrivePrivacyPart5": "compartilhado com Bull Bitcoin.",
   "@testBackupGoogleDrivePrivacyPart5": {
     "description": "Fifth part of privacy message"
-  },
-  "coldcardStep15": "Agora está pronto para transmitir! Assim que você clicar em transmissão, a transação será publicada na rede Bitcoin e os fundos serão enviados.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "transactionDetailLabelTransferFee": "Taxa de swap",
   "@transactionDetailLabelTransferFee": {
@@ -3671,17 +3546,9 @@
   "@autoswapSelectWallet": {
     "description": "Placeholder for wallet dropdown"
   },
-  "importColdcardInstructionsStep10": "Configuração completa",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
   "transactionNoteHint": "Nota",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "importColdcardInstructionsStep2": "Insira uma senha se aplicável",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
   },
   "transactionSwapStatusSwapStatus": "Estado do balanço",
   "@transactionSwapStatusSwapStatus": {
@@ -3787,17 +3654,9 @@
   "@doNotShareWarning": {
     "description": "Warning to not share recovery phrase with anyone"
   },
-  "importColdcardInstructionsStep9": "Digite um 'Label' para sua carteira Coldcard Q e toque em \"Importar\"",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
   "importWatchOnlyFingerprint": "Impressão digital",
   "@importWatchOnlyFingerprint": {
     "description": "Label for wallet fingerprint field"
-  },
-  "importColdcardInstructionsStep1": "Faça login no seu dispositivo Coldcard Q",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
   },
   "bip85Hex": "HEX",
   "@bip85Hex": {
@@ -3825,14 +3684,6 @@
       }
     }
   },
-  "importColdcardInstructionsStep6": "Escolha \"Bull Bitcoin\" como a opção de exportação",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
-  "importColdcardInstructionsStep5": "Selecione \"Export Wallet\"",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
   "errorLabel": "Erro",
   "@errorLabel": {
     "description": "Label for error messages"
@@ -3848,10 +3699,6 @@
   "backupKeySeparationWarning": "É importante que você não salve a chave de backup no mesmo lugar onde você salva seu arquivo de backup. Sempre armazená-los em dispositivos separados ou provedores de nuvem separados.",
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
-  },
-  "transactionSwapProgressConfirmed": "Confirmado",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
   },
   "importWatchOnlyXpub": "x pub",
   "@importWatchOnlyXpub": {
@@ -3873,10 +3720,6 @@
   "@failedToDeriveBackupKey": {
     "description": "Error message when backup key derivation fails"
   },
-  "importColdcardInstructionsStep8": "Digitalizar o código QR exibido em seu Coldcard Q",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
   "recoverVia12WordsDescription": "Recupere sua carteira através de 12 palavras.",
   "@recoverVia12WordsDescription": {
     "description": "Description for recovering via 12 words"
@@ -3892,10 +3735,6 @@
   "mempoolNetworkBitcoinTestnet": "Teste de Bitcoin",
   "@mempoolNetworkBitcoinTestnet": {
     "description": "Label for Bitcoin Testnet network"
-  },
-  "importColdcardInstructionsStep4": "Verifique se o seu firmware é atualizado para a versão 1.3.4Q",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
   },
   "bip85Title": "BIP85 Entropias Deterministas",
   "@bip85Title": {
@@ -3917,30 +3756,12 @@
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
   },
-  "importColdcardInstructionsStep3": "Navegue para \"Advanced / ferramentas\"",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
   "bip85NextHex": "Próximo HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
   },
   "transactionHistoryTitle": "Histórico de transações",
   "exportTransactionsDescription": "Exporte todas as transações da sua carteira (Bitcoin, Liquid, Lightning e swaps) como arquivo CSV. Filtre opcionalmente por intervalo de datas.",
-  "exportTransactionsStartDate": "Data inicial",
-  "exportTransactionsEndDate": "Data final",
-  "exportTransactionsAnyDate": "Qualquer",
-  "exportTransactionsButton": "Exportar CSV",
-  "exportTransactionsSuccess": "Transações exportadas com sucesso",
-  "exportTransactionsEmpty": "Nenhuma transação para exportar no período selecionado",
-  "exportTransactionsError": "Falha ao exportar as transações.",
-  "@exportTransactionsError": {
-    "description": "Message shown when an unexpected error occurs during CSV export"
-  },
-  "exportTransactionsInvalidDateRange": "A data de início deve ser anterior à data de término",
-  "@exportTransactionsInvalidDateRange": {
-    "description": "Message shown when start date is after end date"
-  },
   "walletDetailsWalletFingerprintLabel": "Carteira digital",
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
@@ -4025,10 +3846,6 @@
         "example": "Default Wallets"
       }
     }
-  },
-  "importColdcardInstructionsStep7": "No seu dispositivo móvel, toque em \"câmera aberta\"",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
   },
   "enterBackupKeyLabel": "Digite a chave de backup",
   "@enterBackupKeyLabel": {
@@ -4233,7 +4050,6 @@
   "mempoolServerStatusUnknown": "Desconhecido",
   "mempoolErrorUnexpected": "Ocorreu um erro inesperado",
   "mempoolErrorUpdateSettingsFailed": "Falha ao atualizar as configurações: {error}",
-  "receivePayjoinNoUtxos": "Receba fundos primeiro para ativar isso.\nUTXOs são necessários para usar o payjoin.",
   "receiveLiquidRiskDisclosureLabel": "Os pagamentos serão convertidos para Liquid L-BTC (não BTC). Saiba mais.",
   "walletLiquidRiskDisclosureLabel": "Estes fundos são Liquid L-BTC (não BTC). Saiba mais.",
   "liquidRiskDisclosureSemanticLabel": "Abrir divulgação de risco do Liquid Bitcoin",
@@ -4323,74 +4139,6 @@
   "notificationsTitle": "Notificações",
   "openSystemSettings": "Abrir configurações do sistema",
   "sendErrorInvoiceExpiryTooShort": "Esta fatura expira cedo demais. Peça ao destinatário uma nova fatura.",
-  "walletDeletionFailedOkButton": "ESTÁ BEM",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDeletionFailedTitle": "Excluir Falhado",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "Cancelar",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "Excluir carteira",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDeletionErrorGeneric": "Falhado para excluir a carteira, tente novamente.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "Carteira sem nome",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDeletionConfirmationMessage": "Tens a certeza que queres apagar esta carteira?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationDeleteButton": "Excluir",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDetailsAddressTypeLabel": "Tipo de endereço",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDetailsDerivationPathLabel": "Caminho de Derivação",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "Não suportado",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDetailsDeletingMessage": "Excluindo a carteira...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "Sinalização",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDetailsDescriptorLabel": "Descritores",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "Dispositivo de sinalização",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "Rede",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "Digite ou escaneie um {type} válido.",
   "exchangeAccessSignIn": "Entrar ou criar uma conta",
   "networkFeatureUnavailable": "Este recurso não está disponível na rede selecionada.",

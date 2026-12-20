@@ -640,10 +640,6 @@
   "@howToDecideBackupText1": {
     "description": "First paragraph explaining backup method decision"
   },
-  "coldcardStep13": "Портфейлът Bull Bitcoin ще ви помоли да сканирате QR кода на Coldcard. Сканирайте го.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
   "rbfSatsPerVbyte": "сатоши/vB",
   "@rbfSatsPerVbyte": {
     "description": "Unit label for fee rate input"
@@ -753,10 +749,6 @@
       }
     }
   },
-  "coldcardStep5": "Ако имате затруднения със сканирането:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
   "receiveConfirmed": "Потвърдено",
   "@receiveConfirmed": {
     "description": "Status when fully confirmed"
@@ -812,10 +804,6 @@
   "@receiveGenerateInvoice": {
     "description": "Button to create Lightning invoice"
   },
-  "coldcardStep12": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "bip85Index": "Индекс: {index}",
   "@bip85Index": {
     "description": "Shows derivation index",
@@ -852,10 +840,6 @@
   "recoverWalletButton": "Възстанови портфейла.",
   "@recoverWalletButton": {
     "description": "Button label to recover wallet"
-  },
-  "coldcardStep6": "   - Увеличете яркостта на екрана на вашето устройство",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
   },
   "swapValidationInsufficientBalance": "Недостатъчен баланс",
   "@swapValidationInsufficientBalance": {
@@ -1325,10 +1309,6 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "transactionDetailLabelPayinStatus": "Статус на плащането",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
   "hwPassport": "Foundation Passport",
   "@hwPassport": {
     "description": "Name of Foundation Passport hardware wallet"
@@ -1385,10 +1365,6 @@
   "@sendSats": {
     "description": "Unit label for satoshis"
   },
-  "coldcardStep7": "   - Преместете червения лазер нагоре и надолу върху QR кода",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
   "transactionSwapDescChainRefundable": "Обменът ще бъде възстановен. Вашите средства ще бъдат върнати автоматично във вашия портфейл.",
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
@@ -1400,10 +1376,6 @@
   "receivePaymentNormally": "Приемайте плащания по обичайния начин",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   - Опитайте да преместите устройството си малко по-далече.",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "BitBox портфейл",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1596,10 +1568,6 @@
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
   },
-  "psbtFlowColdcardTitle": "Coldcard Q Инструкции",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
   "cancelButton": "Отказ",
   "@cancelButton": {
     "description": "Button to cancel logout action"
@@ -1693,10 +1661,6 @@
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
   },
-  "coldcardStep9": "След като транзакцията бъде импортирана във вашия Coldcard, прегледайте адреса на получателя и сумата.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
   "enterBackupKeyManuallyDescription": "Ако сте експортирали резервния ключ и сте го запазили на отделно място, можете да го въведете ръчно тук. В противен случай върнете се към предишния екран.\n==WEBLATE_PART==",
   "@enterBackupKeyManuallyDescription": {
     "description": "Description for entering backup key manually"
@@ -1762,14 +1726,6 @@
   "connectHardwareWalletJade": "Blockstream Jade",
   "@connectHardwareWalletJade": {
     "description": "Blockstream Jade hardware wallet option"
-  },
-  "coldcardStep3": "Изберете опцията \"Сканирай всеки QR код\"",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "Транзакцията ще бъде импортирана в портфейла Bull Bitcoin.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
   },
   "receiveTotalFee": "Обща такса",
   "@receiveTotalFee": {
@@ -1915,10 +1871,6 @@
   "receiveLiquid": "Liquid",
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
-  },
-  "coldcardStep1": "Влезте във вашето устройство Coldcard Q.",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
   },
   "testBackupGoogleDriveSignIn": "Ще трябва да влезете в Google Drive",
   "@testBackupGoogleDriveSignIn": {
@@ -2179,18 +2131,6 @@
   "pinButtonRemove": "Премахване на PIN за сигурност",
   "@pinButtonRemove": {
     "description": "Button label to delete existing PIN"
-  },
-  "transactionDetailLabelAddressNotes": "Бележки към адреса",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q Инструкции",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "transactionOrderLabelReferenceNumber": "Номер на справка",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
   },
   "backupWalletHowToDecide": "Как да решите?",
   "@backupWalletHowToDecide": {
@@ -2525,10 +2465,6 @@
   "@testBackupErrorWalletMismatch": {
     "description": "Error when backup doesn't match current wallet"
   },
-  "coldcardStep4": "Сканирай QR кода, показан в портфейла Bull Bitcoin.",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
   "sendInvoicePaid": "Фактурата е платена.",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
@@ -2603,10 +2539,6 @@
   "quickAndEasyTag": "Бързо и лесно",
   "@quickAndEasyTag": {
     "description": "Tag for quick and easy options"
-  },
-  "coldcardStep10": "Щракнете върху бутоните, за да подпишете транзакцията с вашия Coldcard.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
   },
   "sendErrorAmountBelowSwapLimits": "Сумата е под лимитите за обмен",
   "@sendErrorAmountBelowSwapLimits": {
@@ -2797,10 +2729,6 @@
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
   },
-  "coldcardStep11": "Тогава Coldcard Q ще ви покаже собствения си QR код.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
-  },
   "swapDoNotUninstallWarning": "Не деинсталирайте приложението, докато обменът не завърши!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
@@ -2940,10 +2868,6 @@
   "pinButtonConfirm": "Потвърди",
   "@pinButtonConfirm": {
     "description": "Button label to submit confirmed PIN"
-  },
-  "coldcardStep2": "Добавете защитна парола, ако имате такава (по избор)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
   },
   "coreWalletTransactionStatusConfirmed": "Потвърдено",
   "@coreWalletTransactionStatusConfirmed": {
@@ -3238,10 +3162,6 @@
   "@autoswapRecipientWalletDefaultLabel": {
     "description": "Default label shown for wallets without a custom label in the dropdown"
   },
-  "receivePayjoinActivated": "Payjoin активиран",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "chooseVaultLocationTitle": "Изберете място за сейфа.",
   "@chooseVaultLocationTitle": {
     "description": "Title for choose vault location screen"
@@ -3282,10 +3202,6 @@
   "testBackupPhysicalBackupTitle": "Физическо резервно копие.",
   "@testBackupPhysicalBackupTitle": {
     "description": "Title for physical backup option card"
-  },
-  "coldcardStep15": "Сега е готово за излъчване! Веднага щом кликнете върху Излъчване, транзакцията ще бъде публикувана в мрежата на Bitcoin и средствата ще бъдат изпратени.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "comingSoonDefaultMessage": "Тази функция е в процес на разработка и ще бъде достъпна скоро.",
   "@comingSoonDefaultMessage": {
@@ -3494,7 +3410,6 @@
   "logsExportedMessage": "Журналите са експортирани успешно",
   "logsExportFailedMessage": "Неуспешно експортиране на журналите",
   "mempoolServerStatusUnknown": "Неизвестен",
-  "receivePayjoinNoUtxos": "Първо получете средства, за да го активирате.\nЗа използване на payjoin са необходими UTXO.",
   "transactionSwapStatusTransferStatus": "Статус на обмена",
   "transactionSwapStatusSwapStatus": "Статус на обмена",
   "transactionSwapDescLnReceivePending": "Обменът ви е инициран. Изчакваме получаване на плащане в мрежата Lightning.",
@@ -3726,74 +3641,6 @@
   "notificationsTitle": "Известия",
   "openSystemSettings": "Отвори системните настройки",
   "sendErrorInvoiceExpiryTooShort": "Валидността на тази фактура изтича твърде скоро. Поискайте нова фактура от получателя.",
-  "walletDeletionFailedOkButton": "ОК",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "Тип адрес",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "Изтриването не успя",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "Отказ",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "Изтриване на портфейл",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "Път на деривация",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "Не се поддържа",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "Неуспях да изтрия портфейла, моля опитайте отново.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "Безименен портфейл",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "Изтриване на портфейл...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "Подписвач",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "Изтрий",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "Сигурни ли сте, че искате да изтриете този портфейл?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "Дескриптор",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "Устройство за подписване",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Публичен ключ",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "Мрежа",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "Въведете или сканирайте валиден {type}.",
   "exchangeAccessSignIn": "Вход или създаване на акаунт",
   "networkFeatureUnavailable": "Тази функция не е налична в избраната мрежа.",

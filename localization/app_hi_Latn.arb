@@ -497,10 +497,6 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "receivePayjoinActivated": "Payjoin chalu hai",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
   "receiveLightningInvoice": "Lightning invoice",
   "@receiveLightningInvoice": {
     "description": "Label for a Lightning Network invoice"
@@ -3108,10 +3104,6 @@
   "@psbtImDone": {
     "description": "Button text to proceed after signing transaction on hardware device"
   },
-  "psbtFlowColdcardTitle": "Coldcard Q Instructions",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
   "hwConnectTitle": "Hardware Wallet Connect Karo",
   "@hwConnectTitle": {
     "description": "AppBar title for hardware wallet selection screen"
@@ -3183,70 +3175,6 @@
   "connectHardwareWalletSeedSigner": "SeedSigner",
   "@connectHardwareWalletSeedSigner": {
     "description": "SeedSigner hardware wallet option"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q Instructions",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "coldcardStep1": "Apne Coldcard Q device mein login karo",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
-  "coldcardStep2": "Agar passphrase hai toh add karo (optional)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
-  "coldcardStep3": "\"Scan any QR code\" option select karo",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep4": "Bull wallet mein dikha QR code scan karo",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
-  "coldcardStep5": "Agar scan karne mein dikkat aa rahi hai:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
-  "coldcardStep6": "   - Apne device ki screen brightness badhaao",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
-  "coldcardStep7": "   - Red laser ko QR code ke upar neeche ghumao",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
-  "coldcardStep8": "   - Device ko thoda peeche le jaane ki koshish karo",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
-  },
-  "coldcardStep9": "Jab transaction Coldcard mein import ho jaye, destination address aur amount review karo.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
-  "coldcardStep10": "Coldcard pe transaction sign karne ke liye buttons click karo.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
-  "coldcardStep11": "Coldcard Q phir aapko apna QR code dikhayega.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
-  },
-  "coldcardStep12": "Bull Bitcoin wallet mein \"Ho gaya\" click karo.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
-  "coldcardStep13": "Bull Bitcoin wallet aapko Coldcard ka QR code scan karne ko bolega. Scan karo.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
-  "coldcardStep14": "Transaction Bull Bitcoin wallet mein import ho jayegi.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
-  },
-  "coldcardStep15": "Ab broadcast ke liye ready hai! Jaise hi broadcast click karoge, transaction Bitcoin network pe publish ho jayegi aur paisa bhej diya jayega.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
   },
   "importWalletConnectHardware": "Hardware Wallet Connect Karo",
   "@importWalletConnectHardware": {
@@ -3480,10 +3408,6 @@
   "@importQrDeviceImport": {
     "description": "Button to confirm import from QR device"
   },
-  "importColdcardTitle": "Coldcard Q Connect Karo",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
-  },
   "importColdcardScanPrompt": "Apne Coldcard Q ka QR code scan karo",
   "@importColdcardScanPrompt": {
     "description": "Instruction to scan Coldcard QR"
@@ -3507,58 +3431,6 @@
   "importColdcardError": "Coldcard import fail hua",
   "@importColdcardError": {
     "description": "Error message"
-  },
-  "importColdcardInvalidQR": "Invalid Coldcard QR code",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
-  "importColdcardDescription": "Apne Coldcard Q se wallet descriptor QR code import karo",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q Instructions",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
-  "importColdcardInstructionsStep1": "Apne Coldcard Q device mein login karo",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
-  },
-  "importColdcardInstructionsStep2": "Agar applicable ho toh passphrase enter karo",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
-  },
-  "importColdcardInstructionsStep3": "\"Advanced/Tools\" mein jao",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
-  "importColdcardInstructionsStep4": "Verify karo ki aapka firmware version 1.3.4Q hai",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
-  "importColdcardInstructionsStep5": "\"Export Wallet\" select karo",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
-  "importColdcardInstructionsStep6": "Export option mein \"Bull Bitcoin\" choose karo",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
-  "importColdcardInstructionsStep7": "Apne mobile device par \"open camera\" tap karo",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
-  "importColdcardInstructionsStep8": "Apne Coldcard Q par dikhaya gaya QR code scan karo",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
-  "importColdcardInstructionsStep9": "Apne Coldcard Q wallet ke liye ek 'Label' enter karo aur \"Import\" tap karo",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
-  "importColdcardInstructionsStep10": "Setup poora hua",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
   },
   "exchangeAuthErrorMessage": "Koi error aaya, please dobara login karne ki koshish karo.",
   "@exchangeAuthErrorMessage": {
@@ -4205,7 +4077,6 @@
   "logsShareOptionExport": "Export karein",
   "logsExportedMessage": "Logs safaltaapoorvak export kiye gaye",
   "logsExportFailedMessage": "Logs export karne mein vifal",
-  "receivePayjoinNoUtxos": "Pehle funds receive karo ise enable karne ke liye.\nPayjoin use karne ke liye UTXOs zaroori hain.",
   "receiveLiquidRiskDisclosureLabel": "Payments Liquid L-BTC mein convert honge (BTC nahi). Aur jaano.",
   "walletLiquidRiskDisclosureLabel": "Ye funds Liquid L-BTC hain (BTC nahi). Aur jaano.",
   "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin risk disclosure kholo",
