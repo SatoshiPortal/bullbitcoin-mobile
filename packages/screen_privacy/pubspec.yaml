@@ -9,9 +9,9 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  bull_logger:
   flutter:
     sdk: flutter
-  logging: ^1.2.0
   no_screenshot: ^2.0.1
 
 dev_dependencies:

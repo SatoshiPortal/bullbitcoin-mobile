@@ -1,6 +1,33 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_privacy/screen_privacy.dart';
+
+class _Reporter implements LoggerReporter {
+  final exceptions = <Object>[];
+  final messages = <String?>[];
+
+  @override
+  void reportError({
+    String? message,
+    required Object exception,
+    required StackTrace stackTrace,
+    required ReportCategory category,
+  }) {
+    messages.add(message);
+    exceptions.add(exception);
+  }
+
+  @override
+  Future<void> reportShout({
+    required String message,
+    Object? exception,
+    StackTrace? stackTrace,
+    ReportCategory? category,
+  }) async {}
+}
 
 /// The `no_screenshot` plugin flips the OS capture flag through this method
 /// channel. We record the last method it received to assert what the
@@ -121,6 +148,59 @@ void main() {
 
       answer = true;
       expect(await controller.resync(), isTrue);
+    });
+  });
+
+  group('bull_logger routing', () {
+    test('platform throw reports error type through bull_logger', () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'screen-privacy-log-',
+      );
+      final reporter = _Reporter();
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory, reporter: reporter);
+
+      answer = PlatformException(
+        code: 'no-window',
+        message: 'sentinel-platform-secret',
+      );
+      expect(await controller.acquire(), isFalse);
+      await log.flush();
+
+      final lines = await log.readLogs();
+      expect(lines.join('\n'), isNot(contains('sentinel-platform-secret')));
+      expect(lines.join('\n'), contains('PlatformException'));
+      expect(reporter.exceptions, [PlatformException]);
+      expect(reporter.messages, ['failed to enable capture blocking']);
+    });
+
+    test('platform refusal logs warning without invoking reporter', () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'screen-privacy-warn-',
+      );
+      final reporter = _Reporter();
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory, reporter: reporter);
+
+      answer = false;
+      expect(await controller.acquire(), isFalse);
+      await log.flush();
+
+      final lines = await log.readLogs();
+      expect(lines.join('\n'), contains('WARNING'));
+      expect(
+        lines.join('\n'),
+        contains('capture blocking was refused by the platform'),
+      );
+      expect(reporter.exceptions, isEmpty);
     });
   });
 }
