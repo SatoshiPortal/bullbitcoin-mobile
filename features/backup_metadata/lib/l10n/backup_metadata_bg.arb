@@ -45,8 +45,6 @@
   "off": "Изкл.",
   "backUpNow": "Архивирайте сега",
   "turnOff": "Изключи",
-  "restoreFromBackup": "Възстанови от резервно копие",
-  "metadataBackup": "Архивиране на метаданни",
   "metadataBackupBar": "Архивиране на метаданни",
   "whatIsSaved": "Какво се запазва",
   "labels": "Етикети",

@@ -45,8 +45,6 @@
   "off": "Kapalı",
   "backUpNow": "Şimdi yedekle",
   "turnOff": "Kapat",
-  "restoreFromBackup": "Yedekten geri yükle",
-  "metadataBackup": "Meta veri yedekleme",
   "metadataBackupBar": "Meta veri yedekleme",
   "whatIsSaved": "Neler kaydedilir",
   "labels": "Etiketler",

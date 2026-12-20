@@ -45,8 +45,6 @@
   "off": "Tắt",
   "backUpNow": "Sao lưu ngay",
   "turnOff": "Tắt",
-  "restoreFromBackup": "Khôi phục từ bản sao lưu",
-  "metadataBackup": "Sao lưu siêu dữ liệu",
   "metadataBackupBar": "Sao lưu siêu dữ liệu",
   "whatIsSaved": "Những gì được lưu",
   "labels": "Nhãn",

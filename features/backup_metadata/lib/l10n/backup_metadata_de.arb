@@ -45,8 +45,6 @@
   "off": "Aus",
   "backUpNow": "Jetzt sichern",
   "turnOff": "Ausschalten",
-  "restoreFromBackup": "Aus Sicherung wiederherstellen",
-  "metadataBackup": "Metadatensicherung",
   "metadataBackupBar": "Metadatensicherung",
   "whatIsSaved": "Was gesichert wird",
   "labels": "Bezeichnungen",
