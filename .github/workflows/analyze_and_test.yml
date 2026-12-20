@@ -292,6 +292,10 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: make rustc-pins-test
 
+      - name: Reproducible build timestamp verifier regressions
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: make repro-stamps-test
+
       - name: Unit test shard script regressions
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: make unit-test-shard-test
