@@ -42,7 +42,13 @@ if args and args[0] == "exec":
         print("00" * 32)
 elif args and args[0] == "inspect":
     if "--format" in args:
-        print("42424")
+        fmt = args[args.index("--format") + 1]
+        if "State.Pid" in fmt:
+            print("42424")
+        elif "State.Running" in fmt:
+            print("true|running|0|false")
+        else:
+            print("status=running running=true exit=0 oom=false error=")
 sys.exit(0)
 """,
         )
@@ -61,10 +67,16 @@ case "${1:-}" in
     done
     ;;
   inspect)
+    prev=""
     for a in "$@"; do
-      if [ "$a" = "--format" ]; then
-        printf '42424\\n'
+      if [ "$prev" = "--format" ]; then
+        case "$a" in
+          *State.Pid*) printf '42424\\n' ;;
+          *State.Running*) printf 'true|running|0|false\\n' ;;
+          *) printf 'status=running running=true exit=0 oom=false error=\\n' ;;
+        esac
       fi
+      prev="$a"
     done
     ;;
   unshare)
@@ -110,9 +122,13 @@ if [ "${1:-}" = "setpriv" ]; then
     esac
   done
 fi
-# Readiness probes invoke `python3 - <expected_or_cert>` with heredocs; skip networking in tests.
+# Readiness probes invoke `python3 - <cert>` or `probe_electrs_block.py`; skip networking in tests.
 if [ "${1:-}" = "python3" ] && [ "${2:-}" = "-" ]; then
   cat >/dev/null
+  exit 0
+fi
+if [ "${1:-}" = "python3" ] && [ "${2##*/}" = "probe_electrs_block.py" ]; then
+  printf '{"ok":true,"category":"ok","detail":""}\\n'
   exit 0
 fi
 exec "$@"
@@ -594,6 +610,216 @@ sys.exit(17)
             self.assertEqual(result.returncode, 17, result.stderr)
             self.assertTrue(unmounted_flag.exists())
             self.assertEqual(unmounted_flag.read_text(encoding="utf-8"), str(doc_dir))
+
+    def test_probe_electrs_block_classifies_outcomes(self):
+        import hashlib
+        import socketserver
+        import threading
+
+        sys.path.insert(0, str(TOOLS_DIR))
+        try:
+            import probe_electrs_block as probe
+        finally:
+            sys.path.pop(0)
+
+        header = b"\x01" * 80
+        expected_hash = hashlib.sha256(hashlib.sha256(header).digest()).digest()[::-1].hex()
+
+        def serve_once(payload: bytes):
+            class Handler(socketserver.StreamRequestHandler):
+                def handle(self):
+                    self.rfile.readline()
+                    if payload:
+                        self.wfile.write(payload)
+                        self.wfile.flush()
+
+            server = socketserver.TCPServer(("127.0.0.1", 0), Handler)
+            thread = threading.Thread(target=server.handle_request, daemon=True)
+            thread.start()
+            return server, thread
+
+        cases = [
+            (f'{{"id":1,"result":"{header.hex()}"}}\n'.encode(), expected_hash, True, "ok"),
+            (b'{"id":1,"error":{"code":-1,"message":"boom"}}\n', expected_hash, False, "rpc_error"),
+            (b'{"id":1,"result":"abcd"}\n', expected_hash, False, "bad_header_len"),
+            (f'{{"id":1,"result":"{header.hex()}"}}\n'.encode(), "ff" * 32, False, "hash_mismatch"),
+            (b"not-json\n", expected_hash, False, "invalid_json"),
+            (b"", expected_hash, False, "eof"),
+        ]
+        for payload, target_hash, expect_ok, expect_category in cases:
+            with self.subTest(category=expect_category):
+                server, thread = serve_once(payload)
+                try:
+                    out = probe.probe_block_header(
+                        target_hash,
+                        height=110,
+                        host="127.0.0.1",
+                        port=server.server_address[1],
+                        timeout=1.0,
+                    )
+                finally:
+                    thread.join(timeout=2)
+                    server.server_close()
+                self.assertEqual(out["ok"], expect_ok)
+                self.assertEqual(out["category"], expect_category)
+
+        # Connection refused
+        import socket as _socket
+
+        with _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM) as probe_sock:
+            probe_sock.bind(("127.0.0.1", 0))
+            closed_port = probe_sock.getsockname()[1]
+        refused = probe.probe_block_header(expected_hash, host="127.0.0.1", port=closed_port, timeout=0.5)
+        self.assertFalse(refused["ok"])
+        self.assertEqual(refused["category"], "connection_refused")
+
+        # Secret redaction
+        redacted = probe.redact_secrets("electrs --cookie ci:supersecret -rpcpassword=pw123 cookie='abc'")
+        self.assertNotIn("supersecret", redacted)
+        self.assertNotIn("pw123", redacted)
+        self.assertNotIn("abc", redacted)
+
+    def test_wait_for_electrs_block_delayed_success_timeout_and_fast_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fake_bin = root / "fake_bin"
+            fake_bin.mkdir()
+            state = root / "state"
+            (state / "node" / "regtest").mkdir(parents=True)
+            (state / "node" / "regtest" / "debug.log").write_text(
+                "bitcoind started -rpcpassword=secretpw\n", encoding="utf-8"
+            )
+            mode_file = root / "mode"
+            attempts_file = root / "attempts"
+            self._write_exec(
+                fake_bin / "docker",
+                f"""#!{sys.executable}
+import sys
+from pathlib import Path
+args = sys.argv[1:]
+mode = Path({str(mode_file)!r}).read_text(encoding="utf-8").strip()
+if args and args[0] == "inspect":
+    if mode == "inspect_fail":
+        print("daemon error", file=sys.stderr)
+        sys.exit(1)
+    target = args[-1]
+    if target.endswith("-electrs"):
+        if mode == "oom":
+            print("false|exited|137|true")
+            sys.exit(0)
+        if mode == "stopped":
+            print("false|exited|1|false")
+            sys.exit(0)
+    print("true|running|0|false")
+    sys.exit(0)
+if args and args[0] == "logs":
+    if mode == "inspect_fail":
+        sys.exit(1)
+    print("starting electrs --cookie ci:verysecretcookie")
+    sys.exit(0)
+sys.exit(0)
+""",
+            )
+            net_exec_stub = (
+                f'net_exec() {{ '
+                f'n=$(cat "{attempts_file}" 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > "{attempts_file}"; '
+                f'm=$(cat "{mode_file}"); '
+                f'if [ "$m" = "delayed" ] && [ "$n" -ge 3 ]; then printf \'{{"ok":true,"category":"ok","detail":""}}\\n\'; return 0; fi; '
+                f'printf \'{{"ok":false,"category":"connection_refused","detail":"refused"}}\\n\'; return 1; '
+                f'}}'
+            )
+
+            # Delayed success after 2 transient refusals
+            mode_file.write_text("delayed", encoding="utf-8")
+            res = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'set -euo pipefail; source "{ENV_SCRIPT}"; {net_exec_stub}; '
+                    f'wait_for_electrs_block docker btc electrs {"00"*32} 110 5 0.02',
+                ],
+                env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(attempts_file.read_text(encoding="utf-8").strip(), "3")
+
+            # Timeout prints last_category and last_detail
+            attempts_file.unlink()
+            mode_file.write_text("timeout", encoding="utf-8")
+            res = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'set -euo pipefail; source "{ENV_SCRIPT}"; {net_exec_stub}; '
+                    f'wait_for_electrs_block docker btc electrs {"00"*32} 110 0 0.02',
+                ],
+                env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                text=True,
+                capture_output=True,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("last_category=connection_refused", res.stderr)
+
+            # Fast-fail on OOMKilled without running any probe
+            for fail_mode, expected_text in (
+                ("oom", "oom=true"),
+                ("stopped", "exit=1"),
+            ):
+                if attempts_file.exists():
+                    attempts_file.unlink()
+                mode_file.write_text(fail_mode, encoding="utf-8")
+                res = subprocess.run(
+                    [
+                        "bash",
+                        "-c",
+                        f'set -euo pipefail; source "{ENV_SCRIPT}"; {net_exec_stub}; '
+                        f'wait_for_electrs_block docker bull-bitcoin bull-electrs {"00"*32} 110 30 0.05',
+                    ],
+                    env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                    text=True,
+                    capture_output=True,
+                )
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn(expected_text, res.stderr)
+                self.assertFalse(attempts_file.exists(), "must fast-fail before probing")
+
+            # Diagnostics redact secrets, dump debug.log, and never fail when inspect/logs fail
+            mode_file.write_text("timeout", encoding="utf-8")
+            diag = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'set -euo pipefail; source "{ENV_SCRIPT}"; '
+                    f'dump_isolated_container_diagnostics docker "{state}" bull-electrs bull-bitcoin',
+                ],
+                env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(diag.returncode, 0, diag.stderr)
+            self.assertIn("--cookie <redacted>", diag.stderr)
+            self.assertNotIn("verysecretcookie", diag.stderr)
+            self.assertIn("bitcoind debug.log", diag.stderr)
+            self.assertIn("-rpcpassword=<redacted>", diag.stderr)
+            self.assertNotIn("secretpw", diag.stderr)
+
+            mode_file.write_text("inspect_fail", encoding="utf-8")
+            diag_fail = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f'set -euo pipefail; source "{ENV_SCRIPT}"; '
+                    f'dump_isolated_container_diagnostics docker "{state}" bull-electrs',
+                ],
+                env={"PATH": f"{fake_bin}:{os.environ['PATH']}"},
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(diag_fail.returncode, 0, diag_fail.stderr)
+            self.assertIn("inspect failed", diag_fail.stderr)
+            self.assertIn("logs unavailable", diag_fail.stderr)
 
 
 if __name__ == "__main__":

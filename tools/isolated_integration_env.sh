@@ -2,6 +2,99 @@
 # Shared XDG isolation and Native Assets hook-environment preservation helpers
 # for local containerized integration test runners.
 
+_isolated_env_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+redact_integration_secrets() {
+  sed -E \
+    -e 's/((--cookie[= ]+|-?rpcpassword=))[^[:space:]"'\'']+/\1<redacted>/Ig' \
+    -e 's/(cookie["'\'']?[[:space:]]*[:=][[:space:]]*["'\'']?)[^[:space:]"'\'']+/\1<redacted>/Ig'
+}
+
+dump_isolated_container_diagnostics() {
+  local engine=$1 state_dir=$2 container
+  shift 2
+  echo "=== Isolated integration diagnostics ===" >&2
+  for container in "$@"; do
+    echo "--- container: $container ---" >&2
+    local state_out
+    if state_out=$("$engine" inspect --format 'status={{.State.Status}} running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}' "$container" 2>&1); then
+      printf '%s\n' "$state_out" | redact_integration_secrets >&2 || true
+    else
+      echo "inspect failed: $(printf '%s' "$state_out" | redact_integration_secrets)" >&2 || true
+    fi
+    if ! "$engine" logs --tail 80 "$container" 2>&1 | redact_integration_secrets >&2; then
+      echo "logs unavailable for $container" >&2 || true
+    fi
+  done
+  local debug_log="$state_dir/node/regtest/debug.log"
+  if [[ -r "$debug_log" ]]; then
+    echo "--- bitcoind debug.log (tail 80) ---" >&2
+    tail -n 80 "$debug_log" | redact_integration_secrets >&2 || true
+  fi
+}
+
+wait_for_electrs_block() {
+  local engine=$1 bitcoin_container=$2 electrs_container=$3 expected_hash=$4
+  local height=${5:-110} timeout_secs=${6:-90} poll_secs=${7:-0.5}
+  local probe_script="$_isolated_env_dir/probe_electrs_block.py"
+  local start_sec=$SECONDS last_log_sec=$SECONDS attempts=0
+  local last_category="none" last_detail="no probe run"
+  local container state_line running status exit_code oom probe_out probe_rc parsed
+
+  while true; do
+    for container in "$bitcoin_container" "$electrs_container"; do
+      if ! state_line=$("$engine" inspect --format '{{.State.Running}}|{{.State.Status}}|{{.State.ExitCode}}|{{.State.OOMKilled}}' "$container" 2>&1); then
+        echo "Electrum readiness failed: could not inspect $container ($(printf '%s' "$state_line" | redact_integration_secrets))" >&2
+        return 1
+      fi
+      IFS='|' read -r running status exit_code oom <<<"$state_line"
+      if [[ "$running" != "true" ]]; then
+        echo "Electrum readiness failed: $container is not running (status=${status:-unknown} exit=${exit_code:-unknown} oom=${oom:-unknown})" >&2
+        return 1
+      fi
+    done
+
+    attempts=$((attempts + 1))
+    probe_rc=0
+    probe_out=$(net_exec python3 "$probe_script" "$expected_hash" "$height" 2>&1) || probe_rc=$?
+    if ((probe_rc == 0)); then
+      return 0
+    fi
+
+    if parsed=$(printf '%s' "$probe_out" | python3 -c '
+import json, sys
+try:
+    data = json.loads(sys.stdin.read().splitlines()[-1])
+    print(data.get("category", "unknown"))
+    print(data.get("detail", ""))
+except Exception:
+    sys.exit(1)
+' 2>/dev/null); then
+      last_category=$(printf '%s\n' "$parsed" | sed -n '1p')
+      last_detail=$(printf '%s\n' "$parsed" | sed -n '2p' | redact_integration_secrets)
+    else
+      last_category="probe_exec_error"
+      last_detail=$(printf '%s' "$probe_out" | tr '\n' ' ' | redact_integration_secrets | cut -c1-200)
+    fi
+
+    if ((SECONDS - last_log_sec >= 15)); then
+      echo "Waiting for Electrum block $height (elapsed=$((SECONDS - start_sec))s/${timeout_secs}s attempts=$attempts last_category=$last_category last_detail=$last_detail)" >&2
+      last_log_sec=$SECONDS
+    fi
+
+    if ((SECONDS - start_sec >= timeout_secs)); then
+      echo "Electrum did not index the expected regtest block (height=$height elapsed=$((SECONDS - start_sec))s attempts=$attempts last_category=$last_category last_detail=$last_detail)" >&2
+      if declare -F core >/dev/null 2>&1; then
+        echo "bitcoind getblockcount=$(core getblockcount 2>&1 | tr '\n' ' ' | redact_integration_secrets || true)" >&2
+        echo "bitcoind getblockhash[$height]=$(core getblockhash "$height" 2>&1 | tr '\n' ' ' | redact_integration_secrets || true)" >&2
+      fi
+      return 1
+    fi
+
+    sleep "$poll_secs"
+  done
+}
+
 _unescape_mountinfo_prefix() {
   local mountinfo=$1 prefix=$2
   awk -v prefix="$prefix" '
