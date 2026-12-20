@@ -11,5 +11,11 @@
     "description": "Generic retry button label"
   },
   "copiedToClipboard": "Copié dans le presse-papiers",
-  "screenPrivacyUnavailable": "La protection de l’écran n’a pas pu être activée : ce secret reste masqué."
+  "screenPrivacyUnavailable": "La protection de l’écran n’a pas pu être activée : ce secret reste masqué.",
+  "bip85RevokeTitle": "Révoquer cette entrée ?",
+  "bip85RevokeMessage": "Elle sera marquée comme révoquée dans cette liste. Vous pourrez la réactiver plus tard.",
+  "bip85RevokeButton": "Révoquer",
+  "bip85CancelButton": "Annuler",
+  "bip85CopyButton": "Copier",
+  "bip85CopySemanticLabel": "Copier l’entropie dérivée"
 }

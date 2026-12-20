@@ -7,5 +7,11 @@
   "bip85ExperimentalWarning": "Ya Kijaribio \nHifadhi njia zako za derivation wewe mwenyewe",
   "bip85NextMnemonic": "Msemo Unaofuata",
   "bip85NextHex": "HEX Inayofuata",
-  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili"
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "bip85RevokeTitle": "Batilisha ingizo hili?",
+  "bip85RevokeMessage": "Litawekwa alama kuwa limebatilishwa katika orodha hii. Unaweza kuliwasha tena baadaye.",
+  "bip85RevokeButton": "Batilisha",
+  "bip85CancelButton": "Ghairi",
+  "bip85CopyButton": "Nakili",
+  "bip85CopySemanticLabel": "Nakili entropia iliyotolewa"
 }

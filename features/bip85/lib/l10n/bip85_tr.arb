@@ -25,5 +25,11 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "Panoya kopyalandı"
+  "copiedToClipboard": "Panoya kopyalandı",
+  "bip85RevokeTitle": "Bu giriş iptal edilsin mi?",
+  "bip85RevokeMessage": "Bu listede iptal edildi olarak işaretlenecek. Daha sonra yeniden etkinleştirebilirsiniz.",
+  "bip85RevokeButton": "İptal et",
+  "bip85CancelButton": "Vazgeç",
+  "bip85CopyButton": "Kopyala",
+  "bip85CopySemanticLabel": "Türetilmiş entropiyi kopyala"
 }

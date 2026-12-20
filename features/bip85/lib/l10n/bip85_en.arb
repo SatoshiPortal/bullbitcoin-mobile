@@ -35,5 +35,29 @@
   "screenPrivacyUnavailable": "Screen protection could not be turned on, so this secret stays hidden.",
   "@screenPrivacyUnavailable": {
     "description": "Shown instead of a secret (recovery phrase, seed, BIP85 child) when the OS screen-capture blocking could not be enabled"
+  },
+  "bip85RevokeTitle": "Revoke this entry?",
+  "@bip85RevokeTitle": {
+    "description": "Title of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeMessage": "It's marked as revoked in this list. You can make it active again later.",
+  "@bip85RevokeMessage": {
+    "description": "Body of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeButton": "Revoke",
+  "@bip85RevokeButton": {
+    "description": "Confirm button label to revoke a BIP85 derivation"
+  },
+  "bip85CancelButton": "Cancel",
+  "@bip85CancelButton": {
+    "description": "Cancel button label on the BIP85 revoke sheet"
+  },
+  "bip85CopyButton": "Copy",
+  "@bip85CopyButton": {
+    "description": "Link label to copy derived BIP85 entropy"
+  },
+  "bip85CopySemanticLabel": "Copy derived entropy",
+  "@bip85CopySemanticLabel": {
+    "description": "Accessible label for copying derived BIP85 entropy"
   }
 }

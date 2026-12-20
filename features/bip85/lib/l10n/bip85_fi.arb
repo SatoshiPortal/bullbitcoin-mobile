@@ -10,5 +10,11 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "copiedToClipboard": "Kopioitu leikepöydälle"
+  "copiedToClipboard": "Kopioitu leikepöydälle",
+  "bip85RevokeTitle": "Peruutetaanko tämä merkintä?",
+  "bip85RevokeMessage": "Se merkitään peruutetuksi tässä luettelossa. Voit aktivoida sen uudelleen myöhemmin.",
+  "bip85RevokeButton": "Peruuta merkintä",
+  "bip85CancelButton": "Peruuta",
+  "bip85CopyButton": "Kopioi",
+  "bip85CopySemanticLabel": "Kopioi johdettu entropia"
 }

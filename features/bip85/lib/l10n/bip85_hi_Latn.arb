@@ -25,5 +25,11 @@
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
   },
-  "copiedToClipboard": "Clipboard par copy kiya gaya"
+  "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "bip85RevokeTitle": "Kya is entry ko revoke karein?",
+  "bip85RevokeMessage": "Ise is list mein revoked mark kiya jayega. Aap ise baad mein phir active kar sakte hain.",
+  "bip85RevokeButton": "Revoke karein",
+  "bip85CancelButton": "Cancel",
+  "bip85CopyButton": "Copy karein",
+  "bip85CopySemanticLabel": "Derived entropy copy karein"
 }

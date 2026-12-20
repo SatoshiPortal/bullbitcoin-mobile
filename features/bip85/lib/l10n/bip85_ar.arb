@@ -25,5 +25,11 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "تم النسخ إلى الحافظة"
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
+  "bip85RevokeTitle": "هل تريد إلغاء هذا الإدخال؟",
+  "bip85RevokeMessage": "سيتم تمييزه كملغى في هذه القائمة. يمكنك إعادة تفعيله لاحقًا.",
+  "bip85RevokeButton": "إلغاء الإدخال",
+  "bip85CancelButton": "إلغاء",
+  "bip85CopyButton": "نسخ",
+  "bip85CopySemanticLabel": "نسخ الإنتروبيا المشتقة"
 }

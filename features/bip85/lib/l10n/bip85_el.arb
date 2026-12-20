@@ -25,5 +25,11 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο"
+  "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
+  "bip85RevokeTitle": "Ανάκληση αυτής της καταχώρισης;",
+  "bip85RevokeMessage": "Θα επισημανθεί ως ανακληθείσα σε αυτή τη λίστα. Μπορείτε να την ενεργοποιήσετε ξανά αργότερα.",
+  "bip85RevokeButton": "Ανάκληση",
+  "bip85CancelButton": "Ακύρωση",
+  "bip85CopyButton": "Αντιγραφή",
+  "bip85CopySemanticLabel": "Αντιγραφή παραγόμενης εντροπίας"
 }

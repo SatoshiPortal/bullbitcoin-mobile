@@ -10,5 +10,11 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "copiedToClipboard": "Copiato negli appunti"
+  "copiedToClipboard": "Copiato negli appunti",
+  "bip85RevokeTitle": "Revocare questa voce?",
+  "bip85RevokeMessage": "Verrà contrassegnata come revocata in questo elenco. Potrai riattivarla più tardi.",
+  "bip85RevokeButton": "Revoca",
+  "bip85CancelButton": "Annulla",
+  "bip85CopyButton": "Copia",
+  "bip85CopySemanticLabel": "Copia entropia derivata"
 }

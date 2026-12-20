@@ -22,5 +22,11 @@
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
   },
-  "copiedToClipboard": "Копирано в клипборда"
+  "copiedToClipboard": "Копирано в клипборда",
+  "bip85RevokeTitle": "Отмяна на този запис?",
+  "bip85RevokeMessage": "Ще бъде отбелязан като отменен в този списък. Можете да го активирате отново по-късно.",
+  "bip85RevokeButton": "Отмени записа",
+  "bip85CancelButton": "Отказ",
+  "bip85CopyButton": "Копирай",
+  "bip85CopySemanticLabel": "Копиране на производната ентропия"
 }

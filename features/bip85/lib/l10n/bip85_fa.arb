@@ -25,5 +25,11 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "در کلیپ‌بورد کپی شد"
+  "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "bip85RevokeTitle": "این مورد لغو شود؟",
+  "bip85RevokeMessage": "در این فهرست به‌عنوان لغوشده علامت‌گذاری می‌شود. بعداً می‌توانید آن را دوباره فعال کنید.",
+  "bip85RevokeButton": "لغو مورد",
+  "bip85CancelButton": "انصراف",
+  "bip85CopyButton": "کپی",
+  "bip85CopySemanticLabel": "کپی آنتروپی مشتق‌شده"
 }
