@@ -84,16 +84,27 @@ class ArkClaimRecoveryPage extends StatelessWidget {
                   ),
               ],
             ),
-      footer: confirm != null
-          ? BullActionStack(
-              primary: BullStackAction(
-                label: copy.reannounceSignedClaim,
-                onPressed: data.loading ? null : confirm,
-              ),
-              secondary: [if (refresh) refreshAction],
+      footer: (data.loading && !showSkeleton) || confirm != null || refresh
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (data.loading && !showSkeleton) ...[
+                  const Center(child: BullLoader.small()),
+                  const Gap(BullSpacing.sm),
+                ],
+                if (confirm != null)
+                  BullActionStack(
+                    primary: BullStackAction(
+                      label: copy.reannounceSignedClaim,
+                      onPressed: data.loading ? null : confirm,
+                    ),
+                    secondary: [if (refresh) refreshAction],
+                  )
+                else if (refresh)
+                  BullActionStack(primary: refreshAction),
+              ],
             )
-          : refresh
-          ? BullActionStack(primary: refreshAction)
           : null,
     );
   }

@@ -61,11 +61,21 @@ class ArkBoardPage extends StatelessWidget {
             ),
       footer: review == null
           ? null
-          : BullActionStack(
-              primary: BullStackAction(
-                label: review.confirm,
-                onPressed: data.busy ? null : onConfirm,
-              ),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (data.busy) ...[
+                  const Center(child: BullLoader.small()),
+                  const Gap(BullSpacing.sm),
+                ],
+                BullActionStack(
+                  primary: BullStackAction(
+                    label: review.confirm,
+                    onPressed: data.busy ? null : onConfirm,
+                  ),
+                ),
+              ],
             ),
     );
   }
