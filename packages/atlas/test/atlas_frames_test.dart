@@ -36,7 +36,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullDropdown,
         BullFadingLinearProgress,
         BullIdentifierSheet,
-        BullLabeledTextInput,
         BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
@@ -337,10 +336,6 @@ void main() {
       final lines = find.byType(LinearProgressIndicator).evaluate().where((
         element,
       ) {
-        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
-            null) {
-          return false;
-        }
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
         return fade == null || fade.opacity.value > 0;
       });
@@ -403,13 +398,9 @@ void main() {
         element,
       ) {
         // A page's own progress (header validation, history sync) stays.
-        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
-                null ||
-            element
-                    .findAncestorWidgetOfExactType<
-                      WalletHistorySyncIndicator
-                    >() !=
-                null) {
+        if (element
+                .findAncestorWidgetOfExactType<WalletHistorySyncIndicator>() !=
+            null) {
           return false;
         }
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
@@ -903,18 +894,25 @@ void main() {
     expect(find.text('Electrum'), findsOneWidget);
   });
 
-  const spSettingsLinks = {
-    'Open wallet': 'tools-sp-wallet-detail',
-    'Coins': 'tools-sp-coins',
-    'Scan': 'tools-sp-scan',
-    'Header validation': 'tools-sp-header-validation',
-  };
-  for (final MapEntry(key: label, value: id) in spSettingsLinks.entries) {
-    testWidgets('Silent Payments settings opens $label and returns', (
+  for (final (source, label, id, back) in [
+    (
+      'tools-sp-wallet-detail',
+      'Coins',
+      'tools-sp-coins',
+      'tools-sp-wallet-detail',
+    ),
+    ('tools-sp-settings', 'Scan', 'tools-sp-scan', 'tools-sp-settings'),
+    (
+      'tools-sp-settings',
+      'Header validation',
+      'tools-sp-header-validation',
+      'tools-sp-settings',
+    ),
+  ]) {
+    testWidgets('Silent Payments $source opens $label and returns', (
       tester,
     ) async {
-      final settings = entryOf('tools-sp-settings');
-      await pumpFrame(tester, frameOf(settings.id)(settings));
+      await pumpFrame(tester, frameOf(source)(entryOf(source)));
       final action = find.text(label);
       await tester.ensureVisible(action);
       await tester.tap(action);
@@ -934,10 +932,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(
-        _location(tester),
-        id == 'tools-sp-wallet-detail' ? '/wallet' : settings.path,
-      );
+      expect(_location(tester), entryOf(back).path);
     });
   }
 
@@ -958,7 +953,7 @@ void main() {
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-receive');
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(_location(tester), wallet.path);
 
@@ -990,66 +985,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
-
-  for (final (id, submit) in [
-    ('tools-sp-setup', 'Create'),
-    ('tools-sp-settings', 'Save server settings'),
-  ]) {
-    testWidgets('Silent Payments $id requires retesting either edited URL', (
-      tester,
-    ) async {
-      final entry = entryOf(id);
-      await pumpFrame(tester, frameOf(id)(entry));
-      final button = find.widgetWithText(BullButton, submit);
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      if (id == 'tools-sp-settings') {
-        final network = find.byType(SpSettingsNetwork);
-        final field = tester.widget<TextFormField>(
-          find.descendant(of: network, matching: find.byType(TextFormField)),
-        );
-        expect(field.initialValue, 'mainnet');
-        expect(field.enabled, isFalse);
-        expect(
-          find.text('Network is fixed after wallet creation'),
-          findsOneWidget,
-        );
-      }
-      final fields = find.byType(BullLabeledTextInput);
-      final blindbit = find.descendant(
-        of: fields.at(0),
-        matching: find.byType(EditableText),
-      );
-      final electrum = find.descendant(
-        of: fields.at(1),
-        matching: find.byType(EditableText),
-      );
-      SpBackendFormSection form() =>
-          tester.widget(find.byType(SpBackendFormSection));
-      await tester.enterText(blindbit, 'https://changed.example.invalid');
-      await tester.pumpAndSettle();
-      expect(form().blindbit.status, SpBackendTestDisplay.untested);
-      expect(form().electrum.status, SpBackendTestDisplay.connected);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      await tester.enterText(blindbit, spDemoBlindbit);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      final testButton = find.widgetWithText(BullButton, 'Test').first;
-      await tester.ensureVisible(testButton);
-      await tester.tap(testButton);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      await tester.enterText(electrum, '');
-      await tester.pumpAndSettle();
-      expect(form().electrum.status, SpBackendTestDisplay.untested);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      expect(
-        tester
-            .widget<BullButton>(find.widgetWithText(BullButton, 'Test').last)
-            .disabled,
-        isTrue,
-      );
-    });
-  }
 
   testWidgets('Silent Payments shares automatic scanning across routes', (
     tester,
@@ -1084,7 +1019,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tap(back);
+      await tap(find.byTooltip('Close'));
       await tap(find.text('Scan behind'));
       expect(
         tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScan?.isEnabled,
@@ -1192,15 +1127,22 @@ void main() {
     }
   });
 
-  testWidgets('Silent Payments wallet and header page share mainnet progress', (
+  testWidgets('Silent Payments settings open mainnet header progress', (
     tester,
   ) async {
     final wallet = entryOf('tools-sp-wallet-detail');
     await pumpFrame(tester, frameOf(wallet.id)(wallet));
-    final finder = find.byType(SpHeaderValidationCard);
-    final card = tester.widget<SpHeaderValidationCard>(finder);
+    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
+    await tester.pumpAndSettle();
+    final row = find.text('Header validation');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    final page = tester.widget<SpHeaderValidationPage>(
+      find.byType(SpHeaderValidationPage),
+    );
     final heights = RegExp(r'\d+')
-        .allMatches(card.progressLabel)
+        .allMatches(page.progressLabel)
         .map((match) => int.parse(match[0] ?? ''))
         .toList();
     expect(heights, hasLength(2));
@@ -1209,21 +1151,9 @@ void main() {
     expect(current, greaterThan(checkpoint));
     expect(current, lessThan(tip));
     expect(
-      card.progress,
+      page.progress,
       closeTo((current - checkpoint) / (tip - checkpoint), 0.0001),
     );
-    await tester.ensureVisible(finder);
-    await tester.tap(
-      find.descendant(of: finder, matching: find.text(card.title)),
-    );
-    await tester.pumpAndSettle();
-    final page = tester.widget<SpHeaderValidationPage>(
-      find.byType(SpHeaderValidationPage),
-    );
-    expect(page.status, card.title);
-    expect(page.progress, card.progress);
-    expect(page.progressLabel, card.progressLabel);
-    expect(page.percentLabel, card.percentLabel);
   });
 
   testWidgets('Silent Payments setup chooses the real success destination', (
@@ -1275,8 +1205,6 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-wallet-detail');
-    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
-    await tester.pumpAndSettle();
     final coins = find.text('Coins');
     await tester.ensureVisible(coins);
     await tester.tap(coins);
@@ -4217,7 +4145,7 @@ void main() {
 
   for (final (fixture, target, page) in [
     ('silent-unconfigured', 'tools-sp-setup', SpSetupPage),
-    ('silent-configured', 'tools-sp-settings', SpSettingsPage),
+    ('silent-configured', 'tools-sp-wallet-detail', SpWalletDetailPage),
   ]) {
     testWidgets('Danger Zone opens the Silent Payments family: $fixture', (
       tester,
@@ -4378,13 +4306,15 @@ void main() {
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-receive');
-    final back = find.byTooltip('Back');
+    final back = find.byTooltip('Close');
     expect(back, findsOneWidget);
     expect(
       tester.widget<SpReceivePage>(find.byType(SpReceivePage)).reusableAddress,
       spDemoReusableAddress,
     );
-    final copy = find.byTooltip('Copy');
+    final copy = find.byWidgetPredicate(
+      (widget) => widget is BullButton && widget.label == 'Copy',
+    );
     await tester.ensureVisible(copy);
     await tester.tap(copy);
     await tester.pumpAndSettle();
@@ -4393,13 +4323,19 @@ void main() {
     ]);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Taproot'));
+    await tester.tap(
+      find.textContaining(RegExp('taproot', caseSensitive: false)),
+    );
     await tester.pumpAndSettle();
     for (final (index, label) in [
       'Generate address',
       'Generate new address',
     ].indexed) {
-      await tester.tap(find.text(label));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == label,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         tester.widget<SpReceivePage>(find.byType(SpReceivePage)).taprootAddress,

@@ -18,54 +18,50 @@ class SpSetupFrame extends StatelessWidget {
 }
 
 Widget _setup(BuildContext context) {
-  final blindbit = SpDemoBackend('Blindbit URL', spDemoBlindbit);
-  final electrum = SpDemoBackend('Electrum URL', spDemoElectrum);
   var history = 0;
   return StatefulBuilder(
     builder: (context, setState) => SpSetupPage(
-      title: 'Create Silent Payments Wallet',
+      title: 'Silent Payments',
+      headline: 'New Silent Payments wallet',
       isBusy: false,
-      form: SpBackendFormSection(
-        networkField: const SpSetupNetwork(
-          label: 'Network',
-          network: 'mainnet',
-        ),
-        blindbit: blindbit.field(setState),
-        electrum: electrum.field(setState),
-        testLabel: 'Test',
-        isBusy: false,
-        extraFields: SpScanStartOptions(
-          label: 'Wallet history',
-          selected: history,
-          onChanged: (index) => setState(() => history = index),
-          options: const [
-            (
-              title: 'New wallet',
-              subtitle:
-                  'Starts watching from the current block. No scan needed.',
-            ),
-            (
-              title: 'Import existing wallet',
-              subtitle: 'Choose where scanning starts on the next screen.',
-            ),
-          ],
-        ),
-        submit: SpBackendSubmit(
-          label: 'Create',
-          // Demonstrate the successful destination without creating a wallet.
-          onPressed: blindbit.connected && electrum.connected
-              ? () {
-                  final router = GoRouter.of(context);
-                  AtlasWalletScope.of(context).silentHasScanned = history == 0;
-                  if (history == 0) {
-                    router.go(AtlasLink.locationOf('home-wallet'));
-                  } else {
-                    router.go(AtlasLink.locationOf('tools-sp-wallet-detail'));
-                    router.push<void>(AtlasLink.locationOf('tools-sp-scan'));
-                  }
-                }
-              : null,
-        ),
+      scanStart: SpScanStartOptions(
+        label: 'Wallet history',
+        selected: history,
+        onChanged: (index) => setState(() => history = index),
+        options: const [
+          (
+            title: 'New wallet',
+            subtitle: 'Starts watching from the current block. No scan needed.',
+          ),
+          (
+            title: 'Import existing wallet',
+            subtitle: 'Choose where scanning starts on the next screen.',
+          ),
+        ],
+      ),
+      serversLabel: 'Server',
+      servers: SpServerRows(
+        servers: [
+          spDemoServerRow('Blindbit', spDemoBlindbit),
+          spDemoServerRow('Electrum', spDemoElectrum),
+        ],
+        editLabel: 'Edit servers',
+        // The app's view opens the server sheet; a frame only mounts the page.
+        onTap: () {},
+      ),
+      submit: SpBackendSubmit(
+        label: 'Create',
+        // Demonstrate the successful destination without creating a wallet.
+        onPressed: () {
+          final router = GoRouter.of(context);
+          AtlasWalletScope.of(context).silentHasScanned = history == 0;
+          if (history == 0) {
+            router.go(AtlasLink.locationOf('home-wallet'));
+          } else {
+            router.go(AtlasLink.locationOf('tools-sp-wallet-detail'));
+            router.push<void>(AtlasLink.locationOf('tools-sp-scan'));
+          }
+        },
       ),
     ),
   );

@@ -68,10 +68,6 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "receiveViewAddress": "View address",
-  "@receiveViewAddress": {
-    "description": "Shows the full receive address in the address viewer."
-  },
   "silentFailureRequiresSuperuser": "Silent Payments requires superuser mode.",
   "@silentFailureRequiresSuperuser": {
     "description": "Silent Payments failure: superuser mode is not enabled"
@@ -189,10 +185,6 @@
   "@silentHeaderValidationIdle": {
     "description": "Silent Payments: header validation idle state"
   },
-  "silentAddressLabel": "Address",
-  "@silentAddressLabel": {
-    "description": "Silent Payments: address label"
-  },
   "silentSent": "Sent",
   "@silentSent": {
     "description": "Silent Payments: sent status"
@@ -245,10 +237,6 @@
   "@silentReceiveTaprootInfo": {
     "description": "Silent Payments: taproot address info"
   },
-  "silentReceiveTaprootEmpty": "Tap below to generate a fresh taproot receive address.",
-  "@silentReceiveTaprootEmpty": {
-    "description": "Silent Payments: taproot address empty hint"
-  },
   "silentReceiveGenerateNewAddress": "Generate new address",
   "@silentReceiveGenerateNewAddress": {
     "description": "Silent Payments: generate a new taproot address button"
@@ -290,15 +278,6 @@
   "silentScanApproxDuration": "~{duration}",
   "@silentScanApproxDuration": {
     "description": "Silent Payments: approximate scan duration",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanEtaRemaining": "~{duration} remaining",
-  "@silentScanEtaRemaining": {
-    "description": "Silent Payments: estimated time remaining",
     "placeholders": {
       "duration": {
         "type": "String"
@@ -358,34 +337,9 @@
       }
     }
   },
-  "silentScanProgressCount": "{current} / {total}",
-  "@silentScanProgressCount": {
-    "description": "Silent Payments: scan block count progress",
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "silentScanScanning": "Scanning",
   "@silentScanScanning": {
     "description": "Silent Payments: scanning label when counts are unknown"
-  },
-  "silentScanBlocksLabel": "blocks",
-  "@silentScanBlocksLabel": {
-    "description": "Silent Payments: blocks unit label under the scan count"
-  },
-  "silentScanElapsed": "Elapsed {duration}",
-  "@silentScanElapsed": {
-    "description": "Silent Payments: elapsed scan time",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
   },
   "silentScanTickEarliest": "Earliest",
   "@silentScanTickEarliest": {
@@ -598,18 +552,6 @@
   "@silentSaveBackendConfigContent": {
     "description": "Silent Payments: save backend config dialog content"
   },
-  "silentSaveBackendConfigButton": "Save server settings",
-  "@silentSaveBackendConfigButton": {
-    "description": "Silent Payments: save backend config button"
-  },
-  "silentWalletManagement": "Wallet management",
-  "@silentWalletManagement": {
-    "description": "Silent Payments: wallet management section title"
-  },
-  "silentOpenWallet": "Open wallet",
-  "@silentOpenWallet": {
-    "description": "Silent Payments: open wallet settings entry"
-  },
   "silentClearScanStateEntry": "Clear scan state",
   "@silentClearScanStateEntry": {
     "description": "Silent Payments: clear scan state settings entry"
@@ -650,9 +592,9 @@
   "@silentNoNotifications": {
     "description": "Silent Payments: empty notifications console message"
   },
-  "silentSetupTitle": "Create Silent Payments Wallet",
+  "silentSetupTitle": "New Silent Payments wallet",
   "@silentSetupTitle": {
-    "description": "Silent Payments: create wallet screen title"
+    "description": "Silent Payments: headline of the create wallet screen"
   },
   "silentCreateButton": "Create",
   "@silentCreateButton": {
@@ -799,5 +741,37 @@
   "silentPaymentSourceTaproot": "Taproot",
   "@silentPaymentSourceTaproot": {
     "description": "Provenance of an activity row without a Silent Payment output: the Taproot address."
+  },
+  "silentServerSection": "Server",
+  "@silentServerSection": {
+    "description": "Silent Payments: section header above the Blindbit and Electrum server rows"
+  },
+  "silentDoneButton": "Done",
+  "@silentDoneButton": {
+    "description": "Silent Payments: closes the server sheet during wallet setup"
+  },
+  "silentServerSettingsSubtitle": "Blindbit and Electrum",
+  "@silentServerSettingsSubtitle": {
+    "description": "Silent Payments settings: subtitle of the Server settings row"
+  },
+  "silentClearScanStateSubtitle": "Keeps payments; rescan from a block you choose",
+  "@silentClearScanStateSubtitle": {
+    "description": "Silent Payments settings: subtitle of the Clear scan state row"
+  },
+  "silentReceiveTaprootHeadline": "A standard address",
+  "@silentReceiveTaprootHeadline": {
+    "description": "Silent Payments receive, Taproot tab: heading before an address is generated"
+  },
+  "silentScanElapsedLabel": "Elapsed",
+  "@silentScanElapsedLabel": {
+    "description": "Silent Payments scan: label of the elapsed time row"
+  },
+  "silentScanRemainingLabel": "Remaining",
+  "@silentScanRemainingLabel": {
+    "description": "Silent Payments scan: label of the estimated remaining time row"
+  },
+  "silentSatsUnit": "sats",
+  "@silentSatsUnit": {
+    "description": "Silent Payments: unit shown beside the minimum scan amount field"
   }
 }

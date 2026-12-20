@@ -74,36 +74,10 @@ const spDemoHeaderStatus = 'Syncing headers';
 const spDemoHeaderProgressLabel = 'Block $spDemoHeaderCurrent / $spDemoTip';
 final spDemoHeaderPercent = '${(spDemoHeaderProgress * 100).round()}%';
 
-final class SpDemoBackend {
-  final String label;
-  final String _demoUrl;
-  String _value;
-  SpBackendTestDisplay _status = SpBackendTestDisplay.connected;
-
-  SpDemoBackend(this.label, String demoUrl)
-    : _demoUrl = demoUrl,
-      _value = demoUrl;
-
-  bool get connected => _status == SpBackendTestDisplay.connected;
-
-  SpBackendFieldData field(void Function(void Function()) update) => (
-    label: label,
-    value: _value,
-    status: _status,
-    statusLabel: switch (_status) {
-      SpBackendTestDisplay.connected => 'Connected',
-      SpBackendTestDisplay.failed => 'Connection failed',
-      _ => '',
-    },
-    onChanged: (value) => update(() {
-      _value = value;
-      _status = SpBackendTestDisplay.untested;
-    }),
-    // The Atlas recognizes its synthetic endpoint only; it never connects.
-    onTest: () => update(() {
-      _status = _value.trim() == _demoUrl
-          ? SpBackendTestDisplay.connected
-          : SpBackendTestDisplay.failed;
-    }),
-  );
-}
+/// A server as the Atlas shows it: its synthetic endpoint, already tested.
+SpServerRowData spDemoServerRow(String label, String url) => (
+  label: label,
+  url: url,
+  status: SpBackendTestDisplay.connected,
+  statusLabel: 'Connected',
+);

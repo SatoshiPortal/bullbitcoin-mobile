@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullConfirmDialog, BullInputText, BullSnackBar, Gap;
+    show BullBottomSheet, BullConfirmDialog, BullSnackBar;
 import 'package:silent/src/presentation/silent_l10n.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_failure_l10n.dart';
+import 'package:silent/src/presentation/sp_header_validation_l10n.dart';
 import 'package:silent/src/presentation/sp_notification_console_text.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_state.dart';
@@ -58,6 +59,12 @@ class _SpSettingsViewState extends State<SpSettingsView> {
         },
         builder: (context, state) {
           final loc = context.silentLoc;
+          final spState = context.watch<SpCubit>().state;
+          // A revoke tears down the session a save is recreating, so the
+          // wallet actions are blocked while a save runs, not only while the
+          // SP cubit is busy.
+          final disabled =
+              spState.isLoading || spState.isScanning || state.isSaving;
           return SpSettingsPage(
             onBack: () {
               if (context.canPop()) {
@@ -67,23 +74,53 @@ class _SpSettingsViewState extends State<SpSettingsView> {
               }
             },
             copy: (
-              title: loc.silentSettingsTitle,
-              backendTitle: loc.silentSettingsBackendConfig,
-              walletTitle: loc.silentWalletManagement,
+              title: loc.silentNetworkName,
+              serversTitle: loc.silentSettingsBackendConfig,
+              serversSubtitle: loc.silentServerSettingsSubtitle,
+              minScanTitle: loc.silentMinScanAmount,
+              autoScanTitle: loc.silentAutoScanEntry,
+              scanTitle: loc.silentScan,
+              headerValidationTitle: loc.silentHeaderValidationTitle,
+              clearTitle: loc.silentClearScanStateEntry,
+              clearSubtitle: loc.silentClearScanStateSubtitle,
               consoleTitle: loc.silentNotificationsDebug,
-              consoleEmpty: loc.silentNoNotifications,
-              clearConsole: loc.silentClearButton,
+              deleteLabel: loc.silentDeleteWalletEntry,
             ),
-            backendForm: const _BackendConfigSection(),
-            walletEntries: _walletEntries(context, widget.exitRedirectPath),
-            consoleLines: [
-              for (final line in state.console)
-                '${DateFormat.Hms().format(line.time)}  ${line.notification.consoleText}',
-            ],
-            onClearConsole: state.console.isEmpty
+            minScanValue: loc.silentMinScanAmountValue(
+              NumberFormat.decimalPattern(loc.localeName)
+                  .format(state.minScanAmountSat),
+            ),
+            autoScan: (
+              subtitle: spState.isAutoScanEnabled
+                  ? loc.silentAutoScanOnSubtitle
+                  : loc.silentAutoScanOffSubtitle,
+              enabled: spState.isAutoScanEnabled,
+              onChanged: disabled
+                  ? null
+                  : (value) => unawaited(
+                      context.read<SpCubit>().setAutoScanEnabled(
+                        isEnabled: value,
+                      ),
+                    ),
+            ),
+            headerValidation: (
+              subtitle: spState.headerValidationLabel(context),
+              tone: spState.headerValidationTone,
+            ),
+            onServers: () => _openServers(context),
+            onMinScan: disabled || !state.initialized
                 ? null
-                : context.read<SpSettingsCubit>().clearConsole,
+                : () => _editMinScanAmount(context, state.minScanAmountSat),
+            onScan: () => context.pushNamed(SpRoute.spScan.name),
+            onHeaderValidation: () =>
+                context.pushNamed(SpRoute.spHeaderValidation.name),
+            onClear: disabled ? null : () => _clearScanState(context),
+            onConsole: () => _openConsole(context),
+            onDelete: disabled
+                ? null
+                : () => _deleteWallet(context, widget.exitRedirectPath),
             isBusy: state.isSaving || state.isFetchingDefaults,
+            error: state.error?.toTranslated(context),
           );
         },
       ),
@@ -91,8 +128,35 @@ class _SpSettingsViewState extends State<SpSettingsView> {
   }
 }
 
+/// The server sheet (prototype `sp-settings` "Server settings"): Save asks
+/// first (prototype `sp-save`), then closes the sheet once the save lands.
+Future<void> _openServers(BuildContext context) {
+  final settingsCubit = context.read<SpSettingsCubit>();
+  final spCubit = context.read<SpCubit>();
+  return BullBottomSheet.show<void>(
+    context: context,
+    avoidKeyboard: true,
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: settingsCubit),
+        BlocProvider.value(value: spCubit),
+      ],
+      child: Builder(
+        builder: (sheetContext) => SpServerSheet(
+          title: sheetContext.silentLoc.silentSettingsBackendConfig,
+          child: _BackendConfigSection(
+            onSaved: () => Navigator.of(sheetContext).pop(),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _BackendConfigSection extends StatelessWidget {
-  const _BackendConfigSection();
+  const _BackendConfigSection({required this.onSaved});
+
+  final VoidCallback onSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -129,181 +193,104 @@ class _BackendConfigSection extends StatelessWidget {
                 );
                 if (!confirmed || !context.mounted) return;
                 await cubit.saveBackendConfig();
+                // Saving unchanged servers succeeds without `saved`: close
+                // the sheet on any save that ends without an error.
+                if (context.mounted && cubit.state.error == null) onSaved();
               },
-        label: context.silentLoc.silentSaveBackendConfigButton,
+        label: context.silentLoc.save,
       ),
     );
   }
 }
 
-List<Widget> _walletEntries(BuildContext context, String exitRedirectPath) {
-  final isLoading = context.select((SpCubit cubit) => cubit.state.isLoading);
-  final isScanning = context.select((SpCubit cubit) => cubit.state.isScanning);
-  // A revoke tears down the session a save is recreating, so the delete entry
-  // is blocked while a save runs, not only while the SP cubit is busy.
-  final (isSaving, initialized, minScanAmount) = context.select(
-    (SpSettingsCubit cubit) => (
-      cubit.state.isSaving,
-      cubit.state.initialized,
-      cubit.state.minScanAmountSat,
-    ),
-  );
-  final disabled = isLoading || isScanning || isSaving;
-  final autoScan = context.select((SpCubit c) => c.state.isAutoScanEnabled);
-
-  return [
-    SpSettingsEntry(
-      icon: Icons.account_balance_wallet,
-      title: context.silentLoc.silentOpenWallet,
-      onTap: () => context.pushNamed(SpRoute.spWalletDetail.name),
-    ),
-    SpSettingsEntry(
-      icon: Icons.toll,
-      title: context.silentLoc.coinsTitle,
-      onTap: () => context.pushNamed(SpRoute.spCoins.name),
-    ),
-    SpSettingsEntry(
-      icon: Icons.search,
-      title: context.silentLoc.silentScan,
-      onTap: () => context.pushNamed(SpRoute.spScan.name),
-    ),
-    SpSettingsEntry(
-      icon: Icons.verified_outlined,
-      title: context.silentLoc.silentHeaderValidationTitle,
-      onTap: () => context.pushNamed(SpRoute.spHeaderValidation.name),
-    ),
-    SpAutoScanEntry(
-      title: context.silentLoc.silentAutoScanEntry,
-      subtitle: autoScan
-          ? context.silentLoc.silentAutoScanOnSubtitle
-          : context.silentLoc.silentAutoScanOffSubtitle,
-      enabled: autoScan,
-      onChanged: disabled
-          ? null
-          : (value) => unawaited(
-              context.read<SpCubit>().setAutoScanEnabled(isEnabled: value),
-            ),
-    ),
-    SpSettingsEntry(
-      icon: Icons.filter_alt_outlined,
-      title: context.silentLoc.silentMinScanAmount,
-      subtitle: context.silentLoc.silentMinScanAmountValue(
-        NumberFormat.decimalPattern(context.silentLoc.localeName)
-            .format(minScanAmount),
-      ),
-      onTap: disabled || !initialized
-          ? null
-          : () => _editMinScanAmount(context, minScanAmount),
-    ),
-    SpSettingsEntry(
-      icon: Icons.restart_alt,
-      title: context.silentLoc.silentClearScanStateEntry,
-      onTap: disabled
-          ? null
-          : () async {
-              final confirmed = await _confirm(
-                context,
-                title: context.silentLoc.silentClearScanStateTitle,
-                content: context.silentLoc.silentClearScanStateContent,
-                confirmLabel: context.silentLoc.silentClearButton,
-              );
-              if (!confirmed || !context.mounted) return;
-              final ok = await context.read<SpCubit>().clearScanState();
-              if (!context.mounted) return;
-              final message = ok
-                  ? context.silentLoc.silentClearScanStateSuccess
-                  : context.read<SpCubit>().state.error?.toTranslated(
-                          context,
-                        ) ??
-                        context.silentLoc.oopsSomethingWentWrong;
-              BullSnackBar.show(context, message: message);
-            },
-    ),
-    SpSettingsEntry(
-      icon: Icons.delete_outline,
-      title: context.silentLoc.silentDeleteWalletEntry,
-      destructive: true,
-      onTap: disabled
-          ? null
-          : () async {
-              final confirmed = await _confirm(
-                context,
-                title: context.silentLoc.silentDeleteWalletTitle,
-                content: context.silentLoc.silentDeleteWalletContent,
-                confirmLabel: context.silentLoc.delete,
-                destructive: true,
-              );
-              if (!confirmed || !context.mounted) return;
-              final deleted = await context.read<SpCubit>().revokeWallet();
-              if (!context.mounted) return;
-              if (!deleted) {
-                final message =
-                    context.read<SpCubit>().state.error?.toTranslated(
-                      context,
-                    ) ??
-                    context.silentLoc.oopsSomethingWentWrong;
-                BullSnackBar.show(context, message: message);
-                return;
-              }
-              context.go(exitRedirectPath);
-            },
-    ),
-  ];
-}
-
+/// Minimum scan amount (prototype `sp-minscan`), saved once the sheet closes.
 Future<void> _editMinScanAmount(BuildContext context, int currentAmount) async {
-  var text = '$currentAmount';
-  final amount = await showDialog<int>(
+  final loc = context.silentLoc;
+  final amount = await BullBottomSheet.show<int>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        final loc = context.silentLoc;
-        final parsed = int.tryParse(text);
-        return AlertDialog(
-          scrollable: true,
-          title: Text(loc.silentMinScanAmount),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(loc.silentMinScanAmountTradeoff),
-              const Gap(8),
-              Text(loc.silentMinScanAmountRescan),
-              const Gap(16),
-              Semantics(
-                label: loc.silentMinScanAmount,
-                child: BullInputText(
-                  value: text,
-                  digitsOnly: true,
-                  maxLines: 1,
-                  onChanged: (value) => setState(() => text = value),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            BullButton.secondary(
-              label: loc.cancel,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            BullButton.primary(
-              label: loc.save,
-              onPressed:
-                  parsed == null ||
-                      parsed < 0 ||
-                      parsed > SpConfig.maxMinScanAmountSat ||
-                      parsed == currentAmount
-                  ? null
-                  : () => Navigator.of(context).pop(parsed),
-            ),
-          ],
-        );
-      },
+    avoidKeyboard: true,
+    child: Builder(
+      builder: (sheetContext) => SpMinScanAmountSheet(
+        title: loc.silentMinScanAmount,
+        initialAmount: currentAmount,
+        unitLabel: loc.silentSatsUnit,
+        notes: [loc.silentMinScanAmountTradeoff, loc.silentMinScanAmountRescan],
+        saveLabel: loc.save,
+        isValid: (amount) =>
+            amount >= 0 && amount <= SpConfig.maxMinScanAmountSat,
+        onSave: (amount) => Navigator.of(sheetContext).pop(amount),
+      ),
     ),
   );
   if (amount != null && context.mounted) {
     await context.read<SpSettingsCubit>().saveMinScanAmount(amount);
   }
+}
+
+/// Clear scan state (prototype `sp-clear`).
+Future<void> _clearScanState(BuildContext context) async {
+  final confirmed = await _confirm(
+    context,
+    title: context.silentLoc.silentClearScanStateTitle,
+    content: context.silentLoc.silentClearScanStateContent,
+    confirmLabel: context.silentLoc.silentClearButton,
+  );
+  if (!confirmed || !context.mounted) return;
+  final ok = await context.read<SpCubit>().clearScanState();
+  if (!context.mounted) return;
+  final message = ok
+      ? context.silentLoc.silentClearScanStateSuccess
+      : context.read<SpCubit>().state.error?.toTranslated(context) ??
+            context.silentLoc.oopsSomethingWentWrong;
+  BullSnackBar.show(context, message: message);
+}
+
+/// Delete the wallet (prototype `sp-delete`), then leave Silent Payments.
+Future<void> _deleteWallet(
+  BuildContext context,
+  String exitRedirectPath,
+) async {
+  final confirmed = await _confirm(
+    context,
+    title: context.silentLoc.silentDeleteWalletTitle,
+    content: context.silentLoc.silentDeleteWalletContent,
+    confirmLabel: context.silentLoc.delete,
+    destructive: true,
+  );
+  if (!confirmed || !context.mounted) return;
+  final deleted = await context.read<SpCubit>().revokeWallet();
+  if (!context.mounted) return;
+  if (!deleted) {
+    final message =
+        context.read<SpCubit>().state.error?.toTranslated(context) ??
+        context.silentLoc.oopsSomethingWentWrong;
+    BullSnackBar.show(context, message: message);
+    return;
+  }
+  context.go(exitRedirectPath);
+}
+
+/// The notification log for debugging, live while the sheet is open.
+Future<void> _openConsole(BuildContext context) {
+  final cubit = context.read<SpSettingsCubit>();
+  return BullBottomSheet.show<void>(
+    context: context,
+    child: BlocProvider.value(
+      value: cubit,
+      child: BlocBuilder<SpSettingsCubit, SpSettingsState>(
+        builder: (context, state) => SpNotificationsSheet(
+          title: context.silentLoc.silentNotificationsDebug,
+          emptyLabel: context.silentLoc.silentNoNotifications,
+          clearLabel: context.silentLoc.silentClearButton,
+          lines: [
+            for (final line in state.console)
+              '${DateFormat.Hms().format(line.time)}  ${line.notification.consoleText}',
+          ],
+          onClear: state.console.isEmpty ? null : cubit.clearConsole,
+        ),
+      ),
+    ),
+  );
 }
 
 Future<bool> _confirm(

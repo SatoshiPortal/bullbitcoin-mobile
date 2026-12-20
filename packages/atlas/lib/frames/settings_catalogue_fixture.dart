@@ -77,11 +77,11 @@ SettingsCatalogueEntry silentPaymentsSettingsEntry(BuildContext context) =>
     SettingsCatalogueEntry(
       AtlasFixtureVariants.of(context, 'settings-danger-zone') ==
               'silent-configured'
-          ? 'tools-sp-settings'
+          ? 'tools-sp-wallet-detail'
           : 'tools-sp-setup',
       'Silent Payments',
       Icons.visibility_off_outlined,
-      'create silent payments wallet|silent payments wallet settings',
+      'new silent payments wallet|silent payments wallet settings',
       sections: const ['Danger Zone', 'Experimental'],
     );
 

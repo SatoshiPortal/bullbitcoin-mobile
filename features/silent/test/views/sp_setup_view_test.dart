@@ -1,6 +1,11 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullLabeledTextInput;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullButton,
+        BullDropdown,
+        BullFadingLinearProgress,
+        BullLabeledTextInput;
 import 'package:bull_ui/testing.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
@@ -76,6 +81,19 @@ Widget _buildPage(_FakeSpSetupCubit cubit) => MaterialApp(
   ),
 );
 
+final _create = find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == 'Create',
+);
+
+/// The URL fields live in the server sheet, opened from the server rows.
+Future<void> _openServers(WidgetTester tester) async {
+  await tester.tap(find.text('Blindbit URL'));
+  // A busy form animates its progress, so pump past the sheet transition
+  // rather than settling.
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   group('SpSetupView', () {
     testWidgets('renders title and Create button', (tester) async {
@@ -90,8 +108,8 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      expect(find.text('Create Silent Payments Wallet'), findsOneWidget);
-      expect(find.text('Create'), findsOneWidget);
+      expect(find.text('New Silent Payments wallet'), findsOneWidget);
+      expect(_create, findsOneWidget);
     });
 
     testWidgets('renders the active network without a selector', (
@@ -100,6 +118,7 @@ void main() {
       final cubit = _FakeSpSetupCubit(const SpSetupState());
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
 
       expect(find.byType(BullDropdown<BitcoinNetwork>), findsNothing);
       expect(find.text(BitcoinNetwork.mainnet.name), findsOneWidget);
@@ -115,6 +134,7 @@ void main() {
       );
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
 
       expect(find.text('Fetch regtest defaults'), findsOneWidget);
     });
@@ -129,6 +149,7 @@ void main() {
       );
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
 
       expect(find.text('Fetch regtest defaults'), findsNothing);
     });
@@ -138,7 +159,13 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      // The page's own bar; the Create button shows its own loading state.
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BullFadingLinearProgress && widget.trigger,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows progress indicator when isFetchingDefaults', (
@@ -176,6 +203,7 @@ void main() {
       final cubit = _FakeSpSetupCubit(const SpSetupState());
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
 
       expect(find.byType(BullLabeledTextInput), findsNWidgets(2));
     });
@@ -184,6 +212,7 @@ void main() {
       final cubit = _FakeSpSetupCubit(const SpSetupState());
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
 
       // Left unbounded the fields wrap and grow as the URL gets longer.
       final inputs = tester.widgetList<BullLabeledTextInput>(
@@ -200,6 +229,7 @@ void main() {
       );
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
       expect(
         find.widgetWithText(BullLabeledTextInput, 'http://b.default'),
         findsNothing,
@@ -213,6 +243,8 @@ void main() {
           ),
         ),
       );
+      // The sheet's fields take the new text on the frame after the rebuild.
+      await tester.pump();
       await tester.pump();
 
       expect(
@@ -237,6 +269,7 @@ void main() {
       );
 
       await tester.pumpWidget(_buildPage(cubit));
+      await _openServers(tester);
       expect(
         find.widgetWithText(BullLabeledTextInput, 'http://regtest.blindbit'),
         findsOneWidget,
@@ -251,6 +284,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump();
       await tester.pump();
 
       expect(
@@ -275,7 +309,7 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      expect(find.text('Create'), findsOneWidget);
+      expect(_create, findsOneWidget);
     });
   });
 
@@ -331,11 +365,8 @@ void main() {
 
       await tester.pumpWidget(buildMockPage(cubit));
 
-      expect(find.text('Create'), findsOneWidget);
-      // The themed form is taller than the test surface, so Create starts
-      // below the fold.
-      await tester.ensureVisible(find.text('Create'));
-      await tester.tap(find.text('Create'));
+      expect(_create, findsOneWidget);
+      await tester.tap(_create);
       await tester.pump();
 
       verify(() => cubit.create()).called(1);
@@ -347,6 +378,7 @@ void main() {
       seed(const SpSetupState());
 
       await tester.pumpWidget(buildMockPage(cubit));
+      await _openServers(tester);
 
       final field = find.widgetWithText(BullLabeledTextInput, 'Blindbit URL');
       expect(field, findsOneWidget);
@@ -361,6 +393,7 @@ void main() {
       seed(const SpSetupState());
 
       await tester.pumpWidget(buildMockPage(cubit));
+      await _openServers(tester);
 
       final field = find.widgetWithText(BullLabeledTextInput, 'Electrum URL');
       expect(field, findsOneWidget);
@@ -378,6 +411,7 @@ void main() {
       );
 
       await tester.pumpWidget(buildMockPage(cubit));
+      await _openServers(tester);
 
       expect(find.byType(BullDropdown<BitcoinNetwork>), findsNothing);
       expect(find.text(BitcoinNetwork.regtest.name), findsOneWidget);
@@ -394,6 +428,7 @@ void main() {
       );
 
       await tester.pumpWidget(buildMockPage(cubit));
+      await _openServers(tester);
 
       expect(find.text('Fetch regtest defaults'), findsOneWidget);
       await tester.tap(find.text('Fetch regtest defaults'));
