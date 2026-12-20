@@ -297,9 +297,6 @@ final class AtlasSourceReport {
   /// at another line. Line numbers are advisory, so these never fail the
   /// check; each one names the constructor's current location.
   final List<String> warnings;
-
-  /// Whether the cited files and their constructors agree with the manifest.
-  bool get isResolved => problems.isEmpty;
 }
 
 /// Checks that every record's `source` still designates what the record
