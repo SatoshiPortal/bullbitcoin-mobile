@@ -108,7 +108,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.widgetWithText(BullPickerRow, 'All')),
-        matchesSemantics(
+        isSemantics(
           label: 'All',
           isButton: true,
           hasSelectedState: true,
@@ -119,7 +119,7 @@ void main() {
       );
       expect(
         tester.getSemantics(find.widgetWithText(BullPickerRow, 'Hotels')),
-        matchesSemantics(
+        isSemantics(
           label: 'Hotels',
           isButton: true,
           hasSelectedState: true,
