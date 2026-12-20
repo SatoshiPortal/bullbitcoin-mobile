@@ -65,7 +65,7 @@ void main() {
       tester.getSemantics(rowAction),
       isSemantics(isButton: true, hasTapAction: true),
     );
-    await tester.tap(rowAction);
+    await tester.tap(find.text('Demo outpoint · Block 900001'));
     expect(taps, 1);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
