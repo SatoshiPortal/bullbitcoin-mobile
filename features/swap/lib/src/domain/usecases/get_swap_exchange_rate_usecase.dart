@@ -28,10 +28,10 @@ class GetSwapExchangeRateUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to read the settings for the transfer price',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
-      return Err(SwapUnexpectedFailure('$e'));
+      return Err(SwapUnexpectedFailure('${e.runtimeType}'));
     }
     final code = currencyCode ?? settings.currencyCode;
     final currency = SupportedCurrency.tryFromCode(code);
