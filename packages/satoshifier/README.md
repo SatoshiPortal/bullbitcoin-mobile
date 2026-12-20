@@ -1,6 +1,6 @@
 # satoshifier
 
-Pure-Dart parser and classifier for Bitcoin, Liquid, Lightning, BIP21, LNURL, Silent Payments, and PSBT payment strings.
+Flutter package (backed by `rust_bindings`) that parses and classifies BIP21 URIs, Bitcoin addresses, BOLT11 invoices, Liquid addresses, LNURL strings, PSBTs, watch-only descriptors, and watch-only extended public keys (xpubs).
 
 ## Entry point
 
@@ -11,5 +11,5 @@ Import `package:satoshifier/satoshifier.dart` to parse and classify payment inpu
 Run unit tests from this package directory:
 
 ```bash
-fvm dart test
+fvm flutter test
 ```
