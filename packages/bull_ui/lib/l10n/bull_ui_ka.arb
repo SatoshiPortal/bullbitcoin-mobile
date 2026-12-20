@@ -318,5 +318,9 @@
   "importHardwareDescription": "თქვენი გასაღებები მოწყობილობაზე რჩება. Bull აკვირდება ბალანსს და ამზადებს ტრანზაქციებს, რომლებსაც მოწყობილობა აწერს ხელს.",
   "importWatchOnlyInputTitle": "საჯარო გასაღები ან დესკრიპტორი",
   "importWatchOnlyAddWallet": "საფულის დამატება",
-  "importWatchOnlyImport": "იმპორტი"
+  "importWatchOnlyImport": "იმპორტი",
+  "bip85Title": "BIP85 დეტერმინისტული ენტროპიები",
+  "bip85ExperimentalWarning": "ექსპერიმენტული \nსარეზერვო ასლი გააკეთეთ თქვენი დერივაციის გზების ხელით",
+  "bip85NextMnemonic": "შემდეგი მნემონიკი",
+  "bip85NextHex": "შემდეგი HEX"
 }

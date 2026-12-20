@@ -823,5 +823,21 @@
   "importHardwareDescription": "Τα κλειδιά σας μένουν στη συσκευή. Το Bull παρακολουθεί το υπόλοιπο και ετοιμάζει τις συναλλαγές για να τις υπογράψει η συσκευή.",
   "importWatchOnlyInputTitle": "Δημόσιο κλειδί ή descriptor",
   "importWatchOnlyAddWallet": "Προσθήκη πορτοφολιού",
-  "importWatchOnlyImport": "Εισαγόμενη εισαγωγή"
+  "importWatchOnlyImport": "Εισαγόμενη εισαγωγή",
+  "bip85Title": "BIP85 προσδιοριστικές εντροπίες",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental\nΚλείστε τα μονοπάτια στέρησης σας χειροκίνητα",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Next Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Επόμενη HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

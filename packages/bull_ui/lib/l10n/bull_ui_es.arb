@@ -474,5 +474,9 @@
   "importHardwareDescription": "Tus claves permanecen en el dispositivo. Bull consulta el saldo y prepara las transacciones para que el dispositivo las firme.",
   "importWatchOnlyInputTitle": "Clave pública o descriptor",
   "importWatchOnlyAddWallet": "Agregar billetera",
-  "importWatchOnlyImport": "Importar"
+  "importWatchOnlyImport": "Importar",
+  "bip85Title": "Entropías determinísticas BIP85",
+  "bip85ExperimentalWarning": "Experimental \nRespalde sus rutas de derivación manualmente",
+  "bip85NextMnemonic": "Siguiente mnemónica",
+  "bip85NextHex": "Siguiente HEX"
 }

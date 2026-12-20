@@ -310,5 +310,9 @@
   "importHardwareDescription": "Ձեր բանալիները մնում են սարքում։ Bull-ը հետևում է մնացորդին և պատրաստում գործարքները, որոնք սարքը ստորագրում է։",
   "importWatchOnlyInputTitle": "Հանրային բանալի կամ դեսկրիպտոր",
   "importWatchOnlyAddWallet": "Ավելացնել դրամապանակ",
-  "importWatchOnlyImport": "Ներմուծել"
+  "importWatchOnlyImport": "Ներմուծել",
+  "bip85Title": "BIP85 դետերմինիստական էնտրոպիաներ",
+  "bip85ExperimentalWarning": "Փորձարարական \nՊահուստավորեք ձեր ածանցման ուղիները ձեռքով",
+  "bip85NextMnemonic": "Հաջորդ մնեմոնիկ",
+  "bip85NextHex": "Հաջորդ HEX"
 }

@@ -158,7 +158,6 @@ const Set<_Violation> _allowedViolations = {
   ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
   ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
   ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
-  ('tools_bip85_frame.dart', 'Bip85Page.onBack', 'atlas-only-usage'),
   ('tools_map_frame.dart', 'Align', 'direct-layout-widget'),
   ('tools_map_frame.dart', 'CustomPaint', 'direct-layout-widget'),
   ('tools_map_frame.dart', 'Icon', 'direct-layout-widget'),

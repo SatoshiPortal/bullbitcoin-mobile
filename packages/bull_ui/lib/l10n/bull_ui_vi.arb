@@ -309,5 +309,9 @@
   "importHardwareDescription": "Khóa của bạn vẫn nằm trên thiết bị. Bull theo dõi số dư và chuẩn bị giao dịch để thiết bị ký.",
   "importWatchOnlyInputTitle": "Khóa công khai hoặc descriptor",
   "importWatchOnlyAddWallet": "Thêm ví",
-  "importWatchOnlyImport": "Nhập"
+  "importWatchOnlyImport": "Nhập",
+  "bip85Title": "Entropy tất định BIP85",
+  "bip85ExperimentalWarning": "Thử nghiệm \nHãy tự sao lưu các đường dẫn phái sinh của bạn thủ công",
+  "bip85NextMnemonic": "Mnemonic tiếp theo",
+  "bip85NextHex": "HEX tiếp theo"
 }

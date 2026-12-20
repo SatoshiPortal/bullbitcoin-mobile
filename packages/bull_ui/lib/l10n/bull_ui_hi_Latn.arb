@@ -830,5 +830,21 @@
   "importHardwareDescription": "Aapki keys device par hi rehti hain. Bull balance dekhta hai aur device ke sign karne ke liye transactions taiyaar karta hai.",
   "importWatchOnlyInputTitle": "Public key ya descriptor",
   "importWatchOnlyAddWallet": "Wallet add karo",
-  "importWatchOnlyImport": "Import Karo"
+  "importWatchOnlyImport": "Import Karo",
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental \nApne derivation paths manually backup karo",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Agla Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Agla HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

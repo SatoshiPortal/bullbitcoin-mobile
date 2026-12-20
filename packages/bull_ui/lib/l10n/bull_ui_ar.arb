@@ -826,5 +826,21 @@
   "importHardwareDescription": "تبقى مفاتيحك على الجهاز. يراقب Bull الرصيد ويجهّز المعاملات ليوقّعها الجهاز.",
   "importWatchOnlyInputTitle": "مفتاح عام أو واصف",
   "importWatchOnlyAddWallet": "إضافة المحفظة",
-  "importWatchOnlyImport": "الواردات"
+  "importWatchOnlyImport": "الواردات",
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "التجارب\nدعم مسارات التنشيط يدوياً",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "التالي",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "التالي HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

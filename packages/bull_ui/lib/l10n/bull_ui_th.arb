@@ -798,5 +798,21 @@
   "importHardwareDescription": "กุญแจของคุณอยู่บนอุปกรณ์เท่านั้น Bull คอยดูยอดคงเหลือและเตรียมธุรกรรมให้อุปกรณ์ลงนาม",
   "importWatchOnlyInputTitle": "กุญแจสาธารณะหรือ descriptor",
   "importWatchOnlyAddWallet": "เพิ่มกระเป๋าสตางค์",
-  "importWatchOnlyImport": "การนําเข้า"
+  "importWatchOnlyImport": "การนําเข้า",
+  "bip85Title": "BIP85 การกําหนดข้อมูล",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "การทดลอง\nสํารองข้อมูลเส้นทางของคุณ",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "ถัดไป Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "ถัดไป",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

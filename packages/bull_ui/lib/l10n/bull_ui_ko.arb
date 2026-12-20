@@ -728,5 +728,17 @@
   "importWalletWatchOnly": "보기 전용",
   "importHardwareDescription": "키는 기기에 그대로 남습니다. Bull은 잔액을 확인하고 기기가 서명할 거래를 준비합니다.",
   "importWatchOnlyInputTitle": "공개 키 또는 디스크립터",
-  "importWatchOnlyAddWallet": "지갑 추가"
+  "importWatchOnlyAddWallet": "지갑 추가",
+  "bip85Title": "BIP85 신생 동물",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85NextMnemonic": "다음 Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "다음 HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

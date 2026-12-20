@@ -543,5 +543,21 @@
   "importHardwareDescription": "Ключовете ви остават на устройството. Bull следи баланса и подготвя транзакциите, които то подписва.",
   "importWatchOnlyInputTitle": "Публичен ключ или дескриптор",
   "importWatchOnlyAddWallet": "Добави портфейл",
-  "importWatchOnlyImport": "Импортирай"
+  "importWatchOnlyImport": "Импортирай",
+  "bip85Title": "BIP85 Детерминирани ентропии",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Експериментално",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Създайте ръчно резервно копие на вашите деривационни пътища.",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Следваща мнемонична фраза",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

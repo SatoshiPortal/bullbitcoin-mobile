@@ -43,12 +43,12 @@ void main() {
       await pump(
         tester,
         Bip85Page(
-          title: 'BIP85',
-          warning: 'Back up your derivation paths.',
-          mnemonicLabel: 'Next Mnemonic',
-          hexLabel: 'Next HEX',
+          onBack: () {},
           onDeriveMnemonic: () => actions.add('mnemonic'),
           onDeriveHex: () => actions.add('hex'),
+          loading: false,
+          derivationCount: 0,
+          derivationBuilder: (_, _) => const SizedBox.shrink(),
         ),
       );
       await tester.tap(find.bySemanticsLabel('Next Mnemonic'));

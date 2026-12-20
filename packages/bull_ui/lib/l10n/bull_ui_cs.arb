@@ -705,5 +705,21 @@
   "importWalletWatchOnly": "Pouze pro sledování",
   "importHardwareDescription": "Vaše klíče zůstávají v zařízení. Bull sleduje zůstatek a připravuje transakce, které zařízení podepíše.",
   "importWatchOnlyInputTitle": "Veřejný klíč nebo deskriptor",
-  "importWatchOnlyAddWallet": "Přidat peněženku"
+  "importWatchOnlyAddWallet": "Přidat peněženku",
+  "bip85Title": "BIP85 determinační entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimentální\nZálohování vašich derivačních cest ručně",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Další Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Další HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

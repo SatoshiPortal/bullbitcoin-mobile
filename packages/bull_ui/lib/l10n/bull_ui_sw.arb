@@ -309,5 +309,9 @@
   "importHardwareDescription": "Funguo zako hubaki kwenye kifaa. Bull hufuatilia salio na kuandaa miamala ili kifaa kiisaini.",
   "importWatchOnlyInputTitle": "Ufunguo wa umma au descriptor",
   "importWatchOnlyAddWallet": "Ongeza pochi",
-  "importWatchOnlyImport": "Ingiza"
+  "importWatchOnlyImport": "Ingiza",
+  "bip85Title": "Entropia za Kiyakinifu za BIP85",
+  "bip85ExperimentalWarning": "Ya Kijaribio \nHifadhi njia zako za derivation wewe mwenyewe",
+  "bip85NextMnemonic": "Msemo Unaofuata",
+  "bip85NextHex": "HEX Inayofuata"
 }

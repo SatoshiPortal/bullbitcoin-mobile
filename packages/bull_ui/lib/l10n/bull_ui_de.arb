@@ -378,5 +378,9 @@
   "importHardwareDescription": "Deine Schlüssel bleiben auf dem Gerät. Bull beobachtet das Guthaben und bereitet Transaktionen vor, die das Gerät signiert.",
   "importWatchOnlyInputTitle": "Öffentlicher Schlüssel oder Deskriptor",
   "importWatchOnlyAddWallet": "Wallet hinzufügen",
-  "importWatchOnlyImport": "Importieren"
+  "importWatchOnlyImport": "Importieren",
+  "bip85Title": "BIP85 Deterministische Entropie",
+  "bip85ExperimentalWarning": "Experimentell \nSichere deine Ableitungspfade manuell.",
+  "bip85NextMnemonic": "Nächste Seedphrase",
+  "bip85NextHex": "Nächste HEX"
 }

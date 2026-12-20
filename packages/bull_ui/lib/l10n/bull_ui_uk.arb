@@ -349,5 +349,9 @@
   "importHardwareDescription": "Ваші ключі залишаються на пристрої. Bull стежить за балансом і готує транзакції, які підписує пристрій.",
   "importWatchOnlyInputTitle": "Публічний ключ або дескриптор",
   "importWatchOnlyAddWallet": "Додати гаманець",
-  "importWatchOnlyImport": "Імпорт"
+  "importWatchOnlyImport": "Імпорт",
+  "bip85Title": "BIP85 Визначення ентропії",
+  "bip85ExperimentalWarning": "Експериментальні\nРезервне копіювання стежок видалення вручну",
+  "bip85NextMnemonic": "Далі Mnemonic",
+  "bip85NextHex": "Далі HEX"
 }

@@ -365,5 +365,9 @@
   "importHardwareDescription": "Avaimesi pysyvät laitteessa. Bull seuraa saldoa ja valmistelee tapahtumat laitteen allekirjoitettaviksi.",
   "importWatchOnlyInputTitle": "Julkinen avain tai deskriptori",
   "importWatchOnlyAddWallet": "Lisää lompakko",
-  "importWatchOnlyImport": "Tuo"
+  "importWatchOnlyImport": "Tuo",
+  "bip85Title": "BIP85-deterministiset entropiat",
+  "bip85ExperimentalWarning": "Kokeellinen\nVarmuuskopioi derivointipolut käsin",
+  "bip85NextMnemonic": "Seuraava siemenlause",
+  "bip85NextHex": "Seuraava HEX"
 }

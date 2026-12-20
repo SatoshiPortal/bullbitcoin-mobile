@@ -827,5 +827,21 @@
   "importHardwareDescription": "आपकी कुंजियाँ डिवाइस पर ही रहती हैं। Bull बैलेंस देखता है और डिवाइस के हस्ताक्षर के लिए लेन-देन तैयार करता है।",
   "importWatchOnlyInputTitle": "सार्वजनिक कुंजी या डिस्क्रिप्टर",
   "importWatchOnlyAddWallet": "वॉलेट जोड़ें",
-  "importWatchOnlyImport": "आयात"
+  "importWatchOnlyImport": "आयात",
+  "bip85Title": "BIP85 निर्धारक एन्ट्रॉपी",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "प्रायोगिक\nअपने विचलन पथ को मैन्युअल रूप से बैकअप करें",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "अगला Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "आगामी HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

@@ -824,5 +824,21 @@
   "importHardwareDescription": "Suas chaves ficam no dispositivo. A Bull acompanha o saldo e prepara as transações para o dispositivo assinar.",
   "importWatchOnlyInputTitle": "Chave pública ou descritor",
   "importWatchOnlyAddWallet": "Adicionar carteira",
-  "importWatchOnlyImport": "Importação"
+  "importWatchOnlyImport": "Importação",
+  "bip85Title": "BIP85 Entropias Deterministas",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental\nFaça backup de seus caminhos de derivação manualmente",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Próximo Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Próximo HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }

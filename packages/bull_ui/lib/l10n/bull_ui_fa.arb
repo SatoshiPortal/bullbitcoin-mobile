@@ -824,5 +824,21 @@
   "importHardwareDescription": "کلیدهای شما روی دستگاه می‌مانند. Bull موجودی را زیر نظر دارد و تراکنش‌ها را برای امضای دستگاه آماده می‌کند.",
   "importWatchOnlyInputTitle": "کلید عمومی یا توصیف‌گر",
   "importWatchOnlyAddWallet": "افزودن کیف پول",
-  "importWatchOnlyImport": "واردات"
+  "importWatchOnlyImport": "واردات",
+  "bip85Title": "BIP85 تعیین کننده Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "تجربی\nراه های انگیزشی خود را به صورت دستی پشتیبان گیری کنید",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "بعدی Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "بعدی HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  }
 }
