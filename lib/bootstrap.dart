@@ -62,11 +62,7 @@ Future<void> startAppWith({
         if (await admit()) return;
         if (!await prepare()) return;
       } catch (error, stackTrace) {
-        log.severe(
-          message: 'App Init Error',
-          error: error.runtimeType,
-          trace: stackTrace,
-        );
+        log.severe(message: 'App Init Error', error: error, trace: stackTrace);
         _showInitError(error);
         return;
       } finally {
@@ -83,7 +79,7 @@ Future<void> startAppWith({
       try {
         log.severe(
           message: 'Global Unhandled Error',
-          error: error.runtimeType,
+          error: error,
           trace: stackTrace,
         );
       } catch (_) {
