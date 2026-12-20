@@ -306,7 +306,7 @@ void _exchange(
       Rect.fromLTWH(cx - width / 2, seal - height / 2 + 2, width, height),
       Paint()
         ..filterQuality = FilterQuality.medium
-        ..color = Color.fromRGBO(255, 255, 255, payinFull || success ? 1 : .3),
+        ..color = _alpha(p.foreground, payinFull || success ? 1 : .3),
     );
   }
   final layout = layoutExchange(count: n, labels: s.labels);
