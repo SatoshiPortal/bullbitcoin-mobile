@@ -129,7 +129,6 @@
   "swapReceiveExactAmountLabel": "收到确切数额",
   "swapSubtractFeesLabel": "数额减去费用",
   "swapToLabel": "致",
-  "swapTotalFees": "总费用 ",
   "swapTransferCompletedMessage": "哇，您等到了！Swap 已成功完成。",
   "swapTransferCompletedTitle": "Swap 已完成",
   "swapTransferPendingMessage": "Swap 正在进行中。Bitcoin 交易可能需要一些时间才能确认。您可以返回主页等待。",

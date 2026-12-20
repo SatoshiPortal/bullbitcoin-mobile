@@ -293,10 +293,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "นําเข้า Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "ถัดไป Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1668,10 +1664,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "ค่าธรรมเนียม ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "อ่านต่อ",
   "@receiveContinue": {

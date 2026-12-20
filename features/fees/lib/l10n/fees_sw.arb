@@ -22,6 +22,5 @@
   "electrumDescription": "Makadirio ya ada kutoka kwa seva yako ya Electrum.",
   "mempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Pochi › Seva).",
   "feeSourceCaption": "Kwa Bitcoin pekee. Ada za Liquid ni za kudumu; Regtest hutumia Electrum kila wakati.",
-  "mempoolDefault": "Chaguomsingi",
   "settingsTitle": "Chanzo cha makadirio ya ada"
 }

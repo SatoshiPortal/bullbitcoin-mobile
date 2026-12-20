@@ -335,10 +335,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Toplam Ücretler ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Vay, bekledin! Takas başarıyla tamamlandı.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

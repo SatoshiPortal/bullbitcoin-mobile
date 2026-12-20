@@ -140,7 +140,6 @@
   "swapReceiveExactAmountLabel": "Genauen Betrag erhalten",
   "swapSubtractFeesLabel": "Gebühren vom Betrag abziehen",
   "swapToLabel": "An",
-  "swapTotalFees": "Gesamtgebühr",
   "swapTransferCompletedMessage": "Danke, dass du gewartet hast! Der Swap wurde erfolgreich abgeschlossen.",
   "swapTransferCompletedTitle": "Swap abgeschlossen",
   "swapTransferPendingMessage": "Der Swap läuft. Bitcoin-Transaktionen können einige Zeit zur Bestätigung benötigen. Du kannst zum Startbildschirm zurückkehren und warten.",

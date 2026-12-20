@@ -781,10 +781,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "swapTotalFees": "Total Fees ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapContinueButton": "Continue",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
@@ -1696,10 +1692,6 @@
   "testBackupErrorIncorrectOrder": "Incorrect word order. Please try again.",
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
-  },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
   },
   "bip85Title": "BIP85 Deterministic Entropies",
   "@bip85Title": {

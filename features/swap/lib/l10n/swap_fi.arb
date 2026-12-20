@@ -133,7 +133,6 @@
   "swapReceiveExactAmountLabel": "Vastaanota tarkka määrä",
   "swapSubtractFeesLabel": "Vähennä kulut määrästä",
   "swapToLabel": "Kohteeseen",
-  "swapTotalFees": "Kokonaiskulut ",
   "swapTransferCompletedMessage": "Hienoa, odotit! Swap on suoritettu onnistuneesti.",
   "swapTransferCompletedTitle": "Swap suoritettu",
   "swapTransferPendingMessage": "Swap on käynnissä. Bitcoin-transaktiot voivat kestää hetken vahvistua. Voit palata kotisivulle ja odottaa.",

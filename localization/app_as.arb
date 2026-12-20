@@ -273,10 +273,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "swapTotalFees": "মুঠ মাচুল ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapContinueButton": "অব্যাহত ৰাখক",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
@@ -1105,10 +1101,6 @@
   "testBackupErrorIncorrectOrder": "ভুল শব্দ ক্ৰম। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
-  },
-  "importWalletImportMnemonic": "Mnemonic আমদানি কৰক",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
   },
   "bip85Title": "BIP85 নিৰ্ণায়ক Entropies",
   "@bip85Title": {

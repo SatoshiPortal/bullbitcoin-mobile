@@ -276,14 +276,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "transactionStatusPaymentInProgress": "Payment In Progress",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
-  "transactionStatusPaymentRefunded": "Payment Refunded",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
   "transactionStatusTransferFailed": "Swap Failed",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
@@ -320,42 +312,6 @@
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionSwapProgressInitiated": "Initiated",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
-  },
-  "transactionSwapProgressPaymentMade": "Payment\nMade",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
-  "transactionSwapProgressFundsClaimed": "Funds\nClaimed",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "transactionSwapProgressBroadcasted": "Broadcasted",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
-  "transactionSwapProgressInvoicePaid": "Invoice\nPaid",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
-  "transactionSwapProgressConfirmed": "Confirmed",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
-  "transactionSwapProgressClaim": "Claim",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
-  },
-  "transactionSwapProgressCompleted": "Completed",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
-  "transactionSwapProgressInProgress": "In Progress",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
   "transactionSwapStatusTransferStatus": "Swap Status",
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
@@ -367,10 +323,6 @@
   "transactionSwapDescLnReceivePending": "Your swap has been initiated. We are waiting for a payment to be received on the Lightning Network.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceivePaid": "Payment has been received! We are now broadcasting the on-chain transaction to your wallet.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionSwapDescLnReceiveClaimable": "The on-chain transaction has been confirmed. We are now claiming the funds to complete your swap.",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -396,10 +348,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "transactionSwapDescLnSendPaid": "Your on-chain transaction has been broadcasted. After 1 confirmation, the Lightning payment will be sent.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "transactionSwapDescLnSendCompleted": "The Lightning payment has been sent successfully! Your swap is now complete.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
@@ -419,10 +367,6 @@
   "transactionSwapDescChainPending": "Your swap has been created but not initiated yet.",
   "@transactionSwapDescChainPending": {
     "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescChainPaid": "Your transaction has been broadcasted. We are now waiting for the lockup transaction to be confirmed.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "transactionSwapDescChainClaimable": "The lockup transaction has been confirmed. You are now claiming the funds to complete your swap.",
   "@transactionSwapDescChainClaimable": {
@@ -447,10 +391,6 @@
   "transactionSwapDescChainDefault": "Your swap is in progress. This process is automated and may take some time to complete.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
-  },
-  "transactionSwapInfoFailedExpired": "If you have any questions or concerns, please contact support for assistance.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
   },
   "transactionSwapInfoChainDelay": "On-chain swaps may take some time to complete due to blockchain confirmation times.",
   "@transactionSwapInfoChainDelay": {
@@ -567,10 +507,6 @@
   "transactionDetailLoadError": "Could not load the transaction details.",
   "@transactionDetailLoadError": {
     "description": "Error message shown when the transaction details could not be loaded"
-  },
-  "transactionDetailRetryClaimRefund": "Retry claim / refund",
-  "@transactionDetailRetryClaimRefund": {
-    "description": "Button to manually retry a stranded swap's claim or refund"
   },
   "transactionDetailSwapRetryStarted": "Retrying claim / refund…",
   "@transactionDetailSwapRetryStarted": {
@@ -815,14 +751,6 @@
   "recipientsTypeInteracEmail": "Email Money Transfer",
   "@recipientsTypeInteracEmail": {
     "description": "Display name for the Canadian email money transfer recipient type. Do not use the Interac trademark."
-  },
-  "transactionStatusPayjoinCompleted": "Payjoin completed",
-  "@transactionStatusPayjoinCompleted": {
-    "description": "Shown when a Payjoin transaction has been successfully completed"
-  },
-  "transactionStatusPayjoinAborted": "Payjoin aborted",
-  "@transactionStatusPayjoinAborted": {
-    "description": "Shown when a payjoin was aborted and the payment landed as a plain transaction instead"
   },
   "transactionDetailLabelPayjoinAborted": "Aborted",
   "@transactionDetailLabelPayjoinAborted": {

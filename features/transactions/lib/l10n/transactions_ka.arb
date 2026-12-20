@@ -15,42 +15,6 @@
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionSwapProgressInitiated": "ინიცირებულია",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
-  },
-  "transactionSwapProgressPaymentMade": "გადახდა\nშესრულებულია",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
-  "transactionSwapProgressFundsClaimed": "თანხა\nდაბრუნებულია",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "transactionSwapProgressBroadcasted": "ტრანსლაცია",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
-  "transactionSwapProgressInvoicePaid": "ინვოისი\nგადახდილია",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
-  "transactionSwapProgressConfirmed": "დადასტურებულია",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
-  "transactionSwapProgressClaim": "გამოთხოვა",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
-  },
-  "transactionSwapProgressCompleted": "დასრულებულია",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
-  "transactionSwapProgressInProgress": "მიმდინარეობს",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
   "transactionSwapStatusTransferStatus": "სვაპის სტატუსი",
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
@@ -99,7 +63,6 @@
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
   },
-  "transactionStatusPayjoinCompleted": "Payjoin დასრულდა",
   "viewerTapToCopy": "კოპირებისთვის შეეხეთ ღილაკს",
   "viewerViewInExplorer": "Დათვალიერება ექსპლორერში",
   "transactionViewerTitle": "ტრანსაქციის ID ",
@@ -182,35 +145,29 @@
   "transactionStatusPending": "მოლოდინში",
   "transactionStatusTransferCompleted": "სვაპი დასრულებულია",
   "transactionStatusTransferInProgress": "სვაპი მიმდინარეობს",
-  "transactionStatusPaymentInProgress": "გადახდა მიმდინარეობს",
-  "transactionStatusPaymentRefunded": "გადახდა დაბრუნებულია",
   "transactionStatusTransferFailed": "სვაპი ვერ შესრულდა",
   "transactionStatusSwapFailed": "სვაპი ვერ შესრულდა",
   "transactionStatusTransferExpired": "სვაპს ვადა გაუვიდა",
   "transactionStatusSwapExpired": "სვაპს ვადა გაუვიდა",
   "transactionStatusPayjoinRequested": "Payjoin მოთხოვნილია",
   "transactionNotesLabel": "ტრანზაქციის შენიშვნები",
-  "transactionSwapDescLnReceivePaid": "გადახდა მიღებულია! ჩვენ ახლა ვავრცელებთ ჯაჭვში ტრანზაქციას თქვენს საფულეში.",
   "transactionSwapDescLnReceiveClaimable": "ჯაჭვში ტრანზაქცია დადასტურებულია. ჩვენ ახლა ვითხოვთ თანხას თქვენი სვაპის დასასრულებლად.",
   "transactionSwapDescLnReceiveCompleted": "თქვენი სვაპი წარმატებით დასრულდა! თანხა უკვე ხელმისაწვდომი უნდა იყოს თქვენს საფულეში.",
   "transactionSwapDescLnReceiveFailed": "თქვენს სვაპთან დაკავშირებით მოხდა პრობლემა. თუ 24 საათის განმავლობაში თანხა არ დაგიბრუნდათ, დაუკავშირდით მხარდაჭერას.",
   "transactionSwapDescLnReceiveExpired": "ამ სვაპს ვადა გაუვიდა. გაგზავნილი ნებისმიერი თანხა ავტომატურად დაუბრუნდება გამგზავნს.",
   "transactionSwapDescLnReceiveDefault": "თქვენი სვაპი მიმდინარეობს. ეს პროცესი ავტომატიზირებულია და დასრულებას გარკვეული დრო შეიძლება დასჭირდეს.",
   "transactionSwapDescLnSendPending": "თქვენი სვაპი ინიცირებულია. ჩვენ ვავრცელებთ ჯაჭვში ტრანზაქციას თქვენი თანხის დასაბლოკად.",
-  "transactionSwapDescLnSendPaid": "თქვენი ჯაჭვში ტრანზაქცია გავრცელებულია. 1 დადასტურების შემდეგ Lightning გადახდა გაიგზავნება.",
   "transactionSwapDescLnSendCompleted": "Lightning გადახდა წარმატებით გაიგზავნა! თქვენი სვაპი ახლა დასრულებულია.",
   "transactionSwapDescLnSendFailed": "თქვენს სვაპთან დაკავშირებით მოხდა პრობლემა. თქვენი თანხა ავტომატურად დაგიბრუნდებათ საფულეში.",
   "transactionSwapDescLnSendExpired": "ამ სვაპს ვადა გაუვიდა. თქვენი თანხა ავტომატურად დაგიბრუნდებათ საფულეში.",
   "transactionSwapDescLnSendDefault": "თქვენი სვაპი მიმდინარეობს. ეს პროცესი ავტომატიზირებულია და დასრულებას გარკვეული დრო შეიძლება დასჭირდეს.",
   "transactionSwapDescChainPending": "თქვენი სვაპი შექმნილია, მაგრამ ჯერ არ ინიცირებულა.",
-  "transactionSwapDescChainPaid": "თქვენი ტრანზაქცია გავრცელებულია. ჩვენ ველოდებით ბლოკირების ტრანზაქციის დადასტურებას.",
   "transactionSwapDescChainClaimable": "ბლოკირების ტრანზაქცია დადასტურებულია. ჩვენ ახლა ვითხოვთ თანხას თქვენი სვაპის დასასრულებლად.",
   "transactionSwapDescChainRefundable": "სვაპის თანხა დაბრუნდება. თქვენი თანხა ავტომატურად დაგიბრუნდებათ საფულეში.",
   "transactionSwapDescChainCompleted": "თქვენი სვაპი წარმატებით დასრულდა! თანხა უკვე ხელმისაწვდომი უნდა იყოს თქვენს საფულეში.",
   "transactionSwapDescChainFailed": "თქვენს სვაპთან დაკავშირებით მოხდა პრობლემა. თუ 24 საათის განმავლობაში თანხა არ დაგიბრუნდათ, დაუკავშირდით მხარდაჭერას.",
   "transactionSwapDescChainExpired": "ამ სვაპს ვადა გაუვიდა. თქვენი თანხა ავტომატურად დაგიბრუნდებათ საფულეში.",
   "transactionSwapDescChainDefault": "თქვენი სვაპი მიმდინარეობს. ეს პროცესი ავტომატიზირებულია და დასრულებას გარკვეული დრო შეიძლება დასჭირდეს.",
-  "transactionSwapInfoFailedExpired": "თუ გაქვთ რაიმე შეკითხვა ან ეჭვი, დახმარებისთვის დაუკავშირდით მხარდაჭერას.",
   "transactionSwapInfoChainDelay": "ჯაჭვში სვაპებს დასრულებას, ბლოკჩეინის დადასტურების დროის გამო, გარკვეული დრო შეიძლება დასჭირდეს.",
   "transactionSwapInfoClaimableTransfer": "სვაპი ავტომატურად დასრულდება რამდენიმე წამში. თუ ეს არ მოხდა, შეგიძლიათ სცადოთ ხელით გამოთხოვა ღილაკზე „სვაპის გამოთხოვის ხელახლა ცდა“ დაჭერით.",
   "transactionSwapInfoClaimableSwap": "სვაპი ავტომატურად დასრულდება რამდენიმე წამში. თუ ეს არ მოხდა, შეგიძლიათ სცადოთ ხელით გამოთხოვა ღილაკზე „სვაპის გამოთხოვის ხელახლა ცდა“ დაჭერით.",
@@ -275,7 +232,6 @@
   "globalDefaultLiquidWalletLabel": "მყისიერი გადახდები",
   "transactionSwapOpenWithin24h": "გახსენით აპლიკაცია 24 საათის განმავლობაში თქვენი სვაპის დასასრულებლად.",
   "recipientsTypeInteracEmail": "ფულის გადარიცხვა ელფოსტით",
-  "transactionStatusPayjoinAborted": "Payjoin გაუქმდა",
   "transactionDetailLabelPayjoinAborted": "გაუქმებულია",
   "transactionDetailLabelPayjoinFeeContribution": "Payjoin საკომისიოს შენატანი",
   "transactionPayjoinFeeContributionExplanation": "Payjoin-ი კონფიდენციალურობის გასაუმჯობესებლად ამატებს თქვენს ერთ მონეტას გადახდაში, როგორც დამატებით შენატანს. ამ დამატებული შენატანის მოპოვების საკომისიო აკლდება თანხას, რომელსაც იღებთ (BIP78).",

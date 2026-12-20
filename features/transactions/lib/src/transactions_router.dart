@@ -65,7 +65,6 @@ class TransactionsRouter {
         name: TransactionsRoute.transactions.name,
         path: TransactionsRoute.transactions.path,
         builder: (context, state) {
-          // final filterParam = state.uri.queryParameters['filter'];
           return scope(
             BlocProvider(
               create: (context) => locator<TransactionsCubit>(),

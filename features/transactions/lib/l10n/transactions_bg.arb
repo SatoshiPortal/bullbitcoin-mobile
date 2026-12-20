@@ -115,18 +115,6 @@
   "@transactionStatusSwapFailed": {
     "description": "Status label for failed swaps"
   },
-  "transactionSwapProgressClaim": "Вземи",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
-  },
-  "transactionSwapProgressCompleted": "Завършено",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
-  "transactionSwapProgressInProgress": "В процес",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
   "transactionDetailLabelCompletedAt": "Завършено",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -198,14 +186,6 @@
   "coreSwapsChainFailedRefunding": "Обменът ще бъде възстановен скоро.",
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
-  },
-  "transactionStatusPaymentRefunded": "Плащането е възстановено",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "Плащането е в процес",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
   },
   "transactionSwapDescChainFailed": "Възникна проблем с вашия обмен. Моля, свържете се с поддръжката, ако средствата не са върнати в рамките на 24 часа.",
   "@transactionSwapDescChainFailed": {
@@ -427,10 +407,6 @@
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
   },
-  "transactionSwapDescLnSendPaid": "Вашата транзакция в блокчейна е излъчена. След едно потвърждение плащането по Lightning ще бъде изпратено.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "transactionSwapDescChainDefault": "Вашият обмен е в процес на изпълнение. Този процес е автоматизиран и може да отнеме известно време за завършване.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
@@ -547,10 +523,6 @@
   "@transactionDetailLabelPayjoinCreationTime": {
     "description": "Label for payjoin creation time"
   },
-  "transactionSwapInfoFailedExpired": "Ако имате въпроси или притеснения, моля свържете се с поддръжката за помощ.\n==WEBLATE_PART==",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
-  },
   "coreSwapsLnReceiveExpired": "Обмяната е изтекла.",
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
@@ -583,10 +555,6 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapDescChainPaid": "Вашата транзакция е излъчена. Сега очакваме потвърждението на транзакцията за заключване.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "coreWalletTransactionStatusConfirmed": "Потвърдено",
   "@coreWalletTransactionStatusConfirmed": {
@@ -625,7 +593,6 @@
   "transactionViewerTitle": "ID на транзакция",
   "viewerCopyLink": "Копиране на връзка",
   "recipientsTypeInteracEmail": "Паричен превод по имейл",
-  "transactionStatusPayjoinCompleted": "Payjoin завършен",
   "coreSwapsStatusRefunded": "Възстановено",
   "payViewReceipt": "Виж разписката",
   "transactionFilterWithdraw": "Тегления",
@@ -634,16 +601,9 @@
   "transactionFilterReward": "Награда",
   "transactionFilterRefund": "Възстановяване",
   "transactionPayjoinSendWithout": "Изпрати без payjoin",
-  "transactionSwapProgressInitiated": "Инициирано",
-  "transactionSwapProgressPaymentMade": "Плащането\nизвършено",
-  "transactionSwapProgressFundsClaimed": "Средствата\nполучени",
-  "transactionSwapProgressBroadcasted": "Излъчено",
-  "transactionSwapProgressInvoicePaid": "Фактурата\nплатена",
-  "transactionSwapProgressConfirmed": "Потвърдено",
   "transactionSwapStatusTransferStatus": "Статус на обмена",
   "transactionSwapStatusSwapStatus": "Статус на обмена",
   "transactionSwapDescLnReceivePending": "Обменът ви е инициран. Изчакваме получаване на плащане в мрежата Lightning.",
-  "transactionSwapDescLnReceivePaid": "Плащането е получено! В момента излъчваме верижната транзакция към вашия портфейл.",
   "transactionSwapDescLnReceiveClaimable": "Верижната транзакция е потвърдена. В момента получаваме средствата, за да завършим вашия обмен.",
   "transactionSwapDescLnReceiveCompleted": "Обменът ви беше завършен успешно! Средствата вече трябва да са налични във вашия портфейл.",
   "transactionSwapDescLnReceiveFailed": "Възникна проблем с вашия обмен. Моля, свържете се с поддръжката, ако средствата не са върнати в рамките на 24 часа.",
@@ -653,7 +613,6 @@
   "transactionListLoadingFailed": "Транзакциите не можаха да бъдат заредени.",
   "transactionLabelNetworkFees": "Мрежови такси",
   "transactionSwapOpenWithin24h": "Отворете приложението в рамките на 24 часа, за да завършите обмена си.",
-  "transactionStatusPayjoinAborted": "Payjoin отменен",
   "transactionDetailLabelPayjoinAborted": "Отменен",
   "transactionDetailLabelPayjoinFeeContribution": "Payjoin такса за принос",
   "transactionPayjoinFeeContributionExplanation": "Payjoin добавя една от вашите монети като допълнителен вход към плащането, за да подобри поверителността. Таксата за копаене за този допълнителен вход се приспада от сумата, която получавате (BIP78).",

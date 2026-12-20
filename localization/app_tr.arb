@@ -309,10 +309,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "Import Mnemonik",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "Sonraki Mnemonik",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1736,10 +1732,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "Toplam Ücretler ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "Devam etmeye devam et",
   "@receiveContinue": {

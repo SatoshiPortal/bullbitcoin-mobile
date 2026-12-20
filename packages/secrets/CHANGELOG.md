@@ -1,3 +1,3 @@
-## 1.0.0
+# Changelog
 
-- Initial version.
+Internal workspace package; notable changes are tracked in the root `CHANGELOG.md`.
