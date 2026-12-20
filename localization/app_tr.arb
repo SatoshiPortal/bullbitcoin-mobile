@@ -470,10 +470,6 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
-  "coreScreensAmountLabel": "$",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "receiveSwapId": "Swap ID",
   "@receiveSwapId": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -1362,10 +1358,6 @@
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "amountLabel": "$",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "swapProgressCompletedMessage": "Vay, bekledin! Takas başarıyla tamamlandı.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
@@ -1385,10 +1377,6 @@
   "sendCustomFee": "Özel Ücretler",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
-  },
-  "sendAmount": "$",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
   },
   "autoswapMinimumThresholdErrorSats": "Asgari denge eşi {amount} sats",
   "@autoswapMinimumThresholdErrorSats": {
@@ -1861,10 +1849,6 @@
   "broadcastSignedTxBroadcastError": "İşleminizi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "broadcastSignedTxErrorInvalidTransaction": "Bu, geçerli bir imzalı işlem gibi görünmüyor. PSBT'nin ya da işlemin tamamını yapıştırdığınızdan emin olun.",
   "broadcastSignedTxErrorInvalidPushTx": "Bu etiketten bir işlem okuyamadık. Lütfen tekrar taramayı deneyin.",
-  "swapAmountLabel": "$",
-  "@swapAmountLabel": {
-    "description": "Label for amount input section"
-  },
   "replaceByFeeFeeRateDisplay": "Ücret Oranı: {feeRate} oturdu/vbay",
   "@replaceByFeeFeeRateDisplay": {
     "description": "Display text showing the fee rate",
