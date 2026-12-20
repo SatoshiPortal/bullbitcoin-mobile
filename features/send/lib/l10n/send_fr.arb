@@ -290,7 +290,6 @@
   "walletSpTitle": "Silent Payments",
   "sendErrorAddressNetworkMismatch": "Cette adresse appartient à un autre réseau que celui de votre portefeuille.",
   "coinsSweepTitle": "Transférer les fonds des pièces sélectionnées",
-  "sendRemaining": "Solde restant",
   "sendRecipientNumber": "Destinataire {number}",
   "sendToRecipientNumber": "Vers le destinataire {number}",
   "sendRemoveRecipient": "Supprimer le destinataire",
