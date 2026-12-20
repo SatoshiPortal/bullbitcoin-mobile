@@ -1,4 +1,4 @@
-.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins rust-versions rustc-pins-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
+.PHONY: regtest-hosted-check workspace-graph workspace-graph-check atlas atlas-check atlas-registry atlas-run atlas-web atlas-test rust-bindings-codegen onion-codegen onion-device-test bitbox-device-test native-write-check secrets-api-docs secrets-api-docs-check legacy-rescue-native-test sync-api-docs sync-api-docs-check custody-check custody-ci-check all setup clean deps deps-update bootstrap analyze build-runner translations hooks ios-simulator ios-release drift-migrations devcontainer devcontainer-up container-tools container-app android release debug beta verify verify-rustc-pins verify-repro-stamps rust-versions rustc-pins-test repro-stamps-test aot-check unit-test-shard-test unit-test-matrix-test action-pins-check pr-governance-ci-test test unit-test integration-test catalogue fvm-check
 
 fvm-check:
 	@echo "🔍 Checking FVM"
@@ -201,7 +201,7 @@ atlas-test:
 	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
 	@cd packages/atlas && fvm flutter test
 
-checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test unit-test
+checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test repro-stamps-test unit-test
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).
@@ -510,7 +510,16 @@ android: container-app
 	@$(CONTAINER) run --name bull-build \
 		--ulimit nofile=65536:65536 \
 		bull-app bash -c '\
+			set -euo pipefail && \
 			SOURCE_DATE_EPOCH=$$(git -C /app log -1 --format=%ct) && \
+			case "$$SOURCE_DATE_EPOCH" in ""|*[!0-9]*) echo "ERROR: invalid SOURCE_DATE_EPOCH: $$SOURCE_DATE_EPOCH" >&2; exit 1 ;; esac && \
+			CARGO_CFG="$${CARGO_HOME:-$$HOME/.cargo}/config.toml" && \
+			if [ -e "$$CARGO_CFG" ]; then \
+				echo "ERROR: unexpected preexisting Cargo config at $$CARGO_CFG; refusing to overwrite or append [env]" >&2; \
+				exit 1; \
+			fi && \
+			mkdir -p "$$(dirname "$$CARGO_CFG")" && \
+			printf "[env]\nSOURCE_DATE_EPOCH = { value = \"%s\", force = true }\n" "$$SOURCE_DATE_EPOCH" > "$$CARGO_CFG" && \
 			CARGO_ENCODED_RUSTFLAGS=$$(printf "%s\037%s\037%s" \
 				"--remap-path-prefix=$$HOME/.cargo=/cargo" \
 				"--remap-path-prefix=$$HOME/.rustup=/rustup" \
@@ -525,6 +534,7 @@ android: container-app
 	@echo "✅ Output extracted: $(HOST_OUTPUT)"
 	@sha256sum $(HOST_OUTPUT)
 	@if [ "$(FORMAT)" = "apk" ]; then $(MAKE) --no-print-directory verify-rustc-pins APK=$(HOST_OUTPUT); fi
+	@$(MAKE) --no-print-directory verify-repro-stamps ARCHIVE=$(HOST_OUTPUT)
 
 # Check every expected ABI and Rust library in the APK against the exact pinned
 # compilers used by Native Assets. The shell verifier fails on missing ABI/lib,
@@ -552,8 +562,19 @@ verify-rustc-pins:
 	done; \
 	bash tools/verify_rustc_pins.sh --require-scuttle "$(APK)" "$(RUST_VERSION)" "$(PAYJOIN_RUST_VERSION)" $(EXPECTED_ABIS)
 
+verify-repro-stamps:
+	@set -e; \
+	epoch="$(EPOCH)"; \
+	if [ -z "$$epoch" ]; then epoch=$$(git log -1 --format=%ct); fi; \
+	extra_args=""; \
+	case "$(ARCHIVE)" in *.apk) for abi in $(EXPECTED_ABIS); do extra_args="$$extra_args --expected-abi $$abi"; done ;; esac; \
+	python3 tools/verify_repro_stamps.py "$(ARCHIVE)" --epoch "$$epoch" $$extra_args
+
 rustc-pins-test:
 	@python3 -m unittest tools.testing.test_verify_rustc_pins
+
+repro-stamps-test:
+	@python3 -m unittest tools.testing.test_verify_repro_stamps
 
 unit-test-shard-test:
 	@python3 -m unittest tools.testing.test_unit_test_shard tools.testing.test_impacted_unit_tests tools.testing.test_unit_test_makefile tools.testing.test_unit_test_matrix tools.testing.test_verify_packed_native_assets tools.testing.test_local_regtest_env tools.testing.test_ci_cache_keys
