@@ -7,10 +7,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "receiveInvoice": "พิธีการศุลกากร",
-  "@receiveInvoice": {
-    "description": "Label for Lightning invoice"
-  },
   "autoswapAlwaysBlockEnabledInfo": "เมื่อเปิดใช้งาน Auto Swap ที่มีค่าธรรมเนียมสูงกว่าขีดจำกัดที่ตั้งไว้จะถูกบล็อกเสมอ",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -107,10 +103,6 @@
   "sendShowPsbt": "แสดง PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "receiveAddress": "ลงทะเบียน",
-  "@receiveAddress": {
-    "description": "Label for generated address"
   },
   "testBackupDigitalCopy": "สําเนาดิจิตอล",
   "@testBackupDigitalCopy": {
@@ -240,10 +232,6 @@
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
   },
-  "logSettingsLogsTitle": "เข้าสู่ระบบ",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
-  },
   "sendErrorLiquidWalletRequired": "กระเป๋าของเหลวจะต้องใช้ของเหลวเพื่อส่งสัญญาณ",
   "@sendErrorLiquidWalletRequired": {
     "description": "Error when wrong wallet type used for Liquid to Lightning swap"
@@ -301,10 +289,6 @@
       }
     }
   },
-  "sendRecipientAddress": "ที่อยู่อีเมล",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "broadcastSignedTxCameraButton": "กล้อง",
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
@@ -328,10 +312,6 @@
   "broadcastSignedTxPasteHint": "วาง PSBT หรือการทําธุรกรรม HEX",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
-  },
-  "testBackupPassphrase": "บัตร",
-  "@testBackupPassphrase": {
-    "description": "Label for optional passphrase field"
   },
   "walletDeletionErrorDefaultWallet": "คุณสามารถลบกระเป๋าสตางค์เริ่มต้น.",
   "@walletDeletionErrorDefaultWallet": {
@@ -430,10 +410,6 @@
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
   },
-  "sendInsufficientBalance": "สมดุล",
-  "@sendInsufficientBalance": {
-    "description": "Error message when the wallet has insufficient balance to send"
-  },
   "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
@@ -449,10 +425,6 @@
   "swapValidationSelectFromWallet": "โปรดเลือกกระเป๋าเงินต้นทางที่จะSwap จาก",
   "@swapValidationSelectFromWallet": {
     "description": "Validation error when no source wallet selected"
-  },
-  "sendSwapInitiated": "การยกเลิก",
-  "@sendSwapInitiated": {
-    "description": "Title when chain swap begins"
   },
   "onboardingEncryptedVault": "การเข้ารหัส",
   "@onboardingEncryptedVault": {
@@ -541,10 +513,6 @@
   "sendDone": "อย่าลืม",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "coreScreensSendAmountLabel": "ราคา",
-  "@coreScreensSendAmountLabel": {
-    "description": "Label for send amount field"
   },
   "exchangeDcaAddressLabelLiquid": "กล่องไม้",
   "@exchangeDcaAddressLabelLiquid": {
@@ -772,10 +740,6 @@
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
-  "bitboxScreenDefaultWalletLabel": "เหรียญ",
-  "@bitboxScreenDefaultWalletLabel": {
-    "description": "Default label for imported BitBox wallet"
-  },
   "replaceByFeeBroadcastButton": "ออกอากาศ",
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
@@ -823,10 +787,6 @@
   "settingsLanguageTitle": "ภาษา",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "electrumTestnet": "การทดสอบ",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
   },
   "sendHighFeeWarningDescription": "ค่าธรรมเนียมรวม {feePercent}",
   "@sendHighFeeWarningDescription": {
@@ -880,10 +840,6 @@
   "backupWalletHowToDecideBackupMoreInfo": "เยี่ยมชม กู้คืนข้อมูลเพิ่มเติม.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "swapExternalAddressHint": "ใส่ข้อความภายนอก",
   "@swapExternalAddressHint": {
@@ -1008,10 +964,6 @@
   "swapTransferRefundInProgressMessage": "เกิดข้อผิดพลาดกับ Swap กำลังดำเนินการคืนเงินให้คุณ",
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
-  },
-  "passphraseLabel": "บัตร",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
   },
   "transactionSwapDescLnReceiveCompleted": "การสแกนของคุณประสบความสําเร็จ! เงินทุนควรอยู่ในกระเป๋าสตางค์ของคุณ.",
   "@transactionSwapDescLnReceiveCompleted": {
@@ -1185,10 +1137,6 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "sendTypeSwap": "คะแนน",
-  "@sendTypeSwap": {
-    "description": "Send type name for Lightning swap transactions"
-  },
   "sendErrorAmountExceedsMaximum": "จํานวนจํานวนเงินสูงสุด",
   "@sendErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum allowed for swap"
@@ -1220,10 +1168,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "receiveTitle": "ลงทะเบียน",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
   },
   "transactionSwapInfoRefundableSwap": "การโอนเงินนี้จะถูกคืนเงินภายในไม่กี่วินาที หากไม่สามารถพยายามคืนเงินด้วยตนเองโดยคลิกที่ \"บันทึกการคืนเงิน\" ปุ่ม.",
   "@transactionSwapInfoRefundableSwap": {
@@ -1265,10 +1209,6 @@
   "@swapProgressPending": {
     "description": "Pending transfer status"
   },
-  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
-  "@exchangeDcaAddressLabelBitcoin": {
-    "description": "Label for Bitcoin address in DCA settings"
-  },
   "addressCardIndexLabel": "ดัชนี: ",
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
@@ -1309,10 +1249,6 @@
   "transactionListYesterday": "สุดท้าย",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
-  },
-  "walletButtonReceive": "ลงทะเบียน",
-  "@walletButtonReceive": {
-    "description": "Button label to receive funds"
   },
   "sendPaymentProcessing": "การชําระเงินจะถูกประมวลผล อาจใช้เวลานาที",
   "@sendPaymentProcessing": {
@@ -1373,10 +1309,6 @@
   "swapInternalTransferTitle": "Swap ภายใน",
   "@swapInternalTransferTitle": {
     "description": "AppBar title on the amount entry page"
-  },
-  "navigationTabExchange": "อัตราแลกเปลี่ยน",
-  "@navigationTabExchange": {
-    "description": "Label for the Exchange tab in bottom navigation"
   },
   "autoswapRecipientWalletPlaceholder": "เลือกกระเป๋าสตางค์ Bitcoin",
   "@autoswapRecipientWalletPlaceholder": {
@@ -1460,10 +1392,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "sendInvoicePaid": "พิธีการศุลกากร",
-  "@sendInvoicePaid": {
-    "description": "Title when Lightning invoice payment succeeds"
-  },
   "swapContinueButton": "อ่านต่อ",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
@@ -1520,10 +1448,6 @@
   "swapTransferCompletedMessage": "ว้าว คุณรอจนเสร็จ! Swap เสร็จสมบูรณ์เรียบร้อยแล้ว",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
-  },
-  "sendCoinControl": "บันทึก",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "bip85NoDefaultWalletError": "ไม่พบกระเป๋าสตางค์ Bitcoin เริ่มต้น โปรดตั้งค่ากระเป๋าสตางค์เริ่มต้นแล้วลองอีกครั้ง",
@@ -1594,10 +1518,6 @@
         "type": "int"
       }
     }
-  },
-  "addressViewReceiveType": "ลงทะเบียน",
-  "@addressViewReceiveType": {
-    "description": "Address type label for external/receive addresses"
   },
   "swapDoNotUninstallWarning": "อย่าถอนการติดตั้งแอปจนกว่า Swap จะเสร็จสมบูรณ์!",
   "@swapDoNotUninstallWarning": {

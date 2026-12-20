@@ -79,7 +79,6 @@
   "exchangeSupportChatYesterday": "สุดท้าย",
   "exchangeSupportLoginChatRequired": "หากต้องการความช่วยเหลือจากเจ้าหน้าที่ คุณต้องเข้าสู่ระบบบัญชี Bull Bitcoin ของคุณก่อน ฟรี 100% ไม่ต้องยืนยันตัวตน (KYC) ใช้เพียงที่อยู่อีเมลเท่านั้น",
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
-  "retry": "ปรึกษา",
   "settingsAppSettingsTitle": "ค่ากำหนด",
   "settingsAccountSettingsTitle": "การตั้งค่าบัญชี",
   "settingsErrorSavingSetting": "ไม่สามารถบันทึกการตั้งค่านี้ได้ โปรดลองอีกครั้ง",
@@ -95,14 +94,11 @@
   "fundExchangeSinpeTitle": "SINPE โอน",
   "fundExchangeCanadaPostStep5": "5. 5. 5. ชําระเงินเงินสดหรือบัตรเดบิต",
   "fundExchangeInfoPaymentDescription": "ในรายละเอียดการชําระเงินเพิ่มรหัสของคุณ.",
-  "fundExchangeCrIbanCrcDescriptionBold": "ทั้งหมด",
-  "fundExchangeLabelRecipientAddress": "ที่อยู่อีเมล",
   "fundExchangeCrIbanCrcTitle": "ธนาคารธนาคาร (CD)",
   "fundExchangeMethodInstantSepaSubtitle": "ที่เร็วที่สุด - เพียงสําหรับการทําธุรกรรมด้านล่าง€ 30,000",
   "fundExchangeSepaDescription": "การโอนเงินจากบัญชีธนาคารของคุณโดยใช้รายละเอียดด้านล่าง ",
   "fundExchangeCrIbanCrcPaymentDescriptionHelp": "รหัสของคุณ.",
   "fundExchangeLabelBankAccountCountry": "ธนาคารธนาคาร",
-  "fundExchangeLabelTransitNumber": "จํานวน",
   "fundExchangeLabelMemo": "Memo",
   "fundExchangeBankTransferWireTitle": "ธนาคาร (สาย)",
   "fundExchangeWarningTactic5": "พวกเขาขอให้ส่ง Bitcoin บนแพลตฟอร์มอื่น ๆ",
@@ -115,7 +111,6 @@
   "fundExchangeContinueButton": "อ่านต่อ",
   "fundExchangeCrIbanUsdRecipientNameHelp": "ใช้ชื่อบริษัทอย่างเป็นทางการ อย่าใช้ \"Bull Bitcoin\".",
   "fundExchangeArsBankTransferTitle": "โอนธนาคาร",
-  "fundExchangeJurisdictionCanada": "🇨🇦",
   "fundExchangeCrIbanUsdLabelIban": "จํานวนบัญชี (ดอลลาร์เท่านั้น)",
   "fundExchangeInfoTransferCode": "คุณต้องเพิ่มรหัสเป็น \"ข้อมูล\" หรือ \"ต้อง\" เมื่อชําระเงิน.",
   "fundExchangeCrIbanCrcLabelPaymentDescription": "รายละเอียดการชําระเงิน",
@@ -127,9 +122,7 @@
   "fundExchangeSepaTitle": "การโอนเงิน",
   "fundExchangeCanadaPostStep1": "1. 1. 1. ไปที่แคนาดา",
   "fundExchangeLabelBeneficiaryAddress": "ข้อเสีย",
-  "fundExchangeJurisdictionArgentina": "🇦🇷",
   "fundExchangeWarningTactic6": "พวกเขาต้องการแบ่งปันหน้าจอของคุณ",
-  "fundExchangeCrIbanUsdDescriptionBold": "ทั้งหมด",
   "fundExchangeCostaRicaMethodSinpeSubtitle": "การโอนเงินโดยใช้ SINPE",
   "fundExchangeArsBankTransferDescription": "ส่งธนาคารจากบัญชีธนาคารของคุณโดยใช้รายละเอียดธนาคารอาร์เจนตินาด้านล่าง.",
   "fundExchangeCrIbanUsdDescription": "ส่งธนาคารจากบัญชีธนาคารของคุณโดยใช้รายละเอียดด้านล่าง ",
@@ -196,7 +189,6 @@
   "fundExchangeCrIbanCrcRecipientNameHelp": "ใช้ชื่อบริษัทอย่างเป็นทางการ อย่าใช้ \"Bull Bitcoin\".",
   "fundExchangeSinpeAddedToBalance": "เมื่อการชําระเงินจะถูกเพิ่มให้เพิ่มบัญชีของคุณ.",
   "fundExchangeSpeiSubtitle": "การโอนเงินโดยใช้เคาน์เตอร์ของคุณ",
-  "fundExchangeJurisdictionMexico": "🇲🇽",
   "fundExchangeLabelSwiftCode": "รหัส",
   "fundExchangeCrIbanCrcDescription": "ส่งธนาคารจากบัญชีธนาคารของคุณโดยใช้รายละเอียดด้านล่าง ",
   "fundExchangeLabelRoutingNumber": "จํานวนจํานวน",
@@ -257,9 +249,7 @@
   "exchangeBitcoinWalletsDescription": "ตั้งค่าข้อความเริ่มต้นสําหรับการถอนเงินอัตโนมัติ.",
   "exchangeBitcoinWalletsEnterAddressHint": "ใส่ที่อยู่",
   "exchangeDcaAddressLabelLiquid": "กล่องไม้",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "โทรศัพท์",
   "delete": "ลบ",
-  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
   "cancel": "ยกเลิก",
   "exchangeBitcoinWalletsSaveSuccess": "ที่อยู่อีเมลที่บันทึกไว้",
   "exchangeBitcoinWalletsLiquidAddressLabel": "กล่องไม้",
@@ -559,10 +549,6 @@
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaSetupInsufficientBalance": "สมดุล",
-  "@dcaSetupInsufficientBalance": {
-    "description": "Insufficient balance error title"
-  },
   "buyConfirmBitcoinPrice": "ราคา",
   "@buyConfirmBitcoinPrice": {
     "description": "Field label for Bitcoin price"
@@ -616,13 +602,6 @@
   "dcaConfirmNetworkLightning": "ฟ้าผ่า",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaEnterLightningAddressLabel": "กด",
-  "@dcaEnterLightningAddressLabel": {
-    "description": "Label for Lightning address text input field"
-  },
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "buyInputCompleteKyc": "สมบูรณ์แบบ",
   "@buyInputCompleteKyc": {
@@ -694,10 +673,6 @@
   "buyConfirmYouPay": "คุณชําระเงิน",
   "@buyConfirmYouPay": {
     "description": "Field label for payment amount"
-  },
-  "buyInputInsufficientBalance": "สมดุล",
-  "@buyInputInsufficientBalance": {
-    "description": "Insufficient balance info card title"
   },
   "buyInputInsufficientBalanceMessage": "คุณไม่ได้มีความสมดุลเพียงพอเพื่อสร้างคําสั่งซื้อนี้.",
   "@buyInputInsufficientBalanceMessage": {
@@ -935,14 +910,6 @@
   "@sellKycPendingTitle": {
     "description": "Title shown when KYC verification is pending"
   },
-  "payOrderNumber": "ราคา",
-  "@payOrderNumber": {
-    "description": "Label for order number"
-  },
-  "paySinpeNumeroOrden": "ราคา",
-  "@paySinpeNumeroOrden": {
-    "description": "Label for order number in SINPE details"
-  },
   "sellPayoutRecipient": "ผู้รับชําระเงิน",
   "@sellPayoutRecipient": {
     "description": "Label for payout recipient"
@@ -982,10 +949,6 @@
   "payAdvancedOptions": "ตัวเลือกขั้นสูง",
   "@payAdvancedOptions": {
     "description": "Title for advanced options bottom sheet"
-  },
-  "sellOrderNumber": "ราคา",
-  "@sellOrderNumber": {
-    "description": "Label for order number"
   },
   "payDone": "อย่าลืม",
   "@payDone": {
@@ -1062,7 +1025,6 @@
   "limitOrdersCreatedMessage": "จะซื้อบิตคอยน์มูลค่า {amount} เมื่อราคาดัชนีถึง {price}",
   "limitOrdersBackToExchange": "กลับไปที่ exchange",
   "limitOrderInvalidTargetError": "Choose a target price below the current index price.",
-  "limitOrdersInsufficientBalance": "สมดุล",
   "limitOrdersInsufficientBalanceMessage": "คุณไม่ได้มีความสมดุลเพียงพอเพื่อสร้างคําสั่งซื้อนี้.",
   "limitOrdersFundAccount": "บัญชีบัญชีของคุณ",
   "exchangeLandingDisclaimerNotAvailable": "บริการแลกเปลี่ยนสกุลเงิน cryptocurrency ไม่สามารถใช้ได้ในโปรแกรมโทรศัพท์มือถือ.",

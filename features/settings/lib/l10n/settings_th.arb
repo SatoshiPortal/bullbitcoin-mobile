@@ -86,10 +86,6 @@
   "@walletDetailsSignerDeviceNotSupported": {
     "description": "Message displayed when a signer device is not supported"
   },
-  "walletDetailsSignerLabel": "ลงทะเบียน",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
   "walletDetailsUnnamedWalletFallback": "ชื่อข้อความ",
   "@walletDetailsUnnamedWalletFallback": {
     "description": "Fallback name displayed for wallets without a specified name"
@@ -118,10 +114,6 @@
   "bitcoinSettingsTestnetModeTitle": "โหมดทดสอบ",
   "@bitcoinSettingsTestnetModeTitle": {
     "description": "Title for the testnet mode toggle in Bitcoin settings"
-  },
-  "logSettingsLogsTitle": "เข้าสู่ระบบ",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
   },
   "currencySettingsDefaultFiatCurrencyLabel": "เปลี่ยนสกุลเงิน",
   "@currencySettingsDefaultFiatCurrencyLabel": {
@@ -154,10 +146,6 @@
   "settingsLanguageTitle": "ภาษา",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "electrumTestnet": "การทดสอบ",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
   },
   "settingsExchangeSettingsTitle": "การตั้งค่าอัตราแลกเปลี่ยน",
   "@settingsExchangeSettingsTitle": {

@@ -28,10 +28,6 @@
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "testBackupPassphrase": "บัตร",
-  "@testBackupPassphrase": {
-    "description": "Label for optional passphrase field"
-  },
   "testBackupAllWordsSelected": "คุณเลือกคําพูดทั้งหมด",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
@@ -80,10 +76,6 @@
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "backupWalletHowToDecideBackupEncryptedRecommendation": "การเข้ารหัส: ",
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
     "description": "Bold label for encrypted vault recommendation"
@@ -99,10 +91,6 @@
   "backupWalletPhysicalBackupDescription": "เขียน 12 คําบนกระดาษ เพื่อให้ปลอดภัยและให้แน่ใจว่าไม่สูญเสียพวกเขา.",
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
-  },
-  "passphraseLabel": "บัตร",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
   },
   "testBackupNext": "ถัดไป",
   "@testBackupNext": {

@@ -11,14 +11,6 @@
   "@requiredHint": {
     "description": "Placeholder hint for required label field"
   },
-  "passphraseLabel": "บัตร",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
-  },
-  "submitButton": "ติดต่อ",
-  "@submitButton": {
-    "description": "Default button label to submit mnemonic"
-  },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -28,10 +20,6 @@
     "description": "Placeholder hint for passphrase field"
   },
   "recipientsInfoLabel": "ป้ายกำกับ",
-  "bitboxScreenDefaultWalletLabel": "เหรียญ",
-  "@bitboxScreenDefaultWalletLabel": {
-    "description": "Default label for imported BitBox wallet"
-  },
   "importColdcardInvalidWalletData": "ข้อมูลกระเป๋า Coldcard ไม่ถูกต้อง",
   "importMnemonicDuplicateError": "วลีช่วยจำนี้มีอยู่แล้ว",
   "importMnemonicEmptyLabelError": "จำเป็นต้องมีป้ายกำกับเพื่อนำเข้ามเนโมนิก",

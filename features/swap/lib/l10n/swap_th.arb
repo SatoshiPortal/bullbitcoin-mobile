@@ -186,10 +186,6 @@
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
   },
-  "coreScreensSendAmountLabel": "ราคา",
-  "@coreScreensSendAmountLabel": {
-    "description": "Label for send amount field"
-  },
   "coreScreensSendNetworkFeeLabel": "ค่าธรรมเนียมเครือข่าย",
   "@coreScreensSendNetworkFeeLabel": {
     "description": "Label for send network fee field"

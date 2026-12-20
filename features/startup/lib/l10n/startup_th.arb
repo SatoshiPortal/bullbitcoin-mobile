@@ -12,10 +12,6 @@
       }
     }
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "onboardingRecover": "การกู้คืน",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"

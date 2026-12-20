@@ -3,10 +3,6 @@
   "@systemLabelAutoSwap": {
     "description": "System label for automatic swap transactions"
   },
-  "systemLabelSwaps": "คะแนน",
-  "@systemLabelSwaps": {
-    "description": "System label for swap transactions"
-  },
   "bip329LabelsImportSuccessPlural": "{count} เครื่องหมายนําเข้า",
   "@bip329LabelsImportSuccessPlural": {
     "description": "Success message after importing multiple labels",
@@ -68,10 +64,6 @@
   "bip329LabelsExportButton": "ป้ายส่งออก",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  },
-  "systemLabelSelfSpend": "ประหยัดเวลา",
-  "@systemLabelSelfSpend": {
-    "description": "System label for self-spend transactions"
   },
   "bip329LabelsDescription": "การนําเข้าหรือฉลากส่งออกโดยใช้รูปแบบ BIP329.",
   "@bip329LabelsDescription": {

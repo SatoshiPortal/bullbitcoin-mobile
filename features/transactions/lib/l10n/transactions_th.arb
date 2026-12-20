@@ -174,10 +174,6 @@
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
   },
-  "transactionSwapProgressInitiated": "การยกเลิก",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
-  },
   "coreSwapsLnReceivePaid": "ส่งใบแจ้งหนี้.",
   "@coreSwapsLnReceivePaid": {
     "description": "Status message for paid Lightning receive swap"
@@ -202,10 +198,6 @@
   "@transactionDetailLabelCreatedAt": {
     "description": "Label for creation time"
   },
-  "transactionLabelSendAmount": "ราคา",
-  "@transactionLabelSendAmount": {
-    "description": "Label for send amount in swap details"
-  },
   "transactionLabelReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
@@ -221,10 +213,6 @@
   "transactionDetailLabelPayjoinStatus": "ชําระเงิน",
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
-  },
-  "transactionFilterReceive": "ลงทะเบียน",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
   },
   "transactionSwapProgressInProgress": "ความคืบหน้า",
   "@transactionSwapProgressInProgress": {
@@ -414,10 +402,6 @@
   "@transactionStatusTransferCompleted": {
     "description": "Status label for completed transfers"
   },
-  "transactionDetailLabelLiquidTxId": "การทําธุรกรรม",
-  "@transactionDetailLabelLiquidTxId": {
-    "description": "Label for Liquid transaction ID"
-  },
   "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
@@ -578,10 +562,6 @@
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
   },
-  "transactionDetailLabelPayjoinCreationTime": "ประหยัดเวลา",
-  "@transactionDetailLabelPayjoinCreationTime": {
-    "description": "Label for payjoin creation time"
-  },
   "transactionSwapInfoFailedExpired": "หากท่านมีคําถามหรือกังวลเกี่ยวกับการที่เราดําเนินการกับข้อมูลส่วนบุคคลของท่าน.",
   "@transactionSwapInfoFailedExpired": {
     "description": "Additional info for failed or expired swaps"
@@ -594,11 +574,7 @@
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
   },
-  "transactionDetailLabelOrderNumber": "ราคา",
   "transactionDetailLabelPaymentDescription": "รายละเอียดการชำระเงิน",
-  "@transactionDetailLabelOrderNumber": {
-    "description": "Label for order number"
-  },
   "transactionListOngoingTransfersDescription": "Swap เหล่านี้กำลังดำเนินการอยู่ เงินของคุณปลอดภัยและจะพร้อมใช้งานเมื่อ Swap เสร็จสมบูรณ์",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
@@ -646,10 +622,6 @@
   "transactionDetailSwapProgress": "ความคืบหน้า",
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
-  },
-  "transactionDetailLabelOrderStatus": "ข้อมูล",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
   },
   "transactionFilterSend": "ส่ง",
   "@transactionFilterSend": {

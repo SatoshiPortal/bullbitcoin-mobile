@@ -184,10 +184,6 @@
       }
     }
   },
-  "sendRecipientAddress": "ที่อยู่อีเมล",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendErrorInvalidAddressOrInvoice": "บัญชี Bitcoin ชําระเงินหรือใบแจ้งหนี้",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
@@ -205,17 +201,9 @@
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"
   },
-  "sendInsufficientBalance": "สมดุล",
-  "@sendInsufficientBalance": {
-    "description": "Error message when the wallet has insufficient balance to send"
-  },
   "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "sendSwapInitiated": "การยกเลิก",
-  "@sendSwapInitiated": {
-    "description": "Title when chain swap begins"
   },
   "transactionNoteAddTitle": "บันทึก",
   "@transactionNoteAddTitle": {
@@ -308,10 +296,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
@@ -356,10 +340,6 @@
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
   },
-  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
-  "@exchangeDcaAddressLabelBitcoin": {
-    "description": "Label for Bitcoin address in DCA settings"
-  },
   "cancel": "ยกเลิก",
   "@cancel": {
     "description": "Generic cancel button label"
@@ -396,10 +376,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "sendInvoicePaid": "พิธีการศุลกากร",
-  "@sendInvoicePaid": {
-    "description": "Title when Lightning invoice payment succeeds"
-  },
   "sendSignWithLedger": "ลงชื่อเข้าใช้",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
@@ -411,10 +387,6 @@
   "sendErrorAmountBelowSwapLimits": "ปริมาณด้านล่าง",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "บันทึก",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "ของเหลว",
   "@transactionNetworkLiquid": {
