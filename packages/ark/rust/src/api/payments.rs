@@ -569,9 +569,9 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
         intended_sats: movement.intended_balance.to_sat(),
         effective_sats: movement.effective_balance.to_sat(),
         fee_sats: movement.offchain_fee.to_sat(),
-        created_at: movement.time.created_at.timestamp(),
-        updated_at: movement.time.updated_at.timestamp(),
-        completed_at: movement.time.completed_at.map(|t| t.timestamp()),
+        created_at: movement.time.created_at.as_second(),
+        updated_at: movement.time.updated_at.as_second(),
+        completed_at: movement.time.completed_at.map(|t| t.as_second()),
         offboard_txid: movement
             .metadata
             .get("offboard_txid")
@@ -615,8 +615,12 @@ mod tests {
             kind: "send_onchain".into(),
         };
         for status in [MovementStatus::Pending, MovementStatus::Successful] {
-            let mut movement =
-                Movement::new(MovementId(1), status, &subsystem, UNIX_EPOCH.into());
+            let mut movement = Movement::new(
+                MovementId(1),
+                status,
+                &subsystem,
+                UNIX_EPOCH.try_into().unwrap(),
+            );
             movement.sent_to = vec![MovementDestination::bitcoin(
                 destination.clone(),
                 Amount::from_sat(7000),
