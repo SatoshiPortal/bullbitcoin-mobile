@@ -164,16 +164,6 @@ class BoltzWebSocket {
   }
 }
 
-// String httpProtocolCheck(String url) {
-//   const List<String> protocols = ['http://', 'https://'];
-//   for (var protocol in protocols) {
-//     if (url.startsWith(protocol)) {
-//       return url;
-//     }
-//   }
-//   return 'https://$url';
-// }
-
 String wssProtocolCheck(String url) {
   const List<String> wsProtocols = ['wss://', 'ws://'];
   const List<String> httpProtocols = ['http://', 'https://'];
