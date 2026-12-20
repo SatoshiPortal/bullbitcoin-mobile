@@ -607,4 +607,4 @@ export 'pages/transactions/transaction_history_page.dart'
 export 'pages/transactions/transaction_history_filter_sheet.dart'
     show TransactionHistoryFilterCopy, TransactionHistoryFilterSheet;
 export 'pages/views/views_page.dart'
-    show ViewsBackgroundData, ViewsCopy, ViewsRowData, ViewsPage;
+    show ViewsBackgroundData, ViewsRowData, ViewsPage;

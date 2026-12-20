@@ -743,5 +743,6 @@
     "description": "Button text to export labels"
   },
   "merchantMapTitle": "Mapa",
-  "merchantMapSearchHint": "Hledat místa"
+  "merchantMapSearchHint": "Hledat místa",
+  "viewsPageTitle": "Views"
 }

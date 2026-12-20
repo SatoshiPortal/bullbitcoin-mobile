@@ -1903,5 +1903,41 @@
   "merchantMapSearchHint": "Search places",
   "@merchantMapSearchHint": {
     "description": "Merchant map: hint of the search field docked at the bottom of the map"
+  },
+  "viewsPageTitle": "Views",
+  "@viewsPageTitle": {
+    "description": "Title of the screen listing the views"
+  },
+  "viewsPageActive": "In use",
+  "@viewsPageActive": {
+    "description": "Marks the view currently in use"
+  },
+  "viewsPageBackgroundTitle": "Sync in the background",
+  "@viewsPageBackgroundTitle": {
+    "description": "Title of the switch that lets a view sync while the app is locked"
+  },
+  "viewsPageBackgroundBody": "Lets this view’s public wallet data sync and notify while the app is locked. Seeds are never read.",
+  "@viewsPageBackgroundBody": {
+    "description": "Explains what the background switch allows"
+  },
+  "viewsPageProtected": "Protected",
+  "@viewsPageProtected": {
+    "description": "Badge of a view that requires a PIN"
+  },
+  "viewsPageUnprotected": "No PIN",
+  "@viewsPageUnprotected": {
+    "description": "Badge of a view that does not require a PIN"
+  },
+  "viewsPageAdd": "Add a view",
+  "@viewsPageAdd": {
+    "description": "Button that creates a view"
+  },
+  "viewsPageRename": "Rename",
+  "@viewsPageRename": {
+    "description": "Action that renames a view"
+  },
+  "viewsPageDelete": "Delete",
+  "@viewsPageDelete": {
+    "description": "Action that deletes a view"
   }
 }

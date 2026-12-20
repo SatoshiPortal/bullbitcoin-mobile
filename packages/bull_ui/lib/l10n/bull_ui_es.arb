@@ -495,5 +495,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Buscar lugares"
+  "merchantMapSearchHint": "Buscar lugares",
+  "viewsPageTitle": "Views"
 }

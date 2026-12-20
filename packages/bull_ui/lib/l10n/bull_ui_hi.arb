@@ -870,5 +870,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "जगहें खोजें"
+  "merchantMapSearchHint": "जगहें खोजें",
+  "viewsPageTitle": "Views"
 }

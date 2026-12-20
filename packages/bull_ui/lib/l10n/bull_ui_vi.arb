@@ -325,5 +325,6 @@
   "bip329LabelsExportButton": "Xuất nhãn",
   "merchantMapTitle": "Bản đồ",
   "merchantMapRetry": "Thử lại",
-  "merchantMapSearchHint": "Tìm địa điểm"
+  "merchantMapSearchHint": "Tìm địa điểm",
+  "viewsPageTitle": "Views"
 }

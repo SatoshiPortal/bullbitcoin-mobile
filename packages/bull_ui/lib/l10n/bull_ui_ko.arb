@@ -762,5 +762,6 @@
     "description": "Button text to export labels"
   },
   "merchantMapTitle": "지도",
-  "merchantMapSearchHint": "장소 검색"
+  "merchantMapSearchHint": "장소 검색",
+  "viewsPageTitle": "Views"
 }

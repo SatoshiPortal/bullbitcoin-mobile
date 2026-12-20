@@ -869,5 +869,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "ابحث عن أماكن"
+  "merchantMapSearchHint": "ابحث عن أماكن",
+  "viewsPageTitle": "Views"
 }

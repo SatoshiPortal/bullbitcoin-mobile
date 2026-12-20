@@ -862,5 +862,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Yer ara"
+  "merchantMapSearchHint": "Yer ara",
+  "viewsPageTitle": "Views"
 }

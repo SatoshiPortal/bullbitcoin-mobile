@@ -499,5 +499,14 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Rechercher des lieux"
+  "merchantMapSearchHint": "Rechercher des lieux",
+  "viewsPageTitle": "Vues",
+  "viewsPageActive": "En cours",
+  "viewsPageBackgroundTitle": "Synchroniser en arrière-plan",
+  "viewsPageBackgroundBody": "Permet à cette vue de synchroniser ses données publiques et de notifier quand l’app est verrouillée. Les seeds ne sont jamais lues.",
+  "viewsPageProtected": "Protégée",
+  "viewsPageUnprotected": "Sans PIN",
+  "viewsPageAdd": "Ajouter une vue",
+  "viewsPageRename": "Renommer",
+  "viewsPageDelete": "Supprimer"
 }

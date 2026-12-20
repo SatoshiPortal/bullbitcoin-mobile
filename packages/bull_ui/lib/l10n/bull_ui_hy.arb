@@ -326,5 +326,6 @@
   "bip329LabelsExportButton": "Արտահանել պիտակներ",
   "merchantMapTitle": "Քարտեզ",
   "merchantMapRetry": "Կրկին փորձել",
-  "merchantMapSearchHint": "Որոնել վայրեր"
+  "merchantMapSearchHint": "Որոնել վայրեր",
+  "viewsPageTitle": "Views"
 }

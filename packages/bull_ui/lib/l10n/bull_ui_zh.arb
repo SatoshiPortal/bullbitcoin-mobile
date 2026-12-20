@@ -361,5 +361,6 @@
   "bip329LabelsImportButton": "进口标签",
   "bip329LabelsExportButton": "出口标签",
   "merchantMapTitle": "地图",
-  "merchantMapSearchHint": "搜索地点"
+  "merchantMapSearchHint": "搜索地点",
+  "viewsPageTitle": "Views"
 }

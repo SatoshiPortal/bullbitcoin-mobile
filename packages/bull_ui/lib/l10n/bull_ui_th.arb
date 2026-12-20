@@ -836,5 +836,6 @@
     "description": "Button text to export labels"
   },
   "merchantMapTitle": "แผนที่",
-  "merchantMapSearchHint": "ค้นหาสถานที่"
+  "merchantMapSearchHint": "ค้นหาสถานที่",
+  "viewsPageTitle": "Views"
 }

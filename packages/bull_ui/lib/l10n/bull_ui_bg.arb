@@ -586,5 +586,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Търсене на места"
+  "merchantMapSearchHint": "Търсене на места",
+  "viewsPageTitle": "Views"
 }

@@ -866,5 +866,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Αναζήτηση μερών"
+  "merchantMapSearchHint": "Αναζήτηση μερών",
+  "viewsPageTitle": "Views"
 }

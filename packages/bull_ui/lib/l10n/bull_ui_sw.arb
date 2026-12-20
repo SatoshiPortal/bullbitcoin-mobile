@@ -325,5 +325,6 @@
   "bip329LabelsExportButton": "Hamisha Lebo",
   "merchantMapTitle": "Ramani",
   "merchantMapRetry": "Jaribu Tena",
-  "merchantMapSearchHint": "Tafuta maeneo"
+  "merchantMapSearchHint": "Tafuta maeneo",
+  "viewsPageTitle": "Views"
 }

@@ -14,6 +14,8 @@ enum AtlasNavigationAction {
   finishSend,
   readImportColdcardNfc,
   finishImport,
+  nameView,
+  confirmViewDelete,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

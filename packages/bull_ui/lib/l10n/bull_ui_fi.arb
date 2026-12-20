@@ -384,5 +384,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "Hae paikkoja"
+  "merchantMapSearchHint": "Hae paikkoja",
+  "viewsPageTitle": "Views"
 }

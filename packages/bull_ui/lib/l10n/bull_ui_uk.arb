@@ -363,5 +363,6 @@
   "bip329LabelsImportButton": "Імпорт етикеток",
   "bip329LabelsExportButton": "Експорт етикеток",
   "merchantMapTitle": "Карта",
-  "merchantMapSearchHint": "Пошук місць"
+  "merchantMapSearchHint": "Пошук місць",
+  "viewsPageTitle": "Views"
 }

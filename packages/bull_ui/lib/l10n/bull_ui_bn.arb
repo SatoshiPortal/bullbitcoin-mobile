@@ -870,5 +870,6 @@
   "@merchantMapRetry": {
     "description": "Generic retry button label"
   },
-  "merchantMapSearchHint": "স্থান খুঁজুন"
+  "merchantMapSearchHint": "স্থান খুঁজুন",
+  "viewsPageTitle": "Views"
 }

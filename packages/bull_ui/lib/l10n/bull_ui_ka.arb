@@ -334,5 +334,6 @@
   "bip329LabelsExportButton": "ლეიბლების ექსპორტი",
   "merchantMapTitle": "რუკა",
   "merchantMapRetry": "ხელახლა ცდა",
-  "merchantMapSearchHint": "ადგილების ძიება"
+  "merchantMapSearchHint": "ადგილების ძიება",
+  "viewsPageTitle": "Views"
 }
