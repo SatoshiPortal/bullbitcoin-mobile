@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_pricer/bull_pricer.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,27 +16,35 @@ class _Preferences extends Mock
         AmountDisplayPreferencesReader,
         RuntimeDisplayPreferencesReader {}
 
-/// A home tab that reports whether the shared chart is open.
+/// A home tab that reports whether the shared chart is open and, like the
+/// app's homes, mounts the chart in its own route while it is.
 class _Home extends StatelessWidget {
   final String name;
 
-  const _Home(this.name);
+  /// Wallet Home never pops: its page answers system back itself.
+  final bool blocksBack;
+
+  const _Home(this.name, {this.blocksBack = false});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Column(
-      children: [
-        Text(
-          '$name chart '
-          '${BitcoinPriceFeature.watchChartVisible(context) ? 'open' : 'closed'}',
+  Widget build(BuildContext context) {
+    final open = BitcoinPriceFeature.watchChartVisible(context);
+    return PopScope(
+      canPop: !blocksBack,
+      child: Scaffold(
+        body: Column(
+          children: [
+            Text('$name chart ${open ? 'open' : 'closed'}'),
+            TextButton(
+              onPressed: () => BitcoinPriceFeature.showChart(context),
+              child: const Text('Show chart'),
+            ),
+            if (open) const Expanded(child: PriceChartWidget()),
+          ],
         ),
-        TextButton(
-          onPressed: () => BitcoinPriceFeature.showChart(context),
-          child: const Text('Show chart'),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 void main() {
@@ -66,7 +75,10 @@ void main() {
           builder: (context, state, child) =>
               feature.provideEmbeddedChart(child: child),
           routes: [
-            GoRoute(path: '/wallet', builder: (_, _) => const _Home('Wallet')),
+            GoRoute(
+              path: '/wallet',
+              builder: (_, _) => const _Home('Wallet', blocksBack: true),
+            ),
             GoRoute(
               path: '/exchange',
               builder: (_, _) => const _Home('Exchange'),
@@ -81,7 +93,15 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      feature.providePrices(child: MaterialApp.router(routerConfig: router)),
+      feature.providePrices(
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates:
+              BitcoinPriceLocalizations.localizationsDelegates,
+          supportedLocales: BitcoinPriceLocalizations.supportedLocales,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -138,7 +158,23 @@ void main() {
     expect(find.text('Exchange chart closed'), findsOneWidget);
   });
 
-  testWidgets('going back from a pushed home closes its chart', (tester) async {
+  testWidgets('system back closes the chart and stays on Wallet Home', (
+    tester,
+  ) async {
+    await pumpHomes(tester);
+    await showChart(tester);
+    expect(find.text('Wallet chart open'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Wallet chart closed'), findsOneWidget);
+  });
+
+  testWidgets('on a pushed home, back closes the chart before leaving', (
+    tester,
+  ) async {
     await pumpHomes(tester);
     unawaited(router.push<void>('/exchange'));
     await tester.pumpAndSettle();
@@ -147,12 +183,11 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-
     expect(tester.takeException(), isNull);
-    expect(find.text('Wallet chart closed'), findsOneWidget);
-
-    unawaited(router.push<void>('/exchange'));
-    await tester.pumpAndSettle();
     expect(find.text('Exchange chart closed'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Wallet chart closed'), findsOneWidget);
   });
 }

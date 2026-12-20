@@ -16,6 +16,18 @@ class PriceChartWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = context.bull.onPrimary;
     final selection = context.bull.onTertiary;
+    // Mounted only while the chart replaces a home's balance: system back
+    // then closes the chart, as the header's back arrow does.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.read<PriceChartCubit>().hideChart();
+      },
+      child: _chart(context, foreground, selection),
+    );
+  }
+
+  Widget _chart(BuildContext context, Color foreground, Color selection) {
     return BlocListener<BitcoinPriceBloc, BitcoinPriceState>(
       listenWhen: (p, c) => p.failure != c.failure && c.failure != null,
       listener: (context, state) {
