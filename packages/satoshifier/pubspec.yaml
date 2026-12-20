@@ -16,6 +16,10 @@ dependencies:
   rust_bindings:
   bull_logger:
   sync:
+  # 2.2.0 is a floor, not a convenience: below it the encoder emitted
+  # `amount=1e-8` for sub-100-sat amounts (invalid BIP21) and the decoder
+  # rewrote the payjoin fragment separator `-` into the legacy `+` while
+  # uppercasing the whole pj endpoint.
   bip21_uri: ^2.2.0
   freezed_annotation: ^3.1.0
   bip32_keys: ^3.1.1

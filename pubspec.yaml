@@ -164,13 +164,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  # Unicode NFD, so settings search can fold diacritics away: a French user
-  # typing "securite" has to find "Sécurité". Already resolved in the tree as a
-  # transitive dependency; declared here because we now import it directly.
-  # 2.2.0 is a floor, not a convenience: below it the encoder emitted
-  # `amount=1e-8` for sub-100-sat amounts (invalid BIP21) and the decoder
-  # rewrote the payjoin fragment separator `-` into the legacy `+` while
-  # uppercasing the whole pj endpoint.
   flutter_zxing: ^3.1.1
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.10.10
