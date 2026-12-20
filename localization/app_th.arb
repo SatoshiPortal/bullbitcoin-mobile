@@ -7,29 +7,9 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "sendScheduledPayment": "ตารางการชําระเงิน",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendSendNetworkFee": "ค่าธรรมเนียมเครือข่าย",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
-  "addressViewTransactions": "การทําธุรกรรม",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "receiveInvoice": "พิธีการศุลกากร",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveGenerateAddress": "สร้างที่อยู่ใหม่",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
-  },
-  "hwColdcardQ": "รถบัส",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
   },
   "autoswapAlwaysBlockEnabledInfo": "เมื่อเปิดใช้งาน Auto Swap ที่มีค่าธรรมเนียมสูงกว่าขีดจำกัดที่ตั้งไว้จะถูกบล็อกเสมอ",
   "@autoswapAlwaysBlockEnabledInfo": {
@@ -43,17 +23,9 @@
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
   },
-  "satsSuffix": " นอน",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
-  },
   "addressViewNoAddressesFound": "ไม่มีที่อยู่",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
-  },
-  "backupWalletErrorSaveBackup": "ประหยัดเวลา",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
   },
   "replaceByFeeErrorNoFeeRateSelected": "เลือกค่าธรรมเนียม",
   "@replaceByFeeErrorNoFeeRateSelected": {
@@ -71,10 +43,6 @@
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
   },
-  "receiveInvoiceCopied": "พิธีการศุลกากร",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
   "autoswapUpdateSettingsError": "ตรวจสอบการตั้งค่าอัตโนมัติ",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
@@ -87,41 +55,9 @@
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
   },
-  "importQrDeviceImporting": "การนําเข้ากระเป๋าสตางค์ ...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "rbfFastest": "รวดเร็ว",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "backupInstruction4": "อย่าทําสําเนาดิจิตอลของการสํารองข้อมูลของคุณ เขียนลงในกระดาษหรือกระดาษในโลหะ.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "hwKrux": "แม่",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
   "transactionFilterTransfer": "Swap",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
-  },
-  "receiveConfirming": "กำลังยืนยัน... ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "ดูคูปอง",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
   },
   "transactionNetworkLightning": "ฟ้าผ่า",
   "@transactionNetworkLightning": {
@@ -140,10 +76,6 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "broadcastSignedTxFee": "ค่าธรรมเนียม",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
   "globalDefaultBitcoinWalletLabel": "รักษาความปลอดภัย Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -160,25 +92,9 @@
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"
   },
-  "sendAddress": "ที่อยู่: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
   "testBackupWriteDownPhrase": "เขียนวลีของคุณ\nการแก้ไขที่ถูกต้อง",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
-  },
-  "customLocationTitle": "รายการที่กําหนดเอง",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
   },
   "autoswapMaxBalanceInfo": "เมื่อยอดคงเหลือในกระเป๋าเงินเกินสองเท่าของจำนวนนี้ Auto Swap จะทำงานเพื่อลดยอดคงเหลือให้เหลือเท่ากับระดับนี้",
   "@autoswapMaxBalanceInfo": {
@@ -188,22 +104,6 @@
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
-  "sendVerifyOnDevice": "ตรวจสอบอุปกรณ์",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendAmountRequested": "จํานวน: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
-  "sendFreezeCoin": "แช่แข็งเหรียญ",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendTransferFeeDescription": "นี่เป็นค่าธรรมเนียมรวมจากจํานวนเงิน",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "แสดง PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
@@ -212,27 +112,9 @@
   "@receiveAddress": {
     "description": "Label for generated address"
   },
-  "broadcastSignedTxAmount": "จํานวน",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "hwJade": "บล็อก",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
-  },
   "testBackupDigitalCopy": "สําเนาดิจิตอล",
   "@testBackupDigitalCopy": {
     "description": "Label with X mark warning against making digital copies"
-  },
-  "passwordMinLengthError": "{pinOrPassword} ต้องอย่างน้อย 6 หลัก",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "coreSwapsLnSendExpired": "วันหมดอายุ",
   "@coreSwapsLnSendExpired": {
@@ -241,22 +123,6 @@
   "backupWalletEncryptedVaultTag": "ใช้งานง่าย (1 นาที)",
   "@backupWalletEncryptedVaultTag": {
     "description": "Tag indicating difficulty and time for encrypted vault backup"
-  },
-  "languageSettingsScreenTitle": "ภาษา",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
-  },
-  "receiveShareAddress": "ที่อยู่",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "sharedWithBullBitcoin": "แชร์กับ Bull Bitcoin.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
-  },
-  "sendCouldNotBuildTransaction": "ไม่สามารถสร้างการทําธุรกรรม",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
   },
   "allSeedViewIUnderstandButton": "ทําความเข้าใจ",
   "@allSeedViewIUnderstandButton": {
@@ -270,37 +136,13 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "sendSelectAmount": "เลือกจํานวน",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "connectHardwareWalletKrux": "แม่",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "receiveSelectNetwork": "เลือกเครือข่าย",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
   "bip85Mnemonic": "Mnemonic",
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "receiveShareInvoice": "พิธีการศุลกากร",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
   "transactionSwapDescChainFailed": "เกิดปัญหากับ Swap ของคุณ โปรดติดต่อฝ่ายสนับสนุนหากยังไม่ได้รับเงินคืนภายใน 24 ชั่วโมง",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
-  },
-  "testBackupWarningMessage": "ไม่มีการสํารองข้อมูล, คุณจะได้รับการเข้าถึงเงินของคุณ. มันเป็นสิ่งสําคัญที่จะสํารองข้อมูล.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "importWatchOnlyYpub": "y",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
   },
   "autoswapWarningTitle": "Autoswap เป็นการตั้งค่าต่อไปนี้:",
   "@autoswapWarningTitle": {
@@ -318,10 +160,6 @@
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
   },
-  "sendSendAmount": "ราคา",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
   "sendSelectedUtxosInsufficient": "เลือก utxos ไม่ได้ครอบคลุมจํานวน",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
@@ -330,54 +168,17 @@
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
   },
-  "rbfCustomFee": "ค่าธรรมเนียมที่กําหนดเอง",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "importQrDeviceFingerprint": "ลายนิ้วมือ",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
-  "physicalBackupRecommendationText": "คุณมั่นใจในประสิทธิภาพความปลอดภัยของคุณเพื่อซ่อนและรักษาผลเมล็ดพันธุ์ Bitcoin.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
-  },
   "fromLabel": "จาก",
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
-  },
-  "hwConnectTitle": "เชื่อมต่อฮาร์ดแวร์",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "backupWalletSuccessTitle": "การสํารองข้อมูลเสร็จสิ้น!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
   },
   "transactionSwapDescLnSendFailed": "มีปัญหากับรหัสของคุณ เงินทุนของคุณจะได้รับคืนไปยังกระเป๋าสตางค์ของคุณโดยอัตโนมัติ.",
   "@transactionSwapDescLnSendFailed": {
     "description": "Description for failed Lightning send swap"
   },
-  "sendCoinAmount": "จํานวน: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "ค่าธรรมเนียม",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "ออกจากโทรศัพท์และเป็นโทรศัพท์ ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupCompletedDescription": "ตอนนี้ให้การทดสอบการสํารองข้อมูลของคุณเพื่อให้แน่ใจว่าทุกอย่างจะทําอย่างถูกต้อง.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
   },
   "sendErrorInsufficientFundsForFees": "จํานวนเงินเพียงพอต่อค่าธรรมเนียมและค่าธรรมเนียม",
   "@sendErrorInsufficientFundsForFees": {
@@ -391,14 +192,6 @@
   "@transactionSwapDescLnSendExpired": {
     "description": "Description for expired Lightning send swap"
   },
-  "testBackupButton": "ทดสอบการสํารองข้อมูล",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "sendChange": "เปลี่ยนการเปลี่ยนแปลง",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
-  },
   "coreScreensInternalTransfer": "Swap ภายใน",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
@@ -411,25 +204,9 @@
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
   },
-  "connectHardwareWalletTitle": "เชื่อมต่อฮาร์ดแวร์",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "replaceByFeeCustomFeeTitle": "ค่าธรรมเนียมที่กําหนดเอง",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
-  },
-  "languageSettingsLabel": "ภาษา",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  },
-  "sendOpenTheCamera": "เปิดกล้อง",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "รหัส",
   "@sendSwapId": {
@@ -455,45 +232,13 @@
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
   },
-  "pinButtonChange": "เปลี่ยน PIN",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "sendErrorInsufficientFundsForPayment": "จํานวนเงินเพียงพอกับการชําระเงินนี้.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "verifyButton": "ระบุ",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
-  "autoswapWarningOkButton": "ตกลง",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
   "swapTitle": "Swap ภายใน",
   "@swapTitle": {
     "description": "AppBar title for swap/internal transfer screen"
   },
-  "sendOutputTooSmall": "เอาต์พุตด้านล่างฝุ่น",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
   "receiveNote": "หมายเหตุ",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "backupSettingsFailedToDeriveKey": "ขอสงวนสิทธิ์ในการสํารองข้อมูล",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
-  },
-  "googleDriveProvider": "Google ไดรฟ์",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "howToDecideVaultLocationText2": "สถานที่ที่กําหนดเองสามารถรักษาความปลอดภัยมากขึ้นขึ้นอยู่กับสถานที่ที่คุณเลือก คุณต้องแน่ใจว่าไม่จําเป็นต้องสูญเสียไฟล์สํารองหรือสูญเสียอุปกรณ์ในแฟ้มสํารองข้อมูลของคุณ.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
   },
   "logSettingsLogsTitle": "เข้าสู่ระบบ",
   "@logSettingsLogsTitle": {
@@ -507,10 +252,6 @@
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
   },
-  "receiveWaitForPayjoin": "รอให้การส่งชําระเงิน",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "transactionSwapDescLnReceiveExpired": "รหัสนี้หมดอายุ เงินทุนใด ๆ จะส่งคืนโดยอัตโนมัติ.",
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
@@ -523,17 +264,9 @@
   "@swapTransferPendingMessage": {
     "description": "Message shown during pending swap"
   },
-  "testBackupDecryptVault": "ถอดรหัส",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
   "addressCardCopiedMessage": "ที่อยู่ไปยังคลิปบอร์ด",
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
-  },
-  "totalFeeLabel": "ค่าธรรมเนียม",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
   },
   "swapTransferTitle": "Swap",
   "@swapTransferTitle": {
@@ -543,33 +276,9 @@
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "sendConfirmCustomFee": "ยืนยันค่าธรรมเนียมที่กําหนดเอง",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
-  "coreScreensTotalFeesLabel": "ค่าธรรมเนียม",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
-  },
-  "mempoolSettingsDescription": "กําหนดค่าเซิร์ฟเวอร์ที่กําหนดเองสําหรับเครือข่ายที่แตกต่างกัน เครือข่ายแต่ละคนสามารถใช้เซิร์ฟเวอร์ของตัวเองสําหรับการสํารวจและค่าธรรมเนียม.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
   "sendFrom": "จาก",
   "@sendFrom": {
     "description": "Label for the sender/source in a transaction"
-  },
-  "sendTransactionBuilt": "การทําธุรกรรม",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "loginButton": "สําเนา",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
-  },
-  "revealingVaultKeyButton": "เปิดเผย ...",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
   },
   "transactionDetailLabelTransferId": "ID Swap",
   "@transactionDetailLabelTransferId": {
@@ -579,17 +288,9 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "sendUnfreezeCoin": "เหรียญ",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
-  },
   "scanNfcButton": "การสแกน NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  },
-  "testBackupChooseVaultLocation": "เลือกสถานที่",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
   },
   "sendErrorAmountBelowMinimum": "จำนวนเงินต่ำกว่าขีดจำกัดขั้นต่ำของ Swap: {minLimit} sats",
   "@sendErrorAmountBelowMinimum": {
@@ -620,42 +321,9 @@
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
   },
-  "howToDecideBackupText1": "หนึ่งในวิธีที่สําคัญที่สุดที่สูญเสีย Bitcoin เพราะพวกเขาสูญเสียการสํารองข้อมูลทางกายภาพ คุณค้นหาการสํารองข้อมูลทางกายภาพของคุณจะสามารถเข้าถึง Bitcoin ของคุณ หากคุณมีความมั่นใจมากที่คุณสามารถซ่อนมันและไม่เคยสูญเสียมันเป็นตัวเลือกที่ดี.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
-  },
-  "rbfSatsPerVbyte": "เบาะ / VB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
   "broadcastSignedTxDoneButton": "อย่าลืม",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
-  },
-  "sendRecommendedFee": "แนะนํา: {rate} นั่ง/B",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "เซิร์ฟเวอร์",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "sendServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "backupWalletBackupButton": "การสํารองข้อมูล",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletErrorGoogleDriveConnection": "เชื่อมต่อกับ Google Drive",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
   },
   "broadcastSignedTxPasteHint": "วาง PSBT หรือการทําธุรกรรม HEX",
   "@broadcastSignedTxPasteHint": {
@@ -668,36 +336,6 @@
   "walletDeletionErrorDefaultWallet": "คุณสามารถลบกระเป๋าสตางค์เริ่มต้น.",
   "@walletDeletionErrorDefaultWallet": {
     "description": "Error message when attempting to delete a default wallet"
-  },
-  "confirmTransferTitle": "ยืนยันการโอนเงิน",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
-  },
-  "receiveCopyOrScanAddressOnly": "สําเนาหรือรหัสผ่านเท่านั้น",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
-  "swapYouPay": "คุณชําระเงิน",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "encryptedVaultTitle": "การเข้ารหัส",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "chooseAccessPinTitle": "เลือก {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "featureComingSoonTitle": "ลักษณะ",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
   },
   "swapProgressRefundInProgress": "กำลังคืนเงิน Swap",
   "@swapProgressRefundInProgress": {
@@ -725,33 +363,11 @@
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "lastKnownEncryptedVault": "ห้องนิรภัยเข้ารหัสล่าสุดที่รู้จัก: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "hwChooseDevice": "เลือกกระเป๋าฮาร์ดแวร์ที่คุณต้องการเชื่อมต่อ",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "backupInstruction1": "หากคุณสูญเสีย 12 คําสํารองข้อมูลของคุณ, คุณจะไม่สามารถกู้คืนการเข้าถึง Bitcoin.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
   "sendErrorInvalidAddressOrInvoice": "บัญชี Bitcoin ชําระเงินหรือใบแจ้งหนี้",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "รูปแบบรหัส QR ที่ไม่รองรับ",
-  "broadcastSignedTxScanQR": "สแกนรหัส QR จากฮาร์ดแวร์ของคุณ",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
   "transactionStatusTransferInProgress": "Swap กำลังดำเนินการ",
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
@@ -777,35 +393,9 @@
       }
     }
   },
-  "receiveConfirmed": "ยืนยัน",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
   "transactionDetailTransferProgress": "ความคืบหน้าของ Swap",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
-  },
-  "sendNormalFee": "ปกติ",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
-  },
-  "importWalletConnectHardware": "เชื่อมต่อฮาร์ดแวร์",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
-  "connectHardwareWalletDescription": "เลือกกระเป๋าฮาร์ดแวร์ที่คุณต้องการเชื่อมต่อ",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "enterPinToContinueMessage": "ใส่ {pinOrPassword} ของคุณเพื่อดำเนินการต่อ",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "swapTransferFrom": "Swap จาก",
   "@swapTransferFrom": {
@@ -820,10 +410,6 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "การกู้คืนกระเป๋าสตางค์",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "swapAvailableBalance": "สมดุล",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -831,10 +417,6 @@
   "coreSwapsLnSendPending": "แคชไม่ได้เริ่มต้น.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "receiveGenerateInvoice": "สร้างเอกสาร",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
   },
   "coreScreensFeeDeductionExplanation": "นี่เป็นค่าธรรมเนียมรวมจากจํานวนเงิน",
   "@coreScreensFeeDeductionExplanation": {
@@ -844,15 +426,6 @@
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
   },
-  "bip85Index": "ดัชนี: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "broadcastSignedTxPageTitle": "ออกอากาศ",
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
@@ -861,53 +434,9 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "passwordLabel": "รหัสผ่าน",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "importQrDeviceError": "การนําเข้ากระเป๋าสตางค์",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "อย่าไม่ได้ ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "vaultSuccessfullyImported": "การเปิดใช้งานของคุณประสบความสําเร็จ",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "อย่าไม่ได้ ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "autoswapWarningDontShowAgain": "อย่าแสดงการแจ้งเตือนนี้อีกครั้ง.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
-  "recoverWalletButton": "การกู้คืนกระเป๋าสตางค์",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
-  "swapValidationInsufficientBalance": "สมดุล",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "autoswapAlwaysBlock": "รายงานค่าใช้จ่ายสูง",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "mempoolNetworkBitcoinMainnet": "Bitcoinหลัก",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "networkFeeLabel": "ค่าธรรมเนียมเครือข่าย",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
   },
   "confirmButton": "ยืนยัน",
   "@confirmButton": {
@@ -917,18 +446,6 @@
   "@transactionSwapInfoClaimableTransfer": {
     "description": "Additional info for claimable transfers"
   },
-  "sendSigningFailed": "ลงทะเบียน",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "transferIdLabel": "การโอนเงิน",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "transcribeLabel": "สําเนา",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
-  },
   "swapValidationSelectFromWallet": "โปรดเลือกกระเป๋าเงินต้นทางที่จะSwap จาก",
   "@swapValidationSelectFromWallet": {
     "description": "Validation error when no source wallet selected"
@@ -937,29 +454,13 @@
   "@sendSwapInitiated": {
     "description": "Title when chain swap begins"
   },
-  "backupSettingsKeyWarningMessage": "มันเป็นสิ่งสําคัญที่คุณไม่ได้บันทึกการสํารองข้อมูลคีย์เดียวกันที่ทุกที่ที่คุณบันทึกไฟล์ของคุณ เป็นเจ้าของอุปกรณ์แยกต่างหากหรือแยกคลาวด์.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
   "onboardingEncryptedVault": "การเข้ารหัส",
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "encryptedVaultRecommendation": "การเข้ารหัส: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
-  },
-  "exportingVaultButton": "ส่งออก ...",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
   "testBackupAllWordsSelected": "คุณเลือกคําพูดทั้งหมด",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
-  },
-  "digitalCopyLabel": "สําเนาดิจิตอล",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
   },
   "receiveNewAddress": "ที่อยู่ใหม่",
   "@receiveNewAddress": {
@@ -968,10 +469,6 @@
   "transactionNoteAddTitle": "บันทึก",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "backupSettingsError": "ข้อผิดพลาด",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
   },
   "coreScreensAmountLabel": "จํานวน",
   "@coreScreensAmountLabel": {
@@ -985,33 +482,9 @@
   "@swapTransferRefundInProgressTitle": {
     "description": "Title when swap is being refunded"
   },
-  "swapYouReceive": "ท่าน",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
-  "informationWillNotLeave": "ข้อมูลนี้ ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "backupWalletInstructionSecurityRisk": "วิธีใด ๆ กับการเข้าถึง 12 คําสํารองข้อมูลของคุณสามารถขโมย Bitcoin ของคุณ ซ่อน.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "doNotShareWarning": "อย่าส่งได้",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
-  "pleaseWaitFetching": "โปรดรอในขณะที่เราเขียนไฟล์สํารองข้อมูลของคุณ.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
   "backupWalletPhysicalBackupTag": "ความเชื่อมั่น (เวลาของคุณ)",
   "@backupWalletPhysicalBackupTag": {
     "description": "Tag indicating difficulty and trust model for physical backup"
-  },
-  "backupCompletedTitle": "การสํารองข้อมูลเสร็จสิ้น!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
   },
   "sendHighFeeWarning": "ค่าแจ้งเตือนสูง",
   "@sendHighFeeWarning": {
@@ -1021,37 +494,9 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "backupSettingsExportVault": "การส่งออก",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "autoswapInfoSettingsButton": "การตั้งค่าการตั้งค่า",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "Google ขอให้คุณแบ่งปันข้อมูลส่วนบุคคลกับแอปนี้.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "testCompletedSuccessMessage": "คุณสามารถกู้คืนการเข้าถึงกระเป๋าสตางค์ Bitcoin",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
   "selectAmountTitle": "เลือกจํานวน",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
-  },
-  "routeErrorMessage": "หน้า",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
-  "connectHardwareWalletPassport": "หนังสือเดินทาง",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
   },
   "autoswapTriggerBalanceError": "สมดุลสูงสุดไม่เกิน 2x ยอดคงเหลือ",
   "@autoswapTriggerBalanceError": {
@@ -1073,58 +518,17 @@
   "@autoswapLoadSettingsError": {
     "description": "Error message when loading settings fails"
   },
-  "durationSeconds": "{seconds} วินาที",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "รีวิว",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
   "backupSettingsTested": "การทดสอบ",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
-  },
-  "receiveLiquidConfirmationMessage": "มันจะได้รับการยืนยันในไม่กี่วินาที",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "backupInstruction3": "วิธีใด ๆ กับการเข้าถึง 12 คําสํารองข้อมูลของคุณสามารถขโมย Bitcoin ของคุณ ซ่อน.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "testBackupVerify": "ระบุ",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
-  "autoswapWarningCardSubtitle": "ยอดเงินจะถูกระงับหากชําระเงินทันที.",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
-  "testedStatus": "การทดสอบ",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
   },
   "broadcastSignedTxPushTxButton": "กด",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
   },
-  "importWatchOnlyFingerprint": "ลายนิ้วมือ",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
   "allSeedViewSecurityWarningMessage": "แสดงวลีเมล็ดพันธุ์เป็นความเสี่ยง ทุกคนที่เห็นวลีเมล็ดพันธุ์ของคุณสามารถเข้าถึงเงินของคุณ ตรวจสอบให้แน่ใจว่าคุณอยู่ในสถานที่ส่วนตัวและไม่มีหน้าจอของคุณ.",
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
-  },
-  "pinProtectionDescription": "ช่วยให้คุณสามารถเข้าถึงกระเป๋าสตางค์และการตั้งค่าของคุณ ลืม.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
   },
   "backupSettingsLabelsButton": "ป้าย",
   "@backupSettingsLabelsButton": {
@@ -1138,33 +542,13 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "receiveLightningInvoice": "ใบแจ้งหนี้",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
-  "swapProgressGoHome": "กลับบ้าน",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
-  "replaceByFeeSatsVbUnit": "เบาะ / VB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "coreScreensSendAmountLabel": "ราคา",
   "@coreScreensSendAmountLabel": {
     "description": "Label for send amount field"
   },
-  "backupSettingsRecoverBullSettings": "การกู้คืน",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "exchangeDcaAddressLabelLiquid": "กล่องไม้",
   "@exchangeDcaAddressLabelLiquid": {
     "description": "Label for Liquid address in DCA settings"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "แชร์กับ Bull Bitcoin.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "คุณมั่นใจในประสิทธิภาพความปลอดภัยของคุณเพื่อซ่อนและรักษาผลเมล็ดพันธุ์ Bitcoin.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
@@ -1190,18 +574,6 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "testYourWalletTitle": "การทดสอบกระเป๋าสตางค์ของคุณ",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "storeItSafelyMessage": "ร้านค้าออนไลน์.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "receiveLightningNetwork": "ฟ้าผ่า",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
   "receiveVerifyAddressError": "ตรวจสอบที่อยู่: ส่งข้อความหรือข้อมูล",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
@@ -1210,29 +582,9 @@
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
   },
-  "pinButtonContinue": "อ่านต่อ",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "importColdcardSuccess": "กระเป๋าสตางค์เย็น",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "testBackupRecoverWallet": "การกู้คืนกระเป๋าสตางค์",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
   "coreScreensTransferIdLabel": "ID Swap",
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
-  },
-  "anErrorOccurred": "ข้อผิดพลาดเกิดขึ้น",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
-  },
-  "howToDecideBackupText2": "การเข้ารหัสที่เข้ารหัสป้องกันคุณจาก thieves มองหาการสํารองข้อมูลของคุณ นอกจากนี้ยังป้องกันคุณจากการสูญเสียการสํารองข้อมูลของคุณเนื่องจากจะเก็บไว้ในเมฆของคุณ ผู้ให้บริการคลาวด์เช่น Google หรือ Apple ไม่ได้รับการเข้าถึง Bitcoin ของคุณเนื่องจากรหัสผ่านที่แข็งแกร่งเกินไป มีความเป็นไปได้เล็ก ๆ ของเว็บเซิร์ฟเวอร์ที่จัดเก็บการสํารองข้อมูลของคุณอาจส่งผลกระทบต่อ. ในเหตุการณ์นี้ ความปลอดภัยของการสํารองข้อมูลในบัญชีคลาวด์ของคุณอาจมีความเสี่ยง.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
   },
   "allSeedViewPassphraseLabel": "ข้อความ:",
   "@allSeedViewPassphraseLabel": {
@@ -1245,10 +597,6 @@
   "allSeedViewErrorDelete": "ลบซีดไม่สำเร็จ โปรดลองอีกครั้ง",
   "@allSeedViewErrorDelete": {
     "description": "Error shown when seed deletion fails"
-  },
-  "confirmSendTitle": "ยืนยัน",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
   },
   "sendErrorAmountAboveMaximum": "จำนวนเงินสูงกว่าขีดจำกัดสูงสุดของ Swap: {maxLimit} sats",
   "@sendErrorAmountAboveMaximum": {
@@ -1263,59 +611,13 @@
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
   },
-  "importColdcardScanning": "การสแกน ...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
-  "visitRecoverBullMessage": "เยี่ยมชม กู้คืนข้อมูลเพิ่มเติม.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
   "swapTransferTo": "Swap ไปยัง",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
   },
-  "testBackupPinMessage": "ทดสอบเพื่อให้แน่ใจว่าคุณจำ {pinOrPassword} สำรองของคุณได้",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescLnReceiveDefault": "บันทึกของคุณอยู่ในความคืบหน้า กระบวนการนี้ใช้โดยอัตโนมัติและอาจใช้เวลา.",
   "@transactionSwapDescLnReceiveDefault": {
     "description": "Default description for Lightning receive swap"
-  },
-  "selectCoinsManuallyLabel": "เลือกเหรียญด้วยตนเอง",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
-  },
-  "backupIdLabel": "การสํารองข้อมูล:",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "startBackupButton": "เริ่มต้นการสํารองข้อมูล",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "importMnemonicImport": "การนําเข้า",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "sendBuildFailed": "ค้นหาการทําธุรกรรม",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "broadcastSignedTxTitle": "การทําธุรกรรม",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
-  "backupWalletVaultProviderTakeYourTime": "ใช้เวลาของคุณ",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
   },
   "sendRefundProcessed": "การคืนเงินของคุณจะถูกประมวลผล.",
   "@sendRefundProcessed": {
@@ -1324,14 +626,6 @@
   "testBackupTranscribe": "สําเนา",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
-  },
-  "sendUnconfirmed": "การยืนยัน",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "testBackupRetrieveVaultDescription": "การทดสอบเพื่อให้แน่ใจว่าคุณสามารถดึงการเข้ารหัสของคุณ.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
   },
   "fiatCurrencySettingsLabel": "สกุลเงิน",
   "@fiatCurrencySettingsLabel": {
@@ -1357,10 +651,6 @@
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
   },
-  "testBackupPhysicalBackupDescription": "เขียน 12 คําบนกระดาษ เพื่อให้ปลอดภัยและให้แน่ใจว่าไม่สูญเสียพวกเขา.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
   "sendInitiatingSwap": "การยกเลิกบันทึก ...",
   "@sendInitiatingSwap": {
     "description": "Loading message during swap setup"
@@ -1372,14 +662,6 @@
   "swapValidationSelectToWallet": "โปรดเลือกกระเป๋าเงินปลายทางที่จะSwap ไป",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
-  },
-  "receiveWaitForSenderToFinish": "รอให้การส่งชําระเงิน",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "pinStatusCheckingDescription": "ตรวจสอบสถานะ PIN",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
   },
   "coreScreensConfirmButton": "ยืนยัน",
   "@coreScreensConfirmButton": {
@@ -1393,29 +675,9 @@
   "@autoswapTriggerAtBalanceInfoText": {
     "description": "Info text explaining when autoswap will trigger"
   },
-  "sendCustomFeeRate": "ค่าธรรมเนียมที่กําหนดเอง",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
   "swapErrorAmountExceedsMaximum": "จํานวนจํานวนเงินสูงสุด",
   "@swapErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum swap limit"
-  },
-  "errorLabel": "ข้อผิดพลาด",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "receiveInsufficientInboundLiquidity": "ไม่เพียงพอ",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "sendFeeRateTooLow": "ค่าธรรมเนียมค่าธรรมเนียมต่ํา",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "rbfErrorAlreadyConfirmed": "การทําธุรกรรมเดิมจะถูกได้รับการยืนยัน",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
   },
   "swapProgressCompleted": "Swap เสร็จสมบูรณ์",
   "@swapProgressCompleted": {
@@ -1442,18 +704,6 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "physicalBackupRecommendation": "การสํารองข้อมูลทางกายภาพ: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
-  },
-  "autoswapMaxBalance": "แม็กซ์ ยอดคงเหลือทันที",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
-  },
-  "importQrDeviceImport": "การนําเข้า",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
   "bip85ExperimentalWarning": "การทดลอง\nสํารองข้อมูลเส้นทางของคุณ",
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
@@ -1470,21 +720,9 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "hwPassport": "หนังสือเดินทาง",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
   "backupWalletEncryptedVaultTitle": "การเข้ารหัส",
   "@backupWalletEncryptedVaultTitle": {
     "description": "Title for encrypted vault backup option"
-  },
-  "mempoolNetworkLiquidMainnet": "ของเหลวหลัก",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
-  },
-  "automaticallyFetchKeyButton": "เคล็ดลับอัตโนมัติ",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
   },
   "sendSelectNetworkFee": "เลือกค่าธรรมเนียมเครือข่าย",
   "@sendSelectNetworkFee": {
@@ -1502,10 +740,6 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "addressViewAddress": "ที่อยู่",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "autoswapWarningExplanation": "เมื่อสมดุลของคุณเกินสมดุลสูงสุด, ยอดเงินจะถูกถูกถูกถูกถูกถูกถูกถูกบังคับ ยอดคงเหลือจะเก็บไว้ในกระเป๋าสตางค์ของคุณทันทีและจํานวนเงินที่เหลือจะสลับในเบราว์เซอร์ของคุณ.",
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
@@ -1521,10 +755,6 @@
   "sendSwapDetails": "รายละเอียด",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
-  },
-  "pinStatusLoading": "โหลด",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
   },
   "sendSats": "นอน",
   "@sendSats": {
@@ -1558,71 +788,13 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "confirmAccessPinTitle": "ยืนยันการเข้าถึง {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pinCreateHeadline": "สร้างเข็มใหม่",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "importWatchOnlyXpub": "ชื่อ",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "backupImportanceMessage": "ไม่มีการสํารองข้อมูล, คุณจะได้รับการเข้าถึงเงินของคุณ. มันเป็นสิ่งสําคัญที่จะสํารองข้อมูล.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "testBackupGoogleDrivePermission": "Google ขอให้คุณแบ่งปันข้อมูลส่วนบุคคลกับแอปนี้.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testnetModeSettingsLabel": "โหมดทดสอบ",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
-  "testBackupErrorUnexpectedSuccess": "ความสําเร็จ: การสํารองข้อมูลควรตรงกับกระเป๋าสตางค์ที่มีอยู่",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
   "coreScreensReceiveAmountLabel": "จํานวนเงิน",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
   },
-  "onboardingScreenTitle": "ยินดีต้อนรับสู่",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "keyServerLabel": "เซิร์ฟเวอร์ ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "importMnemonicChecking": "ตรวจสอบ ...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "sendConnectDevice": "เชื่อมต่ออุปกรณ์",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "connectHardwareWalletSeedSigner": "เมล็ด",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
-  },
   "delete": "ลบ",
   "@delete": {
     "description": "Generic delete button label"
-  },
-  "connectingToKeyServer": "เชื่อมต่อกับเซิร์ฟเวอร์\nคุณสามารถเพิ่มนาที.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
   },
   "autoswapInfoRemindLater": "ฉันอีกครั้ง",
   "@autoswapInfoRemindLater": {
@@ -1632,21 +804,9 @@
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
   },
-  "tryAgainButton": "ลองอีกครั้ง",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
   "swapConfirmTitle": "ยืนยัน Swap",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "ข้อมูลนี้ ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "connectHardwareWalletKeystone": "แจ็ค",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
   },
   "sendPasteAddressOrInvoice": "วางการชําระเงินหรือใบแจ้งหนี้",
   "@sendPasteAddressOrInvoice": {
@@ -1656,14 +816,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "sendSignatureReceived": "ลงทะเบียน",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "failedToDeriveBackupKey": "ขอสงวนสิทธิ์ในการสํารองข้อมูล",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
   "walletDeletionErrorWalletNotFound": "กระเป๋าเงินที่คุณพยายามที่จะลบ.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
@@ -1671,18 +823,6 @@
   "settingsLanguageTitle": "ภาษา",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "importQrDeviceInvalidQR": "รหัส QR",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "addressViewShowQR": "แสดงรหัส QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "testBackupVaultSuccessMessage": "การเปิดใช้งานของคุณประสบความสําเร็จ",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
   },
   "electrumTestnet": "การทดสอบ",
   "@electrumTestnet": {
@@ -1697,30 +837,9 @@
       }
     }
   },
-  "sendSelectedCoins": "{count} เหรียญที่เลือก",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "เลือกค่าธรรมเนียม",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "ข้อมูลนี้ ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
   "ledgerDefaultWalletLabel": "จอแสดงผล LED",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "customLocationProvider": "สถานที่ที่กําหนดเอง",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
   },
   "transactionSwapDescChainCompleted": "Swap ของคุณเสร็จสมบูรณ์เรียบร้อยแล้ว! ตอนนี้เงินควรอยู่ในกระเป๋าเงินของคุณแล้ว",
   "@transactionSwapDescChainCompleted": {
@@ -1730,46 +849,9 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "ไม่มีการสํารองข้อมูล, ถ้าคุณสูญเสียหรือทําลายโทรศัพท์ของคุณ, หรือถ้าคุณถอนการติดตั้ง App Bitcoin, Bitcoins, Bitcoin ของคุณจะหายไปตลอดไป.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "autoswapSave": "บันทึก",
-  "@autoswapSave": {
-    "description": "Save button label"
-  },
-  "swapGoHomeButton": "กลับบ้าน",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
-  "sendFeeRateTooHigh": "ค่าธรรมเนียมค่อนข้างสูง",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "recoverVia12WordsDescription": "การกู้คืนกระเป๋าสตางค์ของคุณผ่าน 12 คํา.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "sendCoinConfirmations": "{count} ยืนยัน",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "ไปที่",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "gotItButton": "ดู",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
-  "sendFeePriority": "ค่าธรรมเนียม",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
   },
   "autoswapAlwaysBlockInfoEnabled": "เมื่อเปิดใช้งาน Auto Swap ที่มีค่าธรรมเนียมสูงกว่าขีดจำกัดที่ตั้งไว้จะถูกบล็อกเสมอ",
   "@autoswapAlwaysBlockInfoEnabled": {
@@ -1779,41 +861,13 @@
   "@sendSelectCoinsManually": {
     "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
-  "importMnemonicEmpty": "ที่ว่างเปล่า",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
   "sendErrorInsufficientBalanceForSwap": "จํานวนเงินเพียงพอที่จะจ่ายสัญญาณนี้ผ่านของเหลวและไม่สามารถชําระเงินผ่านทาง Bitcoin.",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
   },
-  "cancelButton": "ยกเลิก",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
-  },
   "coreScreensNetworkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
-  },
-  "sendReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "swapValidationMaximumAmount": "จำนวนสูงสุดคือ {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletErrorFileSystemPath": "ค้นหาไฟล์ระบบ",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
   },
   "coreSwapsLnSendCanCoop": "สปินจะเสร็จสมบูรณ์.",
   "@coreSwapsLnSendCanCoop": {
@@ -1823,17 +877,9 @@
   "@backupWalletHowToDecideBackupPhysicalRecommendation": {
     "description": "Bold label for physical backup recommendation"
   },
-  "receiveRequestInboundLiquidity": "การส่งมอบ",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
-  },
   "backupWalletHowToDecideBackupMoreInfo": "เยี่ยมชม กู้คืนข้อมูลเพิ่มเติม.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "physicalBackupTag": "ความเชื่อมั่น (เวลาของคุณ)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
   },
   "retry": "ปรึกษา",
   "@retry": {
@@ -1843,25 +889,13 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "appleICloudProvider": "แอปเปิ้ล iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
-  },
   "backupWalletHowToDecideBackupEncryptedRecommendation": "การเข้ารหัส: ",
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
     "description": "Bold label for encrypted vault recommendation"
   },
-  "logoutButton": "โลโก้",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
   "coreSwapsLnReceiveClaimable": "โค้ดพร้อมที่จะเรียกร้อง.",
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
-  },
-  "pinButtonCreate": "สร้าง PIN",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
   },
   "settingsExchangeSettingsTitle": "การตั้งค่าอัตราแลกเปลี่ยน",
   "@settingsExchangeSettingsTitle": {
@@ -1875,19 +909,6 @@
   "@autoswapMaxBalanceInfoText": {
     "description": "Help text explaining how the max balance threshold works"
   },
-  "sendTypeSend": "ส่ง",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
-  "receiveGenerationFailed": "จัดเรียงสร้าง {type}",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsLnReceiveCanCoop": "สปินจะเสร็จสมบูรณ์.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
@@ -1900,10 +921,6 @@
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
   },
-  "enterBackupKeyManuallyDescription": "ถ้าคุณส่งออกการสํารองข้อมูลของคุณและบันทึกไว้ในตําแหน่งที่แยกโดยตัวคุณเองคุณสามารถป้อนมัน มิฉะนั้นกลับไปที่หน้าจอก่อนหน้านี้.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
   "receiveCopyAddress": "สําเนา",
   "@receiveCopyAddress": {
     "description": "Button to copy address to clipboard"
@@ -1911,10 +928,6 @@
   "receiveSave": "บันทึก",
   "@receiveSave": {
     "description": "Button label for saving receive details"
-  },
-  "mempoolNetworkBitcoinTestnet": "การทดสอบ Bitcoin",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
   },
   "autoswapInfoTitle": "Autoswap ที่ใช้งาน",
   "@autoswapInfoTitle": {
@@ -1928,10 +941,6 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "testBackupPhysicalBackupTag": "ความเชื่อมั่น (เวลาของคุณ)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
   "testBackupTitle": "ทดสอบกระเป๋าสตางค์ของคุณ",
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
@@ -1940,35 +949,9 @@
   "@coreSwapsLnSendFailed": {
     "description": "Status message for failed Lightning send swap"
   },
-  "totalFeesLabel": "ค่าธรรมเนียม",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "sendFrozenCoin": "แช่แข็ง",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "lastBackupTestLabel": "ทดสอบการสํารองข้อมูล: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "การทําธุรกรรม",
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
-  },
-  "receiveBitcoinConfirmationMessage": "การทําธุรกรรม Bitcoin จะใช้เวลาประมาณ.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "connectHardwareWalletJade": "บล็อก",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
   },
   "coreSwapsChainRefundable": "Swap พร้อมคืนเงินแล้ว",
   "@coreSwapsChainRefundable": {
@@ -1978,55 +961,13 @@
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
   },
-  "passwordTooCommonError": "นี่ {pinOrPassword} เหมือนกัน เลือกรายการที่แตกต่างกัน.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "receiveTotalFee": "ค่าธรรมเนียม",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "advancedOptionsTitle": "ตัวเลือกขั้นสูง",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "broadcastSignedTxTo": "ไปที่",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
-  "psbtSignTransaction": "ลงทะเบียน",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "nextButton": "ถัดไป",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "importMnemonicHasBalance": "มีความสมดุล",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
-  "googleAppleCloudRecommendationText": "คุณต้องการให้แน่ใจว่าคุณสูญเสียไฟล์ของคุณแม้ถ้าคุณสูญเสียอุปกรณ์ของคุณ.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
   "closeDialogButton": "ปิด",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "importColdcardError": "การนําเข้าบัตรเย็น",
-  "@importColdcardError": {
-    "description": "Error message"
-  },
-  "customLocationRecommendationText": "คุณมั่นใจคุณไม่สูญเสียไฟล์และมันจะสามารถเข้าถึงได้ถ้าคุณสูญเสียโทรศัพท์ของคุณ.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
   },
   "transactionSwapInfoRefundableTransfer": "Swap นี้จะได้รับการคืนเงินโดยอัตโนมัติภายในไม่กี่วินาที หากไม่สำเร็จ คุณสามารถลองขอคืนเงินด้วยตนเองได้โดยกดปุ่ม\"ลองคืนเงิน Swap อีกครั้ง\"",
   "@transactionSwapInfoRefundableTransfer": {
@@ -2044,10 +985,6 @@
   "@swapInfoBanner": {
     "description": "Info banner on swap amount screen"
   },
-  "takeYourTimeTag": "ใช้เวลาของคุณ",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
   "bip85Title": "BIP85 การกําหนดข้อมูล",
   "@bip85Title": {
     "description": "AppBar title for BIP85 entropy derivation screen"
@@ -2055,10 +992,6 @@
   "sendSwapTimeout": "เวลา",
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
-  },
-  "networkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
   },
   "backupWalletPhysicalBackupDescription": "เขียน 12 คําบนกระดาษ เพื่อให้ปลอดภัยและให้แน่ใจว่าไม่สูญเสียพวกเขา.",
   "@backupWalletPhysicalBackupDescription": {
@@ -2068,18 +1001,6 @@
   "@sendSwapInProgressBitcoin": {
     "description": "Message for Bitcoin swap in progress"
   },
-  "receiveVerifyAddressOnLedger": "ระบุที่อยู่บน Ledger",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "backupSettingsKeyWarningBold": "คําเตือน: ระมัดระวังที่คุณประหยัดเงิน.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "recoverYourWalletTitle": "การกู้คืนกระเป๋าสตางค์ของคุณ",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
-  },
   "settingsAppSettingsTitle": "การตั้งค่า",
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
@@ -2088,10 +1009,6 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "importColdcardMultisigPrompt": "สําหรับกระเป๋าสตางค์จํานวนมาก, การสแกนกระเป๋าสตางค์ของรหัส QR",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
   "passphraseLabel": "บัตร",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
@@ -2099,10 +1016,6 @@
   "transactionSwapDescLnReceiveCompleted": "การสแกนของคุณประสบความสําเร็จ! เงินทุนควรอยู่ในกระเป๋าสตางค์ของคุณ.",
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
-  },
-  "importWatchOnlyZpub": "z",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
   },
   "testBackupNext": "ถัดไป",
   "@testBackupNext": {
@@ -2116,19 +1029,6 @@
   "@transactionSwapInfoClaimableSwap": {
     "description": "Additional info for claimable swaps"
   },
-  "transferFeeLabel": "ค่าธรรมเนียม",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "pinValidationError": "PIN ต้องมีความยาวอย่างน้อย {minLength} หลัก",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "แสดงเมล็ดพันธุ์",
   "@allSeedViewShowSeedsButton": {
     "description": "Button label to show seed phrases"
@@ -2141,10 +1041,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveAwaitingPayment": "รับเงินคืน ...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
-  },
   "onboardingRecover": "การกู้คืน",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
@@ -2152,10 +1048,6 @@
   "receiveQRCode": "รหัส QR",
   "@receiveQRCode": {
     "description": "Section header for QR code display"
-  },
-  "rbfErrorFeeTooLow": "คุณต้องเพิ่มค่าธรรมเนียมภายในอย่างน้อย 1 คืน / Vbyte",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
   },
   "backupWalletTitle": "การสํารองข้อมูลกระเป๋าสตางค์ของคุณ",
   "@backupWalletTitle": {
@@ -2165,25 +1057,9 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "translationWarningDismissButton": "ดู",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
-  "testBackupGoogleDriveSignIn": "คุณจะต้องลงทะเบียนไปยัง Google Drive",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
   "sendTransactionSignedLedger": "การทําธุรกรรมที่ประสบความสําเร็จกับ Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
-  },
-  "testBackupErrorNoMnemonic": "ไม่มีการโหลด",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "confirmButtonLabel": "ยืนยัน",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
   },
   "autoswapMaxFeeInfo": "หากค่าธรรมเนียม Swap รวมสูงกว่าเปอร์เซ็นต์ที่ตั้งไว้ Auto Swap จะถูกบล็อก",
   "@autoswapMaxFeeInfo": {
@@ -2209,10 +1085,6 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingCreateWalletButtonLabel": "สร้างกระเป๋าสตางค์",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
   "coreScreensServerNetworkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
   "@coreScreensServerNetworkFeesLabel": {
     "description": "Label for server network fees field"
@@ -2224,10 +1096,6 @@
   "exchangeAuthLoginFailedOkButton": "ตกลง",
   "@exchangeAuthLoginFailedOkButton": {
     "description": "OK button label in the login failed dialog"
-  },
-  "importQrDeviceSuccess": "กระเป๋าสตางค์",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
   },
   "autoswapEnable": "เปิดใช้งาน Auto Swap",
   "@autoswapEnable": {
@@ -2241,45 +1109,13 @@
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
   },
-  "backupWalletGoogleDriveSignInTitle": "คุณจะต้องลงทะเบียนไปยัง Google Drive",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 นาที",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "testBackupBackupId": "การสํารองข้อมูล:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
   "walletDeletionErrorOngoingSwaps": "คุณไม่สามารถลบกระเป๋าสตางค์อย่างต่อเนื่อง.",
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
-  },
-  "sendReceive": "ลงทะเบียน",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendClearSelection": "เลือก",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "backupWalletVaultProviderQuickEasy": "ง่ายและรวดเร็ว",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "tapWordsInOrderTitle": "แตะคํากู้คืนในคําพูด\nคําสั่งซื้อ",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "receiveUnableToVerifyAddress": "ตรวจสอบที่อยู่: ส่งข้อความหรือข้อมูล",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
-  "exportVaultButton": "การส่งออก",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
   },
   "coreSwapsChainPaid": "กำลังรอการยืนยันการชำระเงินจากผู้ให้บริการ Swap ซึ่งอาจใช้เวลาสักครู่",
   "@coreSwapsChainPaid": {
@@ -2289,23 +1125,9 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
-  "enterPinAgainMessage": "ใส่ {pinOrPassword} ของคุณอีกครั้งเพื่อดำเนินการต่อ",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapAlwaysBlockLabel": "รายงานค่าใช้จ่ายสูง",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "receiveFixedAmount": "จํานวน",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
   },
   "transactionSwapDescChainDefault": "Swap ของคุณกำลังดำเนินการ ขั้นตอนนี้เป็นแบบอัตโนมัติและอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์",
   "@transactionSwapDescChainDefault": {
@@ -2335,65 +1157,29 @@
   "@allSeedViewDeleteWarningTitle": {
     "description": "Title for delete seed warning dialog"
   },
-  "backupSettingsBackupKey": "การสํารองข้อมูล",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
   "addressViewChangeAddressesComingSoon": "เปลี่ยนที่อยู่ทันที",
   "@addressViewChangeAddressesComingSoon": {
     "description": "Empty state message for change addresses feature that is coming soon"
-  },
-  "testBackupErrorInvalidFile": "ไฟล์ไฟล์",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
   },
   "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
-  "pinConfirmHeadline": "ยืนยันเข็มใหม่",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
   "bip85NextHex": "ถัดไป",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  },
-  "physicalBackupStatusLabel": "การสํารองข้อมูลทางกายภาพ",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
   },
   "addressCardBalanceLabel": "สมดุล: ",
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
   },
-  "recoverWalletScreenTitle": "การกู้คืนกระเป๋าสตางค์",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "rbfEstimatedDelivery": "ราคาโดยประมาณ ~ 10 นาที",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
   "sendSwapCancelled": "การยกเลิก",
   "@sendSwapCancelled": {
     "description": "Message when user cancels swap"
   },
-  "backupWalletGoogleDrivePrivacyMessage4": "ไม่ต้องกังวล ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
   "swapTransferCompletedTitle": "Swap เสร็จสมบูรณ์",
   "@swapTransferCompletedTitle": {
     "description": "Title when swap completes successfully"
-  },
-  "hwLedger": "ไฟ LED",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "physicalBackupDescription": "เขียน 12 คําบนกระดาษ เพื่อให้ปลอดภัยและให้แน่ใจว่าไม่สูญเสียพวกเขา.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
   },
   "globalDefaultLiquidWalletLabel": "การชําระเงินทันที",
   "@globalDefaultLiquidWalletLabel": {
@@ -2411,24 +1197,12 @@
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
-  "pinStatusProcessing": "การประมวลผลการประมวลผล",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
   "allSeedViewDeleteWarningMessage": "Deleting เมล็ดเป็นการกระทํา เพียงถ้าคุณมีการสํารองข้อมูลของเมล็ดหรือกระเป๋าสตางค์ที่เกี่ยวข้องกับกระเป๋าสตางค์.",
   "@allSeedViewDeleteWarningMessage": {
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "ประวัติธุรกรรม",
   "exportTransactionsDescription": "ส่งออกธุรกรรมทั้งหมดของกระเป๋าเงิน (Bitcoin, Liquid, Lightning และ swaps) เป็นไฟล์ CSV เลือกกรองตามช่วงวันที่ได้",
-  "autoswapSelectWalletRequired": "เลือกกระเป๋าสตางค์ Bitcoin *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "hwSeedSigner": "เมล็ด",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
   "autoswapBaseBalanceInfoText": "ยอดเงินการชําระเงินทันทีของคุณจะได้รับผลตอบแทนในเป้าหมายนี้หลังจากค่าอัตโนมัติ.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -2436,10 +1210,6 @@
   "autoswapEnableToggleLabel": "เปิดใช้งาน Auto Swap",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
-  },
-  "sendDustAmount": "ปริมาณขนาดเล็กเกินไป (อุตสาหกรรม)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
   },
   "allSeedViewExistingWallets": "โทรศัพท์มือถือ ({count}",
   "@allSeedViewExistingWallets": {
@@ -2463,23 +1233,6 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "connectHardwareWalletLedger": "ไฟ LED",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "rbfFeeRate": "ค่าธรรมเนียม: {rate} นั่ง/Vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "leaveYourPhone": "ออกจากโทรศัพท์และเป็นโทรศัพท์ ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
-  },
   "sendFastFee": "ได้อย่างรวดเร็ว",
   "@sendFastFee": {
     "description": "Highest fee tier"
@@ -2496,42 +1249,17 @@
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "sendScheduleFor": "ตารางสําหรับ {date}",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addressCardUnusedLabel": "ไม่ได้ใช้",
   "@addressCardUnusedLabel": {
     "description": "Label indicating an address has not been used"
-  },
-  "receivePayjoinInProgress": "การจ่ายเงินในความคืบหน้า",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "pinButtonRemove": "ลบรหัสผ่าน",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
   },
   "backupWalletHowToDecide": "วิธีการตัดสินใจ?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
   },
-  "screenshotLabel": "ภาพหน้าจอ",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
-  },
   "receiveLightning": "ฟ้าผ่า",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "sendRecipientAddressOrInvoice": "ที่อยู่อีเมล",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
   },
   "swapProgressPending": "Swap รอดำเนินการ",
   "@swapProgressPending": {
@@ -2540,22 +1268,6 @@
   "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
-  },
-  "loadingBackupFile": "โหลดไฟล์ ...",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
-  "receiveAddressCopied": "ที่อยู่ไปยังคลิปบอร์ด",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "backupSettingsKeyServer": "เซิร์ฟเวอร์ ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "connectHardwareWalletColdcardQ": "รถบัส",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
   },
   "addressCardIndexLabel": "ดัชนี: ",
   "@addressCardIndexLabel": {
@@ -2569,10 +1281,6 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "testBackupCreatedAt": "สร้าง:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
   "transactionStatusPending": "สิ้นสุด",
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
@@ -2581,21 +1289,9 @@
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
-  "importQrDeviceScanning": "การสแกน ...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
   "testBackupConfirm": "ยืนยัน",
   "@testBackupConfirm": {
     "description": "Button text to confirm wallet selection"
-  },
-  "backupWalletChooseVaultLocationTitle": "เลือกสถานที่",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "receiveCopyAddressOnly": "สําเนาหรือรหัสผ่านเท่านั้น",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
   },
   "testBackupLastBackupTest": "ทดสอบการสํารองข้อมูล: {timestamp}",
   "@testBackupLastBackupTest": {
@@ -2618,73 +1314,25 @@
   "@walletButtonReceive": {
     "description": "Button label to receive funds"
   },
-  "replaceByFeeActivatedLabel": "แทนที่การเปิดใช้งาน",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "sendPaymentProcessing": "การชําระเงินจะถูกประมวลผล อาจใช้เวลานาที",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
-  },
-  "receivePayjoinFailQuestion": "ไม่มีเวลาที่จะรอหรือไม่ชําระเงินในผู้รับ?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "importWatchOnlyDerivationPath": "กฎระเบียบ",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
   },
   "sendErrorBroadcastFailed": "ค้นหาการทําธุรกรรม ตรวจสอบเครือข่ายของคุณและลองอีกครั้ง.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
   },
-  "backupWalletHowToDecideVaultModalTitle": "วิธีการตัดสินใจ",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "testBackupEncryptedVaultTag": "ใช้งานง่าย (1 นาที)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testCompletedSuccessTitle": "ทดสอบเสร็จสมบูรณ์!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "addressViewCopyAddress": "สําเนา",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
-  },
-  "pinAuthenticationTitle": "ข้อควรระวัง",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
   },
   "receiveVerifyAddressLedger": "ระบุที่อยู่บน Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
   },
-  "howToDecideButton": "วิธีการตัดสินใจ?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
-  },
-  "testBackupFetchingFromDevice": "การตัดจากอุปกรณ์ของคุณ.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "backupWalletInstructionNoDigitalCopies": "อย่าทําสําเนาดิจิตอลของการสํารองข้อมูลของคุณ เขียนลงในกระดาษหรือกระดาษในโลหะ.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
   "replaceByFeeFastestDescription": "ราคาโดยประมาณ ~ 10 นาที",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "backupKeyHint": "รหัส8b7b12daf0670f9b8b2",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
   },
   "transactionSwapInfoChainDelay": "Swap ออนเชนอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์ เนื่องจากเวลาในการยืนยันของบล็อกเชน",
   "@transactionSwapInfoChainDelay": {
@@ -2706,10 +1354,6 @@
   "@autoswapRecipientWalletPlaceholderRequired": {
     "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
   },
-  "coreScreensConfirmSend": "ยืนยัน",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
-  },
   "transactionDetailLabelSwapStatus": "สถานะ",
   "@transactionDetailLabelSwapStatus": {
     "description": "Label for swap status"
@@ -2721,10 +1365,6 @@
   "amountLabel": "จํานวน",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "psbtInstructions": "คําแนะนํา",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
   },
   "swapProgressCompletedMessage": "ว้าว คุณรอจนเสร็จ! Swap เสร็จสมบูรณ์เรียบร้อยแล้ว",
   "@swapProgressCompletedMessage": {
@@ -2742,24 +1382,6 @@
   "@autoswapRecipientWalletPlaceholder": {
     "description": "Dropdown placeholder text when no wallet is selected"
   },
-  "enterYourBackupPinTitle": "ใส่ {pinOrPassword} สำรองของคุณ",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "backupSettingsExporting": "ส่งออก ...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
-  "receiveDetails": "รายละเอียด",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
   "sendCustomFee": "ค่าธรรมเนียมที่กําหนดเอง",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -2767,22 +1389,6 @@
   "sendAmount": "จํานวน",
   "@sendAmount": {
     "description": "Label for the transaction amount"
-  },
-  "swapErrorInsufficientFunds": "ไม่สามารถสร้างการทําธุรกรรม เช่นเดียวกับค่าใช้จ่ายไม่เพียงพอต่อค่าธรรมเนียมและจํานวนเงิน.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
-  "receiveNoteLabel": "หมายเหตุ",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
-  },
-  "recoverViaCloudDescription": "การกู้คืนการสํารองข้อมูลของคุณผ่านทางระบบคลาวด์ของคุณ.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "receiveInvoiceExpired": "วันหมดอายุ",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
   },
   "autoswapMinimumThresholdErrorSats": "เกณฑ์ขั้นต่ําคือ {amount} เบาะ",
   "@autoswapMinimumThresholdErrorSats": {
@@ -2797,21 +1403,9 @@
   "@coreSwapsLnReceiveRefundable": {
     "description": "Status message for refundable Lightning receive swap"
   },
-  "pasteInputDefaultHint": "วางการชําระเงินหรือใบแจ้งหนี้",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
-  },
-  "encryptedVaultRecommendationText": "คุณไม่ต้องกังวลและคุณต้องเรียนรู้เกี่ยวกับการดําเนินงานความปลอดภัย.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
   "appStartupContactSupportButton": "ติดต่อ",
   "@appStartupContactSupportButton": {
     "description": "Button label to contact support when app startup fails"
-  },
-  "howToDecideVaultLocationText1": "ผู้ให้บริการคลาวด์เช่น Google หรือ Apple ไม่ได้รับการเข้าถึง Bitcoin ของคุณเนื่องจากรหัสผ่านที่แข็งแกร่งเกินไป พวกเขาสามารถเข้าถึง Bitcoin ของคุณในเหตุการณ์ที่เป็นไปไม่ได้กับเซิร์ฟเวอร์ (บริการออนไลน์ซึ่งร้านค้ารหัสผ่าน) หากเซิร์ฟเวอร์นี้ได้รับสับ, Bitcoin ของคุณอาจมีความเสี่ยงกับ Google หรือ Apple.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
   },
   "receiveFeeExplanation": "ค่าธรรมเนียมนี้จะถูกหักจากจํานวนเงิน",
   "@receiveFeeExplanation": {
@@ -2829,29 +1423,9 @@
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
   },
-  "backupButton": "การสํารองข้อมูล",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
   "sendErrorConfirmationFailed": "การยืนยัน",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "notTestedStatus": "ไม่ทดสอบ",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "backupBestPracticesTitle": "การสํารองข้อมูลที่ดีที่สุด",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google ไดรฟ์",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "swapContinue": "อ่านต่อ",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "transactionDetailLabelTransferFees": "ค่าธรรมเนียม Swap",
   "@transactionDetailLabelTransferFees": {
@@ -2861,14 +1435,6 @@
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "googleDrivePrivacyMessage": "Google ขอให้คุณแบ่งปันข้อมูลส่วนบุคคลกับแอปนี้.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
-  "errorGenericTitle": "Oops! สิ่งที่ไม่ผิด",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
   "receiveSwapID": "รหัส",
   "@receiveSwapID": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -2876,14 +1442,6 @@
   "backupWalletHowToDecideBackupModalTitle": "วิธีการตัดสินใจ",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
-  },
-  "backupSettingsLabel": "กระเป๋าสตางค์",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
-  "coreSwapsActionClose": "ปิด",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
   },
   "autoswapMaximumFeeError": "เกณฑ์ค่าธรรมเนียมสูงสุดคือ {threshold}%",
   "@autoswapMaximumFeeError": {
@@ -2894,10 +1452,6 @@
       }
     }
   },
-  "swapValidationEnterAmount": "กรุณาใส่จํานวนเงิน",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
   "exchangeLoginButton": "เข้าสู่ระบบ",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
@@ -2906,21 +1460,9 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "coreScreensLogsTitle": "เข้าสู่ระบบ",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "testBackupErrorWalletMismatch": "การสํารองข้อมูลไม่ได้ตรงกับกระเป๋าสตางค์ที่มีอยู่",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
   "sendInvoicePaid": "พิธีการศุลกากร",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
-  },
-  "autoswapRecipientWalletInfo": "เลือกกระเป๋าสตางค์ Bitcoin จะโอนเงิน (ต้องการ)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
   },
   "swapContinueButton": "อ่านต่อ",
   "@swapContinueButton": {
@@ -2929,14 +1471,6 @@
   "sendSignWithLedger": "ลงชื่อเข้าใช้",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "pinSecurityTitle": "ความปลอดภัย",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "swapValidationPositiveAmount": "ใส่จํานวนบวก",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
   },
   "addressLabel": "ที่อยู่: ",
   "@addressLabel": {
@@ -2951,20 +1485,6 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "การทดสอบการสํารองข้อมูลล่าสุด: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "whatIsWordNumberPrompt": "คำที่ {number} คืออะไร?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "backupKeyWarningMessage": "คําเตือน: ระมัดระวังที่คุณประหยัดเงิน.",
   "@backupKeyWarningMessage": {
     "description": "Warning message about backup key storage"
@@ -2972,14 +1492,6 @@
   "exchangeAuthErrorMessage": "ข้อผิดพลาดเกิดขึ้นโปรดลองบล็อกในอีกครั้ง.",
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "ออกจากโทรศัพท์และเป็นโทรศัพท์ ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "logSettingsErrorLoadingMessage": "บันทึกข้อผิดพลาด: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
   },
   "swapMaxButton": "แม็กซ์",
   "@swapMaxButton": {
@@ -2989,164 +1501,50 @@
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
   },
-  "backupKeyTitle": "การสํารองข้อมูล",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
   "sendSlowPaymentWarning": "คําเตือน",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
-  },
-  "quickAndEasyTag": "ง่ายและรวดเร็ว",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
   },
   "sendErrorAmountBelowSwapLimits": "ปริมาณด้านล่าง",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
   },
-  "autoswapDefaultWalletLabel": "โทรศัพท์มือถือ",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapRecipientWallet": "สั่งขั้นต่ํา",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "pickPasswordOrPinButton": "เลือก {pinOrPassword}",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "autoswapWarningSettingsLink": "ใช้การตั้งค่าอัตโนมัติ",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
-  },
-  "backupSettingsKeyWarningExample": "ตัวอย่างเช่นถ้าคุณใช้ Google Drive สําหรับไฟล์การสํารองข้อมูลของคุณไม่ได้ใช้ Google Drive สําหรับการสํารองข้อมูลของคุณ.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
-  "testBackupEncryptedVaultDescription": "สํารองข้อมูลด้วยการเข้ารหัสที่แข็งแกร่งโดยใช้ระบบคลาวด์ของคุณ.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
   },
   "addressViewChangeType": "เปลี่ยนการเปลี่ยนแปลง",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "confirmLogoutTitle": "ยืนยันโลโก้",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
-  },
   "swapTransferCompletedMessage": "ว้าว คุณรอจนเสร็จ! Swap เสร็จสมบูรณ์เรียบร้อยแล้ว",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
   },
-  "encryptedVaultTag": "ใช้งานง่าย (1 นาที)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "ไม่ต้องกังวล ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
   "sendCoinControl": "บันทึก",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "navigationTabWallet": "กระเป๋าสตางค์",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
-  "howToDecideBackupTitle": "วิธีการตัดสินใจ",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
-  },
-  "savingToDevice": "ประหยัดพลังงานของคุณ.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
   },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "bip85NoDefaultWalletError": "ไม่พบกระเป๋าสตางค์ Bitcoin เริ่มต้น โปรดตั้งค่ากระเป๋าสตางค์เริ่มต้นแล้วลองอีกครั้ง",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "pinStatusSettingUpDescription": "การตั้งค่ารหัส PIN ของคุณ",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
-  },
-  "enterYourPinTitle": "ใส่ {pinOrPassword} ของคุณ",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapFromLabel": "จาก",
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
-  },
-  "rbfOriginalTransaction": "ธุรกรรมทั่วไป",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "sendSelectCoins": "เลือกเหรียญ",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "enterBackupKeyManuallyButton": "ใส่การสํารองข้อมูลด้วยตนเอง >>",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
   },
   "allSeedViewLoadingMessage": "นี้อาจใช้ในขณะที่โหลดถ้าคุณมีเมล็ดจํานวนมากบนอุปกรณ์นี้.",
   "@allSeedViewLoadingMessage": {
     "description": "Loading message shown while fetching seeds"
   },
-  "backupWalletLastKnownEncryptedVault": "การเข้ารหัส วิดีโอ: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
-  },
   "sendAdvancedOptions": "ตัวเลือกขั้นสูง",
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "usePasswordInsteadButton": "ใช้ {pinOrPassword}",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "coreSwapsLnSendFailedRefunding": "เงินคืนจะคืนเงิน.",
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
-  },
-  "backupWalletVaultProviderAppleICloud": "แอปเปิ้ล iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "swapValidationMinimumAmount": "จำนวนขั้นต่ำคือ {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "testBackupDoNotShare": "อย่าส่งได้",
   "@testBackupDoNotShare": {
@@ -3168,45 +1566,9 @@
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
   },
-  "backupWalletBestPracticesTitle": "การสํารองข้อมูลที่ดีที่สุด",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "memorizePasswordWarning": "คุณต้องจำ {pinOrPassword} นี้ให้ได้เพื่อกู้คืนการเข้าถึงกระเป๋าสตางค์ของคุณ ต้องมีความยาวอย่างน้อย 6 หลัก หากคุณลืม {pinOrPassword} นี้ คุณจะไม่สามารถกู้คืนข้อมูลสำรองของคุณได้",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Google หรือ Google แอปเปิ้ล: ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
-  },
-  "testWalletTitle": "ทดสอบ {walletName}",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
-  "backupWalletSuccessTestButton": "ทดสอบการสํารองข้อมูล",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "replaceByFeeErrorFeeRateTooLow": "คุณต้องเพิ่มค่าธรรมเนียมภายในอย่างน้อย 1 คืน / Vbyte",
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
-  },
-  "receiveNoTimeToWait": "ไม่มีเวลาที่จะรอหรือไม่ชําระเงินในผู้รับ?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "allSeedViewNoSeedsFound": "ไม่มีเมล็ด.",
   "@allSeedViewNoSeedsFound": {
@@ -3216,21 +1578,9 @@
   "@swapProgressRefundMessage": {
     "description": "Refund in progress message"
   },
-  "decryptVaultButton": "ถอดรหัส",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
   "testBackupStoreItSafe": "ร้านค้าออนไลน์.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
-  },
-  "enterBackupKeyLabel": "ใส่การสํารองข้อมูล",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
-  },
-  "securityWarningTitle": "คําเตือน",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
   },
   "never": "ไม่ต้องกังวล ",
   "@never": {
@@ -3244,14 +1594,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsEnableProxy": "เปิดใช้งาน TorSP",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "recoveryPhraseTitle": "เขียนวลีของคุณ\nการแก้ไขที่ถูกต้อง",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
   },
   "addressViewReceiveType": "ลงทะเบียน",
   "@addressViewReceiveType": {
@@ -3282,14 +1624,6 @@
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
   },
-  "sendBuildingTransaction": "การทําธุรกรรม.",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "pickPasswordInsteadButton": "เลือกรหัสผ่าน",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
   "coreScreensSendNetworkFeeLabel": "ค่าธรรมเนียมเครือข่าย",
   "@coreScreensSendNetworkFeeLabel": {
     "description": "Label for send network fee field"
@@ -3302,30 +1636,9 @@
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
   },
-  "importMnemonicTransactions": "{count} การทําธุรกรรม",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "แทนที่ค่าธรรมเนียม",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
   "settingsSuperuserModeUnlockedMessage": "โหมดผู้ใช้ปลดล็อค!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
-  },
-  "pickPinInsteadButton": "เลือก PIN",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
-  },
-  "backupWalletVaultProviderCustomLocation": "สถานที่ที่กําหนดเอง",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
   },
   "transactionListOngoingTransfersDescription": "Swap เหล่านี้กำลังดำเนินการอยู่ เงินของคุณปลอดภัยและจะพร้อมใช้งานเมื่อ Swap เสร็จสมบูรณ์",
   "@transactionListOngoingTransfersDescription": {
@@ -3335,55 +1648,13 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "importMnemonicBalance": "สมดุล: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "ชื่อ",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "receiveAddLabel": "เพิ่มฉลาก",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
-  "receiveInvoiceExpiry": "วันหมดอายุใน {time}",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "แชร์กับ Bull Bitcoin.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
   "transactionStatusTransferExpired": "Swap หมดอายุ",
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "ไม่มีการสํารองข้อมูล, ถ้าคุณสูญเสียหรือทําลายโทรศัพท์ของคุณ, หรือถ้าคุณถอนการติดตั้ง App Bitcoin, Bitcoins, Bitcoin ของคุณจะหายไปตลอดไป.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
   "coreSwapsLnReceiveCompleted": "รหัสเสร็จสิ้น.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
-  },
-  "backupWalletErrorGoogleDriveSave": "ค้นหา Google ไดรฟ์",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "การทําธุรกรรม Bitcoin จะใช้เวลาประมาณ.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
   },
   "addressViewChangeAddressesDescription": "แสดงกระเป๋า การเปลี่ยนแปลง",
   "@addressViewChangeAddressesDescription": {
@@ -3397,17 +1668,9 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "recoverButton": "การกู้คืน",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
-  },
   "transactionNetworkLiquid": "ของเหลว",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "sendSigningTransaction": "ลงทะเบียน.",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
   },
   "coreSwapsStatusCompleted": "สมบูรณ์",
   "@coreSwapsStatusCompleted": {
@@ -3417,21 +1680,9 @@
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
   },
-  "pinButtonConfirm": "ยืนยัน",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
   "coreWalletTransactionStatusConfirmed": "ยืนยัน",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "autoswapInfoDismissButton": "มันไม่ได้แสดงอีกครั้ง",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "importMnemonicImporting": "การนําเข้า ...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "คุณไม่ต้องกังวลและคุณต้องเรียนรู้เกี่ยวกับการดําเนินงานความปลอดภัย.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {
@@ -3444,22 +1695,6 @@
   "autoswapMaxFeeInfoText": "หากค่าธรรมเนียม Swap รวมสูงกว่าเปอร์เซ็นต์ที่ตั้งไว้ Auto Swap จะถูกบล็อก",
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
-  },
-  "backupWalletSuccessDescription": "ตอนนี้ให้การทดสอบการสํารองข้อมูลของคุณเพื่อให้แน่ใจว่าทุกอย่างจะทําอย่างถูกต้อง.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "rbfBroadcast": "ออกอากาศ",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "sendEstimatedDeliveryFewHours": "ชั่วโมง",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "importWatchOnlyScriptType": "ประเภท",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
   },
   "transactionStatusSwapFailed": "ปฏิทิน",
   "@transactionStatusSwapFailed": {
@@ -3481,17 +1716,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "backupWalletInstructionLoseBackup": "หากคุณสูญเสีย 12 คําสํารองข้อมูลของคุณ, คุณจะไม่สามารถกู้คืนการเข้าถึง Bitcoin.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
   "swapTransferPendingTitle": "Swap รอดำเนินการ",
   "@swapTransferPendingTitle": {
     "description": "Title during pending swap status"
-  },
-  "mempoolCustomServerSaveSuccess": "เซิร์ฟเวอร์ที่กําหนดเองบันทึก",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
   },
   "sendErrorBalanceTooLowForMinimum": "สมดุลต่ําสําหรับจํานวนเงินขั้นต่ํา",
   "@sendErrorBalanceTooLowForMinimum": {
@@ -3500,14 +1727,6 @@
   "testBackupSuccessMessage": "คุณสามารถกู้คืนการเข้าถึงกระเป๋าสตางค์ Bitcoin",
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
-  },
-  "mempoolCustomServerDelete": "ลบ",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "importColdcardImporting": "การนําเข้ากระเป๋าสตางค์เย็น ...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
   },
   "coreScreensPageNotFound": "หน้า",
   "@coreScreensPageNotFound": {
@@ -3520,18 +1739,6 @@
   "autoswapSaveButton": "บันทึก",
   "@autoswapSaveButton": {
     "description": "Save button label at bottom of settings sheet"
-  },
-  "encryptedVaultStatusLabel": "การเข้ารหัส",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "sendConfirmSend": "ยืนยัน",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
-  },
-  "sendDeviceConnected": "อุปกรณ์เชื่อมต่อ",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
   },
   "swapErrorAmountAboveMaximum": "จํานวนจํานวนเงินสูงสุด: {max} นั่ง",
   "@swapErrorAmountAboveMaximum": {
@@ -3550,22 +1757,9 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "testBackupLastKnownVault": "ห้องนิรภัยเข้ารหัสล่าสุดที่รู้จัก: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "บันทึกในความคืบหน้า ใบแจ้งหนี้จะชําระเงินในไม่กี่วินาที.",
   "@sendSwapInProgressInvoice": {
     "description": "Message for Liquid swap in progress"
-  },
-  "backupWalletSavingToDeviceTitle": "ประหยัดพลังงานของคุณ.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
   },
   "coreSwapsLnSendClaimable": "โค้ดพร้อมที่จะเรียกร้อง.",
   "@coreSwapsLnSendClaimable": {
@@ -3583,21 +1777,9 @@
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
   },
-  "googleDriveSignInMessage": "คุณจะต้องลงทะเบียนไปยัง Google Drive",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
-  "importMnemonicSelectType": "เลือกกระเป๋าสําหรับนําเข้า",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
   "swapTransferAmount": "จำนวนเงินที่Swap",
   "@swapTransferAmount": {
     "description": "Label for amount input field"
-  },
-  "feePriorityLabel": "ค่าธรรมเนียม",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
   },
   "coreScreensToLabel": "ไปที่",
   "@coreScreensToLabel": {
@@ -3607,47 +1789,6 @@
   "@backupSettingsTestBackup": {
     "description": "Button text to test existing backup"
   },
-  "coreSwapsActionRefund": "การคืนเงิน",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
-  },
-  "viewLogsLabel": "ดูบันทึก",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
-  "sendSwapTimeEstimate": "Estimated time: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "แจ็ค",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "coreSwapsActionClaim": "การเรียกร้อง",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "testBackupEnterKeyManually": "ใส่การสํารองข้อมูลด้วยตนเอง >>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "allWordsSelectedMessage": "คุณเลือกคําพูดทั้งหมด",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "testBackupErrorSelectAllWords": "เลือกคําพูดทั้งหมด",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
-  "sendScanBitcoinQRCode": "การสแกน Bitcoin หรือ QR.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "toLabel": "ไปที่",
   "@toLabel": {
     "description": "Label for destination address in transaction details"
@@ -3655,10 +1796,6 @@
   "sendConfirm": "ยืนยัน",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendInsufficientFunds": "จํานวนเงินไม่เพียงพอ",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
   },
   "sendSuccessfullySent": "ประสบความสําเร็จ",
   "@sendSuccessfullySent": {
@@ -3676,14 +1813,6 @@
   "@sellInteracTransfer": {
     "description": "Option for Interac payment (Canada)"
   },
-  "createdAtLabel": "สร้าง:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "pinConfirmMismatchError": "PINs ไม่จับคู่",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
   "autoswapMinimumThresholdErrorBtc": "เกณฑ์ขั้นต่ําคือ {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "description": "Validation error shown when amount threshold is below minimum (BTC display)",
@@ -3693,17 +1822,9 @@
       }
     }
   },
-  "receiveLiquidNetwork": "ของเหลว",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "autoswapSettingsTitle": "การตั้งค่า Auto Swap",
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
-  },
-  "receiveConfirmedInFewSeconds": "มันจะได้รับการยืนยันในไม่กี่วินาที",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
   },
   "transactionDetailLabelSwapId": "รหัส",
   "@transactionDetailLabelSwapId": {
@@ -3713,58 +1834,21 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "sendHardwareWallet": "ฮาร์ดแวร์",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendUserRejected": "ผู้ใช้ปฏิเสธอุปกรณ์",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
   "swapSubtractFeesLabel": "ค่าธรรมเนียม",
   "@swapSubtractFeesLabel": {
     "description": "Label when receive exact amount toggle is off"
-  },
-  "receiveNetworkUnavailable": "{network} สามารถใช้งานได้",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
   },
   "backupWalletPhysicalBackupTitle": "การสํารองข้อมูลทางกายภาพ",
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "psbtImDone": "ฉันทํา",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "backupSettingsRevealing": "เปิดเผย ...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
-  },
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
-  },
-  "addressViewTitle": "รายละเอียด",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "sendDeviceDisconnected": "อุปกรณ์ป้องกัน",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
-  "autoswapRecipientWalletDefaultLabel": "โทรศัพท์มือถือ",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
   },
   "transactionSwapDescLnReceiveClaimable": "การทําธุรกรรมของโซ่ได้รับการยืนยัน เราอ้างว่าเงินทุนเพื่อเสร็จสมบูรณ์.",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -3774,25 +1858,9 @@
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
   },
-  "broadcastSignedTxBroadcasting": "ออกอากาศ ...",
   "broadcastSignedTxBroadcastError": "เราไม่สามารถเผยแพร่ธุรกรรมของคุณได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
   "broadcastSignedTxErrorInvalidTransaction": "นี่ดูเหมือนจะไม่ใช่ธุรกรรมที่ลงนามแล้วที่ถูกต้อง กรุณาตรวจสอบว่าคุณวาง PSBT หรือธุรกรรมครบถ้วนแล้ว",
   "broadcastSignedTxErrorInvalidPushTx": "เราไม่สามารถอ่านธุรกรรมจากแท็กนี้ได้ กรุณาสแกนอีกครั้ง",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
-  "chooseVaultLocationTitle": "เลือกสถานที่",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
-  },
-  "testBackupEncryptedVaultTitle": "การเข้ารหัส",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "encryptedVaultDescription": "สํารองข้อมูลด้วยการเข้ารหัสที่แข็งแกร่งโดยใช้ระบบคลาวด์ของคุณ.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
   "swapAmountLabel": "จํานวน",
   "@swapAmountLabel": {
     "description": "Label for amount input section"
@@ -3806,10 +1874,6 @@
       }
     }
   },
-  "importColdcardScanPrompt": "การสแกนรหัส QR จากโทรศัพท์ของคุณเย็น",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
   "backupSettingsEncryptedVault": "การเข้ารหัส",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
@@ -3822,53 +1886,13 @@
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
   },
-  "testBackupPhysicalBackupTitle": "การสํารองข้อมูลทางกายภาพ",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "comingSoonDefaultMessage": "คุณลักษณะนี้เป็นหนึ่งในการพัฒนาและจะได้รับได้ทันที.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "enterBackupKeyManuallyTitle": "ใส่การสํารองข้อมูลคีย์ด้วยตนเอง",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
   "backupSettingsStartBackup": "เริ่มต้นการสํารองข้อมูล",
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "sendReceiveAmount": "จํานวนเงิน",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "willNot": "อย่าไม่ได้ ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
-  "pinManageDescription": "การจัดการลายนิ้วมือของคุณ",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "mempoolNetworkLiquidTestnet": "การทดสอบของเหลว",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
   "autoswapMaxBalanceLabel": "แม็กซ์ ยอดคงเหลือทันที",
   "@autoswapMaxBalanceLabel": {
     "description": "Label for amount threshold input field"
-  },
-  "satsBitcoinUnitSettingsLabel": "ชุดแสดงผลในเบาะ",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "customLocationRecommendation": "สถานที่ที่กําหนดเอง: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
-  },
-  "receiveDescription": "ลักษณะ (อุปกรณ์เสริม)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
   },
   "amountRequestedLabel": "ปริมาณ: {amount}",
   "@amountRequestedLabel": {
@@ -3883,17 +1907,9 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "autoswapSelectWallet": "เลือกกระเป๋าสตางค์ Bitcoin",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
   "autoswapRecipientWalletRequired": "*",
   "@autoswapRecipientWalletRequired": {
     "description": "Required field indicator asterisk"
-  },
-  "importWatchOnlyCancel": "ยกเลิก",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
   },
   "exchangeSettingsSecuritySettingsTitle": "การตั้งค่าความปลอดภัย",
   "@exchangeSettingsSecuritySettingsTitle": {
@@ -3902,10 +1918,6 @@
   "appInitErrorTitle": "แอปเริ่มต้นล้มเหลว",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "เกิดข้อผิดพลาดระหว่างการเริ่มต้น กรุณาเริ่มต้นแอปใหม่ หากปัญหายังคงมีอยู่ โปรดแชร์บันทึกของคุณและติดต่อฝ่ายสนับสนุน",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "แชร์บันทึก",
   "@appInitErrorShareLogsButton": {
@@ -3934,30 +1946,6 @@
   "getStartedButton": "เริ่มต้น",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "สว่าง",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "มืด",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "ระบบ",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "ฉันมีส่วนร่วม",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "ฉันไม่มีส่วนร่วม",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "บันทึกทั่วไป",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "ใช้ข้อมูลสำรองของคุณ",
   "@appInitErrorHasBackupTitle": {
@@ -3990,7 +1978,6 @@
   "coreScreensUnknown": "ไม่ทราบ",
   "coreScreensFetchFailed": "ไม่สามารถดึงธุรกรรม {txid} จาก Electrum",
   "coreScreensInputResolutionFailed": "ไม่พบอินพุต: เอาต์พุต {vout} ของ {parentTxId} ไม่มีอยู่",
-  "coreScreensParseFailed": "วิเคราะห์ธุรกรรมล้มเหลว: {message}",
   "coreScreensNoServersAvailable": "ไม่มีเซิร์ฟเวอร์ Electrum ที่ใช้ได้",
   "addressViewerTitle": "ที่อยู่",
   "viewerTapToCopy": "แตะเพื่อคัดลอก",
@@ -4004,20 +1991,14 @@
   "autoswapTargetBalanceLabel": "ยอดคงเหลือกระเป๋าเงินทันทีเป้าหมาย",
   "autoswapMaximumBalanceLabel": "ยอดคงเหลือกระเป๋าเงินทันทีสูงสุด",
   "appStartupContactSupportMessage": "ติดต่อฝ่ายสนับสนุนที่ app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox รองรับเฉพาะบน Android เท่านั้น",
   "bitcoinPriceExchangeRateUnavailable": "ไม่สามารถดึงข้อมูลอัตราแลกเปลี่ยนได้ โปรดลองอีกครั้งในภายหลัง",
   "sendEstimatedDeliveryHours": "ชั่วโมง",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
   },
-  "coreScreensUnexpectedError": "ข้อผิดพลาดที่ไม่คาดคิด: {message}",
   "walletButtonCoins": "จัดการเหรียญ",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "ซิงค์",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{เลือกแล้ว 1} other{เลือกแล้ว {count}}}",
   "@coinsSelectedCount": {
@@ -4033,24 +2014,18 @@
   "logsExportFailedMessage": "ส่งออกบันทึกไม่สำเร็จ",
   "mempoolServerStatusUnknown": "ไม่ทราบ",
   "receiveLiquidRiskDisclosureLabel": "การชำระเงินจะถูกแปลงเป็น Liquid L-BTC (ไม่ใช่ BTC) เรียนรู้เพิ่มเติม",
-  "walletLiquidRiskDisclosureLabel": "เงินจำนวนนี้เป็น Liquid L-BTC (ไม่ใช่ BTC) เรียนรู้เพิ่มเติม",
   "liquidRiskDisclosureSemanticLabel": "เปิดคำชี้แจงความเสี่ยงของ Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "คำชี้แจงความเสี่ยงของ Liquid Bitcoin สำหรับกระเป๋า Instant Payments",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
   "autoswapActiveCardTitle": "Autoswap กำลังทำงานอยู่",
-  "autoswapWarningExplanationBold": "โดยอัตโนมัติ",
   "autoswapInfoConsentMessage": "ขณะนี้ Autoswap เปิดใช้งานอยู่ แต่จะยังไม่ทำงานจนกว่าคุณจะยินยอม คุณต้องการเปิดใช้งานต่อไปหรือไม่?",
   "deleteLogsTitle": "ลบบันทึก",
   "logsDeletedMessage": "ลบบันทึกแล้ว",
   "sendSelfTransfer": "โอนให้ตัวเอง",
-  "sendCoordinatingPayjoinTransaction": "กำลังประสานงานธุรกรรม Payjoin",
   "sendErrorInvoiceExpired": "ใบแจ้งหนี้นี้หมดอายุแล้ว กรุณาขอใบแจ้งหนี้ใหม่จากผู้รับ",
   "sendErrorAmountBelowSwapLimitsBitcoin": "ลองพิจารณาเติมเงินเข้า Instant Payments เพื่อทำการชำระเงินจำนวนน้อยลง",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "แตะ Coldcard ของคุณเพื่อรับธุรกรรมที่เซ็นแล้วผ่าน NFC",
-  "priceFailedToLoad": "โหลดราคาไม่สำเร็จ",
-  "statusScreenTryAgain": "ลองใหม่อีกครั้ง",
-  "statusScreenContinue": "อ่านต่อ",
   "viewerAddressTab": "ที่อยู่",
   "viewerPaymentUriTab": "Payment URI",
   "transactionSwapOpenWithin24h": "เปิดแอปภายใน 24 ชั่วโมงเพื่อทำ Swap ของคุณให้เสร็จสมบูรณ์",
@@ -4058,8 +2033,6 @@
   "recipientsTypeInteracEmail": "โอนเงินผ่านอีเมล",
   "recipientsTypeBillPayment": "ชำระบิล",
   "recipientsTypeBankTransfer": "โอนเงินผ่านธนาคาร",
-  "mempoolErrorUnexpected": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
-  "mempoolErrorUpdateSettingsFailed": "อัปเดตการตั้งค่าไม่สำเร็จ: {error}",
   "sendErrorInsufficientBalanceFrozenHint": "ยอดคงเหลือที่ใช้ได้ไม่เพียงพอ — {amount} ถูกแช่แข็งไว้ ปลดการแช่แข็งเหรียญใน \"จัดการเหรียญ\" เพื่อใช้งาน",
   "consolidationDone": "เสร็จสิ้น",
   "consolidationFailedBody": "เกิดข้อผิดพลาดที่ไม่คาดคิด เงินของคุณปลอดภัย: ไม่มีการเผยแพร่ธุรกรรมใด ๆ โปรดลองอีกครั้ง",
@@ -4111,7 +2084,6 @@
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "recipientsTypeConfidentialSepaDescription": "รายการถอนเงินจะแสดงเป็นการโอนให้ตัวเองโดยใช้ชื่อบัญชีของคุณ",
   "sellPayoutBalance": "เพิ่มไปยังยอดคงเหลือในบัญชีของฉัน",
-  "sellPayoutTitle": "เลือกผู้รับเงิน",
   "coreScreensOutputsExceedInputs": "เอาต์พุตมากกว่าอินพุต: ธุรกรรมนี้ไม่ถูกต้องและเครือข่ายจะปฏิเสธ",
   "swapUnderReviewTitle": "Swap อยู่ระหว่างการตรวจสอบ",
   "swapUnderReviewDescription": "Swap นี้ต้องได้รับการตรวจสอบด้วยตนเอง โปรดติดต่อฝ่ายสนับสนุนเพื่อขอความช่วยเหลือ หากคุณยังไม่มีบัญชีฝ่ายสนับสนุน เพียงสร้างบัญชีขึ้นมา โดยไม่จำเป็นต้องทำ KYC",
@@ -4123,7 +2095,6 @@
   "settingsDarkModeTitle": "โหมดมืด",
   "torSettingsExternalProxyUnavailableDescription": "Bull ไม่สามารถเชื่อมต่อกับพร็อกซี SOCKS5 ที่ตั้งค่าไว้ได้",
   "backgroundTasksTitle": "งานเบื้องหลัง",
-  "blockedInSystemSettings": "ถูกบล็อกในการตั้งค่าระบบ",
   "notificationsTitle": "การแจ้งเตือน",
   "openSystemSettings": "เปิดการตั้งค่าระบบ",
   "sendErrorInvoiceExpiryTooShort": "ใบแจ้งหนี้นี้จะหมดอายุเร็วเกินไป โปรดขอใบแจ้งหนี้ใหม่จากผู้รับ",

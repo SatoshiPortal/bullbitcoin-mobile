@@ -1,24 +1,7 @@
 {
   "@@locale": "fi",
-  "translationWarningDismissButton": "Selvä",
-  "durationSeconds": "{seconds} sekuntia",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "onboardingScreenTitle": "Tervetuloa",
-  "onboardingCreateWalletButtonLabel": "Luo lompakko",
-  "onboardingRecoverWalletButtonLabel": "Palauta lompakko",
   "settingsScreenTitle": "Asetukset",
-  "testnetModeSettingsLabel": "Testnet-tila",
-  "satsBitcoinUnitSettingsLabel": "Aseta määräyksikkö sat",
-  "languageSettingsLabel": "Kieli",
-  "backupSettingsLabel": "Lompakon varmuuskopio",
   "fiatCurrencySettingsLabel": "Fiat-valuutta",
-  "languageSettingsScreenTitle": "Kieli",
   "settingsExchangeSettingsTitle": "Pörssin asetukset",
   "settingsCurrencyTitle": "Valuutta",
   "settingsAppSettingsTitle": "Sovellusasetukset",
@@ -27,16 +10,7 @@
   "settingsSuperuserModeUnlockedMessage": "Superkäyttäjätila avattu!",
   "addressViewAddressesTitle": "Osoitteet",
   "walletDetailsWalletFingerprintLabel": "Lompakon sormenjälki",
-  "mempoolSettingsDescription": "Määritä mukautettuja mempool-palvelimia eri verkoille. Jokainen verkko voi käyttää omaa palvelintaan lohkoselainta ja maksuarviointia varten.",
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "mempoolCustomServerDelete": "Delete",
-  "mempoolCustomServerUrl": "Server URL",
-  "mempoolCustomServerSaveSuccess": "Mukautettu palvelin tallennettu onnistuneesti",
   "logSettingsLogsTitle": "Lokitiedot",
-  "logSettingsErrorLoadingMessage": "Virhe lokitietojen latauksessa: ",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
   "exchangeSettingsSecuritySettingsTitle": "Turva-asetukset",
   "exchangeAccountInfoLoadErrorMessage": "Tilin tietoja ei voitu ladata",
@@ -52,12 +26,9 @@
   "onboardingRecover": "Palauta",
   "onboardingBullBitcoin": "Bull Bitcoin",
   "sendTitle": "Lähetä",
-  "sendRecipientAddressOrInvoice": "Vastaanottajan osoite tai lasku",
   "sendPasteAddressOrInvoice": "Liitä maksun osoite tai lasku",
   "sendContinue": "Jatka",
   "sendSelectNetworkFee": "Valitse verkkokulujen taso",
-  "sendSelectAmount": "Valitse määrä",
-  "sendAmountRequested": "Pyydetty määrä: ",
   "sendDone": "Valmis",
   "sendSelectedUtxosInsufficient": "Valitut UTXO:t eivät kata vaadittua määrää",
   "sendAdvancedOptions": "Lisäasetukset",
@@ -65,19 +36,11 @@
   "sendSelectCoinsManually": "Valitse kolikot manuaalisesti",
   "sendRecipientAddress": "Vastaanottajan osoite",
   "sendInsufficientBalance": "Riittämätön saldo",
-  "sendScanBitcoinQRCode": "Lähetä Bitcoin- tai Lightning-varoja scannaamalla QR-koodi.",
-  "sendOpenTheCamera": "Avaa kamera",
   "sendCustomFee": "Mukautettu kulutaso",
   "sendSats": "sat",
   "sendSatsPerVB": "sat/vB",
-  "sendConfirmCustomFee": "Hyväksy mukautettu kulutaso",
   "sendEstimatedDelivery10to30Minutes": "10-30 minuuttia",
-  "sendEstimatedDeliveryFewHours": "muutama tunti",
-  "sendAddress": "Osoite: ",
   "sendType": "Tyyppi: ",
-  "sendReceive": "Vastaanotto",
-  "sendChange": "Vaihtoraha",
-  "sendCouldNotBuildTransaction": "Transaktiota ei voitu luoda",
   "sendHighFeeWarning": "Varoitus - Korkeat kulut",
   "sendSlowPaymentWarning": "Varoitus - pitkä viive",
   "sendSlowPaymentWarningDescription": "Bitcoin-swapit kestävät hetken vahvistua.",
@@ -88,36 +51,22 @@
   "sendTo": "Vastaanottaja",
   "sendAmount": "Määrä",
   "sendNetworkFees": "Verkkokulut",
-  "sendFeePriority": "Kulutason prioriteetti",
   "receiveTitle": "Vastaanota",
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveAddLabel": "Lisää kuvaus",
   "receiveNote": "Kuvaus",
   "receiveSave": "Tallenna",
-  "receiveLightningInvoice": "Lightning-lasku",
   "receiveAddress": "Vastaanottajan osoite",
-  "receiveNoteLabel": "Kuvaus",
   "receiveEnterHere": "(on antamatta)",
   "receiveSwapID": "Swap-tunniste",
   "receiveTotalFee": "Kulut yhteensä",
   "receiveNetworkFee": "Verkkokulut",
   "receiveBoltzSwapFee": "Boltz-vaihtokulu",
-  "receiveCopyOrScanAddressOnly": "Kopioi tai skannaa ainoastaan osoite",
   "receiveNewAddress": "Uusi osoite",
-  "receiveVerifyAddressOnLedger": "Tarkista osoite Ledgerissä",
-  "receiveUnableToVerifyAddress": "Osoitteen tarkistus epäonnistui: Lompakon tai osoitteen tiedot puuttuvat",
   "receivePaymentReceived": "Maksu saapunut!",
-  "receiveDetails": "Tiedot",
-  "receiveBitcoinTransactionWillTakeTime": "Bitcoin transaktion vahvistus kestää hetkisen.",
-  "receiveConfirmedInFewSeconds": "Se vahvistetaan muutamassa sekunnissa",
-  "receivePayjoinInProgress": "Payjoin-transaktio on käsittelyssä",
-  "receiveWaitForSenderToFinish": "Odota, että lähettäjä tekee payjoin-transaktion",
-  "receiveNoTimeToWait": "Eikö ole aikaa odottaa tai epäonnistuiko payjoin lähettäjän puolella?",
   "receivePaymentNormally": "Vastaanota maksu normaalisti",
   "receiveContinue": "Jatka",
-  "receiveCopyAddressOnly": "Kopioi tai skannaa vain osoite",
   "receiveFeeExplanation": "Tämä kulu vähennetään lähetetystä summasta",
   "receiveSendNetworkFee": "Lähetyksen verkkokulu",
   "receiveServerNetworkFees": "Palvelimen swap-kulut",
@@ -125,10 +74,6 @@
   "receiveTransferFee": "Swap-kulu",
   "receiveVerifyAddressError": "Osoitetta ei voitu vahvistaa: Lompakon tai osoitetiedot puuttuvat",
   "receiveVerifyAddressLedger": "Vahvista osoite Ledgerillä",
-  "receiveBitcoinConfirmationMessage": "Bitcoin-transaktion vahvistuminen kestää hetken.",
-  "receiveLiquidConfirmationMessage": "Se vahvistetaan muutamassa sekunnissa",
-  "receiveWaitForPayjoin": "Odota, että lähettäjä suorittaa payjoin-transaktion",
-  "receivePayjoinFailQuestion": "Eikö ole aikaa odottaa tai epäonnistuiko payjoin lähettäjän puolella?",
   "sellExchangeRate": "Vaihtokurssi",
   "transactionDetailTransferProgress": "Swapin edistyminen",
   "transactionDetailSwapProgress": "Swapin edistyminen",
@@ -192,268 +137,26 @@
   "fundExchangeSepaTitle": "SEPA-siirto",
   "backupWalletTitle": "Varmuuskopioi lompakkosi",
   "testBackupTitle": "Testaa lompakkosi varmuuskopio",
-  "backupImportanceMessage": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. On äärimmäisen tärkeää tehdä varmuuskopio.",
-  "encryptedVaultTitle": "Salattu holvi",
-  "encryptedVaultDescription": "Anonyymi varmuuskopio vahvalla salauksella pilvipalvelussasi.",
-  "encryptedVaultTag": "Helppo ja yksinkertainen (1 minuutti)",
   "physicalBackupTitle": "Fyysinen varmuuskopio",
-  "physicalBackupDescription": "Kirjoita 12 sanaa paperille. Säilytä ne turvallisesti äläkä hukkaa niitä.",
-  "physicalBackupTag": "Luotettava (varaa aikaa)",
-  "howToDecideButton": "Miten valita?",
-  "backupBestPracticesTitle": "Varmuuskopion parhaat käytännöt",
-  "lastBackupTestLabel": "Viimeisin varmuuskopion testi: {date}",
-  "@lastBackupTestLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "backupInstruction1": "Jos menetät 12 sanan varmuuskopiosi, et voi palauttaa Bitcoin-lompakkoasi.",
-  "backupInstruction2": "Ilman varmuuskopiota, jos menetät tai rikot puhelimesi tai poistat Bull Bitcoin -sovelluksen, bitcoinisi menevät lopullisesti hukkaan.",
-  "backupInstruction3": "Kuka tahansa, jolla on pääsy 12 sanan varmuuskopioosi, voi varastaa bitcoinisi. Piilota se huolellisesti.",
-  "backupInstruction4": "Älä tee varmuuskopiostasi digitaalisia kopioita. Kirjoita se paperille tai kaiverra metalliin.",
-  "backupButton": "Varmuuskopioi",
-  "backupCompletedTitle": "Varmuuskopio tehty!",
-  "backupCompletedDescription": "Testataan nyt varmuuskopio varmistaaksemme, että kaikki tehtiin oikein.",
-  "testBackupButton": "Testaa varmuuskopio",
-  "keyServerLabel": "Avainpalvelin ",
-  "physicalBackupStatusLabel": "Fyysinen varmuuskopio",
-  "encryptedVaultStatusLabel": "Salattu holvi",
-  "testedStatus": "Testattu",
-  "notTestedStatus": "Ei testattu",
-  "startBackupButton": "Aloita varmuuskopiointi",
-  "exportVaultButton": "Vie holviin",
-  "exportingVaultButton": "Viedään...",
-  "revealingVaultKeyButton": "Paljastetaan...",
-  "errorLabel": "Virhe",
-  "backupKeyTitle": "Varmuuskopion avain",
-  "failedToDeriveBackupKey": "Varmuuskopioavainta ei voitu johtaa",
-  "securityWarningTitle": "Turvallisuusvaroitus",
   "backupKeyWarningMessage": "Varoitus: Ole varovainen, mihin tallennat varmuuskopioavaimen.",
   "backupKeySeparationWarning": "On elintärkeää, ettet tallenna varmuuskopioavainta samaan paikkaan kuin varmuuskopiotiedostoa. Säilytä ne aina eri laitteilla tai eri pilvipalveluissa.",
   "backupKeyExampleWarning": "Esimerkiksi jos käytit Google Drivea varmuuskopiotiedostoon, älä käytä Google Drivea varmuuskopioavaimelle.",
-  "cancelButton": "Peruuta",
   "continueButton": "Jatka",
-  "testWalletTitle": "Testaa {walletName}",
-  "@testWalletTitle": {
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
   "confirmButton": "Vahvista",
-  "recoveryPhraseTitle": "Tallenna siemenlauseen\nsanat oikeassa järjestyksessä",
-  "storeItSafelyMessage": "Säilytä se turvallisessa paikassa.",
-  "doNotShareWarning": "ÄLÄ JAA KENENKÄÄN KANSSA",
-  "transcribeLabel": "Kirjoita ylös",
-  "digitalCopyLabel": "Digitaalinen kopio",
-  "screenshotLabel": "Näyttökuva",
-  "nextButton": "Seuraava",
-  "tapWordsInOrderTitle": "Valitset siemenlauseen\nsanat oikeassa järjestyksessä",
-  "whatIsWordNumberPrompt": "Mikä on sana numero {number}?",
-  "@whatIsWordNumberPrompt": {
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "allWordsSelectedMessage": "Olet valinnut kaikki sanat",
-  "verifyButton": "Vahvista",
   "passphraseLabel": "Suojaussana",
-  "testYourWalletTitle": "Testaa lompakkosi",
-  "vaultSuccessfullyImported": "Holvisi tuotiin onnistuneesti",
-  "backupIdLabel": "Varmuuskopio-ID:",
-  "createdAtLabel": "Luotu:",
-  "enterBackupKeyManuallyButton": "Syötä varmuuskopion avain manuaalisesti >>",
-  "decryptVaultButton": "Pura holvi",
-  "testCompletedSuccessTitle": "Testi suoritettu onnistuneesti!",
-  "testCompletedSuccessMessage": "Pystyt palauttamaan pääsyn kadonneeseen Bitcoin-lompakkoon",
-  "gotItButton": "Selvä",
-  "enterBackupKeyManuallyTitle": "Syötä varmuuskopion avain manuaalisesti",
-  "enterBackupKeyManuallyDescription": "Jos olet vienyt varmuuskopioavaimen ja tallentanut sen erilliseen sijaintiin itse, voit syöttää sen manuaalisesti täällä. Muuten palaa edelliselle näytölle.",
-  "enterBackupKeyLabel": "Syötä varmuuskopion avain",
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2…",
-  "automaticallyFetchKeyButton": "Hae avain automaattisesti >>",
-  "enterYourPinTitle": "Syötä {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterYourBackupPinTitle": "Syötä varmuuskopion {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinToContinueMessage": "Syötä {pinOrPassword} jatkaaksesi",
-  "@enterPinToContinueMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupPinMessage": "Testaa, että muistat varmuuskopion {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordLabel": "Salasana",
-  "pickPasswordInsteadButton": "Valitse salasana sen sijaan >>",
-  "pickPinInsteadButton": "Valitse PIN sen sijaan >>",
-  "recoverYourWalletTitle": "Palauta lompakkosi",
-  "recoverViaCloudDescription": "Palauta varmuuskopio pilvestä PIN-koodillasi.",
-  "recoverVia12WordsDescription": "Palauta lompakkosi 12 sanan avulla.",
-  "recoverButton": "Palauta",
-  "recoverWalletButton": "Palauta lompakko",
-  "howToDecideBackupTitle": "Miten valita",
-  "howToDecideBackupText1": "Yksi yleisimmistä tavoista, joilla ihmiset menettävät Bitcoininsa, on fyysisen varmuuskopion katoaminen. Kuka tahansa, joka löytää fyysisen varmuuskopiosi, voi ottaa kaikki Bitcoinisi. Jos olet erittäin varma, että osaat piilottaa sen hyvin etkä koskaan menetä sitä, se on hyvä vaihtoehto.",
-  "howToDecideBackupText2": "Salattu holvi estää varkaita varastamasta varmuuskopioasi. Se myös estää sinua vahingossa menettämästä varmuuskopiota, koska se tallennetaan pilveen. Pilvipalveluntarjoajilla, kuten Googlella tai Applella, ei ole pääsyä Bitcoineihisi, koska salausavain on liian vahva. On kuitenkin pieni mahdollisuus, että palvelin, joka tallentaa varmuuskopion salausavaimen, voi joutua vaarantumaan. Tällöin varmuuskopion turvallisuus pilvitilissäsi voi olla uhattuna.",
-  "physicalBackupRecommendation": "Fyysinen varmuuskopio: ",
-  "physicalBackupRecommendationText": "Olet varma, että osaat piilottaa ja säilyttää Bitcoin-siemenlauseen turvallisesti.",
-  "encryptedVaultRecommendation": "Salattu holvi: ",
-  "encryptedVaultRecommendationText": "Et ole varma ja tarvitset enemmän aikaa oppia varmuuskopioinnin turvallisuuskäytännöistä.",
-  "visitRecoverBullMessage": "Lisätietoja osoitteessa recoverbull.com.",
-  "howToDecideVaultLocationText1": "Pilvipalveluntarjoajilla, kuten Googlella tai Applella, ei ole pääsyä Bitcoineihisi, koska salausavain on liian vahva. He voivat saada pääsyn vain epätodennäköisessä tilanteessa, jossa he tekevät yhteistyötä avainpalvelimen kanssa (verkkopalvelu, joka tallentaa salausavaimen). Jos avainpalvelin koskaan hakkeroidaan, Bitcoinesi voivat olla vaarassa Google- tai Apple-pilvessä.",
-  "howToDecideVaultLocationText2": "Mukautettu sijainti voi olla paljon turvallisempi valinnasta riippuen. Sinun on myös varmistettava, ettet menetä varmuuskopiotiedostoa tai laitetta, johon se on tallennettu.",
-  "customLocationRecommendation": "Mukautettu sijainti: ",
-  "customLocationRecommendationText": "Olet varma, ettet menetä holvitiedostoa ja että se on edelleen saatavilla, jos menetät puhelimesi.",
-  "googleAppleCloudRecommendation": "Google tai Apple -pilvi: ",
-  "googleAppleCloudRecommendationText": "Haluat varmistaa, ettet koskaan menetä pääsyä holvitiedostoosi, vaikka menetät laitteesi.",
-  "chooseVaultLocationTitle": "Valitse holvin sijainti",
-  "lastKnownEncryptedVault": "Viimeksi tunnettu salattu holvi: {date}",
-  "@lastKnownEncryptedVault": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "googleDriveSignInMessage": "Sinun täytyy kirjautua Google Driveen",
-  "googleDrivePrivacyMessage": "Google pyytää jakamaan henkilökohtaisia tietoja tämän sovelluksen kanssa.",
-  "informationWillNotLeave": "Tämä tieto ",
-  "willNot": "eivät poistu ",
-  "leaveYourPhone": "puhelimestasi eikä niitä ",
   "never": "koskaan ",
-  "sharedWithBullBitcoin": "jaeta Bull Bitcoinin kanssa.",
-  "savingToDevice": "Tallennetaan laitteellesi.",
-  "loadingBackupFile": "Ladataan varmuuskopiotiedostoa...",
-  "pleaseWaitFetching": "Odota, kun haemme varmuuskopiotiedostoasi.",
-  "googleDriveProvider": "Google Drive",
-  "appleICloudProvider": "Apple iCloud",
-  "customLocationProvider": "Mukautettu sijainti",
-  "quickAndEasyTag": "Nopea ja helppo",
-  "takeYourTimeTag": "Ota aikaa",
-  "customLocationTitle": "Mukautettu sijainti",
-  "recoverWalletScreenTitle": "Palauta lompakko",
-  "chooseAccessPinTitle": "Valitse käyttö {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "memorizePasswordWarning": "Sinun täytyy muistaa tämä {pinOrPassword} palauttaaksesi pääsyn lompakkoosi. Sen on oltava vähintään 6 numeroa pitkä. Jos menetät tämän {pinOrPassword} et voi palauttaa varmuuskopioasi.",
-  "@memorizePasswordWarning": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordTooCommonError": "Tämä {pinOrPassword} on liian yleinen. Valitse toinen.",
-  "@passwordTooCommonError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordMinLengthError": "{pinOrPassword} on oltava vähintään 6 numeroa pitkä",
-  "@passwordMinLengthError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pickPasswordOrPinButton": "Valitse {pinOrPassword} sen sijaan >>",
-  "@pickPasswordOrPinButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "confirmAccessPinTitle": "Vahvista käyttö {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinAgainMessage": "Syötä {pinOrPassword} uudelleen jatkaaksesi.",
-  "@enterPinAgainMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "usePasswordInsteadButton": "Käytä {pinOrPassword} sen sijaan >>",
-  "@usePasswordInsteadButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "bip85NoDefaultWalletError": "Oletusta Bitcoin-lompakkoa ei löydy. Aseta oletusarvoinen lompakko ja yritä uudelleen.",
-  "connectingToKeyServer": "Tor-verkkoyhteys avainpalvelimeen avautuu.\nTämä voi kestää jopa minuutin.",
-  "anErrorOccurred": "Tapahtui virhe",
   "swapInternalTransferTitle": "Sisäinen swap",
   "swapConfirmTransferTitle": "Vahvista swap",
   "swapInfoDescription": "Swappaa Bitcoinia sujuvasti lompakoidesi välillä. Säilytä varoja pikamaksulompakossa vain päivittäistä käyttöä varten.",
   "swapTransferFrom": "Swap lähteestä",
   "swapTransferTo": "Swap kohteeseen",
   "swapTransferAmount": "Swap-määrä",
-  "swapYouPay": "Maksat",
-  "swapYouReceive": "Saat",
   "swapAvailableBalance": "Käytettävissä oleva saldo",
   "swapMaxButton": "Maksimi",
   "swapTotalFees": "Kokonaiskulut ",
   "swapContinueButton": "Jatka",
-  "swapGoHomeButton": "Palaa kotisivulle",
   "swapTransferPendingTitle": "Swap vireillä",
   "swapTransferPendingMessage": "Swap on käynnissä. Bitcoin-transaktiot voivat kestää hetken vahvistua. Voit palata kotisivulle ja odottaa.",
   "swapTransferCompletedTitle": "Swap suoritettu",
@@ -481,7 +184,6 @@
       }
     }
   },
-  "swapErrorInsufficientFunds": "Transaktiota ei voitu muodostaa. Todennäköisesti syynä on riittämättömät varat kulujen ja määrän kattamiseen.",
   "swapTransferTitle": "Swap",
   "swapExternalTransferLabel": "Ulkoinen swap",
   "swapFromLabel": "Lähteestä",
@@ -491,58 +193,9 @@
   "swapInsufficientFunds": "Riittämättömät varat",
   "swapSubtractFeesLabel": "Vähennä kulut määrästä",
   "swapExternalAddressHint": "Syötä ulkoinen lompakon osoite",
-  "swapValidationEnterAmount": "Syötä määrä",
-  "swapValidationPositiveAmount": "Syötä positiivinen määrä",
-  "swapValidationInsufficientBalance": "Riittämätön saldo",
-  "swapValidationMinimumAmount": "Minimimäärä on {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "swapValidationMaximumAmount": "Maksimimäärä on {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "swapValidationSelectFromWallet": "Valitse lompakko, josta swap tehdään",
   "swapValidationSelectToWallet": "Valitse lompakko, johon swap tehdään",
   "swapDoNotUninstallWarning": "Älä poista sovellusta ennen kuin swap on valmis!",
-  "pinSecurityTitle": "PIN-koodi",
-  "pinManageDescription": "PIN-koodiasetukset",
-  "pinProtectionDescription": "PIN suojaa pääsyn lompakkoosi ja asetuksiin. Pidä se muistissa.",
-  "pinButtonChange": "Vaihda PIN-koodi",
-  "pinButtonCreate": "Luo PIN-koodi",
-  "pinButtonRemove": "Poista PIN-koodi käytöstä",
-  "pinAuthenticationTitle": "Tunnistautuminen",
-  "pinCreateHeadline": "Luo uusi PIN-koodi",
-  "pinValidationError": "PIN-koodin vähimmäispituus on {minLength} numeroa",
-  "@pinValidationError": {
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
-  "pinButtonContinue": "Jatka",
-  "pinConfirmHeadline": "Vahvista uusi PIN-koodi",
-  "pinConfirmMismatchError": "PIN-koodit eivät täsmää",
-  "pinButtonConfirm": "Vahvista",
-  "pinStatusLoading": "Ladataan",
-  "pinStatusCheckingDescription": "Tarkistetaan PIN-koodia",
-  "pinStatusProcessing": "Käsitellään",
-  "pinStatusSettingUpDescription": "PIN-koodin määrittäminen",
   "autoswapSettingsTitle": "Automaattisen swapin asetukset",
   "autoswapEnableToggleLabel": "Ota automaattiset swapit käyttöön",
   "autoswapMaxBalanceLabel": "Pikamaksulompakon enimmäissaldo",
@@ -554,7 +207,6 @@
   "autoswapRecipientWalletPlaceholder": "Valitse Bitcoin-lompakko",
   "autoswapRecipientWalletPlaceholderRequired": "Valitse Bitcoin-lompakko *",
   "autoswapRecipientWalletInfoText": "Valitse, mikä Bitcoin-lompakko vastaanottaa swapatut varat (pakollinen)",
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin-lompakko",
   "autoswapAlwaysBlockLabel": "Älä swappaa korkeilla kuluilla",
   "autoswapAlwaysBlockInfoEnabled": "Kun tämä on käytössä, automaattiset swapit, joiden kulut ylittävät asetetun rajan, estetään aina",
   "autoswapAlwaysBlockInfoDisabled": "Kun tämä on pois käytöstä, sinulle tarjotaan mahdollisuus sallia automaattinen swap, joka on estetty korkeiden kulujen vuoksi",
@@ -588,10 +240,7 @@
   },
   "autoswapTriggerBalanceError": "Maksimi-saldo on oltava vähintään kaksi kertaa tavoitesaldo.",
   "bitboxScreenDefaultWalletLabel": "BitBox-lompakko",
-  "advancedOptionsTitle": "Lisäasetukset",
-  "replaceByFeeActivatedLabel": "Replace-by-fee aktivoitu",
   "replaceByFeeBroadcastButton": "Lähetä",
-  "replaceByFeeCustomFeeTitle": "Mukautettu kulutaso",
   "replaceByFeeErrorFeeRateTooLow": "Sinun on nostettava kulutasoa vähintään 1 sat/vbyte verrattuna alkuperäiseen transaktioon",
   "replaceByFeeErrorNoFeeRateSelected": "Valitse kulutaso",
   "replaceByFeeFastestDescription": "Arvioitu toimitusaika ~ 10 minuuttia",
@@ -605,17 +254,10 @@
     }
   },
   "replaceByFeeOriginalTransactionTitle": "Alkuperäinen transaktio",
-  "replaceByFeeSatsVbUnit": "sat/vB",
   "replaceByFeeScreenTitle": "Replace-by-Fee",
-  "selectCoinsManuallyLabel": "Valitse kolikot manuaalisesti",
   "doneButton": "Valmis",
-  "confirmLogoutTitle": "Vahvista uloskirjautuminen",
   "confirmLogoutMessage": "Haluatko varmasti kirjautua ulos Bull Bitcoin -tililtäsi? Sinun on kirjauduttava uudelleen käyttääksesi pörssin ominaisuuksia.",
-  "logoutButton": "Kirjaudu ulos",
-  "comingSoonDefaultMessage": "Tätä ominaisuutta kehitetään parhaillaan ja se tulee saataville pian.",
-  "featureComingSoonTitle": "Ominaisuus tulossa pian",
   "okButton": "OK",
-  "loginButton": "KIRJAUDU SISÄÄN",
   "selectAmountTitle": "Valitse määrä",
   "amountRequestedLabel": "Pyydetty määrä: {amount}",
   "@amountRequestedLabel": {
@@ -629,11 +271,9 @@
   "typeLabel": "Tyyppi: ",
   "addressViewReceiveType": "Vastaanotto",
   "addressViewChangeType": "Vaihtoraha",
-  "pasteInputDefaultHint": "Liitä maksun osoite tai lasku",
   "copyDialogButton": "Kopioi",
   "closeDialogButton": "Sulje",
   "scanNfcButton": "Skannaa NFC",
-  "viewLogsLabel": "Näytä lokitiedot",
   "errorSharingLogsMessage": "Lokitietojen jako epäonnistui: {error}",
   "@errorSharingLogsMessage": {
     "placeholders": {
@@ -642,55 +282,10 @@
       }
     }
   },
-  "tryAgainButton": "Yritä uudelleen",
-  "errorGenericTitle": "Hups! Jotain meni pieleen",
-  "confirmSendTitle": "Vahvista lähetys",
-  "confirmTransferTitle": "Vahvista siirto",
   "fromLabel": "Lähteestä",
   "toLabel": "Kohteeseen",
   "amountLabel": "Määrä",
-  "networkFeesLabel": "Verkkokulut",
-  "feePriorityLabel": "Kulujen prioriteetti",
-  "transferIdLabel": "Swapin tunnus",
-  "totalFeesLabel": "Kokonaiskulut",
-  "totalFeeLabel": "Kokonaiskulu",
-  "networkFeeLabel": "Verkkokulu",
-  "transferFeeLabel": "Siirtokulu",
-  "confirmButtonLabel": "Vahvista",
-  "satsSuffix": " sats",
-  "approximateFiatPrefix": "~",
-  "routeErrorMessage": "Sivua ei löytynyt",
   "sendCoinControl": "Kolikkohallinta",
-  "sendSelectCoins": "Valitse kolikot",
-  "sendSelectedCoins": "{count} kolikkoa valittu",
-  "@sendSelectedCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendClearSelection": "Tyhjennä valinta",
-  "sendCoinAmount": "Määrä: {amount}",
-  "@sendCoinAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "sendCoinConfirmations": "{count} vahvistusta",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Vahvistamaton",
-  "sendFrozenCoin": "Jäädytetty",
-  "sendFreezeCoin": "Jäädytä kolikko",
-  "sendUnfreezeCoin": "Poista kolikon jäädytys",
   "sendSubmarineSwap": "Submarine-vaihto",
   "sendInitiatingSwap": "Käynnistetään vaihtoa...",
   "sendSwapDetails": "Vaihdon tiedot",
@@ -703,64 +298,13 @@
       }
     }
   },
-  "sendSwapTimeEstimate": "Arvioitu aika: {time}",
-  "@sendSwapTimeEstimate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendConfirmSwap": "Vahvista vaihto",
   "sendSwapCancelled": "Vaihto peruutettu",
   "sendSwapTimeout": "Vaihto aikakatkaistiin",
-  "sendCustomFeeRate": "Mukautettu kulutaso",
-  "sendFeeRateTooLow": "Kulutaso liian alhainen",
-  "sendFeeRateTooHigh": "Kulutaso vaikuttaa erittäin korkealta",
-  "sendRecommendedFee": "Suositus: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendEconomyFee": "Taloudinen",
-  "sendNormalFee": "Normaali",
   "sendFastFee": "Nopea",
-  "sendHardwareWallet": "Laitteistolompakko",
-  "sendConnectDevice": "Yhdistä laite",
-  "sendDeviceConnected": "Laite yhdistetty",
-  "sendDeviceDisconnected": "Laite irrotettu",
-  "sendVerifyOnDevice": "Vahvista laitteella",
-  "sendSigningTransaction": "Allekirjoitetaan transaktiota...",
-  "sendSignatureReceived": "Allekirjoitus vastaanotettu",
-  "sendSigningFailed": "Allekirjoitus epäonnistui",
-  "sendUserRejected": "Käyttäjä hylkäsi laitteella",
-  "sendBuildingTransaction": "Rakennetaan transaktiota...",
-  "sendTransactionBuilt": "Transaktio valmis",
-  "sendBuildFailed": "Transaktion muodostaminen epäonnistui",
-  "sendInsufficientFunds": "Riittämättömät varat",
-  "sendDustAmount": "Määrä liian pieni (dust)",
-  "sendOutputTooSmall": "Ulostulo alle dust-rajan",
-  "sendScheduledPayment": "Ajastettu maksu",
-  "sendScheduleFor": "Ajastettu ajalle {date}",
-  "@sendScheduleFor": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapId": "Swap-ID",
-  "sendSendAmount": "Lähetettävä määrä",
-  "sendReceiveAmount": "Vastaanotettava määrä",
-  "sendSendNetworkFee": "Lähetyksen verkkokulu",
   "sendTransferFee": "Swap-kulu",
-  "sendTransferFeeDescription": "Tämä on lähetetystä summasta vähennetty kokonaiskulu",
-  "sendReceiveNetworkFee": "Vastaanoton verkkokulu",
-  "sendServerNetworkFees": "Palvelimen verkkokulut",
-  "sendConfirmSend": "Vahvista lähetys",
   "sendSending": "Lähetetään",
   "sendBroadcastingTransaction": "Lähetetään transaktiota.",
   "sendSwapInProgressInvoice": "Swap on käynnissä. Lasku maksetaan muutamassa sekunnissa.",
@@ -822,88 +366,23 @@
   "sendErrorAmountExceedsMaximum": "Määrä ylittää suurimman swap-määrän",
   "sendErrorLiquidWalletRequired": "Liquid-lompakkoa on käytettävä Liquid→Lightning-vaihtoon",
   "sendErrorBitcoinWalletRequired": "Bitcoin-lompakkoa on käytettävä Bitcoin→Lightning-vaihtoon",
-  "sendErrorInsufficientFundsForPayment": "Ei riittävästi varoja maksun suorittamiseen.",
-  "sendTypeSend": "Lähetä",
   "sendTypeSwap": "Swap",
   "sellInteracTransfer": "Rahansiirto sähköpostilla",
   "sellRateExpired": "Vaihtokurssi vanhentunut. Päivitän...",
   "sellUpdatingRate": "Päivitetään vaihtokurssia...",
-  "receiveSelectNetwork": "Valitse verkko",
-  "receiveBitcoinNetwork": "Bitcoin",
-  "receiveLightningNetwork": "Lightning",
-  "receiveLiquidNetwork": "Liquid",
   "receiveInvoice": "Lightning-lasku",
-  "receiveFixedAmount": "Määrä",
-  "receiveDescription": "Kuvaus (valinnainen)",
-  "receiveGenerateInvoice": "Luo lasku",
-  "receiveGenerateAddress": "Luo uusi osoite",
   "receiveQRCode": "QR-koodi",
   "receiveCopyAddress": "Kopioi osoite",
   "receiveCopyInvoice": "Kopioi lasku",
-  "receiveAddressCopied": "Osoite kopioitu leikepöydälle",
-  "receiveInvoiceCopied": "Lasku kopioitu leikepöydälle",
-  "receiveShareAddress": "Jaa osoite",
-  "receiveShareInvoice": "Jaa lasku",
-  "receiveInvoiceExpiry": "Lasku vanhenee {time}",
-  "@receiveInvoiceExpiry": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInvoiceExpired": "Lasku vanhentunut",
-  "receiveAwaitingPayment": "Odotetaan maksua...",
-  "receiveConfirming": "Vahvistetaan... ({count}/{required})",
-  "@receiveConfirming": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "receiveConfirmed": "Vahvistettu",
-  "receiveGenerationFailed": "Generointi epäonnistui: {type}",
-  "@receiveGenerationFailed": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveNetworkUnavailable": "{network} ei ole tällä hetkellä käytettävissä",
-  "@receiveNetworkUnavailable": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInsufficientInboundLiquidity": "Lightning-vastaanottokapasiteetti ei riitä",
-  "receiveRequestInboundLiquidity": "Pyydä vastaanottokapasiteettia",
   "backupSettingsPhysicalBackup": "Fyysinen varmuuskopio",
   "backupSettingsEncryptedVault": "Salattu holvi",
   "backupSettingsTested": "Testattu",
   "backupSettingsNotTested": "Ei testattu",
   "backupSettingsTestBackup": "Testaa varmuuskopio",
   "backupSettingsStartBackup": "Aloita varmuuskopiointi",
-  "backupSettingsExportVault": "Vie holvi",
-  "backupSettingsExporting": "Viedään...",
   "backupSettingsViewVaultKey": "Näytä holviavain",
-  "backupSettingsRevealing": "Näytetään...",
-  "backupSettingsKeyServer": "Avainpalvelin ",
-  "backupSettingsError": "Virhe",
-  "backupSettingsBackupKey": "Varmuuskopioavain",
-  "backupSettingsFailedToDeriveKey": "Varmuuskopioavaimen johtaminen epäonnistui",
   "backupSettingsSecurityWarning": "Turvallisuusvaroitus",
-  "backupSettingsKeyWarningBold": "Varoitus: Ole varovainen, mihin tallennat varmuuskopioavaimen.",
-  "backupSettingsKeyWarningMessage": "On elintärkeää, ettet tallenna varmuuskopioavainta samaan paikkaan kuin varmuuskopiotiedostoa. Säilytä ne aina eri laitteilla tai eri pilvipalveluissa.",
-  "backupSettingsKeyWarningExample": "Esimerkiksi, jos käytit Google Drivea varmuuskopiotiedostoon, älä käytä Google Drivea varmuuskopioavaimelle.",
   "backupSettingsLabelsButton": "Tunnisteet",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. Varmuuskopiointi on ehdottoman tärkeää.",
   "backupWalletEncryptedVaultTitle": "Salattu holvi",
   "backupWalletEncryptedVaultDescription": "Anonyymi varmuuskopio vahvalla salauksella pilvessä.",
@@ -912,26 +391,6 @@
   "backupWalletPhysicalBackupDescription": "Kirjoita 12 sanaa paperille. Säilytä ne turvallisesti äläkä menetä niitä.",
   "backupWalletPhysicalBackupTag": "Luottamukseton (ota aikaa)",
   "backupWalletHowToDecide": "Miten valita?",
-  "backupWalletChooseVaultLocationTitle": "Valitse holvin sijainti",
-  "backupWalletLastKnownEncryptedVault": "Viimeksi tunnettu salattu holvi: ",
-  "backupWalletGoogleDriveSignInTitle": "Sinun täytyy kirjautua Google Driveen",
-  "backupWalletGoogleDrivePermissionWarning": "Google pyytää jakamaan henkilökohtaisia tietoja tämän sovelluksen kanssa.",
-  "backupWalletGoogleDrivePrivacyMessage1": "Tämä tieto ",
-  "backupWalletGoogleDrivePrivacyMessage2": "ei poistu ",
-  "backupWalletGoogleDrivePrivacyMessage3": "puhelimestasi eikä ",
-  "backupWalletGoogleDrivePrivacyMessage4": "koskaan ",
-  "backupWalletGoogleDrivePrivacyMessage5": "jaeta Bull Bitcoinin kanssa.",
-  "backupWalletSavingToDeviceTitle": "Tallennetaan laitteellesi.",
-  "backupWalletBestPracticesTitle": "Varmuuskopioinnin parhaat käytännöt",
-  "backupWalletLastBackupTest": "Viimeisin varmuuskopiointitesti: ",
-  "backupWalletInstructionLoseBackup": "Jos menetät 12 sanan varmuuskopion, et voi palauttaa pääsyä Bitcoin-lompakkoon.",
-  "backupWalletInstructionLosePhone": "Ilman varmuuskopiota, jos menetät tai rikot puhelimesi, tai jos poistat Bull Bitcoin -sovelluksen, bitcoinisi menetetään ikuisesti.",
-  "backupWalletInstructionSecurityRisk": "Kuka tahansa, jolla on pääsy 12 sanan varmuuskopioosi, voi varastaa bitcoinisi. Piilota se hyvin.",
-  "backupWalletInstructionNoDigitalCopies": "Älä tee digitaalisia kopioita varmuuskopiostasi. Kirjoita se paperille, tai kaiverra metalliin.",
-  "backupWalletBackupButton": "Varmuuskopioi",
-  "backupWalletSuccessTitle": "Varmuuskopio valmis!",
-  "backupWalletSuccessDescription": "Testataan nyt varmuuskopio varmistaaksemme, että kaikki on tehty oikein.",
-  "backupWalletSuccessTestButton": "Testaa varmuuskopio",
   "backupWalletHowToDecideBackupModalTitle": "Miten valita",
   "backupWalletHowToDecideBackupLosePhysical": "Yksi yleisimmistä tavoista, joilla ihmiset menettävät Bitcoininsa, on fyysisen varmuuskopion katoaminen. Kuka tahansa, joka löytää fyysisen varmuuskopiosi, voi ottaa kaikki Bitcoinisi. Jos olet erittäin varma, että osaat piilottaa sen hyvin etkä koskaan menetä sitä, se on hyvä vaihtoehto.",
   "backupWalletHowToDecideBackupEncryptedVault": "Salattu holvi estää varkaita varastamasta varmuuskopioasi. Se myös estää sinua vahingossa menettämästä varmuuskopiota, koska se tallennetaan pilveen. Pilvipalveluntarjoajilla, kuten Googlella tai Applella, ei ole pääsyä Bitcoineihisi, koska salausavain on liian vahva. On kuitenkin pieni mahdollisuus, että palvelin, joka tallentaa varmuuskopion salausavaimen, voi joutua vaarantumaan. Tällöin varmuuskopion turvallisuus pilvitilissäsi voi olla uhattuna.",
@@ -940,16 +399,6 @@
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Salattu holvi: ",
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Et ole varma ja tarvitset enemmän aikaa oppia varmuuskopioinnin turvallisuuskäytännöistä.",
   "backupWalletHowToDecideBackupMoreInfo": "Lisätietoja osoitteessa recoverbull.com.",
-  "backupWalletHowToDecideVaultModalTitle": "Miten valita",
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "backupWalletVaultProviderCustomLocation": "Mukautettu sijainti",
-  "backupWalletVaultProviderQuickEasy": "Nopea ja helppo",
-  "backupWalletVaultProviderTakeYourTime": "Ota aikaa",
-  "backupWalletErrorFileSystemPath": "Tiedostopolun valinta epäonnistui",
-  "backupWalletErrorGoogleDriveConnection": "Yhteys Google Driveen epäonnistui",
-  "backupWalletErrorSaveBackup": "Varmuuskopion tallennus epäonnistui",
-  "backupWalletErrorGoogleDriveSave": "Tallennus Google Driveen epäonnistui",
   "testBackupWalletTitle": "Testaa {walletName}",
   "@testBackupWalletTitle": {
     "placeholders": {
@@ -985,143 +434,21 @@
     }
   },
   "testBackupAllWordsSelected": "Olet valinnut kaikki sanat",
-  "testBackupVerify": "Vahvista",
   "testBackupPassphrase": "Suojaussana",
   "testBackupSuccessTitle": "Testi suoritettu onnistuneesti!",
   "testBackupSuccessMessage": "Pystyt palauttamaan pääsyn kadonneeseen Bitcoin-lompakkoon",
   "testBackupSuccessButton": "Selvä",
-  "testBackupWarningMessage": "Ilman varmuuskopiota menetät lopulta pääsyn varoihisi. Varmuuskopiointi on ehdottoman tärkeää.",
-  "testBackupEncryptedVaultTitle": "Salattu holvi",
-  "testBackupEncryptedVaultDescription": "Anonyymi varmuuskopio vahvalla salauksella pilvessä.",
-  "testBackupEncryptedVaultTag": "Helppo ja nopea (1 minuutti)",
-  "testBackupPhysicalBackupTitle": "Fyysinen varmuuskopio",
-  "testBackupPhysicalBackupDescription": "Kirjoita 12 sanaa paperille. Säilytä ne turvallisesti äläkä menetä niitä.",
-  "testBackupPhysicalBackupTag": "Luotettava (varaa aikaa)",
-  "testBackupChooseVaultLocation": "Valitse holvin sijainti",
-  "testBackupLastKnownVault": "Viimeksi tunnettu salattu holvi: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupRetrieveVaultDescription": "Testaa, että voit hakea salatun holvisi.",
-  "testBackupGoogleDriveSignIn": "Sinun täytyy kirjautua Google Driveen",
-  "testBackupGoogleDrivePermission": "Google pyytää jakamaan henkilökohtaisia tietoja tämän sovelluksen kanssa.",
-  "testBackupGoogleDrivePrivacyPart1": "Tämä tieto ",
-  "testBackupGoogleDrivePrivacyPart2": "ei poistu ",
-  "testBackupGoogleDrivePrivacyPart3": "puhelimestasi eikä ",
-  "testBackupGoogleDrivePrivacyPart4": "koskaan ",
-  "testBackupGoogleDrivePrivacyPart5": "jaeta Bull Bitcoinin kanssa.",
-  "testBackupFetchingFromDevice": "Haetaan laitteestasi.",
-  "testBackupRecoverWallet": "Palauta lompakko",
-  "testBackupVaultSuccessMessage": "Holvisi tuotiin onnistuneesti",
-  "testBackupBackupId": "Varmuuskopio-ID:",
-  "testBackupCreatedAt": "Luotu:",
-  "testBackupEnterKeyManually": "Syötä varmuuskopioavain manuaalisesti >>",
-  "testBackupDecryptVault": "Pura holvi",
-  "testBackupErrorNoMnemonic": "Siemenlausetta ei ole ladattu",
-  "testBackupErrorSelectAllWords": "Valitse kaikki sanat",
   "testBackupErrorIncorrectOrder": "Sanat väärässä järjestyksessä. Yritä uudelleen.",
-  "testBackupErrorInvalidFile": "Virheellinen tiedoston sisältö",
-  "testBackupErrorUnexpectedSuccess": "Odottamaton onnistuminen: varmuuskopion pitäisi vastata olemassa olevaa lompakkoa",
-  "testBackupErrorWalletMismatch": "Varmuuskopio ei vastaa olemassa olevaa lompakkoa",
-  "rbfTitle": "Replace-by-Fee",
-  "rbfOriginalTransaction": "Alkuperäinen transaktio",
-  "rbfBroadcast": "Lähetä",
-  "rbfFastest": "Nopein",
-  "rbfEstimatedDelivery": "Arvioitu vahvistusviive ~ 10 minuuttia",
-  "rbfFeeRate": "Kulutaso: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "rbfCustomFee": "Mukautettu kulu",
-  "rbfSatsPerVbyte": "sats/vB",
-  "rbfErrorNoFeeRate": "Valitse kulutaso",
-  "rbfErrorAlreadyConfirmed": "Alkuperäinen transaktio on vahvistettu",
-  "rbfErrorFeeTooLow": "Sinun on nostettava kulutasoa vähintään 1 sat/vbyte verrattuna alkuperäiseen transaktioon",
-  "psbtSignTransaction": "Allekirjoita transaktio",
-  "psbtInstructions": "Ohjeet",
-  "psbtImDone": "Valmis",
-  "hwConnectTitle": "Yhdistä laitteistolompakko",
-  "hwChooseDevice": "Valitse laitteistolompakko, johon haluat yhdistää",
-  "hwColdcardQ": "Coldcard Q",
-  "hwLedger": "Ledger",
-  "hwJade": "Blockstream Jade",
-  "hwKeystone": "Keystone",
-  "hwKrux": "Krux",
-  "hwPassport": "Foundation Passport",
-  "hwSeedSigner": "SeedSigner",
-  "connectHardwareWalletTitle": "Yhdistä laitteistolompakko",
-  "connectHardwareWalletDescription": "Valitse laitteistolompakko, jonka haluat yhdistää",
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "connectHardwareWalletLedger": "Ledger",
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "connectHardwareWalletKeystone": "Keystone",
-  "connectHardwareWalletKrux": "Krux",
-  "connectHardwareWalletPassport": "Foundation Passport",
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "importWalletConnectHardware": "Yhdistä laitteistolompakko",
   "importWalletImportMnemonic": "Tuo siemenlause",
-  "importMnemonicChecking": "Tarkistetaan...",
-  "importMnemonicEmpty": "Tyhjä",
-  "importMnemonicHasBalance": "Sisältää saldoa",
-  "importMnemonicTransactions": "{count} transaktiota",
-  "@importMnemonicTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importMnemonicBalance": "Saldo: {amount}",
-  "@importMnemonicBalance": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicImport": "Tuo",
-  "importMnemonicImporting": "Tuodaan...",
-  "importMnemonicSelectType": "Valitse tuotava lompakkotyyppi",
-  "importWatchOnlyXpub": "xpub",
-  "importWatchOnlyYpub": "ypub",
-  "importWatchOnlyZpub": "zpub",
-  "importWatchOnlyScriptType": "Skriptityyppi",
-  "importWatchOnlyFingerprint": "Sormenjälki",
-  "importWatchOnlyDerivationPath": "Derivointipolku",
-  "importWatchOnlyImportButton": "Tuo watch-only -lompakko",
-  "importWatchOnlyCancel": "Peruuta",
   "bip85Title": "BIP85-deterministiset entropiat",
   "bip85ExperimentalWarning": "Kokeellinen\nVarmuuskopioi derivointipolut käsin",
   "bip85NextMnemonic": "Seuraava siemenlause",
   "bip85NextHex": "Seuraava HEX",
   "bip85Mnemonic": "Siemenlause",
   "bip85Hex": "HEX",
-  "bip85Index": "Indeksi: {index}",
-  "@bip85Index": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "transactionHistoryTitle": "Tapahtumahistoria",
   "exportTransactionsDescription": "Vie kaikki lompakkosi tapahtumat (Bitcoin, Liquid, Lightning ja swapit) CSV-tiedostona. Halutessasi suodata päivämääräväliltä.",
-  "broadcastSignedTxTitle": "Lähetä transaktio",
-  "broadcastSignedTxScanQR": "Skannaa laitteistolompakon QR-koodi",
-  "broadcastSignedTxReviewTransaction": "Tarkista transaktio",
-  "broadcastSignedTxAmount": "Määrä",
-  "broadcastSignedTxFee": "Kulu",
-  "broadcastSignedTxTo": "Vastaanottaja",
   "broadcastSignedTxBroadcast": "Lähetä",
-  "broadcastSignedTxBroadcasting": "Lähetetään...",
   "broadcastSignedTxBroadcastError": "Tapahtumaasi ei voitu lähettää. Tarkista internetyhteytesi ja yritä uudelleen.",
   "broadcastSignedTxErrorInvalidTransaction": "Tämä ei näytä kelvolliselta allekirjoitetulta tapahtumalta. Varmista, että liitit koko PSBT:n tai tapahtuman.",
   "broadcastSignedTxErrorInvalidPushTx": "Tästä tunnisteesta ei voitu lukea tapahtumaa. Yritä skannata uudelleen.",
@@ -1131,31 +458,11 @@
   "broadcastSignedTxPushTxButton": "PushTx",
   "broadcastSignedTxDoneButton": "Valmis",
   "broadcastSignedTxNfcTitle": "NFC",
-  "addressViewTitle": "Osoitteen tiedot",
-  "addressViewAddress": "Osoite",
   "addressViewBalance": "Saldo",
-  "addressViewTransactions": "Transaktiot",
-  "addressViewCopyAddress": "Kopioi osoite",
-  "addressViewShowQR": "Näytä QR-koodi",
-  "importQrDeviceScanning": "Skannataan...",
-  "importQrDeviceImporting": "Tuodaan lompakkoa...",
-  "importQrDeviceSuccess": "Lompakko tuotu onnistuneesti",
-  "importQrDeviceError": "Lompakon tuonti epäonnistui",
-  "importQrDeviceInvalidQR": "Virheellinen QR-koodi",
-  "importQrDeviceWalletName": "Lompakon nimi",
-  "importQrDeviceFingerprint": "Sormenjälki",
-  "importQrDeviceImport": "Tuo",
-  "importColdcardScanPrompt": "Skannaa Coldcard Q -laitteesi QR-koodi",
-  "importColdcardMultisigPrompt": "Moniallekirjoituslompakoissa skannaa lompakon kuvaus (descriptor) -QR-koodi",
-  "importColdcardScanning": "Skannataan...",
-  "importColdcardImporting": "Tuodaan Coldcard-lompakkoa...",
-  "importColdcardSuccess": "Coldcard-lompakko tuotu",
-  "importColdcardError": "Coldcard-lompakon tuonti epäonnistui",
   "exchangeAuthErrorMessage": "Tapahtui virhe. Yritä kirjautua uudelleen.",
   "swapTitle": "Sisäinen swap",
   "swapInfoBanner": "Swappaa Bitcoinia saumattomasti lompakoidesi välillä. Pidä varoja pikamaksulompakossa vain päivittäistä kulutusta varten.",
   "swapMax": "MAX",
-  "swapContinue": "Jatka",
   "swapConfirmTitle": "Vahvista swap",
   "swapProgressTitle": "Sisäinen swap",
   "swapProgressPending": "Swap kesken",
@@ -1166,23 +473,13 @@
   "swapProgressRefundMessage": "Swapissa tapahtui virhe. Palautuksesi on käynnissä.",
   "swapProgressRefunded": "Swap palautettu",
   "swapProgressRefundedMessage": "Swap on palautettu onnistuneesti.",
-  "swapProgressGoHome": "Palaa etusivulle",
   "autoswapTitle": "Automaattisen swapin asetukset",
   "autoswapEnable": "Ota automaattinen swap käyttöön",
-  "autoswapMaxBalance": "Pikamaksulompakon enimmäissaldo",
   "autoswapMaxBalanceInfo": "Kun lompakon saldo ylittää tämän summan kaksinkertaisena, automaattinen swap käynnistyy ja pienentää saldon tähän tasoon",
   "autoswapMaxFee": "Swapin enimmäiskulu",
   "autoswapMaxFeeInfo": "Jos kokonaiskulut ylittävät asetetun prosenttiosuuden, automaattinen swap estetään",
-  "autoswapAlwaysBlock": "Estä aina korkeat kulut",
   "autoswapAlwaysBlockEnabledInfo": "Kun tämä on käytössä, kulurajan ylittävät automaattiset swapit estetään aina",
   "autoswapAlwaysBlockDisabledInfo": "Kun tämä ei ole käytössä, sinulle annetaan mahdollisuus sallia automaattinen swap, joka on estetty korkeiden kulujen vuoksi",
-  "autoswapRecipientWallet": "Vastaanottava Bitcoin-lompakko",
-  "autoswapRecipientRequired": "*",
-  "autoswapSelectWallet": "Valitse Bitcoin-lompakko",
-  "autoswapSelectWalletRequired": "Valitse Bitcoin-lompakko *",
-  "autoswapRecipientWalletInfo": "Valitse, mihin Bitcoin-lompakkoon siirretyt varat vastaanotetaan (pakollinen)",
-  "autoswapDefaultWalletLabel": "Bitcoin-lompakko",
-  "autoswapSave": "Tallenna",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "addressViewNoAddressesFound": "Osoitteita ei löytynyt",
@@ -1228,12 +525,8 @@
   "cancel": "Peruuta",
   "delete": "Poista",
   "torSettingsTitle": "Tor-asetukset",
-  "torSettingsEnableProxy": "Ota Tor-välityspalvelin käyttöön",
-  "navigationTabWallet": "Lompakko",
   "navigationTabExchange": "Pörssi",
   "coreScreensPageNotFound": "Sivua ei löytynyt",
-  "coreScreensLogsTitle": "Lokitiedot",
-  "coreScreensConfirmSend": "Vahvista lähetys",
   "coreScreensExternalTransfer": "Ulkoinen swap",
   "coreScreensInternalTransfer": "Sisäinen swap",
   "coreScreensConfirmTransfer": "Vahvista swap",
@@ -1243,7 +536,6 @@
   "coreScreensNetworkFeesLabel": "Verkkomaksut",
   "coreScreensFeePriorityLabel": "Maksun prioriteetti",
   "coreScreensTransferIdLabel": "Swap-tunnus",
-  "coreScreensTotalFeesLabel": "Kokonaiskulut",
   "coreScreensTransferFeeLabel": "Swap-kulu",
   "coreScreensFeeDeductionExplanation": "Tämä on kokonaismaksu, joka vähennetään lähetetystä summasta",
   "coreScreensReceiveNetworkFeeLabel": "Vastaanoton verkkomaksu",
@@ -1254,8 +546,6 @@
   "coreScreensConfirmButton": "Vahvista",
   "coreSwapsStatusPending": "Odottaa",
   "coreSwapsStatusCompleted": "Valmis",
-  "coreSwapsActionClaim": "Lunastus",
-  "coreSwapsActionClose": "Sulje",
   "coreSwapsLnReceiveExpired": "Vanhentunut swap",
   "coreSwapsLnReceiveFailed": "Swap epäonnistui",
   "coreSwapsLnSendExpired": "Vanhentunut swap",
@@ -1263,9 +553,7 @@
   "coreSwapsChainExpired": "Swap vanhentui",
   "coreSwapsChainFailed": "Swap epäonnistui.",
   "coreWalletTransactionStatusConfirmed": "Vahvistettu",
-  "autoswapWarningOkButton": "OK",
   "save": "Tallenna",
-  "coreSwapsActionRefund": "Palautus",
   "coreSwapsLnReceivePending": "Swap ei ole vielä aloitettu.",
   "coreSwapsLnReceiveClaimable": "Swap on valmis väittämään.",
   "coreSwapsLnReceiveRefundable": "Swap on valmis hyvitettäväksi.",
@@ -1290,15 +578,9 @@
   "autoswapWarningDescription": "Autoswap varmistaa, ettei vahingossa pidä liikaa rahaa Pikaisen maksulompakon sisällä, mikä ei ole turvallista pitkäaikaiseen säilytykseen.",
   "autoswapWarningTitle": "Autoswap on käytössä seuraavilla asetuksilla:",
   "autoswapWarningExplanation": "Kun saldosi ylittää maksimin saldon, käynnistyy swap. Tavoitesaldo pidetään Pikaisen maksulompakon sisällä ja jäljelle jäävä summa vaihdetaan Turvalliseen Bitcoin-lompakkoosi.",
-  "autoswapWarningDontShowAgain": "Älä näytä tätä varoitusta uudelleen.",
   "autoswapWarningSettingsLink": "Vie minut autoswap-asetuksiin",
   "autoswapTriggerAtBalanceInfoText": "Autoswap aktivoituu, kun saldosi ylittää tämän suurimman saldon.",
   "autoswapWarningCardTitle": "Autoswap on käytössä.",
-  "autoswapWarningCardSubtitle": "Swap käynnistyy, jos välittömien maksujen saldo ylittää 0,02 BTC.",
-  "autoswapInfoSettingsButton": "Muokkaa asetuksia.",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
   "autoswapInfoRemindLater": "Muistuta minua myöhemmin.",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -1306,10 +588,6 @@
   "autoswapInfoTitle": "Autoswap on aktiivinen.",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "Selvä, älä näytä uudelleen.",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
   },
   "retry": "Yritä uudelleen",
   "@retry": {
@@ -1319,19 +597,11 @@
   "deleteLogsTitle": "Poista lokit",
   "logsDeletedMessage": "Lokit poistettu",
   "sendSelfTransfer": "Siirto itselle",
-  "priceFailedToLoad": "Kurssin lataus epäonnistui",
-  "statusScreenTryAgain": "Yritä uudelleen",
-  "statusScreenContinue": "Jatka",
-  "autoswapWarningExplanationBold": "automaattisesti",
   "autoswapActiveCardTitle": "Autoswap on aktiivinen",
   "autoswapInfoConsentMessage": "Autoswap on tällä hetkellä käytössä, mutta se ei käynnisty ennen kuin annat suostumuksesi. Haluatko pitää sen päällä?",
   "appInitErrorTitle": "Sovelluksen käynnistys epäonnistui",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "Käynnistyksen aikana tapahtui virhe. Käynnistä sovellus uudelleen. Jos ongelma jatkuu, jaa lokitiedostosi ja ota yhteyttä tukeen.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "Jaa lokit",
   "@appInitErrorShareLogsButton": {
@@ -1360,30 +630,6 @@
   "getStartedButton": "Aloita",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Vaalea",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Tumma",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "Järjestelmä",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Osallistun",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "En osallistu",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Peruslokit",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "Käytä varmuuskopiotasi",
   "@appInitErrorHasBackupTitle": {
@@ -1416,7 +662,6 @@
   "coreScreensUnknown": "Tuntematon",
   "coreScreensFetchFailed": "Tapahtumaa {txid} ei voitu noutaa Electrumista.",
   "coreScreensInputResolutionFailed": "Syötettä ei löydy: ulostuloa {vout} kohteesta {parentTxId} ei ole olemassa.",
-  "coreScreensParseFailed": "Tapahtuman jäsennys epäonnistui: {message}.",
   "coreScreensNoServersAvailable": "Electrum-palvelimia ei ole saatavilla.",
   "addressViewerTitle": "Osoite",
   "viewerTapToCopy": "Kopioi napauttamalla",
@@ -1434,7 +679,6 @@
   "autoswapTargetBalanceLabel": "Instant Wallet -tavoitesaldo",
   "autoswapMaximumBalanceLabel": "Instant Wallet -enimmäissaldo",
   "appStartupContactSupportMessage": "Ota yhteyttä tukeen osoitteessa app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox on tuettu vain Androidissa",
   "bitcoinPriceExchangeRateUnavailable": "Valuuttakurssi ei ole saatavilla. Yritä uudelleen myöhemmin.",
   "allSeedViewErrorFetch": "Siementen lataaminen epäonnistui. Yritä uudelleen.",
   "@allSeedViewErrorFetch": {
@@ -1445,16 +689,9 @@
     "description": "Error shown when seed deletion fails"
   },
   "sendEstimatedDeliveryHours": "tuntia",
-  "mempoolErrorUnexpected": "Tapahtui odottamaton virhe",
-  "mempoolErrorUpdateSettingsFailed": "Asetusten päivitys epäonnistui: {error}",
-  "coreScreensUnexpectedError": "Odottamaton virhe: {message}.",
   "walletButtonCoins": "Hallinnoi kolikoita",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Synkronoi",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{1 valittu} other{{count} valittua}}",
   "@coinsSelectedCount": {
@@ -1469,11 +706,9 @@
   "logsExportedMessage": "Lokit viety onnistuneesti",
   "logsExportFailedMessage": "Lokien vienti epäonnistui",
   "receiveLiquidRiskDisclosureLabel": "Maksut muunnetaan Liquid L-BTC:ksi (ei BTC:ksi). Lue lisää.",
-  "walletLiquidRiskDisclosureLabel": "Nämä varat ovat Liquid L-BTC:tä (ei BTC:tä). Lue lisää.",
   "liquidRiskDisclosureSemanticLabel": "Avaa Liquid Bitcoinin riskiselvitys",
   "liquidRiskDisclosureTitle": "Pikamaksulompakon Liquid Bitcoin -riskiselvitys",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
-  "sendCoordinatingPayjoinTransaction": "Koordinoidaan Payjoin-transaktiota.",
   "sendErrorInvoiceExpired": "Tämä lasku on vanhentunut. Pyydä vastaanottajalta uusi lasku.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Napauta Coldcard-laitettasi vastaanottaaksesi allekirjoitetun transaktion NFC:llä",
@@ -1531,7 +766,6 @@
   "copiedToClipboard": "Kopioitu leikepöydälle",
   "recipientsTypeConfidentialSepaDescription": "Nostot näkyvät siirtoina itsellesi tilisi nimellä",
   "sellPayoutBalance": "Lisää tilini saldoon",
-  "sellPayoutTitle": "Valitse vastaanottaja",
   "coreScreensOutputsExceedInputs": "Tulosteet ylittävät syötteet: tämä transaktio on virheellinen, ja verkko hylkää sen.",
   "swapUnderReviewTitle": "Swap tarkistettavana",
   "swapUnderReviewDescription": "Tämä swap vaatii manuaalisen tarkistuksen. Ota yhteyttä tukeen saadaksesi apua. Jos sinulla ei ole tukitiliä, sinun tarvitsee vain luoda sellainen; KYC ei ole pakollinen.",
@@ -1543,20 +777,13 @@
   "settingsDarkModeTitle": "Tumma tila",
   "torSettingsExternalProxyUnavailableDescription": "Bull ei saanut yhteyttä määritettyyn SOCKS5-välityspalvelimeen.",
   "backgroundTasksTitle": "Taustatehtävät",
-  "blockedInSystemSettings": "Estetty järjestelmäasetuksissa",
   "notificationsTitle": "Ilmoitukset",
   "openSystemSettings": "Avaa järjestelmäasetukset",
   "sendErrorInvoiceExpiryTooShort": "Tämä lasku vanhenee liian pian. Pyydä vastaanottajalta uusi lasku.",
   "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}.",
   "exchangeAccessSignIn": "Kirjaudu tai luo tili",
-  "importQrDevicePassportStep10": "Valitse BULL-lompakossa \"Segwit (BIP84)\"",
-  "importQrDevicePassportStep11": "Anna lompakolle tunniste ja valitse \"Tuo\"",
-  "importQrDevicePassportStep12": "Määritys valmis.",
-  "mempoolErrorTorNotRunning": ".onion-osoitetta ei voi tavoittaa. Varmista, että Tor/Orbot on käynnissä ja yritä uudelleen.",
   "networkFeatureUnavailable": "Tämä toiminto ei ole käytettävissä valitussa verkossa.",
   "sendPayjoinSpendPaused": "Tämä Payjoin-maksu on keskeytetty, koska lompakko ei voi jatkaa turvallisesti. Sen syötteet pysyvät varattuina. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä tätä ehdotusta uudelleen, kun se on vielä voimassa. Jos se on vanhentunut, tarkista maksu Tapahtumat-näkymästä ennen muita toimia.",
-  "torSettingsDescUnknown": "Tor-tilaa ei voida määrittää. Varmista, että Orbot on asennettu ja käynnissä.",
-  "torSettingsPortHelper": "Orbotin oletusportti: 9050",
   "walletSpendAwaitingObservation": "Kuluttaminen ei ole mahdollista, ennen kuin tämä lompakko on synkronoitu ja nähnyt aiemmat maksunsa verkossa. Päivitä lompakko tai käytä Etsi puuttuvia tapahtumia -toimintoa ja yritä sitten uudelleen.",
   "walletSpendBusy": "Lompakko on varattu. Yritä hetken kuluttua uudelleen.",
   "walletTypeBitcoinNetwork": "Bitcoin-verkko",

@@ -1,18 +1,5 @@
 {
   "@@locale": "en",
-  "translationWarningDismissButton": "Got It",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
-  "durationSeconds": "{seconds} seconds",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
@@ -20,18 +7,6 @@
   "coreSwapsStatusCompleted": "Completed",
   "@coreSwapsStatusCompleted": {
     "description": "Display name for completed swap status"
-  },
-  "coreSwapsActionClaim": "Claim",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "coreSwapsActionClose": "Close",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
-  },
-  "coreSwapsActionRefund": "Refund",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
   },
   "coreSwapsLnReceivePending": "Swap is not yet initialized.",
   "@coreSwapsLnReceivePending": {
@@ -141,45 +116,13 @@
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "onboardingScreenTitle": "Welcome",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "onboardingCreateWalletButtonLabel": "Create wallet",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
-  "onboardingRecoverWalletButtonLabel": "Recover wallet",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "settingsScreenTitle": "Settings",
   "@settingsScreenTitle": {
     "description": "The title of the settings screen"
   },
-  "testnetModeSettingsLabel": "Testnet mode",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
-  "satsBitcoinUnitSettingsLabel": "Display unit in sats",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "languageSettingsLabel": "Language",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
-  "backupSettingsLabel": "Wallet backup",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
   "fiatCurrencySettingsLabel": "Fiat currency",
   "@fiatCurrencySettingsLabel": {
     "description": "The label for the button to access the fiat currency settings"
-  },
-  "languageSettingsScreenTitle": "Language",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
   },
   "settingsExchangeSettingsTitle": "Exchange Settings",
   "@settingsExchangeSettingsTitle": {
@@ -213,53 +156,13 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "mempoolSettingsDescription": "Configure custom mempool servers for different networks. Each network can use its own server for block explorer and fee estimation.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
-  },
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
-  },
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
-  "mempoolCustomServerDelete": "Delete",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "mempoolCustomServerUrl": "Server URL",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "mempoolCustomServerSaveSuccess": "Custom server saved successfully",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
-  },
   "mempoolServerStatusUnknown": "Unknown",
   "@mempoolServerStatusUnknown": {
     "description": "Status label when mempool server status is unknown"
   },
-  "mempoolErrorTorNotRunning": "Cannot reach .onion address. Make sure Tor/Orbot is running and try again.",
-  "@mempoolErrorTorNotRunning": {
-    "description": "Error when trying to reach a .onion address without Tor"
-  },
   "logSettingsLogsTitle": "Logs",
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
-  },
-  "logSettingsErrorLoadingMessage": "Error loading logs: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
   },
   "currencySettingsDefaultFiatCurrencyLabel": "Default fiat currency",
   "@currencySettingsDefaultFiatCurrencyLabel": {
@@ -325,10 +228,6 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "sendRecipientAddressOrInvoice": "Recipient's address or invoice",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
-  },
   "sendPasteAddressOrInvoice": "Paste a payment address or invoice",
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
@@ -340,14 +239,6 @@
   "sendSelectNetworkFee": "Select network fee",
   "@sendSelectNetworkFee": {
     "description": "Label for selecting the network fee in the send flow"
-  },
-  "sendSelectAmount": "Select amount",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "sendAmountRequested": "Amount requested: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
   },
   "sendDone": "Done",
   "@sendDone": {
@@ -377,14 +268,6 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "sendScanBitcoinQRCode": "Scan any Bitcoin or Lightning QR code to pay with bitcoin.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
-  "sendOpenTheCamera": "Open the Camera",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
-  },
   "sendCustomFee": "Custom fee",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -397,37 +280,13 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
-  "sendConfirmCustomFee": "Confirm custom fee",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 minutes",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "sendEstimatedDeliveryFewHours": "few hours",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "sendAddress": "Address: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
   "sendType": "Type: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
-  },
-  "sendReceive": "Receive",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendChange": "Change",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
-  },
-  "sendCouldNotBuildTransaction": "Could Not Build Transaction",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
   },
   "sendHighFeeWarning": "High fee warning",
   "@sendHighFeeWarning": {
@@ -469,10 +328,6 @@
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "sendFeePriority": "Fee Priority",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
-  },
   "receiveTitle": "Receive",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
@@ -489,10 +344,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "receiveAddLabel": "Add Label",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
   "receiveNote": "Note",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
@@ -501,10 +352,6 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "receiveLightningInvoice": "Lightning invoice",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveLiquidRiskDisclosureLabel": "Payments will be converted to Liquid L-BTC (not BTC). Learn more.",
   "@receiveLiquidRiskDisclosureLabel": {
     "description": "Small link label opening the Liquid Bitcoin risk disclosure on the Lightning receive screen"
@@ -512,10 +359,6 @@
   "receiveAddress": "Address",
   "@receiveAddress": {
     "description": "Label for generated address"
-  },
-  "receiveNoteLabel": "Note",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
   },
   "receiveEnterHere": "Enter here…",
   "@receiveEnterHere": {
@@ -537,49 +380,13 @@
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
   },
-  "receiveCopyOrScanAddressOnly": "Copy or scan address only",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
   "receiveNewAddress": "New address",
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
   },
-  "receiveVerifyAddressOnLedger": "Verify Address on Ledger",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveUnableToVerifyAddress": "Unable to verify address: Missing wallet or address information",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
   "receivePaymentReceived": "Payment received!",
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
-  },
-  "receiveDetails": "Details",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "Bitcoin transaction will take a while to confirm.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveConfirmedInFewSeconds": "It will be confirmed in a few seconds",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
-  },
-  "receivePayjoinInProgress": "Payjoin in progress",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "receiveWaitForSenderToFinish": "Wait for the sender to finish the payjoin transaction",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "receiveNoTimeToWait": "No time to wait or did the payjoin fail on the sender's side?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "receivePaymentNormally": "Receive payment normally",
   "@receivePaymentNormally": {
@@ -588,10 +395,6 @@
   "receiveContinue": "Continue",
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
-  },
-  "receiveCopyAddressOnly": "Copy or scan address only",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
   },
   "receiveErrorAmountAboveProtocolLimit": "Amount is above the maximum possible Bitcoin amount of {max}",
   "@receiveErrorAmountAboveProtocolLimit": {
@@ -641,22 +444,6 @@
   "receiveVerifyAddressLedger": "Verify on Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveBitcoinConfirmationMessage": "Bitcoin transaction will take a while to confirm.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveLiquidConfirmationMessage": "It will be confirmed in a few seconds",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receiveWaitForPayjoin": "Wait for the sender to finish the payjoin transaction",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "receivePayjoinFailQuestion": "No time to wait or did the payjoin fail on the sender's side?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "sellExchangeRate": "Exchange rate",
   "@sellExchangeRate": {
@@ -886,10 +673,6 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "walletLiquidRiskDisclosureLabel": "These funds are Liquid L-BTC (not BTC). Learn more.",
-  "@walletLiquidRiskDisclosureLabel": {
-    "description": "Small link label opening the Liquid Bitcoin risk disclosure on Liquid wallet detail pages"
-  },
   "liquidRiskDisclosureSemanticLabel": "Open Liquid Bitcoin risk disclosure",
   "@liquidRiskDisclosureSemanticLabel": {
     "description": "Accessibility label for the Liquid Bitcoin risk disclosure link"
@@ -926,135 +709,9 @@
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "backupImportanceMessage": "Without a backup, you will eventually lose access to your money. It is critically important to do a backup.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "encryptedVaultTitle": "Encrypted vault",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "encryptedVaultDescription": "Anonymous backup with strong encryption using your cloud.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
-  "encryptedVaultTag": "Easy and simple (1 minute)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
   "physicalBackupTitle": "Physical backup",
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
-  },
-  "physicalBackupDescription": "Write down 12 words on a piece of paper. Keep them safe and make sure not to lose them.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
-  },
-  "physicalBackupTag": "Trustless (take your time)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
-  },
-  "howToDecideButton": "How to decide?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
-  },
-  "backupBestPracticesTitle": "Backup best practices",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "lastBackupTestLabel": "Last backup test: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "backupInstruction1": "If you lose your 12 word backup, you will not be able to recover access to the Bitcoin Wallet.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
-  "backupInstruction2": "Without a backup, if you lose or break your phone, or if you uninstall the Bull Bitcoin app, your bitcoins will be lost forever.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "backupInstruction3": "Anybody with access to your 12 word backup can steal your bitcoins. Hide it well.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "backupInstruction4": "Do not make digital copies of your backup. Write it down on a piece of paper, or engraved in metal.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "backupButton": "Backup",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
-  "backupCompletedTitle": "Backup completed!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
-  },
-  "backupCompletedDescription": "Now let's test your backup to make sure everything was done properly.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
-  },
-  "testBackupButton": "Test Backup",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "keyServerLabel": "Key Server ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "physicalBackupStatusLabel": "Physical Backup",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
-  },
-  "encryptedVaultStatusLabel": "Encrypted Vault",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "testedStatus": "Tested",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
-  },
-  "notTestedStatus": "Not Tested",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "startBackupButton": "Start Backup",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "exportVaultButton": "Export Vault",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
-  },
-  "exportingVaultButton": "Exporting…",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
-  "revealingVaultKeyButton": "Revealing…",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
-  },
-  "errorLabel": "Error",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "backupKeyTitle": "Backup Key",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
-  "failedToDeriveBackupKey": "Failed to derive the backup key",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
-  "securityWarningTitle": "Security Warning",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
   },
   "backupKeyWarningMessage": "Warning: Be careful where you save the backup key.",
   "@backupKeyWarningMessage": {
@@ -1068,427 +725,21 @@
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
   },
-  "cancelButton": "Cancel",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
-  },
   "continueButton": "Continue",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "testWalletTitle": "Test {walletName}",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
   },
   "confirmButton": "Confirm",
   "@confirmButton": {
     "description": "Button label to confirm action"
   },
-  "recoveryPhraseTitle": "Write down your recovery phrase\nin the correct order",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
-  },
-  "storeItSafelyMessage": "Store it somewhere safe.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "doNotShareWarning": "DO NOT SHARE WITH ANYONE",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
-  "transcribeLabel": "Transcribe",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
-  },
-  "digitalCopyLabel": "Digital copy",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
-  },
-  "screenshotLabel": "Screenshot",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
-  },
-  "nextButton": "Next",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "tapWordsInOrderTitle": "Tap the recovery words in the \nright order",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "whatIsWordNumberPrompt": "What is word number {number}?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "allWordsSelectedMessage": "You have selected all words",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "verifyButton": "Verify",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
   },
-  "testYourWalletTitle": "Test your wallet",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "vaultSuccessfullyImported": "Your vault was successfully imported",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupIdLabel": "Backup ID:",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "createdAtLabel": "Created at:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "enterBackupKeyManuallyButton": "Enter Backup key manually >>",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
-  },
-  "decryptVaultButton": "Decrypt vault",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
-  "testCompletedSuccessTitle": "Test completed successfully!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "testCompletedSuccessMessage": "You are able to recover access to a lost Bitcoin wallet",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
-  "gotItButton": "Got it",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
-  "enterBackupKeyManuallyTitle": "Enter backup key manually",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
-  "enterBackupKeyManuallyDescription": "If you have exported your backup key and saved it in a seperate location by yourself, you can enter it manually here. Otherwise, go back to previous screen.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
-  "enterBackupKeyLabel": "Enter backup key",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
-  },
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2…",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
-  },
-  "automaticallyFetchKeyButton": "Automatically Fetch key >>",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
-  },
-  "enterYourPinTitle": "Enter your {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterYourBackupPinTitle": "Enter your backup {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinToContinueMessage": "Enter your {pinOrPassword} to continue",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupPinMessage": "Test to make sure you remember your backup {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordLabel": "Password",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "pickPasswordInsteadButton": "Pick password instead >>",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
-  "pickPinInsteadButton": "Pick PIN instead >>",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
-  },
-  "recoverYourWalletTitle": "Recover your wallet",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "recoverViaCloudDescription": "Recover your backup via cloud using your PIN.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "recoverVia12WordsDescription": "Recover your wallet via 12 words.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "recoverButton": "Recover",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
-  },
-  "recoverWalletButton": "Recover Wallet",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
-  "howToDecideBackupTitle": "How to decide",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
-  },
-  "howToDecideBackupText1": "One of the most common ways people lose their Bitcoin is because they lose the physical backup. Anybody that finds your physical backup will be able to take all your Bitcoin. If you are very confident that you can hide it well and never lose it, it's a good option.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
-  },
-  "howToDecideBackupText2": "The encrypted vault prevents you from thieves looking to steal your backup. It also prevents you from accidentally losing your backup since it will be stored in your cloud. Cloud storage providers like Google or Apple won't have access to your Bitcoin because the encryption password is too strong. There is a small possibility that the web server that stores your backup's encryption key could be compromised. In this event, the security of the backup in your cloud account could be at risk.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
-  },
-  "physicalBackupRecommendation": "Physical backup: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
-  },
-  "physicalBackupRecommendationText": "You are confident in your own operational security capabilities to hide and preserve your Bitcoin seed words.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
-  },
-  "encryptedVaultRecommendation": "Encrypted vault: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
-  },
-  "encryptedVaultRecommendationText": "You are not sure and you need more time to learn about backup security practices.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
-  "visitRecoverBullMessage": "Visit recoverbull.com for more information.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
-  "howToDecideVaultLocationText1": "Cloud storage providers like Google or Apple won't have access to your Bitcoin because the encryption password is too strong. They can only access your Bitcoin in the unlikely event they collude with the key server (the online service which stores your encryption password). If the key server ever gets hacked, your Bitcoin could be at risk with Google or Apple cloud.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
-  },
-  "howToDecideVaultLocationText2": "A custom location can be much more secure, depending on which location you choose. You must also make sure not to lose the backup file or to lose the device on which your backup file is stored.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
-  },
-  "customLocationRecommendation": "Custom location: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
-  },
-  "customLocationRecommendationText": "you are confident you will not lose the vault file and it will still be accessible if you lose your phone.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
-  },
-  "googleAppleCloudRecommendation": "Google or Apple cloud: ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
-  },
-  "googleAppleCloudRecommendationText": "you want to make sure you never lose access to your vault file even if you lose your devices.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
-  "chooseVaultLocationTitle": "Choose vault location",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
-  },
-  "lastKnownEncryptedVault": "Last Known Encrypted Vault: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "googleDriveSignInMessage": "You will need to sign-in to Google Drive",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
-  "googleDrivePrivacyMessage": "Google will ask you to share personal information with this app.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
-  "informationWillNotLeave": "This information ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "willNot": "will not ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
-  "leaveYourPhone": "leave your phone and is ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
-  },
   "never": "never ",
   "@never": {
     "description": "Bold part of privacy assurance (never)"
-  },
-  "sharedWithBullBitcoin": "shared with Bull Bitcoin.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
-  },
-  "savingToDevice": "Saving to your device.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
-  },
-  "loadingBackupFile": "Loading backup file…",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
-  "pleaseWaitFetching": "Please wait while we fetch your backup file.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
-  "googleDriveProvider": "Google Drive",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "appleICloudProvider": "Apple iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
-  },
-  "customLocationProvider": "Custom location",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
-  },
-  "quickAndEasyTag": "Quick & easy",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
-  },
-  "takeYourTimeTag": "Take your time",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
-  "customLocationTitle": "Custom Location",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
-  "recoverWalletScreenTitle": "Recover Wallet",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "chooseAccessPinTitle": "Choose access {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "memorizePasswordWarning": "You must memorize this {pinOrPassword} to recover access to your wallet. It must be at least 6 digits. If you lose this {pinOrPassword} you cannot recover your backup.",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordTooCommonError": "This {pinOrPassword} is too common. Please choose a different one.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordMinLengthError": "{pinOrPassword} must be at least 6 digits long",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pickPasswordOrPinButton": "Pick a {pinOrPassword} instead >>",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "confirmAccessPinTitle": "Confirm access {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinAgainMessage": "Enter your {pinOrPassword} again to continue.",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "usePasswordInsteadButton": "Use {pinOrPassword} instead >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
   },
   "oopsSomethingWentWrong": "Oops! Something went wrong",
   "@oopsSomethingWentWrong": {
@@ -1497,14 +748,6 @@
   "bip85NoDefaultWalletError": "No default Bitcoin wallet found. Please set a default wallet and try again.",
   "@bip85NoDefaultWalletError": {
     "description": "Error shown when BIP85 derivation fails because no default wallet is configured"
-  },
-  "connectingToKeyServer": "Connecting to Key Server over Tor.\nThis can take upto a minute.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
-  "anErrorOccurred": "An error occurred",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
   },
   "swapInternalTransferTitle": "Internal Swap",
   "@swapInternalTransferTitle": {
@@ -1530,14 +773,6 @@
   "@swapTransferAmount": {
     "description": "Label for amount input field"
   },
-  "swapYouPay": "You Pay",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "swapYouReceive": "You Receive",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
   "swapAvailableBalance": "Available balance",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -1553,10 +788,6 @@
   "swapContinueButton": "Continue",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
-  },
-  "swapGoHomeButton": "Go home",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
   },
   "swapTransferPendingTitle": "Swap Pending",
   "@swapTransferPendingTitle": {
@@ -1620,10 +851,6 @@
       }
     }
   },
-  "swapErrorInsufficientFunds": "Could not build transaction. Likely due to insufficient funds to cover fees and amount.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
   "swapTransferTitle": "Swap",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
@@ -1660,42 +887,6 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "swapValidationEnterAmount": "Please enter an amount",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
-  "swapValidationPositiveAmount": "Enter a positive amount",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
-  },
-  "swapValidationInsufficientBalance": "Insufficient balance",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "swapValidationMinimumAmount": "Minimum amount is {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "swapValidationMaximumAmount": "Maximum amount is {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "swapValidationSelectFromWallet": "Please select a wallet to swap from",
   "@swapValidationSelectFromWallet": {
     "description": "Validation error when no source wallet selected"
@@ -1707,79 +898,6 @@
   "swapDoNotUninstallWarning": "Do not uninstall the app until the swap completes!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "pinSecurityTitle": "Security PIN",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "pinManageDescription": "Manage your security PIN",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "pinProtectionDescription": "Your PIN protects access to your wallet and settings. Keep it memorable.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
-  },
-  "pinButtonChange": "Change PIN",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "pinButtonCreate": "Create PIN",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
-  },
-  "pinButtonRemove": "Remove Security PIN",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
-  },
-  "pinAuthenticationTitle": "Authentication",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
-  },
-  "pinCreateHeadline": "Create new pin",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "pinValidationError": "PIN must be at least {minLength} digits long",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
-  "pinButtonContinue": "Continue",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "pinConfirmHeadline": "Confirm new pin",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
-  "pinConfirmMismatchError": "PINs do not match",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
-  "pinButtonConfirm": "Confirm",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
-  "pinStatusLoading": "Loading",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
-  },
-  "pinStatusCheckingDescription": "Checking PIN status",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
-  },
-  "pinStatusProcessing": "Processing",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
-  "pinStatusSettingUpDescription": "Setting up your PIN code",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
   },
   "autoswapSettingsTitle": "Auto Swap Settings",
   "@autoswapSettingsTitle": {
@@ -1833,10 +951,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
-  },
   "autoswapAlwaysBlockLabel": "Always Block High Fees",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
@@ -1857,10 +971,6 @@
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
   },
-  "autoswapWarningCardSubtitle": "Click to learn more, disable or configure",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
   "autoswapActiveCardTitle": "Autoswap is active",
   "@autoswapActiveCardTitle": {
     "description": "Title text shown when autoswap is enabled and active"
@@ -1874,36 +984,16 @@
     "description": "Title text in the autoswap warning bottom sheet"
   },
   "autoswapWarningExplanation": "When your balance exceeds the maximum balance, a swap will be triggered automatically. The target balance will be kept in your Instant Payments wallet and the remaining amount will be swapped into your Secure Bitcoin Wallet.",
-  "autoswapWarningExplanationBold": "automatically",
-  "@autoswapWarningExplanationBold": {
-    "description": "The word 'automatically' to be displayed in bold"
-  },
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
-  },
-  "autoswapWarningDontShowAgain": "Do not show this warning again.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
   },
   "autoswapWarningSettingsLink": "Take me to autoswap settings",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
   },
-  "autoswapWarningOkButton": "OK",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
   "autoswapInfoTitle": "Autoswap is recommended",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "YES, THANKS",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "autoswapInfoSettingsButton": "NO, I UNDERSTAND THE RISKS",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to disable autoswap"
   },
   "autoswapInfoRemindLater": "Configure Autoswap Settings",
   "@autoswapInfoRemindLater": {
@@ -1960,21 +1050,9 @@
   "@bitboxScreenDefaultWalletLabel": {
     "description": "Default label for imported BitBox wallet"
   },
-  "advancedOptionsTitle": "Advanced options",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "replaceByFeeActivatedLabel": "Replace-by-fee activated",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "replaceByFeeBroadcastButton": "Broadcast",
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeCustomFeeTitle": "Custom Fee",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
   },
   "replaceByFeeErrorFeeRateTooLow": "You need to increase the fee rate by at least 1 sat/vbyte compared to the original transaction",
   "@replaceByFeeErrorFeeRateTooLow": {
@@ -2005,49 +1083,21 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "replaceByFeeSatsVbUnit": "sats/vB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "replaceByFeeScreenTitle": "Replace-by-fee",
   "@replaceByFeeScreenTitle": {
     "description": "Screen title for replace by fee feature"
-  },
-  "selectCoinsManuallyLabel": "Select coins manually",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
   },
   "doneButton": "Done",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "confirmLogoutTitle": "Confirm Logout",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
-  },
   "confirmLogoutMessage": "Are you sure you want to log out of your Bull Bitcoin account? You will need to log in again to access exchange features.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "logoutButton": "Logout",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
-  "comingSoonDefaultMessage": "This feature is currently under development and will be available soon.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "featureComingSoonTitle": "Feature Coming Soon",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
-  },
   "okButton": "OK",
   "@okButton": {
     "description": "Button to dismiss coming soon message"
-  },
-  "loginButton": "LOGIN",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
   },
   "selectAmountTitle": "Select amount",
   "@selectAmountTitle": {
@@ -2078,10 +1128,6 @@
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "pasteInputDefaultHint": "Paste a payment address or invoice",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
-  },
   "copyDialogButton": "Copy",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
@@ -2102,10 +1148,6 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "viewLogsLabel": "View logs",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
   "errorSharingLogsMessage": "Error sharing logs: {error}",
   "@errorSharingLogsMessage": {
     "description": "Error message when log sharing fails",
@@ -2114,22 +1156,6 @@
         "type": "String"
       }
     }
-  },
-  "tryAgainButton": "Try Again",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
-  "errorGenericTitle": "Oops! Something went wrong",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
-  "confirmSendTitle": "Confirm Send",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
-  },
-  "confirmTransferTitle": "Confirm Transfer",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
   },
   "fromLabel": "From",
   "@fromLabel": {
@@ -2143,108 +1169,13 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "networkFeesLabel": "Network fees",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
-  "feePriorityLabel": "Fee Priority",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
-  },
   "feePrioritySlow": "Slow",
   "@feePrioritySlow": {
     "description": "Name of the slow (cheapest) network fee tier"
   },
-  "transferIdLabel": "Transfer ID",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "totalFeesLabel": "Total fees",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "totalFeeLabel": "Total Fee",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
-  },
-  "networkFeeLabel": "Network Fee",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
-  },
-  "transferFeeLabel": "Transfer Fee",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "confirmButtonLabel": "Confirm",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
-  },
-  "satsSuffix": " sats",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
-  },
-  "routeErrorMessage": "Page not found",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendSelectCoins": "Select Coins",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "sendSelectedCoins": "{count} coins selected",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendClearSelection": "Clear Selection",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "sendCoinAmount": "Amount: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Unconfirmed",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "sendFrozenCoin": "Frozen",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "sendFreezeCoin": "Freeze Coin",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendUnfreezeCoin": "Unfreeze Coin",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {
@@ -2271,15 +1202,6 @@
       }
     }
   },
-  "sendSwapTimeEstimate": "Estimated time: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendConfirmSwap": "Confirm Swap",
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
@@ -2292,147 +1214,21 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "sendCustomFeeRate": "Custom Fee Rate",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
-  "sendFeeRateTooLow": "Fee rate too low",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "sendFeeRateTooHigh": "Fee rate seems very high",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "sendRecommendedFee": "Recommended: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendEconomyFee": "Economy",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
-  },
-  "sendNormalFee": "Normal",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
   },
   "sendFastFee": "Fast",
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendHardwareWallet": "Hardware Wallet",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendConnectDevice": "Connect Device",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "sendDeviceConnected": "Device connected",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
-  },
-  "sendDeviceDisconnected": "Device disconnected",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
-  "sendVerifyOnDevice": "Verify on device",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendSigningTransaction": "Signing transaction…",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
-  },
-  "sendSignatureReceived": "Signature received",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "sendSigningFailed": "Signing failed",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "sendUserRejected": "User rejected on device",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
-  "sendBuildingTransaction": "Building transaction…",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "sendTransactionBuilt": "Transaction ready",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "sendBuildFailed": "Failed to build transaction",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "sendInsufficientFunds": "Insufficient funds",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
-  },
-  "sendDustAmount": "Amount too small (dust)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
-  },
-  "sendOutputTooSmall": "Output below dust limit",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
-  "sendScheduledPayment": "Scheduled Payment",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendScheduleFor": "Schedule for {date}",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "Send Amount",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "Receive Amount",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "Send Network Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap Fee",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "This is the total fee deducted from the amount sent",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "Receive Network Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "Server Network Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "sendConfirmSend": "Confirm Send",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
   },
   "sendSelfTransfer": "Self-transfer",
   "@sendSelfTransfer": {
@@ -2445,10 +1241,6 @@
   "sendBroadcastingTransaction": "Broadcasting the transaction.",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
-  },
-  "sendCoordinatingPayjoinTransaction": "Coordinating a Payjoin transaction.",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendSwapInProgressInvoice": "The swap is in progress. The invoice will be paid in a few seconds.",
   "@sendSwapInProgressInvoice": {
@@ -2682,14 +1474,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "sendErrorInsufficientFundsForPayment": "Not enough funds available to make this payment.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "sendTypeSend": "Send",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
   "sendTypeSwap": "Swap",
   "@sendTypeSwap": {
     "description": "Send type name for Lightning swap transactions"
@@ -2706,41 +1490,9 @@
   "@sellUpdatingRate": {
     "description": "Loading message while fetching new rate"
   },
-  "receiveSelectNetwork": "Select Network",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
-  "receiveLightningNetwork": "Lightning",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
-  "receiveLiquidNetwork": "Liquid",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "receiveInvoice": "Invoice",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveFixedAmount": "Amount",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
-  },
-  "receiveDescription": "Description (optional)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
-  },
-  "receiveGenerateInvoice": "Generate Invoice",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
-  },
-  "receiveGenerateAddress": "Generate New Address",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
   },
   "receiveQRCode": "QR Code",
   "@receiveQRCode": {
@@ -2753,81 +1505,6 @@
   "receiveCopyInvoice": "Copy Invoice",
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
-  },
-  "receiveAddressCopied": "Address copied to clipboard",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "receiveInvoiceCopied": "Invoice copied to clipboard",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
-  "receiveShareAddress": "Share Address",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "receiveShareInvoice": "Share Invoice",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "receiveInvoiceExpiry": "Invoice expires in {time}",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInvoiceExpired": "Invoice expired",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
-  },
-  "receiveAwaitingPayment": "Awaiting payment…",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
-  },
-  "receiveConfirming": "Confirming… ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "receiveConfirmed": "Confirmed",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
-  "receiveGenerationFailed": "Failed to generate {type}",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveNetworkUnavailable": "{network} is currently unavailable",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInsufficientInboundLiquidity": "Insufficient Lightning receiving capacity",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "receiveRequestInboundLiquidity": "Request Receiving Capacity",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
   },
   "backupSettingsPhysicalBackup": "Physical Backup",
   "@backupSettingsPhysicalBackup": {
@@ -2853,61 +1530,17 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsExportVault": "Export Vault",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "backupSettingsExporting": "Exporting…",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
   "backupSettingsViewVaultKey": "View Vault Key",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
-  },
-  "backupSettingsRevealing": "Revealing…",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
-  },
-  "backupSettingsKeyServer": "Key Server ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "backupSettingsError": "Error",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
-  },
-  "backupSettingsBackupKey": "Backup Key",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
-  "backupSettingsFailedToDeriveKey": "Failed to derive the backup key",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "backupSettingsSecurityWarning": "Security Warning",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "backupSettingsKeyWarningBold": "Warning: Be careful where you save the backup key.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "backupSettingsKeyWarningMessage": "It is critically important that you do not save the backup key at the same place where you save your backup file. Always store them on separate devices or separate cloud providers.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
-  "backupSettingsKeyWarningExample": "For example, if you used Google Drive for your backup file, do not use Google Drive for your backup key.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
   "backupSettingsLabelsButton": "Labels",
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
-  },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
   },
   "backupWalletImportanceWarning": "Without a backup, you will eventually lose access to your money. It is critically important to do a backup.",
   "@backupWalletImportanceWarning": {
@@ -2941,86 +1574,6 @@
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
   },
-  "backupWalletChooseVaultLocationTitle": "Choose vault location",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "backupWalletLastKnownEncryptedVault": "Last Known Encrypted Vault: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
-  },
-  "backupWalletGoogleDriveSignInTitle": "You will need to sign-in to Google Drive",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "Google will ask you to share personal information with this app.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "This information ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "will not ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "leave your phone and is ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupWalletGoogleDrivePrivacyMessage4": "never ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "shared with Bull Bitcoin.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
-  },
-  "backupWalletSavingToDeviceTitle": "Saving to your device.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
-  },
-  "backupWalletBestPracticesTitle": "Backup best practices",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "backupWalletLastBackupTest": "Last backup test: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "backupWalletInstructionLoseBackup": "If you lose your 12 word backup, you will not be able to recover access to the Bitcoin Wallet.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
-  "backupWalletInstructionLosePhone": "Without a backup, if you lose or break your phone, or if you uninstall the Bull Bitcoin app, your bitcoins will be lost forever.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
-  "backupWalletInstructionSecurityRisk": "Anybody with access to your 12 word backup can steal your bitcoins. Hide it well.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "backupWalletInstructionNoDigitalCopies": "Do not make digital copies of your backup. Write it down on a piece of paper, or engraved in metal.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
-  "backupWalletBackupButton": "Backup",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletSuccessTitle": "Backup completed!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
-  "backupWalletSuccessDescription": "Now let's test your backup to make sure everything was done properly.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "backupWalletSuccessTestButton": "Test Backup",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "backupWalletHowToDecideBackupModalTitle": "How to decide",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
@@ -3052,46 +1605,6 @@
   "backupWalletHowToDecideBackupMoreInfo": "Visit recoverbull.com for more information.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "backupWalletHowToDecideVaultModalTitle": "How to decide",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "backupWalletVaultProviderCustomLocation": "Custom location",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
-  "backupWalletVaultProviderQuickEasy": "Quick & easy",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "backupWalletVaultProviderTakeYourTime": "Take your time",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
-  },
-  "backupWalletErrorFileSystemPath": "Failed to select file system path",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
-  },
-  "backupWalletErrorGoogleDriveConnection": "Failed to connect to Google Drive",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
-  },
-  "backupWalletErrorSaveBackup": "Failed to save the backup",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
-  },
-  "backupWalletErrorGoogleDriveSave": "Failed to save google drive",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
   },
   "testBackupWalletTitle": "Test {walletName}",
   "@testBackupWalletTitle": {
@@ -3164,10 +1677,6 @@
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
   },
-  "testBackupVerify": "Verify",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
   "testBackupPassphrase": "Passphrase",
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
@@ -3184,345 +1693,13 @@
   "@testBackupSuccessButton": {
     "description": "Button to dismiss success screen"
   },
-  "testBackupWarningMessage": "Without a backup, you will eventually lose access to your money. It is critically important to do a backup.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "testBackupEncryptedVaultTitle": "Encrypted vault",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "testBackupEncryptedVaultDescription": "Anonymous backup with strong encryption using your cloud.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
-  "testBackupEncryptedVaultTag": "Easy and simple (1 minute)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupPhysicalBackupTitle": "Physical backup",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "testBackupPhysicalBackupDescription": "Write down 12 words on a piece of paper. Keep them safe and make sure not to lose them.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
-  "testBackupPhysicalBackupTag": "Trustless (take your time)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
-  "testBackupChooseVaultLocation": "Choose vault location",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
-  },
-  "testBackupLastKnownVault": "Last Known Encrypted Vault: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupRetrieveVaultDescription": "Test to make sure you can retrieve your encrypted vault.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
-  },
-  "testBackupGoogleDriveSignIn": "You will need to sign-in to Google Drive",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
-  "testBackupGoogleDrivePermission": "Google will ask you to share personal information with this app.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "This information ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "will not ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "leave your phone and is ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "never ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart5": "shared with Bull Bitcoin.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
-  "testBackupFetchingFromDevice": "Fetching from your device.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "testBackupRecoverWallet": "Recover Wallet",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
-  "testBackupVaultSuccessMessage": "Your vault was successfully imported",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
-  },
-  "testBackupBackupId": "Backup ID:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
-  "testBackupCreatedAt": "Created at:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
-  "testBackupEnterKeyManually": "Enter Backup key manually >>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "testBackupDecryptVault": "Decrypt vault",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
-  "testBackupErrorNoMnemonic": "No mnemonic loaded",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "testBackupErrorSelectAllWords": "Please select all words",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
   "testBackupErrorIncorrectOrder": "Incorrect word order. Please try again.",
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "testBackupErrorInvalidFile": "Invalid file content",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
-  },
-  "testBackupErrorUnexpectedSuccess": "Unexpected success: backup should match existing wallet",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
-  "testBackupErrorWalletMismatch": "Backup does not match existing wallet",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
-  "rbfTitle": "Replace-by-fee",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
-  "rbfOriginalTransaction": "Original transaction",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "rbfBroadcast": "Broadcast",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "rbfFastest": "Fastest",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "rbfEstimatedDelivery": "Estimated delivery ~ 10 minutes",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
-  "rbfFeeRate": "Fee Rate: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "rbfCustomFee": "Custom Fee",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "rbfSatsPerVbyte": "sats/vB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
-  "rbfErrorNoFeeRate": "Please select a fee rate",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "rbfErrorAlreadyConfirmed": "The original transaction has been confirmed",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
-  },
-  "rbfErrorFeeTooLow": "You need to increase the fee rate by at least 1 sat/vbyte compared to the original transaction",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
-  },
-  "psbtSignTransaction": "Sign transaction",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "psbtInstructions": "Instructions",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
-  },
-  "psbtImDone": "I'm done",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
-  "hwConnectTitle": "Connect Hardware Wallet",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "hwChooseDevice": "Choose the hardware wallet you would like to connect",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "hwColdcardQ": "Coldcard Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
-  "hwPassport": "Foundation Passport",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
-  "hwSeedSigner": "SeedSigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
-  "connectHardwareWalletTitle": "Connect Hardware Wallet",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "connectHardwareWalletDescription": "Choose the hardware wallet you would like to connect",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
-  },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "connectHardwareWalletPassport": "Foundation Passport",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
-  },
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
-  },
-  "importWalletConnectHardware": "Connect Hardware Wallet",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
   "importWalletImportMnemonic": "Import Mnemonic",
   "@importWalletImportMnemonic": {
     "description": "Button to import wallet from seed phrase"
-  },
-  "importMnemonicChecking": "Checking…",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "importMnemonicEmpty": "Empty",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
-  "importMnemonicHasBalance": "Has Balance",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
-  "importMnemonicTransactions": "{count} transactions",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importMnemonicBalance": "Balance: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicImport": "Import",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "importMnemonicImporting": "Importing…",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
-  },
-  "importMnemonicSelectType": "Select a wallet type to import",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
-  },
-  "importWatchOnlyZpub": "zpub",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
-  },
-  "importWatchOnlyScriptType": "Script Type",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
-  },
-  "importWatchOnlyFingerprint": "Fingerprint",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
-  "importWatchOnlyDerivationPath": "Derivation Path",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
-  },
-  "importWatchOnlyImportButton": "Import Watch-Only Wallet",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
-  },
-  "importWatchOnlyCancel": "Cancel",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
   },
   "bip85Title": "BIP85 Deterministic Entropies",
   "@bip85Title": {
@@ -3548,15 +1725,6 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "bip85Index": "Index: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "transactionHistoryTitle": "Transaction History",
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"
@@ -3565,37 +1733,9 @@
   "@exportTransactionsDescription": {
     "description": "Description of the CSV export functionality"
   },
-  "broadcastSignedTxTitle": "Broadcast Transaction",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
-  "broadcastSignedTxScanQR": "Scan the QR code from your hardware wallet",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
-  "broadcastSignedTxReviewTransaction": "Review Transaction",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
-  "broadcastSignedTxAmount": "Amount",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "broadcastSignedTxFee": "Fee",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
-  "broadcastSignedTxTo": "To",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
   "broadcastSignedTxBroadcast": "Broadcast",
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
-  },
-  "broadcastSignedTxBroadcasting": "Broadcasting…",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
   },
   "broadcastSignedTxBroadcastError": "We couldn't broadcast your transaction. Check your internet connection and try again.",
   "@broadcastSignedTxBroadcastError": {
@@ -3641,97 +1781,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "addressViewTitle": "Address Details",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "addressViewAddress": "Address",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "addressViewBalance": "Balance",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewTransactions": "Transactions",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
-  "addressViewCopyAddress": "Copy Address",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "addressViewShowQR": "Show QR Code",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "importQrDeviceScanning": "Scanning…",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
-  "importQrDeviceImporting": "Importing wallet…",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "importQrDeviceSuccess": "Wallet imported successfully",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
-  },
-  "importQrDeviceError": "Failed to import wallet",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "importQrDeviceInvalidQR": "Invalid QR code",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "importQrDeviceWalletName": "Wallet Name",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "importQrDeviceFingerprint": "Fingerprint",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
-  "importQrDeviceImport": "Import",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
-  "importQrDevicePassportStep10": "In the BULL wallet app, select \"Segwit (BIP84)\" as the derivation option",
-  "@importQrDevicePassportStep10": {
-    "description": "Passport instruction step 10"
-  },
-  "importQrDevicePassportStep11": "Enter a label for your Passport wallet and tap \"Import\"",
-  "@importQrDevicePassportStep11": {
-    "description": "Passport instruction step 11"
-  },
-  "importQrDevicePassportStep12": "Setup complete.",
-  "@importQrDevicePassportStep12": {
-    "description": "Passport instruction step 12"
-  },
-  "importColdcardScanPrompt": "Scan the QR code from your Coldcard Q",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
-  "importColdcardMultisigPrompt": "For multisig wallets, scan the wallet descriptor QR code",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
-  "importColdcardScanning": "Scanning…",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
-  "importColdcardImporting": "Importing Coldcard wallet…",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
-  },
-  "importColdcardSuccess": "Coldcard wallet imported",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "importColdcardError": "Failed to import Coldcard",
-  "@importColdcardError": {
-    "description": "Error message"
   },
   "exchangeAuthErrorMessage": "An error occurred, please try logging in again.",
   "@exchangeAuthErrorMessage": {
@@ -3748,10 +1800,6 @@
   "swapMax": "MAX",
   "@swapMax": {
     "description": "MAX button label"
-  },
-  "swapContinue": "Continue",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "swapConfirmTitle": "Confirm Swap",
   "@swapConfirmTitle": {
@@ -3793,10 +1841,6 @@
   "@swapProgressRefundedMessage": {
     "description": "Refunded transfer message"
   },
-  "swapProgressGoHome": "Go home",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
   "autoswapTitle": "Auto Swap Settings",
   "@autoswapTitle": {
     "description": "Header title for auto transfer settings bottom sheet"
@@ -3804,10 +1848,6 @@
   "autoswapEnable": "Enable Auto Swap",
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
-  },
-  "autoswapMaxBalance": "Max Instant Wallet Balance",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
   },
   "autoswapMaxBalanceInfo": "When wallet balance exceeds double this amount, auto-swap will trigger to reduce balance to this level",
   "@autoswapMaxBalanceInfo": {
@@ -3821,10 +1861,6 @@
   "@autoswapMaxFeeInfo": {
     "description": "Info tooltip for max fee field"
   },
-  "autoswapAlwaysBlock": "Always Block High Fees",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "autoswapAlwaysBlockEnabledInfo": "When enabled, auto-swaps with fees above the set limit will always be blocked",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -3832,34 +1868,6 @@
   "autoswapAlwaysBlockDisabledInfo": "When disabled, you will be given the option to allow an auto-swap that is blocked due to high fees",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
-  },
-  "autoswapRecipientWallet": "Recipient Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "autoswapSelectWallet": "Select a Bitcoin wallet",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "autoswapSelectWalletRequired": "Select a Bitcoin wallet *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "autoswapRecipientWalletInfo": "Choose which Bitcoin wallet will receive the transferred funds (required)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
-  },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapSave": "Save",
-  "@autoswapSave": {
-    "description": "Save button label"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -3896,18 +1904,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "priceFailedToLoad": "Failed to load price",
-  "@priceFailedToLoad": {
-    "description": "Error message shown when bitcoin price fails to load"
-  },
-  "statusScreenTryAgain": "Try Again",
-  "@statusScreenTryAgain": {
-    "description": "Button text to retry after an error"
-  },
-  "statusScreenContinue": "Continue",
-  "@statusScreenContinue": {
-    "description": "Button text to proceed to next step"
   },
   "exchangeLoginButton": "Login Or Sign up",
   "@exchangeLoginButton": {
@@ -4013,25 +2009,9 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsEnableProxy": "Enable Tor Proxy",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "torSettingsPortHelper": "Default Orbot port: 9050",
-  "@torSettingsPortHelper": {
-    "description": "Helper text explaining default Orbot port"
-  },
-  "torSettingsDescUnknown": "Unable to determine Tor status. Ensure Orbot is installed and running.",
   "sendErrorSelectedCoinsUnavailable": "One or more selected coins are no longer available. Review your coin selection and try again.",
   "sendErrorSelectedCoinsInsufficient": "The selected coins do not cover the amount and fees. Select more coins or reduce the amount.",
   "sendErrorTransactionChanged": "The transaction details changed. Review the amount, destination, and fees, then confirm again.",
-  "@torSettingsDescUnknown": {
-    "description": "Description when Tor status is unknown"
-  },
-  "navigationTabWallet": "Wallet",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
   "navigationTabExchange": "Exchange",
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
@@ -4039,14 +2019,6 @@
   "coreScreensPageNotFound": "Page not found",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
-  },
-  "coreScreensLogsTitle": "Logs",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "coreScreensConfirmSend": "Confirm Send",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
   },
   "coreScreensExternalTransfer": "External Swap",
   "@coreScreensExternalTransfer": {
@@ -4083,10 +2055,6 @@
   "coreScreensTransferIdLabel": "Swap ID",
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
-  },
-  "coreScreensTotalFeesLabel": "Total fees",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
   },
   "coreScreensTransferFeeLabel": "Swap Fee",
   "@coreScreensTransferFeeLabel": {
@@ -4166,15 +2134,6 @@
       }
     }
   },
-  "coreScreensParseFailed": "Failed to parse transaction: {message}.",
-  "@coreScreensParseFailed": {
-    "description": "Error when transaction parsing fails",
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "coreScreensNoServersAvailable": "No Electrum servers available.",
   "@coreScreensNoServersAvailable": {
     "description": "Error when no Electrum servers are available"
@@ -4215,10 +2174,6 @@
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
   },
-  "appInitErrorMessage": "An error occurred during startup. Please restart the app. If the problem persists, share your logs and contact support.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
-  },
   "appInitErrorShareLogsButton": "Share Logs",
   "@appInitErrorShareLogsButton": {
     "description": "Button label to share logs on the fatal init error screen"
@@ -4246,30 +2201,6 @@
   "getStartedButton": "Get started",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Light",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Dark",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "System",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "I contribute",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "I do not contribute",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Standard logs",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch shown in the wizard and settings"
   },
   "appInitErrorHasBackupTitle": "Use your backup",
   "@appInitErrorHasBackupTitle": {
@@ -4339,27 +2270,9 @@
   "@appStartupContactSupportMessage": {
     "description": "Message shown on the app startup error screen pointing to support"
   },
-  "importWalletBitboxAndroidOnly": "BitBox is only supported on Android",
-  "@importWalletBitboxAndroidOnly": {
-    "description": "Snackbar shown when tapping BitBox import on a non-Android device"
-  },
   "bitcoinPriceExchangeRateUnavailable": "Exchange rate unavailable. Please try again later.",
   "@bitcoinPriceExchangeRateUnavailable": {
     "description": "Error shown when exchange rate cannot be fetched"
-  },
-  "mempoolErrorUnexpected": "An unexpected error occurred",
-  "@mempoolErrorUnexpected": {
-    "description": "Generic unexpected error message"
-  },
-  "mempoolErrorUpdateSettingsFailed": "Failed to update settings: {error}",
-  "@mempoolErrorUpdateSettingsFailed": {
-    "description": "Error when updating mempool settings fails",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "description": "The error details"
-      }
-    }
   },
   "sendEstimatedDeliveryHours": "hours",
   "@sendEstimatedDeliveryHours": {
@@ -4370,15 +2283,6 @@
     "description": "Shown instead of the plain insufficient-balance error when the wallet has frozen coins that could cover the payment, pointing the user to unfreeze them (#2337)",
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "coreScreensUnexpectedError": "Unexpected error: {message}.",
-  "@coreScreensUnexpectedError": {
-    "description": "Generic unexpected error",
-    "placeholders": {
-      "message": {
         "type": "String"
       }
     }
@@ -4398,10 +2302,6 @@
   "walletButtonCoins": "Manage coins",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Sync",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@coinsSelectedCount": {
@@ -4427,14 +2327,6 @@
   "sendPayjoinLabel": "Payjoin",
   "@sendPayjoinLabel": {
     "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
-  },
-  "sendSentWithoutPayjoin": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
-  "@sendSentWithoutPayjoin": {
-    "description": "Success-screen notice when a payjoin send fell back to a plain broadcast."
-  },
-  "sendPayjoinFallbackCountdown": "Falling back to a normal payment in",
-  "@sendPayjoinFallbackCountdown": {
-    "description": "Sending-screen countdown label before the payjoin fallback to a normal payment."
   },
   "receivePayjoinQrBadge": "Payjoin",
   "@receivePayjoinQrBadge": {
@@ -4504,10 +2396,6 @@
   "@torSettingsExternalProxyTitle": {
     "description": "Heading for the optional Orbot override"
   },
-  "torSettingsExternalProxyDescription": "You can use Orbot in VPN mode to route Bull’s network traffic through Tor. Configuring Orbot’s SOCKS port below only routes RecoverBull and Bitcoin Electrum .onion traffic through Tor.",
-  "@torSettingsExternalProxyDescription": {
-    "description": "Explains the scope of the external Tor proxy override: Bitcoin Electrum (onion and clearnet) plus the RecoverBull key server, never Liquid"
-  },
   "swapErrorRouteUnavailable": "{fromNetwork} to {toNetwork} is not available.",
   "@swapErrorRouteUnavailable": {
     "description": "Shown when the exchange rejects a swap because no payment option/route exists for it (API ERR_ORD_PO404), naming the source and destination networks.",
@@ -4523,59 +2411,6 @@
   "swapErrorRouteUnavailableGeneric": "This swap is not available.",
   "@swapErrorRouteUnavailableGeneric": {
     "description": "Fallback for ERR_ORD_PO404 when the source or destination network is unknown."
-  },
-  "torStatusReady": "Tor ready",
-  "@torStatusReady": {
-    "description": "Compact global status shown when embedded Tor is ready."
-  },
-  "torStatusConnecting": "Connecting to Tor: {progress}%",
-  "@torStatusConnecting": {
-    "description": "Compact global status shown while embedded Tor bootstraps.",
-    "placeholders": {
-      "progress": {
-        "type": "int"
-      }
-    }
-  },
-  "torStatusNotStarted": "Tor not started",
-  "@torStatusNotStarted": {
-    "description": "Compact global status shown before embedded Tor is needed."
-  },
-  "torStatusStopped": "Tor stopped",
-  "@torStatusStopped": {
-    "description": "Compact global status shown when embedded Tor has stopped."
-  },
-  "torStatusUnavailable": "Tor unavailable",
-  "@torStatusUnavailable": {
-    "description": "Compact global status shown when embedded Tor cannot become ready."
-  },
-  "torStatusDetailsTitle": "Embedded Tor status",
-  "@torStatusDetailsTitle": {
-    "description": "Title of the global embedded Tor status details."
-  },
-  "torStatusStateLabel": "Status",
-  "@torStatusStateLabel": {
-    "description": "Label for the current embedded Tor lifecycle state."
-  },
-  "torStatusTransportLabel": "Transport",
-  "@torStatusTransportLabel": {
-    "description": "Label for the effective embedded Tor transport."
-  },
-  "torStatusProtectedTrafficLabel": "Traffic routed through Tor",
-  "@torStatusProtectedTrafficLabel": {
-    "description": "Label explaining which application traffic uses embedded Tor."
-  },
-  "torStatusNotStartedDescription": "Embedded Tor starts automatically when RecoverBull or a Bitcoin .onion server needs it.",
-  "@torStatusNotStartedDescription": {
-    "description": "Explains why embedded Tor can be not started."
-  },
-  "torStatusTelemetryUnavailable": "Circuit paths and throughput are not exposed by the embedded Tor engine.",
-  "@torStatusTelemetryUnavailable": {
-    "description": "Explains why circuit and throughput telemetry is absent from Tor details."
-  },
-  "torStatusProxyEndpointLabel": "SOCKS5 endpoint",
-  "@torStatusProxyEndpointLabel": {
-    "description": "Label for the verified local SOCKS5 endpoint exposed by embedded Tor."
   },
   "torSettingsExternalProxyUnavailable": "SOCKS5 proxy unavailable",
   "@torSettingsExternalProxyUnavailable": {
@@ -4721,10 +2556,6 @@
   "@sellPayoutBalance": {
     "description": "EUR Sell payout option matching BBX: credit the user's exchange account balance."
   },
-  "sellPayoutTitle": "Select recipient",
-  "@sellPayoutTitle": {
-    "description": "Title for the EUR Sell payout selection screen, matching BBX Select recipient."
-  },
   "allSeedViewSwapLinkedWallet": "Linked wallet: {fingerprint}",
   "@allSeedViewSwapLinkedWallet": {
     "description": "Fingerprint of the wallet linked to the swap master key",
@@ -4803,27 +2634,9 @@
   "@appStartupRestoreMismatch": {
     "description": "App startup restore: the entered recovery phrase does not match the wallet whose secret is missing"
   },
-  "sendRemainingBalance": "Send remaining balance",
-  "@sendRemainingBalance": {
-    "description": "Toggle label that assigns the balance left after fixed outputs and fees to a recipient"
-  },
-  "sendRemaining": "Remaining",
-  "@sendRemaining": {
-    "description": "Amount-field value for the recipient receiving the balance left after fixed outputs and fees"
-  },
   "sendRecipientNumber": "Recipient {number}",
   "@sendRecipientNumber": {
     "description": "Numbered recipient heading in the multi-recipient amount form",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "sendRecipientAddressNumber": "Recipient {number} address",
-  "@sendRecipientAddressNumber": {
-    "description": "Numbered address-field heading in the multi-recipient form",
     "placeholders": {
       "number": {
         "type": "int",
@@ -4840,10 +2653,6 @@
         "example": "2"
       }
     }
-  },
-  "sendAddRecipient": "Add Recipient",
-  "@sendAddRecipient": {
-    "description": "Button label for adding another on-chain send recipient"
   },
   "sendRemoveRecipient": "Remove Recipient",
   "@sendRemoveRecipient": {
@@ -4904,10 +2713,6 @@
   "walletSpendAwaitingObservation": "Spending is unavailable until this wallet is synced and has seen its previous payments on the network. Refresh the wallet or use Scan for missing transactions, then try again.",
   "@walletSpendAwaitingObservation": {
     "description": "Bitcoin wallet spend gate. No timeout releases a payment: a sync must see it, or prove it can no longer confirm. A payment no sync ever sees keeps the wallet blocked, so the text promises no end."
-  },
-  "walletSpendReplacementUnavailable": "Fee bumping is unavailable until this wallet sees the payment on the network. Refresh the wallet, then try again.",
-  "@walletSpendReplacementUnavailable": {
-    "description": "RBF is refused only while the tracked Bitcoin broadcast it replaces has not been observed by a sync."
   },
   "sendPayjoinSpendPaused": "This Payjoin payment is paused because the wallet cannot safely continue. Its inputs remain reserved. Refresh the wallet or use Scan for missing transactions, then retry this proposal while it is still valid. If it has expired, check the payment in Transactions before taking further action.",
   "@sendPayjoinSpendPaused": {
@@ -4977,14 +2782,6 @@
   "@swapErrorInvalidLiquidAddress": {
     "description": "Error under the external address field of a transfer that pays out on Liquid"
   },
-  "walletShowAmountsTooltip": "Show amounts",
-  "@walletShowAmountsTooltip": {
-    "description": "Accessible name of the eye button that reveals hidden balances"
-  },
-  "walletHideAmountsTooltip": "Hide amounts",
-  "@walletHideAmountsTooltip": {
-    "description": "Accessible name of the eye button that hides balances"
-  },
   "swapReverseDirectionTooltip": "Reverse direction",
   "@swapReverseDirectionTooltip": {
     "description": "Accessible name of the Swap button that exchanges the source and destination wallets"
@@ -5013,10 +2810,6 @@
   "@sendRecipients": {},
   "sendMultipleRecipients": "Multiple recipients",
   "@sendMultipleRecipients": {},
-  "sendMultipleRecipientsHint": "Pay several addresses in one transaction",
-  "@sendMultipleRecipientsHint": {},
-  "sendMultipleUnavailable": "Not available for this destination",
-  "@sendMultipleUnavailable": {},
   "sendAdd": "Add",
   "@sendAdd": {},
   "sendRecipient": "Recipient",
@@ -5029,18 +2822,8 @@
   "@sendRemoveOtherRecipientsMessage": {},
   "sendToMyWallet": "Send to my wallet",
   "@sendToMyWallet": {},
-  "sendMyWalletAddressHint": "A new receive address of the chosen wallet is used.",
-  "@sendMyWalletAddressHint": {},
   "sendLiquidUnavailable": "Liquid is not available for multiple recipients",
   "@sendLiquidUnavailable": {},
-  "sendMultipleUnavailableLightning": "Not available for Lightning invoices or addresses",
-  "@sendMultipleUnavailableLightning": {},
-  "sendMultipleUnavailableLiquid": "Not available for Liquid payments",
-  "@sendMultipleUnavailableLiquid": {},
-  "sendMultipleUnavailableAmount": "Not available when the payment request sets an amount",
-  "@sendMultipleUnavailableAmount": {},
-  "sendMultipleUnavailableSilent": "Not available for silent payments",
-  "@sendMultipleUnavailableSilent": {},
   "sendLightningInvoice": "Lightning invoice",
   "@sendLightningInvoice": {
     "description": "Send payment form"
@@ -5104,15 +2887,6 @@
   "@swapTransferDirection": {
     "description": "Accessibility label for swapping the internal transfer source and destination."
   },
-  "swapArkMinimum": "Minimum amount {amount} sats + network fees",
-  "@swapArkMinimum": {
-    "description": "Board minimum reported by the Ark server. The amount is a formatted satoshi string.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "swapArkBelowMinimum": "Amount is too low. Minimum is {amount} sats + fees",
   "@swapArkBelowMinimum": {
     "description": "Shown when the transfer amount is below the real Board minimum. The amount is a formatted satoshi string.",
@@ -5142,10 +2916,6 @@
   "@backgroundTasksTitle": {
     "description": "Switch that lets the app check for payments while it is closed."
   },
-  "blockedInSystemSettings": "Blocked in system settings",
-  "@blockedInSystemSettings": {
-    "description": "Shown under a switch when the system refused the permission."
-  },
   "notificationsTitle": "Notifications",
   "@notificationsTitle": {
     "description": "Switch for the system permission to show payment notifications."
@@ -5153,14 +2923,6 @@
   "openSystemSettings": "Open system settings",
   "@openSystemSettings": {
     "description": "Button that opens the app's page in the system settings."
-  },
-  "amountInputStartChanged": "Amounts now start in {currency}",
-  "@amountInputStartChanged": {
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "amountEnteredAtRate": "You entered {amount} {currency} · rate of {time}",
   "@amountEnteredAtRate": {
@@ -5177,12 +2939,6 @@
       }
     }
   },
-  "amountInputHeader": "Amounts in",
-  "@amountInputHeader": {
-    "description": "Shared input unit heading for multiple send recipients."
-  },
-  "sendAmountLocked": "Enter a valid recipient first",
-  "@sendAmountLocked": {},
   "sendWholeBalanceTitle": "Send your whole balance?",
   "@sendWholeBalanceTitle": {},
   "sendWholeBalanceDescription": "Everything in {wallet} leaves this wallet. The network fee is taken from it, so nothing stays.",
@@ -5217,14 +2973,10 @@
   "@sendRecipientGets": {},
   "sendAllAction": "Send all",
   "@sendAllAction": {},
-  "sendYouSend": "You send",
-  "@sendYouSend": {},
   "sendCustomRateMode": "Rate (sat/vB)",
   "@sendCustomRateMode": {},
   "sendCustomTotalMode": "Total (sats)",
   "@sendCustomTotalMode": {},
-  "sendCustomApplyHint": "Apply with the keyboard checkmark.",
-  "@sendCustomApplyHint": {},
   "sendCustomInvalid": "Enter a valid fee.",
   "@sendCustomInvalid": {},
   "sendCustomSizeUnavailable": "Enter an amount first to calculate the transaction size.",
@@ -5252,36 +3004,12 @@
       }
     }
   },
-  "sendCustomEffectiveRate": "Effective rate: {rate} sat/vB",
-  "@sendCustomEffectiveRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendEdit": "Edit",
   "@sendEdit": {},
   "sendClose": "Close",
   "@sendClose": {},
-  "sendBack": "Back",
-  "@sendBack": {},
   "sendBalance": "Balance",
   "@sendBalance": {},
-  "sendEnteredQuote": "You entered {amount} {currency} · rate of {time}",
-  "@sendEnteredQuote": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendFeeCustom": "Custom",
   "@sendFeeCustom": {
     "description": "Mono Send payment interface"
@@ -5304,10 +3032,6 @@
   },
   "sendOpenCoins": "Open Coins",
   "@sendOpenCoins": {
-    "description": "Mono Send payment interface"
-  },
-  "sendSecureWalletDescription": "Secure Bitcoin wallet",
-  "@sendSecureWalletDescription": {
     "description": "Mono Send payment interface"
   },
   "receiveAdvancedSettings": "Advanced settings",
@@ -5340,8 +3064,6 @@
   "@receivePayjoinSettings": {},
   "receiveArrivesAsLiquid": "Arrives as L-BTC on Liquid.",
   "@receiveArrivesAsLiquid": {},
-  "receiveEnlargeQr": "Enlarge the QR code",
-  "@receiveEnlargeQr": {},
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "@receiveLimits": {
     "placeholders": {

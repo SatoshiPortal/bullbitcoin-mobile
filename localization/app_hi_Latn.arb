@@ -1,18 +1,5 @@
 {
   "@@locale": "hi_Latn",
-  "translationWarningDismissButton": "Theek Hai",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
-  "durationSeconds": "{seconds} second",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsStatusPending": "Baaki Hai",
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
@@ -20,18 +7,6 @@
   "coreSwapsStatusCompleted": "Poora Ho Gaya",
   "@coreSwapsStatusCompleted": {
     "description": "Display name for completed swap status"
-  },
-  "coreSwapsActionClaim": "Claim Karo",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "coreSwapsActionClose": "Band Karo",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
-  },
-  "coreSwapsActionRefund": "Refund Karo",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
   },
   "coreSwapsLnReceivePending": "Swap abhi shuru nahi hua.",
   "@coreSwapsLnReceivePending": {
@@ -141,45 +116,13 @@
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "onboardingScreenTitle": "Swagat Hai",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "onboardingCreateWalletButtonLabel": "Naya wallet banao",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
-  "onboardingRecoverWalletButtonLabel": "Wallet recover karo",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "settingsScreenTitle": "Settings",
   "@settingsScreenTitle": {
     "description": "The title of the settings screen"
   },
-  "testnetModeSettingsLabel": "Testnet mode",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
-  "satsBitcoinUnitSettingsLabel": "sats mein dikhao",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "languageSettingsLabel": "Bhaasha",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
-  "backupSettingsLabel": "Wallet backup",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
   "fiatCurrencySettingsLabel": "Fiat currency",
   "@fiatCurrencySettingsLabel": {
     "description": "The label for the button to access the fiat currency settings"
-  },
-  "languageSettingsScreenTitle": "Bhaasha",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
   },
   "settingsExchangeSettingsTitle": "Exchange Settings",
   "@settingsExchangeSettingsTitle": {
@@ -213,38 +156,6 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "mempoolSettingsDescription": "Alag-alag networks ke liye custom mempool servers set karo. Har network apna server block explorer aur fee estimation ke liye use kar sakta hai.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
-  },
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
-  },
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
-  "mempoolCustomServerDelete": "Delete Karo",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "mempoolCustomServerUrl": "Server URL",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "mempoolCustomServerSaveSuccess": "Custom server safaltapurvak save ho gaya",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
-  },
   "mempoolServerStatusUnknown": "Pata Nahi",
   "@mempoolServerStatusUnknown": {
     "description": "Status label when mempool server status is unknown"
@@ -252,10 +163,6 @@
   "logSettingsLogsTitle": "Logs",
   "@logSettingsLogsTitle": {
     "description": "Title for the logs section in settings"
-  },
-  "logSettingsErrorLoadingMessage": "Logs load karne mein error: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
   },
   "currencySettingsDefaultFiatCurrencyLabel": "Default fiat currency",
   "@currencySettingsDefaultFiatCurrencyLabel": {
@@ -321,10 +228,6 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "sendRecipientAddressOrInvoice": "Prapta karta ka address ya invoice",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
-  },
   "sendPasteAddressOrInvoice": "Payment address ya invoice paste karo",
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
@@ -336,14 +239,6 @@
   "sendSelectNetworkFee": "Network fee chuno",
   "@sendSelectNetworkFee": {
     "description": "Label for selecting the network fee in the send flow"
-  },
-  "sendSelectAmount": "Rashi chuno",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "sendAmountRequested": "Maangi gayi rashi: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
   },
   "sendDone": "Ho Gaya",
   "@sendDone": {
@@ -373,14 +268,6 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "sendScanBitcoinQRCode": "Bitcoin ya Lightning QR code scan karo payment ke liye.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
-  "sendOpenTheCamera": "Camera Kholo",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
-  },
   "sendCustomFee": "Custom Fee",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -393,37 +280,13 @@
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
   },
-  "sendConfirmCustomFee": "Custom fee confirm karo",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 minute",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "sendEstimatedDeliveryFewHours": "kuch ghante",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "sendAddress": "Pata: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
   "sendType": "Prakar: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
-  },
-  "sendReceive": "Prapt karo",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendChange": "Baki raashi",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
-  },
-  "sendCouldNotBuildTransaction": "Transaction nahi ban saka",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
   },
   "sendHighFeeWarning": "Fee bahut zyada hai",
   "@sendHighFeeWarning": {
@@ -465,10 +328,6 @@
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "sendFeePriority": "Fee Priority",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
-  },
   "receiveTitle": "Prapt Karo",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
@@ -485,10 +344,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "receiveAddLabel": "Label Jodo",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
   "receiveNote": "Note",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
@@ -497,17 +352,9 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "receiveLightningInvoice": "Lightning invoice",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveAddress": "Prapt Karne Ka Pata",
   "@receiveAddress": {
     "description": "Label for generated address"
-  },
-  "receiveNoteLabel": "Note",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
   },
   "receiveEnterHere": "Yahan likho...",
   "@receiveEnterHere": {
@@ -529,49 +376,13 @@
   "@receiveBoltzSwapFee": {
     "description": "Label for the Boltz swap service fee in a receive transaction"
   },
-  "receiveCopyOrScanAddressOnly": "Sirf pata copy ya scan karo",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
   "receiveNewAddress": "Naya pata",
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
   },
-  "receiveVerifyAddressOnLedger": "Ledger par pata verify karo",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveUnableToVerifyAddress": "Pata verify nahi ho saka: Wallet ya pata ki jaankari nahi hai",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
   "receivePaymentReceived": "Payment aa gayi!",
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
-  },
-  "receiveDetails": "Jaankari",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "Bitcoin transaction confirm hone mein thoda waqt lagega.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveConfirmedInFewSeconds": "Kuch seconds mein confirm ho jayega",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
-  },
-  "receivePayjoinInProgress": "Payjoin chal raha hai",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "receiveWaitForSenderToFinish": "Bhejne wale ka payjoin transaction khatam hone ka intezaar karo",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "receiveNoTimeToWait": "Intezaar karne ka samay nahi ya payjoin bhejne wale ki taraf se fail ho gaya?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "receivePaymentNormally": "Aam taur par payment prapt karo",
   "@receivePaymentNormally": {
@@ -580,10 +391,6 @@
   "receiveContinue": "Aage Badho",
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
-  },
-  "receiveCopyAddressOnly": "Sirf pata copy ya scan karo",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
   },
   "receiveFeeExplanation": "Yeh fee bheji gayi raashi se kati jayegi",
   "@receiveFeeExplanation": {
@@ -612,22 +419,6 @@
   "receiveVerifyAddressLedger": "Ledger par pata verify karo",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "receiveBitcoinConfirmationMessage": "Bitcoin transaction confirm hone mein thoda waqt lagega.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "receiveLiquidConfirmationMessage": "Kuch seconds mein confirm ho jayega",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "receiveWaitForPayjoin": "Bhejne wale ka payjoin transaction khatam hone ka intezaar karo",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "receivePayjoinFailQuestion": "Intezaar karne ka samay nahi ya payjoin bhejne wale ki taraf se fail ho gaya?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "sellExchangeRate": "Vinimay dar",
   "@sellExchangeRate": {
@@ -877,135 +668,9 @@
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "backupImportanceMessage": "Backup ke bina aap apne paise tak access kho doge. Backup lena bahut zaroori hai.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "encryptedVaultTitle": "Encrypted vault",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "encryptedVaultDescription": "Apne cloud se strong encryption ke saath gumnam backup.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
-  "encryptedVaultTag": "Aasaan aur saral (1 minute)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
   "physicalBackupTitle": "Physical backup",
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
-  },
-  "physicalBackupDescription": "Kagaz par 12 shabd likho. Inhe surakshit raho aur kho mat dena.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
-  },
-  "physicalBackupTag": "Trustless (apna waqt lo)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
-  },
-  "howToDecideButton": "Kaise decide karein?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
-  },
-  "backupBestPracticesTitle": "Backup ke behtar tarike",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "lastBackupTestLabel": "Aakhri backup test: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "backupInstruction1": "Agar aapka 12 shabd wala backup kho gaya toh aap Bitcoin Wallet tak access nahi kar paoge.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
-  "backupInstruction2": "Backup ke bina, agar phone kho gaya ya toot gaya, ya Bull Bitcoin app uninstall kar di, toh aapke bitcoins hamesha ke liye kho jayenge.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "backupInstruction3": "Jo bhi aapke 12 shabd wale backup tak pahunch sakta hai woh aapke bitcoins chura sakta hai. Ise achhe se chhupao.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "backupInstruction4": "Backup ki digital copy mat banao. Ise kagaz par likho, ya dhatu mein khodo.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "backupButton": "Backup",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
-  "backupCompletedTitle": "Backup poora hua!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
-  },
-  "backupCompletedDescription": "Ab apna backup test karo taaki sab sahi se hua ho.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
-  },
-  "testBackupButton": "Backup Test Karo",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "keyServerLabel": "Key Server ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "physicalBackupStatusLabel": "Physical Backup",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
-  },
-  "encryptedVaultStatusLabel": "Encrypted Vault",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "testedStatus": "Test Ho Gaya",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
-  },
-  "notTestedStatus": "Test Nahi Hua",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "startBackupButton": "Backup Shuru Karo",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "exportVaultButton": "Vault Export Karo",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
-  },
-  "exportingVaultButton": "Export Ho Raha Hai...",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
-  "revealingVaultKeyButton": "Dikha Raha Hai...",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
-  },
-  "errorLabel": "Error",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "backupKeyTitle": "Backup Key",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
-  "failedToDeriveBackupKey": "Backup key derive karne mein nakamyaabi",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
-  "securityWarningTitle": "Suraksha Chetavni",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
   },
   "backupKeyWarningMessage": "Chetavni: Backup key kahaan save kar rahe ho, dhyaan rakho.",
   "@backupKeyWarningMessage": {
@@ -1019,440 +684,26 @@
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
   },
-  "cancelButton": "Radd Karo",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
-  },
   "continueButton": "Aage Badho",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "testWalletTitle": "{walletName} Test Karo",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
   },
   "confirmButton": "Confirm Karo",
   "@confirmButton": {
     "description": "Button label to confirm action"
   },
-  "recoveryPhraseTitle": "Apna recovery phrase sahi\nkram mein likho",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
-  },
-  "storeItSafelyMessage": "Ise surakshit jagah rakh lo.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "doNotShareWarning": "KISI KO MAT BATAO",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
-  "transcribeLabel": "Likho",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
-  },
-  "digitalCopyLabel": "Digital copy",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
-  },
-  "screenshotLabel": "Screenshot",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
-  },
-  "nextButton": "Aage",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "tapWordsInOrderTitle": "Recovery words sahi\nkram mein tap karo",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "whatIsWordNumberPrompt": "{number}wa shabd kya hai?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "allWordsSelectedMessage": "Aapne saare shabd chun liye hain",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "verifyButton": "Verify Karo",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
-  },
-  "testYourWalletTitle": "Apna wallet test karo",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "vaultSuccessfullyImported": "Aapka vault kamyabi se import ho gaya",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupIdLabel": "Backup ID:",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "createdAtLabel": "Kab banaya:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "enterBackupKeyManuallyButton": "Backup key haath se daalo >>",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
-  },
-  "decryptVaultButton": "Vault decrypt karo",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
-  "testCompletedSuccessTitle": "Test kamyabi se poora hua!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "testCompletedSuccessMessage": "Aap khoye hue Bitcoin wallet ko wapas paa sakte ho",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
-  "gotItButton": "Samajh Gaya",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
-  "enterBackupKeyManuallyTitle": "Backup key haath se daalo",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
-  "enterBackupKeyManuallyDescription": "Agar aapne backup key export karke alag jagah save ki hai, toh yahan haath se daal sakte ho. Warna pichle screen par wapas jao.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
-  "enterBackupKeyLabel": "Backup key daalo",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
-  },
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2…",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
-  },
-  "automaticallyFetchKeyButton": "Key Apne Aap Laao >>",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
-  },
-  "enterYourPinTitle": "Apna {pinOrPassword} daalo",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterYourBackupPinTitle": "Apna backup {pinOrPassword} daalo",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinToContinueMessage": "Jaari rakhne ke liye apna {pinOrPassword} daalo",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupPinMessage": "Test karo ki aapko apna backup {pinOrPassword} yaad hai",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordLabel": "Password",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "pickPasswordInsteadButton": "Password chuno >>",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
-  "pickPinInsteadButton": "PIN chuno >>",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
-  },
-  "recoverYourWalletTitle": "Apna wallet wapas pao",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "recoverViaCloudDescription": "Apne PIN se cloud ke zariye backup wapas pao.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "recoverVia12WordsDescription": "12 shabdon se apna wallet wapas pao.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "recoverButton": "Wapas Pao",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
-  },
-  "recoverWalletButton": "Wallet Wapas Pao",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
-  "howToDecideBackupTitle": "Kaise decide karein",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
-  },
-  "howToDecideBackupText1": "Sabse aam wajah jisme log apna Bitcoin kho dete hain woh hai physical backup kho jaana. Jo bhi aapka physical backup dhundh le woh aapka saara Bitcoin le sakta hai. Agar aapko pura yakeen hai ki aap ise achhe se chhupa sakte ho aur kabhi nahi khooge, toh yeh ek achha tarika hai.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
-  },
-  "howToDecideBackupText2": "Encrypted vault aapko choroon se bachata hai jo backup churana chahte hain. Yeh aapko backup galti se kho jaane se bhi bachata hai kyunki yeh aapke cloud mein store hoga. Google ya Apple jaisi cloud storage companies aapke Bitcoin tak nahi pahunch sakti kyunki encryption password bahut mazboot hai. Ek chhoti si sambhaavna hai ki web server jo aapke backup ki encryption key store karta hai use hack kiya ja sakta hai. Agar aisa hua toh aapke cloud account mein backup suraksha khtre mein pad sakti hai.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
-  },
-  "physicalBackupRecommendation": "Physical backup: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
-  },
-  "physicalBackupRecommendationText": "Aapko apni khud ki operational security capabilities par pura yakeen hai ki aap Bitcoin seed words chhupa kar rakh sako.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
-  },
-  "encryptedVaultRecommendation": "Encrypted vault: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
-  },
-  "encryptedVaultRecommendationText": "Aap nishchit nahi ho aur backup security practices seekhne ke liye zyada waqt chahiye.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
-  "visitRecoverBullMessage": "Zyada jaankari ke liye recoverbull.com visit karo.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
-  "howToDecideVaultLocationText1": "Google ya Apple jaisi cloud storage companies aapke Bitcoin tak nahi pahunch sakti kyunki encryption password bahut mazboot hai. Woh sirf tab aapke Bitcoin le sakti hain jab woh key server (online service jo encryption password store karta hai) ke saath mil jayein. Agar key server kabhi hack hua toh aapka Bitcoin Google ya Apple cloud ke saath khtre mein pad sakta hai.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
-  },
-  "howToDecideVaultLocationText2": "Custom location bahut zyada surakshit ho sakti hai, yeh is baat par nirbhar karta hai ki aap kaunsi jagah chunte ho. Aapko backup file kho jaane se bhi bachna hoga aur device nahi kho sakte jisme backup file hai.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
-  },
-  "customLocationRecommendation": "Custom location: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
-  },
-  "customLocationRecommendationText": "aapko yakeen hai ki vault file nahi khoogi aur phone kho jaane par bhi accessible rahegi.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
-  },
-  "googleAppleCloudRecommendation": "Google ya Apple cloud: ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
-  },
-  "googleAppleCloudRecommendationText": "aap ensure karna chahte ho ki devices kho jaane par bhi vault file accessible rahe.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
-  "chooseVaultLocationTitle": "Vault location chuniye",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
-  },
-  "lastKnownEncryptedVault": "Aakhri Jaana Encrypted Vault: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "googleDriveSignInMessage": "Aapko Google Drive mein sign in karna hoga",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
-  "googleDrivePrivacyMessage": "Google aapki personal jaankari is app ke saath share karne ke liye kahunga.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
-  "informationWillNotLeave": "Yeh jaankari ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "willNot": "nahi ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
-  "leaveYourPhone": "aapka phone chodegi aur ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
   },
   "never": "kabhi ",
   "@never": {
     "description": "Bold part of privacy assurance (never)"
   },
-  "sharedWithBullBitcoin": "Bull Bitcoin ke saath share nahi hogi.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
-  },
-  "savingToDevice": "Device par save ho raha hai.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
-  },
-  "loadingBackupFile": "Backup file load ho rahi hai...",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
-  "pleaseWaitFetching": "Kripya rukiye, hum aapki backup file la rahe hain.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
-  "googleDriveProvider": "Google Drive",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "appleICloudProvider": "Apple iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
-  },
-  "customLocationProvider": "Custom location",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
-  },
-  "quickAndEasyTag": "Jaldi aur aasaan",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
-  },
-  "takeYourTimeTag": "Apna waqt lo",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
-  "customLocationTitle": "Custom Location",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
-  "recoverWalletScreenTitle": "Wallet Wapas Pao",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "chooseAccessPinTitle": "Access {pinOrPassword} chuniye",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "memorizePasswordWarning": "Aapko apna wallet wapas paane ke liye yeh {pinOrPassword} yaad rakhna hoga. Kam se kam 6 digits hona chahiye. Agar yeh {pinOrPassword} bhool gaye toh backup wapas nahi paa sakte.",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordTooCommonError": "Yeh {pinOrPassword} bahut aam hai. Kripya doosra chuniye.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordMinLengthError": "{pinOrPassword} kam se kam 6 digits ka hona chahiye",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pickPasswordOrPinButton": "{pinOrPassword} chuno >>",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "confirmAccessPinTitle": "Access {pinOrPassword} confirm karo",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinAgainMessage": "Jaari rakhne ke liye apna {pinOrPassword} dobara daalo.",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "usePasswordInsteadButton": "{pinOrPassword} use karo >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
   "bip85NoDefaultWalletError": "Koi default Bitcoin wallet nahi mila. Kripaya ek default wallet set karein aur dobara koshish karein.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "connectingToKeyServer": "Tor ke zariye Key Server se jud rahe hain.\nIsme ek minute tak lag sakta hai.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
-  "anErrorOccurred": "Kuch galat ho gaya",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
   },
   "swapInternalTransferTitle": "Internal Swap",
   "@swapInternalTransferTitle": {
@@ -1478,14 +729,6 @@
   "@swapTransferAmount": {
     "description": "Label for amount input field"
   },
-  "swapYouPay": "Aap Doge",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "swapYouReceive": "Aap Paoge",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
   "swapAvailableBalance": "Upalabdh balance",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -1493,18 +736,6 @@
   "swapMaxButton": "MAX",
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
-  },
-  "swapValidationMaximumAmount": "Maximum amount {amount} {currency} hai",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "swapValidationSelectFromWallet": "Kripya ek wallet chuniye jisme se swap karna hai",
   "@swapValidationSelectFromWallet": {
@@ -1517,79 +748,6 @@
   "swapDoNotUninstallWarning": "Swap poora hone tak app uninstall mat karo!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "pinSecurityTitle": "Security PIN",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "pinManageDescription": "Apna security PIN manage karo",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "pinProtectionDescription": "Aapka PIN wallet aur settings ka access protect karta hai. Ise yaad rakhne wala banao.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
-  },
-  "pinButtonChange": "PIN Badlo",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "pinButtonCreate": "PIN Banao",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
-  },
-  "pinButtonRemove": "Security PIN Hatao",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
-  },
-  "pinAuthenticationTitle": "Authentication",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
-  },
-  "pinCreateHeadline": "Naya PIN banao",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "pinValidationError": "PIN kam se kam {minLength} digits ka hona chahiye",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
-  "pinButtonContinue": "Aage Badho",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "pinConfirmHeadline": "Naya PIN confirm karo",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
-  "pinConfirmMismatchError": "PINs match nahi karte",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
-  "pinButtonConfirm": "Confirm Karo",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
-  "pinStatusLoading": "Load Ho Raha Hai",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
-  },
-  "pinStatusCheckingDescription": "PIN status check ho rahi hai",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
-  },
-  "pinStatusProcessing": "Process Ho Raha Hai",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
-  "pinStatusSettingUpDescription": "Aapka PIN code set up ho raha hai",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
   },
   "autoswapSettingsTitle": "Auto Swap Settings",
   "@autoswapSettingsTitle": {
@@ -1643,10 +801,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
-  },
   "autoswapAlwaysBlockLabel": "High Fees Hamesha Block Karo",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
@@ -1667,10 +821,6 @@
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
   },
-  "autoswapWarningCardSubtitle": "Zyaada jaankari, disable ya configure karne ke liye click karo",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
   "autoswapActiveCardTitle": "Autoswap active hai",
   "@autoswapActiveCardTitle": {
     "description": "Title text shown when autoswap is enabled and active"
@@ -1687,33 +837,13 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "autoswapWarningExplanationBold": "automatically",
-  "@autoswapWarningExplanationBold": {
-    "description": "The word 'automatically' to be displayed in bold"
-  },
-  "autoswapWarningDontShowAgain": "Yeh warning dobara mat dikhao.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
   "autoswapWarningSettingsLink": "Autoswap settings pe le jao",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
   },
-  "autoswapWarningOkButton": "OK",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
   "autoswapInfoTitle": "Autoswap recommend kiya jaata hai",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "HAAN, SHUKRIYA",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "autoswapInfoSettingsButton": "NAHI, MUJHE RISK PATA HAI",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to disable autoswap"
   },
   "autoswapInfoRemindLater": "Autoswap Settings Configure Karo",
   "@autoswapInfoRemindLater": {
@@ -1770,21 +900,9 @@
   "@bitboxScreenDefaultWalletLabel": {
     "description": "Default label for imported BitBox wallet"
   },
-  "advancedOptionsTitle": "Advanced options",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "replaceByFeeActivatedLabel": "Replace-by-fee activated",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "replaceByFeeBroadcastButton": "Broadcast Karo",
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeCustomFeeTitle": "Custom Fee",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
   },
   "replaceByFeeErrorFeeRateTooLow": "Original transaction se kam se kam 1 sat/vbyte zyaada fee rate rakhni hogi",
   "@replaceByFeeErrorFeeRateTooLow": {
@@ -1815,49 +933,21 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "replaceByFeeSatsVbUnit": "sats/vB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "replaceByFeeScreenTitle": "Replace by fee",
   "@replaceByFeeScreenTitle": {
     "description": "Screen title for replace by fee feature"
-  },
-  "selectCoinsManuallyLabel": "Coins manually select karo",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
   },
   "doneButton": "Ho Gaya",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "confirmLogoutTitle": "Logout Confirm Karo",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
-  },
   "confirmLogoutMessage": "Kya aap sach mein apne Bull Bitcoin account se logout karna chahte ho? Exchange features ke liye dobara login karna hoga.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "logoutButton": "Logout Karo",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
-  "comingSoonDefaultMessage": "Yeh feature abhi development mein hai aur jald available hoga.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "featureComingSoonTitle": "Feature Jald Aa Raha Hai",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
-  },
   "okButton": "OK",
   "@okButton": {
     "description": "Button to dismiss coming soon message"
-  },
-  "loginButton": "LOGIN KARO",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
   },
   "selectAmountTitle": "Amount chuniye",
   "@selectAmountTitle": {
@@ -1888,10 +978,6 @@
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "pasteInputDefaultHint": "Payment address ya invoice paste karo",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
-  },
   "copyDialogButton": "Copy Karo",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
@@ -1912,10 +998,6 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "viewLogsLabel": "Logs dekho",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
   "errorSharingLogsMessage": "Logs share karne mein error: {error}",
   "@errorSharingLogsMessage": {
     "description": "Error message when log sharing fails",
@@ -1924,22 +1006,6 @@
         "type": "String"
       }
     }
-  },
-  "tryAgainButton": "Phir Try Karo",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
-  "errorGenericTitle": "Oops! Kuch galat ho gaya",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
-  "confirmSendTitle": "Send Confirm Karo",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
-  },
-  "confirmTransferTitle": "Transfer Confirm Karo",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
   },
   "fromLabel": "Se",
   "@fromLabel": {
@@ -1953,104 +1019,9 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "networkFeesLabel": "Network fees",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
-  "feePriorityLabel": "Fee Priority",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
-  },
-  "transferIdLabel": "Transfer ID",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "totalFeesLabel": "Total fees",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "totalFeeLabel": "Total Fee",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
-  },
-  "networkFeeLabel": "Network Fee",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
-  },
-  "transferFeeLabel": "Transfer Fee",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "confirmButtonLabel": "Confirm Karo",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
-  },
-  "satsSuffix": " sats",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
-  },
-  "routeErrorMessage": "Page nahi mili",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendSelectCoins": "Coins Chuniye",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "sendSelectedCoins": "{count} coins chune gaye",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendClearSelection": "Selection Saaf Karo",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "sendCoinAmount": "Raashi: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "Confirm Nahi Hua",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "sendFrozenCoin": "Frozen",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "sendFreezeCoin": "Coin Freeze Karo",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendUnfreezeCoin": "Coin Unfreeze Karo",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {
@@ -2077,15 +1048,6 @@
       }
     }
   },
-  "sendSwapTimeEstimate": "Anumaan samay: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendConfirmSwap": "Swap Confirm Karo",
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
@@ -2098,147 +1060,21 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "sendCustomFeeRate": "Custom Fee Rate",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
-  "sendFeeRateTooLow": "Fee rate bahut kam hai",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "sendFeeRateTooHigh": "Fee rate bahut zyada lagti hai",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "sendRecommendedFee": "Sujhav: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendEconomyFee": "Sasta",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
-  },
-  "sendNormalFee": "Normal",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
   },
   "sendFastFee": "Tez",
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendHardwareWallet": "Hardware Wallet",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendConnectDevice": "Device Jodo",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "sendDeviceConnected": "Device jud gaya",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
-  },
-  "sendDeviceDisconnected": "Device kat gaya",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
-  "sendVerifyOnDevice": "Device par verify karo",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendSigningTransaction": "Transaction sign ho rahi hai...",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
-  },
-  "sendSignatureReceived": "Signature mil gaya",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "sendSigningFailed": "Sign karna fail ho gaya",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "sendUserRejected": "User ne device par mana kar diya",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
-  "sendBuildingTransaction": "Transaction ban rahi hai...",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "sendTransactionBuilt": "Transaction taiyaar hai",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "sendBuildFailed": "Transaction banana fail ho gaya",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "sendInsufficientFunds": "Paise kam hain",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
-  },
-  "sendDustAmount": "Raashi bahut kam hai (dust)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
-  },
-  "sendOutputTooSmall": "Output dust limit se neeche hai",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
-  "sendScheduledPayment": "Scheduled Payment",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendScheduleFor": "{date} ke liye schedule karo",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "Bhejne ki Raashi",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "Prapt Raashi",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "Bhejne ki Network Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap Fee",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "Yeh bheji gayi raashi se kati gayi kul fee hai",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "Prapt Network Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "Server Network Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "sendConfirmSend": "Bhejne Ki Pushthi Karo",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
   },
   "sendSelfTransfer": "Khud ko transfer",
   "@sendSelfTransfer": {
@@ -2251,10 +1087,6 @@
   "sendBroadcastingTransaction": "Transaction broadcast ho rahi hai.",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
-  },
-  "sendCoordinatingPayjoinTransaction": "Payjoin transaction coordinate ho rahi hai.",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendSwapInProgressInvoice": "Swap chal raha hai. Invoice kuch seconds mein pay ho jayega.",
   "@sendSwapInProgressInvoice": {
@@ -2416,14 +1248,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "sendErrorInsufficientFundsForPayment": "Yeh payment karne ke liye enough paise nahi hain.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "sendTypeSend": "Bhejo",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
   "sendTypeSwap": "Swap",
   "@sendTypeSwap": {
     "description": "Send type name for Lightning swap transactions"
@@ -2440,41 +1264,9 @@
   "@sellUpdatingRate": {
     "description": "Loading message while fetching new rate"
   },
-  "receiveSelectNetwork": "Network Chuniye",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
-  "receiveLightningNetwork": "Lightning",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
-  "receiveLiquidNetwork": "Liquid",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "receiveInvoice": "Lightning Invoice",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveFixedAmount": "Raashi",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
-  },
-  "receiveDescription": "Vivaran (optional)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
-  },
-  "receiveGenerateInvoice": "Invoice Banao",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
-  },
-  "receiveGenerateAddress": "Naya Pata Banao",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
   },
   "receiveQRCode": "QR Code",
   "@receiveQRCode": {
@@ -2487,81 +1279,6 @@
   "receiveCopyInvoice": "Invoice Copy Karo",
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
-  },
-  "receiveAddressCopied": "Address clipboard mein copy hua",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "receiveInvoiceCopied": "Invoice clipboard mein copy hua",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
-  "receiveShareAddress": "Address Share Karo",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "receiveShareInvoice": "Invoice Share Karo",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "receiveInvoiceExpiry": "Invoice {time} mein expire hogi",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInvoiceExpired": "Invoice expire ho gayi",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
-  },
-  "receiveAwaitingPayment": "Payment ka intezaar hai...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
-  },
-  "receiveConfirming": "Confirm ho raha hai... ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "receiveConfirmed": "Confirm Ho Gaya",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
-  "receiveGenerationFailed": "{type} generate karne mein dikkat aayi",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveNetworkUnavailable": "{network} abhi available nahi hai",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInsufficientInboundLiquidity": "Lightning receive karne ki capacity kam hai",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "receiveRequestInboundLiquidity": "Receiving Capacity Maango",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
   },
   "backupSettingsPhysicalBackup": "Physical Backup",
   "@backupSettingsPhysicalBackup": {
@@ -2587,61 +1304,17 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsExportVault": "Vault Export Karo",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "backupSettingsExporting": "Export ho raha hai...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
   "backupSettingsViewVaultKey": "Vault Key Dekho",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
-  },
-  "backupSettingsRevealing": "Dikha raha hai...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
-  },
-  "backupSettingsKeyServer": "Key Server ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "backupSettingsError": "Error",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
-  },
-  "backupSettingsBackupKey": "Backup Key",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
-  "backupSettingsFailedToDeriveKey": "Backup key derive karne mein dikkat aayi",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "backupSettingsSecurityWarning": "Security Chetavni",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "backupSettingsKeyWarningBold": "Chetavni: Backup key save karte waqt dhyan rakho.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "backupSettingsKeyWarningMessage": "Bahut zaroori hai ki backup key aur backup file ek hi jagah save na karo. Hamesha alag device ya alag cloud provider use karo.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
-  "backupSettingsKeyWarningExample": "Jaise, agar Google Drive pe backup file rakhi hai, toh backup key Google Drive pe mat rakho.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
   "backupSettingsLabelsButton": "Labels",
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
-  },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
   },
   "backupWalletImportanceWarning": "Backup ke bina aap apna paisa kho doge. Backup karna bahut zaroori hai.",
   "@backupWalletImportanceWarning": {
@@ -2675,86 +1348,6 @@
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
   },
-  "backupWalletChooseVaultLocationTitle": "Vault location chuniye",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "backupWalletLastKnownEncryptedVault": "Pichla Encrypted Vault: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
-  },
-  "backupWalletGoogleDriveSignInTitle": "Aapko Google Drive mein sign-in karna hoga",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "Google aapko is app ke saath personal information share karne ko bolega.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "Yeh information ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "nahi jayegi ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "aapke phone se bahar aur ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupWalletGoogleDrivePrivacyMessage4": "kabhi nahi ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "Bull Bitcoin ke saath share hogi.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
-  },
-  "backupWalletSavingToDeviceTitle": "Aapke device pe save ho raha hai.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
-  },
-  "backupWalletBestPracticesTitle": "Backup best practices",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "backupWalletLastBackupTest": "Pichla backup test: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "backupWalletInstructionLoseBackup": "Agar 12 word backup kho gayi, toh Bitcoin Wallet ka access wapas nahi milega.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
-  "backupWalletInstructionLosePhone": "Backup ke bina, agar phone kho gaya ya toot gaya, ya Bull Bitcoin app uninstall ki, toh Bitcoin hamesha ke liye chale jayenge.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
-  "backupWalletInstructionSecurityRisk": "Jo koi bhi aapki 12 word backup dekh le, woh aapke Bitcoin chura sakta hai. Unhe acche se chhupao.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "backupWalletInstructionNoDigitalCopies": "Backup ki digital copy mat banao. Kaagaz pe likh lo, ya dhaatu mein khodao.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
-  "backupWalletBackupButton": "Backup",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletSuccessTitle": "Backup poora hua!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
-  "backupWalletSuccessDescription": "Ab backup test karo taaki sab sahi se hua ho.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "backupWalletSuccessTestButton": "Backup Test Karo",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "backupWalletHowToDecideBackupModalTitle": "Kaise decide karein",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
@@ -2786,46 +1379,6 @@
   "backupWalletHowToDecideBackupMoreInfo": "Zyaada jaankari ke liye recoverbull.com dekhein.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "backupWalletHowToDecideVaultModalTitle": "Kaise decide karein",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "backupWalletVaultProviderCustomLocation": "Custom location",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
-  "backupWalletVaultProviderQuickEasy": "Jaldi aur aasaan",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "backupWalletVaultProviderTakeYourTime": "Apna waqt lo",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
-  },
-  "backupWalletErrorFileSystemPath": "File system path select karne mein dikkat aayi",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
-  },
-  "backupWalletErrorGoogleDriveConnection": "Google Drive se connect karne mein dikkat aayi",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
-  },
-  "backupWalletErrorSaveBackup": "Backup save karne mein dikkat aayi",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
-  },
-  "backupWalletErrorGoogleDriveSave": "Google Drive mein save karne mein dikkat aayi",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
   },
   "testBackupWalletTitle": "{walletName} Test Karo",
   "@testBackupWalletTitle": {
@@ -2898,10 +1451,6 @@
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
   },
-  "testBackupVerify": "Verify Karo",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
   "testBackupPassphrase": "Passphrase",
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
@@ -2918,345 +1467,13 @@
   "@testBackupSuccessButton": {
     "description": "Button to dismiss success screen"
   },
-  "testBackupWarningMessage": "Backup ke bina aap apna paisa kho doge. Backup karna bahut zaroori hai.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "testBackupEncryptedVaultTitle": "Encrypted vault",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "testBackupEncryptedVaultDescription": "Aapke cloud se strong encryption ke saath anonymous backup.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
-  "testBackupEncryptedVaultTag": "Aasaan aur seedha (1 minute)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupPhysicalBackupTitle": "Physical backup",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "testBackupPhysicalBackupDescription": "12 words kaagaz pe likh lo. Unhe safe rakho aur khoona mat.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
-  "testBackupPhysicalBackupTag": "Trustless (apna waqt lo)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
-  "testBackupChooseVaultLocation": "Vault location chuniye",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
-  },
-  "testBackupLastKnownVault": "Pichla Encrypted Vault: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupRetrieveVaultDescription": "Test karo ki aap encrypted vault retrieve kar sakte ho.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
-  },
-  "testBackupGoogleDriveSignIn": "Aapko Google Drive mein sign-in karna hoga",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
-  "testBackupGoogleDrivePermission": "Google aapko is app ke saath personal information share karne ko bolega.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "Yeh information ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "nahi jayegi ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "aapke phone se bahar aur ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "kabhi nahi ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart5": "Bull Bitcoin ke saath share hogi.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
-  "testBackupFetchingFromDevice": "Aapke device se fetch ho raha hai.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "testBackupRecoverWallet": "Wallet Recover Karo",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
-  "testBackupVaultSuccessMessage": "Aapka vault kamyabi se import hua",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
-  },
-  "testBackupBackupId": "Backup ID:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
-  "testBackupCreatedAt": "Banaya gaya:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
-  "testBackupEnterKeyManually": "Backup key manually daalo >>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "testBackupDecryptVault": "Vault decrypt karo",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
-  "testBackupErrorNoMnemonic": "Koi mnemonic load nahi hua",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "testBackupErrorSelectAllWords": "Kripya saare words select karo",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
   "testBackupErrorIncorrectOrder": "Word order galat hai. Phir se try karo.",
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "testBackupErrorInvalidFile": "File ka content valid nahi hai",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
-  },
-  "testBackupErrorUnexpectedSuccess": "Anayaas safalta: backup existing wallet se match hona chahiye",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
-  "testBackupErrorWalletMismatch": "Backup existing wallet se match nahi karta",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
-  "rbfTitle": "Replace by fee",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
-  "rbfOriginalTransaction": "Original transaction",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "rbfBroadcast": "Broadcast Karo",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "rbfFastest": "Sabse Tez",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "rbfEstimatedDelivery": "Estimated delivery ~ 10 minute",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
-  "rbfFeeRate": "Fee Rate: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "rbfCustomFee": "Custom Fee",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "rbfSatsPerVbyte": "sats/vB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
-  "rbfErrorNoFeeRate": "Kripya fee rate select karo",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "rbfErrorAlreadyConfirmed": "Original transaction already confirm ho chuki hai",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
-  },
-  "rbfErrorFeeTooLow": "Original transaction se kam se kam 1 sat/vbyte zyaada fee rate rakhni hogi",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
-  },
-  "psbtSignTransaction": "Transaction sign karo",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "psbtInstructions": "Instructions",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
-  },
-  "psbtImDone": "Ho gaya",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
-  "hwConnectTitle": "Hardware Wallet Connect Karo",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "hwChooseDevice": "Woh hardware wallet chuniye jo connect karna hai",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "hwColdcardQ": "Coldcard Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
-  "hwPassport": "Foundation Passport",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
-  "hwSeedSigner": "SeedSigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
-  "connectHardwareWalletTitle": "Hardware Wallet Connect Karo",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "connectHardwareWalletDescription": "Woh hardware wallet chuniye jo connect karna hai",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
-  },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "connectHardwareWalletPassport": "Foundation Passport",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
-  },
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
-  },
-  "importWalletConnectHardware": "Hardware Wallet Connect Karo",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
   "importWalletImportMnemonic": "Mnemonic Import Karo",
   "@importWalletImportMnemonic": {
     "description": "Button to import wallet from seed phrase"
-  },
-  "importMnemonicChecking": "Check ho raha hai...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "importMnemonicEmpty": "Khaali",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
-  "importMnemonicHasBalance": "Balance Hai",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
-  "importMnemonicTransactions": "{count} transactions",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importMnemonicBalance": "Balance: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicImport": "Import Karo",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "importMnemonicImporting": "Import ho raha hai...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
-  },
-  "importMnemonicSelectType": "Import karne ke liye wallet type chuniye",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
-  },
-  "importWatchOnlyZpub": "zpub",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
-  },
-  "importWatchOnlyScriptType": "Script Type",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
-  },
-  "importWatchOnlyFingerprint": "Fingerprint",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
-  "importWatchOnlyDerivationPath": "Derivation Path",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
-  },
-  "importWatchOnlyImportButton": "Watch-Only Wallet Import Karo",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
-  },
-  "importWatchOnlyCancel": "Raddh Karo",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
   },
   "bip85Title": "BIP85 Deterministic Entropies",
   "@bip85Title": {
@@ -3282,52 +1499,15 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "bip85Index": "Index: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "transactionHistoryTitle": "Lenden Itihaas",
   "exportTransactionsDescription": "Apne wallet ke sabhi lenden (Bitcoin, Liquid, Lightning aur swaps) ko CSV file ke roop mein export karein. Vaikalpik roop se date range se filter karein.",
-  "broadcastSignedTxTitle": "Transaction Broadcast Karo",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
-  "broadcastSignedTxScanQR": "Hardware wallet ka QR code scan karo",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
-  "broadcastSignedTxReviewTransaction": "Transaction Review Karo",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
-  "broadcastSignedTxAmount": "Amount",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "broadcastSignedTxFee": "Fee",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
-  "broadcastSignedTxTo": "Ko",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
   "broadcastSignedTxBroadcast": "Broadcast Karo",
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "broadcastSignedTxBroadcasting": "Broadcast ho raha hai...",
   "broadcastSignedTxBroadcastError": "Hum aapka transaction broadcast nahi kar sake. Apna internet connection jaanchein aur phir se koshish karein.",
   "broadcastSignedTxErrorInvalidTransaction": "Yeh valid signed transaction nahi lagta. Pakka karein ki aapne poora PSBT ya transaction paste kiya hai.",
   "broadcastSignedTxErrorInvalidPushTx": "Hum is tag se koi transaction nahi padh sake. Kripya phir se scan karein.",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
   "broadcastSignedTxPageTitle": "Signed transaction broadcast karo",
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
@@ -3352,85 +1532,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "addressViewTitle": "Address Details",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "addressViewAddress": "Address",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "addressViewBalance": "Balance",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewTransactions": "Transactions",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
-  "addressViewCopyAddress": "Address Copy Karo",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "addressViewShowQR": "QR Code Dikhaao",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "importQrDeviceScanning": "Scan ho raha hai...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
-  "importQrDeviceImporting": "Wallet import ho raha hai...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "importQrDeviceSuccess": "Wallet kamyabi se import hua",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
-  },
-  "importQrDeviceError": "Wallet import karne mein dikkat aayi",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "importQrDeviceInvalidQR": "Invalid QR code",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "importQrDeviceWalletName": "Wallet Ka Naam",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "importQrDeviceFingerprint": "Fingerprint",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
-  "importQrDeviceImport": "Import Karo",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
-  "importColdcardScanPrompt": "Apne Coldcard Q ka QR code scan karo",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
-  "importColdcardMultisigPrompt": "Multisig wallets ke liye, wallet descriptor QR code scan karo",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
-  "importColdcardScanning": "Scan ho raha hai...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
-  "importColdcardImporting": "Coldcard wallet import ho raha hai...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
-  },
-  "importColdcardSuccess": "Coldcard wallet import hua",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "importColdcardError": "Coldcard import fail hua",
-  "@importColdcardError": {
-    "description": "Error message"
   },
   "exchangeAuthErrorMessage": "Koi error aaya, please dobara login karne ki koshish karo.",
   "@exchangeAuthErrorMessage": {
@@ -3447,10 +1551,6 @@
   "swapMax": "MAX",
   "@swapMax": {
     "description": "MAX button label"
-  },
-  "swapContinue": "Continue",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "swapConfirmTitle": "Swap Confirm Karo",
   "@swapConfirmTitle": {
@@ -3492,10 +1592,6 @@
   "@swapProgressRefundedMessage": {
     "description": "Refunded transfer message"
   },
-  "swapProgressGoHome": "Ghar jao",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
   "autoswapTitle": "Auto Swap Settings",
   "@autoswapTitle": {
     "description": "Header title for auto transfer settings bottom sheet"
@@ -3503,10 +1599,6 @@
   "autoswapEnable": "Auto Swap Enable Karo",
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
-  },
-  "autoswapMaxBalance": "Max Instant Wallet Balance",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
   },
   "autoswapMaxBalanceInfo": "Jab wallet balance is amount se double ho jata hai, auto-swap trigger hoga aur balance is level tak reduce ho jayega",
   "@autoswapMaxBalanceInfo": {
@@ -3520,10 +1612,6 @@
   "@autoswapMaxFeeInfo": {
     "description": "Info tooltip for max fee field"
   },
-  "autoswapAlwaysBlock": "High Fees Hamesha Block Karo",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "autoswapAlwaysBlockEnabledInfo": "Enable hone par, set limit se zyada fees wale auto-swaps hamesha block honge",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -3531,34 +1619,6 @@
   "autoswapAlwaysBlockDisabledInfo": "Disable hone par, aapko high fees ki wajah se blocked auto-swap allow karne ka option milega",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
-  },
-  "autoswapRecipientWallet": "Recipient Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "autoswapSelectWallet": "Ek Bitcoin wallet select karo",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "autoswapSelectWalletRequired": "Ek Bitcoin wallet select karo *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "autoswapRecipientWalletInfo": "Choose karo ki transferred funds kaun sa Bitcoin wallet receive karega (zaruri hai)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
-  },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapSave": "Save",
-  "@autoswapSave": {
-    "description": "Save button label"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -3595,18 +1655,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "priceFailedToLoad": "Price load karne mein fail",
-  "@priceFailedToLoad": {
-    "description": "Error message shown when bitcoin price fails to load"
-  },
-  "statusScreenTryAgain": "Dobara Try Karo",
-  "@statusScreenTryAgain": {
-    "description": "Button text to retry after an error"
-  },
-  "statusScreenContinue": "Continue",
-  "@statusScreenContinue": {
-    "description": "Button text to proceed to next step"
   },
   "exchangeLoginButton": "Login Karo Ya Sign up Karo",
   "@exchangeLoginButton": {
@@ -3712,14 +1760,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsEnableProxy": "Tor Proxy Enable Karo",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "navigationTabWallet": "Wallet",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
   "navigationTabExchange": "Exchange",
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
@@ -3727,14 +1767,6 @@
   "coreScreensPageNotFound": "Page nahi mila",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
-  },
-  "coreScreensLogsTitle": "Logs",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "coreScreensConfirmSend": "Send Confirm Karo",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
   },
   "coreScreensExternalTransfer": "External Swap",
   "@coreScreensExternalTransfer": {
@@ -3772,10 +1804,6 @@
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
   },
-  "coreScreensTotalFeesLabel": "Total fees",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
-  },
   "coreScreensTransferFeeLabel": "Swap Fee",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
@@ -3812,10 +1840,6 @@
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
   },
-  "appInitErrorMessage": "Startup ke dauran error aaya. Kripya app restart karo. Agar problem continue kare, toh apne logs share karo aur support se contact karo.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
-  },
   "appInitErrorShareLogsButton": "Logs Share Karo",
   "@appInitErrorShareLogsButton": {
     "description": "Button label to share logs on the fatal init error screen"
@@ -3847,10 +1871,6 @@
   "swapContinueButton": "Aage badhein",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
-  },
-  "swapGoHomeButton": "Home jaayein",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
   },
   "swapTransferPendingTitle": "Swap Pending",
   "@swapTransferPendingTitle": {
@@ -3914,10 +1934,6 @@
       }
     }
   },
-  "swapErrorInsufficientFunds": "Transaction build nahi ho saka. Shayad fees aur amount cover karne ke liye funds kam hain.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
   "swapTransferTitle": "Swap",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
@@ -3951,30 +1967,6 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "swapValidationEnterAmount": "Kripya amount enter karein",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
-  "swapValidationPositiveAmount": "Positive amount enter karein",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
-  },
-  "swapValidationInsufficientBalance": "Balance kam hai",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "swapValidationMinimumAmount": "Minimum amount hai {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "backButton": "Wapas",
   "@backButton": {
     "description": "Generic back button label"
@@ -3982,30 +1974,6 @@
   "getStartedButton": "Shuru karein",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Light",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Dark",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "System",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Main contribute karta hoon",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "Main contribute nahi karta",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Standard logs",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch shown in the wizard and settings"
   },
   "appInitErrorHasBackupTitle": "Apne backup ka use karein",
   "@appInitErrorHasBackupTitle": {
@@ -4037,22 +2005,7 @@
   "autoswapTargetBalanceLabel": "Target Instant Wallet Balance",
   "autoswapMaximumBalanceLabel": "Maximum Instant Wallet Balance",
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support par support se contact karo",
-  "importWalletBitboxAndroidOnly": "BitBox sirf Android par supported hai",
   "bitcoinPriceExchangeRateUnavailable": "Vinimay dar anuplabdh hai. Kripya baad mein punah prayas karein.",
-  "mempoolErrorUnexpected": "Ek unexpected error aayi",
-  "@mempoolErrorUnexpected": {
-    "description": "Generic unexpected error message"
-  },
-  "mempoolErrorUpdateSettingsFailed": "Settings update karna fail ho gaya: {error}",
-  "@mempoolErrorUpdateSettingsFailed": {
-    "description": "Error when updating mempool settings fails",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "description": "The error details"
-      }
-    }
-  },
   "sendEstimatedDeliveryHours": "ghante",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
@@ -4060,10 +2013,6 @@
   "walletButtonCoins": "Coins manage karein",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Sync",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@coinsSelectedCount": {
@@ -4078,7 +2027,6 @@
   "logsExportedMessage": "Logs safaltaapoorvak export kiye gaye",
   "logsExportFailedMessage": "Logs export karne mein vifal",
   "receiveLiquidRiskDisclosureLabel": "Payments Liquid L-BTC mein convert honge (BTC nahi). Aur jaano.",
-  "walletLiquidRiskDisclosureLabel": "Ye funds Liquid L-BTC hain (BTC nahi). Aur jaano.",
   "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin risk disclosure kholo",
   "liquidRiskDisclosureTitle": "Instant Payments Wallet Liquid Bitcoin Risk Jaankari",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
@@ -4093,9 +2041,7 @@
   "coreScreensUnknown": "Unknown",
   "coreScreensFetchFailed": "Electrum se transaction {txid} fetch nahi ho saka.",
   "coreScreensInputResolutionFailed": "Input nahi mila: {parentTxId} ka output {vout} exist nahi karta.",
-  "coreScreensParseFailed": "Transaction parse karna fail ho gaya: {message}.",
   "coreScreensNoServersAvailable": "Koi Electrum server uplabdh nahi hai.",
-  "coreScreensUnexpectedError": "Anayaas error: {message}.",
   "addressViewerTitle": "Address",
   "viewerTapToCopy": "Copy karne ke liye tap karo",
   "viewerViewInExplorer": "Explorer mein dekho",
@@ -4160,7 +2106,6 @@
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "recipientsTypeConfidentialSepaDescription": "Withdrawals aapke account ke naam se khud ko kiye gaye transfer ke roop mein dikhte hain",
   "sellPayoutBalance": "Mere account balance mein jodein",
-  "sellPayoutTitle": "Recipient Select Karo",
   "coreScreensOutputsExceedInputs": "Outputs inputs se zyada hain: yeh transaction invalid hai aur network ise reject kar dega.",
   "swapUnderReviewTitle": "Swap under review",
   "swapUnderReviewDescription": "Is swap ki manual review ki zaroorat hai. Madad ke liye support se sampark karo. Agar aapke paas support account nahi hai, toh bas ek bana lo; KYC ki zaroorat nahi hai.",
@@ -4172,19 +2117,13 @@
   "settingsDarkModeTitle": "Dark mode",
   "torSettingsExternalProxyUnavailableDescription": "Bull configured SOCKS5 proxy se connect nahin kar saka.",
   "backgroundTasksTitle": "Background kaam",
-  "blockedInSystemSettings": "System settings mein blocked",
   "notificationsTitle": "Notifications",
   "openSystemSettings": "System settings kholein",
   "sendErrorInvoiceExpiryTooShort": "Ye invoice bahut jaldi expire ho jayegi. Praaptakarta se nayi invoice maango.",
   "destinationExpectedType": "Ek valid {type} enter ya scan karein.",
   "exchangeAccessSignIn": "Sign in karein ya account banayein",
-  "importQrDevicePassportStep10": "BULL wallet app mein derivation option ke roop mein \"Segwit (BIP84)\" select karo",
-  "importQrDevicePassportStep11": "Passport wallet ka label daalo aur \"Import Karo\" tap karo",
-  "importQrDevicePassportStep12": "Setup poora hua.",
-  "mempoolErrorTorNotRunning": ".onion address tak nahi pahunch pa rahe. Pakka karo ki Tor/Orbot chal raha hai aur phir try karo.",
   "networkFeatureUnavailable": "Yeh feature chune gaye network par available nahi hai.",
   "sendPayjoinSpendPaused": "Yeh Payjoin payment rok diya gaya hai kyunki wallet surakshit roop se aage nahi badh sakta. Iske inputs reserved rahenge. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir jab tak yeh proposal valid hai, ise dobara try karein. Agar yeh expire ho gaya hai, toh aage kuch bhi karne se pehle Transactions mein payment check karein.",
-  "torSettingsDescUnknown": "Tor status determine karne mein asmarth. Ensure karo ki Orbot install hai aur chal raha hai.",
   "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
   "walletSpendBusy": "Wallet busy hai. Thodi der mein dobara try karein.",
   "walletTypeWatchOnly": "Sirf Dekhne Wala",

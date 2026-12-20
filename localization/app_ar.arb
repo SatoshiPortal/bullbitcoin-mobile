@@ -7,29 +7,9 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendScheduledPayment": "المدفوعات المقررة",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendSendNetworkFee": "إرسال شبكة Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
-  "addressViewTransactions": "المعاملات",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "receiveInvoice": "فاتورة البرق",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveGenerateAddress": "New Address",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
-  },
-  "hwColdcardQ": "Coldcard Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
   },
   "autoswapAlwaysBlockEnabledInfo": "عند التفعيل، سيتم دائماً حظر المبادلات التلقائية التي تتجاوز رسومها الحد المحدد",
   "@autoswapAlwaysBlockEnabledInfo": {
@@ -42,10 +22,6 @@
   "coreSwapsChainCanCoop": "ستكتمل المبادلة بعد لحظات.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "satsSuffix": " الجلسات",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
   },
   "addressViewNoAddressesFound": "لا توجد عناوين",
   "@addressViewNoAddressesFound": {
@@ -63,10 +39,6 @@
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
   },
-  "receiveInvoiceCopied": "فواتير مستنسخة على لوح",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
   "transactionStatusTransferFailed": "فشلت المبادلة",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
@@ -75,41 +47,9 @@
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
   },
-  "importQrDeviceImporting": "محفظة استيراد...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "rbfFastest": "أسرع",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "backupInstruction4": "لا تصنع نسخ رقمية من دعمك أكتبها على قطعة من الورق أو محشورة بالمعدن.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
   "transactionFilterTransfer": "مبادلة",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
-  },
-  "receiveConfirming": "Confirming... ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "مرصد استيراد - بولي",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
   },
   "transactionNetworkLightning": "البرق",
   "@transactionNetworkLightning": {
@@ -128,10 +68,6 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "broadcastSignedTxFee": "Fee",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -148,21 +84,9 @@
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"
   },
-  "sendAddress": "العنوان: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
   "testBackupWriteDownPhrase": "اكتبي عبارة استردادك\nفي الأمر الصحيح",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
-  },
-  "approximateFiatPrefix": "♪",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
   },
   "autoswapMaxBalanceInfo": "عندما يتجاوز رصيد المحفظة ضعف هذا المبلغ، ستبدأ المبادلة التلقائية لخفض الرصيد إلى هذا المستوى",
   "@autoswapMaxBalanceInfo": {
@@ -172,22 +96,6 @@
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
-  "sendVerifyOnDevice": "التحقق من الجهاز",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendAmountRequested": "المبلغ المطلوب: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
-  "sendFreezeCoin": "Freeze Coin",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendTransferFeeDescription": "هذا هو مجموع الرسوم المخصومة من المبلغ المرسل",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "Show PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
@@ -195,14 +103,6 @@
   "receiveAddress": "العنوان الاستلامي",
   "@receiveAddress": {
     "description": "Label for generated address"
-  },
-  "broadcastSignedTxAmount": "المبلغ",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
   },
   "testBackupDigitalCopy": "نسخة رقمية",
   "@testBackupDigitalCopy": {
@@ -216,18 +116,6 @@
   "@backupWalletEncryptedVaultTag": {
     "description": "Tag indicating difficulty and time for encrypted vault backup"
   },
-  "languageSettingsScreenTitle": "اللغة",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
-  },
-  "receiveShareAddress": "Share Address",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "sendCouldNotBuildTransaction": "لا يمكن بناء المعاملات",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
-  },
   "allSeedViewIUnderstandButton": "أنا أفهم",
   "@allSeedViewIUnderstandButton": {
     "description": "Button label to acknowledge security warning"
@@ -240,33 +128,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "sendSelectAmount": "الكمية المختارة",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "receiveSelectNetwork": "شبكة مختارة",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
   "bip85Mnemonic": "Mnemonic",
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
-  },
-  "receiveShareInvoice": "فاتورة الحصة",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "testBackupWarningMessage": "بدون دعم، ستخسر في النهاية الوصول إلى مالك من المهم للغاية أن نقدم الدعم.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
   },
   "backupWalletHowToDecideBackupLosePhysical": "واحدة من أكثر الطرق شيوعاً التي يخسر بها الناس بيتكوين هو أنهم يفقدون الدعم المادي أي شخص يجد دعمك الفيزيائي سيكون قادراً على أخذ (بيتكوين) إذا كنت واثقاً جداً أنك تستطيع إخفاءه جيداً ولا تفقده أبداً فهو خيار جيد.",
   "@backupWalletHowToDecideBackupLosePhysical": {
@@ -276,10 +140,6 @@
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
   },
-  "sendSendAmount": "إرسال",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
   "sendSelectedUtxosInsufficient": "لا يغطي المبلغ المطلوب",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
@@ -288,46 +148,13 @@
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
   },
-  "rbfCustomFee": "الرسوم الجمركية",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "importQrDeviceFingerprint": "المخطط",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
   "fromLabel": "من",
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "hwConnectTitle": "Connect hardware Wallet",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "backupWalletSuccessTitle": "اكتمل الدعم!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
-  "sendCoinAmount": "المبلغ: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "رسوم التبديل غير المحملة",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "اترك هاتفك ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupCompletedDescription": "الآن دعونا نختبر دعمك للتأكد من أن كل شيء قد تم بشكل صحيح.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
   },
   "sendErrorInsufficientFundsForFees": "أموال غير كافية لتغطية المبلغ والرسوم",
   "@sendErrorInsufficientFundsForFees": {
@@ -337,14 +164,6 @@
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
   },
-  "testBackupButton": "احتياطي الاختبار",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "sendChange": "التغيير",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
-  },
   "coreScreensInternalTransfer": "مبادلة داخلية",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
@@ -353,25 +172,9 @@
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
   },
-  "connectHardwareWalletTitle": "Connect hardware Wallet",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "replaceByFeeCustomFeeTitle": "الرسوم الجمركية",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
-  },
-  "languageSettingsLabel": "اللغة",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  },
-  "sendOpenTheCamera": "افتح الكاميرا",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "بطاقة الهوية",
   "@sendSwapId": {
@@ -393,33 +196,13 @@
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
   },
-  "pinButtonChange": "Change PIN",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "sendErrorInsufficientFundsForPayment": "ليس هناك ما يكفي من الأموال لدفع هذا المبلغ.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "verifyButton": "التصديق",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
   "swapTitle": "مبادلة داخلية",
   "@swapTitle": {
     "description": "AppBar title for swap/internal transfer screen"
   },
-  "sendOutputTooSmall": "الناتج دون الحد الأقصى للتراب",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
   "receiveNote": "ملاحظة",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "backupSettingsFailedToDeriveKey": "فشل في الحصول على مفتاح الدعم",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "logSettingsLogsTitle": "اللوز",
   "@logSettingsLogsTitle": {
@@ -433,10 +216,6 @@
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
   },
-  "receiveWaitForPayjoin": "انتظر المرسل لإنهاء صفقة الدفع",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "physicalBackupTitle": "الدعم المادي",
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
@@ -445,17 +224,9 @@
   "@swapTransferPendingMessage": {
     "description": "Message shown during pending swap"
   },
-  "testBackupDecryptVault": "الخزنة المشفرة",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
   "addressCardCopiedMessage": "العنوان المنسخ من لوح مشبك",
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
-  },
-  "totalFeeLabel": "المجموع",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
   },
   "swapTransferTitle": "مبادلة",
   "@swapTransferTitle": {
@@ -465,33 +236,9 @@
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "sendConfirmCustomFee": "الرسوم الجمركية",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
-  "coreScreensTotalFeesLabel": "مجموع الرسوم",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
-  },
-  "mempoolSettingsDescription": "حواسيب مدمجة مؤمنة لشبكات مختلفة ويمكن لكل شبكة أن تستخدم خادمها الخاص لمستكشفي المباني وتقدير الرسوم.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
   "sendFrom": "من",
   "@sendFrom": {
     "description": "Label for the sender/source in a transaction"
-  },
-  "sendTransactionBuilt": "تجهيز المعاملات",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "loginButton": "LOGIN",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
-  },
-  "revealingVaultKeyButton": "إعادة التأهيل...",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
   },
   "transactionDetailLabelTransferId": "معرّف المبادلة",
   "@transactionDetailLabelTransferId": {
@@ -501,17 +248,9 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "sendUnfreezeCoin": "Unfreeze Coin",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
-  },
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  },
-  "testBackupChooseVaultLocation": "موقع قبو الاختيار",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
   },
   "sendErrorAmountBelowMinimum": "Amount below minimum swap limit: {minLimit} sats",
   "@sendErrorAmountBelowMinimum": {
@@ -542,34 +281,9 @@
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
   },
-  "rbfSatsPerVbyte": "الجلستان/المكتب",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
   "broadcastSignedTxDoneButton": "تم",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
-  },
-  "sendRecommendedFee": "{rate} sat/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "Server URL",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "sendServerNetworkFees": "شبكة السيرفر",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "backupWalletBackupButton": "الدعم",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
   },
   "broadcastSignedTxPasteHint": "PSBT or transaction HEX",
   "@broadcastSignedTxPasteHint": {
@@ -582,26 +296,6 @@
   "walletDeletionErrorDefaultWallet": "لا يمكنك حذف محفظة خزينة.",
   "@walletDeletionErrorDefaultWallet": {
     "description": "Error message when attempting to delete a default wallet"
-  },
-  "confirmTransferTitle": "التحويل",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
-  },
-  "receiveCopyOrScanAddressOnly": "عنوان النسخ والمسح فقط",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
-  "swapYouPay": "تدفع",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "encryptedVaultTitle": "الخزنة المشفرة",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "featureComingSoonTitle": "جذابة قادمة قريبا",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
   },
   "swapProgressRefundInProgress": "استرداد المبادلة قيد التنفيذ",
   "@swapProgressRefundInProgress": {
@@ -625,23 +319,11 @@
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "hwChooseDevice": "اختر محفظة المعدات التي ترغب في ربطها",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "backupInstruction1": "إذا فقدت الـ 12 كلمة احتياطية، لن تتمكن من استعادة الوصول إلى وولت بيتكوين.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
   "sendErrorInvalidAddressOrInvoice": "عنوان أو فواتير غير رسمي",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "تنسيق رمز QR غير مدعوم",
-  "broadcastSignedTxScanQR": "امسح شفرة (كيو آر) من محفظة معداتك",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
   "transactionStatusTransferInProgress": "المبادلة قيد التنفيذ",
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
@@ -667,35 +349,9 @@
       }
     }
   },
-  "receiveConfirmed": "تم تأكيدها",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
   "transactionDetailTransferProgress": "تقدّم المبادلة",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
-  },
-  "sendNormalFee": "المعيار",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
-  },
-  "importWalletConnectHardware": "Connect hardware Wallet",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
-  "connectHardwareWalletDescription": "اختر محفظة المعدات التي ترغب في ربطها",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "enterPinToContinueMessage": "أدخلي {pinOrPassword}",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "swapTransferFrom": "مبادلة من",
   "@swapTransferFrom": {
@@ -710,10 +366,6 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "محفظة الاسترداد",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "swapAvailableBalance": "الرصيد المتاح",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -721,10 +373,6 @@
   "coreSwapsLnSendPending": "لم يتم بعد البدء في التبديل.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "receiveGenerateInvoice": "الفواتير الجينية",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
   },
   "coreScreensFeeDeductionExplanation": "هذا هو مجموع الرسوم المخصومة من المبلغ المرسل",
   "@coreScreensFeeDeductionExplanation": {
@@ -734,15 +382,6 @@
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
   },
-  "bip85Index": "الرقم القياسي: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "broadcastSignedTxPageTitle": "صفقة موقعة بإذاعة",
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
@@ -751,49 +390,9 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "passwordLabel": "كلمة السر",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "importQrDeviceError": "فشل في استيراد المحفظة",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "لن ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "vaultSuccessfullyImported": "تم استيراد قبوك بنجاح",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "لن ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "recoverWalletButton": "Recover Wallet",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
-  "swapValidationInsufficientBalance": "الرصيد غير الكافي",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "autoswapAlwaysBlock": "\"دائماً \"بلوك هاي فيز",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "sendNetworkFees": "رسوم الشبكة",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "networkFeeLabel": "Network Fee",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
   },
   "confirmButton": "Confirm",
   "@confirmButton": {
@@ -803,18 +402,6 @@
   "@transactionSwapInfoClaimableTransfer": {
     "description": "Additional info for claimable transfers"
   },
-  "sendSigningFailed": "التوقيع فاشل",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "transferIdLabel": "هوية النقل",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "transcribeLabel": "Transcribe",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
-  },
   "swapValidationSelectFromWallet": "يرجى اختيار محفظة للمبادلة منها",
   "@swapValidationSelectFromWallet": {
     "description": "Validation error when no source wallet selected"
@@ -823,25 +410,13 @@
   "@sendSwapInitiated": {
     "description": "Title when chain swap begins"
   },
-  "backupSettingsKeyWarningMessage": "من المهم جداً أن لا تنقذ المفتاح الإحتياطي في نفس المكان حيث تنقذ ملفك الإحتياطي دائماً يخزنها على أجهزة منفصلة أو على متعهدين سحاب منفصلين.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
   "onboardingEncryptedVault": "الخزنة المشفرة",
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "exportingVaultButton": "التصدير...",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
   "testBackupAllWordsSelected": "لقد اخترت كل الكلمات",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
-  },
-  "digitalCopyLabel": "نسخة رقمية",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
   },
   "receiveNewAddress": "العنوان الجديد",
   "@receiveNewAddress": {
@@ -850,10 +425,6 @@
   "transactionNoteAddTitle": "إضافة",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "backupSettingsError": "الرعب",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
   },
   "coreScreensAmountLabel": "المبلغ",
   "@coreScreensAmountLabel": {
@@ -867,25 +438,9 @@
   "@swapTransferRefundInProgressTitle": {
     "description": "Title when swap is being refunded"
   },
-  "swapYouReceive": "تستلم",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
-  "backupWalletInstructionSecurityRisk": "أي شخص لديه القدرة على الوصول إلى الـ 12 كلمة احتياطية يمكن أن يسرق كعكاتك اخفيه جيداً.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "doNotShareWarning": "لا تتجول مع أي شخص",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
   "backupWalletPhysicalBackupTag": "عديم الثقة (خذ وقتك)",
   "@backupWalletPhysicalBackupTag": {
     "description": "Tag indicating difficulty and trust model for physical backup"
-  },
-  "backupCompletedTitle": "اكتمل الدعم!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
   },
   "sendHighFeeWarning": "إنذار برسوم عالية",
   "@sendHighFeeWarning": {
@@ -895,33 +450,9 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "backupSettingsExportVault": "قبو التصدير",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "autoswapRecipientRequired": "♪",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "(جوجل) سيطلب منك أن تتشارك معلومات شخصية بهذا التطبيق.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "testCompletedSuccessMessage": "أنت قادر على استعادة الدخول إلى محفظة بيتكوين المفقودة",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
   "selectAmountTitle": "الكمية المختارة",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
-  },
-  "routeErrorMessage": "الصفحة",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
-  "connectHardwareWalletPassport": "المؤسسة",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
   },
   "receiveEnterHere": "ادخل هنا.",
   "@receiveEnterHere": {
@@ -935,54 +466,17 @@
   "@fundExchangeSepaTitle": {
     "description": "Screen title for SEPA transfer payment details"
   },
-  "durationSeconds": "{seconds} seconds",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "استعراض المعاملات",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
   "backupSettingsTested": "تم اختبارها",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
-  },
-  "receiveLiquidConfirmationMessage": "سيتأكد خلال ثواني",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "backupInstruction3": "أي شخص لديه القدرة على الوصول إلى الـ 12 كلمة احتياطية يمكن أن يسرق كعكاتك اخفيه جيداً.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "testBackupVerify": "التصديق",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
-  "testedStatus": "تم اختبارها",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
   },
   "broadcastSignedTxPushTxButton": "PushTx",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
   },
-  "importWatchOnlyFingerprint": "المخطط",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
   "allSeedViewSecurityWarningMessage": "التلاعب بعبارات البذور هو خطر أمني أي شخص يرى كلماتك البذرة يمكنه الدخول إلى أموالك تأكد من أنك في مكان خاص ولا أحد يستطيع رؤية شاشتك.",
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
-  },
-  "pinProtectionDescription": "محفظتك تحمي الدخول إلى محفظتك و أماكنك أبقه مريم.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
   },
   "backupSettingsLabelsButton": "Labels",
   "@backupSettingsLabelsButton": {
@@ -992,33 +486,13 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "receiveLightningInvoice": "فاتورة البرق",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
-  "swapProgressGoHome": "عودي للمنزل",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
-  "replaceByFeeSatsVbUnit": "الجلستان/المكتب",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "coreScreensSendAmountLabel": "إرسال",
   "@coreScreensSendAmountLabel": {
     "description": "Label for send amount field"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "exchangeDcaAddressLabelLiquid": "العنوان السائل",
   "@exchangeDcaAddressLabelLiquid": {
     "description": "Label for Liquid address in DCA settings"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "(تشارك مع (بول بيتكين.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
   },
   "sendErrorAmountAboveSwapLimits": "المبلغ فوق حدود التبديل",
   "@sendErrorAmountAboveSwapLimits": {
@@ -1040,18 +514,6 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "testYourWalletTitle": "اختبر محفظتك",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "storeItSafelyMessage": "تخزينه في مكان آمن.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "receiveLightningNetwork": "البرق",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
   "receiveVerifyAddressError": "غير قادر على التحقق من العنوان: محفظة مفقودة أو عنوان معلومات",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
@@ -1060,25 +522,9 @@
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
   },
-  "pinButtonContinue": "استمر",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "importColdcardSuccess": "محفظة البطاقات الباردة المستوردة",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "testBackupRecoverWallet": "Recover Wallet",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
   "coreScreensTransferIdLabel": "معرّف المبادلة",
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
-  },
-  "anErrorOccurred": "وقع خطأ",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
   },
   "allSeedViewPassphraseLabel": "العاطفة:",
   "@allSeedViewPassphraseLabel": {
@@ -1091,10 +537,6 @@
   "allSeedViewErrorDelete": "فشل حذف البذرة. يرجى المحاولة مرة أخرى.",
   "@allSeedViewErrorDelete": {
     "description": "Error shown when seed deletion fails"
-  },
-  "confirmSendTitle": "إرسال",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
   },
   "sendErrorAmountAboveMaximum": "المبلغ فوق الحد الأقصى للمبادلات: {maxLimit}",
   "@sendErrorAmountAboveMaximum": {
@@ -1109,47 +551,9 @@
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
   },
-  "importColdcardScanning": "مسح...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
   "swapTransferTo": "مبادلة إلى",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "testBackupPinMessage": "اختبار للتأكد من أنك تتذكر دعمك {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "selectCoinsManuallyLabel": "بيع العملات اليدوية",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
-  },
-  "backupIdLabel": "هوية الدعم:",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "startBackupButton": "ابدأوا",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "importMnemonicImport": "الواردات",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "sendBuildFailed": "فشل في بناء معاملة",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "broadcastSignedTxTitle": "المعاملات الإذاعية",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
   },
   "sendRefundProcessed": "ردك تم تجهيزه.",
   "@sendRefundProcessed": {
@@ -1158,14 +562,6 @@
   "testBackupTranscribe": "Transcribe",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
-  },
-  "sendUnconfirmed": "غير مؤكد",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "testBackupRetrieveVaultDescription": "اختبار للتأكد من أنك يمكن استعادة السرداب المشفرة الخاص بك.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
   },
   "fiatCurrencySettingsLabel": "العملة المالية",
   "@fiatCurrencySettingsLabel": {
@@ -1191,10 +587,6 @@
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
   },
-  "testBackupPhysicalBackupDescription": "أكتب 12 كلمة على قطعة من الورق أبقيهم بأمان وتأكدي من عدم فقدانهم.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
   "sendInitiatingSwap": "بدء التبديل...",
   "@sendInitiatingSwap": {
     "description": "Loading message during swap setup"
@@ -1207,14 +599,6 @@
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
   },
-  "receiveWaitForSenderToFinish": "انتظر المرسل لإنهاء صفقة الدفع",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "pinStatusCheckingDescription": "التحقق من مركز PIN",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
-  },
   "coreScreensConfirmButton": "Confirm",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -1223,29 +607,9 @@
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
   },
-  "sendCustomFeeRate": "معدل الرسوم الجمركية",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
   "swapErrorAmountExceedsMaximum": "المبلغ يتجاوز الحد الأقصى لمبلغ التبديل",
   "@swapErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum swap limit"
-  },
-  "errorLabel": "الرعب",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "receiveInsufficientInboundLiquidity": "عدم كفاية القدرة على استقبال البرق",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "sendFeeRateTooLow": "انخفاض معدل الرسوم",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "rbfErrorAlreadyConfirmed": "تم تأكيد الصفقة الأصلية",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
   },
   "swapProgressCompleted": "اكتملت المبادلة",
   "@swapProgressCompleted": {
@@ -1271,14 +635,6 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "autoswapMaxBalance": "رصيد الجدار",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
-  },
-  "importQrDeviceImport": "الواردات",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
   "bip85ExperimentalWarning": "التجارب\nدعم مسارات التنشيط يدوياً",
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
@@ -1295,21 +651,9 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "hwPassport": "المؤسسة",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
   "backupWalletEncryptedVaultTitle": "الخزنة المشفرة",
   "@backupWalletEncryptedVaultTitle": {
     "description": "Title for encrypted vault backup option"
-  },
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
-  },
-  "automaticallyFetchKeyButton": "مفتاح الرسم الآلي",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
   },
   "sendSelectNetworkFee": "رسوم الشبكة المختارة",
   "@sendSelectNetworkFee": {
@@ -1327,10 +671,6 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "addressViewAddress": "العنوان",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "settingsCurrencyTitle": "العملة",
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
@@ -1338,10 +678,6 @@
   "sendSwapDetails": "التفاصيل",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
-  },
-  "pinStatusLoading": "Loading",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
   },
   "sendSats": "الجلسات",
   "@sendSats": {
@@ -1371,81 +707,21 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "pinCreateHeadline": "إنشاء دبوس جديد",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "backupImportanceMessage": "بدون دعم، ستخسر في النهاية الوصول إلى مالك من المهم للغاية أن نقدم الدعم.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "testBackupGoogleDrivePermission": "(جوجل) سيطلب منك أن تتشارك معلومات شخصية بهذا التطبيق.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testnetModeSettingsLabel": "نمط الاختبار",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
-  "testBackupErrorUnexpectedSuccess": "النجاح غير المتوقع: ينبغي أن يطابق الدعم المحفظة القائمة",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
   "coreScreensReceiveAmountLabel": "المبلغ المستلم",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
-  },
-  "onboardingScreenTitle": "مرحباً",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "keyServerLabel": "موظف رئيسي ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "importMnemonicChecking": "التحقق...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "sendConnectDevice": "جهاز اتصال",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
   },
   "delete": "تحذف",
   "@delete": {
     "description": "Generic delete button label"
   },
-  "connectingToKeyServer": "(تواصل مع (كي سيرفر على (تور\nهذا يمكن أن يستغرق حتى دقيقة.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
   "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
   },
-  "tryAgainButton": "حاول مرة أخرى",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
   "swapConfirmTitle": "تأكيد المبادلة",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "هذه المعلومات ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
   },
   "sendPasteAddressOrInvoice": "تقديم عنوان دفع أو فاتورة",
   "@sendPasteAddressOrInvoice": {
@@ -1455,14 +731,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "sendSignatureReceived": "التوقيع الوارد",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "failedToDeriveBackupKey": "فشل في الحصول على مفتاح الدعم",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
   "walletDeletionErrorWalletNotFound": "المحفظة التي تحاول حذفها ليست موجودة.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
@@ -1470,18 +738,6 @@
   "settingsLanguageTitle": "اللغة",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "importQrDeviceInvalidQR": "Invalid QR code",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "addressViewShowQR": "يُظهرُ الرمز QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "testBackupVaultSuccessMessage": "تم استيراد قبوك بنجاح",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
   },
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
@@ -1496,103 +752,25 @@
       }
     }
   },
-  "sendSelectedCoins": "{count} العملات المختارة",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "يرجى اختيار معدل الرسوم",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "هذه المعلومات ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
   "coreSwapsLnSendRefundable": "(سواب) مستعد لإستعادة التمويل.",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
-  },
-  "backupInstruction2": "بدون دعم، إذا فقدت أو كسرت هاتفك، أو إذا كنت غير تركيب تطبيق بول بيتكوين،.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "autoswapSave": "أنقذ",
-  "@autoswapSave": {
-    "description": "Save button label"
-  },
-  "swapGoHomeButton": "عودي للمنزل",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
-  "sendFeeRateTooHigh": "معدل الأطعمة يبدو مرتفع جداً",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "recoverVia12WordsDescription": "إسترجع محفظتك عبر 12 كلمة.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "sendCoinConfirmations": "{count} confirmations",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "sendTo": "إلى",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "gotItButton": "حصلت عليه",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
-  "sendFeePriority": "الأولوية",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
-  },
   "sendSelectCoinsManually": "بيع العملات اليدوية",
   "@sendSelectCoinsManually": {
     "description": "Label for manually selecting coins (UTXOs) in the send flow"
-  },
-  "importMnemonicEmpty": "فارغ",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
   },
   "sendErrorInsufficientBalanceForSwap": "ليس هناك رصيد كافي لدفع هذا التبديل عن طريق السائل وليس ضمن حدود التبديل للدفع عبر بيتكوين.",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
   },
-  "cancelButton": "إلغاء",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
-  },
   "coreScreensNetworkFeesLabel": "رسوم الشبكة",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
-  },
-  "sendReceiveNetworkFee": "شبكة الاستقبال",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "swapValidationMaximumAmount": "المبلغ الأقصى هو {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "coreSwapsLnSendCanCoop": "ستنتهي السوائب لحظة.",
   "@coreSwapsLnSendCanCoop": {
@@ -1602,14 +780,6 @@
   "@backupWalletHowToDecideBackupPhysicalRecommendation": {
     "description": "Bold label for physical backup recommendation"
   },
-  "receiveRequestInboundLiquidity": "طلب الحصول على القدرة",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
-  },
-  "physicalBackupTag": "عديم الثقة (خذ وقتك)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -1618,17 +788,9 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "logoutButton": "Logout",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
   "coreSwapsLnReceiveClaimable": "(سواب) جاهز للإدعاء.",
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
-  },
-  "pinButtonCreate": "Create PIN",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
   },
   "settingsExchangeSettingsTitle": "مقايضة",
   "@settingsExchangeSettingsTitle": {
@@ -1637,19 +799,6 @@
   "replaceByFeeFastestTitle": "أسرع",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
-  },
-  "sendTypeSend": "إرسال",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
-  "receiveGenerationFailed": "فشل في توليد {type}",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
   },
   "coreSwapsLnReceiveCanCoop": "ستنتهي السوائب لحظة.",
   "@coreSwapsLnReceiveCanCoop": {
@@ -1663,10 +812,6 @@
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
   },
-  "enterBackupKeyManuallyDescription": "إذا قمت بتصدير مفتاحك الإحتياطي وأنقذته في موقع منعزل لوحدك يمكنك الدخول إليه يدوياً هنا وإلا عودي إلى الشاشة السابقة.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
   "receiveCopyAddress": "العنوان",
   "@receiveCopyAddress": {
     "description": "Button to copy address to clipboard"
@@ -1674,10 +819,6 @@
   "receiveSave": "أنقذ",
   "@receiveSave": {
     "description": "Button label for saving receive details"
-  },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
   },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
@@ -1687,10 +828,6 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "testBackupPhysicalBackupTag": "عديم الثقة (خذ وقتك)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
   "testBackupTitle": "افحص محفظتك",
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
@@ -1699,35 +836,9 @@
   "@coreSwapsLnSendFailed": {
     "description": "Status message for failed Lightning send swap"
   },
-  "totalFeesLabel": "مجموع الرسوم",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "sendFrozenCoin": "Frozen",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "lastBackupTestLabel": "آخر اختبار احتياطي: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "المعاملات الإذاعية",
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
-  },
-  "receiveBitcoinConfirmationMessage": "ستستغرق صفقة (بيتكوين) بعض الوقت لتأكيدها.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
   },
   "coreSwapsChainRefundable": "المبادلة جاهزة لاستردادها.",
   "@coreSwapsChainRefundable": {
@@ -1741,33 +852,9 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "advancedOptionsTitle": "الخيارات المتقدمة",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "broadcastSignedTxTo": "إلى",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
-  "psbtSignTransaction": "معاملات التوقيع",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "nextButton": "التالي",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "importMnemonicHasBalance": "الرصيد",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
   "closeDialogButton": "اقترب",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "importColdcardError": "فشل في استيراد البطاقة الباردة",
-  "@importColdcardError": {
-    "description": "Error message"
   },
   "transactionSwapInfoRefundableTransfer": "سيتم استرداد هذه المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة الاسترداد يدوياً بالضغط على زر \"إعادة محاولة استرداد المبادلة\".",
   "@transactionSwapInfoRefundableTransfer": {
@@ -1793,10 +880,6 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "networkFeesLabel": "رسوم الشبكة",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
   "backupWalletPhysicalBackupDescription": "أكتب 12 كلمة على قطعة من الورق أبقيهم بأمان وتأكدي من عدم فقدانهم.",
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
@@ -1804,18 +887,6 @@
   "sendSwapInProgressBitcoin": "المبادلة جارية صفقات (بيتكوين) قد تستغرق وقتاً لتأكيدها يمكنك العودة للمنزل والانتظار.",
   "@sendSwapInProgressBitcoin": {
     "description": "Message for Bitcoin swap in progress"
-  },
-  "receiveVerifyAddressOnLedger": "Verify Address on Ledger",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "backupSettingsKeyWarningBold": "تحذير: كن حذراً أين تنقذ مفتاح الدعم.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "recoverYourWalletTitle": "استرجع محفظتك",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
   },
   "settingsAppSettingsTitle": "App Settings",
   "@settingsAppSettingsTitle": {
@@ -1825,17 +896,9 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "importColdcardMultisigPrompt": "من أجل محفظات متعددة الأشكال، مسح مُجند المحفظة",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
   "passphraseLabel": "جواز السفر",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
-  },
-  "importWatchOnlyZpub": "زبوب",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
   },
   "testBackupNext": "التالي",
   "@testBackupNext": {
@@ -1849,19 +912,6 @@
   "@transactionSwapInfoClaimableSwap": {
     "description": "Additional info for claimable swaps"
   },
-  "transferFeeLabel": "Transfer Fee",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "pinValidationError": "PIN must be at least {minLength} digits long",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "بذور العرض",
   "@allSeedViewShowSeedsButton": {
     "description": "Button label to show seed phrases"
@@ -1874,10 +924,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveAwaitingPayment": "في انتظار الدفع...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
-  },
   "onboardingRecover": "Recover",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
@@ -1885,10 +931,6 @@
   "receiveQRCode": "QR Code",
   "@receiveQRCode": {
     "description": "Section header for QR code display"
-  },
-  "rbfErrorFeeTooLow": "تحتاج إلى زيادة معدل الرسوم على الأقل 1 سات/فبيت بالمقارنة مع الصفقة الأصلية",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
   },
   "backupWalletTitle": "دعم محفظتك",
   "@backupWalletTitle": {
@@ -1898,25 +940,9 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "translationWarningDismissButton": "حصلت عليه",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
-  "testBackupGoogleDriveSignIn": "عليكِ أن توقعي على (جوجل درايف)",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
   "sendTransactionSignedLedger": "المعاملات الموقعة بنجاح مع ليدجر",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
-  },
-  "testBackupErrorNoMnemonic": "No mnemonic loaded",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "confirmButtonLabel": "Confirm",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
   },
   "autoswapMaxFeeInfo": "إذا كان إجمالي رسوم المبادلة أعلى من النسبة المحددة، فسيتم حظر المبادلة التلقائية",
   "@autoswapMaxFeeInfo": {
@@ -1942,10 +968,6 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingCreateWalletButtonLabel": "محفظة إنشاء",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
   "coreScreensServerNetworkFeesLabel": "شبكة السيرفر",
   "@coreScreensServerNetworkFeesLabel": {
     "description": "Label for server network fees field"
@@ -1957,10 +979,6 @@
   "exchangeAuthLoginFailedOkButton": "حسنا",
   "@exchangeAuthLoginFailedOkButton": {
     "description": "OK button label in the login failed dialog"
-  },
-  "importQrDeviceSuccess": "واردة بنجاح",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
   },
   "autoswapEnable": "تفعيل المبادلة التلقائية",
   "@autoswapEnable": {
@@ -1974,41 +992,13 @@
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
   },
-  "backupWalletGoogleDriveSignInTitle": "عليكِ أن توقعي على (جوجل درايف)",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 دقيقة",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "testBackupBackupId": "هوية الدعم:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
   "walletDeletionErrorOngoingSwaps": "لا يمكنك حذف محفظة بمبادلات جارية.",
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
-  },
-  "sendReceive": "الاستلام",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendClearSelection": "اختيار واضح",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "tapWordsInOrderTitle": "تخطي كلمات الاسترداد في\nالأمر الصحيح",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "receiveUnableToVerifyAddress": "غير قادر على التحقق من العنوان: محفظة مفقودة أو عنوان معلومات",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
-  "exportVaultButton": "قبو التصدير",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
   },
   "coreSwapsChainPaid": "في انتظار تأكيد دفعة مزوّد المبادلة. قد يستغرق ذلك بعض الوقت.",
   "@coreSwapsChainPaid": {
@@ -2017,10 +1007,6 @@
   "sendSatsPerVB": "الجلستان/المكتب",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  },
-  "receiveFixedAmount": "المبلغ",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
   },
   "onboardingBullBitcoin": "Bull Bitcoin",
   "@onboardingBullBitcoin": {
@@ -2046,61 +1032,29 @@
   "@allSeedViewDeleteWarningTitle": {
     "description": "Title for delete seed warning dialog"
   },
-  "backupSettingsBackupKey": "مفتاح الدعم",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
   "addressViewChangeAddressesComingSoon": "عنوان التغيير قادم قريبا",
   "@addressViewChangeAddressesComingSoon": {
     "description": "Empty state message for change addresses feature that is coming soon"
-  },
-  "testBackupErrorInvalidFile": "محتوى الملف غير المستوفى",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
   },
   "sendSlowPaymentWarningDescription": "المبادلات ستستغرق وقتاً للتأكيد.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
-  "pinConfirmHeadline": "دبوس جديد",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
   "bip85NextHex": "التالي HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  },
-  "physicalBackupStatusLabel": "الدعم المادي",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
   },
   "addressCardBalanceLabel": "الرصيد: ",
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
   },
-  "rbfEstimatedDelivery": "الإنجاز المقدر: 10 دقائق",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
   "sendSwapCancelled": "Swap cancelled",
   "@sendSwapCancelled": {
     "description": "Message when user cancels swap"
   },
-  "backupWalletGoogleDrivePrivacyMessage4": "أبداً ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
   "swapTransferCompletedTitle": "اكتملت المبادلة",
   "@swapTransferCompletedTitle": {
     "description": "Title when swap completes successfully"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "physicalBackupDescription": "أكتب 12 كلمة على قطعة من الورق أبقيهم بأمان وتأكدي من عدم فقدانهم.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
   },
   "globalDefaultLiquidWalletLabel": "المدفوعات الثابتة",
   "@globalDefaultLiquidWalletLabel": {
@@ -2118,31 +1072,15 @@
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
-  "pinStatusProcessing": "المعالجة",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
   "allSeedViewDeleteWarningMessage": "إزالة البذور عمل لا رجعة فيه فقط أفعل هذا إذا كنت قد حصلت على دعم لهذه البذور أو المحافظ المرتبطة بها تم صرفها بالكامل.",
   "@allSeedViewDeleteWarningMessage": {
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "سجل المعاملات",
   "exportTransactionsDescription": "صدّر جميع معاملات محفظتك (بيتكوين، ليكويد، لايتنينغ، والمبادلات) كملف CSV. يمكنك تصفية النطاق الزمني اختيارياً.",
-  "autoswapSelectWalletRequired": "اختيار محفظة بيتكوين",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "hwSeedSigner": "SeedSigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
   "autoswapEnableToggleLabel": "تفعيل المبادلة التلقائية",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
-  },
-  "sendDustAmount": "المبلغ الصغير جدا (الخدمة)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
   },
   "allSeedViewExistingWallets": "({count})",
   "@allSeedViewExistingWallets": {
@@ -2166,19 +1104,6 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "rbfFeeRate": "المعدل: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendFastFee": "بسرعة",
   "@sendFastFee": {
     "description": "Highest fee tier"
@@ -2195,42 +1120,17 @@
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "sendScheduleFor": "الجدول الزمني {date}",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addressCardUnusedLabel": "غير مستخدم",
   "@addressCardUnusedLabel": {
     "description": "Label indicating an address has not been used"
-  },
-  "receivePayjoinInProgress": "بيجوين قيد التنفيذ",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "pinButtonRemove": "Remove Security PIN",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
   },
   "backupWalletHowToDecide": "كيف تقرر؟?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
   },
-  "screenshotLabel": "Screenshot",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
-  },
   "receiveLightning": "البرق",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "sendRecipientAddressOrInvoice": "عنوان المستقبل أو فاتورة",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
   },
   "swapProgressPending": "المبادلة قيد الانتظار",
   "@swapProgressPending": {
@@ -2239,18 +1139,6 @@
   "exchangeDcaAddressLabelBitcoin": "عنوان بيتكوين",
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
-  },
-  "receiveAddressCopied": "العنوان المنسخ من لوح مشبك",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "backupSettingsKeyServer": "موظف رئيسي ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
   },
   "addressCardIndexLabel": "الرقم القياسي: ",
   "@addressCardIndexLabel": {
@@ -2264,10 +1152,6 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "testBackupCreatedAt": "أنشئت في:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
   "transactionStatusPending": "معلقة",
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
@@ -2276,21 +1160,9 @@
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
-  "importQrDeviceScanning": "مسح...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
   "testBackupConfirm": "Confirm",
   "@testBackupConfirm": {
     "description": "Button text to confirm wallet selection"
-  },
-  "backupWalletChooseVaultLocationTitle": "موقع قبو الاختيار",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "receiveCopyAddressOnly": "عنوان النسخ والمسح فقط",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
   },
   "testBackupLastBackupTest": "آخر اختبار احتياطي: {timestamp}",
   "@testBackupLastBackupTest": {
@@ -2313,69 +1185,25 @@
   "@walletButtonReceive": {
     "description": "Button label to receive funds"
   },
-  "replaceByFeeActivatedLabel": "الاستبدال بالتفريغ",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "sendPaymentProcessing": "ويجري تجهيز المبلغ. قد يستغرق الأمر دقيقة",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
-  },
-  "receivePayjoinFailQuestion": "لا وقت للانتظار أو لم يفشل الراتب في جانب المرسل؟?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "importWatchOnlyDerivationPath": "Derivation Path",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
   },
   "sendErrorBroadcastFailed": "فشل في بث المعاملات تحقق من اتصالك بالشبكة وحاول مرة أخرى.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
   },
-  "testBackupEncryptedVaultTag": "سهلة وبسيطة (دقيقة واحدة)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testCompletedSuccessTitle": "اكتمل الاختبار بنجاح!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "addressViewCopyAddress": "العنوان",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
-  },
-  "pinAuthenticationTitle": "التوثيق",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
   },
   "receiveVerifyAddressLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
   },
-  "howToDecideButton": "كيف تقرر؟?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
-  },
-  "testBackupFetchingFromDevice": "ألتقط من جهازك.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "backupWalletInstructionNoDigitalCopies": "لا تصنع نسخ رقمية من دعمك أكتبها على قطعة من الورق أو محشورة بالمعدن.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
   "replaceByFeeFastestDescription": "الإنجاز المقدر: 10 دقائق",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
   },
   "transactionSwapInfoChainDelay": "قد تستغرق المبادلات على السلسلة بعض الوقت لتكتمل بسبب أوقات تأكيد البلوكتشين.",
   "@transactionSwapInfoChainDelay": {
@@ -2389,10 +1217,6 @@
   "@transactionListToday": {
     "description": "Date label for today's transactions"
   },
-  "coreScreensConfirmSend": "إرسال",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
-  },
   "transactionDetailLabelSwapStatus": "Swap status",
   "@transactionDetailLabelSwapStatus": {
     "description": "Label for swap status"
@@ -2404,10 +1228,6 @@
   "amountLabel": "المبلغ",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "psbtInstructions": "التعليمات",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
   },
   "swapProgressCompletedMessage": "رائع، لقد انتظرت! اكتملت المبادلة بنجاح.",
   "@swapProgressCompletedMessage": {
@@ -2421,24 +1241,6 @@
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
   },
-  "enterYourBackupPinTitle": "أدخل دعمك {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "backupSettingsExporting": "التصدير...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
-  "receiveDetails": "التفاصيل",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
   "sendCustomFee": "الرسوم الجمركية",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -2447,29 +1249,9 @@
   "@sendAmount": {
     "description": "Label for the transaction amount"
   },
-  "swapErrorInsufficientFunds": "لم أستطع بناء صفقة ويعزى ذلك على الأرجح إلى عدم كفاية الأموال لتغطية الرسوم والمبالغ.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
-  "receiveNoteLabel": "ملاحظة",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
-  },
-  "recoverViaCloudDescription": "إسترجع دعمك عبر السحابة باستخدام جهازك.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "receiveInvoiceExpired": "فاتورة انتهت صلاحيتها",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
-  },
   "coreSwapsLnReceiveRefundable": "(سواب) مستعد لإستعادة التمويل.",
   "@coreSwapsLnReceiveRefundable": {
     "description": "Status message for refundable Lightning receive swap"
-  },
-  "pasteInputDefaultHint": "تقديم عنوان دفع أو فاتورة",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
   },
   "appStartupContactSupportButton": "دعم الاتصال",
   "@appStartupContactSupportButton": {
@@ -2491,25 +1273,9 @@
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
   },
-  "backupButton": "الدعم",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
   "sendErrorConfirmationFailed": "الفشل",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "notTestedStatus": "لم يختبر",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "backupBestPracticesTitle": "أفضل الممارسات",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "swapContinue": "استمر",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "transactionDetailLabelTransferFees": "رسوم المبادلة",
   "@transactionDetailLabelTransferFees": {
@@ -2519,10 +1285,6 @@
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "errorGenericTitle": "! شيء ما حدث",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
   "receiveSwapID": "بطاقة الهوية",
   "@receiveSwapID": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -2530,18 +1292,6 @@
   "backupWalletHowToDecideBackupModalTitle": "كيفية تقرير",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
-  },
-  "backupSettingsLabel": "دعم الجدار",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
-  "coreSwapsActionClose": "اقترب",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
-  },
-  "swapValidationEnterAmount": "رجاءً إدخلْ كميةَ",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
   },
   "exchangeLoginButton": "لوجين أو وقع",
   "@exchangeLoginButton": {
@@ -2551,21 +1301,9 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "coreScreensLogsTitle": "اللوز",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "testBackupErrorWalletMismatch": "الدعم لا يطابق المحفظة الموجودة",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
   "sendInvoicePaid": "فاتورة",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
-  },
-  "autoswapRecipientWalletInfo": "الاختيار الذي ستحصل عليه محفظة بيتكوين من الأموال المحولة (المطلوبة)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
   },
   "swapContinueButton": "استمر",
   "@swapContinueButton": {
@@ -2574,14 +1312,6 @@
   "sendSignWithLedger": "وقع مع ليدجر",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "pinSecurityTitle": "Security PIN",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "swapValidationPositiveAmount": "أدخل مبلغ إيجابي",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
   },
   "addressLabel": "العنوان: ",
   "@addressLabel": {
@@ -2596,20 +1326,6 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "آخر اختبار احتياطي: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "whatIsWordNumberPrompt": "ما هو رقم الكلمة {number}؟?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "backupKeyWarningMessage": "تحذير: كن حذراً أين تنقذ مفتاح الدعم.",
   "@backupKeyWarningMessage": {
     "description": "Warning message about backup key storage"
@@ -2617,14 +1333,6 @@
   "exchangeAuthErrorMessage": "وقع خطأ، من فضلك حاول الدخول مرة أخرى.",
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "اترك هاتفك ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "logSettingsErrorLoadingMessage": "سجلات تحميل الأخطاء: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
   },
   "swapMaxButton": "MAX",
   "@swapMaxButton": {
@@ -2634,10 +1342,6 @@
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
   },
-  "backupKeyTitle": "مفتاح الدعم",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
   "sendSlowPaymentWarning": "بطء الإنذار بالمدفوعات",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -2646,126 +1350,38 @@
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
   },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapRecipientWallet": "Recipient Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "backupSettingsKeyWarningExample": "على سبيل المثال، إذا استخدمت \"جوجل درايف\" لملفك الإحتياطي لا تستخدم \"جوجل درايف\" لمفتاحك الإحتياطي.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
-  "testBackupEncryptedVaultDescription": "دعم مجهول مع تشفير قوي باستخدام سحابتك.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
   "addressViewChangeType": "التغيير",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
-  },
-  "confirmLogoutTitle": "الموافقة",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
   },
   "swapTransferCompletedMessage": "رائع، لقد انتظرت! اكتملت المبادلة بنجاح.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
   },
-  "encryptedVaultTag": "سهلة وبسيطة (دقيقة واحدة)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "أبداً ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
   "sendCoinControl": "مراقبة العملات",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "navigationTabWallet": "الجدار",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
-  "howToDecideBackupTitle": "كيفية تقرير",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
   },
   "oopsSomethingWentWrong": "! شيء ما حدث",
   "bip85NoDefaultWalletError": "لم يتم العثور على محفظة Bitcoin افتراضية. يرجى تعيين محفظة افتراضية والمحاولة مرة أخرى.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "pinStatusSettingUpDescription": "وضع رمز PIN الخاص بك",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
-  },
-  "enterYourPinTitle": "أدخلي {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapFromLabel": "من",
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
-  },
-  "rbfOriginalTransaction": "المعاملة الأصلية",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "sendSelectCoins": "القطع النقدية المختارة",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "enterBackupKeyManuallyButton": "أدخل مفتاح الدعم يدوياً",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
   },
   "allSeedViewLoadingMessage": "هذا قد يستغرق بعض الوقت لتحميل إذا كان لديك الكثير من البذور على هذا الجهاز.",
   "@allSeedViewLoadingMessage": {
     "description": "Loading message shown while fetching seeds"
   },
-  "backupWalletLastKnownEncryptedVault": "آخر معروف القبو: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
-  },
   "sendAdvancedOptions": "الخيارات المتقدمة",
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "usePasswordInsteadButton": "{pinOrPassword} instead >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "coreSwapsLnSendFailedRefunding": "ستتم إسترجاعه قريباً.",
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
-  },
-  "swapValidationMinimumAmount": "الحد الأدنى للمبلغ {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "testBackupDoNotShare": "لا تتجول مع أي شخص",
   "@testBackupDoNotShare": {
@@ -2787,31 +1403,9 @@
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
   },
-  "backupWalletBestPracticesTitle": "أفضل الممارسات",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "testWalletTitle": "اختبار {walletName}",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
-  "backupWalletSuccessTestButton": "احتياطي الاختبار",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "replaceByFeeErrorFeeRateTooLow": "تحتاج إلى زيادة معدل الرسوم على الأقل 1 سات/فبيت بالمقارنة مع الصفقة الأصلية",
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
-  },
-  "receiveNoTimeToWait": "لا وقت للانتظار أو لم يفشل الراتب في جانب المرسل؟?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "allSeedViewNoSeedsFound": "لا توجد بذور.",
   "@allSeedViewNoSeedsFound": {
@@ -2821,21 +1415,9 @@
   "@swapProgressRefundMessage": {
     "description": "Refund in progress message"
   },
-  "decryptVaultButton": "الخزنة المشفرة",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
   "testBackupStoreItSafe": "تخزينه في مكان آمن.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
-  },
-  "enterBackupKeyLabel": "مفتاح الدعم",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
-  },
-  "securityWarningTitle": "تحذير أمني",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
   },
   "testBackupWhatIsWordNumber": "ما هو رقم الكلمة {number}؟?",
   "@testBackupWhatIsWordNumber": {
@@ -2845,14 +1427,6 @@
         "type": "int"
       }
     }
-  },
-  "torSettingsEnableProxy": "Enable Tor Proxy",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "recoveryPhraseTitle": "اكتبي عبارة استردادك\nفي الأمر الصحيح",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
   },
   "addressViewReceiveType": "الاستلام",
   "@addressViewReceiveType": {
@@ -2883,14 +1457,6 @@
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
   },
-  "sendBuildingTransaction": "صفقة بناء...",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "pickPasswordInsteadButton": "كلمة المرور بدلاً من ذلك",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
   "coreScreensSendNetworkFeeLabel": "إرسال شبكة Fee",
   "@coreScreensSendNetworkFeeLabel": {
     "description": "Label for send network fee field"
@@ -2903,80 +1469,21 @@
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
   },
-  "importMnemonicTransactions": "{count} transactions",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "يستعاض عنه بالرسوم",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
   "settingsSuperuserModeUnlockedMessage": "!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
-  },
-  "pickPinInsteadButton": "اختر (بين) بدلاً من ذلك",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
   },
   "transactionListOngoingTransfersDescription": "هذه المبادلات قيد التنفيذ حالياً. أموالك آمنة وستكون متاحة عند اكتمال المبادلة.",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
   },
-  "importMnemonicBalance": "الرصيد: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "اسم الجدار",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "receiveAddLabel": "Add Label",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
-  "receiveInvoiceExpiry": "Invoice expires in {time}",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "(تشارك مع (بول بيتكين.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
   "transactionStatusTransferExpired": "انتهت صلاحية المبادلة",
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "بدون دعم، إذا فقدت أو كسرت هاتفك، أو إذا كنت غير تركيب تطبيق بول بيتكوين،.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
   "coreSwapsLnReceiveCompleted": "تم الانتهاء من التبديل.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
-  },
-  "backupWalletErrorGoogleDriveSave": "فشل في إنقاذ قوقل",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "ستستغرق صفقة (بيتكوين) بعض الوقت لتأكيدها.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
   },
   "addressViewChangeAddressesDescription": "محفظة التلاعب عناوين التغيير",
   "@addressViewChangeAddressesDescription": {
@@ -2990,17 +1497,9 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "recoverButton": "Recover",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
-  },
   "transactionNetworkLiquid": "سائل",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "sendSigningTransaction": "توقيع الصفقة...",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
   },
   "coreSwapsStatusCompleted": "مكتملة",
   "@coreSwapsStatusCompleted": {
@@ -3010,37 +1509,13 @@
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
   },
-  "pinButtonConfirm": "Confirm",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
   "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "importMnemonicImporting": "استيراد...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
-  },
   "backupWalletImportanceWarning": "بدون دعم، ستخسر في النهاية الوصول إلى مالك من المهم للغاية أن نقدم الدعم.",
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
-  },
-  "backupWalletSuccessDescription": "الآن دعونا نختبر دعمك للتأكد من أن كل شيء قد تم بشكل صحيح.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "rbfBroadcast": "بث",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "sendEstimatedDeliveryFewHours": "ساعات قليلة",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "importWatchOnlyScriptType": "نوع الشر",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
   },
   "transactionStatusSwapFailed": "Swap Failed",
   "@transactionStatusSwapFailed": {
@@ -3058,17 +1533,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "backupWalletInstructionLoseBackup": "إذا فقدت الـ 12 كلمة احتياطية، لن تتمكن من استعادة الوصول إلى وولت بيتكوين.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
   "swapTransferPendingTitle": "المبادلة قيد الانتظار",
   "@swapTransferPendingTitle": {
     "description": "Title during pending swap status"
-  },
-  "mempoolCustomServerSaveSuccess": "الخادم العرفي انقذ بنجاح",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
   },
   "sendErrorBalanceTooLowForMinimum": "الرصيد المنخفض جداً للمبلغ الأدنى للمبادلات",
   "@sendErrorBalanceTooLowForMinimum": {
@@ -3078,14 +1545,6 @@
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
   },
-  "mempoolCustomServerDelete": "تحذف",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "importColdcardImporting": "إستيراد محفظة البطاقة الباردة...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
-  },
   "coreScreensPageNotFound": "الصفحة",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
@@ -3093,18 +1552,6 @@
   "swapInfoDescription": "بادل Bitcoin بسلاسة بين محافظك. احتفظ بالأموال في Instant Payment Wallet فقط للإنفاق اليومي.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
-  },
-  "encryptedVaultStatusLabel": "الخزنة المشفرة",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "sendConfirmSend": "إرسال",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
-  },
-  "sendDeviceConnected": "جهاز متصل",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
   },
   "swapErrorAmountAboveMaximum": "المبلغ يتجاوز الحد الأقصى للمبادلة: {max}",
   "@swapErrorAmountAboveMaximum": {
@@ -3123,22 +1570,9 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "testBackupLastKnownVault": "آخر معروف الخزنة: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "المبادلة جارية الفاتورة ستدفع خلال ثواني.",
   "@sendSwapInProgressInvoice": {
     "description": "Message for Liquid swap in progress"
-  },
-  "backupWalletSavingToDeviceTitle": "ننقذ جهازك.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
   },
   "coreSwapsLnSendClaimable": "(سواب) جاهز للإدعاء.",
   "@coreSwapsLnSendClaimable": {
@@ -3152,17 +1586,9 @@
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
   },
-  "importMnemonicSelectType": "اختيار نوع المحفظة للاستيراد",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
   "swapTransferAmount": "مبلغ المبادلة",
   "@swapTransferAmount": {
     "description": "Label for amount input field"
-  },
-  "feePriorityLabel": "الأولوية",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
   },
   "coreScreensToLabel": "إلى",
   "@coreScreensToLabel": {
@@ -3172,47 +1598,6 @@
   "@backupSettingsTestBackup": {
     "description": "Button text to test existing backup"
   },
-  "coreSwapsActionRefund": "المبالغ المردودة",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
-  },
-  "viewLogsLabel": "سجلات المراقبة",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
-  "sendSwapTimeEstimate": "الوقت التقديري: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "coreSwapsActionClaim": "المطالبة",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "testBackupEnterKeyManually": "أدخل مفتاح الدعم يدوياً",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "allWordsSelectedMessage": "لقد اخترت كل الكلمات",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "testBackupErrorSelectAllWords": "الرجاء اختيار كل الكلمات",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
-  "sendScanBitcoinQRCode": "إفحص أيّ شفرة (بيتكوين) أو (لايتنغ كي آر) لتدفع مع (بيتكوين).",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "toLabel": "إلى",
   "@toLabel": {
     "description": "Label for destination address in transaction details"
@@ -3220,10 +1605,6 @@
   "sendConfirm": "Confirm",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendInsufficientFunds": "عدم كفاية الأموال",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
   },
   "sendSuccessfullySent": "بنجاح Sent",
   "@sendSuccessfullySent": {
@@ -3241,25 +1622,9 @@
   "@sellInteracTransfer": {
     "description": "Option for Interac payment (Canada)"
   },
-  "createdAtLabel": "أنشئت في:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "pinConfirmMismatchError": "PINS لا تطابق",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
-  "receiveLiquidNetwork": "سائل",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "autoswapSettingsTitle": "إعدادات المبادلة التلقائية",
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
-  },
-  "receiveConfirmedInFewSeconds": "سيتأكد خلال ثواني",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
   },
   "transactionDetailLabelSwapId": "بطاقة الهوية",
   "@transactionDetailLabelSwapId": {
@@ -3269,74 +1634,29 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "sendHardwareWallet": "الوادى الصلب",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendUserRejected": "مستعمل رُفض على جهاز",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
   "swapSubtractFeesLabel": "رسوم العقود من المبلغ",
   "@swapSubtractFeesLabel": {
     "description": "Label when receive exact amount toggle is off"
-  },
-  "receiveNetworkUnavailable": "{network} غير متاح حالياً",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
   },
   "backupWalletPhysicalBackupTitle": "الدعم المادي",
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "psbtImDone": "لقد انتهيت",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
   "torSettingsTitle": "تنظيمات التعذيب",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "backupSettingsRevealing": "إعادة التأهيل...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
   },
   "exchangeDcaAddressLabelLightning": "عنوان البرق",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
   },
-  "addressViewTitle": "التفاصيل",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "sendDeviceDisconnected": "جهاز مقطع",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
   "swapProgressPendingMessage": "المبادلة قيد التنفيذ. قد تستغرق معاملات Bitcoin بعض الوقت للتأكيد. يمكنك العودة إلى الصفحة الرئيسية والانتظار.",
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
   },
-  "broadcastSignedTxBroadcasting": "البث...",
   "broadcastSignedTxBroadcastError": "تعذّر علينا بث معاملتك. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "broadcastSignedTxErrorInvalidTransaction": "لا تبدو هذه معاملة موقّعة صالحة. تأكد من أنك لصقت PSBT أو المعاملة كاملةً.",
   "broadcastSignedTxErrorInvalidPushTx": "تعذّر علينا قراءة معاملة من هذا الوسم. يُرجى المحاولة بالمسح مرة أخرى.",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
-  "testBackupEncryptedVaultTitle": "الخزنة المشفرة",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "encryptedVaultDescription": "دعم مجهول مع تشفير قوي باستخدام سحابتك.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
   "swapAmountLabel": "المبلغ",
   "@swapAmountLabel": {
     "description": "Label for amount input section"
@@ -3350,10 +1670,6 @@
       }
     }
   },
-  "importColdcardScanPrompt": "امسح شفرة الرباعي من بطاقة الذكاء",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
   "backupSettingsEncryptedVault": "الخزنة المشفرة",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
@@ -3362,41 +1678,9 @@
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
   },
-  "testBackupPhysicalBackupTitle": "الدعم المادي",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "comingSoonDefaultMessage": "ويجري حاليا تطوير هذه السمة وستتاح قريبا.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "enterBackupKeyManuallyTitle": "إدخال مفتاح الدعم يدويا",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
   "backupSettingsStartBackup": "ابدأوا",
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
-  },
-  "sendReceiveAmount": "المبلغ المستلم",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "pinManageDescription": "إدارة جهاز الأمن الخاص بك",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
-  "satsBitcoinUnitSettingsLabel": "وحدة التلاعب بالجلسات",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "receiveDescription": "الوصف (اختياري)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
   },
   "amountRequestedLabel": "المبلغ المطلوب: {amount}",
   "@amountRequestedLabel": {
@@ -3411,21 +1695,9 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "autoswapSelectWallet": "اختيار محفظة بيتكوين",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "importWatchOnlyCancel": "إلغاء",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
-  },
   "transactionSwapDescLnSendPending": "مبادلتك بدأت نحن نبث صفقة على سلسلة لحجز أموالك.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
-  },
-  "backupWalletErrorSaveBackup": "فشل في توفير الدعم",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
   },
   "transactionSwapDescChainPending": "تم إنشاء مبادلتك ولكنها لم تبدأ بعد.",
   "@transactionSwapDescChainPending": {
@@ -3434,24 +1706,6 @@
   "autoswapUpdateSettingsError": "فشل في تحديث نظام تبادل السيارات",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "customLocationTitle": "الموقع العرفي",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
-  "passwordMinLengthError": "{pinOrPassword} must be at least 6 digits long",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "sharedWithBullBitcoin": "(تشارك مع (بول بيتكين.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
   },
   "transactionSwapDescChainFailed": "حدثت مشكلة في مبادلتك. يرجى التواصل مع الدعم إذا لم تُعَد الأموال خلال 24 ساعة.",
   "@transactionSwapDescChainFailed": {
@@ -3464,10 +1718,6 @@
   "transactionSwapDescLnSendDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
   "@transactionSwapDescLnSendDefault": {
     "description": "Default description for Lightning send swap"
-  },
-  "physicalBackupRecommendationText": "أنت واثق من قدراتك الأمنية للعمليات الخاصة لإخفاء وحفظ كلماتك البذرة.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
   },
   "transactionSwapDescLnSendFailed": "كان هناك مشكلة مع مبادلة الخاص بك. ستُعاد أموالك إلى محفظتك تلقائياً.",
   "@transactionSwapDescLnSendFailed": {
@@ -3485,73 +1735,13 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "autoswapWarningOkButton": "حسنا",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
-  "googleDriveProvider": "Google Drive",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "howToDecideVaultLocationText2": "موقع العرف يمكن أن يكون أكثر أمنا بكثير، حسب أي موقع تختار. يجب أن تحرص أيضاً على عدم فقدان الملف الإحتياطي أو فقدان الجهاز الذي يخزن عليه ملفك الإحتياطي.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
-  },
   "transactionSwapDescLnReceiveExpired": "هذا المبادلة انتهت أي أموال ترسل سيتم إعادتها تلقائيا إلى المرسل.",
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "howToDecideBackupText1": "واحدة من أكثر الطرق شيوعاً التي يخسر بها الناس بيتكوين هو أنهم يفقدون الدعم المادي أي شخص يجد دعمك الفيزيائي سيكون قادراً على أخذ (بيتكوين) إذا كنت واثقاً جداً أنك تستطيع إخفاءه جيداً ولا تفقده أبداً فهو خيار جيد.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
-  },
-  "backupWalletErrorGoogleDriveConnection": "Failed to connect to Google Drive",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
-  },
-  "chooseAccessPinTitle": "إمكانية الاختيار {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescLnSendCompleted": "دفعة البرق تم إرسالها بنجاح مبادلتك قد اكتملت الآن.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
-  },
-  "lastKnownEncryptedVault": "آخر معروف الخزنة: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "autoswapWarningDontShowAgain": "لا تظهر هذا التحذير مرة أخرى.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
-  "encryptedVaultRecommendation": "السرداب المشفرة: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
-  },
-  "informationWillNotLeave": "هذه المعلومات ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "pleaseWaitFetching": "من فضلك انتظر بينما نحضر ملفك الإحتياطي.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
-  "autoswapInfoSettingsButton": "أوضاع الثقة",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
   },
   "autoswapTriggerBalanceError": "يجب أن يكون الرصيد الأقصى 2x على الأقل من الرصيد المستهدف",
   "@autoswapTriggerBalanceError": {
@@ -3561,10 +1751,6 @@
   "@autoswapLoadSettingsError": {
     "description": "Error message when loading settings fails"
   },
-  "autoswapWarningCardSubtitle": "سيبدأ التبديل إذا تجاوز رصيد الدفعات الثابتة 0.02 ب.",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
   "transactionSwapDescChainExpired": "انتهت صلاحية هذه المبادلة. ستُعاد أموالك تلقائياً إلى محفظتك.",
   "@transactionSwapDescChainExpired": {
     "description": "Description for expired chain swap"
@@ -3573,21 +1759,9 @@
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"
   },
-  "howToDecideBackupText2": "الخزنة المشفرة تمنعك من اللصوص الذين يبحثون عن سرقة دعمك كما أنه يمنعك من فقدان دعمك عن طريق الخطأ بما أنه سيخزن في سحابتك متعهدي تخزين السحاب مثل (جوجل) أو (آبل) لن يتمكنوا من الوصول إلى (بيتكوين) الخاص بك لأن كلمة سر التشفير قوية جداً هناك احتمال صغير أن خادم الشبكة الذي يخزن مفتاح التشفير الخاص بك يمكن أن يتعرض للخطر. في هذه الحالة، أمن الدعم في حسابك السحابي قد يكون في خطر.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
-  },
-  "visitRecoverBullMessage": "زيارة لإستعادة المعلومات.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
   "transactionSwapDescLnReceiveDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
   "@transactionSwapDescLnReceiveDefault": {
     "description": "Default description for Lightning receive swap"
-  },
-  "backupWalletVaultProviderTakeYourTime": "خذ وقتك",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
   },
   "autoswapTriggerAtBalanceInfoText": "(أوتوسوراب) سيبدأ عندما يرتفع رصيدك إلى أعلى من هذا التوازن الأقصى.",
   "@autoswapTriggerAtBalanceInfoText": {
@@ -3596,10 +1770,6 @@
   "autoswapWarningCardTitle": "مُمكّن من التبديل الآلي",
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
-  },
-  "physicalBackupRecommendation": "الدعم المادي: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
   },
   "autoswapWarningExplanation": "عندما يتجاوز رصيدك الحد الأقصى للتوازن، سيتم التبديل. الميزان المستهدف سيُحتفظ به في محفظة الدفع الضئيلة الخاصة بك والمبلغ المتبقي سيُعاد توزيعه في وولك الآمن.",
   "@autoswapWarningExplanation": {
@@ -3613,16 +1783,6 @@
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
   },
-  "confirmAccessPinTitle": "الحصول على تأكيد {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapInfoRemindLater": "ذكريني لاحقا",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -3630,10 +1790,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "customLocationProvider": "الموقع العرفي",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
   },
   "transactionSwapDescChainCompleted": "اكتملت مبادلتك بنجاح! يجب أن تكون الأموال متاحة الآن في محفظتك.",
   "@transactionSwapDescChainCompleted": {
@@ -3643,17 +1799,9 @@
   "@autoswapAlwaysBlockInfoEnabled": {
     "description": "Help text when always block is enabled"
   },
-  "backupWalletErrorFileSystemPath": "فشل في اختيار مسار نظام الملفات",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
-  },
   "backupWalletHowToDecideBackupMoreInfo": "زيارة لإستعادة المعلومات.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "appleICloudProvider": "Apple iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendation": "السرداب المشفرة: ",
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
@@ -3667,45 +1815,9 @@
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
   },
-  "passwordTooCommonError": "هذا {pinOrPassword} شائع جدا. الرجاء اختيار واحد مختلف.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendationText": "تُريدُ التَأْكيد أنت لا تَفْقدُ الوصول إلى ملفِ قبوِكَ حتى إذا تَفْقدُ أجهزةَكَ.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
-  "customLocationRecommendationText": "أنت واثق أنك لن تخسر ملف الخزنة وسيبقى متاحاً إذا فقدت هاتفك.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
-  },
-  "takeYourTimeTag": "خذ وقتك",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
   "transactionSwapDescLnReceiveCompleted": "مبادلتك قد اكتملت بنجاح يجب أن تكون الأموال متاحة الآن في محفظتك.",
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
-  },
-  "backupWalletVaultProviderQuickEasy": "بسرعة",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "enterPinAgainMessage": "إدخلْ {pinOrPassword} ثانيةً للإستمرار.",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "autoswapAlwaysBlockLabel": "\"دائماً \"بلوك هاي فيز",
   "@autoswapAlwaysBlockLabel": {
@@ -3715,25 +1827,9 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "recoverWalletScreenTitle": "Recover Wallet",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
   "autoswapBaseBalanceInfoText": "رصيد محفظة الدفع الفوري الخاص بك سوف يعود إلى هذا التوازن الهدف بعد التبديل الآلي.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
-  },
-  "leaveYourPhone": "اترك هاتفك ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
-  },
-  "loadingBackupFile": "وضع ملف احتياطي...",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
-  "backupWalletHowToDecideVaultModalTitle": "كيفية تقرير",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
   },
   "autoswapWarningDescription": "تتأكد من أنّكِ لا تحتفظين بالمال عن طريق الخطأ في جدال الدفع في (إنستانت) والذي ليس آمناً للتخزين الطويل الأجل.",
   "@autoswapWarningDescription": {
@@ -3756,22 +1852,6 @@
       }
     }
   },
-  "encryptedVaultRecommendationText": "أنت لست متأكداً و تحتاج المزيد من الوقت لتتعلم عن الممارسات الأمنية الإحتياطية.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
-  "howToDecideVaultLocationText1": "متعهدي تخزين السحاب مثل (جوجل) أو (آبل) لن يتمكنوا من الوصول إلى (بيتكوين) الخاص بك لأن كلمة سر التشفير قوية جداً لا يمكنهم الوصول إلا إلى بيتكوين الخاص بك في حالة غير مرجحة أنهم يتواطؤون مع الخادم الرئيسي (الخدمة الإلكترونية التي تخزن كلمة سر التشفير الخاصة بك). إذا تم إختراق الخادم الرئيسي في أي وقت من أي وقت مضى، يمكن أن يكون بيتكوين الخاص بك في خطر مع جوجل أو سحابة آبل.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "googleDrivePrivacyMessage": "(جوجل) سيطلب منك أن تتشارك معلومات شخصية بهذا التطبيق.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
   "autoswapMaximumFeeError": "الحد الأقصى للرسوم هو {threshold}٪",
   "@autoswapMaximumFeeError": {
     "description": "Validation error shown when fee threshold exceeds maximum",
@@ -3781,61 +1861,17 @@
       }
     }
   },
-  "quickAndEasyTag": "بسرعة",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
-  },
-  "pickPasswordOrPinButton": "اختيار {pinOrPassword} بدلا من ذلك >>",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "autoswapWarningSettingsLink": "خُذْني إلى أماكنِ التبديل الآليِ",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
-  },
-  "savingToDevice": "ننقذ جهازك.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "memorizePasswordWarning": "يجب أن تتذكّر هذا {pinOrPassword} لاسترداد الدخول إلى محفظتك. يجب أن يكون على الأقل 6 أرقام إذا فقدت هذا {pinOrPassword} لا يمكنك استعادة دعمك.",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Google or سحابة التفاح: ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
   },
   "never": "أبداً ",
   "@never": {
     "description": "Bold part of privacy assurance (never)"
   },
-  "backupWalletVaultProviderCustomLocation": "الموقع العرفي",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
   "autoswapMaxFeeLabel": "الحد الأقصى لرسوم المبادلة",
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
-  },
-  "autoswapInfoDismissButton": "فهمت، لا تظهر مرة أخرى",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "أنت لست متأكداً و تحتاج المزيد من الوقت لتتعلم عن الممارسات الأمنية الإحتياطية.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {
@@ -3857,10 +1893,6 @@
   "@autoswapRecipientWalletLabel": {
     "description": "Label for wallet selection dropdown"
   },
-  "googleDriveSignInMessage": "عليكِ أن توقعي على (جوجل درايف)",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
   "autoswapMinimumThresholdErrorBtc": "الحد الأدنى للتوازن هو {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "description": "Validation error shown when amount threshold is below minimum (BTC display)",
@@ -3870,33 +1902,17 @@
       }
     }
   },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
-  },
   "transactionSwapDescLnReceiveClaimable": "وقد تم تأكيد الصفقة التي تجري في سلسلة. نحن الآن نطلب الأموال لإكمال مبادلة الخاص بك.",
   "@transactionSwapDescLnReceiveClaimable": {
     "description": "Description for claimable Lightning receive swap"
-  },
-  "chooseVaultLocationTitle": "موقع قبو الاختيار",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
   },
   "autoswapAlwaysBlockInfoDisabled": "عند التعطيل، ستُمنح خيار السماح بمبادلة تلقائية تم حظرها بسبب ارتفاع الرسوم",
   "@autoswapAlwaysBlockInfoDisabled": {
     "description": "Help text when always block is disabled"
   },
-  "willNot": "لن ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
   "autoswapMaxBalanceLabel": "رصيد الجدار",
   "@autoswapMaxBalanceLabel": {
     "description": "Label for amount threshold input field"
-  },
-  "customLocationRecommendation": "الموقع العرفي: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
   },
   "autoswapRecipientWalletRequired": "♪",
   "@autoswapRecipientWalletRequired": {
@@ -3905,10 +1921,6 @@
   "appInitErrorTitle": "فشل تشغيل التطبيق",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "حدث خطأ أثناء بدء التشغيل. يرجى إعادة تشغيل التطبيق. إذا استمر المشكل، شارك سجلاتك وتواصل مع الدعم.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "مشاركة السجلات",
   "@appInitErrorShareLogsButton": {
@@ -3937,30 +1949,6 @@
   "getStartedButton": "ابدأ",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "فاتح",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "داكن",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "النظام",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "أنا أساهم",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "لا أساهم",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "السجلات القياسية",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "استخدم نسختك الاحتياطية",
   "@appInitErrorHasBackupTitle": {
@@ -3994,7 +1982,6 @@
   "coreScreensUnknown": "غير معروف",
   "coreScreensFetchFailed": "تعذر جلب المعاملة {txid} من Electrum.",
   "coreScreensInputResolutionFailed": "المدخل غير موجود: المخرج {vout} من {parentTxId} غير موجود.",
-  "coreScreensParseFailed": "فشل تحليل المعاملة: {message}.",
   "coreScreensNoServersAvailable": "لا توجد خوادم Electrum متاحة.",
   "addressViewerTitle": "العنوان",
   "viewerTapToCopy": "انقر للنسخ",
@@ -4008,20 +1995,14 @@
   "autoswapTargetBalanceLabel": "الرصيد المستهدف للمحفظة الفورية",
   "autoswapMaximumBalanceLabel": "الحد الأقصى لرصيد المحفظة الفورية",
   "appStartupContactSupportMessage": "تواصل مع الدعم على app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox مدعوم على Android فقط",
   "bitcoinPriceExchangeRateUnavailable": "سعر الصرف غير متاح. يرجى المحاولة مرة أخرى لاحقاً.",
   "sendEstimatedDeliveryHours": "ساعات",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
   },
-  "coreScreensUnexpectedError": "خطأ غير متوقع: {message}.",
   "walletButtonCoins": "إدارة العملات",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "مزامنة",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, zero{لم يتم التحديد} one{تم تحديد عنصر واحد} two{تم تحديد عنصرين} few{تم تحديد {count} عناصر} many{تم تحديد {count} عنصرًا} other{تم تحديد {count} عنصر}}",
   "@coinsSelectedCount": {
@@ -4037,32 +2018,24 @@
   "logsExportFailedMessage": "فشل تصدير السجلات",
   "mempoolServerStatusUnknown": "غير معروف",
   "receiveLiquidRiskDisclosureLabel": "ستُحوَّل المدفوعات إلى L-BTC على شبكة السائل (وليس BTC). اطّلع على المزيد.",
-  "walletLiquidRiskDisclosureLabel": "هذه الأموال هي L-BTC على شبكة السائل (وليست BTC). اطّلع على المزيد.",
   "liquidRiskDisclosureSemanticLabel": "فتح بيان مخاطر بيتكوين السائل",
   "liquidRiskDisclosureTitle": "بيان مخاطر بيتكوين السائل لمحفظة المدفوعات الفورية",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
   "autoswapActiveCardTitle": "النقل الآلي مفعّل",
-  "autoswapWarningExplanationBold": "تلقائيًا",
   "autoswapInfoConsentMessage": "النقل الآلي مفعّل حاليًا لكنه لن يُنفَّذ حتى توافق عليه. هل ترغب في إبقائه مفعّلاً؟",
   "deleteLogsTitle": "حذف السجلات",
   "logsDeletedMessage": "تم حذف السجلات",
   "sendSelfTransfer": "تحويل ذاتي",
-  "sendCoordinatingPayjoinTransaction": "جارٍ تنسيق معاملة Payjoin.",
   "sendErrorInvoiceExpired": "انتهت صلاحية هذه الفاتورة. اطلب من المستلم فاتورة جديدة.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "فكّر في تمويل محفظة المدفوعات الفورية لإجراء مدفوعات أصغر.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "قرّب جهاز Coldcard لاستلام المعاملة الموقّعة عبر NFC",
-  "priceFailedToLoad": "فشل تحميل السعر",
-  "statusScreenTryAgain": "حاول مرة أخرى",
-  "statusScreenContinue": "متابعة",
   "viewerAddressTab": "العنوان",
   "viewerPaymentUriTab": "رابط الدفع (URI)",
   "recipientsContinue": "متابعة",
   "recipientsTypeInteracEmail": "تحويل مالي عبر البريد الإلكتروني",
   "recipientsTypeBillPayment": "دفع فاتورة",
   "recipientsTypeBankTransfer": "تحويل مصرفي",
-  "mempoolErrorUnexpected": "حدث خطأ غير متوقع",
-  "mempoolErrorUpdateSettingsFailed": "فشل تحديث الإعدادات: {error}",
   "sendErrorInsufficientBalanceFrozenHint": "الرصيد القابل للإنفاق غير كافٍ — {amount} مجمّد. أزِل التجميد عن العملات من إدارة العملات لاستخدامها.",
   "consolidationDone": "تم",
   "consolidationFailedBody": "حدث خطأ غير متوقع. أموالك آمنة: لم يتم بث أي معاملة. يرجى المحاولة مرة أخرى.",
@@ -4114,7 +2087,6 @@
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "recipientsTypeConfidentialSepaDescription": "تظهر عمليات السحب كتحويل إلى نفسك باسم حسابك",
   "sellPayoutBalance": "إضافة إلى رصيد حسابي",
-  "sellPayoutTitle": "اختر المستلم",
   "coreScreensOutputsExceedInputs": "المخرجات تتجاوز المدخلات: هذه المعاملة غير صالحة وسترفضها الشبكة.",
   "swapUnderReviewTitle": "المبادلة قيد المراجعة",
   "swapUnderReviewDescription": "تتطلب هذه المبادلة مراجعة يدوية. تواصل مع الدعم للحصول على المساعدة. إذا لم يكن لديك حساب دعم، فعليك فقط إنشاء حساب؛ لا يلزم KYC.",
@@ -4126,7 +2098,6 @@
   "settingsDarkModeTitle": "الوضع الداكن",
   "torSettingsExternalProxyUnavailableDescription": "تعذّر على Bull الاتصال بوكيل SOCKS5 المُعدّ.",
   "backgroundTasksTitle": "المهام في الخلفية",
-  "blockedInSystemSettings": "محظور في إعدادات النظام",
   "notificationsTitle": "الإشعارات",
   "openSystemSettings": "فتح إعدادات النظام",
   "sendErrorInvoiceExpiryTooShort": "تنتهي صلاحية هذه الفاتورة مبكرًا جدًا. اطلب من المستلم فاتورة جديدة.",
