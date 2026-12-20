@@ -264,10 +264,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "Отиди на началната страница",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "Обменяйте Bitcoin безпроблемно между вашите портфейли. Съхранявайте средствата само в Instant Payment Wallet за ежедневни разходи.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -383,7 +379,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "В очакване",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "Сума",
   "swapRescueButton": "Възстанови",
   "swapRescueCreatedLabel": "Създаден",
   "swapRescueIdLabel": "ID на обмена",

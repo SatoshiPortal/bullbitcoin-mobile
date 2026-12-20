@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "오시는 길",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "지갑 간에 Bitcoin을 원활하게 스왑하세요. 일상적인 지출용 자금만 즉시 결제 지갑에 보관하세요.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -437,7 +433,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "관련 기사",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "금액",
   "swapRescueButton": "복구",
   "swapRescueCreatedLabel": "생성일",
   "swapRescueIdLabel": "스왑 ID",

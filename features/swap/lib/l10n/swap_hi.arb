@@ -321,10 +321,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "घर जाओ",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "अपने वॉलेट के बीच आसानी से Bitcoin स्वैप करें। केवल दैनिक खर्च के लिए ही इंस्टेंट पेमेंट वॉलेट में फंड रखें।",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -440,7 +436,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "लंबित",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "राशि",
   "swapRescueButton": "रिस्टोर करें",
   "swapRescueCreatedLabel": "बनाया गया",
   "swapRescueIdLabel": "Swap ID",

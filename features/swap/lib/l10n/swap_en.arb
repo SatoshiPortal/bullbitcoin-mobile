@@ -1,17 +1,4 @@
 {
-  "paymentStepLockupSent": "Lockup sent",
-  "paymentStepBoltzLocked": "Boltz locked",
-  "paymentStepClaimed": "Claimed",
-  "paymentStepPayinBroadcast": "Payin broadcast",
-  "paymentStepCompleted": "Completed",
-  "paymentStepClaimBroadcast": "Claim broadcast",
-  "paymentStepPayoutInProgress": "Payout in progress",
-  "paymentStepSendingLockup": "Sending lockup",
-  "paymentStepClaimable": "Claimable",
-  "paymentStepConfirmed": "Confirmed",
-  "paymentStepSendingPayin": "Sending payin",
-  "paymentStepPayoutBroadcast": "Payout broadcast",
-  "paymentExchangeDescriptor": "EXCHANGE // ORDER",
   "retry": "Retry",
   "@@locale": "en",
   "oopsSomethingWentWrong": "Oops! Something went wrong",
@@ -33,10 +20,6 @@
   "swapSettingsExchangeFallbackDescription": "Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.",
   "@swapSettingsExchangeFallbackDescription": {
     "description": "Explains the fallback provider switch on the swap settings page"
-  },
-  "swapSettingsRouteOverrideTitle": "Swap provider",
-  "@swapSettingsRouteOverrideTitle": {
-    "description": "Developer-only section title for pinning the swap provider"
   },
   "swapSettingsRouteOverrideAuto": "Auto",
   "@swapSettingsRouteOverrideAuto": {
@@ -449,15 +432,6 @@
   "@swapArkFeeReview": {
     "description": "Explains that the native quote determines fees and the amount received before confirmation."
   },
-  "swapArkMinimum": "Minimum amount {amount} sats + network fees",
-  "@swapArkMinimum": {
-    "description": "Board minimum reported by the Ark server. The amount is a formatted satoshi string.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "swapArkRouteUnavailable": "This transfer is unavailable.",
   "@swapArkRouteUnavailable": {
     "description": "Shown for an internal transfer pair without a supported native operation."
@@ -540,10 +514,6 @@
   "swapFromLabel": "From",
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
-  },
-  "swapGoHomeButton": "Go home",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
   },
   "swapInfoDescription": "Swap Bitcoin seamlessly between your wallets. Only keep funds in the Instant Payment Wallet for day-to-day spending.",
   "@swapInfoDescription": {
@@ -710,8 +680,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "Amount",
-  "@swapRescueAmountLabel": {"description": "Detail row label for the swap amount"},
   "swapRescueButton": "Restore",
   "@swapRescueButton": {"description": "Button that re-imports the swap and resumes it"},
   "swapRescueCreatedLabel": "Created",
@@ -823,14 +791,6 @@
   "swapRescueOwnLockupLabel": "You locked",
   "@swapRescueOwnLockupLabel": {
     "description": "Rescue details row: the amount the user locked on chain"
-  },
-  "swapRescueLockupNotVisible": "Not visible yet",
-  "@swapRescueLockupNotVisible": {
-    "description": "Rescue details value when no lockup is visible on chain yet"
-  },
-  "swapRescueLockupUnavailable": "Could not be read",
-  "@swapRescueLockupUnavailable": {
-    "description": "Rescue details value when the lockup amount could not be read"
   },
   "swapRescueAmountUnknown": "Unknown",
   "@swapRescueAmountUnknown": {

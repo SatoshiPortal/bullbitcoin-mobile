@@ -321,10 +321,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "হোমে যান",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "আপনার ওয়ালেটগুলোর মধ্যে নির্বিঘ্নে Bitcoin সোয়াপ করুন। দৈনন্দিন খরচের জন্য কেবল Instant Payment Wallet-এ অর্থ রাখুন।",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -440,7 +436,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "মুলতুবি",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "পরিমাণ",
   "swapRescueButton": "পুনরুদ্ধার করুন",
   "swapRescueCreatedLabel": "তৈরি হয়েছে",
   "swapRescueIdLabel": "বদল আইডি",

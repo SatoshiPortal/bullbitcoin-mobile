@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "به خانه برو",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "Bitcoin را به‌صورت یکپارچه بین کیف پول‌هایتان مبادله کنید. برای هزینه‌های روزمره فقط در کیف پول پرداخت فوری پول نگه دارید.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -437,7 +433,6 @@
   "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
   "coreSwapsStatusPending": "امتناع",
   "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "مبلغ",
   "swapRescueButton": "بازیابی",
   "swapRescueCreatedLabel": "تاریخ ایجاد",
   "swapRescueIdLabel": "شناسه مبادله",
