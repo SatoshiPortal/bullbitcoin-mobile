@@ -28,64 +28,69 @@ class Bip85Page extends StatelessWidget {
   final IndexedWidgetBuilder? derivationBuilder;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => BullScaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
+      forceMaterialTransparency: true,
+      automaticallyImplyLeading: false,
+      flexibleSpace: BullTopBar(onBack: onBack, title: title),
     ),
-    body: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+    body: SafeArea(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BullFadingLinearProgress(trigger: loading),
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.bull.warning.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
+              child: Center(child: BullLoader.small()),
             ),
-            child: Row(
-              children: [
-                Icon(Icons.warning, color: context.bull.warning),
-                const Gap(8),
-                Expanded(
-                  child: Text(
-                    warning,
-                    style: TextStyle(color: context.bull.warning),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Gap(16),
-          if (derivationBuilder case final buildDerivation?
-              when derivationCount > 0)
-            Expanded(
-              child: ListView.builder(
-                itemCount: derivationCount,
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: buildDerivation(context, index),
-                ),
-              ),
-            ),
-          const Gap(16),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.sm,
+              BullSpacing.page,
+              BullSpacing.md,
+            ),
+            child: BullNotice(body: warning, tone: BullNoticeTone.warning),
+          ),
+          Expanded(
+            child: switch (derivationBuilder) {
+              final builder? when derivationCount > 0 => ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                ),
+                itemCount: derivationCount,
+                separatorBuilder: (context, _) => Divider(
+                  height: BullSizes.borderHairline,
+                  thickness: BullSizes.borderHairline,
+                  color: context.bull.outlineVariant,
+                ),
+                itemBuilder: builder,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.sm,
+              BullSpacing.page,
+              BullSpacing.lg,
+            ),
             child: Row(
               children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    onPressed: onDeriveMnemonic,
-                    label: mnemonicLabel,
-                  ),
-                ),
-                Gap(MediaQuery.sizeOf(context).width * 0.01),
                 Expanded(
                   child: BullButton.secondary(
                     onPressed: onDeriveHex,
                     label: hexLabel,
+                    uppercase: true,
+                  ),
+                ),
+                const Gap(BullSpacing.sm),
+                Expanded(
+                  child: BullButton.primary(
+                    onPressed: onDeriveMnemonic,
+                    label: mnemonicLabel,
+                    uppercase: true,
                   ),
                 ),
               ],

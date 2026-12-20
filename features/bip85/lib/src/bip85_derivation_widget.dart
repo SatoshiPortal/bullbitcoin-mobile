@@ -4,7 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bip85/src/presentation/bip85_clipboard.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullShapesX, BullSnackBar;
+    show
+        BullConfirmSheet,
+        BullShapesX,
+        BullSnackBar,
+        BullThemeX,
+        BullTypographyX;
 
 class Bip85DerivationWidget extends StatefulWidget {
   final Bip85Derivation derivation;
@@ -77,7 +82,16 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
 
   Future<void> _revokeDerivation() async {
     final onRevoked = widget.onDerivationRevoked;
-    if (onRevoked != null) {
+    if (onRevoked == null) return;
+    final loc = context.bip85Loc;
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
+      title: loc.bip85RevokeTitle,
+      message: loc.bip85RevokeMessage,
+      cancelLabel: loc.bip85CancelButton,
+      confirmLabel: loc.bip85RevokeButton,
+    );
+    if (confirmed && mounted) {
       await onRevoked(widget.derivation);
     }
   }
@@ -188,21 +202,40 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
                   ),
                   onPressed: () => setState(() => _isObscured = !_isObscured),
                 ),
-                IconButton(
-                  icon: Icon(Icons.copy, color: context.bull.onSurface),
-                  onPressed: () async {
-                    final copied = await Bip85Clipboard.copy(
-                      widget.entropy,
-                      mayCopy: widget.canCopy,
-                    );
-                    // A refused copy must not claim the secret reached the
-                    // clipboard.
-                    if (!copied || !context.mounted) return;
-                    BullSnackBar.show(
-                      context,
-                      message: context.bip85Loc.copiedToClipboard,
-                    );
-                  },
+                Semantics(
+                  button: true,
+                  label: context.bip85Loc.bip85CopySemanticLabel,
+                  child: InkWell(
+                    onTap: () async {
+                      final copied = await Bip85Clipboard.copy(
+                        widget.entropy,
+                        mayCopy: widget.canCopy,
+                      );
+                      // A refused copy must not claim the secret reached the
+                      // clipboard.
+                      if (!copied || !context.mounted) return;
+                      BullSnackBar.show(
+                        context,
+                        message: context.bip85Loc.copiedToClipboard,
+                      );
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Center(
+                        child: Text(
+                          context.bip85Loc.bip85CopyButton,
+                          style: context.bullType.label.copyWith(
+                            color: context.bull.primaryText,
+                            decoration: TextDecoration.underline,
+                            decorationColor: context.bull.primaryText,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
