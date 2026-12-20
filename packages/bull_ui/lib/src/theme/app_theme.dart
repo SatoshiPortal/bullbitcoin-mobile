@@ -247,33 +247,3 @@ extension ThemeEx on BuildContext {
   AppColors get appColors =>
       theme.brightness == .dark ? AppColors.dark : AppColors.light;
 }
-
-class WidgetStyles {
-  static InputDecoration inputDecoration(
-    BuildContext context,
-    String hintText,
-  ) {
-    final shapes = context.bullShapes;
-    return InputDecoration(
-      fillColor: context.appColors.cardBackground,
-      filled: true,
-      hintText: hintText,
-      hintStyle: context.bullType.body.copyWith(
-        color: context.appColors.textMuted,
-      ),
-      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(shapes.input),
-        borderSide: BorderSide(color: context.appColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(shapes.input),
-        borderSide: BorderSide(color: context.appColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(shapes.input),
-        borderSide: BorderSide(color: context.appColors.border, width: 2.0),
-      ),
-    );
-  }
-}
