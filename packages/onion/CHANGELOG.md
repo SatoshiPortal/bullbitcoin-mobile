@@ -1,3 +1,7 @@
+## Unreleased
+
+- Upgrade checksum-verified IPtProxy Snowflake transport to 5.10.0 (#3810).
+
 ## 0.1.0
 
 - Add an embedded Arti client and loopback SOCKS5 proxy for `.onion` traffic.
