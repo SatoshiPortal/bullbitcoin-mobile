@@ -343,10 +343,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "مجموع هزینه ها ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "عالی بود، صبر کردید! مبادله با موفقیت کامل شد.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

@@ -140,7 +140,6 @@
   "swapReceiveExactAmountLabel": "Ricevi la quantità esatta",
   "swapSubtractFeesLabel": "Sottrarre commissioni da importo",
   "swapToLabel": "A",
-  "swapTotalFees": "Commissioni totali",
   "swapTransferCompletedMessage": "Wow, hai aspettato! Lo swap è stato completato con successo.",
   "swapTransferCompletedTitle": "Swap completato",
   "swapTransferPendingMessage": "Lo swap è in corso. Le transazioni Bitcoin possono richiedere un po' di tempo per confermare. Puoi tornare alla home e aspettare.",

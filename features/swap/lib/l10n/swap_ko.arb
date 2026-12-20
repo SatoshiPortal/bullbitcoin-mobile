@@ -343,10 +343,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "총 요금 ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "와, 기다리셨군요! 스왑이 성공적으로 완료되었습니다.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

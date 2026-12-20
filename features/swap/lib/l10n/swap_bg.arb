@@ -289,10 +289,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Общо такси ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Уау, изчакахте! Обменът завърши успешно.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
