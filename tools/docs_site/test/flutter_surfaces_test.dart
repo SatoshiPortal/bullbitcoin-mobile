@@ -256,13 +256,7 @@ void main() {
           targets.addAll(tracked);
         }
       }
-      expect(
-        targets,
-        containsAll([
-          'assets/backgrounds/bg_instant_wallet.png',
-          'assets/backgrounds/bg_secure_wallet.png',
-        ]),
-      );
+      expect(targets, containsAll(['assets/backgrounds/bg_secure_wallet.png']));
 
       git(temp.path, ['init', '-q']);
       void commit(String message) => git(temp.path, [

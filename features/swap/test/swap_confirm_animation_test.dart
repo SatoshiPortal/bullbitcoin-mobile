@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,20 +21,6 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
 
 class _MockTransferBloc extends Mock implements TransferBloc {}
-
-/// The confirm page shows the app's swap icon, which the app bundles and this
-/// member's own test run does not. Serve that one asset as a transparent pixel;
-/// any other missing asset still fails.
-final class _AppAssets extends CachingAssetBundle {
-  static const _swapIcon = 'assets/icons/swap.png';
-  static final _pixel = base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-  );
-
-  @override
-  Future<ByteData> load(String key) async =>
-      key == _swapIcon ? ByteData.sublistView(_pixel) : rootBundle.load(key);
-}
 
 void main() {
   Future<
@@ -137,17 +121,14 @@ void main() {
             size: tester.view.physicalSize / tester.view.devicePixelRatio,
             reduceMotion: reduced,
           ),
-          child: DefaultAssetBundle(
-            bundle: _AppAssets(),
-            child: BullAmountScope(
-              snapshot: BullAmountSnapshot(
-                unit: BitcoinUnit.sats,
-                hideAmounts: hideAmounts,
-                isReady: true,
-              ),
-              writeUnit: (_) async => true,
-              child: child ?? const SizedBox.shrink(),
+          child: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hideAmounts,
+              isReady: true,
             ),
+            writeUnit: (_) async => true,
+            child: child ?? const SizedBox.shrink(),
           ),
         ),
         routerConfig: router,
