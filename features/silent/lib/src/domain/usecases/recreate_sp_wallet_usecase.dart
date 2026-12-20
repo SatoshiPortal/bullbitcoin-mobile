@@ -141,7 +141,7 @@ class RecreateSpWalletUsecase {
         if (await _files.discardBackup() case Err(:final failure)) {
           log.warning(
             'RecreateSpWalletUsecase: discard backup failed: '
-            '${failure.logMessage}',
+            '${failure.runtimeType}',
           );
         }
         if (!await _getSpFeatureGateUsecase.execute(
@@ -175,7 +175,7 @@ class RecreateSpWalletUsecase {
     if (await _repository.dispose() case Err(:final failure)) {
       log.warning(
         'RecreateSpWalletUsecase: rollback dispose failed: '
-        '${failure.logMessage}',
+        '${failure.runtimeType}',
       );
     }
     final restored = switch (await _files.restoreAccountDir()) {
@@ -183,7 +183,7 @@ class RecreateSpWalletUsecase {
       Err(:final failure) => () {
         log.warning(
           'RecreateSpWalletUsecase: rollback restore failed: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
         return false;
       }(),
@@ -197,7 +197,7 @@ class RecreateSpWalletUsecase {
     if (reverted case Err(:final failure)) {
       log.warning(
         'RecreateSpWalletUsecase: rollback config revert failed: '
-        '${failure.logMessage}',
+        '${failure.runtimeType}',
       );
     }
     // Re-establish the previous session only when its dir was restored. The
@@ -209,7 +209,7 @@ class RecreateSpWalletUsecase {
           case Err(:final failure)) {
         log.warning(
           'RecreateSpWalletUsecase: rollback re-establish failed: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
     }

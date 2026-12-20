@@ -162,7 +162,7 @@ class CreateSpWalletUsecase {
         if (await _files.deleteAccountDir() case Err(:final failure)) {
           return Err(
             SilentSetupCleanupFailed(
-              'Failed to clear stale SP wallet state: ${failure.logMessage}',
+              'Failed to clear stale SP wallet state: ${failure.runtimeType}',
             ),
           );
         }
@@ -222,7 +222,7 @@ class CreateSpWalletUsecase {
         )) {
           log.warning(
             'CreateSpWalletUsecase: config rollback delete failed: '
-            '${deleteFailure.logMessage}',
+            '${deleteFailure.runtimeType}',
           );
         }
         // Forwarded as-is: no SP failure text is derived from the secret.
@@ -279,17 +279,17 @@ class CreateSpWalletUsecase {
       final int tip;
       switch (await _repository.currentBlockHeight()) {
         case Err(:final failure):
-          log.warning('SP scan cursor seed failed: ${failure.logMessage}');
+          log.warning('SP scan cursor seed failed: ${failure.runtimeType}');
           return;
         case Ok(:final value):
           tip = value;
       }
       final result = await _scanSpWalletUsecase.execute(startHeight: tip);
       if (result case Err(:final failure)) {
-        log.warning('SP scan cursor seed failed: ${failure.logMessage}');
+        log.warning('SP scan cursor seed failed: ${failure.runtimeType}');
       }
     } catch (e) {
-      log.warning('SP scan cursor seed failed: $e');
+      log.warning('SP scan cursor seed failed: ${e.runtimeType}');
     }
   }
 }

@@ -137,7 +137,7 @@ class SpElectrumReconnectWatcher {
       if (await _resyncSpListenerUsecase.execute() case Err(:final failure)) {
         log.warning(
           'SpElectrumReconnectWatcher: listener restart failed: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
       if (generation != _generation || !_isDown) return;
