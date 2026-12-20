@@ -840,30 +840,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
   }
 
-  Future<Swap> updateSendSwapLockupFees({
-    required String swapId,
-    required int lockupFees,
-  }) => _mutate(swapId, () async {
-    final swapModel = await _fetchModel(swapId);
-    if (swapModel == null) {
-      throw "No swap model found";
-    }
-
-    final swap = swapModel.toEntity();
-    final updatedSwap = switch (swap) {
-      LnSendSwap() => swap.copyWith(
-        fees: swap.fees?.copyWith(lockupFee: lockupFees),
-      ),
-      ChainSwap() => swap.copyWith(
-        fees: swap.fees?.copyWith(lockupFee: lockupFees),
-      ),
-      _ => throw "Only lnSend or chain swaps can have lockup fees updated",
-    };
-
-    await _boltz.storage.store(SwapModel.fromEntity(updatedSwap));
-    return updatedSwap;
-  });
-
   /// PRIVATE
   Future<void> _updateCompletedSendSwap({required String swapId}) =>
       _mutate(swapId, () async {
@@ -1110,31 +1086,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
   void subscribeToSwaps(List<String> swapIds) {
     _boltz.subscribeToSwaps(swapIds);
-  }
-
-  Future<List<Swap>> getOngoingSwaps({String? walletId}) async {
-    final allSwapModels = await _boltz.storage.fetchAll(networks: _networks);
-
-    final allSwaps = allSwapModels
-        .map((swapModel) => swapModel.toEntity())
-        .toList();
-    // Still in flight, holding a lockup whose broadcast is being confirmed,
-    // or holding funds that must be claimed or refunded.
-    bool needsWatching(Swap swap) =>
-        swap.status == SwapStatus.pending ||
-        swap.status == SwapStatus.paid ||
-        swap.hasPendingLockup ||
-        swap.nextAction != SwapAction.none;
-
-    return allSwaps
-        .where(
-          (swap) =>
-              (walletId == null ||
-                  swap.walletId == walletId ||
-                  swap is ChainSwap && swap.receiveWalletId == walletId) &&
-              needsWatching(swap),
-        )
-        .toList();
   }
 
   Future<List<Swap>> getAllSwaps({String? walletId}) async {
@@ -1723,10 +1674,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     txid: txid,
     absoluteFees: lockupFeeSat,
   );
-
-  Future<void> updateSwapLimitsAndFees(SwapType type) async {
-    await _boltz.updateFees(swapType: type);
-  }
 
   Future<Invoice> decodeInvoice({required String invoice}) async {
     final (sats, expired, bip21, description) = await _boltz.decodeInvoice(
