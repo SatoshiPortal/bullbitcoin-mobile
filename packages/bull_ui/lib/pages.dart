@@ -261,12 +261,10 @@ export 'pages/move/swap_page.dart'
         SwapAmountField,
         SwapAvailableBalance,
         SwapCurrencyQuote,
-        SwapDestinationFields,
-        SwapExternalDestinationFields,
         SwapFormErrorContent,
         SwapPage,
-        SwapWalletField,
-        SwapWalletOption;
+        SwapWalletOption,
+        SwapWalletPairField;
 export 'pages/onboarding/onboarding_physical_recovery_page.dart'
     show OnboardingPhysicalRecoveryPage;
 export 'pages/onboarding/onboarding_recover_options_page.dart'

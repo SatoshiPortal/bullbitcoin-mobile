@@ -22,7 +22,5 @@ sealed class OnboardingState with _$OnboardingState {
 
   bool get isSuccess => onboardingStepStatus == OnboardingStepStatus.success;
 
-  bool get isCreation => step == OnboardingStep.create;
-
   bool get isRecovery => step == OnboardingStep.recover;
 }

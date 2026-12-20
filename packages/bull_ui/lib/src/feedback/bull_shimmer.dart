@@ -443,3 +443,69 @@ class BullRecoverBullFlowShimmer extends StatelessWidget {
     );
   }
 }
+
+/// Shimmering skeleton matching the centered hero amount, fiat equivalent,
+/// and inline available-balance row on the Swap / Transfer entry screen.
+class BullSwapAmountShimmer extends StatelessWidget {
+  const BullSwapAmountShimmer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final radius = BorderRadius.circular(context.bullShapes.card);
+    return ExcludeSemantics(
+      child: Shimmer.fromColors(
+        enabled: !MediaQuery.disableAnimationsOf(context),
+        baseColor: colors.shimmerBase,
+        highlightColor: colors.shimmerHighlight,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  width: 148,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: radius,
+                  ),
+                ),
+                const Gap(BullSpacing.xs),
+                Container(
+                  width: 44,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: radius,
+                  ),
+                ),
+              ],
+            ),
+            const Gap(BullSpacing.sm),
+            Container(
+              width: 112,
+              height: 14,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: radius,
+              ),
+            ),
+            const Gap(BullSpacing.sm),
+            Container(
+              width: 184,
+              height: 12,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: radius,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

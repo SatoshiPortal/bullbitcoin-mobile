@@ -449,10 +449,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "واردات Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "بعدی Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1550,10 +1546,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "مجموع هزینه ها ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "ادامه",
   "@receiveContinue": {

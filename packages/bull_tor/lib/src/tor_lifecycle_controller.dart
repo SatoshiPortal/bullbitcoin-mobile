@@ -47,7 +47,9 @@ final class TorLifecycleController {
     try {
       await _setTorDormantUsecase.execute(dormant);
     } catch (error) {
-      _log.warning('Failed to update embedded Tor dormancy: $error');
+      _log.warning(
+        'Failed to update embedded Tor dormancy: ${error.runtimeType}',
+      );
     }
   }
 }

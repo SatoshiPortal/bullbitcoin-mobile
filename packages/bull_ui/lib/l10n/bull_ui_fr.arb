@@ -217,6 +217,8 @@
   "feePrioritySlow": "Lente",
   "sendFeeCustom": "Personnalisés",
   "sendFeeTimeFast": "~10 min",
+  "swapSegmentInternal": "Interne",
+  "swapSegmentExternal": "Externe",
   "sendEstimatedDelivery10to30Minutes": "10-30 minutes",
   "sendEstimatedDeliveryHours": "heures",
   "sendNetworkFees": "Frais de réseau",

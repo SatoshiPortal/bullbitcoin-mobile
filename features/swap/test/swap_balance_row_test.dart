@@ -67,8 +67,8 @@ void main() {
       child: const SwapView(),
     );
     expect(find.byType(SwapPage), findsOneWidget);
-    expect(find.byType(SwapWalletField<SwapWallet>), findsNWidgets(2));
-    expect(find.byType(SwapDestinationFields), findsOneWidget);
+    expect(find.byType(SwapWalletPairField<SwapWallet>), findsOneWidget);
+    expect(find.byType(BullTransferPairCard), findsOneWidget);
     expect(find.byType(SwapAmountField), findsOneWidget);
     expect(find.byType(SwapAvailableBalance), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

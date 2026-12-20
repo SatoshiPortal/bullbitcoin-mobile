@@ -86,9 +86,5 @@
   "feeSourceCaption": "Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.",
   "@feeSourceCaption": {
     "description": "Settings page copy: Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum."
-  },
-  "mempoolDefault": "Default",
-  "@mempoolDefault": {
-    "description": "Settings page copy: Default"
   }
 }

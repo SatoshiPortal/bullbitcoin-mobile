@@ -51,7 +51,9 @@ class SpNotificationsWatcher {
       (n) => _controller?.add(n),
       onDone: _reestablish,
       onError: (Object e) {
-        log.warning('SpNotificationsWatcher: notification stream error: $e');
+        log.warning(
+          'SpNotificationsWatcher: notification stream error: ${e.runtimeType}',
+        );
         _reestablish();
       },
     );
@@ -102,7 +104,7 @@ class SpNotificationsWatcher {
         case Err(:final failure):
           log.warning(
             'SpNotificationsWatcher: re-establish failed: '
-            '${failure.logMessage}',
+            '${failure.runtimeType}',
           );
           return;
         case Ok(value: null):
@@ -113,7 +115,9 @@ class SpNotificationsWatcher {
       _subscribe();
       _onReconnect?.call();
     } catch (e) {
-      log.warning('SpNotificationsWatcher: re-establish failed: $e');
+      log.warning(
+        'SpNotificationsWatcher: re-establish failed: ${e.runtimeType}',
+      );
     }
   }
 

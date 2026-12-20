@@ -1,9 +1,5 @@
 {
   "@@locale": "cs",
-  "passphraseLabel": "Čeština",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
-  },
   "optionalPassphraseHint": "Volitelné Passphrase",
   "@optionalPassphraseHint": {
     "description": "Placeholder hint for passphrase field"

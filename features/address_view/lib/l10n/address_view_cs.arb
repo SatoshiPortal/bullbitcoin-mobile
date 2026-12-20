@@ -7,14 +7,6 @@
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
   },
-  "okButton": "ČEŠTINA",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
-  },
-  "addressViewBalance": "Čeština",
-  "@addressViewBalance": {
-    "description": "Label for address balance"
-  },
   "addressCardUsedLabel": "Použité",
   "@addressCardUsedLabel": {
     "description": "Label indicating an address has been used"
@@ -42,10 +34,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "addressViewReceiveType": "Čeština",
-  "@addressViewReceiveType": {
-    "description": "Address type label for external/receive addresses"
   },
   "addressViewChangeAddressesDescription": "Zobrazit peněženku Změna adresy",
   "@addressViewChangeAddressesDescription": {

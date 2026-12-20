@@ -534,7 +534,7 @@ class SendCubit extends Cubit<SendState>
         case Ok(:final value):
           wallets = value;
         case Err(:final failure):
-          log.warning('Failed to load the wallets: ${failure.logMessage}');
+          log.warning('Failed to load the wallets: ${failure.runtimeType}');
           emit(
             state.copyWith(
               failure: SendUnexpectedFailure('wallets: ${failure.runtimeType}'),
@@ -569,11 +569,11 @@ class SendCubit extends Cubit<SendState>
       await getExchangeRate();
       await loadFees();
     } catch (e) {
-      log.warning('Failed to load wallet rates and fees', error: e);
+      log.warning('Failed to load wallet rates and fees', error: e.runtimeType);
       emit(
         state.copyWith(
           loadingBestWallet: false,
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
         ),
       );
     }
@@ -1800,7 +1800,7 @@ class SendCubit extends Cubit<SendState>
       );
       emit(
         state.copyWith(
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
           loadingBestWallet: false,
           creatingSwap: false,
         ),
@@ -2317,7 +2317,11 @@ class SendCubit extends Cubit<SendState>
         error: e,
         trace: st,
       );
-      emit(state.copyWith(failure: SendUnexpectedFailure(e.toString())));
+      emit(
+        state.copyWith(
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -2440,7 +2444,7 @@ class SendCubit extends Cubit<SendState>
     } catch (e, st) {
       log.warning(
         'Failed to auto-pick the best wallet; keeping the current selection',
-        error: e,
+        error: e.runtimeType,
         trace: st,
       );
     } finally {
@@ -3077,7 +3081,11 @@ class SendCubit extends Cubit<SendState>
         error: e,
         trace: st,
       );
-      emit(state.copyWith(failure: SendUnexpectedFailure(e.toString())));
+      emit(
+        state.copyWith(
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -3952,13 +3960,17 @@ class SendCubit extends Cubit<SendState>
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (isStale()) return false;
       _invalidateSignedTransaction();
-      log.severe(error: e, trace: StackTrace.current);
+      log.severe(
+        message: 'Unexpected failure confirming the send',
+        error: e,
+        trace: st,
+      );
       emit(
         state.copyWith(
-          failure: SendUnexpectedFailure(e.toString()),
+          failure: SendUnexpectedFailure(e.runtimeType.toString()),
           buildingTransaction: false,
         ),
       );
@@ -4228,7 +4240,9 @@ class SendCubit extends Cubit<SendState>
       );
       emit(
         state.copyWith(
-          failure: SendTransactionConfirmationFailure(logMessage: e.toString()),
+          failure: SendTransactionConfirmationFailure(
+            logMessage: e.runtimeType.toString(),
+          ),
           signingTransaction: false,
         ),
       );
@@ -4896,7 +4910,6 @@ class SendCubit extends Cubit<SendState>
         amount: '0',
       ),
     );
-    // await updateFiatApproximatedAmount();
   }
 
   Future<void> getExchangeRate({String? currencyCode}) async {
@@ -5146,9 +5159,6 @@ class SendCubit extends Cubit<SendState>
         .execute(walletId: walletId, txId: txId)
         .listen((tx) {
           if (isClosed) return;
-          // log.info(
-          //   '[SendBloc] Watched transaction ${tx.txId} updated: ${tx.status}',
-          // );
           emit(state.copyWith(walletTransaction: tx));
         });
   }

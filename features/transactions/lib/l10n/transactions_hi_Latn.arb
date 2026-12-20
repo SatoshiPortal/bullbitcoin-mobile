@@ -259,14 +259,6 @@
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
   },
-  "transactionStatusPaymentInProgress": "Payment Chal Rahi Hai",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
-  "transactionStatusPaymentRefunded": "Payment Wapas Hui",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
   "transactionStatusTransferFailed": "Swap Fail Ho Gaya",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
@@ -303,42 +295,6 @@
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionSwapProgressInitiated": "Shuru Hua",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
-  },
-  "transactionSwapProgressPaymentMade": "Payment\nHo Gayi",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
-  "transactionSwapProgressFundsClaimed": "Paise\nLiye Gaye",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "transactionSwapProgressBroadcasted": "Broadcast Hua",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
-  "transactionSwapProgressInvoicePaid": "Invoice\nPay Hua",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
-  "transactionSwapProgressConfirmed": "Confirm Hua",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
-  "transactionSwapProgressClaim": "Claim",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
-  },
-  "transactionSwapProgressCompleted": "Poora Hua",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
-  "transactionSwapProgressInProgress": "Chal Raha Hai",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
   "transactionSwapStatusTransferStatus": "Swap ki Sthiti",
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
@@ -350,10 +306,6 @@
   "transactionSwapDescLnReceivePending": "Aapka swap shuru ho gaya hai. Hum Lightning Network par payment aane ka intezaar kar rahe hain.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceivePaid": "Payment aa gayi! Ab hum on-chain transaction aapke wallet mein bhej rahe hain.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionSwapDescLnReceiveClaimable": "On-chain transaction confirm ho gayi. Ab hum aapka swap poora karne ke liye paise claim kar rahe hain.",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -379,10 +331,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "transactionSwapDescLnSendPaid": "Aapki on-chain transaction broadcast ho gayi. 1 confirmation ke baad Lightning payment bheja jayega.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "transactionSwapDescLnSendCompleted": "Lightning payment kamyabi se bheja gaya! Aapka swap ab poora ho gaya.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
@@ -402,10 +350,6 @@
   "transactionSwapDescChainPending": "Aapka swap bana diya gaya hai lekin abhi shuru nahi hua.",
   "@transactionSwapDescChainPending": {
     "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescChainPaid": "Aapki transaction broadcast ho gayi. Ab hum lockup transaction confirm hone ka intezaar kar rahe hain.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "transactionSwapDescChainClaimable": "Lockup transaction confirm ho gayi. Ab aap swap poora karne ke liye paise claim kar rahe ho.",
   "@transactionSwapDescChainClaimable": {
@@ -430,10 +374,6 @@
   "transactionSwapDescChainDefault": "Aapka swap chal raha hai. Yeh process apne aap hoti hai aur poori hone mein thoda waqt lag sakta hai.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
-  },
-  "transactionSwapInfoFailedExpired": "Agar koi sawaal ya chinta hai toh madad ke liye support se sampark karo.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
   },
   "transactionSwapInfoChainDelay": "On-chain swaps mein blockchain confirmation times ki wajah se thoda waqt lag sakta hai.",
   "@transactionSwapInfoChainDelay": {
@@ -720,10 +660,6 @@
   "@transactionListLoadingFailed": {
     "description": "Error message when transaction loading fails"
   },
-  "transactionStatusPayjoinCompleted": "Payjoin poora hua",
-  "@transactionStatusPayjoinCompleted": {
-    "description": "Jab Payjoin transaction successfully complete ho jati hai tab dikhaya jata hai."
-  },
   "coreSwapsStatusRefunded": "Refund Hua",
   "transactionLabelNetworkFees": "Network fees",
   "viewerTapToCopy": "Copy karne ke liye tap karo",
@@ -732,7 +668,6 @@
   "transactionViewerTitle": "Transaction ID",
   "transactionSwapOpenWithin24h": "Apna swap poora karne ke liye 24 ghante ke andar app kholo.",
   "recipientsTypeInteracEmail": "Email Money Transfer",
-  "transactionStatusPayjoinAborted": "Payjoin Radd Kiya Gaya",
   "transactionDetailLabelPayjoinAborted": "Radd Kiya Gaya",
   "transactionDetailLabelPayjoinFeeContribution": "Payjoin Shulk Yogdaan",
   "transactionPayjoinFeeContributionExplanation": "Gopniyata behtar banane ke liye Payjoin bhugtaan mein aapka ek sikka atirikt input ke roop mein jodta hai. Us jode gaye input ka mining shulk aapko milne wali raashi se kaat liya jaata hai (BIP78).",

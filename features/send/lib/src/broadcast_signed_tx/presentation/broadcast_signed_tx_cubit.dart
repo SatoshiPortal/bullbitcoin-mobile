@@ -8,7 +8,6 @@ import 'package:spend/spend.dart';
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 import 'package:send/src/broadcast_signed_tx/domain/verify_broadcast_signed_tx_usecase.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
-import 'package:send/src/broadcast_signed_tx/type.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:sync/sync.dart'
     show SyncNotFinalizableFailure, finalizeBitcoinPsbts;
@@ -102,8 +101,16 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
         }
       }
     } on Exception catch (e, st) {
-      log.warning('Failed to scan QR transaction', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning(
+        'Failed to scan QR transaction',
+        error: e.runtimeType,
+        trace: st,
+      );
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -160,8 +167,16 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
 
       emit(state.copyWith(pushTxUri: pushTx));
     } on Exception catch (e, st) {
-      log.warning('Failed to scan NFC PushTx tag', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning(
+        'Failed to scan NFC PushTx tag',
+        error: e.runtimeType,
+        trace: st,
+      );
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -178,8 +193,12 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
         throw Exception('Unable to open PushTx URI');
       }
     } catch (e, st) {
-      log.warning('Failed to open PushTx URI', error: e, trace: st);
-      emit(state.copyWith(failure: BroadcastUnexpectedFailure(e.toString())));
+      log.warning('Failed to open PushTx URI', error: e.runtimeType, trace: st);
+      emit(
+        state.copyWith(
+          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
+        ),
+      );
     }
   }
 
@@ -197,7 +216,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
       } on Exception catch (e, st) {
         log.warning(
           'Pasted input is not a valid PSBT or tx',
-          error: e,
+          error: e.runtimeType,
           trace: st,
         );
         emit(state.copyWith(failure: const InvalidTransactionFailure()));
@@ -230,7 +249,11 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
     }
     emit(
       state.copyWith(
-        transaction: ParsedTx(format: parsedFormat, data: data, tx: parsed),
+        transaction: ScannedTransaction(
+          format: parsedFormat,
+          data: data,
+          tx: parsed,
+        ),
       ),
     );
   }

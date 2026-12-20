@@ -84,7 +84,6 @@
   },
   "sendRecipientAddress": "Indirizzo del destinatario",
   "broadcastSignedTxCameraButton": "Macchina fotografica",
-  "importWalletImportMnemonic": "Importazione della mnemonica",
   "bip85NextMnemonic": "Mnemonica successiva",
   "receivePaymentReceived": "Pagamento ricevuto!",
   "broadcastSignedTxDoneButton": "Fatto",
@@ -519,7 +518,6 @@
       }
     }
   },
-  "swapTotalFees": "Commissioni totali",
   "receiveContinue": "Continua",
   "sendSwapInProgressInvoice": "Lo scambio è in corso. La fattura sarà pagata in pochi secondi.",
   "coreSwapsLnSendClaimable": "Lo swap è pronto per la riscossione.",

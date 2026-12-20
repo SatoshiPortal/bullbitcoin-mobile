@@ -1028,6 +1028,24 @@ void main() {
       expect(failure.logMessage, contains('abc:0'));
     });
 
+    test('a foreign FFI error keeps its text out of the failure', () async {
+      final failure = await failureFromStopScan(
+        StateError('sentinel https://electrum.example'),
+      );
+
+      expect(failure, isA<SilentUnexpected>());
+      expect(failure.logMessage, 'StateError');
+    });
+
+    test('an Other error keeps its message out of the failure', () async {
+      final failure = await failureFromStopScan(
+        const SpError.other(message: 'sentinel https://blindbit.example'),
+      );
+
+      expect(failure, isA<SilentUnexpected>());
+      expect(failure.logMessage, isNot(contains('sentinel')));
+    });
+
     test('a dispose timeout maps to SilentSessionBusy', () async {
       expect(
         await failureFromStopScan(const SpError.disposeTimedOut()),

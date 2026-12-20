@@ -22,6 +22,5 @@
   "electrumDescription": "საკომისიოს შეფასება თქვენი Electrum სერვერიდან.",
   "mempoolDescription": "საკომისიოს მიმდინარე განაკვეთები თქვენი Mempool სერვერიდან (საფულე › სერვერები).",
   "feeSourceCaption": "მხოლოდ ბიტკოინისთვის. Liquid-ის საკომისიოები ფიქსირებულია; Regtest ყოველთვის Electrum-ს იყენებს.",
-  "mempoolDefault": "ნაგულისხმევი",
   "settingsTitle": "საკომისიოს შეფასების წყარო"
 }

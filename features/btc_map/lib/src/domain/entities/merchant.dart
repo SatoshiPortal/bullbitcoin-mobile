@@ -130,12 +130,6 @@ final class Merchant {
       (searchName.contains(needle) ||
           (_searchAddress?.contains(needle) ?? false));
 
-  /// Whether the name itself starts with [query], the strongest search match.
-  bool nameStartsWith(String query) {
-    final needle = query.trim().toLowerCase();
-    return needle.isNotEmpty && searchName.startsWith(needle);
-  }
-
   static String? _blankToNull(String? value) {
     final trimmed = value?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;

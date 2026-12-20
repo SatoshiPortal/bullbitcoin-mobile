@@ -22,6 +22,5 @@
   "electrumDescription": "تقدير الرسوم من خادم Electrum الخاص بك.",
   "mempoolDescription": "معدلات الرسوم اللحظية من خادم Mempool الخاص بك (المحفظة › الخوادم).",
   "feeSourceCaption": "لبيتكوين فقط. رسوم Liquid ثابتة، ويستخدم Regtest دائمًا Electrum.",
-  "mempoolDefault": "افتراضي",
   "settingsTitle": "مصدر تقديرات الرسوم"
 }

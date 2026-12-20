@@ -12,10 +12,6 @@
   "appStartupErrorTitle": "1. 启动",
   "appStartupContactSupportButton": "联络支助",
   "coreScreensPageNotFound": "页 次",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "deleteLogsTitle": "删除日志",
   "@deleteLogsTitle": {
     "description": "Clickable text to delete application logs"

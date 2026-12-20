@@ -241,7 +241,6 @@ sealed class Transaction with _$Transaction {
   bool get isFundingOrder => order is FundingOrder;
   bool get isRewardOrder => order is RewardOrder;
   bool get isRefundOrder => order is RefundOrder;
-  bool get isBalanceAdjustmentOrder => order is BalanceAdjustmentOrder;
   bool get isOutgoing => walletTransaction != null
       ? walletTransaction!.isOutgoing
       : swap?.isLnSendSwap == true ||

@@ -22,6 +22,5 @@
   "electrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
   "mempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (ৱালেট › ছাৰ্ভাৰ).",
   "feeSourceCaption": "কেৱল বিটকইনৰ বাবে। Liquid-ৰ মাচুল নিৰ্দিষ্ট; Regtest-এ সদায় Electrum ব্যৱহাৰ কৰে।",
-  "mempoolDefault": "ডিফল্ট",
   "settingsTitle": "মাচুলৰ অনুমানৰ উৎস"
 }

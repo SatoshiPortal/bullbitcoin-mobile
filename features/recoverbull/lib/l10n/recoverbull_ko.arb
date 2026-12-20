@@ -74,17 +74,9 @@
   "@recoverbullGoogleDriveDeleteVaultTitle": {
     "description": "Title for delete vault confirmation dialog"
   },
-  "recoverbullGoogleDriveCancelButton": "이름 *",
-  "@recoverbullGoogleDriveCancelButton": {
-    "description": "Cancel button text for delete confirmation dialog"
-  },
   "recoverbullSelectCustomLocationProvider": "주문 위치",
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
-  },
-  "recoverbullFailed": "뚱 베어",
-  "@recoverbullFailed": {
-    "description": "Status label indicating operation failure"
   },
   "recoverbullConnectionFailed": "연결 실패",
   "@recoverbullConnectionFailed": {
@@ -236,14 +228,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "RecoverBull에 대해 자세히 알아보기",
-  "recoverbullConfirm": "제품정보",
-  "@recoverbullConfirm": {
-    "description": "Button text to confirm an action"
-  },
-  "recoverbullWaiting": "더 보기",
-  "@recoverbullWaiting": {
-    "description": "Status label indicating waiting state"
-  },
   "backupWalletHowToDecideVaultMoreInfo": "자세한 내용은 recoverbull.com 방문.",
   "@backupWalletHowToDecideVaultMoreInfo": {
     "description": "Link text to external resource about vault locations"
@@ -261,10 +245,6 @@
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
   },
-  "recoverbullGoogleDriveDeleteButton": "기타 제품",
-  "@recoverbullGoogleDriveDeleteButton": {
-    "description": "Delete button text for vault backup"
-  },
   "recoverbullVaultKey": "Vault 키",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -272,10 +252,6 @@
   "recoverbullErrorConnectionFailed": "대상 키 서버에 연결 실패. 나중에 다시 시도하십시오!",
   "@recoverbullErrorConnectionFailed": {
     "description": "Error message when server connection fails"
-  },
-  "recoverbullSelectTakeYourTime": "자주 묻는 질문",
-  "@recoverbullSelectTakeYourTime": {
-    "description": "Description tag for custom location provider option"
   },
   "recoverbullConfirmInput": "{inputType} 확인",
   "@recoverbullConfirmInput": {
@@ -296,10 +272,6 @@
     }
   },
   "recoverbullSettingsUrlMustBeHttp": "URL은 HTTP여야 합니다",
-  "recoverbullGotIt": "뚱 베어",
-  "@recoverbullGotIt": {
-    "description": "Button text to acknowledge and dismiss message"
-  },
   "recoverbullPasswordTooCommon": "이 암호는 너무 일반적입니다. 다른 것을 선택하십시오",
   "@recoverbullPasswordTooCommon": {
     "description": "Validation error for commonly used passwords"
@@ -326,10 +298,6 @@
   "recoverbullConnecting": "연결하기",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
-  },
-  "recoverbullRetry": "이름 *",
-  "@recoverbullRetry": {
-    "description": "Button text to retry failed operation"
   },
   "recoverbullConnectingTor": "Tor에 키 서버 연결.\n1 분까지 걸릴 수 있습니다.",
   "recoverbullErrorInvalidVaultFile": "잘못된 vault 파일.",

@@ -7,25 +7,13 @@
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
   },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
   "globalDefaultBitcoinWalletLabel": "안전한 Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "receiveAddress": "자주 묻는 질문",
-  "@receiveAddress": {
-    "description": "Label for generated address"
-  },
   "receiveSendNetworkFee": "네트워크 수수료",
   "@receiveSendNetworkFee": {
     "description": "Label for the network fee on the sending network in a swap transaction"
-  },
-  "okButton": "이름 *",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
   },
   "swapTransferTitle": "스왑",
   "@swapTransferTitle": {
@@ -56,14 +44,6 @@
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
   },
-  "copyDialogButton": "관련 기사",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "transactionNetworkBitcoin": "비트 코인",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
@@ -71,14 +51,6 @@
   "receiveTotalFee": "총 비용",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
-  },
-  "closeDialogButton": "뚱 베어",
-  "@closeDialogButton": {
-    "description": "Button to close the value display modal dialog"
-  },
-  "receiveLiquid": "제품정보",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
   },
   "receiveTransferFee": "스왑 수수료",
   "@receiveTransferFee": {
@@ -92,14 +64,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveTitle": "이름 *",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
-  "receiveLightning": "연락처",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
-  },
   "receiveBitcoin": "비트 코인",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
@@ -108,10 +72,6 @@
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
   },
-  "amountLabel": "계정 정보",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "receiveFeeExplanation": "이 요금은 전송된 금액에서 공제됩니다",
   "@receiveFeeExplanation": {
     "description": "Explanation that fees are deducted from the sent amount"
@@ -119,10 +79,6 @@
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "swapErrorAmountAboveMaximum": "금액은 최대 스왑 금액을 초과합니다: {max} sats",
   "@swapErrorAmountAboveMaximum": {

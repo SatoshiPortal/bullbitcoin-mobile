@@ -1,8 +1,4 @@
 {
-  "settingsLanguageTitle": "Čeština",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
-  },
   "onboardingOwnYourMoney": "Vlastní peníze",
   "@onboardingOwnYourMoney": {
     "description": "Tagline displayed in onboarding splash screen"

@@ -58,14 +58,6 @@
   "@sendContinue": {
     "description": "Button label for continuing in the send flow"
   },
-  "broadcastSignedTxNfcTitle": "ČEŠTINA",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
-  "replaceByFeeBroadcastButton": "Čeština",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
-  },
   "replaceByFeeErrorFeeRateTooLow": "Musíte zvýšit poplatek minimálně 1 sat/vbyte ve srovnání s původní transakcí",
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
@@ -77,10 +69,6 @@
   "replaceByFeeFastestDescription": "Odhadováno doručení ~ 10 minut",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "replaceByFeeFastestTitle": "Čeština",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
   },
   "replaceByFeeFeeRateDisplay": "Cena: {feeRate} sat/vbyte",
   "@replaceByFeeFeeRateDisplay": {
@@ -103,10 +91,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
   "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
   "walletSpendAwaitingObservation": "Utrácení není dostupné, dokud tato peněženka není synchronizovaná a nevidí v síti své předchozí platby. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a zkuste to znovu.",
   "sendCustomFee": "Vlastní poplatek",
@@ -122,26 +106,10 @@
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
   },
-  "broadcastSignedTxCameraButton": "Čeština",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
   "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxPushTxButton": "Čeština",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "continueButton": "Pokračovat",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "broadcastSignedTxBroadcast": "Čeština",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
-  },
-  "broadcastSignedTxDoneButton": "Čeština",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
   },
   "broadcastSignedTxColdcardNfcSheetTitle": "Přiložte Coldcard, abyste přijali podepsanou transakci přes NFC",
   "sendSending": "Odeslat",
@@ -164,10 +132,6 @@
   "coreScreensInputResolutionFailed": "Vstup nenalezen: výstup {vout} z {parentTxId} neexistuje.",
   "sendReviewTotalOutputs": "Celková hodnota výstupů",
   "transactionDetailLabelTransactionId": "ID transakce",
-  "coreScreensFromLabel": "Odhlásit se",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
   "coreScreensUnknown": "Neznámé",
   "sendReviewInput": "Vstup {number}",
   "sendReviewOutput": "Výstup {number}",
@@ -190,14 +154,6 @@
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendFrom": "Odhlásit se",
-  "@sendFrom": {
-    "description": "Label for the sender/source in a transaction"
-  },
-  "swapMax": "ČEŠTINA",
-  "@swapMax": {
-    "description": "MAX button label"
   },
   "consolidationRequiredTitle": "Konsolidovat peněženku",
   "txDetailsLoading": "Načítání",
@@ -306,10 +262,6 @@
       }
     }
   },
-  "sendErrorAmountBelowSwapLimits": "Výše uvedené limity pro výměnu",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
-  },
   "sendErrorBroadcastFailed": "Přeskočit na vysílání transakce. Zkontrolujte připojení k síti a zkuste to znovu.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
@@ -346,17 +298,9 @@
     "description": "Error when swap creation fails"
   },
   "sendPayjoinSpendPaused": "Tato platba Payjoin je pozastavena, protože peněženka nemůže bezpečně pokračovat. Její vstupy zůstávají rezervované. Obnovte peněženku nebo použijte Vyhledat chybějící transakce a poté tento návrh zopakujte, dokud je platný. Pokud vypršel, zkontrolujte platbu v Transakcích, než uděláte cokoli dalšího.",
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
-  },
   "transactionNetworkLightning": "Blesk",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "sendAdvancedSettingsSummary": "Síťový poplatek, Replace-by-fee, více příjemců, mince",
   "sendAvailableAmount": "{amount} k dispozici",
@@ -377,29 +321,9 @@
   "@importWalletJade": {
     "description": "Button label for Blockstream Jade hardware wallet"
   },
-  "importWalletKeystone": "Čeština",
-  "@importWalletKeystone": {
-    "description": "Button label for Keystone hardware wallet"
-  },
-  "importWalletKrux": "Čeština",
-  "@importWalletKrux": {
-    "description": "Button label for Krux hardware wallet"
-  },
-  "importWalletLedger": "Čeština",
-  "@importWalletLedger": {
-    "description": "Button label for Ledger hardware wallet"
-  },
   "importWalletPassport": "Nadace pas",
   "@importWalletPassport": {
     "description": "Button label for Foundation Passport hardware wallet"
-  },
-  "importWalletSeedSigner": "Čeština",
-  "@importWalletSeedSigner": {
-    "description": "Button label for SeedSigner hardware wallet"
-  },
-  "importWalletSpecter": "Čeština",
-  "@importWalletSpecter": {
-    "description": "Button label for Specter hardware wallet"
   },
   "importWalletTitle": "Přidat novou peněženku",
   "@importWalletTitle": {
@@ -419,17 +343,9 @@
   "@importMnemonicContinue": {
     "description": "Button text to proceed after entering mnemonic"
   },
-  "importMnemonicLegacy": "Čeština",
-  "@importMnemonicLegacy": {
-    "description": "Label for Legacy (BIP44) wallet type"
-  },
   "importMnemonicNestedSegwit": "Nested Segwit",
   "@importMnemonicNestedSegwit": {
     "description": "Label for Nested Segwit (BIP49) wallet type"
-  },
-  "importMnemonicSegwit": "Čeština",
-  "@importMnemonicSegwit": {
-    "description": "Label for Segwit (BIP84) wallet type"
   },
   "importMnemonicSelectScriptType": "Import Mnemonic",
   "@importMnemonicSelectScriptType": {
@@ -448,10 +364,6 @@
       }
     }
   },
-  "retry": "Hledat",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "importQrDeviceSpecterStep2": "Zadejte PIN kód",
   "@importQrDeviceSpecterStep2": {
     "description": "Specter instruction step 2"
@@ -460,17 +372,9 @@
   "@importQrDeviceKruxStep3": {
     "description": "Krux instruction step 3"
   },
-  "importQrDeviceKruxName": "Čeština",
-  "@importQrDeviceKruxName": {
-    "description": "Name of Krux device"
-  },
   "importQrDeviceJadeStep7": "V případě potřeby vyberte možnost \"Volby\" pro změnu typu adresy",
   "@importQrDeviceJadeStep7": {
     "description": "Jade instruction step 7"
-  },
-  "importQrDeviceSpecterName": "Čeština",
-  "@importQrDeviceSpecterName": {
-    "description": "Name of Specter device"
   },
   "importQrDeviceSpecterStep7": "Zakázat \"Použít SLIP-132\"",
   "@importQrDeviceSpecterStep7": {
@@ -479,10 +383,6 @@
   "importQrDeviceJadeStep5": "Vyberte \"Wallet\" z seznamu možností",
   "@importQrDeviceJadeStep5": {
     "description": "Jade instruction step 5"
-  },
-  "importQrDeviceSeedsignerName": "Čeština",
-  "@importQrDeviceSeedsignerName": {
-    "description": "Name of SeedSigner device"
   },
   "importQrDeviceKruxStep4": "Klikněte na tlačítko \"open camera\"",
   "@importQrDeviceKruxStep4": {
@@ -653,10 +553,6 @@
   "@importQrDevicePassportInstructionsTitle": {
     "description": "Title for Passport setup instructions"
   },
-  "importQrDeviceKeystoneName": "Čeština",
-  "@importQrDeviceKeystoneName": {
-    "description": "Name of Keystone device"
-  },
   "importQrDeviceSeedsignerStep1": "Moc na zařízení SeedSigner",
   "@importQrDeviceSeedsignerStep1": {
     "description": "SeedSigner instruction step 1"
@@ -738,10 +634,6 @@
       }
     }
   },
-  "importQrDeviceButtonInstructions": "Čeština",
-  "@importQrDeviceButtonInstructions": {
-    "description": "ImportQrDevice: Button to show setup instructions"
-  },
   "importQrDeviceJadeStep4": "Vyberte \"Možnosti\" z hlavní nabídky",
   "@importQrDeviceJadeStep4": {
     "description": "Jade instruction step 4"
@@ -781,20 +673,12 @@
   "importColdcardMk4Step10": "Klikněte na tlačítko \"Scan NFC\"",
   "importColdcardMk4Step11": "Přiložte NFC telefonu na NFC Coldcard",
   "importColdcardMk4Step12": "To je vše!",
-  "importColdcardButtonInstructions": "Čeština",
-  "@importColdcardButtonInstructions": {
-    "description": "ImportColdcardQ: Button to show setup instructions"
-  },
   "importColdcardButtonOpenCamera": "Otevřete kameru",
   "@importColdcardButtonOpenCamera": {
     "description": "ImportColdcardQ: Button to open camera for QR scanning"
   },
   "importColdcardConnectDescription": "Importujte deskriptor peněženky z vašeho {deviceName}",
   "importColdcardConnectTitle": "Připojení {deviceName}",
-  "scanNfcButton": "Čeština",
-  "@scanNfcButton": {
-    "description": "Button label to initiate NFC scanning"
-  },
   "importWatchOnlyErrorAlreadyExists": "Tato peněženka již byla importována.",
   "importWatchOnlyErrorImportFailed": "Tuto peněženku pouze pro sledování se nepodařilo importovat. Zkontrolujte údaje a zkuste to znovu.",
   "importWatchOnlyErrorInvalidFormat": "Tohle nevypadá jako platný veřejný klíč nebo deskriptor. Zkontrolujte, co jste vložili.",
@@ -815,13 +699,11 @@
   "exchangeDefaultWalletNotSet": "Nenastaveno",
   "exchangeDefaultWalletAdd": "Přidat",
   "exchangeLandingCreateAccount": "Vytvořit účet",
-  "exchangeKycRetry": "Hledat",
   "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení.",
   "importWalletRecoveryPhrase": "Fráze pro obnovení",
   "importWalletHardware": "Hardwarová peněženka",
   "importWalletWatchOnly": "Pouze pro sledování",
   "importHardwareDescription": "Vaše klíče zůstávají v zařízení. Bull sleduje zůstatek a připravuje transakce, které zařízení podepíše.",
   "importWatchOnlyInputTitle": "Veřejný klíč nebo deskriptor",
-  "importWatchOnlyAddWallet": "Přidat peněženku",
-  "importWatchOnlyImport": "Čeština"
+  "importWatchOnlyAddWallet": "Přidat peněženku"
 }

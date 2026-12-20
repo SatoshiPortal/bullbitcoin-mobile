@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Cüzdanı birleştir",
-  "coreScreensAmountLabel": "$",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Onay Onay Onay Onaylandı",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -264,10 +260,6 @@
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
   "sendSelfTransfer": "Kendine transfer",
-  "swapAmountLabel": "$",
-  "@swapAmountLabel": {
-    "description": "Label for amount input section"
-  },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"
@@ -342,10 +334,6 @@
   "swapToLabel": "To",
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
-  },
-  "swapTotalFees": "Toplam Ücretler ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "swapTransferCompletedMessage": "Vay, bekledin! Takas başarıyla tamamlandı.",
   "@swapTransferCompletedMessage": {

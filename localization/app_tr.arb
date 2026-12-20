@@ -309,10 +309,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "Import Mnemonik",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "Sonraki Mnemonik",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -469,10 +465,6 @@
   "transactionNoteAddTitle": "Add note",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "coreScreensAmountLabel": "$",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
   },
   "receiveSwapId": "Swap ID",
   "@receiveSwapId": {
@@ -1362,10 +1354,6 @@
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "amountLabel": "$",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "swapProgressCompletedMessage": "Vay, bekledin! Takas başarıyla tamamlandı.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
@@ -1385,10 +1373,6 @@
   "sendCustomFee": "Özel Ücretler",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
-  },
-  "sendAmount": "$",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
   },
   "autoswapMinimumThresholdErrorSats": "Asgari denge eşi {amount} sats",
   "@autoswapMinimumThresholdErrorSats": {
@@ -1749,10 +1733,6 @@
       }
     }
   },
-  "swapTotalFees": "Toplam Ücretler ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "receiveContinue": "Devam etmeye devam et",
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
@@ -1861,10 +1841,6 @@
   "broadcastSignedTxBroadcastError": "İşleminizi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "broadcastSignedTxErrorInvalidTransaction": "Bu, geçerli bir imzalı işlem gibi görünmüyor. PSBT'nin ya da işlemin tamamını yapıştırdığınızdan emin olun.",
   "broadcastSignedTxErrorInvalidPushTx": "Bu etiketten bir işlem okuyamadık. Lütfen tekrar taramayı deneyin.",
-  "swapAmountLabel": "$",
-  "@swapAmountLabel": {
-    "description": "Label for amount input section"
-  },
   "replaceByFeeFeeRateDisplay": "Ücret Oranı: {feeRate} oturdu/vbay",
   "@replaceByFeeFeeRateDisplay": {
     "description": "Display text showing the fee rate",

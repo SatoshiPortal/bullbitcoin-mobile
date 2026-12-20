@@ -432,6 +432,62 @@ void main() {
     expect(flow.state.amountQuotes[SupportedCurrency.cad]?.fiatAmount, 100000);
   });
 
+  test('keeps isLoadingAmountQuotes active across fallback fetch even when route lookup fails', () async {
+    final settings = const SettingsEntity(
+      environment: Environment.testnet,
+      bitcoinUnit: BitcoinUnit.sats,
+      currencyCode: 'CAD',
+    );
+    when(() => getSettings.fetch()).thenAnswer((_) async => Ok(settings));
+    when(() => orders.getPendingOrders()).thenAnswer((_) async => const Ok([]));
+    when(() => getWallets.execute(any()))
+        .thenAnswer((_) async => Ok([_liquidWallet(), _destinationWallet()]));
+    when(() => getNetworkFees.estimate(any()))
+        .thenAnswer((_) async => Ok(_feeOptions()));
+    when(() => getExchangeRate.execute(currencyCode: 'CAD'))
+        .thenAnswer((_) async => const Ok(100000.0));
+    when(() => getSwapRoute.execute()).thenThrow(StateError('route boom'));
+
+    var reads = 0;
+    final retryQuotes =
+        Completer<
+          Result<Map<SupportedCurrency, BitcoinPrice>, PricerFailure>
+        >();
+    final quotes = GetSwapAmountQuotesUsecase(
+      settings: getSettings,
+      read: ({required network}) {
+        reads++;
+        if (reads == 1) {
+          return Future.value(const Err(PricerNetworkFailure()));
+        }
+        return retryQuotes.future;
+      },
+    );
+    final flow = buildBloc(amountQuotes: quotes);
+    addTearDown(flow.close);
+
+    flow.add(const TransferEvent.started());
+    await flow.stream.firstWhere((state) => !state.isStarting);
+
+    expect(reads, 2);
+    expect(flow.state.amountQuotes, isEmpty);
+    expect(flow.state.isLoadingAmountQuotes, isTrue);
+
+    retryQuotes.complete(
+      Ok({
+        SupportedCurrency.cad: BitcoinPrice(
+          currency: SupportedCurrency.cad,
+          fiatAmount: 100000,
+          fetchedAt: DateTime.utc(2026),
+        ),
+      }),
+    );
+    await flow.stream.firstWhere((state) => !state.isLoadingAmountQuotes);
+
+    expect(flow.state.isLoadingAmountQuotes, isFalse);
+    expect(flow.state.amountQuotes[SupportedCurrency.cad]?.fiatAmount, 100000);
+  });
+
   test('changing the source wallet keeps the canonical Max in sync', () async {
     final source = _wallet(balanceSat: BigInt.from(10000));
     final replacement = source.copyWith(

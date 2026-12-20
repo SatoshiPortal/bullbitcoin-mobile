@@ -22,6 +22,5 @@
   "electrumDescription": "برآورد کارمزد از سرور Electrum شما.",
   "mempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
   "feeSourceCaption": "فقط برای بیت‌کوین. کارمزدهای Liquid ثابت‌اند؛ Regtest همیشه از Electrum استفاده می‌کند.",
-  "mempoolDefault": "پیش‌فرض",
   "settingsTitle": "منبع برآورد کارمزد"
 }

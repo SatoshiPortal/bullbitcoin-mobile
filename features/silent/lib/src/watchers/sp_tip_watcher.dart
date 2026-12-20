@@ -116,7 +116,7 @@ class SpTipWatcher {
         ? _syncSpWalletUsecase.execute(resumeOnly: true)
         : _syncSpWalletUsecase.execute());
     if (result case Err(:final failure)) {
-      log.warning('SpTipWatcher: sync failed: ${failure.logMessage}');
+      log.warning('SpTipWatcher: sync failed: ${failure.runtimeType}');
       if (resumeOnly) _scheduleRetry();
     }
   }

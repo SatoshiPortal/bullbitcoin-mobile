@@ -1,7 +1,6 @@
 {
   "@@locale": "zh",
   "recoverbullGoogleDriveNoBackupsFound": "没有发现的支持",
-  "recoverbullGoogleDriveScreenTitle": "页: 1",
   "recoverbullVaultKeyInput": "Vault Key",
   "recoverbullSwitchToPassword": "取而代之",
   "recoverbullLongestStep": "这是最长的一步。首次启动可能超过一分钟。",
@@ -77,7 +76,6 @@
   },
   "backupWalletHowToDecideVaultCloudSecurity": "谷歌或 Apple果等云层储存供应商由于加密密码太强而无法进入海底。 他们只能进入与关键服务器(在线服务,储存你的加密密码)相勾结的不太可能的事件。 如果关键服务器破碎,那么,谷歌或 Apple云可能会有风险.",
   "recoverbullTorCantStart": "Tor 暂时无法连接。请重试。",
-  "recoverbullDecryptVault": "加密",
   "recoverbullSettingsUrlMustBeOnion": "URL 必须以 .onion 结尾",
   "recoverbullServerConfirmTitle": "保险库恢复服务器",
   "recoverbullTestCompletedTitle": "成功完成试验!",
@@ -142,10 +140,8 @@
       }
     }
   },
-  "recoverbullSelectAppleIcloud": "页: 1",
   "recoverbullServerUnreachableTorOk": "Tor 正常运行，但备份服务器没有响应。首次启动后这可能需要一点时间。",
   "recoverbullConnecting": "连接",
-  "recoverbullRetry": "学历",
   "recoverbullConnectingTor": "连接Tor。\n时间可长达一分钟.",
   "recoverbullErrorInvalidVaultFile": "Invalid vault file.",
   "recoverbullUnexpectedError": "未预见的错误",

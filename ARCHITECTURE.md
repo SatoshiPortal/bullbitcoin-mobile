@@ -32,7 +32,7 @@ The codebase has **two coexisting patterns**, which is expected mid-migration:
 
 **Legacy feature facades** predate the workspace capability APIs; the ones under `lib/features/` left with that directory on 2026-11-28. Eight production `*_facade.dart` files remain inside members (2026-11-29 count: four in `features/ark`, two in `packages/notifications`, one each in `features/logs` and `features/recoverbull`), and `packages/swaps` still publishes its use cases through `package:swaps`. Direct cross-feature imports remain, held to a reviewed baseline by `test/architecture/foreground_sync_dependencies_test.dart`; no member imports the app shell.
 
-**Documentation-only PRs still produce the final `CI` status.** The `Analyze and Test` workflow ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) runs changed-file classification and the action-pin gate for every PR; docs-only changes skip the heavy application checks and integration job, then the final `CI` job reports success. The repository ruleset is not yet updated to require this status, so it is not mandatory until an administrator activates that requirement.
+**Documentation-only PRs still produce the final `All checks` status.** The `CI` workflow ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) runs changed-file classification and the action-pin gate for every PR; docs-only changes skip the heavy application checks and integration job, then the final `All checks` job reports success. The repository ruleset is not yet updated to require this status, so it is not mandatory until an administrator activates that requirement.
 
 This split mapped almost 1:1 onto the melos target (see Monorepo Migration): `lib/core/<domain>` → `packages/<domain>` (shared data + domain, no UI), `lib/features/<feature>` → `features/<feature>` (presentation + ui). The migration was mostly a **relocation**, not a rewrite.
 
@@ -77,7 +77,7 @@ So: **rich domain models**, **repositories that own data-shaping**, and **thin u
 
 ### Use-cases: always present, kept thin
 
-Every call from the UI goes `bloc → usecase → repository`. **A bloc never imports a repository or a datasource directly** — the use-case is the stable, testable seam between presentation and data, and the place where data-layer errors are mapped to feature errors. This uniformity is deliberate: one shape to learn, one shape to review, across all 48 features.
+Every call from the UI goes `bloc → usecase → repository`. **A bloc never imports a repository or a datasource directly** — the use-case is the stable, testable seam between presentation and data, and the place where data-layer errors are mapped to feature errors. This uniformity is deliberate: one shape to learn, one shape to review, across all features.
 
 Keeping the use-case *thin* (per the table above) is what prevents the "use-cases are overhead" trap the Flutter team warns about — the overhead is logic with no home, not the seam itself. The Flutter team rates a dedicated domain/use-case layer *Conditional* ("in most apps they add unnecessary overhead", [recommendations](https://docs.flutter.dev/app-architecture/recommendations)); we knowingly accept that small, uniform cost in exchange for one predictable pattern, and we pay it back by keeping use-cases thin.
 
@@ -85,7 +85,7 @@ Keeping the use-case *thin* (per the table above) is what prevents the "use-case
 - **Never:** shaping data, re-checking an invariant the entity's constructor already guarantees, or touching a datasource.
 - **Smell:** a use-case that imports from `data/`; a use-case that re-validates what the entity already enforces.
 
-The entry method is **`execute(...)`** — the codebase convention (206 of 209 use-cases; not `call`), one public method per use-case. Real example: `GetWalletUtxosUsecase.execute(walletId)`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
+The entry method is **`execute(...)`** — the codebase convention (not `call`), one public method per use-case. Real example: `LoadSettingsUsecase.execute()`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
 
 ### Repositories: concrete `final class` by default; abstract interface only at real boundaries
 
@@ -114,7 +114,7 @@ When an abstract contract is earned:
 
 A `datasource` wraps exactly one external system (Drift, BDK, an Electrum socket, an HTTP API), is stateless, and is a **private member of its repository** — bloc and UI can never reach it directly ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer): *"the service is a private member, so that the UI layer can't bypass the repository"*).
 
-- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. `BdkWalletDatasource.getUtxos()` returns `WalletUtxoModel`s, never domain `WalletUtxo`s.
+- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. For example, `BoltzDatasource.swapUpdatesStream` emits `SwapModel` records, never domain `Swap` entities.
 - **Never:** combine two systems, decide policy, cache across calls, or map to a domain entity. One datasource never imports another.
 - **Smell:** a datasource returning a domain entity; a datasource calling another datasource.
 
@@ -148,18 +148,17 @@ class Amount {
 
 ### A vertical slice, end to end
 
-How the layers hand off on a real read — fetching a wallet's UTXOs:
+How the layers hand off on a read:
 
 ```
-ui  ── user opens a screen that lists coins
- └─ bloc       e.g. SendCubit / SellBloc   holds List<WalletUtxo> in state; no logic
-     └─ usecase  GetWalletUtxosUsecase.execute(walletId)
-                  coordinates, maps failures → WalletFailure
-         └─ repo  WalletUtxoRepository.getWalletUtxos(walletId)     [concrete final class in data/, or domain interface → data impl when earned]
+ui  ── user opens a screen
+ └─ bloc       <Feature>Cubit / <Feature>Bloc  holds domain entities in state; no logic
+     └─ usecase  <Verb><Noun>Usecase.execute(...)
+                  coordinates, maps failures → <Feature>Failure
+         └─ repo  <Noun>Repository.<method>(...)                    [concrete final class in data/, or domain interface → data impl when earned]
              │     merges datasources, maps model → entity          [domain types only at the boundary]
-             ├─ datasource  WalletMetadataDatasource              → WalletMetadataModel
-             ├─ datasource  BdkWalletDatasource / LwkWalletDatasource → WalletUtxoModel
-             └─ datasource  SyncFreezesDatasource                 → frozen outpoints (sync)
+             ├─ datasource  <Primary>Datasource                     → <Noun>Model
+             └─ datasource  <Secondary>Datasource                   → external/persisted data
 ```
 
 Calls flow **down**; data flows **up**, transformed once per boundary: **wire model** (datasource) → **domain entity** (repository) → **UI state** (bloc). Each downward arrow is a call into a narrower contract; each upward return crosses exactly one boundary and changes type exactly once. The bloc never sees a `*Model`; the datasource never sees an entity.
@@ -497,7 +496,7 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **Design-system package (`bull_ui`).** [`packages/bull_ui`](packages/bull_ui/README.md) owns shared Flutter components and reads the app's tokens through a `ThemeExtension`. It depends on Flutter, shared pure-Dart primitives and leaf UI libraries. Its second library, `package:bull_ui/pages.dart` (`lib/pages/`), owns the presentational `*Page` widgets the wallet and the dev atlas render from the same source. Shared pages own their localized copy through `bull_ui` localizations and format raw presentation values through `primitives`. Callers supply typed data, presentation states, callbacks and sealed or platform-specific widget slots. Generic components continue to accept localized labels from their callers. Business decisions, failure classification, services and navigation remain with the owning feature; ephemeral widget state stays in the widget. The November 2026 UI migration retired `lib/core/widgets` and `lib/core/screens` together in one change. `test/architecture/legacy_ui_boundary_test.dart` enforces the resulting directory and import boundary. The dev-only `bull_ui_catalogue` renders the design system in isolation.
 
-**Generic extensions.** Import `package:primitives/generic_extensions.dart` to opt in to its iterable and date extensions.
+**Generic extensions.** Import `package:primitives/generic_extensions.dart` to opt in to its date extension.
 
 **Custody coverage.** RecoverBull creation, restoration and backup inspection use `secrets`; inspection returns a computed fingerprint without reading or writing the keystore. Recovery creates the default wallets from a `Secret` handle. A RecoverBull vault contains the words and their language; a protected wallet requires its passphrase separately at restoration. `make custody-check` resolves production symbols to reject private derivation and vault decryption outside the package, with named exceptions for swap-scoped credentials. It checks known operations, not arbitrary information flow. The pre-import scan receives only public descriptors from `secrets.preview`; public derivation outputs and explicitly exported BIP85 children remain application inputs.
 

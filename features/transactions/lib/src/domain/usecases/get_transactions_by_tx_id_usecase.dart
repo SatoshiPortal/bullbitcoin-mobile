@@ -169,7 +169,7 @@ class GetTransactionsByTxIdUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to load the transaction by txId',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(

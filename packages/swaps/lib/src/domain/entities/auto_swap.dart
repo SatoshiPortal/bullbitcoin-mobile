@@ -86,8 +86,4 @@ sealed class AutoSwap with _$AutoSwap {
   bool withinFeeThreshold(double currentFeeRatio) {
     return feeThresholdPercent >= currentFeeRatio;
   }
-
-  int swapAmount(int balanceSat) {
-    return balanceSat - balanceThresholdSats;
-  }
 }

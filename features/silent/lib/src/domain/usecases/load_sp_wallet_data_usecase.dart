@@ -78,7 +78,9 @@ class LoadSpWalletDataUsecase {
           );
       }
     } catch (e) {
-      return Err(SilentUnexpected('SP wallet data load failed: $e'));
+      return Err(
+        SilentUnexpected('SP wallet data load failed: ${e.runtimeType}'),
+      );
     }
   }
 }

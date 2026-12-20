@@ -36,8 +36,6 @@ final class ViewsCubit extends Cubit<ViewsState> {
   Future<void> setBackground(bool enabled) =>
       _command(() => _port.setBackground(enabled));
 
-  void dismissFailure() => emit(state.copyWith(failure: () => null));
-
   Future<void> _command(
     Future<Result<Object?, ViewsFailure>> Function() run,
   ) async {

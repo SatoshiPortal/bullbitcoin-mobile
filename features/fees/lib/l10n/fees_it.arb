@@ -22,6 +22,5 @@
   "electrumDescription": "Stima della commissione dal tuo server Electrum.",
   "mempoolDescription": "Tariffe delle commissioni in tempo reale dal tuo server Mempool (Portafoglio › Server).",
   "feeSourceCaption": "Solo per Bitcoin. Le commissioni Liquid sono fisse; Regtest usa sempre Electrum.",
-  "mempoolDefault": "Predefinito",
   "settingsTitle": "Fonte della stima delle commissioni"
 }

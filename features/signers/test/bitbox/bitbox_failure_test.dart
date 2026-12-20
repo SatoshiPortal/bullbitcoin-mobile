@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:signers/src/bitbox/data/datasources/bitbox_device_datasource.dart';
 import 'package:signers/src/bitbox/data/models/bitbox_device_model.dart';
 import 'package:signers/src/bitbox/data/repositories/bitbox_device_repository_impl.dart';
@@ -49,6 +52,60 @@ void main() {
 
         expect(result, isA<Err>());
         expect((result as Err).failure, isA<BitBoxUnexpectedFailure>());
+      },
+    );
+
+    test('keeps the raw error text out of the persisted logs', () async {
+      final directory = await Directory.systemTemp.createTemp('bitbox-log-');
+      addTearDown(() async {
+        await log.flush();
+        log = Logger.replace(directory: Directory.current);
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(() => datasource.getMasterFingerprint(any()))
+          .thenThrow(StateError('sentinel-bitbox xpub'));
+
+      final result = await repository.getMasterFingerprint(_device);
+
+      final failure = (result as Err).failure;
+      expect(failure.logMessage, 'StateError');
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('BitBox operation failed')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-bitbox')));
+      }
+    });
+
+    test(
+      'logs the foreign error type of a mapped unexpected failure',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'bitbox-map-log-',
+        );
+        addTearDown(() async {
+          await log.flush();
+          log = Logger.replace(directory: Directory.current);
+          await directory.delete(recursive: true);
+        });
+        log = Logger.replace(directory: directory);
+        when(() => datasource.getMasterFingerprint(any()))
+            .thenThrow(const BitBoxUnexpectedFailure('SocketException'));
+
+        final result = await repository.getMasterFingerprint(_device);
+
+        expect((result as Err).failure, isA<BitBoxUnexpectedFailure>());
+        final lines = await log.readLogs();
+        expect(
+          lines.where(
+            (line) =>
+                line.contains('BitBoxUnexpectedFailure (SocketException)'),
+          ),
+          isNotEmpty,
+        );
       },
     );
 

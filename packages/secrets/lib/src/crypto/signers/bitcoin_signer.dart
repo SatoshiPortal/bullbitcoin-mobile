@@ -22,8 +22,9 @@ import 'package:secrets/src/domain/domain.dart';
 /// outlives a call: payjoin signs its proposal through [signPsbt] too.
 final class BitcoinSigner {
   /// bdk's gap limit when deriving addresses to recognise its own inputs.
-  /// Matches `BdkFacade`, so a PSBT this signer accepts is the one the
-  /// app's wallet would have accepted.
+  /// Matches `bitcoinLookahead` in
+  /// `packages/sync/lib/src/snapshot/wallet_snapshot_mapper.dart`, so a PSBT
+  /// this signer accepts is the one the app's wallet would have accepted.
   static const _lookahead = 25;
 
   @internal
@@ -196,8 +197,8 @@ final class BitcoinSigner {
     return first;
   }
 
-  /// Mirrors `BdkWalletDatasource.signPsbt` exactly: a refactor must not
-  /// change how signatures are produced.
+  /// Preserves the BDK signing contract: a refactor must not change how
+  /// signatures are produced.
   static final _signOptions = bdk.SignOptions(
     trustWitnessUtxo: true,
     assumeHeight: null,

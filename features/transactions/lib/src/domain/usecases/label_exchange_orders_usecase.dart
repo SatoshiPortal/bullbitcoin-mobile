@@ -61,7 +61,7 @@ class LabelExchangeOrdersUsecase {
           };
           if (walletTransactions.isEmpty) {
             log.warning(
-              '$LabelExchangeOrdersUsecase order ${order.orderId} references '
+              '$LabelExchangeOrdersUsecase exchange order references '
               'a transaction this wallet does not have; not labeling it',
             );
             continue;
@@ -91,8 +91,12 @@ class LabelExchangeOrdersUsecase {
           if (existingLabelReferences.add((label.label, label.reference))) {
             labels.add(label);
           }
-        } catch (e) {
-          log.warning('$LabelExchangeOrdersUsecase order ${order.orderId}: $e');
+        } catch (e, st) {
+          log.warning(
+            '$LabelExchangeOrdersUsecase failed to label exchange order',
+            error: e.runtimeType,
+            trace: st,
+          );
         }
       }
 
@@ -103,8 +107,12 @@ class LabelExchangeOrdersUsecase {
       log.fine(
         '$LabelExchangeOrdersUsecase stored ${labels.length} exchange labels',
       );
-    } catch (e) {
-      log.severe(error: e, trace: StackTrace.current);
+    } catch (e, st) {
+      log.severe(
+        message: 'Failed to label exchange orders',
+        error: e,
+        trace: st,
+      );
     }
   }
 }

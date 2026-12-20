@@ -60,14 +60,14 @@ class RevokeSpWalletUsecase {
       if (await _configRepository.delete() case Err(:final failure)) {
         log.warning(
           'RevokeSpWalletUsecase: config delete failed, proceeding: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
 
       _repository.notifySetupChanged();
       return const Ok(null);
     } catch (e) {
-      return Err(SilentUnexpected('SP revoke failed: $e'));
+      return Err(SilentUnexpected('SP revoke failed: ${e.runtimeType}'));
     } finally {
       _repository.endTeardown();
     }
@@ -97,7 +97,7 @@ class RevokeSpWalletUsecase {
       if (await _repository.dispose() case Err(:final failure)) {
         log.warning(
           'RevokeSpWalletUsecase: dispose failed, proceeding: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
     }

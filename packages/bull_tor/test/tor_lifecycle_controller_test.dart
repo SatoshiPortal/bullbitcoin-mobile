@@ -48,10 +48,41 @@ void main() {
 
     expect(repository.dormancyChanges, isEmpty);
   });
+
+  testWidgets('dormancy failure logs only the error type, not raw text', (
+    tester,
+  ) async {
+    final warnings = <String>[];
+    final repository = _FakeTorRepository(
+      onSetDormant: () =>
+          throw StateError('bridge 1.2.3.4:443 secret-proxy-detail'),
+    );
+    final controller = TorLifecycleController(
+      SetTorDormantUsecase(repository),
+      TorLogger(
+        warningCallback: (message, {error, trace}) => warnings.add('$message'),
+      ),
+    );
+    addTearDown(controller.dispose);
+    controller.start();
+    await tester.pump();
+    warnings.clear();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+
+    expect(warnings, hasLength(1));
+    expect(warnings.single, contains('StateError'));
+    expect(warnings.single, isNot(contains('bridge 1.2.3.4:443')));
+    expect(warnings.single, isNot(contains('secret-proxy-detail')));
+  });
 }
 
 final class _FakeTorRepository implements TorRepository {
+  final void Function()? onSetDormant;
   final List<bool> dormancyChanges = [];
+
+  _FakeTorRepository({this.onSetDormant});
 
   @override
   TorConnectionState get current => const TorUninitialized();
@@ -78,6 +109,7 @@ final class _FakeTorRepository implements TorRepository {
 
   @override
   Future<void> setDormant(bool dormant) async {
+    onSetDormant?.call();
     dormancyChanges.add(dormant);
   }
 

@@ -1,5 +1,4 @@
 {
-  "retry": "学历",
   "doneButton": "Done",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "绝对费用",
@@ -12,7 +11,6 @@
   "sendEstimatedDelivery10Minutes": "10分钟",
   "sendEstimatedDelivery10to30Minutes": "10-30分钟",
   "sendEstimatedDeliveryHours": "小时",
-  "sendEstimatedDeliveryHoursToDays": "每天",
   "sendFastFee": "快速",
   "sendRelativeFees": "相关费用",
   "sendSats": "ats",
@@ -22,6 +20,5 @@
   "electrumDescription": "来自你的 Electrum 服务器的费用估算。",
   "mempoolDescription": "来自你的 Mempool 服务器的实时费率 (钱包 › 服务器).",
   "feeSourceCaption": "仅用于比特币。Liquid 费用固定；Regtest 始终使用 Electrum。",
-  "mempoolDefault": "默认",
   "settingsTitle": "费用估算来源"
 }

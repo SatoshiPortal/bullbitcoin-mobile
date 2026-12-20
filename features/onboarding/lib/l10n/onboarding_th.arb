@@ -4,10 +4,6 @@
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "onboardingRecover": "การกู้คืน",
   "@onboardingRecover": {
     "description": "Button label for recovering a wallet in onboarding"
@@ -31,7 +27,6 @@
   "walletSetupErrorTryAgain": "เกิดข้อผิดพลาดในการตั้งค่ากระเป๋าสตางค์ของคุณ กรุณาลองใหม่อีกครั้ง",
   "onboardingBackupVerificationError": "กระเป๋าสตางค์ของคุณได้รับการกู้คืนแล้ว แต่ไม่สามารถยืนยันข้อมูลสำรองให้เสร็จสมบูรณ์ได้ กรุณาลองใหม่อีกครั้ง",
   "electrumMainnet": "สงวนลิขสิทธิ์",
-  "electrumTestnet": "การทดสอบ",
   "networkFeatureUnavailable": "ฟีเจอร์นี้ไม่พร้อมใช้งานบนเครือข่ายที่เลือก",
   "receiveLiquid": "ของเหลว",
   "walletDeletionErrorWalletNotFound": "กระเป๋าเงินที่คุณพยายามที่จะลบ.",

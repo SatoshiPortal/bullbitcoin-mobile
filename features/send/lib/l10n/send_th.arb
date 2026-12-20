@@ -31,10 +31,6 @@
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
   },
-  "broadcastSignedTxPushTxButton": "กด",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "replaceByFeeScreenTitle": "แทนที่ค่าธรรมเนียม",
   "@replaceByFeeScreenTitle": {
     "description": "Screen title for replace by fee feature"
@@ -184,10 +180,6 @@
       }
     }
   },
-  "sendRecipientAddress": "ที่อยู่อีเมล",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendErrorInvalidAddressOrInvoice": "บัญชี Bitcoin ชําระเงินหรือใบแจ้งหนี้",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
@@ -205,19 +197,11 @@
   "@sendSwapRefundInProgress": {
     "description": "Title when swap failed and refund is processing"
   },
-  "sendInsufficientBalance": "สมดุล",
-  "@sendInsufficientBalance": {
-    "description": "Error message when the wallet has insufficient balance to send"
-  },
   "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "sendSwapInitiated": "การยกเลิก",
-  "@sendSwapInitiated": {
-    "description": "Title when chain swap begins"
-  },
-  "transactionNoteAddTitle": "บันทึก",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
@@ -308,17 +292,9 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
-  },
-  "sendBroadcastTransaction": "การทําธุรกรรม",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
   },
   "sendTransactionSignedLedger": "การทําธุรกรรมที่ประสบความสําเร็จกับ Ledger",
   "@sendTransactionSignedLedger": {
@@ -340,7 +316,7 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
+  "sendSlowPaymentWarningDescription": "การสวอป Bitcoin จะใช้เวลายืนยัน.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
@@ -355,10 +331,6 @@
   "sendAdvancedSettings": "การตั้งค่าขั้นสูง",
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
-  },
-  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
-  "@exchangeDcaAddressLabelBitcoin": {
-    "description": "Label for Bitcoin address in DCA settings"
   },
   "cancel": "ยกเลิก",
   "@cancel": {
@@ -396,10 +368,6 @@
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "sendInvoicePaid": "พิธีการศุลกากร",
-  "@sendInvoicePaid": {
-    "description": "Title when Lightning invoice payment succeeds"
-  },
   "sendSignWithLedger": "ลงชื่อเข้าใช้",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
@@ -411,10 +379,6 @@
   "sendErrorAmountBelowSwapLimits": "ปริมาณด้านล่าง",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
-  },
-  "sendCoinControl": "บันทึก",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "transactionNetworkLiquid": "ของเหลว",
   "@transactionNetworkLiquid": {

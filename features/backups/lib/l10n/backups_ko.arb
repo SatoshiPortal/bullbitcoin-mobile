@@ -16,10 +16,6 @@
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
   },
-  "testBackupTapWordsInOrder": "복구 단어를 탭\n견적 요청",
-  "@testBackupTapWordsInOrder": {
-    "description": "Instruction header for word selection quiz"
-  },
   "testBackupDefaultWallets": "기본 지갑",
   "@testBackupDefaultWallets": {
     "description": "Label shown when testing the default wallets"
@@ -43,10 +39,6 @@
   "backupSettingsTested": "시험하는",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
-  },
-  "backupSettingsLabelsButton": "회사 소개",
-  "@backupSettingsLabelsButton": {
-    "description": "Button text to manage transaction labels"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Bitcoin Seed 단어를 숨기고 보존하기 위해 자신의 운영 보안 기능을 확신합니다.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
@@ -80,10 +72,6 @@
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
   },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "backupWalletHowToDecideBackupEncryptedRecommendation": "암호화된 vault: ",
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
     "description": "Bold label for encrypted vault recommendation"
@@ -92,10 +80,6 @@
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "closeDialogButton": "뚱 베어",
-  "@closeDialogButton": {
-    "description": "Button to close the value display modal dialog"
-  },
   "backupWalletPhysicalBackupDescription": "종이 조각에 12 단어를 쓰기. 그들을 안전하게 유지하고 그들을 잃지 않도록하십시오.",
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
@@ -103,10 +87,6 @@
   "passphraseLabel": "패스phrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
-  },
-  "testBackupNext": "이름 *",
-  "@testBackupNext": {
-    "description": "Button to proceed to verification quiz"
   },
   "testBackupScreenshot": "스크린 샷",
   "@testBackupScreenshot": {
@@ -123,10 +103,6 @@
   "backupWalletHowToDecide": "결정하는 방법?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
-  },
-  "testBackupConfirm": "제품정보",
-  "@testBackupConfirm": {
-    "description": "Button text to confirm wallet selection"
   },
   "testBackupLastBackupTest": "마지막 백업 테스트: {timestamp}",
   "@testBackupLastBackupTest": {
@@ -165,10 +141,6 @@
   "backupSettingsViewVaultKey": "금고 키",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
-  },
-  "testBackupSuccessButton": "뚱 베어",
-  "@testBackupSuccessButton": {
-    "description": "Button to dismiss success screen"
   },
   "testBackupStoreItSafe": "안전한 곳에 저장하십시오.",
   "@testBackupStoreItSafe": {

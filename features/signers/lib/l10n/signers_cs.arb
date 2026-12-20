@@ -181,10 +181,6 @@
   "@bitboxErrorOperationCancelled": {
     "description": "Error when BitBox operation is cancelled"
   },
-  "jadeInstructionsTitle": "Blokstream Jade PSBT Čeština",
-  "@jadeInstructionsTitle": {
-    "description": "Title for Jade signing instructions modal"
-  },
   "psbtFlowReviewTransaction": "Jakmile je transakce importována ve vašem {device}, zkontrolujte cílovou adresu a částku.",
   "@psbtFlowReviewTransaction": {
     "description": "Instruction to review transaction details on device",
@@ -249,10 +245,6 @@
   "bitboxActionImportWalletTitle": "Import BitBox Peněženka",
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
-  },
-  "psbtFlowInstructions": "Čeština",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
   },
   "bitboxScreenTroubleshootingStep1": "Ujistěte se, že máte nejnovější firmware nainstalovaný na BitBoxu.",
   "@bitboxScreenTroubleshootingStep1": {
@@ -466,10 +458,6 @@
   "ledgerSuccessVerifyDescription": "Adresa byla ověřena na vašem zařízení Ledger.",
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
-  },
-  "psbtFlowSignTransaction": "Přihlášení",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
   },
   "ledgerConnectingMessage": "Připojení k {deviceName}",
   "@ledgerConnectingMessage": {

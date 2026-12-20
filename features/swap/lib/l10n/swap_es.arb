@@ -169,7 +169,6 @@
   "swapReverseDirectionTooltip": "Invertir el sentido",
   "swapSubtractFeesLabel": "Restar comisiones de la cantidad",
   "swapToLabel": "A",
-  "swapTotalFees": "Comisiones totales ",
   "swapTransferCompletedMessage": "¡Vaya, esperó! El intercambio se ha completado exitosamente.",
   "swapTransferCompletedTitle": "Intercambio completado",
   "swapTransferPendingMessage": "El intercambio está en proceso. Las transacciones de Bitcoin pueden tardar en confirmarse. Puede volver al inicio y esperar.",

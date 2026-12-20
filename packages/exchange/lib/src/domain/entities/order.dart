@@ -658,15 +658,6 @@ sealed class Order with _$Order {
     return (amount, currency);
   }
 
-  double absoluteUnbatchedBuyOnchainFees() {
-    if (this is BuyOrder) {
-      return (this as BuyOrder).unbatchedBuyOnchainFees != null
-          ? (this as BuyOrder).unbatchedBuyOnchainFees! * 140.0
-          : 0;
-    }
-    return 0;
-  }
-
   String? get transactionId {
     switch (this) {
       case final BuyOrder buyOrder:

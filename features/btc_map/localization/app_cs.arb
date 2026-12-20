@@ -1,14 +1,9 @@
 {
-  "retry": "Hledat",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
   "merchantMapAccepts": "Přijímá",
-  "merchantMapAddress": "Čeština",
   "merchantMapCategoryAll": "Vše",
   "merchantMapCategoryAtms": "Bankomaty",
   "merchantMapCategoryBeauty": "Krása",
@@ -31,7 +26,6 @@
   "merchantMapPaymentLightning": "Lightning",
   "merchantMapPaymentLightningContactless": "Lightning bezkontaktně",
   "merchantMapPaymentOnchain": "On-chain",
-  "merchantMapPhone": "Čeština",
   "merchantMapRequiredApp": "Platba zde vyžaduje další aplikaci",
   "merchantMapResultsCount": "Výsledky: {count}",
   "merchantMapSearchClear": "Vymazat hledání",

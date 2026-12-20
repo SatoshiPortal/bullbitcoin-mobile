@@ -1,23 +1,17 @@
 {
   "receiveTitle": "Отримати",
-  "receiveBitcoin": "Bitcoin у USD",
   "receiveLightning": "Освітлення",
   "receiveLiquid": "Рідина",
   "receiveAddress": "Отримати адресу",
   "receiveTotalFee": "Всього Фе",
-  "receiveNetworkFee": "Партнерство",
   "receiveNewAddress": "Нова адреса",
   "receiveFeeExplanation": "Цей збір буде відхилений від суми, відправленого",
-  "receiveSendNetworkFee": "Закупи хостинг »",
-  "receiveServerNetworkFees": "Статус на сервери",
   "receiveTransferFee": "Комісія обміну",
   "receiveVerifyAddressError": "Неможливо перевірити адресу: Гаманець або адресна інформація",
   "receiveVerifyAddressLedger": "Перевірити адресу на Ledger",
   "transactionNetworkLightning": "Освітлення",
-  "transactionNetworkBitcoin": "Bitcoin у USD",
   "transactionNetworkLiquid": "Рідина",
   "receiveContinue": "Продовжити",
-  "globalDefaultBitcoinWalletLabel": "Bitcoin у USD",
   "globalDefaultLiquidWalletLabel": "Миттєві платежі",
   "receiveInvoice": "Блискавка Invoice",
   "appStartupErrorMessage": "Не вдалося запустити застосунок. Спробуйте повністю його закрити та перезапустити. Якщо помилка повторюється, зверніться до підтримки та поділіться логами.",
@@ -31,7 +25,6 @@
       }
     }
   },
-  "copyDialogButton": "Партнерство",
   "closeDialogButton": "Закрити",
   "payNetworkError": "Мережеві помилки. Будь ласка, спробуйте",
   "amountLabel": "Сума",
@@ -43,10 +36,6 @@
         "type": "String"
       }
     }
-  },
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "viewerTapToCopy": "Натисніть для копіювання",
   "invoiceViewerTitle": "Рахунок",

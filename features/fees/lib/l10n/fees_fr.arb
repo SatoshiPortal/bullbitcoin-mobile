@@ -26,6 +26,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Sélectionnez les frais de réseau",
   "sendSubSatVbyteWarning": "Les transactions à moins de 1 sat/vo peuvent prendre plus de temps à se confirmer et ne pas se propager à tous les nœuds.",
-  "feeSourceCaption": "Uniquement pour Bitcoin. Les frais Liquid sont fixes ; Regtest utilise toujours Electrum.",
-  "mempoolDefault": "Par défaut"
+  "feeSourceCaption": "Uniquement pour Bitcoin. Les frais Liquid sont fixes ; Regtest utilise toujours Electrum."
 }

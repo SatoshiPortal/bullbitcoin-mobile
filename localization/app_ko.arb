@@ -15,17 +15,9 @@
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
   },
-  "transactionNoteHint": "* 이름",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "coreSwapsChainCanCoop": "스왑이 곧 완료됩니다.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "addressViewNoAddressesFound": "자주 묻는 질문",
-  "@addressViewNoAddressesFound": {
-    "description": "Empty state message when no addresses are available"
   },
   "replaceByFeeErrorNoFeeRateSelected": "요금 선택",
   "@replaceByFeeErrorNoFeeRateSelected": {
@@ -59,10 +51,6 @@
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
   },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
   "sendBroadcastingTransaction": "거래 방송.",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
@@ -80,17 +68,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "save": "제품 정보",
-  "@save": {
-    "description": "Generic save button label"
-  },
   "transactionStatusSwapExpired": "Swap 만료",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
-  },
-  "swapAmountPlaceholder": "0 댓글",
-  "@swapAmountPlaceholder": {
-    "description": "Placeholder for amount input fields"
   },
   "testBackupWriteDownPhrase": "복구 구문을 작성\n정확한 순서에서",
   "@testBackupWriteDownPhrase": {
@@ -107,10 +87,6 @@
   "sendShowPsbt": "PSBT 소개",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "receiveAddress": "자주 묻는 질문",
-  "@receiveAddress": {
-    "description": "Label for generated address"
   },
   "testBackupDigitalCopy": "디지털 복사",
   "@testBackupDigitalCopy": {
@@ -184,10 +160,6 @@
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
   },
-  "testBackupTapWordsInOrder": "복구 단어를 탭\n견적 요청",
-  "@testBackupTapWordsInOrder": {
-    "description": "Instruction header for word selection quiz"
-  },
   "transactionSwapDescLnSendExpired": "이 스왑이 만료되었습니다. 귀하의 자금은 지갑에 자동으로 반환됩니다.",
   "@transactionSwapDescLnSendExpired": {
     "description": "Description for expired Lightning send swap"
@@ -224,10 +196,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "okButton": "이름 *",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
-  },
   "exchangeAccountInfoLoadErrorMessage": "계정 정보를로드 할 수 없음",
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
@@ -235,14 +203,6 @@
   "swapTitle": "내부 스왑",
   "@swapTitle": {
     "description": "AppBar title for swap/internal transfer screen"
-  },
-  "receiveNote": "* 이름",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
-  "logSettingsLogsTitle": "제품정보",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
   },
   "sendErrorLiquidWalletRequired": "액체 지갑은 교환을 번개하기 위해 액체를 사용해야합니다",
   "@sendErrorLiquidWalletRequired": {
@@ -305,14 +265,6 @@
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
   },
-  "broadcastSignedTxCameraButton": "관련 기사",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "importWalletImportMnemonic": "수입 Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "다음 Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -320,10 +272,6 @@
   "receivePaymentReceived": "지불받은!",
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
-  },
-  "broadcastSignedTxDoneButton": "한국어",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
   },
   "broadcastSignedTxPasteHint": "PSBT 또는 거래 HEX를 붙여",
   "@broadcastSignedTxPasteHint": {
@@ -430,17 +378,9 @@
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
   },
-  "sendInsufficientBalance": "충분한 균형",
-  "@sendInsufficientBalance": {
-    "description": "Error message when the wallet has insufficient balance to send"
-  },
   "sendNetworkFees": "네트워크 수수료",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "confirmButton": "제품정보",
-  "@confirmButton": {
-    "description": "Button label to confirm action"
   },
   "transactionSwapInfoClaimableTransfer": "스왑은 몇 초 안에 자동으로 완료됩니다. 완료되지 않으면 \"스왑 수령 재시도\" 버튼을 눌러 수동으로 수령을 시도할 수 있습니다.",
   "@transactionSwapInfoClaimableTransfer": {
@@ -466,14 +406,6 @@
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"
   },
-  "transactionNoteAddTitle": "더 보기",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
-  "coreScreensAmountLabel": "계정 정보",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "receiveSwapId": "스왑 ID",
   "@receiveSwapId": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -489,10 +421,6 @@
   "sendHighFeeWarning": "높은 수수료 경고",
   "@sendHighFeeWarning": {
     "description": "Warning title for high transaction fees"
-  },
-  "walletButtonSend": "지원하다",
-  "@walletButtonSend": {
-    "description": "Button label to send funds"
   },
   "selectAmountTitle": "선택 금액",
   "@selectAmountTitle": {
@@ -530,21 +458,9 @@
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
   },
-  "backupSettingsLabelsButton": "회사 소개",
-  "@backupSettingsLabelsButton": {
-    "description": "Button text to manage transaction labels"
-  },
   "transactionSwapDescChainExpired": "이 스왑은 만료되었습니다. 자금은 자동으로 지갑에 반환됩니다.",
   "@transactionSwapDescChainExpired": {
     "description": "Description for expired chain swap"
-  },
-  "sendDone": "한국어",
-  "@sendDone": {
-    "description": "Button label for completing the send flow"
-  },
-  "coreScreensSendAmountLabel": "결제하기",
-  "@coreScreensSendAmountLabel": {
-    "description": "Label for send amount field"
   },
   "exchangeDcaAddressLabelLiquid": "액체 주소",
   "@exchangeDcaAddressLabelLiquid": {
@@ -569,10 +485,6 @@
   "sellUpdatingRate": "교환 비율 ...",
   "@sellUpdatingRate": {
     "description": "Loading message while fetching new rate"
-  },
-  "bip85Hex": "뚱 베어",
-  "@bip85Hex": {
-    "description": "Label for hex type entropy"
   },
   "receiveVerifyAddressError": "주소 확인 가능: 지갑 또는 주소 정보",
   "@receiveVerifyAddressError": {
@@ -635,10 +547,6 @@
   "@transactionSwapDoNotUninstall": {
     "description": "Warning message to not uninstall app during swap"
   },
-  "copyDialogButton": "관련 기사",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "swapConfirmTransferTitle": "스왑 확인",
   "@swapConfirmTransferTitle": {
     "description": "AppBar title on the confirmation page"
@@ -662,14 +570,6 @@
   "swapValidationSelectToWallet": "스왑할 대상 지갑을 선택해 주세요",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
-  },
-  "coreScreensConfirmButton": "제품정보",
-  "@coreScreensConfirmButton": {
-    "description": "Text for confirm button"
-  },
-  "coreSwapsStatusPending": "관련 기사",
-  "@coreSwapsStatusPending": {
-    "description": "Display name for pending swap status"
   },
   "autoswapTriggerAtBalanceInfoText": "Autoswap은 잔액이 최대 잔액 위에 올라갈 때 트리거됩니다.",
   "@autoswapTriggerAtBalanceInfoText": {
@@ -704,10 +604,6 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "bip85ExperimentalWarning": "회사 소개\n수동으로 derivation 경로 백업",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
   "addressViewBalance": "(주)",
   "@addressViewBalance": {
     "description": "Label for address balance"
@@ -728,10 +624,6 @@
   "@sendSelectNetworkFee": {
     "description": "Label for selecting the network fee in the send flow"
   },
-  "replaceByFeeScreenTitle": "결제 방법",
-  "@replaceByFeeScreenTitle": {
-    "description": "Screen title for replace by fee feature"
-  },
   "sendType": "유형: ",
   "@sendType": {
     "description": "Label prefix for transaction type field"
@@ -744,10 +636,6 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "settingsCurrencyTitle": "·",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
   "transactionSwapDescChainClaimable": "락업 트랜잭션이 확인되었습니다. 스왑을 완료하기 위해 자금을 수령하는 중입니다.",
   "@transactionSwapDescChainClaimable": {
     "description": "Description for claimable chain swap"
@@ -755,10 +643,6 @@
   "sendSwapDetails": "Swap 세부사항",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
-  },
-  "sendSats": "뚱 베어",
-  "@sendSats": {
-    "description": "Unit label for satoshis"
   },
   "transactionSwapDescChainRefundable": "스왑이 환불됩니다. 자금은 자동으로 지갑에 반환됩니다.",
   "@transactionSwapDescChainRefundable": {
@@ -788,14 +672,6 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "coreScreensReceiveAmountLabel": "결제하기",
-  "@coreScreensReceiveAmountLabel": {
-    "description": "Label for receive amount field"
-  },
-  "delete": "기타 제품",
-  "@delete": {
-    "description": "Generic delete button label"
-  },
   "autoswapInfoRemindLater": "나중에 다시",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -819,10 +695,6 @@
   "walletDeletionErrorWalletNotFound": "삭제하려고 하는 지갑은 존재하지 않습니다.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
-  },
-  "settingsLanguageTitle": "* 이름",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
   },
   "electrumTestnet": "테스트넷",
   "@electrumTestnet": {
@@ -881,10 +753,6 @@
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
   },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "swapExternalAddressHint": "외부 지갑 주소를 입력하십시오",
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
@@ -913,21 +781,9 @@
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
   },
-  "addressViewAddressesTitle": "이름 *",
-  "@addressViewAddressesTitle": {
-    "description": "Title for the addresses section in wallet options"
-  },
   "coreSwapsChainPending": "스왑이 아직 초기화되지 않았습니다.",
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
-  },
-  "receiveCopyAddress": "본문 바로가기",
-  "@receiveCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "receiveSave": "제품 정보",
-  "@receiveSave": {
-    "description": "Button label for saving receive details"
   },
   "autoswapInfoTitle": "Autoswap은 활성",
   "@autoswapInfoTitle": {
@@ -964,10 +820,6 @@
   "receiveTotalFee": "총 비용",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
-  },
-  "closeDialogButton": "뚱 베어",
-  "@closeDialogButton": {
-    "description": "Button to close the value display modal dialog"
   },
   "transactionSwapInfoRefundableTransfer": "이 스왑은 몇 초 안에 자동으로 환불됩니다. 환불되지 않으면 \"스왑 환불 재시도\" 버튼을 눌러 수동으로 환불을 시도할 수 있습니다.",
   "@transactionSwapInfoRefundableTransfer": {
@@ -1017,10 +869,6 @@
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
   },
-  "testBackupNext": "이름 *",
-  "@testBackupNext": {
-    "description": "Button to proceed to verification quiz"
-  },
   "coreSwapsLnSendCompletedRefunded": "교환은 환불되었습니다.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
@@ -1053,10 +901,6 @@
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
   },
-  "receiveLiquid": "제품정보",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
-  },
   "sendTransactionSignedLedger": "Transaction은 Ledger와 성공적으로 서명했습니다",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
@@ -1077,10 +921,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "addressCardUsedLabel": "제품 정보",
-  "@addressCardUsedLabel": {
-    "description": "Label indicating an address has been used"
-  },
   "electrumMainnet": "메인넷",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -1092,10 +932,6 @@
   "receiveTransferFee": "스왑 수수료",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
-  },
-  "exchangeAuthLoginFailedOkButton": "이름 *",
-  "@exchangeAuthLoginFailedOkButton": {
-    "description": "OK button label in the login failed dialog"
   },
   "autoswapEnable": "자동 스왑 사용",
   "@autoswapEnable": {
@@ -1148,10 +984,6 @@
   "appStartupErrorTitle": "시작 오류",
   "@appStartupErrorTitle": {
     "description": "Title shown when the app fails to start up properly"
-  },
-  "sendTitle": "지원하다",
-  "@sendTitle": {
-    "description": "Title for the send screen"
   },
   "allSeedViewDeleteWarningTitle": "여행 정보!",
   "@allSeedViewDeleteWarningTitle": {
@@ -1221,10 +1053,6 @@
       }
     }
   },
-  "receiveTitle": "이름 *",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
   "transactionSwapInfoRefundableSwap": "이 스왑은 몇 초 안에 자동으로 환불됩니다. \"Retry Swap Refund\"버튼을 클릭하여 수동 환불을 시도 할 수 있습니다.",
   "@transactionSwapInfoRefundableSwap": {
     "description": "Additional info for refundable swaps"
@@ -1249,17 +1077,9 @@
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "addressCardUnusedLabel": "한국어",
-  "@addressCardUnusedLabel": {
-    "description": "Label indicating an address has not been used"
-  },
   "backupWalletHowToDecide": "결정하는 방법?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
-  },
-  "receiveLightning": "연락처",
-  "@receiveLightning": {
-    "description": "Label for receiving Bitcoin via Lightning Network"
   },
   "swapProgressPending": "스왑 대기 중",
   "@swapProgressPending": {
@@ -1273,25 +1093,13 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "cancel": "이름 *",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "walletDetailsWalletFingerprintLabel": "지갑 지문",
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "transactionStatusPending": "관련 기사",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "settingsTermsOfServiceTitle": "이용 약관",
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
-  },
-  "testBackupConfirm": "제품정보",
-  "@testBackupConfirm": {
-    "description": "Button text to confirm wallet selection"
   },
   "exchangeSettingsSecuritySettingsTitle": "보안 설정",
   "@exchangeSettingsSecuritySettingsTitle": {
@@ -1313,10 +1121,6 @@
   "transactionListYesterday": "1 년 전",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
-  },
-  "walletButtonReceive": "이름 *",
-  "@walletButtonReceive": {
-    "description": "Button label to receive funds"
   },
   "sendPaymentProcessing": "결제는 처리됩니다. 1 분까지 걸릴 수 있습니다",
   "@sendPaymentProcessing": {
@@ -1346,10 +1150,6 @@
   "@sellExchangeRate": {
     "description": "Label for exchange rate"
   },
-  "transactionListToday": "으로",
-  "@transactionListToday": {
-    "description": "Date label for today's transactions"
-  },
   "autoswapWarningDescription": "Autoswap은 실수로 장기 저장을 위해 안전하지 않은 Instant Payment Wallet에서 너무 많은 돈을 유지하지 않습니다.",
   "@autoswapWarningDescription": {
     "description": "Description text at the top of the autoswap warning bottom sheet"
@@ -1366,10 +1166,6 @@
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "amountLabel": "계정 정보",
-  "@amountLabel": {
-    "description": "Label for transaction amount display"
-  },
   "swapProgressCompletedMessage": "와, 기다리셨군요! 스왑이 성공적으로 완료되었습니다.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
@@ -1378,21 +1174,9 @@
   "@swapInternalTransferTitle": {
     "description": "AppBar title on the amount entry page"
   },
-  "navigationTabExchange": "계정 만들기",
-  "@navigationTabExchange": {
-    "description": "Label for the Exchange tab in bottom navigation"
-  },
   "autoswapRecipientWalletPlaceholder": "Bitcoin 지갑 선택",
   "@autoswapRecipientWalletPlaceholder": {
     "description": "Dropdown placeholder text when no wallet is selected"
-  },
-  "sendCustomFee": "회사 소개",
-  "@sendCustomFee": {
-    "description": "Label for setting a custom transaction fee"
-  },
-  "sendAmount": "계정 정보",
-  "@sendAmount": {
-    "description": "Label for the transaction amount"
   },
   "autoswapMinimumThresholdErrorSats": "최소 잔량 임계 값은 {amount} sats",
   "@autoswapMinimumThresholdErrorSats": {
@@ -1422,10 +1206,6 @@
   "sendConfirmSwap": "Swap을 확인",
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
-  },
-  "sendSending": "제품정보",
-  "@sendSending": {
-    "description": "Title shown while transaction is being sent"
   },
   "sendErrorConfirmationFailed": "확인 실패",
   "@sendErrorConfirmationFailed": {
@@ -1554,18 +1334,6 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "Vault 보기 이름 *",
-  "@backupSettingsViewVaultKey": {
-    "description": "Button text to view vault decryption key"
-  },
-  "testBackupSuccessButton": "뚱 베어",
-  "@testBackupSuccessButton": {
-    "description": "Button to dismiss success screen"
-  },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
   "coreSwapsLnReceivePending": "스왑은 아직 초기화되지 않습니다.",
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
@@ -1599,10 +1367,6 @@
       }
     }
   },
-  "addressViewReceiveType": "이름 *",
-  "@addressViewReceiveType": {
-    "description": "Address type label for external/receive addresses"
-  },
   "swapDoNotUninstallWarning": "스왑이 완료될 때까지 앱을 삭제하지 마세요!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
@@ -1623,10 +1387,6 @@
         "type": "String"
       }
     }
-  },
-  "coreSwapsLnReceiveExpired": "구매하기.",
-  "@coreSwapsLnReceiveExpired": {
-    "description": "Status message for expired Lightning receive swap"
   },
   "coreScreensSendNetworkFeeLabel": "네트워크 수수료",
   "@coreScreensSendNetworkFeeLabel": {
@@ -1672,21 +1432,9 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
-  "coreSwapsStatusCompleted": "지원하다",
-  "@coreSwapsStatusCompleted": {
-    "description": "Display name for completed swap status"
-  },
   "swapProgressTitle": "내부 스왑",
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
-  },
-  "coreWalletTransactionStatusConfirmed": "이름 *",
-  "@coreWalletTransactionStatusConfirmed": {
-    "description": "Display name for confirmed wallet transaction status"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "당신은 확실하지 않고 당신은 백업 보안 관행에 대해 더 많은 시간을 필요로.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {
@@ -1740,10 +1488,6 @@
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
   },
-  "autoswapSaveButton": "제품 정보",
-  "@autoswapSaveButton": {
-    "description": "Save button label at bottom of settings sheet"
-  },
   "swapErrorAmountAboveMaximum": "금액은 최대 스왑 금액을 초과합니다: {max} sats",
   "@swapErrorAmountAboveMaximum": {
     "description": "Error shown when amount is above maximum",
@@ -1752,10 +1496,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "총 요금 ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "계속하기",
   "@receiveContinue": {
@@ -1796,14 +1536,6 @@
   "toLabel": "으로",
   "@toLabel": {
     "description": "Label for destination address in transaction details"
-  },
-  "sendConfirm": "제품정보",
-  "@sendConfirm": {
-    "description": "Button label for confirming a send transaction"
-  },
-  "sendSuccessfullySent": "성공 사례",
-  "@sendSuccessfullySent": {
-    "description": "Title for successful send completion"
   },
   "sendSwapAmount": "스왑 금액",
   "@sendSwapAmount": {
@@ -1850,10 +1582,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "exchangeDcaAddressLabelLightning": "연락처",
-  "@exchangeDcaAddressLabelLightning": {
-    "description": "Label for Lightning address in DCA settings"
-  },
   "transactionSwapDescLnReceiveClaimable": "On-chain 거래가 확인되었습니다. 우리는 지금 당신의 스왑을 완료하기 위해 자금 주장.",
   "@transactionSwapDescLnReceiveClaimable": {
     "description": "Description for claimable Lightning receive swap"
@@ -1865,10 +1593,6 @@
   "broadcastSignedTxBroadcastError": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
   "broadcastSignedTxErrorInvalidPushTx": "이 태그에서 거래를 읽을 수 없습니다. 다시 스캔해 주세요.",
-  "swapAmountLabel": "계정 정보",
-  "@swapAmountLabel": {
-    "description": "Label for amount input section"
-  },
   "replaceByFeeFeeRateDisplay": "수수료율: {feeRate} sat/vbyte",
   "@replaceByFeeFeeRateDisplay": {
     "description": "Display text showing the fee rate",
@@ -1910,10 +1634,6 @@
   "swapProgressRefunded": "스왑 환불됨",
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
-  },
-  "autoswapRecipientWalletRequired": "* 이름",
-  "@autoswapRecipientWalletRequired": {
-    "description": "Required field indicator asterisk"
   },
   "appInitErrorTitle": "앱 시작 실패",
   "@appInitErrorTitle": {

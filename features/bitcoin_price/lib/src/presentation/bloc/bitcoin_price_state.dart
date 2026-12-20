@@ -47,20 +47,6 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
     return '${_fiatFormatting(fiat.toStringAsFixed(2))} $code';
   }
 
-  String? displayBTCAmount(int satsAmount, BitcoinUnit unit) {
-    if (unit == BitcoinUnit.btc) {
-      final btcAmount = ConvertAmount.satsToBtc(satsAmount).toStringAsFixed(8);
-      return '${_removeTrailingBTCZeros(btcAmount)} BTC';
-    } else {
-      return '${_displaySatsAmount(satsAmount)} sats';
-    }
-  }
-
-  String _displaySatsAmount(int satsAmount) {
-    final currency = NumberFormat('#,##0', 'en_US');
-    return currency.format(satsAmount);
-  }
-
   String _fiatFormatting(String fiatAmount) {
     final currency = NumberFormat('#,##0.00', 'en_US');
     return _removeTrailingFiatZeros(currency.format(double.parse(fiatAmount)));
@@ -69,18 +55,6 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
   String _removeTrailingFiatZeros(String value) {
     if (value.endsWith('.00')) {
       return value.replaceAll('.00', '');
-    }
-    return value;
-  }
-
-  String _removeTrailingBTCZeros(String value) {
-    if (value.endsWith('.00')) {
-      return value.replaceAll('.00', '');
-    }
-    if (value.contains('.')) {
-      return value
-          .replaceAll(RegExp(r'0*$'), '')
-          .replaceAll(RegExp(r'\.$'), '');
     }
     return value;
   }

@@ -186,10 +186,6 @@
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
   },
-  "coreScreensSendAmountLabel": "ราคา",
-  "@coreScreensSendAmountLabel": {
-    "description": "Label for send amount field"
-  },
   "coreScreensSendNetworkFeeLabel": "ค่าธรรมเนียมเครือข่าย",
   "@coreScreensSendNetworkFeeLabel": {
     "description": "Label for send network fee field"
@@ -342,10 +338,6 @@
   "swapToLabel": "ไปที่",
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
-  },
-  "swapTotalFees": "ค่าธรรมเนียม ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "swapTransferCompletedMessage": "ว้าว คุณรอจนเสร็จ! Swap เสร็จสมบูรณ์เรียบร้อยแล้ว",
   "@swapTransferCompletedMessage": {

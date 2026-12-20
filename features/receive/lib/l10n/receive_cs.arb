@@ -23,10 +23,6 @@
   "@receiveSendNetworkFee": {
     "description": "Label for the network fee on the sending network in a swap transaction"
   },
-  "okButton": "ČEŠTINA",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
-  },
   "swapTransferTitle": "Swap",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
@@ -56,25 +52,9 @@
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
   },
-  "copyDialogButton": "Čeština",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
-  "retry": "Hledat",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
-  },
   "receiveTotalFee": "Celkový poplatek",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
-  },
-  "receiveLiquid": "Čeština",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
   },
   "receiveTransferFee": "Poplatek za swap",
   "@receiveTransferFee": {
@@ -88,17 +68,9 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveTitle": "Čeština",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
-  },
   "receiveLightning": "Blesk",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
-  },
-  "receiveBitcoin": "Čeština",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Ověřit adresu na Ledger",
   "@receiveVerifyAddressLedger": {
@@ -115,10 +87,6 @@
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
   },
   "swapErrorAmountAboveMaximum": "Množství překračuje maximální vyměnitelnou částku: {max} sedí",
   "@swapErrorAmountAboveMaximum": {

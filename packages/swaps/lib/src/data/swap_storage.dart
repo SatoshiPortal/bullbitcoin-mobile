@@ -217,39 +217,6 @@ class SwapStorage {
     return controller.stream;
   }
 
-  Future<LnReceiveSwapModel?> fetchLnReceiveSwapModel(
-    Network network,
-    String swapId,
-  ) async {
-    final swap = await fetch(network, swapId);
-    return switch (swap) {
-      LnReceiveSwapModel() => swap,
-      _ => null,
-    };
-  }
-
-  Future<LnSendSwapModel?> fetchLnSendSwapModel(
-    Network network,
-    String swapId,
-  ) async {
-    final swap = await fetch(network, swapId);
-    return switch (swap) {
-      LnSendSwapModel() => swap,
-      _ => null,
-    };
-  }
-
-  Future<ChainSwapModel?> fetchChainSwapModel(
-    Network network,
-    String swapId,
-  ) async {
-    final swap = await fetch(network, swapId);
-    return switch (swap) {
-      ChainSwapModel() => swap,
-      _ => null,
-    };
-  }
-
   Future<List<SwapModel>> fetchAll({
     String? walletId,
     required Set<Network> networks,

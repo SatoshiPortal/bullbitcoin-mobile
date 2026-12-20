@@ -427,14 +427,6 @@
   "@silentAddressTypeSilentPayment": {
     "description": "Silent Payments: label for a silent payment address, on the badge and the receive tab"
   },
-  "silentAddressTypeBitcoin": "Bitcoin Address",
-  "@silentAddressTypeBitcoin": {
-    "description": "Silent Payments: address type badge for a Bitcoin address"
-  },
-  "silentAddressTypeUnrecognized": "Unrecognized",
-  "@silentAddressTypeUnrecognized": {
-    "description": "Silent Payments: address type badge for an unrecognized address"
-  },
   "silentFeeLabel": "Fee",
   "@silentFeeLabel": {
     "description": "Silent Payments: fee label"

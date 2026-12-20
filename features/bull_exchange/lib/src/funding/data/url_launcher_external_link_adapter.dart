@@ -28,7 +28,9 @@ class UrlLauncherExternalLinkAdapter implements ExternalLinkPort {
       return const Ok(null);
     } catch (e, st) {
       log.severe(message: 'Failed to open external link', error: e, trace: st);
-      return Err(FundExchangePaymentLinkUnavailableFailure(e.toString()));
+      return Err(
+        FundExchangePaymentLinkUnavailableFailure(e.runtimeType.toString()),
+      );
     }
   }
 }

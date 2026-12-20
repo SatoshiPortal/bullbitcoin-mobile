@@ -31,7 +31,7 @@ class GetSendExchangeRateUsecase {
         error: e,
         trace: st,
       );
-      return Err(SendUnexpectedFailure('$e'));
+      return Err(SendUnexpectedFailure('${e.runtimeType}'));
     }
     final code = currencyCode ?? settings.currencyCode;
     final currency = SupportedCurrency.tryFromCode(code);

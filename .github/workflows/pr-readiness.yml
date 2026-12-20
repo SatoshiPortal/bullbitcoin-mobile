@@ -7,7 +7,7 @@ on:
       - develop
       - feat/sp-9-26
     # Metadata edits and PR label changes trigger only this lightweight check so
-    # triage or description updates never cancel active Analyze and Test runs.
+    # triage or description updates never cancel active CI runs.
     types: [edited, labeled, unlabeled]
 
 permissions:

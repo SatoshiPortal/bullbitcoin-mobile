@@ -30,7 +30,11 @@ class BumpFeeUsecase {
           return const Err(ReplaceByFeeNetworkFeesFailure());
       }
     } on Exception catch (e, st) {
-      log.warning('Failed to fetch network fees for RBF', error: e, trace: st);
+      log.warning(
+        'Failed to fetch network fees for RBF',
+        error: e.runtimeType,
+        trace: st,
+      );
       return const Err(ReplaceByFeeNetworkFeesFailure());
     }
   }

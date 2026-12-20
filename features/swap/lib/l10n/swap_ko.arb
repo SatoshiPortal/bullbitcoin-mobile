@@ -1,10 +1,6 @@
 {
   "retry": "다시 시도",
   "@@locale": "ko",
-  "save": "제품 정보",
-  "@save": {
-    "description": "Generic save button label"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -102,14 +98,6 @@
   "@autoswapRecipientWalletPlaceholderRequired": {
     "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
   },
-  "autoswapRecipientWalletRequired": "* 이름",
-  "@autoswapRecipientWalletRequired": {
-    "description": "Required field indicator asterisk"
-  },
-  "autoswapSaveButton": "제품 정보",
-  "@autoswapSaveButton": {
-    "description": "Save button label at bottom of settings sheet"
-  },
   "autoswapSelectWalletError": "Bitcoin 지갑을 선택하십시오",
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
@@ -133,10 +121,6 @@
   },
   "bitcoinPriceExchangeRateUnavailable": "환율을 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
   "broadcastSignedTxErrorOutcomeUnknown": "거래가 브로드캐스트되었는지 확인할 수 없습니다. 다시 시도하기 전에 블록 탐색기에서 확인하세요.",
-  "closeDialogButton": "뚱 베어",
-  "@closeDialogButton": {
-    "description": "Button to close the value display modal dialog"
-  },
   "coinsKeychainChange": "잔돈",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
@@ -146,14 +130,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "지갑 통합",
-  "coreScreensAmountLabel": "계정 정보",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
-  "coreScreensConfirmButton": "제품정보",
-  "@coreScreensConfirmButton": {
-    "description": "Text for confirm button"
-  },
   "coreScreensExternalTransfer": "외부 스왑",
   "@coreScreensExternalTransfer": {
     "description": "Title for external transfer action"
@@ -178,17 +154,9 @@
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "coreScreensReceiveAmountLabel": "결제하기",
-  "@coreScreensReceiveAmountLabel": {
-    "description": "Label for receive amount field"
-  },
   "coreScreensReceiveNetworkFeeLabel": "네트워크 수수료",
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
-  },
-  "coreScreensSendAmountLabel": "결제하기",
-  "@coreScreensSendAmountLabel": {
-    "description": "Label for send amount field"
   },
   "coreScreensSendNetworkFeeLabel": "네트워크 수수료",
   "@coreScreensSendNetworkFeeLabel": {
@@ -210,10 +178,6 @@
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
   },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
   "globalDefaultBitcoinWalletLabel": "안전한 Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -225,10 +189,6 @@
   "payNetworkError": "네트워크 오류. 다시 시도",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "* 이름",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "선택 금액",
   "@selectAmountTitle": {
@@ -264,14 +224,6 @@
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
   "sendSelfTransfer": "자체 전송",
-  "swapAmountLabel": "계정 정보",
-  "@swapAmountLabel": {
-    "description": "Label for amount input section"
-  },
-  "swapAmountPlaceholder": "0 댓글",
-  "@swapAmountPlaceholder": {
-    "description": "Placeholder for amount input fields"
-  },
   "swapAvailableBalance": "유효한 균형",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -343,10 +295,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "총 요금 ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "와, 기다리셨군요! 스왑이 성공적으로 완료되었습니다.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
@@ -398,14 +346,6 @@
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
   },
-  "transactionNetworkLightning": "연락처",
-  "@transactionNetworkLightning": {
-    "description": "Label for Lightning network transactions"
-  },
-  "transactionNetworkLiquid": "제품정보",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "transactionStatusSwapExpired": "Swap 만료",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
@@ -429,14 +369,6 @@
   },
   "walletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
   "copiedToClipboard": "클립보드에 복사되었습니다",
-  "coreSwapsStatusCompleted": "지원하다",
-  "@coreSwapsStatusCompleted": {
-    "description": "Display name for completed swap status"
-  },
-  "coreSwapsStatusPending": "관련 기사",
-  "@coreSwapsStatusPending": {
-    "description": "Display name for pending swap status"
-  },
   "swapRescueButton": "복구",
   "swapRescueCreatedLabel": "생성일",
   "swapRescueIdLabel": "스왑 ID",

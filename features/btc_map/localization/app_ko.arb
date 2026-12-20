@@ -1,14 +1,9 @@
 {
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
   "merchantMapAccepts": "결제 수단",
-  "merchantMapAddress": "이름 *",
   "merchantMapCategoryAll": "전체",
   "merchantMapCategoryAtms": "ATM",
   "merchantMapCategoryBeauty": "뷰티",
@@ -31,7 +26,6 @@
   "merchantMapPaymentLightning": "Lightning",
   "merchantMapPaymentLightningContactless": "Lightning 비접촉",
   "merchantMapPaymentOnchain": "온체인",
-  "merchantMapPhone": "이름 *",
   "merchantMapRequiredApp": "여기서 결제하려면 추가 앱이 필요합니다",
   "merchantMapResultsCount": "결과: {count}",
   "merchantMapSearchClear": "검색어 지우기",

@@ -9,6 +9,11 @@
 // Exits 0 when the manifest and the code agree, 1 with one actionable line per
 // disagreement otherwise. No device, no network, no Flutter engine: it only
 // parses sources.
+//
+// A `source` whose line has moved but whose file still declares that record is
+// printed as a warning and does not fail the check: line numbers are advisory,
+// and failing on them would rewrite the manifest and its registry on every
+// unrelated edit above a constructor.
 library;
 
 import 'dart:io';
@@ -29,8 +34,16 @@ void main() {
     return;
   }
   final manifest = AtlasManifest.tryLoad(atlasManifestPath, problems);
+  var warnings = const <String>[];
   if (manifest != null) {
     problems.addAll(compareRouteTable(routes: routes, manifest: manifest));
+    final sources = compareManifestSources(routes: routes, manifest: manifest);
+    problems.addAll(sources.problems);
+    warnings = sources.warnings;
+  }
+
+  for (final warning in warnings) {
+    stdout.writeln('atlas warning: $warning');
   }
 
   if (problems.isEmpty) {
@@ -55,7 +68,8 @@ void main() {
   }
   stderr.writeln(
     '\nThe routing table is enumerated from every GoRoute/ShellRoute '
-    'constructor under the repository root lib/ and features/. See '
+    'constructor under the repository root lib/ and features/, and every '
+    'manifest `source` must name the file that declares its constructor. See '
     'packages/atlas/README.md.',
   );
   exitCode = 1;

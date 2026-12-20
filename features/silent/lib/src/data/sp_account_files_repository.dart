@@ -77,7 +77,7 @@ class SpAccountFilesRepository implements SpAccountFilesPort {
     try {
       return Ok(await body());
     } catch (e) {
-      return Err(SilentUnexpected('SP $what failed: $e'));
+      return Err(SilentUnexpected('SP $what failed: ${e.runtimeType}'));
     }
   }
 }

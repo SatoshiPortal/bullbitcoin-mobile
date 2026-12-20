@@ -127,7 +127,6 @@
     }
   },
   "sendTo": "致",
-  "transactionNetworkBitcoin": "页: 1",
   "sendBroadcastTransaction": "广播交易",
   "sendTransactionSignedLedger": "与Ledger成功签署的交易",
   "sendEconomyFee": "经济",
@@ -138,7 +137,6 @@
   "globalDefaultLiquidWalletLabel": "经常付款",
   "sendFastFee": "快速",
   "sendAdvancedSettings": "先进环境",
-  "exchangeDcaAddressLabelBitcoin": "页: 1",
   "cancel": "Cancel",
   "sendPaymentProcessing": "付款正在处理之中。 最多不超过一分钟",
   "sendErrorBroadcastFailed": "未能播放交易。 检查你的网络联系并再次尝试.",
@@ -147,7 +145,6 @@
   "sendSwapRefundCompleted": "周转基金",
   "sendSending": "贷款",
   "sendErrorConfirmationFailed": "证明",
-  "coreScreensFeePriorityLabel": "妇女优先",
   "sendInvoicePaid": "Invoice Paid",
   "sendSignWithLedger": "签字人",
   "sendSlowPaymentWarning": "低付款警告",
@@ -162,10 +159,6 @@
   "sendSwapFailed": "s湖失败。 你的退款将很快处理.",
   "exchangeDcaAddressLabelLightning": "照明地址",
   "sendErrorInsufficientBalanceForPayment": "支付这一款项的结余不够",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "sendSelfTransfer": "自转账",
   "bitcoinPriceExchangeRateUnavailable": "汇率不可用。请稍后重试。",
   "sendEstimatedDeliveryHours": "小时",
@@ -197,8 +190,6 @@
   "txDetailsFeeDetails": "费用详情",
   "txDetailsTotalFees": "总费用",
   "txDetailsFeeExplanation": "所示费用属于这笔付款。",
-  "transactionLabelReceiveNetworkFee": "接待网",
-  "transactionLabelServerNetworkFees": "服务器网",
   "transactionDetailLabelTransferFee": "Swap 费用",
   "txDetailsLoading": "正在加载",
   "transactionDetailLabelTransactionId": "Transaction ID",

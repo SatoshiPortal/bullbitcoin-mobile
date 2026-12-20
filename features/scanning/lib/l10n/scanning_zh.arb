@@ -19,7 +19,6 @@
   "scanningCompletedMessage": "已完成的扫描",
   "urDecodingFailedMessage": "UR 编码故障",
   "urProcessingFailedMessage": "UR处理失败",
-  "scanNfcButton": "页: 1",
   "nfcConnectionLost": "NFC 连接已断开。请将设备靠近 NFC 标签后重试。",
   "nfcWriteFailed": "NFC 传输失败，请重试。",
   "nfcDisabled": "NFC 已禁用，请在设置中启用。",

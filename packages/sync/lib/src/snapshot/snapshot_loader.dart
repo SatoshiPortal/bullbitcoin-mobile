@@ -45,9 +45,6 @@ final class WalletSnapshotData {
           labelled.contains(utxo.outpoint),
     ),
   );
-
-  CoinList coinsWithFreezes(Set<Outpoint> labelled) =>
-      CoinList(classifyCoins(labelled).toList());
 }
 
 /// One publication: the mapped [data] of a revision and its status. A status

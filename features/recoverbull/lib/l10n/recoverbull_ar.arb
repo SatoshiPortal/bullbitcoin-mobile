@@ -169,10 +169,6 @@
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
   "recoverbullTorCantStart": "تعذّر على Tor الاتصال الآن. أعد المحاولة.",
-  "recoverbullDecryptVault": "الخزنة المشفرة",
-  "@recoverbullDecryptVault": {
-    "description": "Button text to decrypt the selected vault"
-  },
   "recoverbullSettingsUrlMustBeOnion": "يجب أن ينتهي الرابط بـ .onion",
   "recoverbullServerConfirmTitle": "خادم استرداد الخزنة",
   "recoverbullTestCompletedTitle": "اكتمل الاختبار بنجاح!",

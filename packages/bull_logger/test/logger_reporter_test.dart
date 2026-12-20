@@ -5,8 +5,20 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+final class _LeakyError implements Exception {
+  final String text;
+
+  _LeakyError(this.text);
+
+  @override
+  String toString() => 'LeakyError: $text';
+}
+
 final class _Reporter implements LoggerReporter {
   final List<String> calls = [];
+  final List<String?> errorMessages = [];
+  final List<Object> exceptions = [];
+  final List<Object?> shoutExceptions = [];
   final Completer<void> shoutCompletion = Completer<void>();
 
   @override
@@ -17,6 +29,8 @@ final class _Reporter implements LoggerReporter {
     required ReportCategory category,
   }) {
     calls.add('error:$message');
+    errorMessages.add(message);
+    exceptions.add(exception);
   }
 
   @override
@@ -27,6 +41,7 @@ final class _Reporter implements LoggerReporter {
     ReportCategory? category,
   }) async {
     calls.add('shout:$message');
+    shoutExceptions.add(exception);
     await shoutCompletion.future;
   }
 }
@@ -231,5 +246,183 @@ void main() {
     reporter.shoutCompletion.complete();
     await shout;
     expect(completed, isTrue);
+  });
+
+  test(
+    'severe without a message persists the error type, not its text',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('logger-nomsg-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      final reporter = _Reporter();
+      log = Logger.replace(directory: directory, reporter: reporter);
+
+      final error = StateError('sentinel-no-message');
+      log.severe(error: error, trace: StackTrace.current);
+
+      final rows = (await log.readLogs())
+          .map((line) => line.split('\t'))
+          .toList();
+      expect(rows.single[2], 'StateError');
+      expect(rows.single[3], 'StateError');
+      expect(reporter.errorMessages, [null]);
+      expect(reporter.exceptions.single, same(error));
+    },
+  );
+
+  test('reentrant severe without a message persists the error type', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'logger-reentrant-nomsg-',
+    );
+    final previousDebugPrint = debugPrint;
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    final reporter = _Reporter();
+    log = Logger.replace(directory: directory, reporter: reporter);
+    var reentered = false;
+    debugPrint = (message, {wrapWidth}) {
+      if (reentered || message?.contains('reentrant-trigger') != true) return;
+      reentered = true;
+      log.severe(
+        error: StateError('sentinel-no-message'),
+        trace: StackTrace.current,
+      );
+    };
+
+    log.info('reentrant-trigger');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(reentered, isTrue);
+    expect(reporter.calls, isEmpty);
+    final rows = (await log.readLogs())
+        .map((line) => line.split('\t'))
+        .toList();
+    expect(rows.single[2], 'StateError');
+    expect(rows.single[3], 'StateError');
+  });
+
+  test('severe and shout persist only the error type, reporter gets the '
+      'original object', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-safe-');
+    addTearDown(() async {
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    final reporter = _Reporter();
+    reporter.shoutCompletion.complete();
+    log = Logger.replace(directory: directory, reporter: reporter);
+
+    final error = _LeakyError('sentinel-leak');
+    log.severe(message: 'safe-severe', error: error, trace: StackTrace.current);
+    await log.shout(message: 'safe-shout', error: error);
+    log.severe(
+      message: 'safe-string',
+      error: 'code=7',
+      trace: StackTrace.current,
+    );
+    log.severe(
+      message: 'safe-type',
+      error: FormatException,
+      trace: StackTrace.current,
+    );
+
+    final rows = (await log.readLogs())
+        .map((line) => line.split('\t'))
+        .where((row) => row[2].startsWith('safe-'))
+        .toList();
+    expect(rows.map((row) => row[3]), [
+      '_LeakyError',
+      '_LeakyError',
+      'code=7',
+      'FormatException',
+    ]);
+    for (final row in rows) {
+      expect(row.join('\t'), isNot(contains('sentinel-leak')));
+    }
+    expect(reporter.exceptions.first, same(error));
+    expect(reporter.shoutExceptions.single, same(error));
+  });
+
+  test('reentrant severe and shout persist only the error type', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-re-safe-');
+    final previousDebugPrint = debugPrint;
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory, reporter: _Reporter());
+    var reentered = false;
+    debugPrint = (message, {wrapWidth}) {
+      if (reentered || message?.contains('reentrant-trigger') != true) return;
+      reentered = true;
+      final error = _LeakyError('sentinel-leak');
+      log.severe(message: 're-severe', error: error, trace: StackTrace.current);
+      unawaited(log.shout(message: 're-shout', error: error));
+    };
+
+    log.info('reentrant-trigger');
+    await Future<void>.delayed(Duration.zero);
+
+    final rows = (await log.readLogs()).map((l) => l.split('\t')).toList();
+    expect(rows.map((row) => row[3]), ['_LeakyError', '_LeakyError']);
+    expect(
+      rows.map((row) => row.join()).join(),
+      isNot(contains('sentinel-leak')),
+    );
+  });
+
+  test('internal logger failures emit only the error type and errno', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-internal-');
+    final previousDebugPrint = debugPrint;
+    final printed = <String>[];
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await directory.delete(recursive: true);
+    });
+    debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
+    log = Logger.replace(directory: directory);
+    // A directory in place of the log file makes creating it fail with a
+    // FileSystemException that quotes the path. The log file is the blocked
+    // target, so the failure row cannot be persisted: this test observes the
+    // debug output instead.
+    final blocked = Directory('${directory.path}/sentinel-internal');
+    final name = log.logsFile.uri.pathSegments.last;
+    await Directory('${blocked.path}/$name').create(recursive: true);
+    log = Logger.replace(directory: blocked);
+
+    await log.ensureLogsExist(writeDiagnosticContext: false);
+    // A later line makes the logger open its sink on the blocked path, and the
+    // pending queue and sink failures are reported through debugPrint too.
+    log.warning('probe');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await log.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    // Nothing printed anywhere may quote the path or the OS message.
+    for (final line in printed) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
+      expect(line, isNot(contains('Cannot open file')));
+    }
+    final emitted = printed.where(
+      (line) =>
+          line.contains('[REENTRANT]') || line.contains('[Logger internal]'),
+    );
+    expect(emitted.where((line) => line.contains('[REENTRANT]')), isNotEmpty);
+    expect(
+      emitted.where((line) => line.contains('[Logger internal]')),
+      isNotEmpty,
+    );
+    for (final line in emitted) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
+      expect(line, contains('FileSystemException errno='));
+    }
   });
 }

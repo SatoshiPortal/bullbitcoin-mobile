@@ -29,10 +29,6 @@
   "@sendAdvancedSettings": {
     "description": "Title for advanced settings in the send flow"
   },
-  "sendRecipientAddress": "ที่อยู่อีเมล",
-  "@sendRecipientAddress": {
-    "description": "Label for the recipient address field"
-  },
   "sendPasteAddressOrInvoice": "วางการชําระเงินหรือใบแจ้งหนี้",
   "@sendPasteAddressOrInvoice": {
     "description": "Placeholder text for the payment address or invoice input field"
@@ -40,10 +36,6 @@
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
-  },
-  "exchangeDcaAddressLabelBitcoin": "โทรศัพท์",
-  "@exchangeDcaAddressLabelBitcoin": {
-    "description": "Label for Bitcoin address in DCA settings"
   },
   "exchangeDcaAddressLabelLiquid": "กล่องไม้",
   "@exchangeDcaAddressLabelLiquid": {
@@ -127,10 +119,6 @@
     "description": "Button to open camera QR scanner"
   },
   "broadcastSignedTxNfcButton": "NFC",
-  "broadcastSignedTxPushTxButton": "กด",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "continueButton": "อ่านต่อ",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -201,10 +189,6 @@
   },
   "consolidationRequiredTitle": "รวมกระเป๋าเงิน",
   "txDetailsLoading": "กำลังโหลด",
-  "sendBroadcastTransaction": "การทําธุรกรรม",
-  "@sendBroadcastTransaction": {
-    "description": "Button label for broadcasting a transaction to the network"
-  },
   "sendHighFeeWarning": "ค่าแจ้งเตือนสูง",
   "@sendHighFeeWarning": {
     "description": "Warning title for high transaction fees"
@@ -222,7 +206,7 @@
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
   },
-  "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
+  "sendSlowPaymentWarningDescription": "การสวอป Bitcoin จะใช้เวลายืนยัน.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
@@ -235,10 +219,6 @@
   "transactionNoteHint": "หมายเหตุ",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
-  },
-  "sendCoinControl": "บันทึก",
-  "@sendCoinControl": {
-    "description": "Feature to manually select UTXOs"
   },
   "coinsSelectedCount": "{count, plural, =1{เลือกแล้ว 1} other{เลือกแล้ว {count}}}",
   "@coinsSelectedCount": {
@@ -447,10 +427,6 @@
         "type": "String"
       }
     }
-  },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
   },
   "importQrDeviceSpecterStep2": "ใส่ PIN ของคุณ",
   "@importQrDeviceSpecterStep2": {
@@ -815,7 +791,6 @@
   "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
   "exchangeDefaultWalletAdd": "เพิ่ม",
   "exchangeLandingCreateAccount": "สร้างบัญชี",
-  "exchangeKycRetry": "ปรึกษา",
   "broadcastSignedTxLede": "วางหรือสแกน PSBT ที่ลงนามแล้วหรือธุรกรรมดิบจากอุปกรณ์อื่น",
   "importWalletRecoveryPhrase": "วลีกู้คืน",
   "importWalletHardware": "กระเป๋าสตางค์ฮาร์ดแวร์",

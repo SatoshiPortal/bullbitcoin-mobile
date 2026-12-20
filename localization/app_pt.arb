@@ -84,7 +84,6 @@
   },
   "sendRecipientAddress": "Endereço do destinatário",
   "broadcastSignedTxCameraButton": "Câmara",
-  "importWalletImportMnemonic": "Importação Mnemonic",
   "bip85NextMnemonic": "Próximo Mnemonic",
   "receivePaymentReceived": "Pagamento recebido!",
   "broadcastSignedTxDoneButton": "Feito",
@@ -519,7 +518,6 @@
       }
     }
   },
-  "swapTotalFees": "Taxas totais ",
   "receiveContinue": "Continue",
   "sendSwapInProgressInvoice": "A troca está em andamento. A fatura será paga em alguns segundos.",
   "coreSwapsLnSendClaimable": "Swap está pronto para ser reivindicado.",

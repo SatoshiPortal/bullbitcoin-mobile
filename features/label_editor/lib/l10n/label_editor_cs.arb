@@ -3,10 +3,6 @@
   "@systemLabelAutoSwap": {
     "description": "System label for automatic swap transactions"
   },
-  "systemLabelSwaps": "Čeština",
-  "@systemLabelSwaps": {
-    "description": "System label for swap transactions"
-  },
   "bip329LabelsImportSuccessPlural": "{count} štítky importované",
   "@bip329LabelsImportSuccessPlural": {
     "description": "Success message after importing multiple labels",
@@ -45,17 +41,9 @@
   "@bip329LabelsImportButton": {
     "description": "Button text to import labels"
   },
-  "systemLabelPayjoin": "Čeština",
-  "@systemLabelPayjoin": {
-    "description": "System label for payjoin transactions"
-  },
   "bip329LabelsExportSuccess": "Štítky úspěšně exportovány",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
-  },
-  "receiveSave": "Čeština",
-  "@receiveSave": {
-    "description": "Button label for saving receive details"
   },
   "bip329LabelsTitle": "BIP329 Štítky",
   "@bip329LabelsTitle": {

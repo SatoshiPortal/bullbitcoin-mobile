@@ -12,18 +12,6 @@
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
   },
-  "closeDialogButton": "뚱 베어",
-  "@closeDialogButton": {
-    "description": "Button to close the value display modal dialog"
-  },
-  "sendTitle": "지원하다",
-  "@sendTitle": {
-    "description": "Title for the send screen"
-  },
-  "cancel": "이름 *",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "typeLabel": "유형: ",
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
@@ -35,14 +23,6 @@
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "doneButton": "한국어",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
-  },
-  "coreWalletTransactionStatusConfirmed": "이름 *",
-  "@coreWalletTransactionStatusConfirmed": {
-    "description": "Display name for confirmed wallet transaction status"
   },
   "amountRequestedLabel": "요청 수량 : {amount}",
   "@amountRequestedLabel": {

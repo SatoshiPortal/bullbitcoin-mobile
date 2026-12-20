@@ -23,7 +23,6 @@ import 'package:primitives/primitives.dart'
     show AssetConstants, ConversionConstants;
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_logger/bull_logger.dart';
-import 'package:primitives/primitives.dart' show StringFormatting;
 import 'package:address_view/address_view.dart';
 import 'package:clock/clock.dart';
 import 'package:receive/src/domain/usecases/broadcast_original_transaction_usecase.dart';

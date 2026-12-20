@@ -132,7 +132,6 @@ abstract class ReceiveState with _$ReceiveState {
     ];
   }
 
-  bool get swapLimitsFetched => swapLimits != null;
   bool get isInputAmountFiat => ![
     BitcoinUnit.btc.code,
     BitcoinUnit.sats.code,
@@ -456,25 +455,6 @@ abstract class ReceiveState with _$ReceiveState {
   bool get isPayjoinLoading =>
       type == ReceiveType.bitcoin && !payjoinAttemptSettled;
 
-  /// True when payjoin is enabled globally and this wallet can sign
-  /// locally, but it has no balance yet — so ReceiveBloc did not
-  /// create a payjoin receiver session (see ReceiveBloc._isPayjoinEligible).
-  /// Lets the receive screen explain why payjoin isn't active despite being
-  /// turned on, instead of silently doing nothing.
-  bool get isPayjoinAwaitingFunds {
-    if (type != ReceiveType.bitcoin) return false;
-    final selectedWallet = wallet;
-    return selectedWallet != null &&
-        NetworkCapabilities.supports(
-          selectedWallet.network,
-          NetworkCapability.payjoin,
-        ) &&
-        selectedWallet.signsLocally &&
-        payjoinGloballyEnabled == true &&
-        !hasUtxos &&
-        payjoin == null;
-  }
-
   bool get isPayjoinAvailable {
     if (type == ReceiveType.bitcoin) {
       return wallet != null && wallet!.signsLocally && payjoin != null;
@@ -540,14 +520,6 @@ abstract class ReceiveState with _$ReceiveState {
   bool get isPayjoinSuppressedByAmount =>
       payjoin != null && hasUtxos && isRequestedAmountBelowPayjoinMinimum;
 
-  double? get payjoinAmountFiat {
-    final rate = exchangeRate;
-    if (rate == null) return null;
-    final payjoinAmountSat = payjoin?.amountSat ?? 0;
-    final payjoinAmountBtc = ConvertAmount.satsToBtc(payjoinAmountSat);
-    return ConvertAmount.btcToFiat(payjoinAmountBtc, rate);
-  }
-
   bool get isLightning => type == ReceiveType.lightning;
 
   bool get isInputAmountBelowLimit =>
@@ -612,14 +584,11 @@ abstract class ReceiveState with _$ReceiveState {
     _ => '',
   };
 
-  String get abbreviatedAddress => StringFormatting.truncateMiddle(address);
-
   String get txId => switch (type) {
     ReceiveType.lightning =>
       orderSwap?.order?.liquidTransactionId ?? lightningSwap?.receiveTxid ?? '',
     _ => tx?.txId ?? '',
   };
-  String get abbreviatedTxId => StringFormatting.truncateMiddle(txId);
 
   /// The exact transaction whose confirmation completes this receive, in the
   /// wallet that receives it. Null until that transaction is known.

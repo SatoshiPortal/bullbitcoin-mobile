@@ -8,12 +8,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        AssetImage,
-        MaterialLocalizations,
-        StatefulBuilder,
-        TextInputType,
-        TimeOfDay;
+    show MaterialLocalizations, StatefulBuilder, TextInputType, TimeOfDay;
 import 'package:primitives/primitives.dart';
 
 class SwapFrame extends StatefulWidget {
@@ -26,18 +21,21 @@ class SwapFrame extends StatefulWidget {
 }
 
 class _SwapFrameState extends State<SwapFrame> {
-  static const _wallets = <SwapWalletOption<String>>[
+  static List<SwapWalletOption<String>> get _wallets => [
     (
       value: 'btc',
       label: 'Secure Bitcoin',
-      logo: AssetImage('assets/logos/bitcoin.png'),
+      badge: BullWalletBadgeKind.bitcoin,
+      balance: FormatAmount.sats(SwapQuoteFixture.balance(false)),
     ),
     (
       value: 'liquid',
       label: 'Instant payments',
-      logo: AssetImage('assets/logos/liquid.png'),
+      badge: BullWalletBadgeKind.liquid,
+      balance: FormatAmount.sats(SwapQuoteFixture.balance(true)),
     ),
   ];
+
   final _amount = TextEditingController(text: '125000');
   var _from = 'btc';
   var _to = 'liquid';
@@ -181,9 +179,7 @@ class _SwapFrameState extends State<SwapFrame> {
           title: 'Swap',
           doneLabel: 'Done',
           loading: _busy,
-          description: 'Swap Bitcoin seamlessly between your wallets. Only keep funds in the Instant Payment Wallet for day-to-day spending.',
           transferMode: (
-            label: _external ? 'External Swap' : 'Internal Swap',
             value: _external,
             onChanged: (value) => refresh(() {
               _external = value;
@@ -192,21 +188,31 @@ class _SwapFrameState extends State<SwapFrame> {
               _creationError = null;
             }),
           ),
-          from: SwapWalletField(
-            label: 'From',
-            selected: _from,
-            wallets: _wallets,
-            loading: false,
-            requiredMessage: 'Please select a wallet to swap from',
-            onChanged: (value) => refresh(() {
+          wallets: SwapWalletPairField<String>(
+            selectedFrom: _from,
+            fromWallets: _wallets,
+            fromRequiredMessage: 'Please select a wallet to swap from',
+            onFromChanged: (value) => refresh(() {
               if (value != _from) _reverse();
             }),
-          ),
-          to: _external
-              ? SwapExternalDestinationFields(
-                  address: PaymentDestinationContent(
+            showTo: !_external,
+            selectedTo: _external ? null : _to,
+            toWallets: _external ? const [] : _wallets,
+            toRequiredMessage: _external
+                ? null
+                : 'Please select a wallet to swap to',
+            onToChanged: _external
+                ? null
+                : (value) => refresh(() {
+                    if (value != _to) _reverse();
+                  }),
+            switchTooltip: _external ? null : 'Reverse direction',
+            onSwitch: _external ? null : () => refresh(_reverse),
+            attachedDestination: _external
+                ? PaymentDestinationContent(
                     value: _address,
-                    label: 'To',
+                    label: null,
+                    attachTop: true,
                     hint: 'Enter external wallet address',
                     enabled: true,
                     keyboardType: TextInputType.text,
@@ -238,24 +244,10 @@ class _SwapFrameState extends State<SwapFrame> {
                     error: normalizedAddress.isEmpty || recognized
                         ? null
                         : 'Please enter a valid $addressKind',
-                  ),
-                )
-              : SwapDestinationFields(
-                  reverseTooltip: 'Reverse direction',
-                  onReverse: () => refresh(_reverse),
-                  wallet: SwapWalletField(
-                    label: 'To',
-                    selected: _to,
-                    wallets: _wallets,
-                    loading: false,
-                    requiredMessage: 'Please select a wallet to swap to',
-                    onChanged: (value) => refresh(() {
-                      if (value != _to) _reverse();
-                    }),
-                  ),
-                ),
+                  )
+                : null,
+          ),
           amount: SwapAmountField(
-            label: 'Amount',
             canonicalUnit: BitcoinUnit.sats,
             amountController: _amount,
             readOnly: _busy,
@@ -325,6 +317,7 @@ class _SwapFrameState extends State<SwapFrame> {
               ? null
               : (
                   label: 'Advanced Options',
+                  active: !_rbf,
                   onPressed: () => SwapAdvancedOptionsContent.show(
                     context,
                     StatefulBuilder(

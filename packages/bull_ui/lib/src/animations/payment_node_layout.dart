@@ -72,16 +72,13 @@ double paymentTextWidth(String text, double size) {
   if (cached != null) return cached;
   final paragraph =
       (ParagraphBuilder(
-              ParagraphStyle(
-                fontFamily: _textWidthFont,
-                fontSize: size,
-                fontWeight: FontWeight.w700,
-                maxLines: 1,
-              ),
-            )
-            ..pushStyle(TextStyle(color: const Color(0xFFFFFFFF)))
-            ..addText(text.toUpperCase()))
-          .build()
+          ParagraphStyle(
+            fontFamily: _textWidthFont,
+            fontSize: size,
+            fontWeight: FontWeight.w700,
+            maxLines: 1,
+          ),
+        )..addText(text.toUpperCase())).build()
         ..layout(const ParagraphConstraints(width: double.infinity));
   final width = paragraph.longestLine;
   // Only the width is kept: the paragraph owns native memory.

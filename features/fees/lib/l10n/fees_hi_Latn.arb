@@ -22,6 +22,5 @@
   "electrumDescription": "Tumhare Electrum server se fee ka andaaza.",
   "mempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
   "feeSourceCaption": "Sirf Bitcoin ke liye. Liquid fees tay hain; Regtest hamesha Electrum istemal karta hai.",
-  "mempoolDefault": "Default",
   "settingsTitle": "Fees ke anumaan ka srot"
 }

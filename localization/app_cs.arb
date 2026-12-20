@@ -39,10 +39,6 @@
   "@fiatCurrencySettingsLabel": {
     "description": "The label for the button to access the fiat currency settings"
   },
-  "settingsCurrencyTitle": "Čeština",
-  "@settingsCurrencyTitle": {
-    "description": "Title for the currency settings section in the settings menu"
-  },
   "settingsAppSettingsTitle": "Nastavení aplikace",
   "@settingsAppSettingsTitle": {
     "description": "Title for the app settings section in the settings menu"
@@ -51,10 +47,6 @@
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
-  "settingsLanguageTitle": "Čeština",
-  "@settingsLanguageTitle": {
-    "description": "Title for the language selection in app settings"
-  },
   "settingsSuperuserModeUnlockedMessage": "Režim Superuser odemknout!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
@@ -62,10 +54,6 @@
   "addressViewAddressesTitle": "Odkazy",
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
-  },
-  "swapMax": "ČEŠTINA",
-  "@swapMax": {
-    "description": "MAX button label"
   },
   "transactionSwapDescLnSendPending": "Vaše výměna byla zahájena. Vysíláme transakci on-chain, aby zamknout vaše prostředky.",
   "@transactionSwapDescLnSendPending": {
@@ -144,14 +132,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "save": "Čeština",
-  "@save": {
-    "description": "Generic save button label"
-  },
-  "swapAmountPlaceholder": "V",
-  "@swapAmountPlaceholder": {
-    "description": "Placeholder for amount input fields"
-  },
   "testBackupWriteDownPhrase": "Napište svou regeneraci\nv správné objednávce",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
@@ -192,10 +172,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "bip85Mnemonic": "Čeština",
-  "@bip85Mnemonic": {
-    "description": "Label for mnemonic type entropy"
-  },
   "transactionSwapDescChainFailed": "U vašeho swapu došlo k problému. Pokud vám prostředky nebudou vráceny do 24 hodin, kontaktujte podporu.",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
@@ -223,10 +199,6 @@
   "swapErrorBalanceTooLow": "Zůstatek příliš nízký pro minimální výměnu množství",
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
-  },
-  "fromLabel": "Odhlásit se",
-  "@fromLabel": {
-    "description": "Label for source wallet in transaction details"
   },
   "transactionSwapDescLnSendFailed": "Byl problém s vaším swapem. Vaše prostředky budou automaticky vráceny do Vaší peněženky.",
   "@transactionSwapDescLnSendFailed": {
@@ -260,10 +232,6 @@
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
   },
-  "broadcastSignedTxNfcTitle": "ČEŠTINA",
-  "@broadcastSignedTxNfcTitle": {
-    "description": "Title for NFC scanning page"
-  },
   "sendSwapId": "Změna ID",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
@@ -280,10 +248,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "okButton": "ČEŠTINA",
-  "@okButton": {
-    "description": "Button to dismiss coming soon message"
-  },
   "exchangeAccountInfoLoadErrorMessage": "Nelze načíst informace o účtu",
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
@@ -295,10 +259,6 @@
   "receiveNote": "Poznámka",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "logSettingsLogsTitle": "Přihlášení",
-  "@logSettingsLogsTitle": {
-    "description": "Title for the logs section in settings"
   },
   "sendErrorLiquidWalletRequired": "Tekutá peněženka musí být použita pro kapalinu na výměnu blesku",
   "@sendErrorLiquidWalletRequired": {
@@ -332,10 +292,6 @@
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "sendFrom": "Odhlásit se",
-  "@sendFrom": {
-    "description": "Label for the sender/source in a transaction"
-  },
   "transactionDetailLabelTransferId": "ID swapu",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
@@ -343,10 +299,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Výchozí fiat měna",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  },
-  "scanNfcButton": "Čeština",
-  "@scanNfcButton": {
-    "description": "Button label to initiate NFC scanning"
   },
   "sendErrorAmountBelowMinimum": "Množství pod minimálním limitem výměny: {minLimit} seděly",
   "@sendErrorAmountBelowMinimum": {
@@ -361,14 +313,6 @@
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
   },
-  "broadcastSignedTxCameraButton": "Čeština",
-  "@broadcastSignedTxCameraButton": {
-    "description": "Button to open camera QR scanner"
-  },
-  "importWalletImportMnemonic": "Import Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "Další Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -377,17 +321,9 @@
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
   },
-  "broadcastSignedTxDoneButton": "Čeština",
-  "@broadcastSignedTxDoneButton": {
-    "description": "Button to finish after successful broadcast"
-  },
   "broadcastSignedTxPasteHint": "Vložte PSBT nebo transakci HEX",
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
-  },
-  "testBackupPassphrase": "Čeština",
-  "@testBackupPassphrase": {
-    "description": "Label for optional passphrase field"
   },
   "walletDeletionErrorDefaultWallet": "Nelze odstranit výchozí peněženku.",
   "@walletDeletionErrorDefaultWallet": {
@@ -414,10 +350,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "broadcastSignedTxBroadcast": "Čeština",
-  "@broadcastSignedTxBroadcast": {
-    "description": "Button to broadcast signed transaction"
   },
   "sendErrorInvalidAddressOrInvoice": "Neplatný Bitcoin Platební adresa nebo faktura",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -574,10 +506,6 @@
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
   },
-  "broadcastSignedTxPushTxButton": "Čeština",
-  "@broadcastSignedTxPushTxButton": {
-    "description": "Button to use PushTx NFC device"
-  },
   "allSeedViewSecurityWarningMessage": "Zobrazení seed frází je bezpečnostní riziko. Každý, kdo vidí své semeno fráze, může získat přístup k vašim prostředkům. Ujistěte se, že jste v soukromém místě a že nikdo nemůže vidět svou obrazovku.",
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
@@ -589,10 +517,6 @@
   "transactionSwapDescChainExpired": "Platnost tohoto swapu vypršela. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
   "@transactionSwapDescChainExpired": {
     "description": "Description for expired chain swap"
-  },
-  "sendDone": "Čeština",
-  "@sendDone": {
-    "description": "Button label for completing the send flow"
   },
   "coreScreensSendAmountLabel": "Odeslat částku",
   "@coreScreensSendAmountLabel": {
@@ -621,10 +545,6 @@
   "sellUpdatingRate": "Aktualizace směnného kurzu...",
   "@sellUpdatingRate": {
     "description": "Loading message while fetching new rate"
-  },
-  "bip85Hex": "ČEŠTINA",
-  "@bip85Hex": {
-    "description": "Label for hex type entropy"
   },
   "receiveVerifyAddressError": "Nelze ověřit adresu: Chybí peněženky nebo informace o adrese",
   "@receiveVerifyAddressError": {
@@ -671,17 +591,9 @@
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "testBackupTranscribe": "Čeština",
-  "@testBackupTranscribe": {
-    "description": "Label with checkmark indicating users should transcribe the phrase"
-  },
   "transactionSwapDoNotUninstall": "Odinstalujte aplikaci, dokud se nevymění.",
   "@transactionSwapDoNotUninstall": {
     "description": "Warning message to not uninstall app during swap"
-  },
-  "copyDialogButton": "Čeština",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
   },
   "swapConfirmTransferTitle": "Potvrdit swap",
   "@swapConfirmTransferTitle": {
@@ -748,10 +660,6 @@
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
   },
-  "addressViewBalance": "Čeština",
-  "@addressViewBalance": {
-    "description": "Label for address balance"
-  },
   "sendReplaceByFeeActivated": "Nahradit aktivovaný",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -788,10 +696,6 @@
   "@sendSwapDetails": {
     "description": "Section header for swap information"
   },
-  "sendSats": "čeština",
-  "@sendSats": {
-    "description": "Unit label for satoshis"
-  },
   "transactionSwapDescChainRefundable": "Swap bude vrácen. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
@@ -808,10 +712,6 @@
   "@bitboxScreenDefaultWalletLabel": {
     "description": "Default label for imported BitBox wallet"
   },
-  "replaceByFeeBroadcastButton": "Čeština",
-  "@replaceByFeeBroadcastButton": {
-    "description": "Button to broadcast the replacement transaction"
-  },
   "swapExternalTransferLabel": "Externí swap",
   "@swapExternalTransferLabel": {
     "description": "Label for external transfer toggle"
@@ -823,10 +723,6 @@
   "coreScreensReceiveAmountLabel": "Přijmout částku",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
-  },
-  "delete": "Čeština",
-  "@delete": {
-    "description": "Generic delete button label"
   },
   "autoswapInfoRemindLater": "Položit mě později",
   "@autoswapInfoRemindLater": {
@@ -851,10 +747,6 @@
   "walletDeletionErrorWalletNotFound": "Peněženka se snaží odstranit neexistuje.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
-  },
-  "electrumTestnet": "Čeština",
-  "@electrumTestnet": {
-    "description": "Testnet environment label"
   },
   "sendHighFeeWarningDescription": "Celkový poplatek je {feePercent}% částky, kterou odesíláte",
   "@sendHighFeeWarningDescription": {
@@ -909,10 +801,6 @@
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
   },
-  "retry": "Hledat",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "swapExternalAddressHint": "Zadejte externí peněženku adresu",
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
@@ -928,10 +816,6 @@
   "settingsExchangeSettingsTitle": "Nastavení výměny",
   "@settingsExchangeSettingsTitle": {
     "description": "Title for the exchange settings section in the settings menu"
-  },
-  "replaceByFeeFastestTitle": "Čeština",
-  "@replaceByFeeFastestTitle": {
-    "description": "Title for fastest fee option"
   },
   "autoswapMaxBalanceInfoText": "Když zůstatek peněženky překročí dvojnásobek této částky, spustí se automatický swap, který zůstatek sníží na tuto úroveň",
   "@autoswapMaxBalanceInfoText": {
@@ -949,17 +833,9 @@
   "@receiveCopyAddress": {
     "description": "Button to copy address to clipboard"
   },
-  "receiveSave": "Čeština",
-  "@receiveSave": {
-    "description": "Button label for saving receive details"
-  },
   "autoswapInfoTitle": "Autoswap je aktivní",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "transactionNetworkBitcoin": "Čeština",
-  "@transactionNetworkBitcoin": {
-    "description": "Label for Bitcoin network transactions"
   },
   "replaceByFeeOriginalTransactionTitle": "Původní transakce",
   "@replaceByFeeOriginalTransactionTitle": {
@@ -1021,17 +897,9 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "passphraseLabel": "Čeština",
-  "@passphraseLabel": {
-    "description": "Label for optional passphrase input field"
-  },
   "transactionSwapDescLnReceiveCompleted": "Vaše výměna byla úspěšně dokončena! Finanční prostředky by měly být k dispozici ve vaší peněžence.",
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
-  },
-  "testBackupNext": "Čeština",
-  "@testBackupNext": {
-    "description": "Button to proceed to verification quiz"
   },
   "coreSwapsLnSendCompletedRefunded": "Swap byl vrácen.",
   "@coreSwapsLnSendCompletedRefunded": {
@@ -1045,17 +913,9 @@
   "@allSeedViewShowSeedsButton": {
     "description": "Button label to show seed phrases"
   },
-  "testBackupScreenshot": "Čeština",
-  "@testBackupScreenshot": {
-    "description": "Label with X mark warning against taking screenshots"
-  },
   "transactionListLoadingTransactions": "Vkládání transakcí...",
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
-  },
-  "onboardingRecover": "Čeština",
-  "@onboardingRecover": {
-    "description": "Button label for recovering a wallet in onboarding"
   },
   "receiveQRCode": "QR kód",
   "@receiveQRCode": {
@@ -1064,10 +924,6 @@
   "backupWalletTitle": "Zálohování vaší peněženky",
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
-  },
-  "receiveLiquid": "Čeština",
-  "@receiveLiquid": {
-    "description": "Label for receiving Bitcoin via Liquid Network"
   },
   "sendTransactionSignedLedger": "Transakce úspěšně podepsala s Ledgerem",
   "@sendTransactionSignedLedger": {
@@ -1093,10 +949,6 @@
   "@addressCardUsedLabel": {
     "description": "Label indicating an address has been used"
   },
-  "electrumMainnet": "Čeština",
-  "@electrumMainnet": {
-    "description": "Mainnet environment label"
-  },
   "coreScreensServerNetworkFeesLabel": "Server Síťové poplatky",
   "@coreScreensServerNetworkFeesLabel": {
     "description": "Label for server network fees field"
@@ -1105,10 +957,6 @@
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
   },
-  "exchangeAuthLoginFailedOkButton": "ČEŠTINA",
-  "@exchangeAuthLoginFailedOkButton": {
-    "description": "OK button label in the login failed dialog"
-  },
   "autoswapEnable": "Povolit automatický swap",
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
@@ -1116,10 +964,6 @@
   "transactionStatusTransferCompleted": "Swap dokončen",
   "@transactionStatusTransferCompleted": {
     "description": "Status label for completed transfers"
-  },
-  "coreScreensFromLabel": "Odhlásit se",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "sendEstimatedDelivery10to30Minutes": "10-30 minut",
   "@sendEstimatedDelivery10to30Minutes": {
@@ -1144,10 +988,6 @@
   "transactionSwapDescChainDefault": "Váš swap probíhá. Tento proces je automatický a jeho dokončení může chvíli trvat.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
-  },
-  "onboardingBullBitcoin": "Čeština",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
   },
   "coreSwapsChainClaimable": "Swap je připraven k uplatnění.",
   "@coreSwapsChainClaimable": {
@@ -1197,10 +1037,6 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "sendTypeSwap": "Čeština",
-  "@sendTypeSwap": {
-    "description": "Send type name for Lightning swap transactions"
-  },
   "sendErrorAmountExceedsMaximum": "Množství překračuje maximální částku swapu",
   "@sendErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum allowed for swap"
@@ -1232,10 +1068,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "receiveTitle": "Čeština",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
   },
   "transactionSwapInfoRefundableSwap": "Tento swap se automaticky vrátí během několika sekund. Pokud ne, můžete zkusit manuální vrácení kliknutím na tlačítko \"Retry Swap vracení peněz\".",
   "@transactionSwapInfoRefundableSwap": {
@@ -1285,17 +1117,9 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "cancel": "Hledat",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
   "walletDetailsWalletFingerprintLabel": "Peněženka otisků prstů",
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
-  },
-  "transactionStatusPending": "Čeština",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
   },
   "exchangeSettingsSecuritySettingsTitle": "Nastavení zabezpečení",
   "@exchangeSettingsSecuritySettingsTitle": {
@@ -1318,10 +1142,6 @@
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
   },
-  "walletButtonReceive": "Čeština",
-  "@walletButtonReceive": {
-    "description": "Button label to receive funds"
-  },
   "sendPaymentProcessing": "Platba je zpracována. Může trvat až minutu",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
@@ -1329,10 +1149,6 @@
   "sendErrorBroadcastFailed": "Přeskočit na vysílání transakce. Zkontrolujte připojení k síti a zkuste to znovu.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
-  },
-  "receiveBitcoin": "Čeština",
-  "@receiveBitcoin": {
-    "description": "Label for receiving Bitcoin on the base layer"
   },
   "receiveVerifyAddressLedger": "Ověřit adresu na Ledger",
   "@receiveVerifyAddressLedger": {
@@ -1381,10 +1197,6 @@
   "swapInternalTransferTitle": "Interní swap",
   "@swapInternalTransferTitle": {
     "description": "AppBar title on the amount entry page"
-  },
-  "navigationTabExchange": "Čeština",
-  "@navigationTabExchange": {
-    "description": "Label for the Exchange tab in bottom navigation"
   },
   "autoswapRecipientWalletPlaceholder": "Vyberte peněženku Bitcoin",
   "@autoswapRecipientWalletPlaceholder": {
@@ -1497,10 +1309,6 @@
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
   },
-  "swapMaxButton": "ČEŠTINA",
-  "@swapMaxButton": {
-    "description": "Button to use maximum available balance"
-  },
   "transactionSwapStatusTransferStatus": "Stav swapu",
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
@@ -1508,10 +1316,6 @@
   "sendSlowPaymentWarning": "Pomalá platba",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
-  },
-  "sendErrorAmountBelowSwapLimits": "Výše uvedené limity pro výměnu",
-  "@sendErrorAmountBelowSwapLimits": {
-    "description": "Error when amount is below minimum swap limit"
   },
   "autoswapWarningSettingsLink": "Vezměte mi na nastavení autoswap",
   "@autoswapWarningSettingsLink": {
@@ -1534,10 +1338,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "swapFromLabel": "Odhlásit se",
-  "@swapFromLabel": {
-    "description": "Label for source wallet dropdown"
-  },
   "allSeedViewLoadingMessage": "To může chvíli trvat, než načíst, pokud máte hodně semen na tomto zařízení.",
   "@allSeedViewLoadingMessage": {
     "description": "Loading message shown while fetching seeds"
@@ -1550,17 +1350,9 @@
   "@testBackupDoNotShare": {
     "description": "Warning header about keeping recovery phrase secret"
   },
-  "backupSettingsViewVaultKey": "Zobrazit Vault Čeština",
-  "@backupSettingsViewVaultKey": {
-    "description": "Button text to view vault decryption key"
-  },
   "testBackupSuccessButton": "Chci to",
   "@testBackupSuccessButton": {
     "description": "Button to dismiss success screen"
-  },
-  "doneButton": "Čeština",
-  "@doneButton": {
-    "description": "Button to close advanced options bottom sheet"
   },
   "coreSwapsLnReceivePending": "Swap zatím nebyl iniciován.",
   "@coreSwapsLnReceivePending": {
@@ -1594,10 +1386,6 @@
         "type": "int"
       }
     }
-  },
-  "addressViewReceiveType": "Čeština",
-  "@addressViewReceiveType": {
-    "description": "Address type label for external/receive addresses"
   },
   "swapDoNotUninstallWarning": "Neodinstalovávejte aplikaci, dokud se swap nedokončí!",
   "@swapDoNotUninstallWarning": {
@@ -1656,10 +1444,6 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "transactionNetworkLiquid": "Čeština",
-  "@transactionNetworkLiquid": {
-    "description": "Label for Liquid network transactions"
-  },
   "swapProgressTitle": "Interní swap",
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
@@ -1708,10 +1492,6 @@
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
   },
-  "autoswapSaveButton": "Čeština",
-  "@autoswapSaveButton": {
-    "description": "Save button label at bottom of settings sheet"
-  },
   "swapErrorAmountAboveMaximum": "Množství překračuje maximální vyměnitelnou částku: {max} sedí",
   "@swapErrorAmountAboveMaximum": {
     "description": "Error shown when amount is above maximum",
@@ -1720,10 +1500,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "Celkové poplatky ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "Pokračovat",
   "@receiveContinue": {

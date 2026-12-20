@@ -58,14 +58,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionStatusPaymentRefunded": "Πληρωμοδότηση",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "Πληρωμή σε εξέλιξη",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "buyTitle": "Αγοράστε Bitcoin Bitcoin",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
@@ -73,10 +65,6 @@
   "transactionSwapLiquidToBitcoin": "L-BTC - BTC",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapProgressClaim": "Αξιώσεις",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
   },
   "transactionDetailLabelTransferId": "Αναγνωριστικό μεταφοράς",
   "@transactionDetailLabelTransferId": {
@@ -94,10 +82,6 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapProgressCompleted": "Πλήρης",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
   "transactionStatusTransferInProgress": "Ανταλλαγή σε εξέλιξη",
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
@@ -109,10 +93,6 @@
   "coreSwapsLnSendPending": "Το Swap δεν έχει ακόμη οριστικοποιηθεί.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapProgressInitiated": "Initiated",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
   },
   "coreSwapsLnReceivePaid": "Ο αποστολέας έχει πληρώσει το τιμολόγιο.",
   "@coreSwapsLnReceivePaid": {
@@ -146,10 +126,6 @@
   "@transactionFilterReceive": {
     "description": "Filter option to show only received transactions"
   },
-  "transactionSwapProgressInProgress": "Σε εξέλιξη",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
-  },
   "coreSwapsLnSendCompletedSuccess": "Το Swap ολοκληρώνεται με επιτυχία.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -182,10 +158,6 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapProgressConfirmed": "Επιβεβαιώθηκε",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
   "transactionSwapDescLnReceivePending": "Η ανταλλαγή σας έχει ξεκινήσει. Αναμένουμε μια πληρωμή που πρέπει να ληφθεί στο Lightning Network.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -214,17 +186,9 @@
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
   },
-  "transactionSwapProgressFundsClaimed": "Ταμεία\nΑπαιτείται",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "coreSwapsLnReceiveCanCoop": "Το Swap θα ολοκληρώσει στιγμιαία.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
-  },
-  "transactionSwapProgressPaymentMade": "Πληρωμή πληρωμής\nMade Made",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "coreSwapsChainPending": "Η ανταλλαγή δεν έχει ακόμη αρχικοποιηθεί.",
   "@coreSwapsChainPending": {
@@ -358,10 +322,6 @@
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
   },
-  "transactionSwapProgressBroadcasted": "Broadcasted",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
   "coreSwapsLnReceivePending": "Το Swap δεν έχει ακόμη οριστικοποιηθεί.",
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
@@ -430,17 +390,9 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionSwapProgressInvoicePaid": "Invoice\nPaid",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
   "transactionDetailLabelSwapId": "Swap ID",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceivePaid": "Η πληρωμή έχει ληφθεί! Τώρα μεταδίδουμε τη συναλλαγή on-chain στο πορτοφόλι σας.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionNotesLabel": "Οι σημειώσεις συναλλαγών",
   "@transactionNotesLabel": {
@@ -590,10 +542,6 @@
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
   },
-  "transactionSwapDescLnSendPaid": "Η συναλλαγή σας on-chain έχει μεταδοθεί. Μετά από 1 επιβεβαίωση, η πληρωμή Lightning θα αποστέλλεται.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "transactionSwapDescChainDefault": "Η ανταλλαγή σας βρίσκεται σε εξέλιξη. Αυτή η διαδικασία είναι αυτοματοποιημένη και μπορεί να πάρει κάποιο χρόνο για να ολοκληρωθεί.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
@@ -658,10 +606,6 @@
   "@transactionDetailLabelAddress": {
     "description": "Label for address"
   },
-  "transactionSwapInfoFailedExpired": "Εάν έχετε οποιεσδήποτε ερωτήσεις ή ανησυχίες, παρακαλούμε επικοινωνήστε με την υποστήριξη για βοήθεια.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
-  },
   "transactionDetailLabelOrderNumber": "Αριθμός αριθμών",
   "transactionDetailLabelPaymentDescription": "Περιγραφή πληρωμής",
   "@transactionDetailLabelOrderNumber": {
@@ -674,10 +618,6 @@
   "transactionOrderLabelOriginCedula": "Προέλευση Cedula",
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
-  },
-  "transactionSwapDescChainPaid": "Η συναλλαγή σας έχει μεταδοθεί. Τώρα περιμένουμε να επιβεβαιωθεί η συναλλαγή κλειδώματος.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "transactionSwapDescLnReceiveFailed": "Υπήρχε ένα θέμα με την ανταλλαγή σας. Παρακαλούμε επικοινωνήστε με την υποστήριξη εάν τα κεφάλαια δεν έχουν επιστραφεί εντός 24 ωρών.",
   "@transactionSwapDescLnReceiveFailed": {
@@ -696,7 +636,6 @@
   "transactionViewerTitle": "ID συναλλαγής",
   "viewerCopyLink": "Αντιγραφή συνδέσμου",
   "recipientsTypeInteracEmail": "Μεταφορά χρημάτων μέσω email",
-  "transactionStatusPayjoinCompleted": "Το Payjoin ολοκληρώθηκε",
   "coreSwapsStatusRefunded": "Επιστράφηκε",
   "payViewReceipt": "Προβολή απόδειξης",
   "transactionFilterWithdraw": "Ανάληψη",
@@ -707,7 +646,6 @@
   "transactionListLoadingFailed": "Δεν ήταν δυνατή η φόρτωση των συναλλαγών.",
   "transactionLabelNetworkFees": "Τέλη δικτύου",
   "transactionSwapOpenWithin24h": "Ανοίξτε την εφαρμογή εντός 24 ωρών για να ολοκληρώσετε την ανταλλαγή σας.",
-  "transactionStatusPayjoinAborted": "Το Payjoin ματαιώθηκε",
   "transactionDetailLabelPayjoinAborted": "Ματαιώθηκε",
   "transactionDetailLabelPayjoinFeeContribution": "Συνεισφορά τέλους Payjoin",
   "transactionPayjoinFeeContributionExplanation": "Το Payjoin προσθέτει ένα από τα νομίσματά σας ως επιπλέον είσοδο στην πληρωμή για να βελτιώσει το απόρρητο. Η προμήθεια εξόρυξης για αυτήν την πρόσθετη είσοδο αφαιρείται από το ποσό που λαμβάνετε (BIP78).",

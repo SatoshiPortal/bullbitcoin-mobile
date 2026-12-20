@@ -1,8 +1,4 @@
 {
-  "receiveInvoice": "พิธีการศุลกากร",
-  "@receiveInvoice": {
-    "description": "Label for Lightning invoice"
-  },
   "receiveServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
@@ -14,10 +10,6 @@
   "globalDefaultBitcoinWalletLabel": "รักษาความปลอดภัย Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "receiveAddress": "ลงทะเบียน",
-  "@receiveAddress": {
-    "description": "Label for generated address"
   },
   "receiveSendNetworkFee": "ค่าธรรมเนียมเครือข่าย",
   "@receiveSendNetworkFee": {
@@ -60,10 +52,6 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "retry": "ปรึกษา",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
     "description": "Label for Bitcoin network transactions"
@@ -91,10 +79,6 @@
   "payNetworkError": "สัญญาณเครือข่าย กรุณาลองอีกครั้ง",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveTitle": "ลงทะเบียน",
-  "@receiveTitle": {
-    "description": "Main screen title for receive feature"
   },
   "receiveLightning": "ฟ้าผ่า",
   "@receiveLightning": {

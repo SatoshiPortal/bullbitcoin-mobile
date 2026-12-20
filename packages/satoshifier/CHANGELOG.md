@@ -1,3 +1,3 @@
-## 0.0.1
+# Changelog
 
-* TODO: Describe initial release.
+Internal workspace package; notable changes are tracked in the root `CHANGELOG.md`.

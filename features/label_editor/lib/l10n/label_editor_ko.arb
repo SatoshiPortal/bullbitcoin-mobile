@@ -24,10 +24,6 @@
   "@bip329LabelsImportSuccessSingular": {
     "description": "Success message after importing exactly 1 label"
   },
-  "systemLabelExchangeSell": "구매하기",
-  "@systemLabelExchangeSell": {
-    "description": "System label for exchange sell transactions"
-  },
   "labelDeleteFailed": "\"{label}\"를 삭제할 수 없습니다. 다시 시도하십시오.",
   "@labelDeleteFailed": {
     "description": "Error message when label deletion fails",
@@ -52,10 +48,6 @@
   "bip329LabelsExportSuccess": "상표는 성공적으로 수출했습니다",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
-  },
-  "receiveSave": "제품 정보",
-  "@receiveSave": {
-    "description": "Button label for saving receive details"
   },
   "bip329LabelsTitle": "BIP329 라벨",
   "@bip329LabelsTitle": {

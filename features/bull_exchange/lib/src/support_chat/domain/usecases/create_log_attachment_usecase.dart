@@ -22,7 +22,7 @@ class CreateLogAttachmentUsecase {
       } catch (e) {
         logs = [
           'timestamp\tlevel\tmessage\terror\ttrace',
-          '${DateTime.now().toIso8601String()}\tINFO\tNo logs file found or logs could not be read: $e\t\t',
+          '${DateTime.now().toIso8601String()}\tINFO\tNo logs file found or logs could not be read: ${e.runtimeType}\t\t',
         ];
       }
 
@@ -60,8 +60,12 @@ class CreateLogAttachmentUsecase {
         ),
       );
     } catch (e, st) {
-      log.warning('Failed to build log attachment', error: e, trace: st);
-      return Err(AttachLogsFailure('$e'));
+      log.warning(
+        'Failed to build log attachment',
+        error: e.runtimeType,
+        trace: st,
+      );
+      return Err(AttachLogsFailure('${e.runtimeType}'));
     }
   }
 }

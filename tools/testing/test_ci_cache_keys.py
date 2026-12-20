@@ -16,7 +16,6 @@ CUSTODY_REVIEW_YML = ROOT / ".github" / "workflows" / "pr-custody-review.yml"
 ISSUE_LABEL_YML = ROOT / ".github" / "workflows" / "pr-readiness-issue-label.yml"
 DOCS_SITE_YML = ROOT / ".github" / "workflows" / "docs-site.yml"
 BUILD_ANDROID_YML = ROOT / ".github" / "workflows" / "build-android.yml"
-BUILD_IOS_SIMULATOR_YML = ROOT / ".github" / "workflows" / "build-ios-simulator.yml"
 UPLOAD_ASC_YML = ROOT / ".github" / "workflows" / "upload-app-store-connect.yml"
 
 
@@ -63,7 +62,6 @@ class CiCacheKeysTest(unittest.TestCase):
             ISSUE_LABEL_YML,
             DOCS_SITE_YML,
             BUILD_ANDROID_YML,
-            BUILD_IOS_SIMULATOR_YML,
             UPLOAD_ASC_YML,
         ):
             parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -221,8 +219,8 @@ class CiCacheKeysTest(unittest.TestCase):
         payjoin_job = _extract_top_job(text, "integration-payjoin")
         payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
         self.assertIn("codegen-artifact:", payjoin_setup)
-        self.assertIn("cargo-cache: 'true'", payjoin_setup)
-        self.assertIn("install-rust: 'true'", payjoin_setup)
+        self.assertIn("cargo-cache: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
+        self.assertIn("install-rust: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
         self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
         self.assertNotIn("--warn-only", payjoin_job)
 
@@ -250,13 +248,31 @@ class CiCacheKeysTest(unittest.TestCase):
         text = ANALYZE_YML.read_text(encoding="utf-8")
         integration_job = _extract_top_job(text, "integration-payjoin")
 
+        rust_pos = integration_job.index("- name: Load pinned Rust versions")
+        restore_pos = integration_job.index("- name: Restore Payjoin fixture binaries")
+        check_pos = integration_job.index("- name: Check Payjoin fixture binaries")
+        setup_pos = integration_job.index("- name: Flutter setup")
+        self.assertLess(rust_pos, restore_pos)
+        self.assertLess(restore_pos, check_pos)
+        self.assertLess(check_pos, setup_pos)
+
+        load_rust = _extract_block(integration_job, "- name: Load pinned Rust versions")
+        self.assertIn('make -s rust-versions >> "$GITHUB_ENV"', load_rust)
+
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)
         self.assertIn("payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
         self.assertIn("tools/local_payjoin_mailrooms/Cargo.lock", restore)
         self.assertIn("tools/local_payjoin_mailrooms/build-peer.sh", restore)
 
+        check = _extract_block(integration_job, "- name: Check Payjoin fixture binaries")
+        self.assertIn("id: payjoin-fixtures", check)
+        self.assertIn('echo "needs-build=false" >> "$GITHUB_OUTPUT"', check)
+        self.assertIn('echo "needs-build=true" >> "$GITHUB_OUTPUT"', check)
+        self.assertIn("incomplete", check)
+
         build = _extract_block(integration_job, "- name: Build missing Payjoin fixture binaries")
+        self.assertIn("if: ${{ steps.payjoin-fixtures.outputs.needs-build == 'true' }}", build)
         self.assertIn("cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml", build)
         self.assertIn('[[ ! -x "$mailrooms_bin" ]]', build)
         self.assertIn('[[ ! -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]', build)
@@ -268,11 +284,16 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_governance_docs_and_android_workflow_invariants(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        self.assertIn("name: CI\n", analyze_text)
+        self.assertIn("name: PR readiness\n", _extract_top_job(analyze_text, "readiness"))
+        self.assertIn("name: All checks\n", _extract_top_job(analyze_text, "ci"))
         pr_block = _extract_block(analyze_text, "pull_request:")
         self.assertIn("types: [opened, synchronize, reopened, ready_for_review]", pr_block)
         self.assertNotIn("labeled", pr_block)
 
         concurrency = _extract_block(analyze_text, "concurrency:")
+        self.assertIn("ci-pr-{0}", concurrency)
+        self.assertIn("ci-dispatch-{0}", concurrency)
         self.assertIn("github.event.pull_request.number", concurrency)
         self.assertIn("github.event_name == 'workflow_dispatch'", concurrency)
         self.assertIn("github.run_id", concurrency)
@@ -290,13 +311,22 @@ class CiCacheKeysTest(unittest.TestCase):
 
         feedback_text = READINESS_FEEDBACK_YML.read_text(encoding="utf-8")
         custody_text = CUSTODY_REVIEW_YML.read_text(encoding="utf-8")
-        self.assertIn('workflows: ["Analyze and Test", "PR readiness check"]', feedback_text)
+        self.assertIn('workflows: ["CI", "Analyze and Test", "PR readiness check"]', feedback_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", feedback_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr-readiness.yml'", feedback_text)
         self.assertIn("actions: write", feedback_text)
         self.assertIn("reRunWorkflowFailedJobs", feedback_text)
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", feedback_text)
-        self.assertIn("pr-readiness-feedback-skip-{0}", _extract_block(feedback_text, "concurrency:"))
+        feedback_concurrency = _extract_block(feedback_text, "concurrency:")
+        custody_concurrency = _extract_block(custody_text, "concurrency:")
+        self.assertIn("pr-readiness-feedback-skip-{0}", feedback_concurrency)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", feedback_concurrency)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr-readiness.yml'", feedback_concurrency)
+        self.assertIn('workflows: ["CI", "Analyze and Test"]', custody_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", custody_text)
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", custody_text)
-        self.assertIn("pr-custody-review-skip-{0}", _extract_block(custody_text, "concurrency:"))
+        self.assertIn("pr-custody-review-skip-{0}", custody_concurrency)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", custody_concurrency)
 
         issue_label_text = ISSUE_LABEL_YML.read_text(encoding="utf-8")
         self.assertIn("workflowId: 'pr-readiness.yml'", issue_label_text)
@@ -318,19 +348,11 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
         self.assertIn("/usr/local/lib/android", android_text)
 
-    def test_macos_workflows_include_ark_cargo_lock_and_unsigned_pr_gate(self):
-        for path in (UPLOAD_ASC_YML, BUILD_IOS_SIMULATOR_YML):
-            cargo_step = _extract_block(path.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
-            self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
-            self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
-            self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
-
-        ios_pr_text = BUILD_IOS_SIMULATOR_YML.read_text(encoding="utf-8")
-        self.assertIn("pull_request:", ios_pr_text)
-        self.assertIn("make ios-simulator", ios_pr_text)
-        self.assertNotIn("secrets.", ios_pr_text)
-        self.assertNotIn("upload-testflight-build", ios_pr_text)
-        self.assertNotIn("import-codesign-certs", ios_pr_text)
+    def test_upload_app_store_connect_includes_ark_cargo_lock(self):
+        cargo_step = _extract_block(UPLOAD_ASC_YML.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
+        self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
+        self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
+        self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
 
     def test_isolated_integration_jobs_prepare_linux_build(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")

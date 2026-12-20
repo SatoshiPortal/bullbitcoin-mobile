@@ -22,6 +22,5 @@
   "electrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
   "mempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
   "feeSourceCaption": "Yalnızca Bitcoin için. Liquid ücretleri sabittir; Regtest her zaman Electrum kullanır.",
-  "mempoolDefault": "Varsayılan",
   "settingsTitle": "Ücret tahmini kaynağı"
 }

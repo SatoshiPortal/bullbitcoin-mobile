@@ -90,8 +90,6 @@
   "silentDurationMinutesSeconds": "{minutes} Min. {seconds} Sek.",
   "silentDurationSeconds": "{seconds} Sek.",
   "silentAddressTypeSilentPayment": "Silent Payment",
-  "silentAddressTypeBitcoin": "Bitcoin-Adresse",
-  "silentAddressTypeUnrecognized": "Nicht erkannt",
   "silentFeeLabel": "Gebühr",
   "silentCoinSourceSp": "SP",
   "silentCoinSourceSegwit": "SW",

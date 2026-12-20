@@ -551,10 +551,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Total Fees ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Wow, you waited! The swap has completed successfully.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

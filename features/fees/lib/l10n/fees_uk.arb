@@ -1,5 +1,4 @@
 {
-  "retry": "Птиця",
   "doneButton": "Сонце",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Абсолютні збори",
@@ -22,6 +21,5 @@
   "electrumDescription": "Оцінка комісії з вашого сервера Electrum.",
   "mempoolDescription": "Актуальні ставки комісії з вашого сервера Mempool (Гаманець › Сервери).",
   "feeSourceCaption": "Лише для біткоїна. Комісії Liquid фіксовані; Regtest завжди використовує Electrum.",
-  "mempoolDefault": "Типово",
   "settingsTitle": "Джерело оцінок комісій"
 }

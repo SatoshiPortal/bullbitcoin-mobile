@@ -116,17 +116,9 @@
   "@seedsignerStep1": {
     "description": "SeedSigner instruction step 1"
   },
-  "ledgerProcessingSign": "ลงทะเบียน",
-  "@ledgerProcessingSign": {
-    "description": "Status message shown while signing transaction with Ledger"
-  },
   "jadeStep6": "   - เพิ่มความสว่างบนหน้าจอของคุณ",
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
-  },
-  "ledgerVerifyButton": "ข้อมูล",
-  "@ledgerVerifyButton": {
-    "description": "Button label to start address verification on Ledger"
   },
   "kruxStep14": "กระเป๋าเงิน Bitcoin จะขอให้คุณสแกนรหัส QR บนเซนต์ การสแกน.",
   "@kruxStep14": {
@@ -197,10 +189,6 @@
   "psbtFlowIncreaseBrightness": "เพิ่มหน้าจอหน้าจอบนอุปกรณ์ของคุณ",
   "@psbtFlowIncreaseBrightness": {
     "description": "Troubleshooting tip to increase brightness"
-  },
-  "bitboxActionSignTransactionProcessing": "ลงทะเบียน",
-  "@bitboxActionSignTransactionProcessing": {
-    "description": "Processing text for sign transaction"
   },
   "ledgerErrorDeviceLocked": "อุปกรณ์ LED เป็นล็อค โปรดปลดล็อคอุปกรณ์และลองอีกครั้ง.",
   "@ledgerErrorDeviceLocked": {
@@ -443,10 +431,6 @@
   "@keystoneStep9": {
     "description": "Keystone instruction for signing"
   },
-  "bitboxActionVerifyAddressTitle": "ที่อยู่อีเมล",
-  "@bitboxActionVerifyAddressTitle": {
-    "description": "Title for verify address action"
-  },
   "bitboxActionImportWalletSuccess": "กระเป๋าสตางค์นําเข้า",
   "@bitboxActionImportWalletSuccess": {
     "description": "Success text for import wallet"
@@ -466,10 +450,6 @@
   "ledgerSuccessVerifyDescription": "ที่อยู่ที่ได้รับการยืนยันบนอุปกรณ์ LED ของคุณ.",
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
-  },
-  "psbtFlowSignTransaction": "ลงทะเบียน",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
   },
   "ledgerConnectingMessage": "เชื่อมต่อ {deviceName}",
   "@ledgerConnectingMessage": {
@@ -686,10 +666,6 @@
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
-  "bitboxActionSignTransactionTitle": "ลงทะเบียน",
-  "@bitboxActionSignTransactionTitle": {
-    "description": "Title for sign transaction action"
-  },
   "jadeStep3": "เลือก \"ตัวเลือก QR\"",
   "@jadeStep3": {
     "description": "Jade instruction step 3"
@@ -750,10 +726,6 @@
   "passportStep4": "หากคุณมีปัญหา:",
   "@passportStep4": {
     "description": "Passport troubleshooting header"
-  },
-  "bitboxActionVerifyAddressButton": "ข้อมูล",
-  "@bitboxActionVerifyAddressButton": {
-    "description": "Button text for verify address"
   },
   "bitboxScreenTroubleshootingSubtitle": "ก่อนอื่นให้แน่ใจว่าอุปกรณ์ BitBox02 เชื่อมต่อกับโทรศัพท์ USB หากอุปกรณ์ของคุณยังคงไม่ได้เชื่อมต่อกับแอป, ลองต่อไปนี้:",
   "@bitboxScreenTroubleshootingSubtitle": {
@@ -945,17 +917,9 @@
   "@bitboxScreenNestedSegwitBip49Subtitle": {
     "description": "Subtitle for BIP49 option"
   },
-  "bitboxScreenVerifyAddress": "ข้อมูล",
-  "@bitboxScreenVerifyAddress": {
-    "description": "Main text when showing address verification"
-  },
   "bitboxScreenConnectDevice": "เชื่อมต่อโทรศัพท์มือถือ",
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
-  },
-  "ledgerSignTitle": "ลงทะเบียน",
-  "@ledgerSignTitle": {
-    "description": "Title for signing a transaction with Ledger"
   },
   "psbtFlowSignViaNfc": "เซ็นผ่าน NFC",
   "psbtFlowSignViaNfcSheetTitle": "แตะ {deviceName} เพื่อส่ง PSBT ผ่าน NFC",

@@ -1,10 +1,43 @@
 import 'package:bull_logger/bull_logger.dart';
+import 'package:drift/drift.dart' show DriftWrappedException;
+import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:mempool/src/data/mempool_dao.dart';
 import 'package:mempool/src/data/models/mempool_server_model.dart';
 import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+/// Unwraps the exception drift adds around the engine's own so a background
+/// isolate's [DriftRemoteException] or a [DriftWrappedException] still yields
+/// its [SqliteException] result code without inspecting message text.
+SqliteException? _sqliteException(Object error) {
+  Object? current = error;
+  final seen = <Object>{};
+  while (current != null && seen.add(current)) {
+    switch (current) {
+      case SqliteException():
+        return current;
+      case DriftRemoteException(:final remoteCause):
+        current = remoteCause;
+      case DriftWrappedException(:final cause):
+        current = cause;
+      case _:
+        return null;
+    }
+  }
+  return null;
+}
+
+/// A storage error described without its text: a [SqliteException] quotes the
+/// statement parameters, which here include a custom server URL.
+String _describe(Object error) {
+  final sqlite = _sqliteException(error);
+  return sqlite != null
+      ? '${sqlite.runtimeType} code=${sqlite.resultCode}'
+      : error.runtimeType.toString();
+}
 
 class DriftMempoolServerRepository implements MempoolServerRepository {
   final MempoolDao _datasource;
@@ -23,8 +56,12 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
       await _datasource.store(model);
       return const Ok(null);
     } catch (e, st) {
-      log.severe(message: 'Failed to save mempool server', error: e, trace: st);
-      return Err(MempoolSaveFailure(e.toString()));
+      log.severe(
+        message: 'Failed to save mempool server',
+        error: _describe(e),
+        trace: st,
+      );
+      return Err(MempoolSaveFailure(_describe(e)));
     }
   }
 
@@ -51,10 +88,10 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch custom mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
-      return Err(MempoolLoadFailure(MempoolServerKind.custom, e.toString()));
+      return Err(MempoolLoadFailure(MempoolServerKind.custom, _describe(e)));
     }
   }
 
@@ -88,11 +125,11 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch default mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
       return Err(
-        MempoolLoadFailure(MempoolServerKind.defaultServer, e.toString()),
+        MempoolLoadFailure(MempoolServerKind.defaultServer, _describe(e)),
       );
     }
   }
@@ -111,10 +148,10 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to delete custom mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
-      return Err(MempoolDeleteFailure(e.toString()));
+      return Err(MempoolDeleteFailure(_describe(e)));
     }
   }
 

@@ -137,11 +137,11 @@ class CheckAllServiceStatusUsecase {
       ]);
 
       return current.copyWith(lastChecked: now);
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
       log.severe(
         message: 'Error checking service statuses',
         error: e,
-        trace: StackTrace.current,
+        trace: st,
       );
       return _createUnknownStatus(now);
     }

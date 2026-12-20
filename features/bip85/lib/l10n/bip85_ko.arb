@@ -4,14 +4,6 @@
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
   },
-  "bip85ExperimentalWarning": "회사 소개\n수동으로 derivation 경로 백업",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
-  "retry": "이름 *",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "bip85Title": "BIP85 신생 동물",
   "@bip85Title": {
     "description": "AppBar title for BIP85 entropy derivation screen"

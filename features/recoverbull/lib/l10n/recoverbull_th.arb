@@ -193,10 +193,6 @@
   "@recoverbullErrorInvalidCredentials": {
     "description": "Error message when wrong password is entered for vault"
   },
-  "recoverbullGoBackEdit": "<<",
-  "@recoverbullGoBackEdit": {
-    "description": "Button text to return to previous screen for editing"
-  },
   "recoverbullGoogleDriveExportButton": "ส่งออก",
   "@recoverbullGoogleDriveExportButton": {
     "description": "Export button text for vault backup"
@@ -247,10 +243,6 @@
   "backupWalletHowToDecideVaultMoreInfo": "เยี่ยมชม กู้คืนข้อมูลเพิ่มเติม.",
   "@backupWalletHowToDecideVaultMoreInfo": {
     "description": "Link text to external resource about vault locations"
-  },
-  "recoverbullVaultSelected": "ค่าเริ่มต้น",
-  "@recoverbullVaultSelected": {
-    "description": "Screen title after vault has been selected"
   },
   "recoverbullSettingsCancel": "ยกเลิก",
   "backupWalletHowToDecideVaultCloudRecommendation": "Google หรือ Google แอปเปิ้ล: ",
@@ -326,10 +318,6 @@
   "recoverbullConnecting": "การเชื่อมต่อการเชื่อมต่อ",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
-  },
-  "recoverbullRetry": "ปรึกษา",
-  "@recoverbullRetry": {
-    "description": "Button text to retry failed operation"
   },
   "recoverbullConnectingTor": "เชื่อมต่อกับเซิร์ฟเวอร์\nคุณสามารถเพิ่มนาที.",
   "recoverbullErrorInvalidVaultFile": "ไฟล์ที่ปิดการใช้งาน.",

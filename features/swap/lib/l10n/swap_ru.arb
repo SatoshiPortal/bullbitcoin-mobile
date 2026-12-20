@@ -136,7 +136,6 @@
   "swapReceiveExactAmountLabel": "Получить точную сумму",
   "swapSubtractFeesLabel": "Вычитать сборы из суммы",
   "swapToLabel": "В",
-  "swapTotalFees": "Итого ",
   "swapTransferCompletedMessage": "Ого, вы дождались! Своп успешно завершён.",
   "swapTransferCompletedTitle": "Своп завершён",
   "swapTransferPendingMessage": "Своп выполняется. Подтверждение транзакций Bitcoin может занять некоторое время. Вы можете вернуться на главный экран и подождать.",

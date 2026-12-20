@@ -3,10 +3,6 @@
   "@systemLabelAutoSwap": {
     "description": "System label for automatic swap transactions"
   },
-  "systemLabelSwaps": "คะแนน",
-  "@systemLabelSwaps": {
-    "description": "System label for swap transactions"
-  },
   "bip329LabelsImportSuccessPlural": "{count} เครื่องหมายนําเข้า",
   "@bip329LabelsImportSuccessPlural": {
     "description": "Success message after importing multiple labels",
@@ -69,15 +65,11 @@
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
   },
-  "systemLabelSelfSpend": "ประหยัดเวลา",
-  "@systemLabelSelfSpend": {
-    "description": "System label for self-spend transactions"
-  },
   "bip329LabelsDescription": "การนําเข้าหรือฉลากส่งออกโดยใช้รูปแบบ BIP329.",
   "@bip329LabelsDescription": {
     "description": "Description of BIP329 labels functionality"
   },
-  "noteVisibleToSenderNotice": "โน้ตนี้จะแสดงให้ผู้รับ QR หรือใบแจ้งหนี้ของคุณเห็น",
+  "noteVisibleToSenderNotice": "หมายเหตุนี้จะแสดงให้ผู้รับ QR หรือใบแจ้งหนี้ของคุณเห็น",
   "labelsErrorNoteTooLong": "หมายเหตุต้องมีความยาวไม่เกิน {max} ตัวอักษร",
   "labelsErrorNoteForbiddenCharacter": "หมายเหตุไม่สามารถมีอักขระ {character} ได้",
   "labelsErrorFileTooLarge": "ไฟล์นี้ใหญ่เกินไป ไฟล์ป้ายกำกับต้องมีขนาดน้อยกว่า {max}",

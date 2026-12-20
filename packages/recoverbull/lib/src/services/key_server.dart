@@ -226,25 +226,6 @@ class KeyServer {
     );
   }
 
-  /// Delete an encryptedBackupKey backup key from the key server.
-  ///
-  /// Parameters:
-  /// - `backupId`: The backup identifier bytes
-  /// - `password`: The password bytes (UTF8)
-  /// - `salt`: The bytes of the salt used in key derivation
-  Future<List<int>> trashBackupKey({
-    required List<int> backupId,
-    required List<int> password,
-    required List<int> salt,
-  }) async {
-    final result = await trashBackupKeyWithStatus(
-      backupId: backupId,
-      password: password,
-      salt: salt,
-    );
-    return result.backupKey;
-  }
-
   /// Delete an encryptedBackupKey backup key from the key server, with the
   /// exact attempt counters of the identifier's current rate-limit window.
   Future<FetchBackupKeyResult> trashBackupKeyWithStatus({

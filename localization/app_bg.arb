@@ -338,10 +338,6 @@
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
   },
-  "importWalletImportMnemonic": "- Импортирай мнемоника",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "Създайте ръчно резервно копие на вашите деривационни пътища.",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1420,10 +1416,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "Общо такси ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "Продължи",
   "@receiveContinue": {

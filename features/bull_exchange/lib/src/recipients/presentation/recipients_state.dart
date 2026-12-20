@@ -106,8 +106,6 @@ sealed class RecipientsState with _$RecipientsState {
 
   bool get onlyOwnerRecipients => allowedRecipientFilters.isOwner ?? false;
 
-  bool get onlyNonOwnerRecipients => allowedRecipientFilters.isOwner == false;
-
   Set<Jurisdiction> get availableJurisdictions =>
       selectableRecipientTypes.map((type) => type.jurisdiction).toSet();
 

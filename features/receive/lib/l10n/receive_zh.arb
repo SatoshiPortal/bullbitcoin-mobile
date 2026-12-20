@@ -1,6 +1,5 @@
 {
   "receiveInvoice": "闪电",
-  "receiveServerNetworkFees": "服务器网",
   "transactionNetworkLightning": "照明",
   "globalDefaultBitcoinWalletLabel": "安保",
   "receiveAddress": "招待会",
@@ -19,18 +18,13 @@
   "receiveNewAddress": "新地址",
   "receiveNetworkFee": "Fee",
   "receiveVerifyAddressError": "无法验证地址：缺少钱包或者地址信息",
-  "copyDialogButton": "页: 1",
-  "transactionNetworkBitcoin": "页: 1",
   "receiveTotalFee": "共计",
-  "closeDialogButton": "近距离",
   "receiveLiquid": "流动资金",
   "receiveTransferFee": "Swap 费用",
   "globalDefaultLiquidWalletLabel": "经常付款",
   "payNetworkError": "网络错误。 请再次审判",
   "receiveTitle": "收 款",
   "receiveLightning": "照明",
-  "receiveBitcoin": "页: 1",
-  "receiveVerifyAddressLedger": "更正",
   "amountLabel": "数额",
   "receiveFeeExplanation": "这笔费用将从所付数额中扣除",
   "oopsSomethingWentWrong": "Oops! 某些错误",
@@ -44,10 +38,6 @@
     }
   },
   "receiveContinue": "继续",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "viewerTapToCopy": "点击复制",
   "invoiceViewerTitle": "发票",
   "bitcoinPriceExchangeRateUnavailable": "汇率不可用。请稍后重试。",

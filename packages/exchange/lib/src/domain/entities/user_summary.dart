@@ -22,9 +22,6 @@ enum KycDocumentStatus {
 
   const KycDocumentStatus(this.value);
 
-  bool get isNotUploaded => this == KycDocumentStatus.notUploaded;
-  bool get isUnderReview => this == KycDocumentStatus.underReview;
-  bool get isAccepted => this == KycDocumentStatus.accepted;
   bool get isRejected => this == KycDocumentStatus.rejected;
 
   /// Whether the review is over (accepted or rejected).
