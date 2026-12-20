@@ -1,9 +1,8 @@
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
 import 'package:fees/fees.dart' show FeeSource;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'fees_l10n.dart';
 import 'presentation/fee_source_cubit.dart';
 import 'presentation/fee_source_settings_failure_l10n.dart';
 
@@ -12,36 +11,28 @@ class FeeSourceView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = feesCopy(Localizations.localeOf(context).toLanguageTag());
     return BlocBuilder<FeeSourceCubit, FeeSourceState>(
       builder: (context, state) {
         final cubit = context.read<FeeSourceCubit>();
         final busy = state is FeeSourceLoading;
         return FeeSourcePage(
-          title: copy.settingsTitle,
           onBack: () => Navigator.of(context).maybePop(),
           busy: busy,
-          caption: copy.feeSourceCaption,
           options: [
             if (state.source case final selected?)
               for (final source in [FeeSource.mempool, FeeSource.electrum])
                 (
-                  label: switch (source) {
-                    FeeSource.electrum => copy.electrumLabel,
-                    FeeSource.mempool => copy.mempoolLabel,
-                  },
-                  description: switch (source) {
-                    FeeSource.electrum => copy.electrumDescription,
-                    FeeSource.mempool => copy.mempoolDescription,
+                  option: switch (source) {
+                    FeeSource.electrum => FeeSourceOption.electrum,
+                    FeeSource.mempool => FeeSourceOption.mempool,
                   },
                   selected: selected == source,
                   onTap: busy ? null : () => cubit.select(source),
                 ),
           ],
-          error: switch (state) {
-            FeeSourceFailed(:final failure) => BullErrorState(
+          failure: switch (state) {
+            FeeSourceFailed(:final failure) => (
               message: failure.toTranslated(context),
-              retryLabel: copy.retry,
               onRetry: cubit.retry,
             ),
             _ => null,

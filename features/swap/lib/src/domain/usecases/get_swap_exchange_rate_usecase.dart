@@ -28,7 +28,7 @@ class GetSwapExchangeRateUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to read the settings for the transfer price',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(SwapUnexpectedFailure('${e.runtimeType}'));

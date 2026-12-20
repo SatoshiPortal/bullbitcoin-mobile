@@ -34,7 +34,6 @@
   "merchantMapSearchClear": "Изчистване на търсенето",
   "merchantMapSearchHint": "Търсене на места",
   "merchantMapShowingSavedData": "Търговците не можаха да се обновят. Показват се запазени данни.",
-  "merchantMapTitle": "Карта",
   "merchantMapUnnamed": "Място без име",
   "merchantMapVerificationOutdated": "Последна проверка на {date}",
   "merchantMapVerified": "Проверено",
@@ -45,6 +44,5 @@
   "merchantMapZoomInForMore": "Показани най-близките {shown} от {total}. Увеличете, за да видите останалите.",
   "merchantMapZoomInToSeeNearby": "Увеличете картата, за да видите места наблизо",
   "merchantMapLinkFailed": "Тази връзка не може да се отвори",
-  "merchantMapFilterTitle": "Филтриране на места",
-  "merchantMapFilterTooltip": "Филтриране на места по категория"
+  "merchantMapFilterTitle": "Филтриране на места"
 }

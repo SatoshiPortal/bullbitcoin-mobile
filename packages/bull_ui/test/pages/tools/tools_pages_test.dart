@@ -43,12 +43,12 @@ void main() {
       await pump(
         tester,
         Bip85Page(
-          title: 'BIP85',
-          warning: 'Back up your derivation paths.',
-          mnemonicLabel: 'Next Mnemonic',
-          hexLabel: 'Next HEX',
+          onBack: () {},
           onDeriveMnemonic: () => actions.add('mnemonic'),
           onDeriveHex: () => actions.add('hex'),
+          loading: false,
+          derivationCount: 0,
+          derivationBuilder: (_, _) => const SizedBox.shrink(),
         ),
       );
       await tester.tap(find.bySemanticsLabel('Next Mnemonic'));
@@ -65,19 +65,13 @@ void main() {
     await pump(
       tester,
       FeeSourcePage(
-        title: 'Bitcoin fee source',
         onBack: () {},
         busy: false,
+        failure: null,
         options: [
+          (option: FeeSourceOption.electrum, selected: true, onTap: null),
           (
-            label: 'Electrum',
-            description: 'Electrum server',
-            selected: true,
-            onTap: null,
-          ),
-          (
-            label: 'Mempool',
-            description: 'Mempool server',
+            option: FeeSourceOption.mempool,
             selected: false,
             onTap: () => selects++,
           ),
@@ -88,7 +82,7 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Electrum')),
       matchesSemantics(
         label: 'Electrum',
-        hint: 'Electrum server',
+        hint: 'Fee estimate from your Electrum server.',
         isButton: true,
         hasEnabledState: true,
         hasSelectedState: true,
@@ -111,25 +105,28 @@ void main() {
     (tester) async {
       final actions = <String>[];
       LabelsPage page({bool loading = false}) => LabelsPage(
-        title: 'BIP329 Labels',
-        heading: 'Import/Export',
-        description: 'Use the BIP329 format.',
-        importLabel: 'Import Labels',
-        exportLabel: 'Export Labels',
         onBack: () {},
         onImport: () => actions.add('import'),
         onExport: () => actions.add('export'),
         loading: loading,
       );
+      final import = find.bySemanticsLabel(RegExp('^Import labels'));
+      final export = find.bySemanticsLabel(RegExp('^Export labels'));
       await pump(tester, page());
-      await tester.tap(find.bySemanticsLabel('Import Labels'));
-      await tester.tap(find.bySemanticsLabel('Export Labels'));
+      expect(
+        tester.getSemantics(import),
+        isSemantics(isButton: true, isEnabled: true, isFocusable: true),
+      );
+      await tester.tap(import);
+      await tester.tap(export);
       expect(actions, ['import', 'export']);
       await checkTargets(tester);
       await pump(tester, page(loading: true));
       actions.clear();
-      await tester.tap(find.text('Import Labels'));
-      await tester.tap(find.text('Export Labels'));
+      expect(tester.getSemantics(import), isSemantics(isEnabled: false));
+      expect(tester.getSemantics(export), isSemantics(isEnabled: false));
+      await tester.tap(find.text('Import labels'));
+      await tester.tap(find.text('Export labels'));
       expect(actions, isEmpty);
     },
   );
@@ -141,14 +138,14 @@ void main() {
     await pump(
       tester,
       MerchantMapPage(
-        title: 'Map',
         onBack: () => actions.add('back'),
         map: const Text('Map surface'),
         syncing: false,
         merchantList: const Text('Places nearby'),
-        blockingFailure: 'Could not load places',
-        retryLabel: 'Retry',
-        onRetry: () => actions.add('retry'),
+        failure: (
+          message: 'Could not load places',
+          onRetry: () => actions.add('retry'),
+        ),
       ),
     );
     expect(find.text('Places nearby'), findsNothing);

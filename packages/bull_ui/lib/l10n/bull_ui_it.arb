@@ -380,5 +380,26 @@
   "importHardwareDescription": "Le tue chiavi restano sul dispositivo. Bull controlla il saldo e prepara le transazioni che il dispositivo firma.",
   "importWatchOnlyInputTitle": "Chiave pubblica o descrittore",
   "importWatchOnlyAddWallet": "Aggiungi portafoglio",
-  "importWatchOnlyImport": "Importa"
+  "importWatchOnlyImport": "Importa",
+  "bip85Title": "Entropie deterministiche BIP85",
+  "bip85ExperimentalWarning": "Sperimentale\nEsegui manualmente il backup dei percorsi di derivazione",
+  "bip85NextMnemonic": "Mnemonica successiva",
+  "bip85NextHex": "HEX successivo",
+  "feeSourceTitle": "Fonte della stima delle commissioni",
+  "feeSourceCaption": "Solo per Bitcoin. Le commissioni Liquid sono fisse; Regtest usa sempre Electrum.",
+  "feeSourceElectrumDescription": "Stima della commissione dal tuo server Electrum.",
+  "feeSourceMempoolDescription": "Tariffe delle commissioni in tempo reale dal tuo server Mempool (Portafoglio › Server).",
+  "feeSourceRetry": "Riprova",
+  "bip329LabelsTitle": "Etichette BIP329",
+  "bip329LabelsDescription": "Importa o esporta le etichette del portafoglio nel formato standard BIP329.",
+  "bip329LabelsImportButton": "Importa etichette",
+  "bip329LabelsExportButton": "Esporta etichette",
+  "merchantMapTitle": "Mappa esercenti",
+  "merchantMapRetry": "Riprova",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Cerca luoghi",
+  "viewsPageTitle": "Views",
+  "merchantMapFilterTooltip": "Filtra luoghi per categoria"
 }

@@ -194,8 +194,12 @@ void main() {
       rootDirectory: root.path,
     );
 
-    AtlasRouteEntry route(String name, String path, String source) =>
-        AtlasRouteEntry(kind: 'route', name: name, path: path, source: source);
+    AtlasRouteEntry route(
+      String name,
+      String path,
+      String source, {
+      String kind = 'route',
+    }) => AtlasRouteEntry(kind: kind, name: name, path: path, source: source);
 
     AtlasRouteEntry shellAt(String source) =>
         AtlasRouteEntry(kind: 'shell', name: null, path: null, source: source);
@@ -204,12 +208,13 @@ void main() {
       String id,
       String name,
       String path,
-      String source,
-    ) => AtlasManifestEntry(
+      String source, {
+      String kind = 'route',
+    }) => AtlasManifestEntry(
       id: id,
       flow: 'settings',
       title: id,
-      kind: 'route',
+      kind: kind,
       name: name,
       path: path,
       source: source,
@@ -323,6 +328,118 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
         ],
       );
 
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('orders two shells by line across a digit boundary', () {
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:99'),
+        shellAt('lib/router.dart:111'),
+      ];
+      final entries = [
+        shell('root', 'lib/router.dart:99'),
+        shell('tabs', 'lib/router.dart:111'),
+      ];
+
+      expect(
+        compareRouteTable(routes: routes, manifest: AtlasManifest(entries)),
+        isEmpty,
+        reason: 'numeric order: `:99` precedes `:111`',
+      );
+      final report = check(routes, entries);
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('stays silent on sources when shells are in string-sort order', () {
+      // The order a lexicographic check demands, `:111` before `:99`: the order
+      // check reports it, but no record cites another shell's line, so the
+      // source check must stay silent instead of advising a swap.
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:99'),
+        shellAt('lib/router.dart:111'),
+      ];
+      final entries = [
+        shell('tabs', 'lib/router.dart:111'),
+        shell('root', 'lib/router.dart:99'),
+      ];
+
+      final problems = compareRouteTable(
+        routes: routes,
+        manifest: AtlasManifest(entries),
+      );
+      expect(problems, hasLength(1));
+      expect(problems.single, contains('must be ordered by flow then path'));
+
+      final report = check(routes, entries);
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('does not give two records the same shell', () {
+      // Pointers `:99, :111` with the shells moved to `:111, :123`: the first
+      // record must not be sent to the line the second one cites, which would
+      // leave both records pointing at `:111` and make one of them wrong.
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:111'),
+        shellAt('lib/router.dart:123'),
+      ];
+      final entries = [
+        shell('root', 'lib/router.dart:99'),
+        shell('tabs', 'lib/router.dart:111'),
+      ];
+
+      final report = check(routes, entries);
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, hasLength(1));
+      expect(
+        report.warnings.single,
+        contains('is now at `lib/router.dart:123`'),
+      );
+    });
+
+    test('names the right kind in another file despite the kind mismatch', () {
+      // The cited file declares this name and path under another kind, but a
+      // constructor of the record's own kind lives elsewhere: suppressing the
+      // source problem entirely would hide the one useful pointer.
+      write('lib/old.dart', twoRoutes);
+      write('lib/new.dart', twoRoutes);
+      final routes = [
+        route('a', '/a', 'lib/old.dart:3'),
+        route('b', '/b', 'lib/old.dart:5'),
+        route('b', '/b', 'lib/new.dart:3', kind: 'redirect_only'),
+      ];
+      final entries = [
+        record('b', 'b', '/b', 'lib/old.dart:5', kind: 'redirect_only'),
+      ];
+
+      final report = check(routes, entries);
+
+      expect(report.problems, hasLength(1));
+      expect(report.problems.single, contains('does not declare this record'));
+      expect(report.problems.single, contains('It is at `lib/new.dart:3`'));
+      expect(report.warnings, isEmpty);
+    });
+
+    test('stays silent when only the cited kind is wrong', () {
+      write('lib/routes.dart', twoRoutes);
+      final routes = [route('a', '/a', 'lib/routes.dart:3')];
+      final entries = [
+        record('a', 'a', '/a', 'lib/routes.dart:3', kind: 'redirect_only'),
+      ];
+
+      final problems = compareRouteTable(
+        routes: routes,
+        manifest: AtlasManifest(entries),
+      );
+      expect(problems.first, contains('declares kind `redirect_only`'));
+
+      final report = check(routes, entries);
       expect(report.problems, isEmpty);
       expect(report.warnings, isEmpty);
     });

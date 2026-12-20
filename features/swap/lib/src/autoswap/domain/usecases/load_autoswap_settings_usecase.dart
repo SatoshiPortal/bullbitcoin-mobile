@@ -84,7 +84,7 @@ class LoadAutoswapSettingsUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to load auto swap settings',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(AutoswapSettingsUnavailableFailure(e.runtimeType.toString()));

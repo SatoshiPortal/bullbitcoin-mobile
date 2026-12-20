@@ -1,5 +1,4 @@
 {
-  "retry": "Dobara Try Karo",
   "doneButton": "Ho Gaya",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Total fee (sats mein)",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Network fee chuno",
   "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte.",
-  "electrumDescription": "Tumhare Electrum server se fee ka andaaza.",
-  "mempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
-  "feeSourceCaption": "Sirf Bitcoin ke liye. Liquid fees tay hain; Regtest hamesha Electrum istemal karta hai.",
   "settingsTitle": "Fees ke anumaan ka srot"
 }

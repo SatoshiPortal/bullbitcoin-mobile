@@ -195,7 +195,7 @@ final class Secrets {
         return _repository.exists(id);
       });
 
-  /// Whether these words and passphrase are already stored, comparing full seed bytes. Invalid words return [InvalidMnemonicFailure]; keystore failures remain failures. This preflight does not reserve an import.
+  /// Performs the same short 2-read lookup as [find], including its full-seed comparison, failure semantics and session access semantics. A false result does not prove absence; [import] checks duplicates atomically under the storage lock. Invalid words return [InvalidMnemonicFailure]; keystore failures remain failures.
   @useResult
   Future<Result<bool, SecretFailure>> contains({
     required List<String> words,
@@ -208,7 +208,8 @@ final class Secrets {
   )).map((secret) => secret != null);
 
   /// Finds an existing secret by full seed equality, including its passphrase.
-  /// Does not write storage. Absence is null; unreadable custody remains Err.
+  ///
+  /// Uses a short 2-read lookup budget (two reads, 300 ms apart) intended for import preflight. A null result means no matching secret was observed within that budget; it does not prove a known wallet's seed is missing and must never authorize a write or trigger custody recovery. Unreadable custody, empty values and keystore errors remain Err. A match grants the current view session access. Writes no storage value and does not reserve an import.
   @useResult
   Future<Result<Secret?, SecretFailure>> find({
     required List<String> words,

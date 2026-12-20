@@ -1,5 +1,4 @@
 {
-  "retry": "Retry",
   "doneButton": "انجام کارها",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "هزینه های مطلق",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "نشستن/vB",
   "sendSelectNetworkFee": "انتخاب هزینه شبکه",
   "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند.",
-  "electrumDescription": "برآورد کارمزد از سرور Electrum شما.",
-  "mempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
-  "feeSourceCaption": "فقط برای بیت‌کوین. کارمزدهای Liquid ثابت‌اند؛ Regtest همیشه از Electrum استفاده می‌کند.",
   "settingsTitle": "منبع برآورد کارمزد"
 }

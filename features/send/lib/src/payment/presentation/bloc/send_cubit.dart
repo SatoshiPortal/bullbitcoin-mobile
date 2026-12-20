@@ -1795,7 +1795,7 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Unexpected error while confirming the send address',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       emit(
@@ -2314,7 +2314,7 @@ class SendCubit extends Cubit<SendState>
     } catch (e, st) {
       log.severe(
         message: 'Failed to apply the amount change',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       emit(
@@ -3078,7 +3078,7 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Failed to load the wallet utxos for coin control',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       emit(
@@ -3965,7 +3965,7 @@ class SendCubit extends Cubit<SendState>
       _invalidateSignedTransaction();
       log.severe(
         message: 'Unexpected failure confirming the send',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       emit(
@@ -4235,7 +4235,7 @@ class SendCubit extends Cubit<SendState>
       if (isStale()) return;
       log.severe(
         message: 'Failed to sign the transaction',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       emit(

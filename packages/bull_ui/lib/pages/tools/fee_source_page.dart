@@ -1,58 +1,87 @@
 import 'package:bull_ui/bull_ui.dart';
 
+/// The Bitcoin fee estimate sources the page offers.
+enum FeeSourceOption {
+  mempool,
+  electrum;
+
+  String _label(BullUiLocalizations loc) => switch (this) {
+    mempool => loc.feeSourceMempool,
+    electrum => loc.feeSourceElectrum,
+  };
+
+  String _description(BullUiLocalizations loc) => switch (this) {
+    mempool => loc.feeSourceMempoolDescription,
+    electrum => loc.feeSourceElectrumDescription,
+  };
+}
+
+typedef FeeSourceOptionData = ({
+  FeeSourceOption option,
+  bool selected,
+  VoidCallback? onTap,
+});
+
+typedef FeeSourceFailureData = ({String message, VoidCallback onRetry});
+
 /// Chooses where the suggested Bitcoin network fees come from: a muted intro
 /// line, then a hairline single-select list with a check on the source in use.
 class FeeSourcePage extends StatelessWidget {
   const FeeSourcePage({
     super.key,
-    required this.title,
     required this.onBack,
     required this.busy,
     required this.options,
-    this.error,
-    this.caption,
+    required this.failure,
   });
 
-  final String title;
   final VoidCallback onBack;
   final bool busy;
-  final List<
-    ({String label, String description, bool selected, VoidCallback? onTap})
-  >
-  options;
-  final Widget? error;
-  final String? caption;
+  final List<FeeSourceOptionData> options;
+
+  /// The translated message of the failure the app is showing, if any.
+  final FeeSourceFailureData? failure;
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: title,
-    onBack: onBack,
-    progress: busy ? const Center(child: BullLoader.small()) : null,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (caption case final copy?) ...[
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullPageShell(
+      title: loc.feeSourceTitle,
+      onBack: onBack,
+      progress: busy ? const Center(child: BullLoader.small()) : null,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           BullText(
-            copy,
+            loc.feeSourceCaption,
             role: BullTextRole.body,
             color: context.bull.textMuted,
           ),
           const Gap(BullSpacing.md),
+          BullListGroup(
+            children: [for (final data in options) _row(context, loc, data)],
+          ),
+          if (failure case final data?) ...[
+            const Gap(BullSpacing.md),
+            BullErrorState(
+              message: data.message,
+              retryLabel: loc.feeSourceRetry,
+              onRetry: data.onRetry,
+            ),
+          ],
         ],
-        BullListGroup(
-          children: [for (final option in options) _row(context, option)],
-        ),
-        if (error case final widget?) ...[const Gap(BullSpacing.md), widget],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _row(
     BuildContext context,
-    ({String label, String description, bool selected, VoidCallback? onTap})
-    option,
+    BullUiLocalizations loc,
+    FeeSourceOptionData data,
   ) {
-    final (:label, :description, :selected, :onTap) = option;
+    final (:option, :selected, :onTap) = data;
+    final label = option._label(loc);
+    final description = option._description(loc);
     final colors = context.bull;
     return Semantics(
       container: true,

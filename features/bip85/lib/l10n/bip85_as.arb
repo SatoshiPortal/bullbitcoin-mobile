@@ -6,22 +6,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip85Title": "BIP85 নিৰ্ণায়ক Entropies",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85ExperimentalWarning": "পৰীক্ষামূলক \nআপোনাৰ Derivation Path বোৰ মানৱীয়ভাৱে বেকআপ কৰক",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
-  "bip85NextMnemonic": "পৰৱৰ্তী Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85NextHex": "পৰৱৰ্তী HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "bip85RevokeTitle": "এই প্ৰৱিষ্টিটো বাতিল কৰিবনে?",
   "bip85RevokeMessage": "ইয়াক এই তালিকাত বাতিল হিচাপে চিহ্নিত কৰা হ’ব। আপুনি পিছত পুনৰ সক্ৰিয় কৰিব পাৰিব।",

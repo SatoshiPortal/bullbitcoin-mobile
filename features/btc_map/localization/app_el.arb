@@ -37,7 +37,6 @@
   "merchantMapSearchClear": "Εκκαθάριση αναζήτησης",
   "merchantMapSearchHint": "Αναζήτηση μερών",
   "merchantMapShowingSavedData": "Δεν ήταν δυνατή η ενημέρωση των εμπόρων. Εμφανίζονται αποθηκευμένα δεδομένα.",
-  "merchantMapTitle": "Χάρτης",
   "merchantMapUnnamed": "Τοποθεσία χωρίς όνομα",
   "merchantMapVerificationOutdated": "Τελευταία επαλήθευση στις {date}",
   "merchantMapVerified": "Επαληθευμένο",
@@ -48,6 +47,5 @@
   "merchantMapZoomInForMore": "Εμφανίζονται τα πλησιέστερα {shown} από {total}. Κάντε μεγέθυνση για να δείτε τα υπόλοιπα.",
   "merchantMapZoomInToSeeNearby": "Κάντε μεγέθυνση στον χάρτη για να δείτε κοντινά μέρη",
   "merchantMapLinkFailed": "Δεν ήταν δυνατό να ανοίξει αυτός ο σύνδεσμος",
-  "merchantMapFilterTitle": "Φιλτράρισμα τοποθεσιών",
-  "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία"
+  "merchantMapFilterTitle": "Φιλτράρισμα τοποθεσιών"
 }

@@ -16,28 +16,16 @@ final class ViewsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = ViewsLocalizations.of(context);
     return BlocBuilder<ViewsCubit, ViewsState>(
       builder: (context, state) {
         final cubit = context.read<ViewsCubit>();
         return ViewsPage(
-          copy: (
-            title: l10n.viewsTitle,
-            addLabel: l10n.viewsAdd,
-            renameLabel: l10n.viewRename,
-            deleteLabel: l10n.viewDelete,
-            activeLabel: l10n.viewActive,
-            backgroundTitle: l10n.viewBackgroundTitle,
-            backgroundDescription: l10n.viewBackgroundBody,
-          ),
           views: [
             for (final view in state.views)
               (
                 id: view.id.value,
                 name: view.name,
-                protectionLabel: view.isProtected
-                    ? l10n.viewProtected
-                    : l10n.viewUnprotected,
+                protected: view.isProtected,
                 active: view.id == state.active,
                 onActivate: state.busy || view.id == state.active
                     ? null

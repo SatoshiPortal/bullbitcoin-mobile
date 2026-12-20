@@ -14,8 +14,9 @@ void main() {
     log = logger;
     addTearDown(() => log = previousLogger);
     const detail = 'SWAPS: refund failed for abc: bad-txns tx 0f3a… addr bc1q…';
+    const error = FormatException('x');
 
-    const BullSwapsLog().severe(detail, error: const FormatException('x'));
+    const BullSwapsLog().severe(detail, error: error);
 
     expect(verify(() => logger.warning(captureAny())).captured.single, detail);
     final reported = verify(
@@ -25,10 +26,7 @@ void main() {
         trace: any(named: 'trace'),
       ),
     ).captured;
-    expect(
-      reported,
-      unorderedEquals(['SWAPS: engine failure', FormatException]),
-    );
+    expect(reported, unorderedEquals(['SWAPS: engine failure', same(error)]));
   });
 
   test('a severe without an error never forwards its message', () {
@@ -47,5 +45,26 @@ void main() {
       ),
     ).captured;
     expect(reported, unorderedEquals(['SWAPS: engine failure', 'swaps']));
+  });
+
+  test('a thrown String never reaches the logger or the reporter', () {
+    final previousLogger = log;
+    final logger = _MockLogger();
+    log = logger;
+    addTearDown(() => log = previousLogger);
+
+    const BullSwapsLog().severe(
+      'SWAPS: boltz reply',
+      error: 'sentinel-provider-message',
+    );
+
+    final reported = verify(
+      () => logger.severe(
+        message: any(named: 'message'),
+        error: captureAny(named: 'error'),
+        trace: any(named: 'trace'),
+      ),
+    ).captured;
+    expect(reported, ['thrown String']);
   });
 }

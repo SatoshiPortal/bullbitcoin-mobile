@@ -27,7 +27,7 @@ Future<ExchangeWrite<T>> exchangeWrite<R, T>(
       } catch (e, st) {
         log.severe(
           message: '$operation succeeded but its reply could not be mapped',
-          error: e.runtimeType.toString(),
+          error: e,
           trace: st,
         );
         return WriteOutcomeUnknown('unmapped reply: ${e.runtimeType}');
@@ -169,7 +169,7 @@ Future<ExchangeRead<T>> exchangeRead<R extends Object, T>(
       } catch (e, st) {
         log.severe(
           message: '$operation reply could not be mapped',
-          error: e.runtimeType.toString(),
+          error: e,
           trace: st,
         );
         return ReadMalformed('unmapped reply: ${e.runtimeType}');
@@ -204,7 +204,7 @@ Future<ExchangeList<T>> exchangeList<R, T>(
       } catch (e, st) {
         log.severe(
           message: '$operation page could not be mapped',
-          error: e.runtimeType.toString(),
+          error: e,
           trace: st,
         );
         return ListUnreachable(

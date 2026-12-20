@@ -161,7 +161,7 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
       } else if (failure is LedgerUnexpectedFailure) {
         log.severe(
           message: 'Ledger operation failed$suffix',
-          error: e.runtimeType,
+          error: e,
           trace: st,
         );
       } else {

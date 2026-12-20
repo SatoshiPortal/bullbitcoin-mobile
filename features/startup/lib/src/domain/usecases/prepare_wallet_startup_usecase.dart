@@ -57,7 +57,7 @@ class PrepareWalletStartupUsecase {
     } catch (error, stackTrace) {
       log.severe(
         message: 'Required Tor initialization failed',
-        error: error.runtimeType,
+        error: error,
         trace: stackTrace,
       );
     }

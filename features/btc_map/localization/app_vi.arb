@@ -31,7 +31,6 @@
   "merchantMapSearchClear": "Xóa tìm kiếm",
   "merchantMapSearchHint": "Tìm địa điểm",
   "merchantMapShowingSavedData": "Không thể cập nhật cửa hàng. Đang hiển thị dữ liệu đã lưu.",
-  "merchantMapTitle": "Bản đồ",
   "merchantMapUnnamed": "Địa điểm chưa có tên",
   "merchantMapVerificationOutdated": "Xác minh lần cuối ngày {date}",
   "merchantMapVerified": "Đã xác minh",
@@ -42,6 +41,5 @@
   "merchantMapZoomInForMore": "Đang hiển thị {shown} địa điểm gần nhất trên {total}. Phóng to để xem phần còn lại.",
   "merchantMapZoomInToSeeNearby": "Phóng to bản đồ để xem các địa điểm gần đây",
   "merchantMapLinkFailed": "Không thể mở liên kết này",
-  "merchantMapFilterTitle": "Lọc địa điểm",
-  "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục"
+  "merchantMapFilterTitle": "Lọc địa điểm"
 }

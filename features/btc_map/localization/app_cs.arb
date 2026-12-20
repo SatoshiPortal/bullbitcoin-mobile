@@ -31,7 +31,6 @@
   "merchantMapSearchClear": "Vymazat hledání",
   "merchantMapSearchHint": "Hledat místa",
   "merchantMapShowingSavedData": "Obchodníky se nepodařilo aktualizovat. Zobrazují se uložená data.",
-  "merchantMapTitle": "Mapa",
   "merchantMapUnnamed": "Místo bez názvu",
   "merchantMapVerificationOutdated": "Naposledy ověřeno {date}",
   "merchantMapVerified": "Ověřeno",
@@ -42,6 +41,5 @@
   "merchantMapZoomInForMore": "Zobrazeno nejbližších {shown} z {total}. Přibližte mapu, abyste viděli zbytek.",
   "merchantMapZoomInToSeeNearby": "Přibližte mapu, abyste viděli místa v okolí",
   "merchantMapLinkFailed": "Tento odkaz nelze otevřít",
-  "merchantMapFilterTitle": "Filtrovat místa",
-  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie"
+  "merchantMapFilterTitle": "Filtrovat místa"
 }

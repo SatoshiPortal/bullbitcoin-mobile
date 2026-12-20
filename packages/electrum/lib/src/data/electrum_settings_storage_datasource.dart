@@ -22,7 +22,7 @@ class ElectrumSettingsStorageDatasource {
     } catch (e) {
       log.severe(
         message: 'Failed to store/update electrum settings',
-        error: e.runtimeType,
+        error: e,
         trace: StackTrace.current,
       );
       rethrow;

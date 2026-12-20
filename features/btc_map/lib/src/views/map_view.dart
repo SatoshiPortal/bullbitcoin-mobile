@@ -37,10 +37,8 @@ class _MapViewState extends State<MapView> {
         onAction: () => context.read<MapCubit>().refresh(),
       ),
       builder: (context, state) => MerchantMapPage(
-        title: context.btcMapLoc.merchantMapTitle,
         onBack: () => context.pop(),
         filterActive: state.category != null,
-        filterTooltip: context.btcMapLoc.merchantMapFilterTooltip,
         onFilter: () => _showFilterSheet(context, state),
         map: BullMapView(
           merchants: state.mapMerchants,
@@ -55,11 +53,13 @@ class _MapViewState extends State<MapView> {
           onViewportChanged: context.read<MapCubit>().viewportChanged,
         ),
         syncing: state.isSyncing || _isPreparingPins,
-        blockingFailure: state.isBlockingFailure
-            ? state.failure?.toTranslated(context)
-            : null,
-        retryLabel: context.btcMapLoc.retry,
-        onRetry: context.read<MapCubit>().refresh,
+        failure: switch ((state.isBlockingFailure, state.failure)) {
+          (true, final failure?) => (
+            message: failure.toTranslated(context),
+            onRetry: context.read<MapCubit>().refresh,
+          ),
+          _ => null,
+        },
         merchantList: MerchantListSheet(
           // Keyed so the failure card coming and going does not
           // rebuild the sheet and lose its position.

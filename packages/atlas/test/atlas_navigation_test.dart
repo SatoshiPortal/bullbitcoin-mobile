@@ -9,6 +9,26 @@ import '../tool/generate_navigation.dart';
 import '../tool/route_table.dart';
 
 void main() {
+  test('only top-level functions own a navigation call', () {
+    expect(
+      navigationCallOwners('''
+Future<void> ask(BuildContext context) async {
+  await showDialog<void>(context: context, builder: (_) => const Dialog());
+}
+
+void host(BuildContext context) {
+  Future<void> local() async {
+    await showDialog<void>(context: context, builder: (_) => const Dialog());
+  }
+}
+'''),
+      [
+        ['ask'],
+        ['host'],
+      ],
+    );
+  });
+
   test('generated Send links use verified routes and the NFC overlay', () {
     expect(atlasNavigation.keys.toSet(), AtlasNavigationAction.values.toSet());
     expect(
@@ -17,8 +37,23 @@ void main() {
             (entry) => entry.value.status != AtlasNavigationStatus.resolved,
           )
           .map((entry) => entry.key),
-      [AtlasNavigationAction.scanRecipientQr],
+      [
+        AtlasNavigationAction.scanRecipientQr,
+        AtlasNavigationAction.nameView,
+        AtlasNavigationAction.confirmViewDelete,
+      ],
     );
+    // The Views sheets are real app call sites the atlas does not frame.
+    for (final action in [
+      AtlasNavigationAction.nameView,
+      AtlasNavigationAction.confirmViewDelete,
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.unavailable,
+        status: AtlasNavigationStatus.notFramed,
+        target: null,
+      ));
+    }
     expect(
       atlasNavigation[AtlasNavigationAction.openSend]?.target,
       'send-payment',

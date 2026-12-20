@@ -24,11 +24,7 @@ class WatchPayjoinPolicyUsecase {
         }
       }
     } catch (e, st) {
-      log.severe(
-        message: 'Payjoin policy watch failed',
-        error: e.runtimeType,
-        trace: st,
-      );
+      log.severe(message: 'Payjoin policy watch failed', error: e, trace: st);
       yield _failClosed();
     }
   }

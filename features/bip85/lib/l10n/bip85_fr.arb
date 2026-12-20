@@ -2,10 +2,6 @@
   "@@locale": "fr",
   "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
   "bip85NoDefaultWalletError": "Aucun portefeuille Bitcoin par défaut trouvé. Veuillez définir un portefeuille par défaut et réessayer.",
-  "bip85Title": "Entropies déterministes BIP85",
-  "bip85ExperimentalWarning": "Expérimental \nSauvegardez vos chemins de dérivation manuellement",
-  "bip85NextMnemonic": "Mnémonique suivante",
-  "bip85NextHex": "HEX suivant",
   "retry": "Réessayer",
   "@retry": {
     "description": "Generic retry button label"

@@ -4,6 +4,7 @@ import 'package:bip85/bip85.dart' show Bip85Localizations;
 import 'package:bip85/src/domain/manage_bip85_usecase.dart';
 import 'package:bip85/src/presentation/bip85_cubit.dart';
 import 'package:bip85/src/bip85_home_view.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,7 +73,10 @@ class _Preferences extends Fake implements ActiveEnvironmentReader {
 
 Widget _app(Bip85EntropyCubit Function() createCubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: Bip85Localizations.localizationsDelegates,
+  localizationsDelegates: [
+    ...Bip85Localizations.localizationsDelegates,
+    ...bullUiLocalizationsDelegates,
+  ],
   supportedLocales: Bip85Localizations.supportedLocales,
   home: Bip85HomeView(createCubit: createCubit),
 );
