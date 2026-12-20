@@ -429,20 +429,10 @@ class CryptoAccount {
     return null;
   }
 
-  List<CryptoHdKey> get allHdKeys => hdKeys ?? [];
-
   CryptoHdKey? get hdKey {
     final keys = hdKeys;
     if (keys == null || keys.isEmpty) return null;
     return keys.first;
-  }
-
-  CryptoHdKey? getHdKey(int index) {
-    final keys = hdKeys;
-    if (keys != null && index < keys.length) {
-      return keys[index];
-    }
-    return null;
   }
 
   String? get derivationPath => hdKey?.derivationPath;
