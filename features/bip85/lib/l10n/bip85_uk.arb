@@ -6,5 +6,17 @@
   "bip85NextHex": "Далі HEX",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "bip85NoDefaultWalletError": "Гаманець Bitcoin за замовчуванням не знайдено. Будь ласка, встановіть гаманець за замовчуванням і спробуйте знову.",
-  "copiedToClipboard": "Скопійовано в буфер обміну"
+  "copiedToClipboard": "Скопійовано в буфер обміну",
+  "bip85RevokeTitle": "Відкликати цей запис?",
+  "bip85RevokeMessage": "Його буде позначено як відкликаний у цьому списку. Ви зможете активувати його пізніше.",
+  "bip85RevokeButton": "Відкликати",
+  "bip85CancelButton": "Скасувати",
+  "bip85CopyButton": "Копіювати",
+  "bip85CopySemanticLabel": "Копіювати похідну ентропію",
+  "bip85ActivateTooltip": "Активувати деривацію",
+  "bip85RevokeTooltip": "Відкликати деривацію",
+  "bip85EditAliasTooltip": "Редагувати псевдонім",
+  "bip85SaveAliasTooltip": "Зберегти псевдонім",
+  "bip85ShowEntropyTooltip": "Показати похідну ентропію",
+  "bip85HideEntropyTooltip": "Приховати похідну ентропію"
 }

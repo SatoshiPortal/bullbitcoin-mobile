@@ -10,5 +10,17 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "copiedToClipboard": "Copiado para a área de transferência"
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "bip85RevokeTitle": "Revogar esta entrada?",
+  "bip85RevokeMessage": "Será marcada como revogada nesta lista. Poderá ativá-la novamente mais tarde.",
+  "bip85RevokeButton": "Revogar",
+  "bip85CancelButton": "Cancelar",
+  "bip85CopyButton": "Copiar",
+  "bip85CopySemanticLabel": "Copiar entropia derivada",
+  "bip85ActivateTooltip": "Ativar derivação",
+  "bip85RevokeTooltip": "Revogar derivação",
+  "bip85EditAliasTooltip": "Editar alcunha",
+  "bip85SaveAliasTooltip": "Guardar alcunha",
+  "bip85ShowEntropyTooltip": "Mostrar entropia derivada",
+  "bip85HideEntropyTooltip": "Ocultar entropia derivada"
 }

@@ -16,7 +16,9 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullThemeX,
         BullButtonSize,
-        BullConfirmDialog,
+        BullConfirmSheet,
+        BullIcon,
+        BullIcons,
         BullButton,
         BullScreenPrivacyGate,
         BullShapesX,
@@ -138,6 +140,7 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
               state.seedsVisible;
           return SeedViewerPage(
             title: copy.allSeedViewTitle,
+            onBack: () => Navigator.of(context).maybePop(),
             loadingMessage: state.loading
                 ? copy.allSeedViewLoadingMessage
                 : null,
@@ -236,13 +239,12 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
   }
 
   Future<void> _showWarningDialog(BuildContext context) async {
-    final confirmed = await BullConfirmDialog.show(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewSecurityWarningTitle,
       message: context.loc.allSeedViewSecurityWarningMessage,
-      confirmLabel: context.loc.allSeedViewIUnderstandButton,
       cancelLabel: context.loc.cancel,
-      isDismissible: false,
+      confirmLabel: context.loc.allSeedViewIUnderstandButton,
     );
     if (confirmed && context.mounted) {
       context.read<AllSeedViewCubit>().showSeeds();
@@ -253,14 +255,12 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     Secret seed,
   ) async {
-    final confirmed = await BullConfirmDialog.show(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewDeleteWarningTitle,
       message: context.loc.allSeedViewDeleteWarningMessage,
-      confirmLabel: context.loc.delete,
       cancelLabel: context.loc.cancel,
-      destructive: true,
-      isDismissible: false,
+      confirmLabel: context.loc.delete,
     );
     if (confirmed && context.mounted) {
       context.read<AllSeedViewCubit>().deleteSeed(seed.id.hex);
@@ -271,14 +271,12 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     SwapMasterKeyInfo key,
   ) async {
-    final confirmed = await BullConfirmDialog.show(
-      context,
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
       title: context.loc.allSeedViewDeleteSwapMnemonicTitle,
       message: context.loc.allSeedViewDeleteSwapMnemonicMessage,
-      confirmLabel: context.loc.delete,
       cancelLabel: context.loc.cancel,
-      destructive: true,
-      isDismissible: false,
+      confirmLabel: context.loc.delete,
     );
     if (confirmed && context.mounted) {
       context.read<AllSeedViewCubit>().deleteSwapMnemonic(key);
@@ -316,11 +314,17 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  icon: Icon(Icons.delete_outline, color: context.bull.error),
+                  tooltip: context.loc.delete,
+                  icon: BullIcon(
+                    BullIcons.deleteOutline,
+                    color: context.bull.error,
+                  ),
                   onPressed: () =>
                       _showDeleteSwapWarningDialog(context, swapKey),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                 ),
               ],
             ),
@@ -418,10 +422,16 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
                 if (isOldWallet) ...[
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: Icon(Icons.delete_outline, color: context.bull.error),
+                    tooltip: context.loc.delete,
+                    icon: BullIcon(
+                      BullIcons.deleteOutline,
+                      color: context.bull.error,
+                    ),
                     onPressed: () => _showDeleteWarningDialog(context, seed),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                   ),
                 ],
               ],

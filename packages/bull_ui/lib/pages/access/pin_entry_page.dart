@@ -55,24 +55,26 @@ class PinEntryPage extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.page,
+                  ),
                   child: Column(
                     crossAxisAlignment: .stretch,
                     children: [
-                      const Gap(30),
+                      const Gap(BullSpacing.xl),
                       if (prompt != null) ...[
                         Semantics(
                           header: true,
                           child: Text(
                             prompt,
                             textAlign: .center,
-                            style: context.bullType.subtitle
-                                .copyWith(fontWeight: FontWeight.w500)
-                                .copyWith(color: context.bull.onSurface),
+                            style: context.bullType.pageTitle.copyWith(
+                              color: context.bull.onSurface,
+                            ),
                             maxLines: 3,
                           ),
                         ),
-                        if (description != null) const Gap(16),
+                        if (description != null) const Gap(BullSpacing.xs),
                       ],
                       if (description != null)
                         Text(
@@ -82,18 +84,19 @@ class PinEntryPage extends StatelessWidget {
                             color: context.bull.textMuted,
                           ),
                         ),
-                      const Gap(30),
+                      const Gap(BullSpacing.xl),
                       pinField,
                       if (step == PinEntryStep.confirm) ...[
-                        const Gap(2),
+                        const Gap(BullSpacing.sm),
                         if (error == null)
                           const SizedBox.shrink()
                         else
                           Text(
                             error,
-                            textAlign: .start,
+                            textAlign: .center,
                             style: context.bullType.caption.copyWith(
                               color: context.bull.error,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                       ],
@@ -109,9 +112,7 @@ class PinEntryPage extends StatelessWidget {
               ),
               child: BullButton.primary(
                 label: submitLabel,
-                textStyle: context.bullType.subtitle.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                uppercase: true,
                 onPressed: onSubmit,
               ),
             ),

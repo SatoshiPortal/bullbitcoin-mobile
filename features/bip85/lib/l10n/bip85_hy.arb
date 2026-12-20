@@ -7,5 +7,17 @@
   "bip85ExperimentalWarning": "Փորձարարական \nՊահուստավորեք ձեր ածանցման ուղիները ձեռքով",
   "bip85NextMnemonic": "Հաջորդ մնեմոնիկ",
   "bip85NextHex": "Հաջորդ HEX",
-  "copiedToClipboard": "Պատճենվեց սեղմատախտակին"
+  "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
+  "bip85RevokeTitle": "Չեղարկե՞լ այս գրառումը:",
+  "bip85RevokeMessage": "Այն կնշվի որպես չեղարկված այս ցանկում: Հետագայում կարող եք կրկին ակտիվացնել:",
+  "bip85RevokeButton": "Չեղարկել",
+  "bip85CancelButton": "Հրաժարվել",
+  "bip85CopyButton": "Պատճենել",
+  "bip85CopySemanticLabel": "Պատճենել ստացված էնտրոպիան",
+  "bip85ActivateTooltip": "Ակտիվացնել ածանցումը",
+  "bip85RevokeTooltip": "Չեղարկել ածանցումը",
+  "bip85EditAliasTooltip": "Խմբագրել կեղծանունը",
+  "bip85SaveAliasTooltip": "Պահպանել կեղծանունը",
+  "bip85ShowEntropyTooltip": "Ցույց տալ ստացված էնտրոպիան",
+  "bip85HideEntropyTooltip": "Թաքցնել ստացված էնտրոպիան"
 }

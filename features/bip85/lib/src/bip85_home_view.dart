@@ -39,6 +39,7 @@ class _Bip85HomePageView extends StatelessWidget {
         final copy = context.bip85Loc;
         return Bip85Page(
           title: copy.bip85Title,
+          onBack: () => Navigator.of(context).maybePop(),
           warning: copy.bip85ExperimentalWarning,
           mnemonicLabel: copy.bip85NextMnemonic,
           hexLabel: copy.bip85NextHex,

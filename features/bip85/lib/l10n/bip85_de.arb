@@ -11,5 +11,17 @@
     "description": "Generic retry button label"
   },
   "copiedToClipboard": "In die Zwischenablage kopiert",
-  "screenPrivacyUnavailable": "Der Bildschirmschutz konnte nicht aktiviert werden, daher bleibt dieses Geheimnis verborgen."
+  "screenPrivacyUnavailable": "Der Bildschirmschutz konnte nicht aktiviert werden, daher bleibt dieses Geheimnis verborgen.",
+  "bip85RevokeTitle": "Diesen Eintrag widerrufen?",
+  "bip85RevokeMessage": "Er wird in dieser Liste als widerrufen markiert. Du kannst ihn später wieder aktivieren.",
+  "bip85RevokeButton": "Widerrufen",
+  "bip85CancelButton": "Abbrechen",
+  "bip85CopyButton": "Kopieren",
+  "bip85CopySemanticLabel": "Abgeleitete Entropie kopieren",
+  "bip85ActivateTooltip": "Ableitung aktivieren",
+  "bip85RevokeTooltip": "Ableitung widerrufen",
+  "bip85EditAliasTooltip": "Alias bearbeiten",
+  "bip85SaveAliasTooltip": "Alias speichern",
+  "bip85ShowEntropyTooltip": "Abgeleitete Entropie anzeigen",
+  "bip85HideEntropyTooltip": "Abgeleitete Entropie verbergen"
 }

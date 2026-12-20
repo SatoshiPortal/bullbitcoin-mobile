@@ -28,24 +28,11 @@ class SeedViewerPage extends StatelessWidget {
   final Widget? revealedContent;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => BullScaffold(
     appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: BullText(
-        title,
-        style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w700),
-      ),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
-        child: loadingMessage != null
-            ? BullFadingLinearProgress(
-                height: 3,
-                trigger: true,
-                backgroundColor: context.bull.surface,
-                foregroundColor: context.bull.primary,
-              )
-            : const SizedBox(height: 3),
-      ),
+      forceMaterialTransparency: true,
+      automaticallyImplyLeading: false,
+      flexibleSpace: BullTopBar(onBack: onBack, title: title),
     ),
     body: _body(context),
   );
@@ -54,12 +41,19 @@ class SeedViewerPage extends StatelessWidget {
     if (loadingMessage case final message?) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: BullText(
-            message,
-            style: context.bullType.body,
-            color: context.bull.onSurface.withValues(alpha: 0.7),
-            textAlign: .center,
+          padding: const EdgeInsets.all(BullSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BullLoader.large(),
+              const Gap(BullSpacing.md),
+              BullText(
+                message,
+                style: context.bullType.body,
+                color: context.bull.onSurface.withValues(alpha: 0.7),
+                textAlign: .center,
+              ),
+            ],
           ),
         ),
       );
@@ -93,17 +87,26 @@ class SeedViewerPage extends StatelessWidget {
         children: [
           Expanded(
             child: Center(
-              child: Icon(
-                Icons.visibility_off,
-                size: 120,
+              child: BullIcon(
+                BullIcons.visibilityOff,
+                size: 72,
                 color: context.bull.onSurface.withValues(alpha: 0.3),
               ),
             ),
           ),
           if (revealLabel case final label?)
             Padding(
-              padding: const EdgeInsets.all(24),
-              child: BullButton.secondary(label: label, onPressed: onReveal),
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                BullSpacing.lg,
+              ),
+              child: BullButton.primary(
+                label: label,
+                uppercase: true,
+                onPressed: onReveal,
+              ),
             ),
         ],
       ),

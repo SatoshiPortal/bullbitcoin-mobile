@@ -18,8 +18,8 @@ class BackupSeedViewerFrame extends StatelessWidget {
       revealLabel: 'Show Seeds',
       onReveal: () async {
         // The warning is previewable; neither branch ever supplies content.
-        await BullConfirmDialog.show(
-          context,
+        await BullConfirmSheet.show(
+          context: context,
           title: 'Security Warning',
           message:
               'Displaying seed phrases is a security risk. Anyone who sees '

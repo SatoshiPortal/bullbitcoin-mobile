@@ -35,5 +35,53 @@
   "screenPrivacyUnavailable": "Screen protection could not be turned on, so this secret stays hidden.",
   "@screenPrivacyUnavailable": {
     "description": "Shown instead of a secret (recovery phrase, seed, BIP85 child) when the OS screen-capture blocking could not be enabled"
+  },
+  "bip85RevokeTitle": "Revoke this entry?",
+  "@bip85RevokeTitle": {
+    "description": "Title of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeMessage": "It's marked as revoked in this list. You can make it active again later.",
+  "@bip85RevokeMessage": {
+    "description": "Body of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeButton": "Revoke",
+  "@bip85RevokeButton": {
+    "description": "Confirm button label to revoke a BIP85 derivation"
+  },
+  "bip85CancelButton": "Cancel",
+  "@bip85CancelButton": {
+    "description": "Cancel button label on the BIP85 revoke sheet"
+  },
+  "bip85CopyButton": "Copy",
+  "@bip85CopyButton": {
+    "description": "Link label to copy derived BIP85 entropy"
+  },
+  "bip85CopySemanticLabel": "Copy derived entropy",
+  "@bip85CopySemanticLabel": {
+    "description": "Accessible label for copying derived BIP85 entropy"
+  },
+  "bip85ActivateTooltip": "Activate derivation",
+  "@bip85ActivateTooltip": {
+    "description": "Tooltip for the button that reactivates a revoked BIP85 derivation"
+  },
+  "bip85RevokeTooltip": "Revoke derivation",
+  "@bip85RevokeTooltip": {
+    "description": "Tooltip for the button that revokes a BIP85 derivation"
+  },
+  "bip85EditAliasTooltip": "Edit alias",
+  "@bip85EditAliasTooltip": {
+    "description": "Tooltip for the button that edits the alias of a BIP85 derivation"
+  },
+  "bip85SaveAliasTooltip": "Save alias",
+  "@bip85SaveAliasTooltip": {
+    "description": "Tooltip for the button that saves the alias of a BIP85 derivation"
+  },
+  "bip85ShowEntropyTooltip": "Show derived entropy",
+  "@bip85ShowEntropyTooltip": {
+    "description": "Tooltip for the button that reveals the derived BIP85 entropy"
+  },
+  "bip85HideEntropyTooltip": "Hide derived entropy",
+  "@bip85HideEntropyTooltip": {
+    "description": "Tooltip for the button that hides the derived BIP85 entropy"
   }
 }
