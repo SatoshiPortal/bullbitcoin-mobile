@@ -90,6 +90,7 @@ abstract final class BullIcons {
   static const IconData pinOutlined = Icons.pin_outlined;
   static const IconData scienceOutlined = Icons.science_outlined;
   static const IconData screenshotMonitor = Icons.screenshot_monitor_outlined;
+  static const IconData visibility = Icons.visibility_outlined;
   static const IconData visibilityOff = Icons.visibility_off_outlined;
   static const IconData vpnKeyOutlined = Icons.vpn_key_outlined;
   static const IconData vpnLock = Icons.vpn_lock_outlined;
