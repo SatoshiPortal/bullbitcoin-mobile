@@ -4,8 +4,6 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/usecases/background_preferences_usecase.dart';
-export '../../domain/usecases/background_preferences_usecase.dart'
-    show BackgroundPreferencesState;
 
 final class BackgroundPreferencesCubit
     extends Cubit<BackgroundPreferencesState> {
