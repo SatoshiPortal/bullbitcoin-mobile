@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../coins/coins_entry_card.dart';
 import '../../overview/wallet_detail_page.dart';
 import '../../overview/wallet_detail_history.dart';
 import '../../overview/wallet_detail_scaffold.dart';
@@ -9,6 +10,7 @@ import '../../transactions/transaction_history_page.dart';
 typedef SpWalletDetailCopy = ({
   String title,
   String settings,
+  String coins,
   String receive,
   String send,
   String empty,
@@ -19,6 +21,14 @@ typedef SpWalletDetailCopy = ({
 });
 
 typedef SpActivityRow = ({String id, WidgetBuilder build});
+
+/// The one-line status under the balance (prototype `sp-wallet` hero
+/// `.status`), with where tapping it leads.
+typedef SpWalletHeroStatus = ({
+  String label,
+  BullStatusTone tone,
+  VoidCallback? onTap,
+});
 
 typedef SpWalletScanProgress = ({
   String actionLabel,
@@ -92,17 +102,16 @@ class SpWalletDetailPage extends StatelessWidget {
   final SpWalletDetailCopy copy;
   final Widget balance;
   final bool isLoading;
+  final SpWalletHeroStatus? status;
   final SpWalletScanProgress? scanProgress;
-  final String? scanStatus;
-  final bool scanUpToDate;
   final Widget? scanNudge;
   final Widget? scanWarning;
-  final Widget? validation;
   final Map<int, List<SpActivityRow>> historyByDay;
   final String? Function(int)? dayLabel;
   final Future<void> Function() onRefresh;
   final VoidCallback onBack;
   final VoidCallback onSettings;
+  final VoidCallback onCoins;
   final VoidCallback onScan;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
@@ -116,23 +125,24 @@ class SpWalletDetailPage extends StatelessWidget {
     required this.onRefresh,
     required this.onBack,
     required this.onSettings,
+    required this.onCoins,
     required this.onScan,
     required this.onReceive,
     required this.onSend,
+    this.status,
     this.scanProgress,
-    this.scanStatus,
-    this.scanUpToDate = false,
     this.scanNudge,
     this.scanWarning,
-    this.validation,
     this.dayLabel,
   });
+
+  static const _tone = BullPatternTone.ark;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: WalletDetailChrome(
       title: copy.title,
-      tone: BullPatternTone.bitcoin,
+      tone: _tone,
       onBack: onBack,
       onSettings: onSettings,
       settingsTooltip: copy.settings,
@@ -142,8 +152,15 @@ class SpWalletDetailPage extends StatelessWidget {
           onRefresh: onRefresh,
           showProgress: false,
           slowPlane: WalletDetailHero(
-            tone: BullPatternTone.bitcoin,
-            child: balance,
+            tone: _tone,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                balance,
+                if (status case final line?) _HeroStatus(line),
+                const Gap(BullSpacing.xs),
+              ],
+            ),
           ),
           slivers: [
             if (isLoading)
@@ -159,15 +176,17 @@ class SpWalletDetailPage extends StatelessWidget {
                   foregroundColor: context.bull.primary,
                 ),
               ),
-            if (scanStatus case final status?)
-              _inset(
-                _scanStatus(context, status, actionable: scanProgress == null),
+            SliverToBoxAdapter(
+              child: CoinsEntryCard(
+                label: copy.coins,
+                subtitle: null,
+                onOpen: onCoins,
               ),
+            ),
             if (scanProgress case final progress?)
               _inset(_scanProgress(context, progress)),
             if (scanNudge case final nudge?) _inset(nudge),
             if (scanWarning case final warning?) _inset(warning),
-            if (validation case final card?) _inset(card),
             const SliverToBoxAdapter(child: Gap(16)),
             if (historyByDay.isEmpty && !isLoading)
               SliverToBoxAdapter(
@@ -241,41 +260,6 @@ class SpWalletDetailPage extends StatelessWidget {
     ),
   );
 
-  Widget _scanStatus(
-    BuildContext context,
-    String status, {
-    required bool actionable,
-  }) {
-    final display = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          BullIcon(
-            BullIcons.circle,
-            size: 7,
-            color: scanUpToDate ? context.bull.success : context.bull.textMuted,
-          ),
-          const Gap(8),
-          Flexible(
-            child: BullText(
-              status,
-              role: BullTextRole.caption,
-              color: context.bull.textMuted,
-            ),
-          ),
-        ],
-      ),
-    );
-    if (!actionable) return display;
-    return Semantics(
-      button: true,
-      label: status,
-      onTap: onScan,
-      excludeSemantics: true,
-      child: InkWell(onTap: onScan, child: display),
-    );
-  }
-
   Widget _scanProgress(BuildContext context, SpWalletScanProgress progress) {
     final colors = context.bull;
     final blockLabel = progress.blockLabel;
@@ -306,6 +290,47 @@ class SpWalletDetailPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The hero's status line (prototype `.hero .status`): a dot in the status
+/// tone and one muted line on the pattern.
+class _HeroStatus extends StatelessWidget {
+  const _HeroStatus(this.status);
+
+  final SpWalletHeroStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final onTap = status.onTap;
+    final line = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BullSizes.touchTarget),
+      child: Row(
+        children: [
+          BullStatusDot(tone: status.tone),
+          const Gap(BullSpacing.xs),
+          Flexible(
+            child: Text(
+              status.label,
+              style: context.bullType.walletDetailNoticeCaption.copyWith(
+                color: colors.walletHeroMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: walletDetailInset),
+      child: Semantics(
+        button: onTap != null,
+        label: status.label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: onTap == null ? line : InkWell(onTap: onTap, child: line),
       ),
     );
   }

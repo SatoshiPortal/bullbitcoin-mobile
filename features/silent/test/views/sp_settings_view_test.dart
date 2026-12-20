@@ -9,7 +9,7 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/sp_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/views/sp_settings_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullSettingsEntryItem;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullDropdown;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +72,15 @@ Widget _buildRouterPage({
   );
 }
 
+final _save = find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == 'Save',
+);
+
+Future<void> _openServers(WidgetTester tester) async {
+  await tester.tap(find.text('Server settings'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late _MockSpCubit spCubit;
   late _MockSpSettingsCubit settingsCubit;
@@ -112,7 +121,7 @@ void main() {
     when(() => settingsCubit.saveBackendConfig()).thenAnswer((_) async {});
   });
 
-  testWidgets('renders backend config and wallet management sections', (
+  testWidgets('renders one list of settings rows with delete at the foot', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -120,21 +129,33 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Server settings'), findsOneWidget);
-    expect(find.text('Wallet management'), findsOneWidget);
+    for (final label in [
+      'Server settings',
+      'Blindbit and Electrum',
+      'Minimum scan amount',
+      'Automatic scanning',
+      'Header validation',
+      'Clear scan state',
+      'Notifications (debug)',
+      'Delete Silent Payments wallet',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    // The server fields live in the sheet, not on the page.
+    expect(find.text('Blindbit URL'), findsNothing);
+  });
+
+  testWidgets('the server sheet holds the network and both URLs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
+    );
+    await _openServers(tester);
+
     expect(find.text('Network'), findsOneWidget);
     expect(find.text('Blindbit URL'), findsOneWidget);
     expect(find.text('Electrum URL'), findsOneWidget);
-    expect(find.text('Open wallet'), findsOneWidget);
-    expect(find.text('Coins'), findsOneWidget);
-    expect(find.text('Scan'), findsOneWidget);
-    expect(find.text('Header validation'), findsOneWidget);
-    expect(find.text('Clear scan state'), findsOneWidget);
-    expect(find.text('Automatic scanning'), findsOneWidget);
-    expect(find.text('Minimum scan amount'), findsOneWidget);
-    expect(find.text('Delete Silent Payments wallet'), findsOneWidget);
-    // Wallet management rows use the shared settings row widget.
-    expect(find.byType(BullSettingsEntryItem), findsNWidgets(8));
   });
 
   testWidgets('network is read-only after wallet creation', (tester) async {
@@ -142,6 +163,7 @@ void main() {
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
     );
 
+    await _openServers(tester);
     // No editable network selector in settings.
     expect(find.byType(BullDropdown<BitcoinNetwork>), findsNothing);
     // The current network is shown read-only.
@@ -165,6 +187,7 @@ void main() {
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
     );
 
+    await _openServers(tester);
     await tester.tap(find.text('Fetch regtest defaults'));
     await tester.pump();
 
@@ -178,8 +201,10 @@ void main() {
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
     );
 
-    await tester.tap(find.text('Save server settings'), warnIfMissed: false);
+    await _openServers(tester);
+    await tester.tap(_save);
     await tester.pumpAndSettle();
+    expect(find.text('Save server settings?'), findsOneWidget);
 
     verifyNever(() => settingsCubit.saveBackendConfig());
     await tester.tap(find.text('SAVE'));
@@ -204,8 +229,9 @@ void main() {
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
     );
 
-    await tester.ensureVisible(find.text('Save server settings'));
-    await tester.tap(find.text('Save server settings'), warnIfMissed: false);
+    await _openServers(tester);
+    await tester.ensureVisible(_save);
+    await tester.tap(_save, warnIfMissed: false);
     await tester.pump();
 
     verifyNever(() => settingsCubit.saveBackendConfig());
@@ -223,8 +249,9 @@ void main() {
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
     );
 
-    await tester.ensureVisible(find.text('Save server settings'));
-    await tester.tap(find.text('Save server settings'), warnIfMissed: false);
+    await _openServers(tester);
+    await tester.ensureVisible(_save);
+    await tester.tap(_save, warnIfMissed: false);
     await tester.pump();
 
     verifyNever(() => settingsCubit.saveBackendConfig());

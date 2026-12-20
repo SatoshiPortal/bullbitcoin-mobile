@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
@@ -31,13 +32,12 @@ Widget _receive(BuildContext context) {
             : 'Manual scan required',
         reusableInfo: 'This address is reusable. Incoming payments appear after they confirm and are scanned.',
         reusableUnavailable: 'Reusable address unavailable. Pull to refresh or reopen the wallet.',
+        taprootHeadline: 'A standard address',
         taprootInfo: 'Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.',
-        taprootEmpty: 'Tap below to generate a fresh taproot receive address.',
         generate: 'Generate address',
         generateNew: 'Generate new address',
         qrLabel: 'QR Code',
-        addressTitle: 'Address',
-        viewLabel: 'View address',
+        shareLabel: 'Share',
         copyLabel: 'Copy',
         copiedMessage: 'Copied to clipboard',
       ),
@@ -47,6 +47,8 @@ Widget _receive(BuildContext context) {
           : spDemoTaprootAddresses[(index - 1) % spDemoTaprootAddresses.length],
       isLoading: false,
       onGenerate: () => setState(() => index++),
+      onClose: () =>
+          AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
     ),
   );
 }

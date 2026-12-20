@@ -19,12 +19,14 @@ abstract final class SilentNavigation {
     );
   }
 
-  static Future<void> openSettings(
+  /// The Settings entry: it offers to create the wallet until there is one,
+  /// then opens the wallet, whose gear leads to its settings.
+  static Future<void> openFromSettings(
     BuildContext context, {
     required bool isSetUp,
   }) async {
     await context.pushNamed<void>(
-      isSetUp ? SpRoute.spSettings.name : SpSetupRoute.spSetup.name,
+      isSetUp ? SpRoute.spWalletDetail.name : SpSetupRoute.spSetup.name,
     );
   }
 }

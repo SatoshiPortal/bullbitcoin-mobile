@@ -1,15 +1,20 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 typedef SpSettingsCopy = ({
   String title,
-  String backendTitle,
-  String walletTitle,
+  String serversTitle,
+  String serversSubtitle,
+  String minScanTitle,
+  String autoScanTitle,
+  String headerValidationTitle,
+  String clearTitle,
+  String clearSubtitle,
   String consoleTitle,
-  String consoleEmpty,
-  String clearConsole,
+  String deleteLabel,
 });
 
+/// The read-only network in the server sheet: fixed once the wallet exists,
+/// since another network would be another wallet.
 class SpSettingsNetwork extends StatelessWidget {
   final String network;
   final String label;
@@ -23,160 +28,333 @@ class SpSettingsNetwork extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    key: ValueKey('settings_network_$network'),
-    initialValue: network,
-    enabled: false,
-    decoration: InputDecoration(labelText: label, helperText: helperText),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      BullSummaryRow.text(label: label, value: network, divider: false),
+      Text(
+        helperText,
+        style: context.bullType.caption.copyWith(color: context.bull.textMuted),
+      ),
+    ],
   );
 }
 
-class SpSettingsEntry extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final bool destructive;
-  final VoidCallback? onTap;
-
-  const SpSettingsEntry({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.destructive = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullSettingsEntryItem(
-    icon: icon,
-    title: title,
-    subtitle: subtitle,
-    iconColor: destructive ? context.bull.error : null,
-    textColor: destructive ? context.bull.error : null,
-    onTap: onTap,
-  );
-}
-
-class SpAutoScanEntry extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final bool enabled;
-  final ValueChanged<bool>? onChanged;
-
-  const SpAutoScanEntry({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullSettingsEntryItem(
-    icon: Icons.autorenew,
-    title: title,
-    subtitle: subtitle,
-    trailing: Switch(value: enabled, onChanged: onChanged),
-  );
-}
-
+/// Silent Payments settings (prototype `sp-settings`): one row per setting,
+/// each opening its sheet or dialog, and deletion at the foot.
 class SpSettingsPage extends StatelessWidget {
   final SpSettingsCopy copy;
-  final Widget backendForm;
-  final List<Widget> walletEntries;
-  final List<String> consoleLines;
+  final String minScanValue;
+  final ({String subtitle, bool enabled, ValueChanged<bool>? onChanged})
+  autoScan;
+  final ({String subtitle, BullStatusTone tone}) headerValidation;
   final VoidCallback onBack;
-  final VoidCallback? onClearConsole;
+  final VoidCallback? onServers;
+  final VoidCallback? onMinScan;
+  final VoidCallback onHeaderValidation;
+  final VoidCallback? onClear;
+  final VoidCallback onConsole;
+  final VoidCallback? onDelete;
   final bool isBusy;
+  final String? error;
 
   const SpSettingsPage({
     super.key,
     required this.copy,
-    required this.backendForm,
-    required this.walletEntries,
-    required this.consoleLines,
+    required this.minScanValue,
+    required this.autoScan,
+    required this.headerValidation,
     required this.onBack,
-    this.onClearConsole,
+    required this.onServers,
+    required this.onMinScan,
+    required this.onHeaderValidation,
+    required this.onClear,
+    required this.onConsole,
+    required this.onDelete,
     this.isBusy = false,
+    this.error,
   });
 
   @override
   Widget build(BuildContext context) {
-    final heading = context.bullType.body.copyWith(fontWeight: FontWeight.w500);
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: onBack),
-        title: Text(copy.title),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final colors = context.bull;
+    final delete = onDelete;
+    return BullPageShell(
+      title: copy.title,
+      onBack: onBack,
+      progress: BullFadingLinearProgress(trigger: isBusy),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullListGroup(
             children: [
-              Text(copy.backendTitle, style: heading),
-              const Gap(8),
-              backendForm,
-              const Gap(24),
-              Text(copy.walletTitle, style: heading),
-              const Gap(4),
-              ...walletEntries,
-              const Gap(24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(copy.consoleTitle, style: heading),
-                  BullButton.secondary(
-                    size: BullButtonSize.small,
-                    compact: true,
-                    label: copy.clearConsole,
-                    onPressed: onClearConsole,
-                    textStyle: context.bullType.caption,
-                  ),
-                ],
+              BullListRow(
+                title: copy.serversTitle,
+                subtitle: copy.serversSubtitle,
+                onTap: onServers,
+                enabled: onServers != null,
+                density: BullListRowDensity.standard,
               ),
-              const Gap(8),
-              Container(
-                height: 240,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: context.bull.surface,
-                  borderRadius: BorderRadius.circular(context.bullShapes.card),
-                  border: Border.all(color: context.bull.border),
-                ),
-                child: consoleLines.isEmpty
-                    ? Center(
-                        child: Text(
-                          copy.consoleEmpty,
-                          style: context.bullType.label.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: context.bull.textMuted,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        reverse: true,
-                        itemCount: consoleLines.length,
-                        itemBuilder: (context, i) => Text(
-                          consoleLines[consoleLines.length - 1 - i],
-                          style: context.bullType.caption.copyWith(
-                            fontFamily: 'monospace',
-                            color: context.bull.onSurface,
-                          ),
-                        ),
+              // A trailing widget drops the row's own button role: restore it.
+              MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  enabled: onMinScan != null,
+                  child: BullListRow(
+                    title: copy.minScanTitle,
+                    // A short value as trailing text keeps the title on one line
+                    // and the chevron in line with the other rows; `value` would
+                    // take half the row.
+                    trailing: Text(
+                      minScanValue,
+                      style: context.bullType.label.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w500,
                       ),
-              ),
-              if (isBusy) ...[
-                const Gap(16),
-                LinearProgressIndicator(
-                  backgroundColor: context.bull.surface,
-                  color: context.bull.primary,
+                    ),
+                    showChevron: true,
+                    onTap: onMinScan,
+                    enabled: onMinScan != null,
+                  ),
                 ),
-              ],
+              ),
+              BullListRow(
+                title: copy.autoScanTitle,
+                subtitle: autoScan.subtitle,
+                trailing: BullSwitch(
+                  value: autoScan.enabled,
+                  onChanged: autoScan.onChanged,
+                  semanticLabel: copy.autoScanTitle,
+                ),
+              ),
+              BullListRow(
+                title: copy.headerValidationTitle,
+                subtitle: headerValidation.subtitle,
+                trailing: BullStatusDot(tone: headerValidation.tone),
+                showChevron: true,
+                onTap: onHeaderValidation,
+              ),
+              BullListRow(
+                title: copy.clearTitle,
+                subtitle: copy.clearSubtitle,
+                onTap: onClear,
+                enabled: onClear != null,
+              ),
+              BullListRow(title: copy.consoleTitle, onTap: onConsole),
             ],
           ),
-        ),
+          if (error case final message?) ...[
+            const Gap(BullSpacing.md),
+            BullText(
+              message,
+              role: BullTextRole.body,
+              fontWeight: FontWeight.w500,
+              color: colors.error,
+              textAlign: TextAlign.center,
+              maxLines: 5,
+            ),
+          ],
+          const Gap(BullSpacing.lg),
+        ],
+      ),
+      footer: delete == null
+          ? Semantics(
+              button: true,
+              enabled: false,
+              child: SizedBox(
+                height: BullSizes.touchTarget,
+                child: Center(
+                  child: Text(
+                    copy.deleteLabel,
+                    style: context.bullType.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : BullTextLink(
+              text: copy.deleteLabel,
+              onTap: delete,
+              tone: BullStatusTone.error,
+              textAlign: TextAlign.center,
+              bold: true,
+            ),
+    );
+  }
+}
+
+/// Minimum scan amount (prototype `sp-minscan`): the amount in sats, what it
+/// trades off, and Save, which is offered only for a valid new amount.
+class SpMinScanAmountSheet extends StatefulWidget {
+  final String title;
+  final int initialAmount;
+  final String unitLabel;
+  final List<String> notes;
+  final String saveLabel;
+  final bool Function(int amount) isValid;
+  final ValueChanged<int> onSave;
+
+  const SpMinScanAmountSheet({
+    super.key,
+    required this.title,
+    required this.initialAmount,
+    required this.unitLabel,
+    required this.notes,
+    required this.saveLabel,
+    required this.isValid,
+    required this.onSave,
+  });
+
+  @override
+  State<SpMinScanAmountSheet> createState() => _SpMinScanAmountSheetState();
+}
+
+class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
+  late String _text = '${widget.initialAmount}';
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+    final parsed = int.tryParse(_text);
+    final canSave =
+        parsed != null &&
+        parsed != widget.initialAmount &&
+        widget.isValid(parsed);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xs,
+        BullSpacing.page,
+        BullSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              widget.title,
+              style: type.sheetTitle.copyWith(color: colors.text),
+            ),
+          ),
+          const Gap(BullSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  label: widget.title,
+                  child: BullInputText(
+                    value: _text,
+                    digitsOnly: true,
+                    maxLines: 1,
+                    onChanged: (value) => setState(() => _text = value),
+                  ),
+                ),
+              ),
+              const Gap(BullSpacing.sm),
+              Text(
+                widget.unitLabel,
+                style: type.caption.copyWith(color: colors.textMuted),
+              ),
+            ],
+          ),
+          for (final note in widget.notes) ...[
+            const Gap(BullSpacing.xs),
+            Text(note, style: type.caption.copyWith(color: colors.textMuted)),
+          ],
+          const Gap(BullSpacing.md),
+          BullButton.primary(
+            label: widget.saveLabel,
+            uppercase: true,
+            onPressed: canSave ? () => widget.onSave(parsed) : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Silent Payments notification log for debugging, newest first, with
+/// Clear.
+class SpNotificationsSheet extends StatelessWidget {
+  final String title;
+  final String emptyLabel;
+  final String clearLabel;
+  final List<String> lines;
+  final VoidCallback? onClear;
+
+  const SpNotificationsSheet({
+    super.key,
+    required this.title,
+    required this.emptyLabel,
+    required this.clearLabel,
+    required this.lines,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xs,
+        BullSpacing.page,
+        BullSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: type.sheetTitle.copyWith(color: colors.text),
+                  ),
+                ),
+              ),
+              BullButton.secondary(
+                size: BullButtonSize.small,
+                compact: true,
+                label: clearLabel,
+                onPressed: onClear,
+                textStyle: type.caption,
+              ),
+            ],
+          ),
+          const Gap(BullSpacing.md),
+          SizedBox(
+            height: 320,
+            child: lines.isEmpty
+                ? Center(
+                    child: Text(
+                      emptyLabel,
+                      style: type.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: colors.textMuted,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    reverse: true,
+                    itemCount: lines.length,
+                    itemBuilder: (context, i) => Text(
+                      lines[lines.length - 1 - i],
+                      style: type.mono.copyWith(color: colors.onSurface),
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }

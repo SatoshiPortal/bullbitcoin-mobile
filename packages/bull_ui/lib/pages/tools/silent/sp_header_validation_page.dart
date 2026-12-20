@@ -1,145 +1,120 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
-class SpHeaderValidationCard extends StatelessWidget {
-  final String title;
-  final bool failed;
-  final String? failureDetail;
-  final double progress;
-  final String percentLabel;
-  final String progressLabel;
-  final VoidCallback onTap;
-  final String? actionHint;
+import '../../overview/wallet_detail_history.dart';
 
-  const SpHeaderValidationCard({
-    super.key,
-    required this.title,
-    required this.failed,
-    required this.failureDetail,
-    required this.progress,
-    required this.percentLabel,
-    required this.progressLabel,
-    required this.onTap,
-    this.actionHint,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullNotice(
-    title: title,
-    body: failed
-        ? failureDetail ?? ''
-        : [
-            if (progressLabel.isNotEmpty) progressLabel,
-            percentLabel,
-          ].join(' · '),
-    tone: failed ? BullNoticeTone.error : BullNoticeTone.info,
-    icon: failed ? BullIcons.warningAmber : BullIcons.verifiedOutlined,
-    actionHint: actionHint,
-    onTap: onTap,
-    detail: failed
-        ? null
-        : BullFadingLinearProgress(
-            trigger: true,
-            value: progress,
-            height: 3,
-            backgroundColor: context.bull.surfaceContainerHighest,
-            foregroundColor: context.bull.success,
-          ),
-  );
-}
-
+/// Header validation (prototype `sp-headers`): its status beside a dot, what
+/// it means for payments, the block progress, and the wrong-chain warning
+/// with the way to another server.
 class SpHeaderValidationPage extends StatelessWidget {
   final String title;
   final String status;
+  final BullStatusTone tone;
   final String? description;
-  final String? invalidChainDetail;
-  final bool failed;
+  final ({String title, String body})? warning;
   final double? progress;
   final String progressLabel;
   final String percentLabel;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback? onBack;
 
   const SpHeaderValidationPage({
     super.key,
     required this.title,
     required this.status,
-    required this.failed,
+    required this.tone,
     required this.progress,
     required this.progressLabel,
     required this.percentLabel,
     this.description,
-    this.invalidChainDetail,
+    this.warning,
+    this.actionLabel,
+    this.onAction,
     this.onBack,
   });
 
   @override
   Widget build(BuildContext context) {
-    final muted = context.bull.textMuted;
-    final error = context.bull.error;
-    final label = context.bullType.label.copyWith(fontWeight: FontWeight.w400);
-    final progressStyle = label.copyWith(color: failed ? error : muted);
-    return Scaffold(
-      appBar: AppBar(
-        leading: onBack == null ? null : BackButton(onPressed: onBack),
-        title: Text(
-          title,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: failed
-                  ? context.bull.errorContainer
-                  : context.bull.surface,
-              borderRadius: BorderRadius.circular(context.bullShapes.card),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+    final colors = context.bull;
+    final type = context.bullType;
+    final action = actionLabel;
+    return BullPageShell(
+      title: title,
+      onBack: onBack ?? () => Navigator.maybePop(context),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.sm),
+          Semantics(
+            header: true,
+            child: Row(
               children: [
-                Text(
-                  status,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
+                BullStatusDot(tone: tone),
+                const Gap(BullSpacing.xs),
+                Expanded(
+                  child: Text(
+                    status,
+                    style: type.label.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                if (description case final text?) ...[
-                  const Gap(8),
-                  Text(text, style: label.copyWith(color: muted)),
-                ],
-                if (invalidChainDetail case final text?) ...[
-                  const Gap(8),
-                  Text(text, style: label.copyWith(color: error)),
-                ],
-                if (progress case final value?) ...[
-                  const Gap(12),
-                  LinearProgressIndicator(
-                    value: value,
-                    backgroundColor: context.bull.surfaceContainerHighest,
-                    color: failed ? error : context.bull.success,
-                  ),
-                  const Gap(8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(progressLabel, style: progressStyle),
-                      ),
-                      Text(percentLabel, style: progressStyle),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
-        ),
+          if (description case final text?) ...[
+            const Gap(BullSpacing.xs),
+            Text(text, style: type.body.copyWith(color: colors.textMuted)),
+          ],
+          if (progress case final value?) ...[
+            const Gap(BullSpacing.md),
+            Semantics(
+              label: progressLabel.isEmpty ? status : progressLabel,
+              value: percentLabel,
+              child: ExcludeSemantics(
+                child: WalletDetailProgressTrack(value: value),
+              ),
+            ),
+            const Gap(BullSpacing.xxs),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      progressLabel,
+                      style: type.caption.copyWith(color: colors.textMuted),
+                    ),
+                  ),
+                  Text(
+                    percentLabel,
+                    style: type.caption.copyWith(color: colors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (warning case final notice?) ...[
+            const Gap(BullSpacing.md),
+            BullNotice(
+              title: notice.title,
+              body: notice.body,
+              tone: BullNoticeTone.warning,
+              icon: BullIcons.warningAmber,
+              onTap: onAction,
+              actionHint: action,
+            ),
+          ],
+          const Gap(BullSpacing.lg),
+        ],
       ),
+      footer: action == null
+          ? null
+          : BullButton.secondary(
+              label: action,
+              uppercase: true,
+              onPressed: onAction,
+            ),
     );
   }
 }

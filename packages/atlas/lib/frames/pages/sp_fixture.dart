@@ -86,15 +86,20 @@ final class SpDemoBackend {
 
   bool get connected => _status == SpBackendTestDisplay.connected;
 
+  SpServerRowData get row =>
+      (label: label, url: _value, status: _status, statusLabel: _statusLabel);
+
+  String get _statusLabel => switch (_status) {
+    SpBackendTestDisplay.connected => 'Connected',
+    SpBackendTestDisplay.failed => 'Connection failed',
+    _ => '',
+  };
+
   SpBackendFieldData field(void Function(void Function()) update) => (
     label: label,
     value: _value,
     status: _status,
-    statusLabel: switch (_status) {
-      SpBackendTestDisplay.connected => 'Connected',
-      SpBackendTestDisplay.failed => 'Connection failed',
-      _ => '',
-    },
+    statusLabel: _statusLabel,
     onChanged: (value) => update(() {
       _value = value;
       _status = SpBackendTestDisplay.untested;

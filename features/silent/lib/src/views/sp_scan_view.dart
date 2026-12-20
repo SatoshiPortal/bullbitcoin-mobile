@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullThemeX, BullTypographyX;
+    show BullFadingLinearProgress, BullSummaryRow;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:silent/src/domain/sp_config.dart';
@@ -47,9 +47,8 @@ class SpScanView extends StatelessWidget {
           progress: progress,
           percent: loc.silentScanPercent('${(progress * 100).round()}'),
           count: current != null && target != null
-              ? loc.silentScanProgressCount('$current', '$target')
+              ? loc.silentScanBlockProgress('$current', '$target')
               : loc.silentScanScanning,
-          blocksLabel: loc.silentScanBlocksLabel,
           timing: _ScanTimings(
             startTime: state.scanStartTime,
             etaSecs: state.scanEtaSecs,
@@ -236,23 +235,24 @@ class _ScanTimingsState extends State<_ScanTimings> {
     final start = widget.startTime;
     final eta = widget.etaSecs;
     final loc = context.silentLoc;
-    final muted = context.bullType.label
-        .copyWith(fontWeight: FontWeight.w400)
-        .copyWith(color: context.bull.textMuted);
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (start != null)
-          Text(
-            loc.silentScanElapsed(
-              formatDuration(loc, DateTime.now().difference(start).inSeconds),
+          BullSummaryRow.text(
+            label: loc.silentScanElapsedLabel,
+            value: formatDuration(
+              loc,
+              DateTime.now().difference(start).inSeconds,
             ),
-            style: muted,
+            divider: eta != null,
           ),
         if (eta != null)
-          Text(
-            loc.silentScanEtaRemaining(formatDuration(loc, eta)),
-            style: muted,
+          BullSummaryRow.text(
+            label: loc.silentScanRemainingLabel,
+            value: '~${formatDuration(loc, eta)}',
+            divider: false,
           ),
       ],
     );

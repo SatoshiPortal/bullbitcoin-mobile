@@ -412,14 +412,9 @@ void main() {
     notifications.add(const SpHeaderCheckpointMismatch());
     await tester.pump();
 
+    // The hero status names the problem; the advice lives on the header
+    // validation page and the status opens settings directly.
     expect(find.text('Electrum server sends a wrong chain'), findsOneWidget);
-    expect(
-      find.text(
-        'This server does not follow the real Bitcoin chain. Switch to '
-        'another Electrum server in the settings.',
-      ),
-      findsOneWidget,
-    );
     await tester.tap(
       find.bySemanticsLabel(RegExp('Electrum server sends a wrong chain')),
     );
@@ -443,9 +438,7 @@ void main() {
     expect(find.textContaining('null'), findsNothing);
   });
 
-  testWidgets('a pull keeps the scan and header lines without adding one', (
-    tester,
-  ) async {
+  testWidgets('a pull keeps the scan line without adding one', (tester) async {
     final notifications = StreamController<SpNotification>.broadcast();
     addTearDown(notifications.close);
     when(() => harness.watchUsecase.execute())
@@ -473,18 +466,19 @@ void main() {
       final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
       return fade == null || fade.opacity.value > 0;
     });
-    expect(visible, findsNWidgets(2));
+    // Header validation shows as the hero status, not as a second line.
+    expect(visible, findsOneWidget);
     final shown = tester
         .state<BullRefreshIndicatorState>(find.byType(BullRefreshIndicator))
         .show();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
-    // The Silent wallet home has no refresh line of its own, so its scan and
-    // header validation lines stay the only progress shown during a pull.
+    // The Silent wallet home has no refresh line of its own, so its scan line
+    // stays the only progress shown during a pull.
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
-    expect(progress, findsNWidgets(2));
-    expect(visible, findsNWidgets(2));
+    expect(progress, findsOneWidget);
+    expect(visible, findsOneWidget);
     await tester.pumpAndSettle();
     await shown;
   });
