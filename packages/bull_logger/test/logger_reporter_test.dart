@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 final class _Reporter implements LoggerReporter {
   final List<String> calls = [];
+  final List<String?> errorMessages = [];
   final Completer<void> shoutCompletion = Completer<void>();
 
   @override
@@ -17,6 +18,7 @@ final class _Reporter implements LoggerReporter {
     required ReportCategory category,
   }) {
     calls.add('error:$message');
+    errorMessages.add(message);
   }
 
   @override
@@ -231,5 +233,89 @@ void main() {
     reporter.shoutCompletion.complete();
     await shout;
     expect(completed, isTrue);
+  });
+
+  test(
+    'severe without a message persists the error type, not its text',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('logger-nomsg-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      final reporter = _Reporter();
+      log = Logger.replace(directory: directory, reporter: reporter);
+
+      log.severe(
+        error: StateError('sentinel-no-message'),
+        trace: StackTrace.current,
+      );
+
+      final rows = (await log.readLogs())
+          .map((line) => line.split('\t'))
+          .toList();
+      expect(rows.single[2], 'StateError');
+      expect(reporter.errorMessages, [null]);
+    },
+  );
+
+  test('reentrant severe without a message persists the error type', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'logger-reentrant-nomsg-',
+    );
+    final previousDebugPrint = debugPrint;
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    final reporter = _Reporter();
+    log = Logger.replace(directory: directory, reporter: reporter);
+    var reentered = false;
+    debugPrint = (message, {wrapWidth}) {
+      if (reentered || message?.contains('reentrant-trigger') != true) return;
+      reentered = true;
+      log.severe(
+        error: StateError('sentinel-no-message'),
+        trace: StackTrace.current,
+      );
+    };
+
+    log.info('reentrant-trigger');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(reentered, isTrue);
+    expect(reporter.calls, isEmpty);
+    final rows = (await log.readLogs())
+        .map((line) => line.split('\t'))
+        .toList();
+    expect(rows.single[2], 'StateError');
+  });
+
+  test('internal logger failures emit only the error type', () async {
+    final directory = await Directory.systemTemp.createTemp('logger-internal-');
+    final previousDebugPrint = debugPrint;
+    final printed = <String>[];
+    addTearDown(() async {
+      debugPrint = previousDebugPrint;
+      await directory.delete(recursive: true);
+    });
+    debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
+    log = Logger.replace(directory: directory);
+    // A directory in place of the log file makes creating it fail with a
+    // FileSystemException that quotes the path.
+    final blocked = Directory('${directory.path}/sentinel-internal');
+    final name = log.logsFile.uri.pathSegments.last;
+    await Directory('${blocked.path}/$name').create(recursive: true);
+    log = Logger.replace(directory: blocked);
+
+    await log.ensureLogsExist(writeDiagnosticContext: false);
+
+    final emitted = printed.where((line) => line.contains('[REENTRANT]'));
+    expect(emitted, isNotEmpty);
+    for (final line in emitted) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, contains('FileSystemException'));
+    }
   });
 }
