@@ -15,7 +15,6 @@ typedef ViewsBackgroundData = ({bool enabled, ValueChanged<bool>? onChanged});
 
 typedef ViewsCopy = ({
   String title,
-  String backLabel,
   String addLabel,
   String renameLabel,
   String deleteLabel,
