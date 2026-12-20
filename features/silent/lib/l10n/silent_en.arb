@@ -161,10 +161,6 @@
   "@silentHeaderValidationTitle": {
     "description": "Silent Payments: header validation screen title"
   },
-  "silentHeaderValidationDescription": "Bitcoin headers and transaction inclusion proofs are being verified. Payments remain in Verifying until this process completes.",
-  "@silentHeaderValidationDescription": {
-    "description": "Silent Payments: header validation process explanation"
-  },
   "silentHeaderValidationReplay": "Checking saved headers",
   "@silentHeaderValidationReplay": {
     "description": "Silent Payments: header validation replay phase"
@@ -431,46 +427,6 @@
   "@silentFeeLabel": {
     "description": "Silent Payments: fee label"
   },
-  "silentCoinSourceSp": "SP",
-  "@silentCoinSourceSp": {
-    "description": "Silent Payments: coin source badge for silent payment coins"
-  },
-  "silentCoinSourceSegwit": "SW",
-  "@silentCoinSourceSegwit": {
-    "description": "Silent Payments: coin source badge for segwit coins"
-  },
-  "silentCoinSourceTaproot": "TR",
-  "@silentCoinSourceTaproot": {
-    "description": "Silent Payments: coin source badge for taproot coins"
-  },
-  "silentCoinSourceOther": "OTHER",
-  "@silentCoinSourceOther": {
-    "description": "Silent Payments: coin source badge for other coins"
-  },
-  "silentCoinsEmpty": "No coins yet",
-  "@silentCoinsEmpty": {
-    "description": "Silent Payments: empty coins message"
-  },
-  "silentCoinSubtitle": "{outpoint} · {status}",
-  "@silentCoinSubtitle": {
-    "description": "Silent Payments: coin list subtitle",
-    "placeholders": {
-      "outpoint": {
-        "type": "String"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "silentCoinStatusUnspent": "Unspent",
-  "@silentCoinStatusUnspent": {
-    "description": "Silent Payments: unspent coin status"
-  },
-  "silentCoinStatusSpent": "Spent",
-  "@silentCoinStatusSpent": {
-    "description": "Silent Payments: spent coin status"
-  },
   "silentTransactionTitle": "Transaction",
   "@silentTransactionTitle": {
     "description": "Silent Payments: transaction details screen title"
@@ -691,10 +647,6 @@
   "silentHeaderValidationInvalidChain": "Electrum server sends a wrong chain",
   "@silentHeaderValidationInvalidChain": {
     "description": "SP header card title when the Electrum server serves a chain that contradicts the built-in checkpoint"
-  },
-  "silentHeaderValidationInvalidChainDetail": "This server does not follow the real Bitcoin chain. Switch to another Electrum server in the settings.",
-  "@silentHeaderValidationInvalidChainDetail": {
-    "description": "SP header card detail when the Electrum server serves a chain that contradicts the built-in checkpoint; tells the user to change server"
   },
   "copiedToClipboard": "Copied to clipboard",
   "@copiedToClipboard": {

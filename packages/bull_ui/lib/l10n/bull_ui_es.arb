@@ -474,5 +474,32 @@
   "importHardwareDescription": "Tus claves permanecen en el dispositivo. Bull consulta el saldo y prepara las transacciones para que el dispositivo las firme.",
   "importWatchOnlyInputTitle": "Clave pública o descriptor",
   "importWatchOnlyAddWallet": "Agregar billetera",
-  "importWatchOnlyImport": "Importar"
+  "importWatchOnlyImport": "Importar",
+  "silentHeaderValidationTitle": "Validación de cabeceras",
+  "silentHeaderValidationDescription": "Se están verificando las cabeceras de Bitcoin y las pruebas de inclusión de las transacciones. Los pagos permanecen en Verificando hasta que termine este proceso.",
+  "silentHeaderValidationReplay": "Comprobando las cabeceras guardadas",
+  "silentHeaderValidationInitialSync": "Sincronizando cabeceras",
+  "silentHeaderValidationValid": "Cabeceras verificadas",
+  "silentHeaderValidationFailed": "Falló la verificación de cabeceras",
+  "silentHeaderValidationIdle": "Esperando la validación de cabeceras",
+  "silentHeaderValidationReconnecting": "Reconectando",
+  "silentHeaderValidationInvalidChain": "El servidor Electrum envía una cadena incorrecta",
+  "silentHeaderValidationInvalidChainDetail": "Este servidor no sigue la cadena real de Bitcoin. Cambia a otro servidor Electrum en la configuración.",
+  "silentSettingsBackendConfig": "Configuración del servidor",
+  "silentScanBlockProgress": "Bloque {current} / {total}",
+  "silentScanPercent": "{percent}%",
+  "coinsTitle": "Monedas",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "silentCoinsEmpty": "Aún no hay monedas",
+  "silentCoinSubtitle": "{outpoint} · {status}",
+  "silentCoinStatusUnspent": "No gastada",
+  "silentCoinStatusSpent": "Gastada",
+  "silentCoinSourceSp": "SP",
+  "silentCoinSourceSegwit": "SW",
+  "silentCoinSourceTaproot": "TR",
+  "silentCoinSourceOther": "OTRA",
+  "silentBlockLabel": "Bloque {height}",
+  "silentUnconfirmed": "Sin confirmar"
 }

@@ -705,5 +705,9 @@
   "importWalletWatchOnly": "Pouze pro sledování",
   "importHardwareDescription": "Vaše klíče zůstávají v zařízení. Bull sleduje zůstatek a připravuje transakce, které zařízení podepíše.",
   "importWatchOnlyInputTitle": "Veřejný klíč nebo deskriptor",
-  "importWatchOnlyAddWallet": "Přidat peněženku"
+  "importWatchOnlyAddWallet": "Přidat peněženku",
+  "coinsTitle": "Mince",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

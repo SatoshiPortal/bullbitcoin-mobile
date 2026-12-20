@@ -758,5 +758,9 @@
   "importHardwareDescription": "আপোনাৰ কীবোৰ ডিভাইচতে থাকে। Bull-এ বেলেঞ্চ চায় আৰু ডিভাইচে স্বাক্ষৰ কৰিবলৈ লেনদেন প্ৰস্তুত কৰে।",
   "importWatchOnlyInputTitle": "পাব্লিক কী বা ডেস্ক্ৰিপ্টৰ",
   "importWatchOnlyAddWallet": "Wallet যোগ কৰক",
-  "importWatchOnlyImport": "আমদানি কৰক"
+  "importWatchOnlyImport": "আমদানি কৰক",
+  "coinsTitle": "কইন",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

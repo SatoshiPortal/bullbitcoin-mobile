@@ -798,5 +798,9 @@
   "importHardwareDescription": "กุญแจของคุณอยู่บนอุปกรณ์เท่านั้น Bull คอยดูยอดคงเหลือและเตรียมธุรกรรมให้อุปกรณ์ลงนาม",
   "importWatchOnlyInputTitle": "กุญแจสาธารณะหรือ descriptor",
   "importWatchOnlyAddWallet": "เพิ่มกระเป๋าสตางค์",
-  "importWatchOnlyImport": "การนําเข้า"
+  "importWatchOnlyImport": "การนําเข้า",
+  "coinsTitle": "เหรียญ",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

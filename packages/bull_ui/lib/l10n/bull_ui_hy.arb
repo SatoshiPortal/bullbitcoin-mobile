@@ -310,5 +310,9 @@
   "importHardwareDescription": "Ձեր բանալիները մնում են սարքում։ Bull-ը հետևում է մնացորդին և պատրաստում գործարքները, որոնք սարքը ստորագրում է։",
   "importWatchOnlyInputTitle": "Հանրային բանալի կամ դեսկրիպտոր",
   "importWatchOnlyAddWallet": "Ավելացնել դրամապանակ",
-  "importWatchOnlyImport": "Ներմուծել"
+  "importWatchOnlyImport": "Ներմուծել",
+  "coinsTitle": "Մետաղադրամներ",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

@@ -90,6 +90,11 @@ abstract final class AtlasFixtureVariants {
       'unavailable': 'Unavailable',
     },
     'exchange-access': _exchangeSettings,
+    'tools-sp-header-validation': {
+      'syncing': 'Syncing headers',
+      'failed': 'Header verification failed',
+      'invalid-chain': 'Wrong chain',
+    },
   };
 
   static const _exchangeSettings = {

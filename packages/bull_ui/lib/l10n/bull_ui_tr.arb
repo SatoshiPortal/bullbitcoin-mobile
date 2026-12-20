@@ -819,5 +819,9 @@
   "importHardwareDescription": "Anahtarlarınız cihazda kalır. Bull bakiyeyi izler ve cihazın imzalaması için işlemleri hazırlar.",
   "importWatchOnlyInputTitle": "Açık anahtar veya tanımlayıcı",
   "importWatchOnlyAddWallet": "Cüzdan ekle",
-  "importWatchOnlyImport": "İthalat"
+  "importWatchOnlyImport": "İthalat",
+  "coinsTitle": "Coin'ler",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

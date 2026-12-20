@@ -531,9 +531,14 @@ export 'pages/tools/silent/sp_backend_form_section.dart'
         SpServerSheet,
         spServerStatusPill;
 export 'pages/tools/silent/sp_coins_page.dart'
-    show SpBadge, SpCoinRowData, SpCoinsPage;
+    show
+        SpBadge,
+        SpCoinItem,
+        SpCoinSourceDisplay,
+        SpCoinStatusDisplay,
+        SpCoinsPage;
 export 'pages/tools/silent/sp_header_validation_page.dart'
-    show SpHeaderValidationPage;
+    show SpHeaderValidationDisplay, SpHeaderValidationPage;
 export 'pages/tools/silent/sp_receive_page.dart'
     show SpReceiveCopy, SpReceivePage;
 export 'pages/tools/silent/sp_scan_page.dart'

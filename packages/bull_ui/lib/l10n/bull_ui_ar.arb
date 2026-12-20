@@ -826,5 +826,9 @@
   "importHardwareDescription": "تبقى مفاتيحك على الجهاز. يراقب Bull الرصيد ويجهّز المعاملات ليوقّعها الجهاز.",
   "importWatchOnlyInputTitle": "مفتاح عام أو واصف",
   "importWatchOnlyAddWallet": "إضافة المحفظة",
-  "importWatchOnlyImport": "الواردات"
+  "importWatchOnlyImport": "الواردات",
+  "coinsTitle": "العملات",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

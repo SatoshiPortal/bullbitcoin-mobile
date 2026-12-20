@@ -827,5 +827,9 @@
   "importHardwareDescription": "आपकी कुंजियाँ डिवाइस पर ही रहती हैं। Bull बैलेंस देखता है और डिवाइस के हस्ताक्षर के लिए लेन-देन तैयार करता है।",
   "importWatchOnlyInputTitle": "सार्वजनिक कुंजी या डिस्क्रिप्टर",
   "importWatchOnlyAddWallet": "वॉलेट जोड़ें",
-  "importWatchOnlyImport": "आयात"
+  "importWatchOnlyImport": "आयात",
+  "coinsTitle": "कॉइन",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

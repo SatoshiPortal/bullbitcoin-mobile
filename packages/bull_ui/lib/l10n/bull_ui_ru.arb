@@ -369,5 +369,9 @@
   "importHardwareDescription": "Ваши ключи остаются на устройстве. Bull следит за балансом и готовит транзакции, которые подписывает устройство.",
   "importWatchOnlyInputTitle": "Публичный ключ или дескриптор",
   "importWatchOnlyAddWallet": "Добавить кошелёк",
-  "importWatchOnlyImport": "Импорт"
+  "importWatchOnlyImport": "Импорт",
+  "coinsTitle": "Монеты",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

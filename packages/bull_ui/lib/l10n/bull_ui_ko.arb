@@ -728,5 +728,9 @@
   "importWalletWatchOnly": "보기 전용",
   "importHardwareDescription": "키는 기기에 그대로 남습니다. Bull은 잔액을 확인하고 기기가 서명할 거래를 준비합니다.",
   "importWatchOnlyInputTitle": "공개 키 또는 디스크립터",
-  "importWatchOnlyAddWallet": "지갑 추가"
+  "importWatchOnlyAddWallet": "지갑 추가",
+  "coinsTitle": "코인",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

@@ -476,5 +476,32 @@
   "importHardwareDescription": "Vos clés restent sur l'appareil. Bull surveille le solde et prépare les transactions que l'appareil signe.",
   "importWatchOnlyInputTitle": "Clé publique ou descripteur",
   "importWatchOnlyAddWallet": "Ajouter le portefeuille",
-  "importWatchOnlyImport": "Importer"
+  "importWatchOnlyImport": "Importer",
+  "silentHeaderValidationTitle": "Validation des en-têtes",
+  "silentHeaderValidationDescription": "Les en-têtes de blocs Bitcoin et les preuves d’inclusion des transactions sont en cours de vérification. Les paiements restent au statut « Vérification en cours » jusqu’à la fin de ce processus.",
+  "silentHeaderValidationReplay": "Vérification des en-têtes enregistrés",
+  "silentHeaderValidationInitialSync": "Synchronisation des en-têtes",
+  "silentHeaderValidationValid": "En-têtes vérifiés",
+  "silentHeaderValidationFailed": "Échec de la vérification des en-têtes",
+  "silentHeaderValidationIdle": "En attente de validation des en-têtes",
+  "silentHeaderValidationReconnecting": "Reconnexion en cours",
+  "silentHeaderValidationInvalidChain": "Le serveur Electrum fournit une chaîne incorrecte",
+  "silentHeaderValidationInvalidChainDetail": "Ce serveur ne suit pas la véritable chaîne Bitcoin. Sélectionnez un autre serveur Electrum dans les paramètres.",
+  "silentSettingsBackendConfig": "Paramètres des serveurs",
+  "silentScanBlockProgress": "Bloc {current} / {total}",
+  "silentScanPercent": "{percent} %",
+  "coinsTitle": "Pièces",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "silentCoinsEmpty": "Aucune pièce pour le moment",
+  "silentCoinSubtitle": "{outpoint} · {status}",
+  "silentCoinStatusUnspent": "Non dépensée",
+  "silentCoinStatusSpent": "Dépensée",
+  "silentCoinSourceSp": "SP",
+  "silentCoinSourceSegwit": "SW",
+  "silentCoinSourceTaproot": "TR",
+  "silentCoinSourceOther": "AUTRE",
+  "silentBlockLabel": "Bloc {height}",
+  "silentUnconfirmed": "Non confirmé"
 }

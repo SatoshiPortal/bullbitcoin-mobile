@@ -39,16 +39,14 @@ void main() {
     await _pump(
       tester,
       SpCoinsPage(
-        title: 'Coins',
-        emptyLabel: 'No coins yet',
         coins: const [
           (
-            amount: '42,000 sats',
-            subtitle: 'Demo outpoint · Block 900001',
-            badge: Text('SP'),
-            statusIcon: Icons.check_circle,
-            statusColor: Colors.green,
-            statusLabel: 'Unspent',
+            amountSat: 42000,
+            txId: '000000000000000000000000000000000000000000000000000000000000dead',
+            vout: 0,
+            blockHeight: 900001,
+            source: SpCoinSourceDisplay.sp,
+            status: SpCoinStatusDisplay.unspent,
           ),
         ],
         onBack: () => backs++,
@@ -69,18 +67,19 @@ void main() {
     await _pump(
       tester,
       SpHeaderValidationPage(
-        title: 'Header validation',
-        status: 'Invalid chain',
-        tone: BullStatusTone.error,
-        progress: null,
-        progressLabel: 'Block 9 / 10',
-        percentLabel: '90%',
-        warning: (title: 'Wrong chain', body: 'Switch to another server'),
-        actionLabel: 'Server settings',
-        onAction: () => opened++,
+        status: SpHeaderValidationDisplay.invalidChain,
+        progress: 0.9,
+        currentBlock: 9,
+        totalBlock: 10,
+        onOpenSettings: () => opened++,
       ),
     );
-    expect(find.text('Switch to another server'), findsOneWidget);
+    expect(
+      find.text(
+        'This server does not follow the real Bitcoin chain. Switch to another Electrum server in the settings.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('90%'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Server settings'));
     expect(opened, 1);

@@ -380,5 +380,9 @@
   "importHardwareDescription": "Le tue chiavi restano sul dispositivo. Bull controlla il saldo e prepara le transazioni che il dispositivo firma.",
   "importWatchOnlyInputTitle": "Chiave pubblica o descrittore",
   "importWatchOnlyAddWallet": "Aggiungi portafoglio",
-  "importWatchOnlyImport": "Importa"
+  "importWatchOnlyImport": "Importa",
+  "coinsTitle": "Monete",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

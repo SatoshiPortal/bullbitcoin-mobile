@@ -926,15 +926,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(id).path);
       if (id == 'tools-sp-coins') {
-        final page = tester.widget<SpCoinsPage>(find.byType(SpCoinsPage));
-        expect(page.coins.map((coin) => coin.amount), [
-          '16,000 sats',
-          '42,000 sats',
-        ]);
-        expect(page.coins.map((coin) => coin.subtitle), [
-          for (final payment in spDemoPayments)
-            '0000000000…${payment.id.substring(payment.id.length - 6)}:0 · Block ${payment.height}',
-        ]);
+        expect(find.text('16,000 sats'), findsOneWidget);
+        expect(find.text('42,000 sats'), findsOneWidget);
+        for (final payment in spDemoPayments) {
+          expect(
+            find.text(
+              '0000000000…${payment.id.substring(payment.id.length - 6)}:0 · Block ${payment.height}',
+            ),
+            findsOneWidget,
+          );
+        }
       }
 
       await tester.tap(find.byTooltip('Back'));
@@ -1148,12 +1149,11 @@ void main() {
     final page = tester.widget<SpHeaderValidationPage>(
       find.byType(SpHeaderValidationPage),
     );
-    final heights = RegExp(r'\d+')
-        .allMatches(page.progressLabel)
-        .map((match) => int.parse(match[0] ?? ''))
-        .toList();
-    expect(heights, hasLength(2));
-    final [current, tip] = heights;
+    final current = page.currentBlock;
+    final tip = page.totalBlock;
+    if (current == null || tip == null) {
+      fail('Expected header validation block bounds');
+    }
     const checkpoint = 969696;
     expect(current, greaterThan(checkpoint));
     expect(current, lessThan(tip));
@@ -1161,6 +1161,8 @@ void main() {
       page.progress,
       closeTo((current - checkpoint) / (tip - checkpoint), 0.0001),
     );
+    expect(find.text('Block $current / $tip'), findsOneWidget);
+    expect(find.text('${(page.progress * 100).round()}%'), findsOneWidget);
   });
 
   testWidgets('Silent Payments setup chooses the real success destination', (

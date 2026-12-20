@@ -378,5 +378,32 @@
   "importHardwareDescription": "Deine Schlüssel bleiben auf dem Gerät. Bull beobachtet das Guthaben und bereitet Transaktionen vor, die das Gerät signiert.",
   "importWatchOnlyInputTitle": "Öffentlicher Schlüssel oder Deskriptor",
   "importWatchOnlyAddWallet": "Wallet hinzufügen",
-  "importWatchOnlyImport": "Importieren"
+  "importWatchOnlyImport": "Importieren",
+  "silentHeaderValidationTitle": "Header-Validierung",
+  "silentHeaderValidationDescription": "Bitcoin-Header und Nachweise über die Aufnahme von Transaktionen werden verifiziert. Zahlungen bleiben im Status „Wird verifiziert“, bis dieser Vorgang abgeschlossen ist.",
+  "silentHeaderValidationReplay": "Gespeicherte Header werden geprüft",
+  "silentHeaderValidationInitialSync": "Header werden synchronisiert",
+  "silentHeaderValidationValid": "Header wurden verifiziert",
+  "silentHeaderValidationFailed": "Header-Verifizierung fehlgeschlagen",
+  "silentHeaderValidationIdle": "Warten auf die Header-Validierung.",
+  "silentHeaderValidationReconnecting": "Verbindung wird wiederhergestellt",
+  "silentHeaderValidationInvalidChain": "Electrum-Server liefert eine falsche Blockchain",
+  "silentHeaderValidationInvalidChainDetail": "Dieser Server folgt nicht der echten Bitcoin-Blockchain. Wechsle in den Einstellungen zu einem anderen Electrum-Server.",
+  "silentSettingsBackendConfig": "Servereinstellungen",
+  "silentScanBlockProgress": "Block {current} / {total}",
+  "silentScanPercent": "{percent}%",
+  "coinsTitle": "Coins",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "silentCoinsEmpty": "Noch keine Coins",
+  "silentCoinSubtitle": "{outpoint} · {status}",
+  "silentCoinStatusUnspent": "Nicht ausgegeben",
+  "silentCoinStatusSpent": "Ausgegeben",
+  "silentCoinSourceSp": "SP",
+  "silentCoinSourceSegwit": "SW",
+  "silentCoinSourceTaproot": "TR",
+  "silentCoinSourceOther": "SONSTIGE",
+  "silentBlockLabel": "Block {height}",
+  "silentUnconfirmed": "Unbestätigt"
 }

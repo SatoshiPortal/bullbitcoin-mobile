@@ -823,5 +823,9 @@
   "importHardwareDescription": "Τα κλειδιά σας μένουν στη συσκευή. Το Bull παρακολουθεί το υπόλοιπο και ετοιμάζει τις συναλλαγές για να τις υπογράψει η συσκευή.",
   "importWatchOnlyInputTitle": "Δημόσιο κλειδί ή descriptor",
   "importWatchOnlyAddWallet": "Προσθήκη πορτοφολιού",
-  "importWatchOnlyImport": "Εισαγόμενη εισαγωγή"
+  "importWatchOnlyImport": "Εισαγόμενη εισαγωγή",
+  "coinsTitle": "Νομίσματα",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

@@ -824,5 +824,9 @@
   "importHardwareDescription": "کلیدهای شما روی دستگاه می‌مانند. Bull موجودی را زیر نظر دارد و تراکنش‌ها را برای امضای دستگاه آماده می‌کند.",
   "importWatchOnlyInputTitle": "کلید عمومی یا توصیف‌گر",
   "importWatchOnlyAddWallet": "افزودن کیف پول",
-  "importWatchOnlyImport": "واردات"
+  "importWatchOnlyImport": "واردات",
+  "coinsTitle": "سکه‌ها",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

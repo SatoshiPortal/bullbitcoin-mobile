@@ -318,5 +318,9 @@
   "importHardwareDescription": "თქვენი გასაღებები მოწყობილობაზე რჩება. Bull აკვირდება ბალანსს და ამზადებს ტრანზაქციებს, რომლებსაც მოწყობილობა აწერს ხელს.",
   "importWatchOnlyInputTitle": "საჯარო გასაღები ან დესკრიპტორი",
   "importWatchOnlyAddWallet": "საფულის დამატება",
-  "importWatchOnlyImport": "იმპორტი"
+  "importWatchOnlyImport": "იმპორტი",
+  "coinsTitle": "მონეტები",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

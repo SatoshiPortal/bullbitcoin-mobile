@@ -827,5 +827,9 @@
   "importHardwareDescription": "আপনার কীগুলো ডিভাইসেই থাকে। Bull ব্যালেন্স দেখে এবং ডিভাইসের স্বাক্ষরের জন্য লেনদেন প্রস্তুত করে।",
   "importWatchOnlyInputTitle": "পাবলিক কী বা ডেসক্রিপ্টর",
   "importWatchOnlyAddWallet": "ওয়ালেট যোগ করুন",
-  "importWatchOnlyImport": "আমদানি করুন"
+  "importWatchOnlyImport": "আমদানি করুন",
+  "coinsTitle": "কয়েন",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

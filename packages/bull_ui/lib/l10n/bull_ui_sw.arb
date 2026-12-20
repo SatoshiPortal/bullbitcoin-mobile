@@ -309,5 +309,9 @@
   "importHardwareDescription": "Funguo zako hubaki kwenye kifaa. Bull hufuatilia salio na kuandaa miamala ili kifaa kiisaini.",
   "importWatchOnlyInputTitle": "Ufunguo wa umma au descriptor",
   "importWatchOnlyAddWallet": "Ongeza pochi",
-  "importWatchOnlyImport": "Ingiza"
+  "importWatchOnlyImport": "Ingiza",
+  "coinsTitle": "Sarafu",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

@@ -347,5 +347,9 @@
   "importHardwareDescription": "你的密钥保留在设备上。Bull 负责查看余额并准备交易，由设备签名。",
   "importWatchOnlyInputTitle": "公钥或描述符",
   "importWatchOnlyAddWallet": "添加钱包",
-  "importWatchOnlyImport": "导入"
+  "importWatchOnlyImport": "导入",
+  "coinsTitle": "币",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }

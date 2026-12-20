@@ -309,5 +309,9 @@
   "importHardwareDescription": "Khóa của bạn vẫn nằm trên thiết bị. Bull theo dõi số dư và chuẩn bị giao dịch để thiết bị ký.",
   "importWatchOnlyInputTitle": "Khóa công khai hoặc descriptor",
   "importWatchOnlyAddWallet": "Thêm ví",
-  "importWatchOnlyImport": "Nhập"
+  "importWatchOnlyImport": "Nhập",
+  "coinsTitle": "Đồng coin",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  }
 }
