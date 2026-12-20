@@ -570,48 +570,6 @@
   "@recoverbullGoogleDriveErrorSelectFailed": {
     "description": "Error message when selecting/loading a drive backup fails"
   },
-  "recoverbullBalance": "शेष: {balance}",
-  "@recoverbullBalance": {
-    "description": "Label showing wallet balance during vault recovery",
-    "placeholders": {
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullVaultRecovery": "वॉल्ट रिकवरी",
-  "@recoverbullVaultRecovery": {
-    "description": "Screen title for vault recovery process"
-  },
-  "recoverbullTransactions": "लेनदेन: {count}",
-  "@recoverbullTransactions": {
-    "description": "Label showing transaction count during vault recovery",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullErrorCheckStatusFailed": "दोष स्थिति की जांच करने में विफल",
-  "@recoverbullErrorCheckStatusFailed": {
-    "description": "Error message when vault status check fails"
-  },
-  "recoverbullErrorInvalidFlow": "अवैध प्रवाह",
-  "@recoverbullErrorInvalidFlow": {
-    "description": "Error message for invalid operation flow"
-  },
-  "recoverbullErrorRecoveryFailed": "दोष को ठीक करने में विफल",
-  "@recoverbullErrorRecoveryFailed": {
-    "description": "Error message when vault recovery fails"
-  },
-  "recoverbullLookingForBalance": "बैलेंस और लेनदेन की तलाश में..",
-  "@recoverbullLookingForBalance": {
-    "description": "Loading message while scanning wallet"
-  },
-  "recoverbullErrorDecryptedVaultNotSet": "डिक्रिप्टेड वॉल्ट सेट नहीं है",
-  "@recoverbullErrorDecryptedVaultNotSet": {
-    "description": "Error when attempting operation without decrypted vault"
-  },
   "backupKeyWarningMessage": "चेतावनी: ध्यान रखें कि आप बैकअप कुंजी कहाँ सेव करते हैं।।",
   "backupKeySeparationWarning": "यह गंभीर रूप से महत्वपूर्ण है कि आप बैकअप कुंजी को उसी स्थान पर नहीं बचाते हैं जहां आप अपनी बैकअप फ़ाइल को बचाते हैं। हमेशा उन्हें अलग-अलग उपकरणों या अलग क्लाउड प्रदाताओं पर स्टोर करें।।",
   "backupKeyExampleWarning": "उदाहरण के लिए, यदि आप अपनी बैकअप फ़ाइल के लिए Google ड्राइव का उपयोग करते हैं, तो अपनी बैकअप कुंजी के लिए Google ड्राइव का उपयोग न करें।।",
