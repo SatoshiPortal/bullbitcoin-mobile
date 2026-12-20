@@ -194,10 +194,6 @@ abstract class TransactionsState with _$TransactionsState {
 
     return filtered;
   }
-
-  bool get hasNoTransactions {
-    return transactions == null || transactions!.isEmpty;
-  }
 }
 
 /*
