@@ -9,12 +9,6 @@ enum MempoolUrlValidationError {
 }
 
 class MempoolUrlParser {
-  /// Normalizes a mempool URL by removing protocol and trailing slashes
-  static String normalizeUrl(String url) {
-    final parsed = parse(url);
-    return parsed.cleanUrl;
-  }
-
   /// Parses and validates Mempool server URL and determines SSL setting
   ///
   /// SSL Detection:
