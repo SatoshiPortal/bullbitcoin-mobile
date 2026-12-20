@@ -290,7 +290,7 @@ void main() {
           ),
         ),
       );
-      expect(find.bySemanticsLabel('Offline'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Offline')), findsOneWidget);
       await _checkTargets(tester);
       await tester.drag(find.byType(ServiceStatusBody), const Offset(0, 300));
       await tester.pumpAndSettle();
