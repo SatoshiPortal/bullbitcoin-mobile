@@ -459,7 +459,7 @@ void main() {
           key: () async => const Ok(null),
         );
 
-        expect(outcome, NotAuthenticatedFailure);
+        expect(outcome, ExchangeNotAuthenticatedFailure);
         expect(outcome, oldOutcome);
         expect(sent, isEmpty);
         expect(oldSent, isEmpty);
@@ -473,7 +473,7 @@ void main() {
           key: () async => const Err(BbxCredentialUnavailableFailure()),
         );
 
-        expect(outcome, isNot(NotAuthenticatedFailure));
+        expect(outcome, isNot(ExchangeNotAuthenticatedFailure));
         expect(outcome, oldOutcome);
       });
 
@@ -485,7 +485,7 @@ void main() {
           error: DioExceptionType.connectionTimeout,
         );
 
-        expect(outcome, isNot(NotAuthenticatedFailure));
+        expect(outcome, isNot(ExchangeNotAuthenticatedFailure));
         expect(outcome, oldOutcome);
       });
     }
