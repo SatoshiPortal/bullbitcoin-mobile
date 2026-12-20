@@ -280,7 +280,9 @@ final class OnionTorBackend implements EmbeddedTorPort {
       _statusSubscription = service.watchStatus().listen(
         (status) => handleStatus(status, endpoint),
         onError: (Object error) {
-          _log.warning('Embedded Tor status stream failed: $error');
+          _log.warning(
+            'Embedded Tor status stream failed: ${error.runtimeType}',
+          );
           _publish(EmbeddedTorFailed(TorUnexpectedFailure(error.toString())));
         },
       );
@@ -392,7 +394,9 @@ final class OnionTorBackend implements EmbeddedTorPort {
     try {
       await service.stop();
     } catch (error) {
-      _log.warning('Failed to stop an abandoned embedded Tor service: $error');
+      _log.warning(
+        'Failed to stop an abandoned embedded Tor service: ${error.runtimeType}',
+      );
     }
     await _releaseSnowflake(generation);
   }
@@ -425,7 +429,9 @@ final class OnionTorBackend implements EmbeddedTorPort {
     try {
       await _stopSnowflake();
     } catch (error) {
-      _log.warning('Failed to stop the embedded Snowflake transport: $error');
+      _log.warning(
+        'Failed to stop the embedded Snowflake transport: ${error.runtimeType}',
+      );
     }
   }
 
@@ -438,8 +444,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
   ) => generation != _generation
       ? _log.fine('Embedded Tor ${transport.name} start stopped')
       : _log.warning(
-          'Embedded Tor ${transport.name} start failed: '
-          '${failure.runtimeType} ${failure.logMessage ?? ''}',
+          'Embedded Tor ${transport.name} start failed: ${failure.runtimeType}',
         );
 
   /// Completes once a status reports `readyForTraffic`, fails on [stop] or
@@ -576,7 +581,7 @@ final class OnionTorBackend implements EmbeddedTorPort {
       try {
         await service.stop();
       } catch (error) {
-        _log.warning('Failed to interrupt embedded Tor: $error');
+        _log.warning('Failed to interrupt embedded Tor: ${error.runtimeType}');
       }
     }
     await _serialize(_stop);
@@ -626,7 +631,9 @@ final class OnionTorBackend implements EmbeddedTorPort {
     try {
       await _statusSubscription?.cancel();
     } catch (error) {
-      _log.warning('Failed to cancel the embedded Tor status stream: $error');
+      _log.warning(
+        'Failed to cancel the embedded Tor status stream: ${error.runtimeType}',
+      );
     }
     _statusSubscription = null;
     final service = _service;
@@ -641,7 +648,9 @@ final class OnionTorBackend implements EmbeddedTorPort {
     try {
       await service?.stop();
     } catch (error) {
-      _log.warning('Failed to stop the embedded Tor service: $error');
+      _log.warning(
+        'Failed to stop the embedded Tor service: ${error.runtimeType}',
+      );
     } finally {
       if (serviceSnowflakeGeneration != null) {
         await _releaseSnowflake(serviceSnowflakeGeneration);
