@@ -303,10 +303,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "transactionHistoryTitle": "Transaction history",
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"

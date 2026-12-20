@@ -71,7 +71,6 @@
   "doneButton": "Terminé",
   "backupSettingsStartBackup": "Démarrer la sauvegarde",
   "backupSettingsLabelsButton": "Étiquettes",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "transactionHistoryTitle": "Historique des transactions",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",

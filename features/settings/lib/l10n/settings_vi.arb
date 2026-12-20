@@ -71,7 +71,6 @@
   "doneButton": "Xong",
   "backupSettingsStartBackup": "Bắt đầu sao lưu",
   "backupSettingsLabelsButton": "Nhãn",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "allSeedViewTitle": "Trình xem Seed",

@@ -87,10 +87,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "transactionHistoryTitle": "লেনদেনৰ ইতিহাস",
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
