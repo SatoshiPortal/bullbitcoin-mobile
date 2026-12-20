@@ -43,12 +43,6 @@ class ExportTransactionsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: loading,
-              backgroundColor: colors.transparent,
-              foregroundColor: colors.primary,
-            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -85,7 +79,9 @@ class ExportTransactionsPage extends StatelessWidget {
               child: BullButton.primary(
                 label: exportLabel,
                 onPressed: loading ? null : onExport,
-                iconData: Icons.file_download,
+                loading: loading,
+                uppercase: true,
+                iconData: BullIcons.fileDownload,
                 iconFirst: true,
               ),
             ),
@@ -119,7 +115,6 @@ class ExportTransactionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     return SafeArea(
       top: false,
       child: Padding(
@@ -138,13 +133,6 @@ class ExportTransactionsSheet extends StatelessWidget {
               child: BullText(title, style: context.bullType.title),
             ),
             const Gap(BullSpacing.sm),
-            BullFadingLinearProgress(
-              height: 2,
-              trigger: loading,
-              backgroundColor: colors.transparent,
-              foregroundColor: colors.primary,
-            ),
-            const Gap(BullSpacing.xs),
             BullListGroup(
               children: [
                 _DateField(data: start, anyDateLabel: anyDateLabel),
@@ -155,7 +143,9 @@ class ExportTransactionsSheet extends StatelessWidget {
             BullButton.primary(
               label: exportLabel,
               onPressed: loading ? null : onExport,
-              iconData: Icons.file_download,
+              loading: loading,
+              uppercase: true,
+              iconData: BullIcons.fileDownload,
               iconFirst: true,
             ),
           ],
@@ -175,7 +165,7 @@ class _DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final clear = data.onClear;
     return BullListRow(
-      icon: Icons.calendar_today_outlined,
+      icon: BullIcons.calendarToday,
       title: data.label,
       value: data.value ?? anyDateLabel,
       onTap: data.onTap,
@@ -183,7 +173,7 @@ class _DateField extends StatelessWidget {
       trailing: clear == null
           ? null
           : BullInlineIconButton(
-              icon: const Icon(Icons.close, size: 18),
+              icon: const BullIcon(BullIcons.close, size: 18),
               tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
               onPressed: clear,
             ),
