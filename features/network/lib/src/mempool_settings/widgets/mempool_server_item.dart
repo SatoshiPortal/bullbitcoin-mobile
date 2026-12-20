@@ -10,11 +10,13 @@ class MempoolServerItem extends StatelessWidget {
   const MempoolServerItem({
     super.key,
     required this.row,
+    this.isDefault = false,
     this.disabled = false,
     this.onDelete,
   });
 
   final MempoolServerRow row;
+  final bool isDefault;
   final bool disabled;
   final VoidCallback? onDelete;
 
@@ -48,6 +50,7 @@ class MempoolServerItem extends StatelessWidget {
             ? context.loc.serverEncrypted
             : context.loc.serverUnencrypted,
         encrypted: row.server.isEncrypted,
+        originLabel: isDefault ? context.loc.networkServerDefault : null,
         showDragHandle: false,
         disabled: disabled,
         disabledLabel: context.loc.electrumServerNotUsed,

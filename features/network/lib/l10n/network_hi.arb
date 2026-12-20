@@ -12,10 +12,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "सहेजें",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "यह सर्वर पहले से ही मौजूद है",
   "electrumServerUnreachable": "सर्वर तक नहीं पहुँचा जा सका। पता जाँचें और पुनः प्रयास करें।",
   "@electrumServerAlreadyExists": {
@@ -81,10 +77,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "रद्द करना",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "ऑफलाइन",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -117,18 +109,6 @@
   "electrumStopGapNegativeError": "स्टॉप गैप नकारात्मक नहीं हो सकता",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "{network} {environment} सर्वर यूआरएल",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "सर्वर लोड करने में विफल ",
   "@electrumLoadFailedError": {
@@ -172,7 +152,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(प्राथमिकता को खींचने और बदलने के लिए लंबे प्रेस)",
+  "electrumDragToReorder": "किसी सर्वर को दबाकर रखें, फिर उसकी प्राथमिकता बदलने के लिए उसे खींचें।",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -218,10 +198,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "प्रारूप में सर्वर पता दर्ज करें: होस्ट:पोर्ट (उदाहरण के लिए, उदाहरण.कॉम:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "प्रयुक्त नहीं",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -249,10 +225,6 @@
   "torSettingsSaveButton": "सहेजें",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "गोपनीयता नोटिस",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "मेननेट",
   "@electrumMainnet": {
@@ -356,10 +328,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "पुष्टि",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "मान्य संख्या दर्ज करें",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -397,10 +365,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "गोपनीयता नोटिस: अपनी खुद की नोड का उपयोग यह सुनिश्चित करता है कि आपकी लेनदेन के साथ कोई तृतीय पक्ष आपके आईपी पते को लिंक नहीं कर सकता है।।",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Tor सेटिंग्स",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -416,10 +380,6 @@
   "electrumTimeoutEmptyError": "टाइमआउट खाली नहीं हो सकता",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "हालांकि, यदि आप अपने लेनदेन आईडी या प्राप्तकर्ता विवरण पृष्ठ पर क्लिक करके मेम्पूल के माध्यम से लेनदेन को देखते हैं, तो इस जानकारी को बुलबिटकॉइन से जाना जाता है।।",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor प्रॉक्सी चल रहा है और तैयार है",
   "@torSettingsDescConnected": {
@@ -507,5 +467,10 @@
   "onionUnreachable": "पहुँच संभव नहीं",
   "onionEditServer": "सर्वर बदलें",
   "onionUseDefault": "Bull Bitcoin का डिफ़ॉल्ट सर्वर इस्तेमाल करें",
-  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।"
+  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।",
+  "networkServersInUse": "उपयोग में",
+  "networkServerDefault": "डिफ़ॉल्ट",
+  "electrumServersIntro": "आपका वॉलेट इन सर्वरों के ज़रिए सिंक होता है। हमारे सर्वरों पर निर्भर न रहने के लिए अपना सर्वर जोड़ें।",
+  "electrumStopGapDescription": "रुकने से पहले जाँचे जाने वाले खाली पते",
+  "electrumServerAddressHint": "host:port, जैसे example.com:50001"
 }

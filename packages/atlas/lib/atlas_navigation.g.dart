@@ -14,4 +14,6 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.consolidate: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "send-consolidation"),
   AtlasNavigationAction.accelerate: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "send-replace-by-fee"),
   AtlasNavigationAction.finishSend: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "home-wallet"),
+  AtlasNavigationAction.readImportColdcardNfc: (kind: AtlasNavigationKind.overlay, status: AtlasNavigationStatus.resolved, target: "NfcSessionSheet"),
+  AtlasNavigationAction.finishImport: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "home-wallet"),
 };

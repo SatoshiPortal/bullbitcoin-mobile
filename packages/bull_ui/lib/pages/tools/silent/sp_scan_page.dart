@@ -1,6 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../overview/wallet_detail_history.dart';
+
+/// Silent Payments scan (prototype `sp-scan`). Each section owns its bottom
+/// action, so the page leaves the scrolling and the footer to it.
 class SpScanPage extends StatelessWidget {
   final String title;
   final Widget content;
@@ -18,60 +22,61 @@ class SpScanPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: BackButton(onPressed: onBack),
-      title: Text(
-        title,
-        style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
-      ),
-    ),
-    body: SafeArea(
-      child: switch (autoScan) {
-        final status? => Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: context.bull.surfaceContainerHighest,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    status.isEnabled
-                        ? Icons.autorenew
-                        : Icons.pan_tool_alt_outlined,
-                    size: 16,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(8),
-                  Expanded(
-                    child: Text(
-                      status.label,
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: context.bull.textMuted,
-                      ),
+  Widget build(BuildContext context) => BullPageShell(
+    title: title,
+    onBack: onBack ?? () => Navigator.maybePop(context),
+    scrollable: false,
+    applyHorizontalPadding: false,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (autoScan case final status?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.xs,
+              BullSpacing.page,
+              0,
+            ),
+            child: Row(
+              children: [
+                BullStatusDot(
+                  tone: status.isEnabled
+                      ? BullStatusTone.success
+                      : BullStatusTone.neutral,
+                ),
+                const Gap(BullSpacing.xs),
+                Expanded(
+                  child: Text(
+                    status.label,
+                    style: context.bullType.caption.copyWith(
+                      color: context.bull.textMuted,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            if (warning case final card?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: card,
-              ),
-            Expanded(child: content),
-          ],
-        ),
-        null => content,
-      },
+          ),
+        if (warning case final card?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.sm,
+              BullSpacing.page,
+              0,
+            ),
+            child: card,
+          ),
+        Expanded(child: content),
+      ],
     ),
   );
 }
 
 enum SpScanStatusKind { error, caughtUp, resume }
 
+/// A scan outcome or the scan waiting to run: the status as a display heading
+/// with its detail, and the action that follows from it.
 class SpScanStatusSection extends StatelessWidget {
   final SpScanStatusKind kind;
   final String title;
@@ -94,55 +99,60 @@ class SpScanStatusSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, iconColor, titleColor) = switch (kind) {
-      SpScanStatusKind.error => (
-        Icons.error,
-        context.bull.error,
-        context.bull.error,
-      ),
-      SpScanStatusKind.caughtUp => (
-        Icons.check_circle,
-        context.bull.success,
-        context.bull.success,
-      ),
-      SpScanStatusKind.resume => (Icons.search, context.bull.primary, null),
+    final colors = context.bull;
+    final type = context.bullType;
+    final tone = switch (kind) {
+      SpScanStatusKind.error => BullStatusTone.error,
+      SpScanStatusKind.caughtUp => BullStatusTone.success,
+      SpScanStatusKind.resume => BullStatusTone.neutral,
     };
-    final caption = context.bullType.label.copyWith(
-      fontWeight: FontWeight.w400,
-      color: context.bull.textMuted,
-    );
-    final titleWidget = Text(
-      title,
-      style: context.bullType.body.copyWith(
-        color: titleColor,
-        fontWeight: kind == SpScanStatusKind.error ? null : FontWeight.w500,
+    final muted = type.body.copyWith(color: colors.textMuted);
+    final summary = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xl,
+        BullSpacing.page,
+        BullSpacing.lg,
       ),
-      textAlign: kind == SpScanStatusKind.caughtUp ? null : TextAlign.center,
-    );
-    final summary = Center(
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: iconColor, size: 72),
-          const Gap(24),
-          if (kind == SpScanStatusKind.error)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: titleWidget,
-            )
-          else
-            titleWidget,
-          if (kind == SpScanStatusKind.resume) const Gap(4),
-          if (detail case final text?)
-            Text(text, style: caption, textAlign: TextAlign.center),
+          Semantics(
+            header: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: BullStatusDot(tone: tone),
+                ),
+                const Gap(BullSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: type.sheetTitle.copyWith(
+                      color: kind == SpScanStatusKind.error
+                          ? colors.error
+                          : colors.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (detail case final text?) ...[
+            const Gap(BullSpacing.xs),
+            Text(text, style: muted),
+          ],
           if (duration case final text?) ...[
-            const Gap(8),
-            Text(text, style: caption),
+            const Gap(BullSpacing.xs),
+            Text(text, style: muted),
           ],
         ],
       ),
     );
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: switch (dismiss) {
@@ -163,7 +173,7 @@ class SpScanStatusSection extends StatelessWidget {
           },
         ),
         if (actionLabel case final label?)
-          _BottomAction(label: label, onPressed: onAction),
+          _BottomAction(label: label, onPressed: onAction, primary: true),
       ],
     );
   }
@@ -171,6 +181,8 @@ class SpScanStatusSection extends StatelessWidget {
 
 typedef SpScanHeightTick = ({int height, String label});
 
+/// Where the first scan starts: a slider between the earliest birthday and the
+/// tip, quick picks, and the exact height.
 class SpScanStartSection extends StatefulWidget {
   final int minBirthday;
   final int tip;
@@ -212,73 +224,93 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(widget.prompt, style: context.bullType.body),
-              const Gap(24),
-              Slider(
-                value: _height.toDouble().clamp(
-                  widget.minBirthday.toDouble(),
-                  widget.tip.toDouble(),
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.md,
+              BullSpacing.page,
+              BullSpacing.lg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  widget.prompt,
+                  style: context.bullType.body.copyWith(
+                    color: colors.textMuted,
+                  ),
                 ),
-                min: widget.minBirthday.toDouble(),
-                max: widget.tip.toDouble(),
-                activeColor: context.bull.secondary,
-                inactiveColor: context.bull.surfaceContainer,
-                onChanged: widget.minBirthday == widget.tip
-                    ? null
-                    : (v) => _setHeight(v.round()),
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final tick in widget.ticks)
-                    BullButton.secondary(
-                      size: BullButtonSize.small,
-                      compact: true,
-                      label: tick.label,
-                      onPressed: () => _setHeight(tick.height),
-                      textStyle: context.bullType.caption,
-                    ),
-                ],
-              ),
-              const Gap(24),
-              Text(widget.heightLabel, style: context.bullType.body),
-              const Gap(8),
-              BullInputText(
-                controller: _controller,
-                value: _controller.text,
-                digitsOnly: true,
-                onChanged: (value) {
-                  final parsed = int.tryParse(value);
-                  if (parsed != null) _setHeight(parsed, syncField: false);
-                },
-              ),
-            ],
+                const Gap(BullSpacing.lg),
+                Slider(
+                  value: _height.toDouble().clamp(
+                    widget.minBirthday.toDouble(),
+                    widget.tip.toDouble(),
+                  ),
+                  min: widget.minBirthday.toDouble(),
+                  max: widget.tip.toDouble(),
+                  activeColor: colors.primary,
+                  inactiveColor: colors.outlineVariant,
+                  onChanged: widget.minBirthday == widget.tip
+                      ? null
+                      : (v) => _setHeight(v.round()),
+                ),
+                Wrap(
+                  spacing: BullSpacing.xs,
+                  runSpacing: BullSpacing.xs,
+                  children: [
+                    for (final tick in widget.ticks)
+                      BullButton.secondary(
+                        size: BullButtonSize.small,
+                        compact: true,
+                        label: tick.label,
+                        onPressed: () => _setHeight(tick.height),
+                        textStyle: context.bullType.caption,
+                      ),
+                  ],
+                ),
+                const Gap(BullSpacing.lg),
+                BullSectionHeader(
+                  title: widget.heightLabel,
+                  padding: const EdgeInsetsDirectional.only(
+                    bottom: BullSpacing.xs,
+                  ),
+                ),
+                BullInputText(
+                  controller: _controller,
+                  value: _controller.text,
+                  digitsOnly: true,
+                  onChanged: (value) {
+                    final parsed = int.tryParse(value);
+                    if (parsed != null) _setHeight(parsed, syncField: false);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      _BottomAction(
-        label: widget.startLabel(_height),
-        onPressed: () => widget.onStart(_height),
-      ),
-    ],
-  );
+        _BottomAction(
+          label: widget.startLabel(_height),
+          onPressed: () => widget.onStart(_height),
+          primary: true,
+        ),
+      ],
+    );
+  }
 }
 
+/// A running scan (prototype `sp-scan`): the percentage as a display figure,
+/// the step and block, the bar, the elapsed and remaining times, and Stop.
 class SpScanProgressSection extends StatelessWidget {
   final String? phase;
   final double progress;
   final String percent;
   final String count;
-  final String blocksLabel;
   final Widget timing;
   final String? error;
   final String stopLabel;
@@ -290,7 +322,6 @@ class SpScanProgressSection extends StatelessWidget {
     required this.progress,
     required this.percent,
     required this.count,
-    required this.blocksLabel,
     required this.timing,
     this.error,
     required this.stopLabel,
@@ -299,71 +330,98 @@ class SpScanProgressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emphasis = context.bullType.body.copyWith(
-      fontWeight: FontWeight.w500,
-    );
+    final colors = context.bull;
+    final type = context.bullType;
+    final detail = [?phase, count].join(' · ');
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              28,
+              BullSpacing.page,
+              BullSpacing.lg,
+            ),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (phase case final step?) ...[
-                  Text(step, style: emphasis, textAlign: TextAlign.center),
-                  const Gap(12),
-                ],
-                Text(percent, style: emphasis),
-                const Gap(8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: LinearProgressIndicator(
-                    value: progress > 0 ? progress : null,
-                    minHeight: 6,
-                    backgroundColor: context.bull.surface,
-                    color: context.bull.primary,
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    percent,
+                    style: type.bigAmount.copyWith(color: colors.text),
                   ),
                 ),
-                const Gap(16),
-                Text(count, style: emphasis, textAlign: TextAlign.center),
-                const Gap(4),
+                const Gap(BullSpacing.xs),
                 Text(
-                  blocksLabel,
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: context.bull.textMuted,
+                  detail,
+                  style: type.body.copyWith(color: colors.textMuted),
+                ),
+                const Gap(BullSpacing.lg),
+                ExcludeSemantics(
+                  child: WalletDetailProgressTrack(
+                    value: progress > 0 ? progress : null,
                   ),
                 ),
-                const Gap(8),
+                const Gap(BullSpacing.lg),
                 timing,
+                if (error case final message?) ...[
+                  const Gap(BullSpacing.md),
+                  BullText(
+                    message,
+                    role: BullTextRole.body,
+                    fontWeight: FontWeight.w500,
+                    color: colors.error,
+                    textAlign: TextAlign.center,
+                    maxLines: 5,
+                  ),
+                ],
               ],
             ),
           ),
         ),
-        if (error case final message?)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              message,
-              style: context.bullType.body.copyWith(color: context.bull.error),
-              textAlign: TextAlign.center,
-            ),
-          ),
         _BottomAction(label: stopLabel, onPressed: onStop),
       ],
     );
   }
 }
 
+/// Sits where the page shell's footer would: the same insets and safe area.
 class _BottomAction extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
+  final bool primary;
 
-  const _BottomAction({required this.label, required this.onPressed});
+  const _BottomAction({
+    required this.label,
+    required this.onPressed,
+    this.primary = false,
+  });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-    child: BullButton.secondary(label: label, onPressed: onPressed),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.only(bottom: BullSpacing.md),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        BullSpacing.page,
+        BullSpacing.sm,
+        BullSpacing.page,
+        0,
+      ),
+      child: primary
+          ? BullButton.primary(
+              label: label,
+              uppercase: true,
+              onPressed: onPressed,
+            )
+          : BullButton.secondary(
+              label: label,
+              uppercase: true,
+              onPressed: onPressed,
+            ),
+    ),
   );
 }

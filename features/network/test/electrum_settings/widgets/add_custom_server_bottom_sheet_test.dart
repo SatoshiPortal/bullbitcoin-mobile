@@ -72,18 +72,18 @@ void main() {
     await tester.pumpAndSettle();
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    final help = find.byType(NetworkServerHelp);
-    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
-    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(find.byType(NetworkServerHelp), findsNothing);
+    expect(find.text('host:port, e.g. example.com:50001'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'abc');
     await tester.pump();
 
-    // The decoration's label is what gives the editable node its accessible
-    // name; adding a second Semantics label would announce it twice.
+    // The section label above the field is hidden from assistive tech: the
+    // field's own Semantics label names it once.
     final node = tester.getSemantics(find.byType(TextFormField));
     expect(node, isSemantics(value: 'abc', isTextField: true));
     expect(node.getSemanticsData().label.split('\n').first, 'Server URL');
-    expect(find.text('Server URL'), findsOneWidget);
+    expect(find.text('SERVER URL'), findsOneWidget);
 
     semantics.dispose();
   });

@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'settings_list_page.dart';
 
-/// Shared chrome for the Electrum and Mempool server lists and service status.
+/// Shared chrome for the Electrum and Mempool server lists and service status:
+/// the Field Manual top bar with a refresh action and, while [busy], a 3 px
+/// progress line on its bottom edge.
 class NetworkSettingsPage extends StatelessWidget {
   final String title;
   final String refreshLabel;
@@ -13,7 +15,6 @@ class NetworkSettingsPage extends StatelessWidget {
   final Widget body;
   final Widget? bottom;
   final VoidCallback? onBack;
-  final bool compactHeader;
 
   const NetworkSettingsPage({
     super.key,
@@ -24,52 +25,60 @@ class NetworkSettingsPage extends StatelessWidget {
     this.busy,
     this.bottom,
     this.onBack,
-    this.compactHeader = false,
   });
 
   @override
   Widget build(BuildContext context) => BullRefreshScope.share(
-    child: Scaffold(
-      appBar: compactHeader
-          ? SettingsPageBar(
-              title: title,
-              onBack: onBack,
-              onAction: onRefresh,
-              actionIcon: Icons.refresh,
-              actionTooltip: refreshLabel,
-            )
-          : AppBar(
-              leading: onBack == null ? null : BackButton(onPressed: onBack),
-              title: Text(title),
-              actions: [
-                IconButton(
-                  tooltip: refreshLabel,
-                  icon: const Icon(Icons.refresh),
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size.square(48),
-                    visualDensity: VisualDensity.standard,
-                  ),
-                  onPressed: onRefresh,
-                ),
-              ],
-              bottom: busy == null
-                  ? null
-                  : PreferredSize(
-                      preferredSize: const Size.fromHeight(3),
-                      child: busy == true
-                          ? BullFadingLinearProgress(
-                              height: 3,
-                              trigger: true,
-                              backgroundColor: context.bull.surface,
-                              foregroundColor: context.bull.primary,
-                            )
-                          : const SizedBox(height: 3),
-                    ),
-            ),
+    child: BullScaffold(
+      appBar: _NetworkSettingsBar(
+        bar: SettingsPageBar(
+          title: title,
+          onBack: onBack,
+          onAction: onRefresh,
+          actionIcon: Icons.refresh,
+          actionTooltip: refreshLabel,
+        ),
+        busy: busy,
+      ),
       body: body,
       bottomNavigationBar: bottom,
     ),
   );
+}
+
+class _NetworkSettingsBar extends StatelessWidget
+    implements PreferredSizeWidget {
+  static const double _progressHeight = 3;
+
+  final SettingsPageBar bar;
+  final bool? busy;
+
+  const _NetworkSettingsBar({required this.bar, required this.busy});
+
+  @override
+  Size get preferredSize => bar.preferredSize;
+
+  @override
+  Widget build(BuildContext context) {
+    if (busy != true) return bar;
+    // The line lies over the bar's bottom gap: the body keeps its place and a
+    // pull-to-refresh line lands on the same edge.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        bar,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: BullFadingLinearProgress(
+            height: _progressHeight,
+            trigger: true,
+            backgroundColor: context.bull.surface,
+            foregroundColor: context.bull.primary,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 enum ServiceIndicator { online, offline, muted }
@@ -214,8 +223,9 @@ class ServiceStatusRow extends StatelessWidget {
   );
 }
 
-/// Pull-to-refresh server settings body with chain switcher, content children,
-/// and optional advanced-options link.
+/// Server settings body: the full-width chain tabs leading the
+/// pull-to-refresh content, and an optional advanced-options link at the foot.
+/// The tabs sit inside the pullable so the refresh line stays on the top bar.
 class NetworkServerBody extends StatelessWidget {
   final GlobalKey<BullRefreshIndicatorState>? indicatorKey;
   final Future<void> Function() onRefresh;
@@ -244,26 +254,29 @@ class NetworkServerBody extends StatelessWidget {
       indicatorKey: indicatorKey,
       onRefresh: onRefresh,
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverList.list(
-            children: [
-              BullSegmented(
-                height: 48,
-                fitLabels: true,
-                items: chains,
-                initialValue: selectedChain,
-                onSelected: onChainSelected,
-              ),
-              ...children,
-            ],
+        SliverToBoxAdapter(
+          child: BullTabs(
+            items: chains.toList(),
+            selected: selectedChain,
+            onSelected: onChainSelected,
           ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+          sliver: SliverList.list(children: children),
         ),
       ],
       bottomChild: switch ((advancedLabel, onAdvanced)) {
         (final label?, final action?) => Padding(
-          padding: const EdgeInsets.all(16),
-          child: BullAdvancedOptionsLink(label: label, onPressed: action),
+          padding: const EdgeInsets.symmetric(
+            horizontal: BullSpacing.page,
+            vertical: BullSpacing.xxs,
+          ),
+          child: BullAdvancedOptionsLink(
+            label: label,
+            onPressed: action,
+            bold: true,
+          ),
         ),
         _ => null,
       },
@@ -279,6 +292,7 @@ typedef NetworkServerTileData = ({
   String statusLabel,
   bool encrypted,
   String badgeLabel,
+  String? originLabel,
   bool showDragHandle,
   bool disabled,
   String disabledLabel,
@@ -302,6 +316,7 @@ class NetworkServerTile extends StatelessWidget {
     },
     statusLabel: server.statusLabel,
     badgeLabel: server.badgeLabel,
+    originLabel: server.originLabel,
     badgeIsWarning: !server.encrypted,
     showDragHandle: server.showDragHandle,
     disabled: server.disabled,
@@ -311,7 +326,13 @@ class NetworkServerTile extends StatelessWidget {
   );
 }
 
+/// The Electrum servers of one chain (prototype `st-electrum` and
+/// `st-electrum-custom`). Without a custom server the defaults are the ones
+/// in use; with one, the custom servers lead and the defaults are listed as
+/// unused.
 class ElectrumServerListContent extends StatelessWidget {
+  final String inUseTitle;
+  final String intro;
   final String defaultsTitle;
   final List<Widget> defaults;
   final String customTitle;
@@ -323,6 +344,8 @@ class ElectrumServerListContent extends StatelessWidget {
 
   const ElectrumServerListContent({
     super.key,
+    required this.inUseTitle,
+    required this.intro,
     required this.defaultsTitle,
     required this.defaults,
     required this.customTitle,
@@ -335,31 +358,15 @@ class ElectrumServerListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _ServerListTitle(defaultsTitle),
-      const SizedBox(height: 8),
-      if (custom.isNotEmpty) ...[
-        BullInfoCard(
-          description: defaultsNotice,
-          tagColor: context.bull.tertiary,
-          bgColor: context.bull.tertiaryContainer,
-        ),
-        const SizedBox(height: 8),
-      ],
-      for (final server in defaults)
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: server),
-      if (custom.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        _ServerListTitle(customTitle),
-        const SizedBox(height: 4),
-        Text(
-          reorderLabel,
-          style: context.bullType.label
-              .copyWith(fontWeight: FontWeight.w400)
-              .copyWith(color: context.bull.onSurface.withValues(alpha: 0.5)),
-        ),
-        const SizedBox(height: 8),
+      if (error case final widget?) ...[const Gap(BullSpacing.md), widget],
+      if (custom.isEmpty) ...[
+        BullSectionHeader(title: inUseTitle),
+        BullListGroup(children: defaults),
+        _ServerListNote(intro),
+      ] else ...[
+        BullSectionHeader(title: customTitle),
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -367,22 +374,39 @@ class ElectrumServerListContent extends StatelessWidget {
           // ignore: deprecated_member_use
           onReorder: onReorder,
           children: [
-            for (final row in custom)
-              Padding(
+            for (final (index, row) in custom.indexed)
+              DecoratedBox(
                 key: row.key,
-                padding: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(
+                  color: context.bull.background,
+                  border: index == custom.length - 1
+                      ? null
+                      : Border(
+                          bottom: BorderSide(
+                            color: context.bull.outlineVariant,
+                            width: BullSizes.borderHairline,
+                          ),
+                        ),
+                ),
                 child: row,
               ),
           ],
         ),
+        _ServerListNote(reorderLabel),
+        BullSectionHeader(title: defaultsTitle),
+        BullListGroup(children: defaults),
+        _ServerListNote(defaultsNotice),
       ],
-      const Gap(16),
-      if (error case final widget?) ...[widget, const Gap(16)],
+      const Gap(BullSpacing.md),
     ],
   );
 }
 
+/// The mempool server of one chain (prototype `st-mempool`): the default is
+/// in use until a custom server replaces it.
 class MempoolServerListContent extends StatelessWidget {
+  final String inUseTitle;
+  final String intro;
   final String defaultTitle;
   final Widget? defaultServer;
   final String customTitle;
@@ -390,6 +414,8 @@ class MempoolServerListContent extends StatelessWidget {
 
   const MempoolServerListContent({
     super.key,
+    required this.inUseTitle,
+    required this.intro,
     required this.defaultTitle,
     required this.defaultServer,
     required this.customTitle,
@@ -398,35 +424,35 @@ class MempoolServerListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _ServerListTitle(defaultTitle),
-      const SizedBox(height: 8),
-      ?defaultServer,
       if (customServer case final server?) ...[
-        const SizedBox(height: 16),
-        _ServerListTitle(customTitle),
-        const SizedBox(height: 8),
+        BullSectionHeader(title: customTitle),
         server,
+        BullSectionHeader(title: defaultTitle),
+        ?defaultServer,
+      ] else ...[
+        BullSectionHeader(title: inUseTitle),
+        ?defaultServer,
       ],
+      _ServerListNote(intro),
+      const Gap(BullSpacing.md),
     ],
   );
 }
 
-class _ServerListTitle extends StatelessWidget {
-  final String title;
+/// A muted line under a server list (prototype `.one` and `.cap`).
+class _ServerListNote extends StatelessWidget {
+  final String text;
 
-  const _ServerListTitle(this.title);
+  const _ServerListNote(this.text);
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    header: true,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: BullSpacing.xs),
     child: Text(
-      title,
-      style: context.bullType.label.copyWith(
-        color: context.bull.onSurface.withValues(alpha: 0.7),
-      ),
+      text,
+      style: context.bullType.caption.copyWith(color: context.bull.textMuted),
     ),
   );
 }
@@ -469,16 +495,14 @@ class NetworkServerBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(padding: const EdgeInsets.all(16), child: button),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.sm,
+        BullSpacing.page,
+        BullSpacing.md,
+      ),
+      child: button,
+    ),
   );
-}
-
-class NetworkServerListInset extends StatelessWidget {
-  final Widget child;
-
-  const NetworkServerListInset({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.only(top: 16), child: child);
 }

@@ -21,7 +21,7 @@ class AddCustomServerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NetworkAddServerButton(
-      label: context.loc.mempoolSettingsCustomServer,
+      label: context.loc.electrumAddCustomServer,
       semanticLabel: context.loc.electrumAddCustomServer,
       onPressed: () => _add(context),
     );

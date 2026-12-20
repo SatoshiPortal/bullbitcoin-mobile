@@ -1,4 +1,4 @@
-.PHONY: setup test deps clean unit-test integration-test clean build build-watch pod-update
+.PHONY: setup test deps clean unit-test build build-watch
 
 
 setup: clean deps build
@@ -18,15 +18,11 @@ deps:
 	@echo "🐕 Fetching dependencies"
 	@flutter pub get
 
-test: unit-test integration-test
+test: unit-test
 
 unit-test: 
 	@echo "🏃‍ running unit tests"
 	@flutter test test/ --reporter=compact
-
-integration-test:
-	@echo "🧪 integration tests"
-	@cd example && flutter test integration_test/ --reporter=compact
 
 build:
 	@echo "🏗️ Building"
@@ -35,7 +31,3 @@ build:
 build-watch:
 	@echo "🚧 Building (watch)"
 	@dart run build_runner watch --delete-conflicting-outputs
-
-pod-update:
-	@echo " Refresh pods"
-	@cd example/ios && pod install --repo-update

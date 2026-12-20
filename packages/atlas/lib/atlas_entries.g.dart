@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'a0abf05f0a96f3964b2c6866247717066d92549c8b574281a91bd0bdd70a3da9';
+    'd509f1cb3f7026af47f7999cca074de3fbd85f4476e02606d27227689087c5cf';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -440,16 +440,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'map',
     path: '/map',
     source: 'features/btc_map/lib/src/map_router.dart:11',
-    status: 'covered',
-  ),
-  AtlasEntry(
-    id: 'tools-price-history',
-    flow: 'tools',
-    title: 'Price history',
-    kind: 'route',
-    name: 'priceHistory',
-    path: '/settings/price-history',
-    source: 'features/bitcoin_price/lib/src/bitcoin_price_feature.dart:64',
     status: 'covered',
   ),
   AtlasEntry(

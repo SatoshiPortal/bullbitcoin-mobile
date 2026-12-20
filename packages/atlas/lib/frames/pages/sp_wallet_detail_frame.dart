@@ -5,7 +5,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
+import 'package:bull_ui/bull_ui.dart' show BullStatusTone, bullTimeAgo;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +60,7 @@ Widget _wallet(BuildContext context) {
     copy: const (
       title: 'Silent Payment Wallet',
       settings: 'Silent Payments Wallet Settings',
+      coins: 'Coins',
       receive: 'Receive',
       send: 'Send',
       empty: 'Tap Scan to look for incoming silent payments',
@@ -81,7 +82,13 @@ Widget _wallet(BuildContext context) {
       ),
     ),
     isLoading: false,
-    scanStatus: display.silentHasScanned ? 'Scan behind' : 'Scan needed',
+    // The Atlas keeps its headers syncing, so the line shows the scan state
+    // that leads to the scanner; Verifying payments open header validation.
+    status: (
+      label: display.silentHasScanned ? 'Scan behind' : 'Scan needed',
+      tone: BullStatusTone.warning,
+      onTap: () => AtlasLink.open(context, 'tools-sp-scan'),
+    ),
     scanNudge: display.silentHasScanned && !display.silentAutoScan
         ? SpScanNudgeCard(
             description:
@@ -91,21 +98,12 @@ Widget _wallet(BuildContext context) {
             onScan: () {},
           )
         : null,
-    validation: SpHeaderValidationCard(
-      title: spDemoHeaderStatus,
-      failed: false,
-      failureDetail: null,
-      progress: spDemoHeaderProgress,
-      percentLabel: spDemoHeaderPercent,
-      progressLabel: spDemoHeaderProgressLabel,
-      actionHint: 'Header validation',
-      onTap: () => AtlasLink.open(context, 'tools-sp-header-validation'),
-    ),
     historyByDay: history,
     dayLabel: (key) => key == verifyingGroup ? 'Verifying' : null,
     onRefresh: simulateAtlasRefresh,
     onBack: () => context.go(AtlasLink.locationOf('home-wallet')),
     onSettings: () => AtlasLink.open(context, 'tools-sp-settings'),
+    onCoins: () => AtlasLink.open(context, 'tools-sp-coins'),
     onScan: () => AtlasLink.open(context, 'tools-sp-scan'),
     onReceive: () => AtlasLink.open(context, 'tools-sp-receive'),
     onSend: () => AtlasLink.follow(

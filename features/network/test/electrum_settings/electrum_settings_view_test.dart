@@ -63,8 +63,8 @@ void main() {
   ) async {
     await _pumpScreen(tester);
 
-    expect(find.text('Bitcoin'), findsOneWidget);
-    expect(find.text('Liquid'), findsOneWidget);
+    expect(find.text('BITCOIN'), findsOneWidget);
+    expect(find.text('LIQUID'), findsOneWidget);
     expect(find.text('Tor'), findsNothing);
   });
 
@@ -97,21 +97,40 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-      ('fulcrum.bullbitcoin.com:50002', 'Online', 'Encrypted', false),
+      (
+        data.title,
+        data.originLabel,
+        data.statusLabel,
+        data.badgeLabel,
+        data.showDragHandle,
+      ),
+      (
+        'fulcrum.bullbitcoin.com:50002',
+        'Default',
+        'Online',
+        'Encrypted',
+        false,
+      ),
     );
     expect(
       tester.widget<NetworkServerTile>(tiles.last).server.title,
       'wes.bullbitcoin.com:50002',
     );
-    expect(tester.getRect(tile).left, 16);
-    expect(tester.getSize(tile).width, 358);
+    expect(tester.getRect(tile).left, 20);
+    expect(tester.getSize(tile).width, 350);
     expect(
-      tester.getBottomLeft(find.text('Default Servers')).dy + 8,
+      tester.getBottomLeft(find.text('IN USE')).dy + 8,
       tester.getTopLeft(tile).dy,
     );
-    expect(tester.getRect(button).left, 16);
-    expect(tester.getSize(button).width, 358);
+    expect(find.text('Default Servers'), findsNothing);
+    expect(
+      find.text(
+        'Your wallet syncs through these servers. Add your own to stop relying on ours.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.getRect(button).left, 20);
+    expect(tester.getSize(button).width, 350);
   });
 
   testWidgets('reloads the selected chain from a named action', (tester) async {

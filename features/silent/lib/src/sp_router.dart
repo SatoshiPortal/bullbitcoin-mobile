@@ -154,7 +154,8 @@ class SpRouter {
       GoRoute(
         name: SpRoute.spReceive.name,
         path: SpRoute.spReceive.path,
-        builder: (context, state) => const SpReceiveView(),
+        builder: (context, state) =>
+            SpReceiveView(shareIdentifier: shareIdentifier),
       ),
       GoRoute(
         name: SpRoute.spScan.name,

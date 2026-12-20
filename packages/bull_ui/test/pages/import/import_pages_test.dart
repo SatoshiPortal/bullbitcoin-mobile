@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show ScriptType;
 
 void main() {
   void testPage(String description, Future<void> Function(WidgetTester) body) {
@@ -39,16 +40,19 @@ void main() {
   testPage('import home names and opens the available options', (tester) async {
     String? opened;
     ImportHomePage page({required bool showHardware}) => ImportHomePage(
-      title: 'Add a new wallet',
-      genericTitle: 'Generic wallets',
       genericActions: [
-        (title: 'Import Mnemonic', onTap: () => opened = 'mnemonic'),
-        (title: 'Import watch-only', onTap: () => opened = 'watch-only'),
+        (option: ImportHomeOption.mnemonic, onTap: () => opened = 'mnemonic'),
+        (
+          option: ImportHomeOption.watchOnly,
+          onTap: () => opened = 'watch-only',
+        ),
       ],
-      hardwareTitle: 'Hardware wallets',
       hardwareActions: [
         if (showHardware)
-          (title: 'Coldcard Q', onTap: () => opened = 'coldcard'),
+          (
+            option: ImportHomeOption.coldcardQ,
+            onTap: () => opened = 'coldcard',
+          ),
       ],
     );
     await pumpPage(tester, page(showHardware: true));
@@ -74,26 +78,29 @@ void main() {
     (tester) async {
       var scans = 0;
       ImportHardwarePage page({required bool hasCamera}) => ImportHardwarePage(
-        title: hasCamera ? 'Connect Blockstream Jade' : 'Connect Coldcard Mk4',
-        description: hasCamera
-            ? 'Scan the QR code from your Blockstream Jade'
-            : 'Import the wallet descriptor from your Coldcard Mk4',
+        device: hasCamera
+            ? ImportHardwareDevice.jade
+            : ImportHardwareDevice.coldcardMk4,
         // This test verifies the page layout, not the image decoder or bundle.
         illustration: const AssetImage(
           'assets/bull_exchange_mark.png',
           package: 'bull_ui',
         ),
         layoutSize: const Size(390, 844),
-        warning: hasCamera ? 'Update Jade to the latest firmware' : null,
         actions: [
-          if (hasCamera) (label: 'Open the camera', onPressed: () => scans++),
-          if (!hasCamera) (label: 'Scan NFC', onPressed: () => scans++),
-          (label: 'Instructions', onPressed: () {}),
+          if (hasCamera)
+            (action: ImportHardwareAction.camera, onPressed: () => scans++),
+          if (!hasCamera)
+            (action: ImportHardwareAction.nfc, onPressed: () => scans++),
+          (action: ImportHardwareAction.instructions, onPressed: () {}),
         ],
       );
       await pumpPage(tester, page(hasCamera: true));
       expect(find.text('Connect Blockstream Jade'), findsOneWidget);
-      expect(find.text('Update Jade to the latest firmware'), findsOneWidget);
+      expect(
+        find.text('Make sure your Jade is updated to the latest firmware'),
+        findsOneWidget,
+      );
       expect(find.byType(Image), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Open the camera'));
       expect(scans, 1);
@@ -101,7 +108,10 @@ void main() {
 
       await pumpPage(tester, page(hasCamera: false));
       expect(find.text('Connect Coldcard Mk4'), findsOneWidget);
-      expect(find.text('Update Jade to the latest firmware'), findsNothing);
+      expect(
+        find.text('Make sure your Jade is updated to the latest firmware'),
+        findsNothing,
+      );
       expect(find.bySemanticsLabel('Open the camera'), findsNothing);
       expect(find.bySemanticsLabel('Scan NFC'), findsOneWidget);
     },
@@ -112,7 +122,6 @@ void main() {
   ) async {
     var back = 0;
     ImportMnemonicPage page({required bool isLoading}) => ImportMnemonicPage(
-      title: 'Import Mnemonic',
       isLoading: isLoading,
       onBack: () => back++,
       entry: const Center(child: Text('Empty recovery phrase form')),
@@ -151,24 +160,22 @@ void main() {
     await pumpPage(
       tester,
       ImportScriptTypePage(
-        title: 'Import Mnemonic',
-        description: 'Choose a wallet type',
-        retryLabel: 'Retry',
-        continueLabel: 'Continue',
         onBack: () {},
         onContinue: null,
         scripts: [
           (
-            title: 'Segwit',
-            summary: const ['Balance: 125000', 'Transactions: 3'],
+            type: ScriptType.bip84,
+            balance: (satoshis: BigInt.from(125000), transactions: 3),
+            issue: null,
             isLoading: false,
             isSelected: true,
             onSelect: () => selected = true,
             onRetry: null,
           ),
           (
-            title: 'Legacy',
-            summary: const ['Could not check balance'],
+            type: ScriptType.bip44,
+            balance: null,
+            issue: ImportScriptScanIssue.unsupported,
             isLoading: false,
             isSelected: false,
             onSelect: () {},
@@ -178,7 +185,12 @@ void main() {
       ),
     );
     expect(find.text('Balance: 125000'), findsOneWidget);
-    expect(find.text('Could not check balance'), findsOneWidget);
+    expect(
+      find.text(
+        'This wallet type is not supported on the selected Bitcoin network.',
+      ),
+      findsOneWidget,
+    );
     expect(
       tester.getSemantics(find.text('Segwit')),
       matchesSemantics(
@@ -211,22 +223,22 @@ void main() {
     tester,
   ) async {
     var scans = 0;
-    ImportWatchOnlyPage page({Widget? details, String? error}) =>
+    ImportWatchOnlyPage page({Widget? details, ImportWatchOnlyIssue? issue}) =>
         ImportWatchOnlyPage(
-          title: 'Import watch-only',
-          pasteHint: 'Paste a descriptor',
-          scanLabel: 'Scan QR',
           input: '',
           details: details,
-          error: error,
+          issue: issue,
           onBack: () {},
           onScan: () => scans++,
           onPaste: (_) {},
         );
-    await pumpPage(tester, page(error: 'Unsupported format'));
-    expect(find.text('Paste a descriptor'), findsOneWidget);
+    await pumpPage(tester, page(issue: ImportWatchOnlyIssue.invalidFormat));
+    expect(find.text('Paste xpub, ypub, zpub or descriptor'), findsOneWidget);
     expect(find.byTooltip('Paste'), findsOneWidget);
-    expect(find.text('Unsupported format'), findsOneWidget);
+    expect(
+      find.textContaining("doesn't look like a valid public key"),
+      findsOneWidget,
+    );
     await tester.tap(find.bySemanticsLabel('Scan QR'));
     expect(scans, 1);
     await expectTargets(tester);

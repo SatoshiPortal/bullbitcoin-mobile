@@ -312,10 +312,12 @@ void main() {
         items.byId(SettingsItemId.testnetMode).section,
         SettingsItemSection.developerNetwork,
       );
-      expect(
-        searchSettings(items, 'create silent payments wallet').first.path,
-        ['Settings', 'Danger Zone', 'Experimental', 'Silent Payments'],
-      );
+      expect(searchSettings(items, 'new silent payments wallet').first.path, [
+        'Settings',
+        'Danger Zone',
+        'Experimental',
+        'Silent Payments',
+      ]);
     });
 
     test('supports dedicated semantic aliases across the registry', () {

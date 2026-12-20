@@ -6,7 +6,7 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/views/sp_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullQrCode, BullSegmented, BullShimmerBox, BullViewerActionButton;
+    show BullButton, BullQrCode, BullShimmerBox, BullTabs;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(_buildPage(cubit));
 
     expect(find.byType(SpReceivePage), findsOneWidget);
-    expect(find.text('Receive'), findsOneWidget);
+    expect(_caseless('Receive'), findsOneWidget);
   });
 
   testWidgets('renders Silent Payment and Taproot tabs (no Segwit)', (
@@ -70,9 +70,9 @@ void main() {
   ) async {
     await tester.pumpWidget(_buildPage(cubit));
 
-    expect(find.text('Silent Payment'), findsOneWidget);
-    expect(find.text('Taproot'), findsOneWidget);
-    expect(find.text('Segwit'), findsNothing);
+    expect(_caseless('Silent Payment'), findsOneWidget);
+    expect(_caseless('Taproot'), findsOneWidget);
+    expect(_caseless('Segwit'), findsNothing);
   });
 
   testWidgets('shows manual scan callout on SP tab', (tester) async {
@@ -95,11 +95,15 @@ void main() {
     await tester.pumpWidget(_buildPage(cubit));
     await tester.pump();
 
-    expect(find.byType(BullSegmented), findsOneWidget);
-    expect(find.text('sp1qtestaddress'), findsOneWidget);
+    expect(find.byType(BullTabs), findsOneWidget);
+    // The address shows in groups; the QR code carries it whole.
+    expect(
+      tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
+      'sp1qtestaddress',
+    );
   });
 
-  testWidgets('opens the full address and copies from either surface', (
+  testWidgets('copies the reusable address from its Copy button', (
     tester,
   ) async {
     final address = 'sp1q'.padRight(95, 'q');
@@ -124,41 +128,11 @@ void main() {
     final loc = SilentLocalizations.of(
       tester.element(find.byType(SpReceiveView)),
     );
-    final preview = find.widgetWithText(SelectableText, address);
-    final closeLabel = MaterialLocalizations.of(
-      tester.element(find.byType(SpReceiveView)),
-    ).closeButtonLabel;
-    final close = find.widgetWithText(BullViewerActionButton, closeLabel);
-    // The full-width QR can push the address below the fold.
-    await tester.ensureVisible(find.text(address));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(address));
-    await tester.pumpAndSettle();
-    expect(preview, findsOneWidget);
-
-    await tester.tap(
-      find.widgetWithText(BullViewerActionButton, loc.copyDialogButton),
-    );
-    await tester.pumpAndSettle();
-    expect(copied, [address]);
-    expect(preview, findsNothing);
-    expect(find.text(loc.copiedToClipboard), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pumpAndSettle();
-
-    final viewAction = find.byTooltip(loc.receiveViewAddress);
-    expect(tester.getSize(viewAction).shortestSide, greaterThanOrEqualTo(48));
-    await tester.tap(viewAction);
-    await tester.pumpAndSettle();
-    expect(preview, findsOneWidget);
-    await tester.tap(close);
-    await tester.pumpAndSettle();
-
-    final copyAction = find.byTooltip(loc.copyDialogButton);
+    final copyAction = _button(loc.copyDialogButton);
     expect(tester.getSize(copyAction).shortestSide, greaterThanOrEqualTo(48));
     await tester.tap(copyAction);
     await tester.pumpAndSettle();
-    expect(copied, [address, address]);
+    expect(copied, [address]);
     expect(find.text(loc.copiedToClipboard), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
@@ -207,12 +181,12 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await tester.pump();
 
-      await tester.tap(find.text('Taproot'));
+      await tester.tap(_caseless('Taproot'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Generate address'), findsOneWidget);
+      expect(_button('Generate address'), findsOneWidget);
       // No address revealed yet.
-      expect(find.text('bcrt1ptaprootnew'), findsNothing);
+      expect(find.byType(BullQrCode), findsNothing);
     },
   );
 
@@ -226,17 +200,30 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await tester.pump();
 
-      await tester.tap(find.text('Taproot'));
+      await tester.tap(_caseless('Taproot'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Generate address'));
+      await tester.tap(_button('Generate address'));
       await tester.pumpAndSettle();
 
       verify(() => generateUsecase.execute()).called(1);
       // The freshly generated address is rendered (QR + copy input).
-      expect(find.text('bcrt1ptaprootnew'), findsWidgets);
+      expect(
+        tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
+        'bcrt1ptaprootnew',
+      );
       // Button now offers a fresh address.
-      expect(find.text('Generate new address'), findsOneWidget);
+      expect(_button('Generate new address'), findsOneWidget);
     },
   );
 }
+
+Finder _button(String label) => find.byWidgetPredicate(
+  (widget) => widget is BullButton && widget.label == label,
+);
+
+/// Titles and tabs render their labels in capitals.
+Finder _caseless(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text && widget.data?.toLowerCase() == text.toLowerCase(),
+);

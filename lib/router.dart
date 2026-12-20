@@ -242,7 +242,7 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
-      // On the Exchange home the chart replaces the balances, as before.
+      // As on Wallet Home, the chart replaces the balances.
       case Shortcut.priceHistory:
         unawaited(BitcoinPriceFeature.showChart(context));
       // Wallet Home only: never offered on the Exchange home.
@@ -252,7 +252,6 @@ class AppRouter {
   }
 
   static List<RouteBase> settingsChildren({
-    required List<RouteBase> priceRoutes,
     required ShortcutsCubit Function() shortcuts,
     required ShortcutsCubit Function() exchangeShortcuts,
     required List<RouteBase> exchangeSettingsRoutes,
@@ -264,7 +263,6 @@ class AppRouter {
     List<RouteBase> addressRoutes = const [],
     RouteBase? seedViewRoute,
   }) => [
-    ...priceRoutes,
     GoRoute(
       name: SettingsRoute.shortcuts.routeName,
       path: SettingsRoute.shortcuts.path,
@@ -298,8 +296,9 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
+      // As on the Exchange home, the chart replaces the balance.
       case Shortcut.priceHistory:
-        BitcoinPriceFeature.openHistory(context);
+        unawaited(BitcoinPriceFeature.showChart(context));
       case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
       case Shortcut.exchange:
@@ -584,7 +583,6 @@ class AppRouter {
                   : null,
             ).route,
           ],
-          priceRoutes: locator<BitcoinPriceFeature>().routes,
           walletRoutes: [
             SettingsFeature.walletDetails(
               inventory: locator<SecretsInventory>(),

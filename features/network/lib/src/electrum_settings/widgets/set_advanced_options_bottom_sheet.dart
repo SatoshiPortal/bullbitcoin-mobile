@@ -51,7 +51,7 @@ class SetAdvancedOptionsBottomSheet extends StatelessWidget {
               title: loc.electrumAdvancedOptions,
               close: loc.electrumCloseTooltip,
               done: loc.doneButton,
-              confirm: loc.electrumConfirm,
+              confirm: loc.save,
               reset: loc.electrumReset,
               validateDomain: loc.electrumValidateDomain,
               tor: loc.torTitle,
@@ -60,6 +60,7 @@ class SetAdvancedOptionsBottomSheet extends StatelessWidget {
               lowTimeout: loc.electrumTimeoutWarning,
               stopGap: (
                 label: loc.electrumStopGap,
+                description: loc.electrumStopGapDescription,
                 empty: loc.electrumStopGapEmptyError,
                 tooLow: loc.electrumStopGapNegativeError,
                 tooHigh: loc.electrumStopGapTooHighError(
@@ -70,6 +71,7 @@ class SetAdvancedOptionsBottomSheet extends StatelessWidget {
               ),
               timeout: (
                 label: loc.electrumTimeout,
+                description: null,
                 empty: loc.electrumTimeoutEmptyError,
                 tooLow: loc.electrumTimeoutPositiveError,
                 tooHigh: loc.electrumTimeoutTooHighError(
@@ -80,6 +82,7 @@ class SetAdvancedOptionsBottomSheet extends StatelessWidget {
               ),
               retry: (
                 label: loc.electrumRetryCount,
+                description: null,
                 empty: loc.electrumRetryCountEmptyError,
                 tooLow: loc.electrumRetryCountNegativeError,
                 tooHigh: null,

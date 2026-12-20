@@ -84,6 +84,16 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'goToWalletHome',
     call: 'goNamed',
   ),
+  AtlasNavigationAction.finishImport: (
+    file: 'lib/locator.dart',
+    owner: 'onImported',
+    call: 'goNamed',
+  ),
+  AtlasNavigationAction.readImportColdcardNfc: (
+    file: 'features/wallet_import/lib/src/views/import_coldcard_view.dart',
+    owner: 'ImportColdcardView',
+    call: 'showReadNfc',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});

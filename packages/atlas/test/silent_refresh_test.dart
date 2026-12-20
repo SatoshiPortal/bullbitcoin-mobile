@@ -1,4 +1,5 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:bull_ui/bull_ui.dart' show BullStatusTone;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +11,8 @@ void main() {
     await mountRefreshFrame(tester, 'tools-sp-wallet-detail');
     await expectFrameRefresh(
       tester,
-      first: find.text('Scan behind'),
+      first: find.text('Coins'),
       slow: find.byType(WalletDetailBalanceCard),
-      pageProgress: find.descendant(
-        of: find.byType(SpHeaderValidationCard),
-        matching: find.byType(LinearProgressIndicator),
-      ),
       refreshLine: false,
     );
   });
@@ -31,6 +28,7 @@ void main() {
           copy: const (
             title: 'Silent wallet',
             settings: 'Settings',
+            coins: 'Coins',
             receive: 'Receive',
             send: 'Send',
             empty: 'Empty',
@@ -41,11 +39,16 @@ void main() {
           ),
           balance: const SizedBox(key: balance, height: 185),
           isLoading: true,
-          scanStatus: 'Scan behind',
+          status: (
+            label: 'Scan behind',
+            tone: BullStatusTone.warning,
+            onTap: null,
+          ),
           historyByDay: const {},
           onRefresh: simulateAtlasRefresh,
           onBack: () {},
           onSettings: () {},
+          onCoins: () {},
           onScan: () {},
           onReceive: () {},
           onSend: () {},
@@ -62,7 +65,7 @@ void main() {
     expect(visibleLines(), hasLength(1));
     await expectFrameRefresh(
       tester,
-      first: find.text('Scan behind'),
+      first: find.text('Coins'),
       slow: find.byKey(balance),
       pageProgress: find.byType(LinearProgressIndicator),
       refreshLine: false,

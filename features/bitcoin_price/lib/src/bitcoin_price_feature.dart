@@ -1,10 +1,9 @@
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bitcoin_price/src/presentation/cubit/price_chart_cubit.dart';
-import 'package:bitcoin_price/src/price_history_view.dart';
+import 'package:bitcoin_price/src/embedded_chart_scope.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
-import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 
@@ -57,24 +56,12 @@ final class BitcoinPriceFeature {
     child: child,
   );
 
-  Widget provideEmbeddedChart({required Widget child}) =>
-      BlocProvider(create: (_) => _createChart(), child: child);
-
-  List<RouteBase> get routes => [
-    GoRoute(
-      name: _historyRouteName,
-      path: 'price-history',
-      builder: (context, state) => BlocProvider(
-        create: (_) => _createChart()..loadPriceHistory(),
-        child: PriceHistoryView(onBack: () => context.pop()),
-      ),
-    ),
-  ];
-
-  static const _historyRouteName = 'priceHistory';
-
-  static Future<void> openHistory(BuildContext context) =>
-      context.pushNamed<void>(_historyRouteName);
+  /// Provides the chart a home shows in place of its balance; it closes
+  /// whenever the user navigates elsewhere.
+  Widget provideEmbeddedChart({required Widget child}) => BlocProvider(
+    create: (_) => _createChart(),
+    child: EmbeddedChartScope(child: child),
+  );
 
   static String? watchFiatAmount(
     BuildContext context,

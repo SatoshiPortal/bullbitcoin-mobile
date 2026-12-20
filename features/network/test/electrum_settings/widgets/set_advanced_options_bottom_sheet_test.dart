@@ -5,6 +5,7 @@ import 'package:network/src/electrum_settings/presentation/electrum_advanced_opt
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,7 +94,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await openSheet(tester);
 
-      final fields = find.byType(TextFormField);
+      final fields = find.byType(TextField);
       expect(fields, findsNWidgets(3));
       expect(
         tester.getSemantics(fields.at(0)),
@@ -111,13 +112,30 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('validate domain toggles from its row and is named once', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await openSheet(tester);
+
+      bool value() => tester.widget<BullSwitch>(find.byType(BullSwitch)).value;
+      final before = value();
+      await tester.tap(find.text('Validate Domain'));
+      await tester.pump();
+
+      expect(value(), isNot(before));
+      expect(find.bySemanticsLabel('Validate Domain'), findsOneWidget);
+
+      semantics.dispose();
+    });
+
     testWidgets('keeps one label per field once the value is cleared', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await openSheet(tester);
 
-      final fields = find.byType(TextFormField);
+      final fields = find.byType(TextField);
       for (var index = 0; index < 3; index++) {
         await tester.enterText(fields.at(index), '');
       }

@@ -6,7 +6,6 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
-  bip39_mnemonic: ^4.1.0
   bull_ui:
   flutter:
     sdk: flutter
@@ -22,6 +21,7 @@ dependencies:
   secrets:
   shared_preferences: ^2.3.0
 dev_dependencies:
+  bip39_mnemonic: ^4.1.0
   analyzer: ^13.0.0
   bip32_keys: ^3.1.1
   convert: ^3.1.2

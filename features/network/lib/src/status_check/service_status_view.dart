@@ -47,7 +47,6 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
   Widget build(BuildContext context) {
     final logs = widget.logs?.call(context);
     return NetworkSettingsPage(
-      compactHeader: true,
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,

@@ -97,7 +97,7 @@ void main() {
       expect(lines, findsOneWidget);
       expect(
         tester.getTopLeft(lines).dy,
-        tester.getBottomLeft(find.byType(AppBar)).dy,
+        tester.getTopLeft(find.byType(BullPullableBody)).dy,
       );
 
       work.complete();

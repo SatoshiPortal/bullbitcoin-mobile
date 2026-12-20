@@ -57,6 +57,9 @@ class NetworkOnionHint extends StatelessWidget {
   );
 }
 
+/// The custom-server sheet (prototype `st-electrum-add` and
+/// `st-mempool-add`): title, optional introduction, the address field, the
+/// SSL option, network-specific notes and the submit button.
 class NetworkServerForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final NetworkServerSheetHeader header;
@@ -90,19 +93,24 @@ class NetworkServerForm extends StatelessWidget {
         child: Form(
           key: formKey,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            padding: const EdgeInsetsDirectional.only(
+              start: BullSpacing.page,
+              end: BullSpacing.page,
+              bottom: BullSpacing.md,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
                 header,
-                const Gap(8),
                 ?introduction,
                 url,
-                const Gap(8),
-                if (encryption case final option?) ...[option, const Gap(8)],
-                ...children,
-                const Gap(24),
+                ?encryption,
+                for (final child in children) ...[
+                  const Gap(BullSpacing.xs),
+                  child,
+                ],
+                const Gap(BullSpacing.md),
                 submit,
               ],
             ),
@@ -113,6 +121,8 @@ class NetworkServerForm extends StatelessWidget {
   );
 }
 
+/// The address field under its section label: the hint carries the expected
+/// format, and the address is set in the identifier face.
 class NetworkServerUrlField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
@@ -137,45 +147,63 @@ class NetworkServerUrlField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    OutlineInputBorder border([double alpha = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(context.bullShapes.input),
-      borderSide: BorderSide(
-        color: context.bull.border.withValues(alpha: alpha),
-      ),
+    final colors = context.bull;
+    final style = context.bullType.identifier.copyWith(
+      fontSize: context.bullType.label.fontSize,
     );
-    return TextFormField(
-      controller: controller,
-      focusNode: focusNode,
-      autofocus: true,
-      textInputAction: TextInputAction.done,
-      inputFormatters: [
-        FilteringTextInputFormatter.deny(RegExp(r'\s')),
-        BullLowerCaseTextFormatter(),
-      ],
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-      decoration: InputDecoration(
-        fillColor: context.bull.surface,
-        filled: true,
-        border: border(),
-        enabledBorder: border(),
-        disabledBorder: border(0.5),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        labelText: label,
-        hintText: hint,
-        hintStyle: context.bullType.body.copyWith(
-          color: context.bull.textMuted,
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(context.bullShapes.input),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(child: BullSectionHeader(title: label)),
+        Semantics(
+          label: label,
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [
+              FilteringTextInputFormatter.deny(RegExp(r'\s')),
+              BullLowerCaseTextFormatter(),
+            ],
+            style: style.copyWith(color: colors.text),
+            decoration: InputDecoration(
+              fillColor: colors.surfaceBright,
+              filled: true,
+              border: border(colors.outline),
+              enabledBorder: border(colors.outline),
+              focusedBorder: border(colors.text, 2),
+              errorBorder: border(colors.error, 2),
+              focusedErrorBorder: border(colors.error, 2),
+              constraints: const BoxConstraints(minHeight: BullSizes.input),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: BullSpacing.md,
+              ),
+              hintText: hint,
+              hintStyle: style.copyWith(color: colors.textMuted),
+              errorMaxLines: errorMaxLines,
+            ),
+            onFieldSubmitted: (_) => onSubmit(),
+            onChanged: onChanged,
+            validator: validate,
+          ),
         ),
-        errorMaxLines: errorMaxLines,
-      ),
-      onFieldSubmitted: (_) => onSubmit(),
-      onChanged: onChanged,
-      validator: validate,
+      ],
     );
   }
 }
 
-/// The common header, URL field and submit button used in the custom-server
-/// sheets. Callers supply the network-specific explanatory text and options.
+/// The sheet heading with its close action.
 class NetworkServerSheetHeader extends StatelessWidget {
   final String title;
   final String closeLabel;
@@ -192,17 +220,23 @@ class NetworkServerSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(
-          title,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: context.bullType.sheetTitle.copyWith(
+              color: context.bull.text,
+            ),
           ),
         ),
       ),
-      IconButton(
-        tooltip: closeLabel,
-        onPressed: onClose,
-        icon: const Icon(Icons.close),
+      SizedBox.square(
+        dimension: BullSizes.touchTarget,
+        child: IconButton(
+          tooltip: closeLabel,
+          onPressed: onClose,
+          icon: const BullGlyph(BullGlyphShape.close),
+        ),
       ),
     ],
   );
@@ -225,9 +259,12 @@ class NetworkServerSubmitButton extends StatelessWidget {
       BullButton.primary(label: label, onPressed: onSubmit, loading: loading);
 }
 
+/// The SSL row: its label, an optional note that the value was detected from
+/// the address, an optional [caption], and the switch.
 class NetworkServerEncryptionOption extends StatelessWidget {
   final String label;
   final String? autoDetected;
+  final String? caption;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -235,40 +272,64 @@ class NetworkServerEncryptionOption extends StatelessWidget {
     super.key,
     required this.label,
     this.autoDetected,
+    this.caption,
     required this.value,
     required this.onChanged,
   });
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: context.bullType.body),
-            if (autoDetected case final message?) ...[
-              const Gap(2),
-              Text(
-                message,
-                style: context.bullType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: context.bull.onSurface.withValues(alpha: 0.6),
+  Widget build(BuildContext context) {
+    final muted = context.bullType.caption.copyWith(
+      color: context.bull.textMuted,
+    );
+    final toggle = onChanged;
+    // The row toggles on a tap anywhere; the switch alone carries the name.
+    return InkWell(
+      excludeFromSemantics: true,
+      onTap: toggle == null ? null : () => toggle(!value),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
+        child: Padding(
+          padding: const EdgeInsets.only(top: BullSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Text(
+                        label,
+                        style: context.bullType.body.copyWith(
+                          color: context.bull.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (autoDetected case final message?) ...[
+                      const Gap(2),
+                      Text(message, style: muted),
+                    ],
+                    if (caption case final note?) ...[
+                      const Gap(2),
+                      Text(note, style: muted),
+                    ],
+                  ],
                 ),
               ),
+              const Gap(BullSpacing.sm),
+              BullSwitch(
+                semanticLabel: label,
+                value: value,
+                onChanged: onChanged,
+              ),
             ],
-          ],
+          ),
         ),
       ),
-      Semantics(
-        label: label,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Switch(value: value, onChanged: onChanged),
-        ),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 class NetworkServerHelp extends StatelessWidget {
@@ -277,65 +338,25 @@ class NetworkServerHelp extends StatelessWidget {
   const NetworkServerHelp({super.key, required this.message});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 4),
-    child: Text(
-      message,
-      style: context.bullType.label.copyWith(
-        fontWeight: FontWeight.w400,
-        color: context.bull.onSurface.withValues(alpha: 0.6),
-      ),
-      textAlign: TextAlign.start,
-    ),
+  Widget build(BuildContext context) => Text(
+    message,
+    style: context.bullType.caption.copyWith(color: context.bull.textMuted),
   );
 }
 
+/// One muted sentence under the sheet title saying what to enter.
 class NetworkServerIntroduction extends StatelessWidget {
   final String description;
-  final String info;
 
-  const NetworkServerIntroduction({
-    super.key,
-    required this.description,
-    required this.info,
-  });
+  const NetworkServerIntroduction({super.key, required this.description});
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        description,
-        style: context.bullType.body.copyWith(color: context.bull.textMuted),
-      ),
-      const Gap(12),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.bull.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: Border.all(color: context.bull.border),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.info_outline, color: context.bull.secondary, size: 20),
-            const Gap(8),
-            Expanded(
-              child: Text(
-                info,
-                style: context.bullType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: context.bull.onSurface.withValues(alpha: 0.8),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const Gap(16),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: BullSpacing.xxs),
+    child: Text(
+      description,
+      style: context.bullType.body.copyWith(color: context.bull.textMuted),
+    ),
   );
 }
 
@@ -345,31 +366,6 @@ class NetworkServerFailureNotice extends StatelessWidget {
   const NetworkServerFailureNotice({super.key, required this.message});
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const Gap(16),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.bull.errorContainer,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: context.bull.error, size: 20),
-            const Gap(8),
-            Expanded(
-              child: Text(
-                message,
-                style: context.bullType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: context.bull.error,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) =>
+      BullNotice(body: message, tone: BullNoticeTone.error);
 }

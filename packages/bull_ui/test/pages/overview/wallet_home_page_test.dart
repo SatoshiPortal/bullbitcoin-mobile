@@ -428,4 +428,54 @@ void main() {
     expect(find.text('0.01'), findsOneWidget);
     expect(find.text('0.0025'), findsOneWidget);
   });
+
+  testWidgets('Home price chart fits the header without overflowing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 47);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.dark),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: Scaffold(
+          body: WalletHomeTopSection(
+            actions: const SizedBox(height: 48),
+            totalSat: 1250000,
+            isLoading: false,
+            hideAmounts: false,
+            showChart: true,
+            chart: PriceChartContent(
+              points: const [
+                (price: 100, label: '', date: ''),
+                (price: 120, label: '', date: 'Dec 2'),
+                (price: 130, label: '130.00', date: 'Dec 3'),
+              ],
+              selectedIndex: 2,
+              semanticLabel: 'History points',
+              currency: 'CAD',
+              currencyFlag: '🇨🇦',
+              currencyLabel: 'Fiat currency',
+              currencies: const [(value: 'CAD', label: 'CAD')],
+              foreground: Colors.white,
+              selection: Colors.white,
+              onSelect: (_) {},
+              onCurrencyChanged: (_) {},
+            ),
+            onCloseChart: () {},
+            closeChartLabel: 'Back',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('130.00'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  });
 }

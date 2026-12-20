@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "Čeština",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "Tento server již existuje",
   "electrumServerUnreachable": "Server je nedostupný. Zkontrolujte adresu a zkuste to znovu.",
   "@electrumServerAlreadyExists": {
@@ -80,10 +76,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "Hledat",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "Čeština",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -116,18 +108,6 @@
   "electrumStopGapNegativeError": "Stop Gap nemůže být negativní",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "{network} {environment} URL serveru",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "Vypnuto načíst servery",
   "@electrumLoadFailedError": {
@@ -171,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Dlouhý stisk přetažení a změny priority)",
+  "electrumDragToReorder": "Podržte server a přetažením změňte jeho prioritu.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -213,10 +193,6 @@
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
   },
-  "electrumBitcoinServerInfo": "Zadejte adresu serveru ve formátu: hostitel:port (např.:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "Není používáno",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -244,10 +220,6 @@
   "torSettingsSaveButton": "Uložit",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "Ochrana osobních údajů",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "Čeština",
   "@electrumMainnet": {
@@ -388,10 +360,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Oznámení o ochraně osobních údajů: Používání vlastního uzlu zajišťuje, že žádná třetí strana může odkazovat na vaši IP adresu s vašimi transakcemi.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "electrumEnableSsl": "Povolit SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
@@ -404,10 +372,6 @@
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
   },
-  "electrumPrivacyNoticeContent2": "Nicméně, Pokud si otevřete transakce prostřednictvím mempoolu kliknutím na stránku Transakčního ID nebo příjemce, budou tyto informace známy BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
-  },
   "torSettingsDescConnected": "Tor proxy je spuštěn a připraven",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -419,10 +383,6 @@
   "electrumCloseTooltip": "Zavřít",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumConfirm": "Potvrdit",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
   },
   "torSettingsTitle": "Nastavení Toru",
   "@torSettingsTitle": {
@@ -497,5 +457,10 @@
   "onionUnreachable": "Nedostupný",
   "onionEditServer": "Upravit server",
   "onionUseDefault": "Použít výchozí server Bull Bitcoin",
-  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu."
+  "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu.",
+  "networkServersInUse": "Používá se",
+  "networkServerDefault": "Výchozí",
+  "electrumServersIntro": "Peněženka se synchronizuje přes tyto servery. Přidejte vlastní, abyste nebyli závislí na našich.",
+  "electrumStopGapDescription": "Počet prázdných adres zkontrolovaných před zastavením",
+  "electrumServerAddressHint": "host:port, např. example.com:50001"
 }

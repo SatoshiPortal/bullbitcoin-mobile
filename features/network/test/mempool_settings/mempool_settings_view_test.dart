@@ -54,14 +54,15 @@ void main() {
       (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
       ('mempool.bullbitcoin.com', 'Online', 'Encrypted', false),
     );
-    expect(tester.getRect(tile).left, 16);
-    expect(tester.getSize(tile).width, 358);
+    expect(tester.getRect(tile).left, 20);
+    expect(tester.getSize(tile).width, 350);
     expect(
-      tester.getBottomLeft(find.text('Default Server')).dy + 8,
+      tester.getBottomLeft(find.text('IN USE')).dy + 8,
       tester.getTopLeft(tile).dy,
     );
-    expect(tester.getRect(button).left, 16);
-    expect(tester.getSize(button).width, 358);
+    expect(find.text('Encrypted'), findsOneWidget);
+    expect(tester.getRect(button).left, 20);
+    expect(tester.getSize(button).width, 350);
   });
 
   testWidgets('reports an app-bar refresh error through FlutterError', (

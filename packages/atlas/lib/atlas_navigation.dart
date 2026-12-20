@@ -1,4 +1,4 @@
-/// App actions with a matching control in the Send pilot.
+/// App actions with a matching control in the atlas.
 enum AtlasNavigationAction {
   openSend,
   openSilentSend,
@@ -12,6 +12,8 @@ enum AtlasNavigationAction {
   consolidate,
   accelerate,
   finishSend,
+  readImportColdcardNfc,
+  finishImport,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullButton;
 import 'package:bull_ui/pages.dart';
 import 'package:silent/src/presentation/silent_l10n.dart';
+import 'package:silent/src/presentation/sp_failure_l10n.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_state.dart';
 import 'package:silent/src/sp_router.dart';
@@ -37,44 +39,73 @@ class SpSetupView extends StatelessWidget {
         final cubit = context.read<SpSetupCubit>();
         final loc = context.silentLoc;
         return SpSetupPage(
-          title: loc.silentSetupTitle,
+          title: loc.silentNetworkName,
+          headline: loc.silentSetupTitle,
           isBusy: state.isCreating || state.isFetchingDefaults,
-          form: SpBackendConfigForm<SpSetupState>(
+          scanStart: SpScanStartOptions(
+            label: loc.silentSetupScanStartLabel,
+            selected: state.scanStart.index,
+            onChanged: state.isCreating
+                ? null
+                : (index) => cubit.setScanStart(SpScanStart.values[index]),
+            options: [
+              (
+                title: loc.silentSetupScanFromNowTitle,
+                subtitle: loc.silentSetupScanFromNowSubtitle,
+              ),
+              (
+                title: loc.silentSetupScanEarlierTitle,
+                subtitle: loc.silentSetupScanEarlierSubtitle,
+              ),
+            ],
+          ),
+          serversLabel: loc.silentServerSection,
+          error: state.error?.toTranslated(context),
+          servers: SpServerSummary<SpSetupState>(
             state: state,
-            isBusy: state.isCreating,
-            onFetchDefaults: cubit.fetchRegtestDefaults,
-            onBlindbitChanged: cubit.setBlindbitUrl,
-            onTestBlindbit: cubit.testBlindbit,
-            onElectrumChanged: cubit.setElectrumUrl,
-            onTestElectrum: cubit.testElectrum,
-            networkField: SpSetupNetwork(
-              label: loc.silentNetworkLabel,
-              network: state.network.name,
-            ),
-            extraFields: SpScanStartOptions(
-              label: loc.silentSetupScanStartLabel,
-              selected: state.scanStart.index,
-              onChanged: state.isCreating
-                  ? null
-                  : (index) => cubit.setScanStart(SpScanStart.values[index]),
-              options: [
-                (
-                  title: loc.silentSetupScanFromNowTitle,
-                  subtitle: loc.silentSetupScanFromNowSubtitle,
-                ),
-                (
-                  title: loc.silentSetupScanEarlierTitle,
-                  subtitle: loc.silentSetupScanEarlierSubtitle,
-                ),
-              ],
-            ),
-            submit: SpBackendSubmit(
-              onPressed: state.canCreate ? cubit.create : null,
-              label: context.silentLoc.silentCreateButton,
-            ),
+            onTap: state.isCreating ? null : () => _openServers(context),
+          ),
+          submit: BullButton.primary(
+            label: loc.silentCreateButton,
+            uppercase: true,
+            loading: state.isCreating,
+            onPressed: state.canCreate ? cubit.create : null,
           ),
         );
       },
+    );
+  }
+
+  Future<void> _openServers(BuildContext context) {
+    final cubit = context.read<SpSetupCubit>();
+    return BullBottomSheet.show<void>(
+      context: context,
+      avoidKeyboard: true,
+      child: BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<SpSetupCubit, SpSetupState>(
+          builder: (context, state) => SpServerSheet(
+            title: context.silentLoc.silentSettingsBackendConfig,
+            child: SpBackendConfigForm<SpSetupState>(
+              state: state,
+              isBusy: state.isCreating,
+              onFetchDefaults: cubit.fetchRegtestDefaults,
+              onBlindbitChanged: cubit.setBlindbitUrl,
+              onTestBlindbit: cubit.testBlindbit,
+              onElectrumChanged: cubit.setElectrumUrl,
+              onTestElectrum: cubit.testElectrum,
+              networkField: SpSetupNetwork(
+                label: context.silentLoc.silentNetworkLabel,
+                network: state.network.name,
+              ),
+              submit: SpBackendSubmit(
+                label: context.silentLoc.silentDoneButton,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

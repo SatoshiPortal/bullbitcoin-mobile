@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "Kaydet",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "Bu sunucu zaten var",
   "electrumServerUnreachable": "Sunucuya ulaşılamıyor. Adresi kontrol edip tekrar deneyin.",
   "@electrumServerAlreadyExists": {
@@ -80,10 +76,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "Cancel",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "Offline",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -116,18 +108,6 @@
   "electrumStopGapNegativeError": "Dur Gap negatif olamaz",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "{network} {environment} Sunucu URL'si",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "Sunucuları yüklemek için başarısız oldu ",
   "@electrumLoadFailedError": {
@@ -171,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Danışman ve değişim önceliği değiştirmek için uzun basın)",
+  "electrumDragToReorder": "Bir sunucuya basılı tutun, ardından önceliğini değiştirmek için sürükleyin.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -217,10 +197,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "Formda sunucu adresi girin: host:port (e.g., example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "Kullanılmıyor",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -248,10 +224,6 @@
   "torSettingsSaveButton": "Kaydet",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "Gizlilik Bildirimi",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -355,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "Onay Onay Onay Onaylandı",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "Geçerli bir sayı girin",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -396,10 +364,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Gizlilik Bildirimi: Kendi düğümünü kullanarak, üçüncü tarafın IP adresinizi, işlemlerinizle bağlantı kurabileceğini garanti eder.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Tor Ayarları",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +379,6 @@
   "electrumTimeoutEmptyError": "Zamanout boş olamaz",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "Ancak, İşlem ID veya Recipient Details sayfanıza tıklayarak mempool üzerinden işlemleri görürseniz, bu bilgiler BullBitcoin tarafından bilinecektir.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor proxy sürüyor ve hazır",
   "@torSettingsDescConnected": {
@@ -497,5 +457,10 @@
   "onionUnreachable": "Erişilemiyor",
   "onionEditServer": "Sunucuyu düzenle",
   "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
-  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene."
+  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene.",
+  "networkServersInUse": "Kullanımda",
+  "networkServerDefault": "Varsayılan",
+  "electrumServersIntro": "Cüzdanınız bu sunucular üzerinden eşitlenir. Bizimkilere bağımlı kalmamak için kendi sunucunuzu ekleyin.",
+  "electrumStopGapDescription": "Durmadan önce kontrol edilen boş adresler",
+  "electrumServerAddressHint": "host:port, örn. example.com:50001"
 }
