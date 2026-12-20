@@ -39,18 +39,20 @@ void main() {
           vtxosEmptyBody: 'No funds',
           vtxosBoardToArk: 'Board to Ark',
           vtxos: 'VTXOs',
+          filterTooltip: 'Filter',
         ),
         details: null,
         onBack: () {},
         onBoard: null,
         onFilter: selected.add,
+        onOpenFilters: () => selected.add(1),
         onOpen: opened.add,
       ),
     );
-    expect(find.text('Expires tomorrow'), findsOneWidget);
+    expect(find.textContaining('Expires tomorrow'), findsOneWidget);
     expect(find.bySemanticsLabel('125,000 sats, Active'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('125,000 sats, Active'));
-    await tester.tap(find.text('Active (1)'));
+    await tester.tap(find.byTooltip('Filter'));
     expect(opened, ['atlas-vtxo']);
     expect(selected, [1]);
   });
