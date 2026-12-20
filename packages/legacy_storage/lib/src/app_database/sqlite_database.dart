@@ -229,7 +229,7 @@ class SqliteDatabase extends $SqliteDatabase {
       } catch (e, s) {
         log.severe(
           message: 'Schema migration failed step=$name reason=storage',
-          error: 'storage',
+          error: const LogLabel('storage'),
           trace: s,
           category: ReportCategory.migration,
         );

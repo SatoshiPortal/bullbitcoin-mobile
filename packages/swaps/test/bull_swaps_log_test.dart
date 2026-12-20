@@ -44,7 +44,10 @@ void main() {
         trace: any(named: 'trace'),
       ),
     ).captured;
-    expect(reported, unorderedEquals(['SWAPS: engine failure', 'swaps']));
+    expect(
+      reported.map((e) => '$e'),
+      unorderedEquals(['SWAPS: engine failure', 'swaps']),
+    );
   });
 
   test('a thrown String never reaches the logger or the reporter', () {

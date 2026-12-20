@@ -174,7 +174,7 @@ final class ElectrumSync {
               if (failure is SyncStorageFailure) {
                 log.severe(
                   message: message,
-                  error: 'storage',
+                  error: const LogLabel('storage'),
                   trace: StackTrace.empty,
                 );
               } else {
@@ -211,7 +211,7 @@ final class ElectrumSync {
     if (_failures[key] != 'storage') {
       log.severe(
         message: 'Electrum sync unexpected failure reason=${reason.name}',
-        error: 'storage',
+        error: const LogLabel('storage'),
         trace: StackTrace.empty,
       );
     }

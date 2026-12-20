@@ -19,7 +19,9 @@ class VerifyExchangePayinUsecase {
     final order = record.order;
     if (order == null) {
       log.severe(
-        error: 'Exchange order is missing, cannot verify the payin',
+        error: const LogLabel(
+          'Exchange order is missing, cannot verify the payin',
+        ),
         trace: StackTrace.current,
       );
       return const Err(SendUnexpectedFailure('Exchange order is missing'));
@@ -33,7 +35,9 @@ class VerifyExchangePayinUsecase {
       );
       if (actualAmount != order.payinAmountSat.toInt()) {
         log.severe(
-          error: 'Exchange payin output does not match the pinned order',
+          error: const LogLabel(
+            'Exchange payin output does not match the pinned order',
+          ),
           trace: StackTrace.current,
         );
         return const Err(

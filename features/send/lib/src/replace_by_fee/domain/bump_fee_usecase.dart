@@ -79,7 +79,7 @@ class BumpFeeUsecase {
       case SpendOriginalSignaturesFailure(unverifiable: false):
         log.severe(
           message: 'Refused to bump a transaction with invalid signatures',
-          error: 'original_signatures',
+          error: const LogLabel('original_signatures'),
           trace: StackTrace.current,
         );
         return const ReplaceByFeeManipulatedTransactionFailure();
