@@ -62,6 +62,7 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
     },
+    'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
     'settings-hub': {
       'signed-out': 'Signed out',
       'signed-in': 'Signed in',

@@ -3,7 +3,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ToolsFeeSourceFrame extends StatelessWidget {
   const ToolsFeeSourceFrame({required this.entry, super.key});
@@ -15,24 +15,19 @@ class ToolsFeeSourceFrame extends StatelessWidget {
     entry: entry,
     builder: (context) {
       final session = AtlasWalletScope.of(context);
-      final electrum = session.electrumFees;
       return FeeSourcePage(
-        title: 'Fee estimates source',
         onBack: () => AtlasLink.back(context),
         busy: false,
-        caption: 'Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.',
+        failure: null,
         options: [
           (
-            label: 'Mempool',
-            description:
-                'Live fee rates from your Mempool server (Wallet › Servers).',
-            selected: !electrum,
+            option: FeeSourceOption.mempool,
+            selected: !session.electrumFees,
             onTap: () => session.electrumFees = false,
           ),
           (
-            label: 'Electrum',
-            description: 'Fee estimate from your Electrum server.',
-            selected: electrum,
+            option: FeeSourceOption.electrum,
+            selected: session.electrumFees,
             onTap: () => session.electrumFees = true,
           ),
         ],

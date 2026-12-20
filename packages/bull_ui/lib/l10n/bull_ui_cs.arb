@@ -706,6 +706,45 @@
   "importHardwareDescription": "Vaše klíče zůstávají v zařízení. Bull sleduje zůstatek a připravuje transakce, které zařízení podepíše.",
   "importWatchOnlyInputTitle": "Veřejný klíč nebo deskriptor",
   "importWatchOnlyAddWallet": "Přidat peněženku",
+  "bip85Title": "BIP85 determinační entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimentální\nZálohování vašich derivačních cest ručně",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Další Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Další HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Zdroj odhadu poplatků",
+  "feeSourceCaption": "Pouze pro Bitcoin. Poplatky Liquid jsou pevné; Regtest vždy používá Electrum.",
+  "feeSourceElectrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
+  "feeSourceMempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery).",
+  "bip329LabelsTitle": "BIP329 Štítky",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Import nebo export peněženky pomocí standardu BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Importní štítky",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Export štítků",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "Mapa",
+  "merchantMapSearchHint": "Hledat místa",
+  "viewsPageTitle": "Views",
   "coinsTitle": "Mince",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"

@@ -51,7 +51,7 @@ class PsbtQrEncoderAdapter implements PsbtQrEncoderPort {
       // screen.
       log.severe(
         message: 'Unexpected failure encoding PSBT as $qrType QR',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(PsbtFlowQrEncodingFailure(e.runtimeType.toString()));

@@ -75,7 +75,7 @@ class BuildReviewableTransactionUsecase {
     } on Exception catch (error, trace) {
       log.severe(
         message: 'Unexpected failure building reviewable transaction',
-        error: error.runtimeType,
+        error: error,
         trace: trace,
       );
       return Err(

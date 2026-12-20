@@ -1,8 +1,4 @@
 {
-  "viewsTitle": "Views",
-  "@viewsTitle": {
-    "description": "Title of the screen listing the views"
-  },
   "viewsAdd": "Add a view",
   "@viewsAdd": {
     "description": "Button that creates a view"
@@ -18,18 +14,6 @@
   "viewsCancel": "Cancel",
   "@viewsCancel": {
     "description": "Dismisses a sheet without changing anything"
-  },
-  "viewProtected": "Protected",
-  "@viewProtected": {
-    "description": "Badge of a view that requires a PIN"
-  },
-  "viewUnprotected": "No PIN",
-  "@viewUnprotected": {
-    "description": "Badge of a view that does not require a PIN"
-  },
-  "viewActive": "In use",
-  "@viewActive": {
-    "description": "Marks the view currently in use"
   },
   "viewSwitchTitle": "Switch view",
   "@viewSwitchTitle": {
@@ -80,14 +64,6 @@
   "viewNameInvalid": "Enter a name of up to 64 characters.",
   "@viewNameInvalid": {
     "description": "Shown when a view name is empty or too long"
-  },
-  "viewBackgroundTitle": "Sync in the background",
-  "@viewBackgroundTitle": {
-    "description": "Title of the switch that lets a view sync while the app is locked"
-  },
-  "viewBackgroundBody": "Lets this view’s public wallet data sync and notify while the app is locked. Seeds are never read.",
-  "@viewBackgroundBody": {
-    "description": "Explains what the background switch allows"
   },
   "viewsUnavailable": "Views are not available right now. Unlock the app and try again.",
   "@viewsUnavailable": {

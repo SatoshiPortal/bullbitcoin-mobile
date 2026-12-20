@@ -41,10 +41,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "Σημειώσεις",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "Payjoinin",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -57,21 +53,9 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "BIP329 ετικέτες",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
-  "bip329LabelsExportButton": "Εξάγει ετικέτες",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "Περάστε τον εαυτό σας",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "Εισαγόμενες ή εξαγωγικές ετικέτες χρησιμοποιώντας την τυποποιημένη μορφή BIP329.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "@oopsSomethingWentWrong": {

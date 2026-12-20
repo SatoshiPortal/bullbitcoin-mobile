@@ -41,10 +41,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "İthalat Etiketler",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "Payjoin",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -57,25 +53,13 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "BIP329 Etiketler",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsExportButton": "İhracat Etiketler",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "Kendin Kendi Harcamasını Kendin Kendin Kendin Kendin",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "BIP329 standart biçimini kullanarak ithalat veya ihracat cüzdan etiketleri.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "Bu not, QR kodunuzun veya faturanızın alıcısı tarafından görülebilecektir.",
   "labelsErrorNoteTooLong": "Not en fazla {max} karakter olmalıdır",

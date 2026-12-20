@@ -68,7 +68,7 @@ class ExportTransactionsCsvUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to format the CSV export',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return Err(TransactionExportFailure('format failed: ${e.runtimeType}'));

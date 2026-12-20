@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 typedef ViewsRowData = ({
   String id,
   String name,
-  String protectionLabel,
+  bool protected,
   bool active,
   VoidCallback? onActivate,
   VoidCallback? onRename,
@@ -13,19 +13,7 @@ typedef ViewsRowData = ({
 
 typedef ViewsBackgroundData = ({bool enabled, ValueChanged<bool>? onChanged});
 
-typedef ViewsCopy = ({
-  String title,
-  String backLabel,
-  String addLabel,
-  String renameLabel,
-  String deleteLabel,
-  String activeLabel,
-  String backgroundTitle,
-  String backgroundDescription,
-});
-
 final class ViewsPage extends StatelessWidget {
-  final ViewsCopy copy;
   final List<ViewsRowData> views;
   final String? failureMessage;
   final ViewsBackgroundData? background;
@@ -33,18 +21,18 @@ final class ViewsPage extends StatelessWidget {
   final VoidCallback? onAdd;
 
   const ViewsPage({
-    required this.copy,
     required this.views,
     required this.onBack,
     required this.onAdd,
-    this.failureMessage,
-    this.background,
+    required this.failureMessage,
+    required this.background,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     return BullScaffold(
       appBar: AppBar(
         backgroundColor: colors.background,
@@ -53,14 +41,17 @@ final class ViewsPage extends StatelessWidget {
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          tooltip: copy.backLabel,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back),
           onPressed: onBack,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         ),
         title: Semantics(
           header: true,
-          child: Text(copy.title, style: TextStyle(color: colors.onSurface)),
+          child: Text(
+            loc.viewsPageTitle,
+            style: TextStyle(color: colors.onSurface),
+          ),
         ),
       ),
       body: SafeArea(
@@ -75,13 +66,13 @@ final class ViewsPage extends StatelessWidget {
             for (final view in views)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: _ViewTile(view: view, copy: copy),
+                child: _ViewTile(view: view),
               ),
             const SizedBox(height: 8),
-            BullButton.primary(label: copy.addLabel, onPressed: onAdd),
+            BullButton.primary(label: loc.viewsPageAdd, onPressed: onAdd),
             if (background case final data?) ...[
               const SizedBox(height: 24),
-              _BackgroundBlock(data: data, copy: copy),
+              _BackgroundBlock(data: data),
             ],
           ],
         ),
@@ -92,13 +83,13 @@ final class ViewsPage extends StatelessWidget {
 
 final class _ViewTile extends StatelessWidget {
   final ViewsRowData view;
-  final ViewsCopy copy;
 
-  const _ViewTile({required this.view, required this.copy});
+  const _ViewTile({required this.view});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     return Semantics(
       container: true,
       selected: view.active,
@@ -117,13 +108,15 @@ final class _ViewTile extends StatelessWidget {
                     spacing: 6,
                     children: [
                       BullBadge(
-                        label: view.protectionLabel,
+                        label: view.protected
+                            ? loc.viewsPageProtected
+                            : loc.viewsPageUnprotected,
                         background: colors.surfaceContainer,
                         foreground: colors.onSurface,
                       ),
                       if (view.active)
                         BullBadge(
-                          label: copy.activeLabel,
+                          label: loc.viewsPageActive,
                           background: colors.primary,
                           foreground: colors.onPrimary,
                         ),
@@ -134,14 +127,14 @@ final class _ViewTile extends StatelessWidget {
             ),
             IconButton(
               key: ValueKey('view-rename-${view.id}'),
-              tooltip: copy.renameLabel,
+              tooltip: loc.viewsPageRename,
               icon: const Icon(Icons.edit_outlined),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: view.onRename,
             ),
             IconButton(
               key: ValueKey('view-delete-${view.id}'),
-              tooltip: copy.deleteLabel,
+              tooltip: loc.viewsPageDelete,
               icon: const Icon(Icons.delete_outline),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: view.onDelete,
@@ -155,12 +148,12 @@ final class _ViewTile extends StatelessWidget {
 
 final class _BackgroundBlock extends StatelessWidget {
   final ViewsBackgroundData data;
-  final ViewsCopy copy;
 
-  const _BackgroundBlock({required this.data, required this.copy});
+  const _BackgroundBlock({required this.data});
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     return MergeSemantics(
       child: Row(
         children: [
@@ -168,10 +161,13 @@ final class _BackgroundBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(copy.backgroundTitle, style: context.bullType.body),
+                Text(
+                  loc.viewsPageBackgroundTitle,
+                  style: context.bullType.body,
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  copy.backgroundDescription,
+                  loc.viewsPageBackgroundBody,
                   style: context.bullType.caption.copyWith(
                     color: context.bull.textMuted,
                   ),

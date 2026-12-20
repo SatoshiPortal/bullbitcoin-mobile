@@ -76,7 +76,7 @@ class CheckAllServiceStatusUsecase {
         } on Exception catch (error, trace) {
           log.severe(
             message: 'Error checking $serviceName service status',
-            error: error.runtimeType,
+            error: error,
             trace: trace,
           );
           result = ServiceStatusInfo(
@@ -140,7 +140,7 @@ class CheckAllServiceStatusUsecase {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Error checking service statuses',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return _createUnknownStatus(now);

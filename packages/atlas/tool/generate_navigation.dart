@@ -20,6 +20,7 @@ const _sendRoot = 'features/send/lib';
 const _broadcastView =
     '$_sendRoot/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
+const _viewsView = 'features/views/lib/src/views_view.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -119,6 +120,16 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'onReceive',
     call: 'pushNamed',
   ),
+  AtlasNavigationAction.nameView: (
+    file: _viewsView,
+    owner: '_askName',
+    call: 'show',
+  ),
+  AtlasNavigationAction.confirmViewDelete: (
+    file: _viewsView,
+    owner: '_confirmDelete',
+    call: 'show',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});
@@ -215,6 +226,9 @@ final class _Calls extends RecursiveAstVisitor<void> {
           case NamedArgument(:final name):
             owners.add(name.lexeme);
           case MethodDeclaration(:final name):
+            owners.add(name.lexeme);
+          case FunctionDeclaration(:final name)
+              when parent.parent is CompilationUnit:
             owners.add(name.lexeme);
           case ClassDeclaration():
             owners.add(parent.namePart.typeName.lexeme);
@@ -358,6 +372,18 @@ void main(List<String> args) {
     return;
   }
   file.writeAsStringSync(generated);
+}
+
+/// Lists the owners enclosing each route or overlay call of [source].
+///
+/// Only top-level functions own a call: a function declared inside another
+/// one is not a binding target.
+List<List<String>> navigationCallOwners(String source) {
+  const path = 'lib/probe.dart';
+  final unit = parseString(content: source, path: path).unit;
+  final sites = <_Site>[];
+  unit.accept(_Calls(path, unit, sites, {}));
+  return [for (final site in sites) site.owners];
 }
 
 String buildAtlasNavigation({void Function(String)? report}) {

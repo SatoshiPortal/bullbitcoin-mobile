@@ -37,7 +37,6 @@
   "merchantMapSearchClear": "Εκκαθάριση αναζήτησης",
   "merchantMapSearchHint": "Αναζήτηση μερών",
   "merchantMapShowingSavedData": "Δεν ήταν δυνατή η ενημέρωση των εμπόρων. Εμφανίζονται αποθηκευμένα δεδομένα.",
-  "merchantMapTitle": "Χάρτης",
   "merchantMapUnnamed": "Τοποθεσία χωρίς όνομα",
   "merchantMapVerificationOutdated": "Τελευταία επαλήθευση στις {date}",
   "merchantMapVerified": "Επαληθευμένο",

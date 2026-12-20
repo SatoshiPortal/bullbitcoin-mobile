@@ -825,6 +825,50 @@
   "importWatchOnlyInputTitle": "Chave pública ou descritor",
   "importWatchOnlyAddWallet": "Adicionar carteira",
   "importWatchOnlyImport": "Importação",
+  "bip85Title": "BIP85 Entropias Deterministas",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental\nFaça backup de seus caminhos de derivação manualmente",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Próximo Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Próximo HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Fonte da estimativa de taxas",
+  "feeSourceCaption": "Só para Bitcoin. As taxas da Liquid são fixas; Regtest sempre usa Electrum.",
+  "feeSourceElectrumDescription": "Estimativa da taxa do seu servidor Electrum.",
+  "feeSourceMempoolDescription": "Taxas em tempo real do seu servidor Mempool (Carteira › Servidores).",
+  "feeSourceRetry": "Repito",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Importar ou exportar etiquetas de carteira usando o formato padrão BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Etiquetas de importação",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Etiquetas de exportação",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "Mapa",
+  "merchantMapRetry": "Repito",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Buscar locais",
+  "viewsPageTitle": "Views",
   "coinsTitle": "Moedas",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"

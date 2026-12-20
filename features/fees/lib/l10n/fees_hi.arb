@@ -1,5 +1,4 @@
 {
-  "retry": "पुनः प्रयास करें",
   "doneButton": "दान",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "पूर्ण शुल्क",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "नेटवर्क शुल्क चुनें",
   "sendSubSatVbyteWarning": "1 sat/vB से कम वाले लेनदेन की पुष्टि होने में अधिक समय लग सकता है और हो सकता है कि वे सभी नोड्स तक प्रसारित न हों।",
-  "electrumDescription": "आपके Electrum सर्वर से शुल्क का अनुमान।",
-  "mempoolDescription": "आपके Mempool सर्वर से शुल्क की मौजूदा दरें। (वॉलेट › सर्वर).",
-  "feeSourceCaption": "केवल बिटकॉइन के लिए। Liquid के शुल्क निश्चित हैं; Regtest हमेशा Electrum इस्तेमाल करता है।",
   "settingsTitle": "शुल्क अनुमान का स्रोत"
 }

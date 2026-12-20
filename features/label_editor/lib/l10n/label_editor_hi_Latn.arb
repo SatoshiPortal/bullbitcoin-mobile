@@ -12,22 +12,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsTitle": "BIP329 Labels",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
-  "bip329LabelsDescription": "BIP329 standard format use karke wallet labels import ya export karo.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
-  },
-  "bip329LabelsImportButton": "Labels Import Karo",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
-  "bip329LabelsExportButton": "Labels Export Karo",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "bip329LabelsExportSuccess": "Labels kamyabi se export hue",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"

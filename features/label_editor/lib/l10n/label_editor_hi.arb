@@ -42,10 +42,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "आयात लेबल",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "पेजोइन",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -58,25 +54,13 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "BIP329 लेबल",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsExportButton": "निर्यात लेबल",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "आत्म खर्च",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "BIP329 मानक प्रारूप का उपयोग करके वॉलेट लेबल आयात या निर्यात करें।।",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "यह नोट आपके QR या चालान के प्राप्तकर्ता को दिखाई देगा।",
   "labelsErrorNoteTooLong": "नोट {max} अक्षरों से अधिक नहीं होना चाहिए",

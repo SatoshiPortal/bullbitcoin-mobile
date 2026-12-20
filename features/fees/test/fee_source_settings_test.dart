@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fees_feature.dart';
@@ -187,7 +188,7 @@ Widget _settings(Fees fees, {Locale locale = const Locale('en')}) {
     theme: ThemeData(extensions: testBullExtensions),
     locale: locale,
     supportedLocales: [locale],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: bullUiLocalizationsDelegates,
     routerConfig: router,
   );
 }

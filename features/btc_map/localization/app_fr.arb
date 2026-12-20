@@ -35,7 +35,6 @@
   "merchantMapSearchClear": "Effacer la recherche",
   "merchantMapSearchHint": "Rechercher des lieux",
   "merchantMapShowingSavedData": "Impossible de mettre à jour les commerçants. Données enregistrées affichées.",
-  "merchantMapTitle": "Carte",
   "merchantMapUnnamed": "Lieu sans nom",
   "merchantMapVerificationOutdated": "Dernière vérification le {date}",
   "merchantMapVerified": "Vérifié",

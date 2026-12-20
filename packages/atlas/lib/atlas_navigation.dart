@@ -19,6 +19,8 @@ enum AtlasNavigationAction {
   openSpScan,
   openSpHeaderValidation,
   openSpReceive,
+  nameView,
+  confirmViewDelete,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

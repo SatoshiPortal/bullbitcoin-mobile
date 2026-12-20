@@ -366,6 +366,26 @@
   "importWatchOnlyInputTitle": "Julkinen avain tai deskriptori",
   "importWatchOnlyAddWallet": "Lisää lompakko",
   "importWatchOnlyImport": "Tuo",
+  "bip85Title": "BIP85-deterministiset entropiat",
+  "bip85ExperimentalWarning": "Kokeellinen\nVarmuuskopioi derivointipolut käsin",
+  "bip85NextMnemonic": "Seuraava siemenlause",
+  "bip85NextHex": "Seuraava HEX",
+  "feeSourceTitle": "Maksuarvion lähde",
+  "feeSourceCaption": "Vain Bitcoinille. Liquidin kulut ovat kiinteät; Regtest käyttää aina Electrumia.",
+  "feeSourceElectrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
+  "feeSourceMempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Lompakko › Palvelimet).",
+  "feeSourceRetry": "Yritä uudelleen",
+  "bip329LabelsTitle": "BIP329-tunnisteet",
+  "bip329LabelsDescription": "Tuo tai vie lompakon tunnisteet BIP329-standardin mukaisesti.",
+  "bip329LabelsImportButton": "Tuo tunnisteet",
+  "bip329LabelsExportButton": "Vie tunnisteet",
+  "merchantMapTitle": "Kartta",
+  "merchantMapRetry": "Yritä uudelleen",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Hae paikkoja",
+  "viewsPageTitle": "Views",
   "coinsTitle": "Kolikot",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"

@@ -110,7 +110,7 @@ class LabelExchangeOrdersUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to label exchange orders',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
     }
