@@ -159,7 +159,7 @@ def verify_archive(
                     raise ValueError(f"Cannot read {entry} from {archive_path}: {exc}") from exc
 
                 matches = _STAMP_RE.findall(data)
-                is_required = is_primary and lib_name in required_libs
+                is_required = lib_name in required_libs
 
                 if is_required and not matches:
                     errors.append(
