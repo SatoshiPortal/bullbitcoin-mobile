@@ -289,7 +289,7 @@ class CreateSpWalletUsecase {
         log.warning('SP scan cursor seed failed: ${failure.logMessage}');
       }
     } catch (e) {
-      log.warning('SP scan cursor seed failed: $e');
+      log.warning('SP scan cursor seed failed: ${e.runtimeType}');
     }
   }
 }

@@ -67,7 +67,7 @@ class RevokeSpWalletUsecase {
       _repository.notifySetupChanged();
       return const Ok(null);
     } catch (e) {
-      return Err(SilentUnexpected('SP revoke failed: $e'));
+      return Err(SilentUnexpected('SP revoke failed: ${e.runtimeType}'));
     } finally {
       _repository.endTeardown();
     }

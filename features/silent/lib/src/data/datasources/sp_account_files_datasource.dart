@@ -139,7 +139,7 @@ class SpAccountFilesDatasource {
       await backupDir.delete(recursive: true);
       return true;
     } on FileSystemException catch (e) {
-      log.warning('SpAccountFiles: backup discard failed: $e');
+      log.warning('SpAccountFiles: backup discard failed: ${e.runtimeType}');
       return false;
     }
   }
@@ -196,7 +196,9 @@ class SpAccountFilesDatasource {
       try {
         await lock.delete();
       } catch (e) {
-        log.warning('SpAccountFiles: stale lock delete failed ($name): $e');
+        log.warning(
+          'SpAccountFiles: stale lock delete failed ($name): ${e.runtimeType}',
+        );
       }
     }
   }

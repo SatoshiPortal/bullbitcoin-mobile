@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
+
 import 'dart:async';
 
 import 'package:silent/src/domain/entities/sp_balance.dart';
@@ -380,6 +384,34 @@ void main() {
 
     verify(() => stopUsecase.execute()).called(1);
   });
+
+  test(
+    'stopScan() keeps a failure message out of the persisted logs',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('sp-stop-log-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(() => stopUsecase.execute()).thenAnswer(
+        (_) async =>
+            const Err(SilentSimulationDrifted('coin abc123:0 not found')),
+      );
+      await cubit.load();
+
+      await cubit.stopScan();
+
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('SpCubit.stopScan: ')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('abc123')));
+      }
+    },
+  );
 
   test('scanProgress getter returns 0.0 when scan bounds are null', () {
     expect(cubit.state.scanProgress, 0.0);

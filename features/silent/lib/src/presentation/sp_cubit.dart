@@ -189,8 +189,8 @@ class SpCubit extends Cubit<SpState> {
         // Defer per-coin refreshes during a scan to avoid churn; the
         // ScanCompleted case refreshes once when the scan ends.
         if (!state.isScanning) unawaited(_refreshWalletData());
-      case SpBroadcastFailed(:final message):
-        log.warning('SpCubit.broadcast: broadcast failed: $message');
+      case SpBroadcastFailed():
+        log.warning('SpCubit.broadcast: broadcast failed');
       case SpPaymentHistoryUpdated():
       case SpReorg():
         unawaited(_refreshWalletData());
@@ -490,7 +490,7 @@ class SpCubit extends Cubit<SpState> {
     // asynchronously and emits ScanStopped/ScanCompleted, at which point
     // `_onNotification` clears `state.isScanning`.
     if (await _stopSpScanUsecase.execute() case Err(:final failure)) {
-      log.warning('SpCubit.stopScan: ${failure.logMessage}');
+      log.warning('SpCubit.stopScan: ${failure.runtimeType}');
       if (!isClosed) emit(state.copyWith(error: failure));
     }
   }

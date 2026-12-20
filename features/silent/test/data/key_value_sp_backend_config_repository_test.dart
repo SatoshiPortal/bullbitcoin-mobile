@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:silent/src/data/key_value_sp_backend_config_repository.dart';
 import 'package:silent/src/domain/entities/sp_backend_config.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
@@ -79,6 +82,40 @@ void main() {
         isA<Err<SpBackendConfig?, SilentFailure>>(),
       );
     });
+
+    test(
+      'a corrupt config keeps the backend URL out of logs and failures',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'sp-config-log-',
+        );
+        addTearDown(() async {
+          await log.flush();
+          await directory.delete(recursive: true);
+        });
+        log = Logger.replace(directory: directory);
+        final storage = FakeSecureStoragePlatform();
+        storage.entries['sp_backend_config'] =
+            '{"blindbitUrl": https://secret-host.example';
+
+        final result = await build(storage).fetch();
+
+        final failure =
+            (result as Err<SpBackendConfig?, SilentFailure>).failure;
+        expect(failure, isA<SilentConfigInvalid>());
+        expect(failure.logMessage, isNot(contains('secret-host')));
+        final lines = await log.readLogs();
+        expect(
+          lines.where(
+            (line) => line.contains('SP backend config parse failed'),
+          ),
+          isNotEmpty,
+        );
+        for (final line in lines) {
+          expect(line, isNot(contains('secret-host')));
+        }
+      },
+    );
 
     test('save then fetch round-trips the config', () async {
       final repo = build(FakeSecureStoragePlatform());
