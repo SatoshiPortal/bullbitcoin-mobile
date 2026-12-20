@@ -732,5 +732,10 @@
   "coinsTitle": "코인",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR 코드",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "공유"
 }

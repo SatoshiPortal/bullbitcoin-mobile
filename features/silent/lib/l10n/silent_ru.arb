@@ -4,7 +4,6 @@
   "copyDialogButton": "Копировать",
   "delete": "Удалить",
   "transactionListLoadingTransactions": "Загрузка транзакций...",
-  "receiveQRCode": "Код QR",
   "cancel": "Отмена",
   "transactionStatusPending": "Завершение",
   "transactionListYesterday": "Вчера",

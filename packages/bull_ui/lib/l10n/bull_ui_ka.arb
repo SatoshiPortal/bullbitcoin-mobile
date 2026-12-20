@@ -322,5 +322,8 @@
   "coinsTitle": "მონეტები",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR კოდი",
+  "silentShare": "გაზიარება",
+  "copyDialogButton": "კოპირება"
 }

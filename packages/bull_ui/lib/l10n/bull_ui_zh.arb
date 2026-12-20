@@ -351,5 +351,7 @@
   "coinsTitle": "币",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR 法典",
+  "silentShare": "分享"
 }

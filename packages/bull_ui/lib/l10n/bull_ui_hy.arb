@@ -314,5 +314,8 @@
   "coinsTitle": "Մետաղադրամներ",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR կոդ",
+  "silentShare": "Կիսվել",
+  "copyDialogButton": "Պատճենել"
 }

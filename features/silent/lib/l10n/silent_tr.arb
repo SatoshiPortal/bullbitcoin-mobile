@@ -20,10 +20,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveQRCode": "QR Kodu",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"

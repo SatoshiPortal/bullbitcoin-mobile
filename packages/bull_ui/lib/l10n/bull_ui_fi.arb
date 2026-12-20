@@ -369,5 +369,8 @@
   "coinsTitle": "Kolikot",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR-koodi",
+  "silentShare": "Jaa",
+  "copyDialogButton": "Kopioi"
 }

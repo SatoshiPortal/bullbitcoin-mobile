@@ -17,10 +17,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveQRCode": "QR код",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "transactionListYesterday": "Вчера",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"

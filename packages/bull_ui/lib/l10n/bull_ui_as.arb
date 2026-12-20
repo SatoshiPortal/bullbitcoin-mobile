@@ -762,5 +762,14 @@
   "coinsTitle": "কইন",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR কোড",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "শ্বেয়াৰ কৰক",
+  "copyDialogButton": "কপি কৰক",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
   }
 }

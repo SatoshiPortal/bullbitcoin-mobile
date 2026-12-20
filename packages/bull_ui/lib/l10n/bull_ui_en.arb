@@ -1945,5 +1945,61 @@
   "silentUnconfirmed": "Unconfirmed",
   "@silentUnconfirmed": {
     "description": "Silent Payments: unconfirmed status"
+  },
+  "silentReceive": "Receive",
+  "@silentReceive": {
+    "description": "Silent Payments: receive action label"
+  },
+  "silentAddressTypeSilentPayment": "Silent Payment",
+  "@silentAddressTypeSilentPayment": {
+    "description": "Silent Payments: label for a silent payment address, on the badge and the receive tab"
+  },
+  "silentReceiveTabTaproot": "Taproot",
+  "@silentReceiveTabTaproot": {
+    "description": "Silent Payments: receive tab for the taproot address"
+  },
+  "silentScanAutoScanOn": "Automatic scanning is on",
+  "@silentScanAutoScanOn": {
+    "description": "Shown on the scan screen when the wallet is caught up: further scanning happens on its own, no tap needed"
+  },
+  "silentReceiveManualScanRequired": "Manual scan required",
+  "@silentReceiveManualScanRequired": {
+    "description": "Silent Payments: reusable address manual scan notice title"
+  },
+  "silentReceiveReusableInfo": "This address is reusable. Incoming payments appear after they confirm and are scanned.",
+  "@silentReceiveReusableInfo": {
+    "description": "Silent Payments: reusable address info"
+  },
+  "silentReceiveReusableUnavailable": "Reusable address unavailable. Pull to refresh or reopen the wallet.",
+  "@silentReceiveReusableUnavailable": {
+    "description": "Silent Payments: reusable address unavailable message"
+  },
+  "silentReceiveTaprootHeadline": "A standard address",
+  "@silentReceiveTaprootHeadline": {
+    "description": "Silent Payments receive, Taproot tab: heading before an address is generated"
+  },
+  "silentReceiveTaprootInfo": "Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.",
+  "@silentReceiveTaprootInfo": {
+    "description": "Silent Payments: taproot address info"
+  },
+  "silentReceiveGenerateAddress": "Generate address",
+  "@silentReceiveGenerateAddress": {
+    "description": "Silent Payments: generate the first taproot address button"
+  },
+  "silentReceiveGenerateNewAddress": "Generate new address",
+  "@silentReceiveGenerateNewAddress": {
+    "description": "Silent Payments: generate a new taproot address button"
+  },
+  "receiveQRCode": "QR Code",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Share",
+  "@silentShare": {
+    "description": "Transaction details: Share"
+  },
+  "copyDialogButton": "Copy",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
   }
 }

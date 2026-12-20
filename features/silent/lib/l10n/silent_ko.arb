@@ -4,10 +4,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveQRCode": "QR 코드",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "transactionListYesterday": "1 년 전",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"

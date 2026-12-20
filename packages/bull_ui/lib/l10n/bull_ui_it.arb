@@ -384,5 +384,8 @@
   "coinsTitle": "Monete",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "Codice QR",
+  "silentShare": "Condividi",
+  "copyDialogButton": "Copia"
 }

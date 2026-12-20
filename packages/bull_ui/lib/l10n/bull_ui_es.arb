@@ -501,5 +501,19 @@
   "silentCoinSourceTaproot": "TR",
   "silentCoinSourceOther": "OTRA",
   "silentBlockLabel": "Bloque {height}",
-  "silentUnconfirmed": "Sin confirmar"
+  "silentUnconfirmed": "Sin confirmar",
+  "silentReceive": "Recibir",
+  "silentAddressTypeSilentPayment": "Pago silencioso",
+  "silentReceiveTabTaproot": "Taproot",
+  "silentScanAutoScanOn": "El escaneo automático está activado",
+  "silentReceiveManualScanRequired": "Escaneo manual necesario",
+  "silentReceiveReusableInfo": "Esta dirección es reutilizable. Los fondos llegan después de tocar Escanear.",
+  "silentReceiveReusableUnavailable": "Dirección reutilizable no disponible. Desliza hacia abajo para actualizar o vuelve a abrir la billetera.",
+  "silentReceiveTaprootHeadline": "Una dirección estándar",
+  "silentReceiveTaprootInfo": "Dirección de Bitcoin estándar. Los fondos aparecen de inmediato on-chain. Genera una nueva para cada pago y evita reutilizar direcciones.",
+  "silentReceiveGenerateAddress": "Generar dirección",
+  "silentReceiveGenerateNewAddress": "Generar nueva dirección",
+  "receiveQRCode": "Código QR",
+  "silentShare": "Compartir",
+  "copyDialogButton": "Copiar"
 }

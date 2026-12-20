@@ -16,10 +16,6 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "receiveQRCode": "รหัส QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "ยกเลิก",
   "@cancel": {
     "description": "Generic cancel button label"

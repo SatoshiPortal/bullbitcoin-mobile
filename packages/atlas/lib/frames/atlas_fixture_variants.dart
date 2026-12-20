@@ -95,6 +95,11 @@ abstract final class AtlasFixtureVariants {
       'failed': 'Header verification failed',
       'invalid-chain': 'Wrong chain',
     },
+    'tools-sp-receive': {
+      'empty': 'Empty Taproot',
+      'first': 'First Taproot address',
+      'second': 'Second Taproot address',
+    },
   };
 
   static const _exchangeSettings = {

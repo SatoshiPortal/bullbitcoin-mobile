@@ -424,14 +424,6 @@ pages/sp_fixture.dart	-	fixture-logic
 pages/sp_fixture.dart	/	fixture-logic
 pages/sp_fixture.dart	label	fixture-logic
 pages/sp_fixture.dart	statusLabel	fixture-logic
-pages/sp_receive_frame.dart	%	fixture-logic
-pages/sp_receive_frame.dart	-	fixture-logic
-pages/sp_receive_frame.dart	StatefulBuilder	fixture-logic
-pages/sp_receive_frame.dart	copyLabel	fixture-logic
-pages/sp_receive_frame.dart	qrLabel	fixture-logic
-pages/sp_receive_frame.dart	setState	fixture-logic
-pages/sp_receive_frame.dart	shareLabel	fixture-logic
-pages/sp_receive_frame.dart	title	fixture-logic
 pages/sp_scan_frame.dart	-	fixture-logic
 pages/sp_scan_frame.dart	actionLabel	fixture-logic
 pages/sp_scan_frame.dart	heightLabel	fixture-logic

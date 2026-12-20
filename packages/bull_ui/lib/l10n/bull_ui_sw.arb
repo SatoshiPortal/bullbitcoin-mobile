@@ -313,5 +313,8 @@
   "coinsTitle": "Sarafu",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "Msimbo wa QR",
+  "silentShare": "Shiriki",
+  "copyDialogButton": "Nakili"
 }

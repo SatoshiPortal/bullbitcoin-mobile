@@ -16,10 +16,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "Ακύρωση",
   "@cancel": {
     "description": "Generic cancel button label"

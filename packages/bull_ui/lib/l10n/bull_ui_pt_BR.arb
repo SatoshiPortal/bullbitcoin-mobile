@@ -828,5 +828,14 @@
   "coinsTitle": "Moedas",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Código QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Compartilhar",
+  "copyDialogButton": "Entendido",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
   }
 }

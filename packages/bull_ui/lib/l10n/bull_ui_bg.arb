@@ -547,5 +547,14 @@
   "coinsTitle": "Монети",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR код",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Споделяне",
+  "copyDialogButton": "Копирай",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
   }
 }

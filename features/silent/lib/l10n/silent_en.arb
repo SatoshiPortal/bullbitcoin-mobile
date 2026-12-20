@@ -32,10 +32,6 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
@@ -212,34 +208,6 @@
   "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
   "@silentActivityEmpty": {
     "description": "Silent Payments: empty activity hint"
-  },
-  "silentReceiveTabTaproot": "Taproot",
-  "@silentReceiveTabTaproot": {
-    "description": "Silent Payments: receive tab for the taproot address"
-  },
-  "silentReceiveManualScanRequired": "Manual scan required",
-  "@silentReceiveManualScanRequired": {
-    "description": "Silent Payments: reusable address manual scan notice title"
-  },
-  "silentReceiveReusableInfo": "This address is reusable. Incoming payments appear after they confirm and are scanned.",
-  "@silentReceiveReusableInfo": {
-    "description": "Silent Payments: reusable address info"
-  },
-  "silentReceiveReusableUnavailable": "Reusable address unavailable. Pull to refresh or reopen the wallet.",
-  "@silentReceiveReusableUnavailable": {
-    "description": "Silent Payments: reusable address unavailable message"
-  },
-  "silentReceiveTaprootInfo": "Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.",
-  "@silentReceiveTaprootInfo": {
-    "description": "Silent Payments: taproot address info"
-  },
-  "silentReceiveGenerateNewAddress": "Generate new address",
-  "@silentReceiveGenerateNewAddress": {
-    "description": "Silent Payments: generate a new taproot address button"
-  },
-  "silentReceiveGenerateAddress": "Generate address",
-  "@silentReceiveGenerateAddress": {
-    "description": "Silent Payments: generate the first taproot address button"
   },
   "silentScanStopButton": "Stop",
   "@silentScanStopButton": {
@@ -691,10 +659,6 @@
   "silentClearScanStateSubtitle": "Keeps payments; rescan from a block you choose",
   "@silentClearScanStateSubtitle": {
     "description": "Silent Payments settings: subtitle of the Clear scan state row"
-  },
-  "silentReceiveTaprootHeadline": "A standard address",
-  "@silentReceiveTaprootHeadline": {
-    "description": "Silent Payments receive, Taproot tab: heading before an address is generated"
   },
   "silentScanElapsedLabel": "Elapsed",
   "@silentScanElapsedLabel": {

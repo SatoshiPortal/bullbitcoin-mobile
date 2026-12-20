@@ -17,10 +17,6 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "receiveQRCode": "QR কোড",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "বাতিল কৰক",
   "@cancel": {
     "description": "Generic cancel button label"

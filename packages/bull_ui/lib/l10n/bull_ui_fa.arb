@@ -828,5 +828,14 @@
   "coinsTitle": "سکه‌ها",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "کد QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "اشتراک‌گذاری",
+  "copyDialogButton": "کپی رایت",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
   }
 }

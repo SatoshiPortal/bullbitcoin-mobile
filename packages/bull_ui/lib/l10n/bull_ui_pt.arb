@@ -370,5 +370,8 @@
   "coinsTitle": "Moedas",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "Código QR",
+  "silentShare": "Partilhar",
+  "copyDialogButton": "Entendido"
 }

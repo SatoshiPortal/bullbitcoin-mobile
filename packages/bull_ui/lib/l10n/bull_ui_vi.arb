@@ -313,5 +313,8 @@
   "coinsTitle": "Đồng coin",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "Mã QR",
+  "silentShare": "Chia sẻ",
+  "copyDialogButton": "Sao chép"
 }

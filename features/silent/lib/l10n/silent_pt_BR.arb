@@ -16,10 +16,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receiveQRCode": "Código QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "transactionListLoadingTransactions": "Carregando transações...",
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"

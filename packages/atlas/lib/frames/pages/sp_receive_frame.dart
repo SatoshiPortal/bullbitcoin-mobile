@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -15,40 +16,28 @@ class SpReceiveFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     initialParentEntryId: 'tools-sp-wallet-detail',
-    builder: _receive,
-  );
-}
-
-Widget _receive(BuildContext context) {
-  var index = 0;
-  return StatefulBuilder(
-    builder: (context, setState) => SpReceivePage(
-      copy: (
-        title: 'Receive',
-        reusableTab: 'Silent Payment',
-        taprootTab: 'Taproot',
-        reusableStatus: AtlasWalletScope.of(context).silentAutoScan
-            ? 'Automatic scanning is on'
-            : 'Manual scan required',
-        reusableInfo: 'This address is reusable. Incoming payments appear after they confirm and are scanned.',
-        reusableUnavailable: 'Reusable address unavailable. Pull to refresh or reopen the wallet.',
-        taprootHeadline: 'A standard address',
-        taprootInfo: 'Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.',
-        generate: 'Generate address',
-        generateNew: 'Generate new address',
-        qrLabel: 'QR Code',
-        shareLabel: 'Share',
-        copyLabel: 'Copy',
-        copiedMessage: 'Copied to clipboard',
-      ),
-      reusableAddress: spDemoReusableAddress,
-      taprootAddress: index == 0
-          ? ''
-          : spDemoTaprootAddresses[(index - 1) % spDemoTaprootAddresses.length],
-      isLoading: false,
-      onGenerate: () => setState(() => index++),
-      onClose: () =>
-          AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
-    ),
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final taprootAddress = switch (variant) {
+        'first' => spDemoTaprootAddresses[0],
+        'second' => spDemoTaprootAddresses[1],
+        _ => '',
+      };
+      final nextVariant = switch (variant) {
+        'empty' => 'first',
+        'first' => 'second',
+        _ => 'first',
+      };
+      return SpReceivePage(
+        reusableAddress: spDemoReusableAddress,
+        taprootAddress: taprootAddress,
+        isAutoScanEnabled: AtlasWalletScope.of(context).silentAutoScan,
+        isLoading: false,
+        onGenerate: () =>
+            AtlasFixtureVariants.select(context, entry.id, nextVariant),
+        onClose: () =>
+            AtlasLink.back(context, fallbackEntryId: 'tools-sp-wallet-detail'),
+      );
+    },
   );
 }

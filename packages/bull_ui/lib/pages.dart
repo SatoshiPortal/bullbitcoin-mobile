@@ -539,8 +539,7 @@ export 'pages/tools/silent/sp_coins_page.dart'
         SpCoinsPage;
 export 'pages/tools/silent/sp_header_validation_page.dart'
     show SpHeaderValidationDisplay, SpHeaderValidationPage;
-export 'pages/tools/silent/sp_receive_page.dart'
-    show SpReceiveCopy, SpReceivePage;
+export 'pages/tools/silent/sp_receive_page.dart' show SpReceivePage;
 export 'pages/tools/silent/sp_scan_page.dart'
     show
         SpScanHeightTick,

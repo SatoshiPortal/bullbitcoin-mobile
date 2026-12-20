@@ -141,13 +141,24 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final variants = <String, String>{};
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(theme),
         home: Scaffold(
-          body: Directory.current.absolute.path == atlasRepositoryRoot
-              ? DefaultAssetBundle(bundle: _AtlasFrameAssets(), child: frame)
-              : frame,
+          body: StatefulBuilder(
+            builder: (context, setState) => AtlasFixtureSelection(
+              values: Map.unmodifiable(variants),
+              onSelected: (entryId, value) =>
+                  setState(() => variants[entryId] = value),
+              child: Directory.current.absolute.path == atlasRepositoryRoot
+                  ? DefaultAssetBundle(
+                      bundle: _AtlasFrameAssets(),
+                      child: frame,
+                    )
+                  : frame,
+            ),
+          ),
         ),
       ),
     );

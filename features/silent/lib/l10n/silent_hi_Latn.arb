@@ -32,10 +32,6 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"

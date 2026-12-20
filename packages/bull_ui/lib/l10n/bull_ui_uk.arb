@@ -353,5 +353,7 @@
   "coinsTitle": "Монети",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "QR-код",
+  "silentShare": "Поділитися"
 }

@@ -20,10 +20,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receiveQRCode": "کد QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "transactionStatusPending": "امتناع",
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"

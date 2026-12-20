@@ -373,5 +373,8 @@
   "coinsTitle": "Монеты",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
-  }
+  },
+  "receiveQRCode": "Код QR",
+  "silentShare": "Поделиться",
+  "copyDialogButton": "Копировать"
 }
