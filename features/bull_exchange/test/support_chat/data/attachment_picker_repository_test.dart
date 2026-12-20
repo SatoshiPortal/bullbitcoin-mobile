@@ -60,7 +60,7 @@ void main() {
   });
 
   test(
-    'a throwing picker is sanitized, keeping the reason for logs only',
+    'a throwing picker keeps only the exception type in logMessage',
     () async {
       when(
         () => picker.pickMultiImage(),
@@ -69,7 +69,8 @@ void main() {
       final failure = failureOf(await build().pickImages());
 
       expect(failure, isA<PickFilesFailure>());
-      expect(failure.logMessage, contains('/data/user/0/secret'));
+      expect(failure.logMessage, isNot(contains('/data/user/0/secret')));
+      expect(failure.logMessage, '_Exception');
     },
   );
 }

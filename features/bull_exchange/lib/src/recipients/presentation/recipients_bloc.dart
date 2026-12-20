@@ -314,7 +314,11 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
       await hook(recipient, isNew: isNew);
       return null;
     } on Object catch (e, st) {
-      log.warning('Recipient selection hook failed', error: e, trace: st);
+      log.warning(
+        'Recipient selection hook failed',
+        error: e.runtimeType,
+        trace: st,
+      );
       return const RecipientsSelectionFailure();
     }
   }
