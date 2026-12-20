@@ -23,7 +23,13 @@ class BullSwapsLog implements swaps.SwapsLog {
     log.warning(message);
     log.severe(
       message: 'SWAPS: engine failure',
-      error: error ?? 'swaps',
+      // A String can be a thrown provider message (`throw e.message`), so only
+      // a fixed label travels; exception objects reach the reporter as-is.
+      error: switch (error) {
+        null => 'swaps',
+        String() => 'thrown String',
+        _ => error,
+      },
       trace: trace ?? StackTrace.current,
     );
   }
