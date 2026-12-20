@@ -1,11 +1,7 @@
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullDropdown,
-        BullFadingLinearProgress,
-        BullLabeledTextInput;
+    show BullButton, BullDropdown, BullLoader, BullLabeledTextInput;
 import 'package:bull_ui/testing.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
@@ -159,13 +155,8 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      // The page's own bar; the Create button shows its own loading state.
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is BullFadingLinearProgress && widget.trigger,
-        ),
-        findsOneWidget,
-      );
+      // The page's own loader; the Create button shows its own loading state.
+      expect(find.byType(BullLoader), findsAtLeastNWidgets(1));
     });
 
     testWidgets('shows progress indicator when isFetchingDefaults', (
@@ -182,7 +173,7 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(BullLoader), findsOneWidget);
     });
 
     testWidgets('shows error banner when error is non-null', (tester) async {

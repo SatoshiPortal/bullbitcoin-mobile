@@ -49,6 +49,7 @@ void main() {
             statusIcon: Icons.check_circle,
             statusColor: Colors.green,
             statusLabel: 'Unspent',
+            onTap: null,
           ),
         ],
         onBack: () => backs++,
@@ -264,7 +265,7 @@ void main() {
         submit: BullButton.primary(label: 'Create', onPressed: () {}),
       ),
     );
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(BullLoader), findsOneWidget);
     final option = find.bySemanticsLabel(RegExp('Import existing wallet'));
     expect(
       tester.getSemantics(option),
