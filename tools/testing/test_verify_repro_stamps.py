@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import subprocess
 import tempfile
 import unittest
@@ -163,6 +165,21 @@ class VerifyReproStampsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "armeabi-v7a/librust_lib_onion.so"):
                 verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
 
+    def test_rejects_mismatch_in_secondary_aab_module(self):
+        stamp = EXPECTED_DOUBLE_DIGIT_STAMP
+        with tempfile.TemporaryDirectory() as directory:
+            aab = self._build_archive(
+                directory,
+                "BULL-release.aab",
+                {
+                    "base/lib/arm64-v8a/librust_lib_bull_sdk.so": b"\x00" + stamp + b"\x00",
+                    "base/lib/arm64-v8a/librust_lib_onion.so": b"\x00" + stamp + b"\x00",
+                    "feature_x/lib/arm64-v8a/libextra.so": b"\x00built on: Sun Dec 20 07:52:54 2026 UTC\x00",
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "feature_x/arm64-v8a/libextra.so"):
+                verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
+
     def test_rejects_missing_required_lib_and_invalid_archive(self):
         stamp = EXPECTED_DOUBLE_DIGIT_STAMP
         with tempfile.TemporaryDirectory() as directory:
@@ -208,7 +225,7 @@ class VerifyReproStampsTest(unittest.TestCase):
                     "--no-print-directory",
                     "verify-repro-stamps",
                     f"ARCHIVE={apk}",
-                    f"EPOCH={EPOCH_DOUBLE_DIGIT_DAY}",
+                    f"REPRO_EPOCH={EPOCH_DOUBLE_DIGIT_DAY}",
                 ],
                 cwd=REPO_ROOT,
                 text=True,

@@ -49,7 +49,7 @@ _MONTHS = (
 # Matches OpenSSL's `built on: <asctime-utc> UTC` banner in raw binary sections.
 _STAMP_RE = re.compile(rb"built on: [^\x00\r\n]{1,80}")
 _APK_SO_RE = re.compile(r"^lib/([^/]+)/([^/]+\.so)$")
-_AAB_SO_RE = re.compile(r"^base/lib/([^/]+)/([^/]+\.so)$")
+_AAB_SO_RE = re.compile(r"^([^/]+)/lib/([^/]+)/([^/]+\.so)$")
 
 
 def format_openssl_build_stamp(epoch: int) -> bytes:
@@ -96,8 +96,9 @@ def verify_archive(
 ) -> list[str]:
     """Verify all native .so stamps in an APK or AAB.
 
-    Returns human-readable verified lines for required libraries. Raises
-    ValueError with a diagnostic message on any mismatch or missing artifact.
+    Returns human-readable verified lines for every library carrying a matching
+    OpenSSL stamp. Raises ValueError with a diagnostic message on any mismatch
+    or missing artifact.
     """
     expected_stamp = format_openssl_build_stamp(epoch)
     expected_text = expected_stamp.decode("ascii")
@@ -118,30 +119,37 @@ def verify_archive(
         )
         entry_re = _AAB_SO_RE if is_aab else _APK_SO_RE
 
-        libs_by_abi: dict[str, dict[str, str]] = {}
+        libs_by_scope: dict[tuple[str, str], dict[str, str]] = {}
         for name in names:
             match = entry_re.match(name)
             if not match:
                 continue
-            abi, lib_name = match.group(1), match.group(2)
-            libs_by_abi.setdefault(abi, {})[lib_name] = name
+            if is_aab:
+                module, abi, lib_name = match.group(1), match.group(2), match.group(3)
+            else:
+                module, abi, lib_name = "", match.group(1), match.group(2)
+            libs_by_scope.setdefault((module, abi), {})[lib_name] = name
 
-        if not libs_by_abi:
+        primary_abis = {abi for module, abi in libs_by_scope if not is_aab or module == "base"}
+        if not primary_abis:
             kind = "AAB (base/lib/<abi>/*.so)" if is_aab else "APK (lib/<abi>/*.so)"
             raise ValueError(f"No native libraries found in {kind}: {archive_path}")
 
         for abi in expected_abis:
-            if abi not in libs_by_abi:
+            if abi not in primary_abis:
                 raise ValueError(f"Missing expected ABI: {abi}")
 
         verified: list[str] = []
         errors: list[str] = []
 
-        for abi in sorted(libs_by_abi):
-            abi_libs = libs_by_abi[abi]
-            for req in required_libs:
-                if req not in abi_libs:
-                    errors.append(f"Missing required OpenSSL library: {abi}/{req}")
+        for module, abi in sorted(libs_by_scope):
+            abi_libs = libs_by_scope[(module, abi)]
+            label_prefix = f"{module}/{abi}" if is_aab and module != "base" else abi
+            is_primary = not is_aab or module == "base"
+            if is_primary:
+                for req in required_libs:
+                    if req not in abi_libs:
+                        errors.append(f"Missing required OpenSSL library: {label_prefix}/{req}")
 
             for lib_name in sorted(abi_libs):
                 entry = abi_libs[lib_name]
@@ -151,11 +159,11 @@ def verify_archive(
                     raise ValueError(f"Cannot read {entry} from {archive_path}: {exc}") from exc
 
                 matches = _STAMP_RE.findall(data)
-                is_required = lib_name in required_libs
+                is_required = is_primary and lib_name in required_libs
 
                 if is_required and not matches:
                     errors.append(
-                        f"Missing OpenSSL 'built on:' timestamp in {abi}/{lib_name} "
+                        f"Missing OpenSSL 'built on:' timestamp in {label_prefix}/{lib_name} "
                         f"(expected {expected_text!r})"
                     )
                     continue
@@ -163,7 +171,7 @@ def verify_archive(
                 if len(matches) > 1:
                     found = [m.decode("ascii", errors="replace") for m in matches]
                     errors.append(
-                        f"Multiple OpenSSL 'built on:' timestamps in {abi}/{lib_name}: {found}"
+                        f"Multiple OpenSSL 'built on:' timestamps in {label_prefix}/{lib_name}: {found}"
                     )
                     continue
 
@@ -172,13 +180,11 @@ def verify_archive(
                     if actual != expected_stamp:
                         actual_text = actual.decode("ascii", errors="replace")
                         errors.append(
-                            f"Mismatched OpenSSL build timestamp in {abi}/{lib_name}: "
+                            f"Mismatched OpenSSL build timestamp in {label_prefix}/{lib_name}: "
                             f"got {actual_text!r}, expected {expected_text!r}"
                         )
-                    elif is_required:
-                        verified.append(f"{abi}/{lib_name}: {expected_text}")
                     else:
-                        verified.append(f"{abi}/{lib_name}: {expected_text}")
+                        verified.append(f"{label_prefix}/{lib_name}: {expected_text}")
 
         if errors:
             raise ValueError("\n".join(errors))

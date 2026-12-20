@@ -157,7 +157,7 @@ if [[ "$allowDirty" == false ]]; then
 fi
 
 # Check required tools (not universally pre-installed on all Linux systems)
-for tool in curl git; do
+for tool in curl git python3; do
     if ! command -v "$tool" &> /dev/null; then
         echo -e "${RED}Error: $tool is not installed.${NC}"
         exit 1

@@ -564,7 +564,7 @@ verify-rustc-pins:
 
 verify-repro-stamps:
 	@set -e; \
-	epoch="$(EPOCH)"; \
+	epoch="$(REPRO_EPOCH)"; \
 	if [ -z "$$epoch" ]; then epoch=$$(git log -1 --format=%ct); fi; \
 	extra_args=""; \
 	case "$(ARCHIVE)" in *.apk) for abi in $(EXPECTED_ABIS); do extra_args="$$extra_args --expected-abi $$abi"; done ;; esac; \
